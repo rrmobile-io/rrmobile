@@ -22,20 +22,20 @@ status: draft
 1. An SDK walks the app's UI tree, applies masking and emits events in the [wireframe format](/format/).
 2. The SDK hands each event to a callback supplied by the app.
 3. An uploader plugin, if one is installed, sends the events to a backend.
-4. At replay time, the converter turns the stored events into rrweb events, and the rrweb player shows them.
+4. The converter turns the stored events into rrweb events, in the replay page or on a server, and the unmodified rrweb player shows them ([decision 0013](/architecture/decisions/0013-converter-typescript-library)).
 
 ## The parts
 
-| Part             | Where               | What it does                                                               |
-| ---------------- | ------------------- | -------------------------------------------------------------------------- |
-| Android SDK      | `sdks/android`      | Records Jetpack Compose in v1. Built first.                                |
-| iOS SDK          | `sdks/ios`          | Records SwiftUI in v1.                                                     |
-| Flutter SDK      | `sdks/flutter`      | Records Flutter's own UI tree. Independent of the native SDKs.             |
-| React Native SDK | `sdks/react-native` | A thin wrapper over the Android and iOS SDKs.                              |
-| Converter        | `converter`         | Wireframe format in, rrweb events out. Written once.                       |
-| Uploader plugins | to be decided       | Send events from the callback to a backend.                                |
-| Example apps     | `apps`              | Small apps, one per platform and toolkit, for trying and testing the SDKs. |
-| Player           | not in this repo    | The rrweb player.                                                          |
+| Part             | Where                    | What it does                                                                               |
+| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------ |
+| Android SDK      | `sdks/android`           | Records Jetpack Compose in v1. Built first.                                                |
+| iOS SDK          | `sdks/ios`               | Records SwiftUI in v1.                                                                     |
+| Flutter SDK      | `sdks/flutter`           | Records Flutter's own UI tree. Independent of the native SDKs.                             |
+| React Native SDK | `sdks/react-native`      | A thin wrapper over the Android and iOS SDKs.                                              |
+| Converter        | `converter`              | Wireframe format in, rrweb events out. A TypeScript library, written once.                 |
+| Uploaders        | inside each SDK's folder | Wrap the recorder and send its events to a backend. A separate artifact from the recorder. |
+| Example apps     | `apps`                   | Small apps, one per platform and toolkit, for trying and testing the SDKs.                 |
+| Player           | not in this repo         | The rrweb player.                                                                          |
 
 ## What keeps four SDKs consistent
 

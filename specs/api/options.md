@@ -1,0 +1,117 @@
+---
+title: Options
+description: Every option the record call accepts, with its type, its default and how it differs from the same option in rrweb.
+status: draft
+order: 2
+---
+
+# Options
+
+`record(options)` takes one options value. An option carried over from rrweb keeps rrweb's type and default unless this page says otherwise, and keeps rrweb's name unless that name only fits a mouse or a web page ([decision 0010](/architecture/decisions/0010-api-follows-rrweb-record)). [rrweb parity](/api/rrweb-parity) has the table of changed names, and lists every rrweb option that is missing here with the reason.
+
+Only `emit` is required.
+
+## Delivery
+
+| Option         | Type                                     | Default  | Meaning                                                                               |
+| -------------- | ---------------------------------------- | -------- | ------------------------------------------------------------------------------------- |
+| `emit`         | `(event, isCheckout: boolean) → nothing` | required | Receives every event. See [Recorder](/api/recorder#emit)                              |
+| `plugins`      | list of [record plugins](/api/plugins)   | empty    | Plugins that add events to the recording or change events before `emit`               |
+| `errorHandler` | `(error) → nothing`                      | none     | Called when something inside the recorder fails. See [Recorder](/api/recorder#errors) |
+
+## Checkout
+
+| Option             | Type                   | Default | Meaning                                                                |
+| ------------------ | ---------------------- | ------- | ---------------------------------------------------------------------- |
+| `checkoutEveryNth` | whole number           | not set | Take a full snapshot after this many incremental events                |
+| `checkoutEveryNms` | number of milliseconds | not set | Take a full snapshot when this much time has passed since the last one |
+
+The rules are in [Recorder](/api/recorder#checkout).
+
+## Privacy
+
+[Privacy](/api/privacy) defines what these options do and which one wins.
+
+### Inputs
+
+| Option             | Type                            | Default               | Meaning                                                                    |
+| ------------------ | ------------------------------- | --------------------- | -------------------------------------------------------------------------- |
+| `maskAllInputs`    | boolean                         | `true`                | Mask the value of every input. **rrweb's default is `false`**              |
+| `maskInputOptions` | map from input kind to boolean  | all `false`           | Which kinds of input are masked. Used only when `maskAllInputs` is `false` |
+| `maskInputFn`      | `(text: string, node) → string` | one `*` per character | Produces the masked value of an input                                      |
+
+`maskAllInputs` defaults to `true` because [decision 0007](/architecture/decisions/0007-default-masking) masks typed input by default. rrweb's own cloud client, `@rrweb/browser-client`, sets the same default.
+
+A password input is always masked by these options. `maskInputOptions` has no `password` key, where rrweb's has one that can be set to `false`. See [Privacy](/api/privacy#password-inputs).
+
+### Input kinds
+
+The keys of `maskInputOptions`. rrweb's keys follow the HTML `type` attribute; rrmobile keeps the ones a mobile input can be.
+
+| Key        | A mobile input of this kind                   |
+| ---------- | --------------------------------------------- |
+| `text`     | A single-line input with an ordinary keyboard |
+| `textarea` | A multi-line input                            |
+| `email`    | An input with an email keyboard               |
+| `number`   | An input with a number keyboard               |
+| `tel`      | An input with a phone keyboard                |
+| `url`      | An input with a URL keyboard                  |
+| `search`   | An input with a search action                 |
+| `select`   | A control that picks one value from a list    |
+
+How each toolkit's inputs map to these kinds belongs to the [platform pages](/platforms/android). rrweb's other keys (`color`, `date`, `datetime-local`, `month`, `range`, `time`, `week`) are not text inputs on mobile and are not part of v1.
+
+### Text
+
+| Option             | Type                            | Default                                         | Meaning                                                                    |
+| ------------------ | ------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------- |
+| `maskTextFn`       | `(text: string, node) → string` | `*` for every character that is not white space | Produces the masked form of text outside inputs                            |
+| `maskTextKeywords` | list of words                   | a built-in list                                 | Mask a text when one of the words of its view's identifier is in this list |
+| `maskTextPatterns` | list of regular expressions     | a built-in list                                 | Mask a text when the text itself matches one of these expressions          |
+
+`maskTextKeywords` and `maskTextPatterns` are rrmobile's own. They are the keyword masking of [decision 0007](/architecture/decisions/0007-default-masking). An empty list turns that kind of matching off. The built-in lists are described in [Privacy](/api/privacy#keywords-and-patterns).
+
+### Selectors
+
+| Option             | Type                        | Default | Meaning                                                  |
+| ------------------ | --------------------------- | ------- | -------------------------------------------------------- |
+| `blockSelector`    | list of identifier matchers | empty   | [Block](/api/privacy#block) every matching view          |
+| `ignoreSelector`   | list of identifier matchers | empty   | [Ignore](/api/privacy#ignore) every matching input       |
+| `maskTextSelector` | list of identifier matchers | empty   | [Mask](/api/privacy#mask-and-unmask) every matching view |
+
+In rrweb each of these is a CSS selector. A mobile UI has no CSS, so in rrmobile each is a list of matchers that are compared with a view's identifier. A matcher is either a string, which matches an identifier that is exactly equal to it, or a regular expression. [Privacy](/api/privacy#selectors) has the rules.
+
+### Images
+
+| Option                | Type                                      | Default | Meaning                                                                               |
+| --------------------- | ----------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `transformImageUrlFn` | `(url: string, node) → string or nothing` | none    | Changes the URL recorded for a network image. Returning nothing records a placeholder |
+
+`transformImageUrlFn` is rrmobile's own. Without it, the full URL is recorded. See [Privacy](/api/privacy#image-urls).
+
+## Metadata
+
+| Option       | Type    | Default | Meaning                                                                                 |
+| ------------ | ------- | ------- | --------------------------------------------------------------------------------------- |
+| `includePii` | boolean | `false` | Put the device model and the user's language in every [meta event](/format/events#meta) |
+
+`includePii` is rrmobile's own as a recorder option. The name comes from `@rrweb/browser-client`, which uses it for the same kind of data. Without it, neither value reaches `emit`.
+
+## Sampling
+
+`sampling` is one value with the keys below. Each key limits how often one kind of event is recorded.
+
+| Key                          | rrweb key           | Type                                        | Default | Meaning                                                                                         |
+| ---------------------------- | ------------------- | ------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
+| `sampling.touchMove`         | `mousemove`         | `false` or number of milliseconds           | `50`    | Record at most one touch position per this many milliseconds. `false` records no touch movement |
+| `sampling.touchMoveCallback` | `mousemoveCallback` | number of milliseconds                      | `500`   | Collect touch positions for this long, then emit them as one event                              |
+| `sampling.touchInteraction`  | `mouseInteraction`  | boolean, or map from interaction to boolean | `true`  | `false` records no touch interactions. A map turns single interactions off                      |
+| `sampling.scroll`            | `scroll`            | number of milliseconds                      | `100`   | Record at most one scroll position per scrolling view per this many milliseconds                |
+| `sampling.input`             | `input`             | `'all'` or `'last'`                         | `'all'` | `'all'` records every change to an input. `'last'` records only its value when editing ends     |
+| `sampling.mutation`          | none                | number of milliseconds                      | `100`   | Emit at most one UI change event per this many milliseconds                                     |
+
+The keys of a `touchInteraction` map are rrweb's interaction names, such as `TouchStart`, limited to the interactions the [wireframe format](/format/) records.
+
+`sampling.mutation` is rrmobile's own. rrweb emits a change as soon as the page reports it. An app can change a view on every frame, so rrmobile limits how often a [UI change](/format/events#ui-change) is emitted. Changes inside the interval are collected, and the latest state is always emitted.
+
+rrweb's `sampling.media` and `sampling.canvas` are not part of v1.

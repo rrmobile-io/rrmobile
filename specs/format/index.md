@@ -1,12 +1,21 @@
 ---
 title: Wireframe format
-description: The events every rrmobile SDK emits. Not specified yet; this page lists what is fixed and what is open.
+description: The events every rrmobile SDK emits and the wireframes inside them. This page lists the pages, what decisions fix and what is still open.
 status: draft
 ---
 
 # Wireframe format
 
-The wireframe format is the central contract of rrmobile. Every SDK emits it, and the converter reads it. **It is not specified yet.** This page records what earlier decisions already fix and what still has to be designed.
+The wireframe format is the central contract of rrmobile. Every SDK emits it, and the converter reads it. **These pages are drafts.** No SDK has emitted the format yet, so a prototype still has to show that a toolkit can supply everything the pages ask for.
+
+## Pages
+
+| Page                                   | What it defines                                                    |
+| -------------------------------------- | ------------------------------------------------------------------ |
+| [Events](/format/events)               | Every event an SDK emits and what its `data` holds                 |
+| [Wireframes](/format/wireframes)       | Every wireframe type, its properties, units, coordinates and style |
+| [Versioning](/format/versioning)       | How the version is carried and what may change without a new one   |
+| [rrweb mapping](/format/rrweb-mapping) | How the converter turns events and wireframes into rrweb events    |
 
 ## Fixed by decisions
 
@@ -26,22 +35,36 @@ The wireframe format is the central contract of rrmobile. Every SDK emits it, an
    - screen changes and app lifecycle;
    - custom events from the developer.
 6. A masked value MUST be marked as masked, so a replay can show that something was hidden.
+7. Every event has rrweb's envelope: `type`, `data` and `timestamp`, with rrweb's type, source and interaction numbers ([0011](/architecture/decisions/0011-rrweb-event-envelope), draft).
+8. An event rrweb already has, and that holds no UI tree, keeps rrweb's `data` shape wherever it can ([0011](/architecture/decisions/0011-rrweb-event-envelope), draft).
+9. A screen change is a meta event followed by a full snapshot. The meta event carries the screen's name where rrweb puts the page address ([0011](/architecture/decisions/0011-rrweb-event-envelope), draft).
+10. Mobile-only events are plugin events with a reserved name that starts with `rrmobile/` ([0011](/architecture/decisions/0011-rrweb-event-envelope), draft).
 
-## To be designed
+## Decided by the project owner
 
-- Is a screen a tree of wireframes or a flat, back-to-front list?
-- How are wireframes identified from one event to the next?
-- How do full snapshots and incremental changes work, and how often is a full snapshot taken?
-- Units and coordinates: density-independent points or pixels, and how screen size, density and rotation are reported.
-- Which style properties are recorded: colors, borders, corner radius, opacity, fonts, text alignment.
-- Timestamps and event ordering.
-- Session and device metadata.
-- Encoding: JSON or something more compact.
-- Versioning: how the format's version is carried and how it may change.
+Answers from 2026-12-11. They are written into the pages and are not yet accepted.
 
-## Pages to write
+- A screen is a tree of wireframes, and a child is positioned inside its parent.
+- Units are points; a color is a hex string.
+- The encoding is JSON.
+- Scrolling is reported with scroll events, except for lazily created lists, which are recorded by new positions.
+- UI changes are limited by a `sampling.mutation` option, 100 milliseconds by default.
+- An icon or a bundled image is an image wireframe with no source.
+- A text records where its lines break and which parts have their own style.
+- An SDK never emits a tap; the converter works it out.
+- Every finger is recorded, with a `pointerId`.
+- Checkboxes, radio buttons, switches, sliders and progress indicators have their own wireframe types.
+- The [style properties](/format/wireframes#style) include linear and radial gradients, shadows and elevation, and rotation and scale.
+- The meta event carries the app's version and build, the OS version, the screen density and the layout direction, and with `includePii` the device model and the user's language.
+- The converter is a TypeScript library whose output plays in the unmodified rrweb player ([decision 0013](/architecture/decisions/0013-converter-typescript-library)).
 
-- `events.md`: the event envelope and every event type.
-- `wireframes.md`: every wireframe type and its properties.
-- `versioning.md`: version numbers and compatibility rules.
-- `rrweb-mapping.md`: how the converter maps each wireframe and event to rrweb.
+## Planned work
+
+Things v1 does in a simple way on purpose, and that are expected to change.
+
+- **Lazy lists.** They are recorded by new positions on every scroll. Moving them to scroll events, like every other scrolling view, needs a way for an SDK to learn how far a lazy list's content has moved.
+- **Icons.** They are recorded as empty image boxes. Recording a vector icon's paths, which are structure and not pixels, needs a way to read them from each toolkit and a place for them in the format.
+
+## Not designed yet
+
+- The exact look of placeholders and controls in a replay.

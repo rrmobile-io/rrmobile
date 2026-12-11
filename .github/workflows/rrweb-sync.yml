@@ -1,0 +1,63 @@
+# Checks the SDK API specs against rrweb's recording interface once a week.
+# When rrweb has published a newer release than the one the specs track, opens
+# an issue with what changed. The same script runs locally as `pnpm rrweb:check`;
+# what to do with its report is in .agents/skills/rrweb-sync/SKILL.md.
+name: rrweb-sync
+
+on:
+  schedule:
+    # Mondays at 06:00 UTC.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: rrweb-sync
+  cancel-in-progress: false
+
+jobs:
+  rrweb-sync:
+    name: rrweb sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Plain Node, no install needed. Exit 0: up to date. Exit 3: rrweb has a
+      # newer release. Anything else is a coverage gap or a broken check.
+      - name: Compare with rrweb
+        id: check
+        run: |
+          set +e
+          node .agents/skills/rrweb-sync/scripts/check.mjs --fail-when-behind > report.txt
+          code=$?
+          cat report.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then exit "$code"; fi
+      - name: Open an issue
+        if: steps.check.outputs.code == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRACKED: ${{ steps.check.outputs.tracked }}
+          LATEST: ${{ steps.check.outputs.latest }}
+        run: |
+          title="rrweb $LATEST is out; the specs track $TRACKED"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq 'length')
+          if [ "$existing" != "0" ]; then
+            echo "An issue for rrweb $LATEST is already open."
+            exit 0
+          fi
+          {
+            echo "rrweb has published a release newer than the one the SDK API specs track."
+            echo
+            echo '```'
+            cat report.txt
+            echo '```'
+            echo
+            echo "Follow \`.agents/skills/rrweb-sync/SKILL.md\` to bring \`specs/api/rrweb-parity.md\` up to date."
+          } > body.md
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file body.md

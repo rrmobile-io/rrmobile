@@ -11,38 +11,20 @@ If a task depends on one of these, stop and ask the project owner. When a questi
 
 ## Blocking
 
-1. **React Native needs Android Views and UIKit.** React Native renders its screens as native Android Views and UIKit views. v1 records only Jetpack Compose and SwiftUI ([decision 0008](/architecture/decisions/0008-v1-scope-and-order)), so the React Native wrapper ([decision 0004](/architecture/decisions/0004-react-native-wraps-native)) has nothing to record until the native SDKs support Views and UIKit. Either those toolkits join v1, or React Native waits.
+1. **React Native needs Android Views and UIKit.** React Native renders its screens as native Android Views and UIKit views. v1 records only Jetpack Compose and SwiftUI ([decision 0008](/architecture/decisions/0008-v1-scope-and-order)), so the React Native wrapper ([decision 0004](/architecture/decisions/0004-react-native-wraps-native)) has nothing to record until the native SDKs support Views and UIKit. Either those toolkits join v1, or React Native waits. The project owner decides this once the Android SDK works; the Jetpack Compose work does not depend on it.
 2. **How does the iOS SDK read a SwiftUI screen?** SwiftUI has no public view tree to walk. This needs a prototype before the iOS platform spec can be accepted.
-3. **The wireframe format itself.** See the list in [Wireframe format](/format/).
+3. **Can a toolkit supply what the format asks for?** The [wireframe format](/format/) is drafted without an SDK behind it. A prototype on Jetpack Compose has to show that the SDK can reach every view on the screen, in draw order, and read what the format records: above all backgrounds, gradients, borders, shapes, shadows, rotation and scale, line breaks and text spans.
 
 ## Scope and order
 
-4. In what order do iOS, Flutter and React Native follow Android?
-5. Minimum OS versions for iOS, Flutter and React Native.
-6. Performance budget: how much CPU, memory and data may recording use?
-
-## Privacy
-
-7. Which keywords trigger masking, and what are they matched against: the visible text, the field's hint or label, or its identifier?
-8. Are image URLs subject to masking? They can carry tokens or point at private content.
-
-## Images
-
-9. How does an SDK learn an image's URL? Image libraries usually hand the view a decoded bitmap, so this needs per-library hooks or a tag set by the developer.
+4. In what order do iOS, Flutter and React Native follow Android? The project owner decides this once the Android SDK and the converter work.
+5. Minimum versions: Compose, iOS, Flutter and React Native. Each is chosen with that platform's prototype, when work on its SDK starts.
+6. Performance budget: how much CPU, memory and data may recording use? The Compose prototype measures the example app first; the project owner sets the limits from those numbers.
 
 ## Delivery
 
-10. Does the custom uploader for the project owner's backend live in this repo or in a separate one?
-11. What is the uploader plugin interface: batching, compression, retry, offline storage?
-
-## Converter and replay
-
-12. What language is the converter written in, and where does it run: in the browser at replay time, or on a server?
-13. Does the converted output have to play in the unmodified rrweb player?
+7. The uploader's API and behavior. It follows `@rrweb/browser-client` and the rrweb Cloud protocol ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)); its calls, its options, and how it batches, compresses, retries and stores events while offline are not written down.
 
 ## Project
 
-14. Final name and package names for each SDK.
-15. Open-source license.
-16. Where is the private spec site hosted, and behind what sign-in?
-17. Do all SDKs share one version number, or does each have its own? The tag scheme in [decision 0009](/architecture/decisions/0009-repo-tooling-and-releases) allows either.
+8. Final name and package names for each SDK. `rrmobile` is a working name ([decision 0014](/architecture/decisions/0014-versions-license-and-working-name)); the final names are chosen before the first release.

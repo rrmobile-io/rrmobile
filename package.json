@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "check": "node .agents/skills/repo-check/scripts/check.mjs",
+    "rrweb:check": "node .agents/skills/rrweb-sync/scripts/check.mjs",
     "format": "git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 prettier --write --log-level warn --no-error-on-unmatched-pattern",
     "format:check": "git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 prettier --check --no-error-on-unmatched-pattern",
     "prepare": "git config core.hooksPath .githooks || true",

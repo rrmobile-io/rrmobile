@@ -1,0 +1,317 @@
+---
+title: Wireframes
+description: Every wireframe type an rrmobile SDK records, with its properties, units, coordinates and style.
+status: draft
+order: 2
+---
+
+# Wireframes
+
+A wireframe is the recorded description of one piece of UI: what kind it is, where it sits and how it looks. Wireframes form a tree. The tree appears whole in a [full snapshot](/format/events#full-snapshot) and in pieces in a [UI change](/format/events#ui-change).
+
+```json
+{
+  "id": 14,
+  "type": "view",
+  "x": 16,
+  "y": 96,
+  "width": 379,
+  "height": 56,
+  "identifier": "pay_button",
+  "style": { "backgroundColor": "#6750a4", "borderRadius": 28 },
+  "children": [
+    {
+      "id": 15,
+      "type": "text",
+      "x": 150,
+      "y": 18,
+      "width": 79,
+      "height": 20,
+      "text": "Pay now",
+      "style": { "color": "#ffffff", "fontSize": 14, "fontWeight": 500 }
+    }
+  ]
+}
+```
+
+## Units
+
+1. Every position and size is in points: the unit a platform uses to lay out UI independently of the screen's pixel density. That is dp on Android, pt on iOS and logical pixels in Flutter.
+2. A font size is in points after the user's font scale has been applied. It is the size the text is drawn at.
+3. A number MAY have a fraction. An SDK SHOULD round to one decimal place.
+4. A color is a string: `#rrggbb`, or `#rrggbbaa` when it is partly transparent. Lower case.
+
+## Coordinates
+
+1. `x` and `y` are the top left corner of the wireframe, measured from the top left corner of its parent.
+2. Coordinates always grow to the right and down, in every layout direction. An SDK records where a view was drawn, so a right-to-left layout needs no special handling.
+3. `width` and `height` are the size the view was laid out at. A view that is rotated or scaled keeps that position and size and has a [`transform`](#rotation-and-scale).
+4. Inside a [scrolling wireframe](#scrolling), `x` and `y` are measured from the top left corner of the content, not of the visible part. A lazily created list is the exception; see [Scrolling](#scrolling).
+
+## Common properties
+
+Every wireframe has these.
+
+| Property          | Type   | Required | Meaning                                                                         |
+| ----------------- | ------ | -------- | ------------------------------------------------------------------------------- |
+| `id`              | number | yes      | Identifies the wireframe. A whole number of 1 or more                           |
+| `type`            | string | yes      | One of the [types](#types) below                                                |
+| `x`, `y`          | number | yes      | Position. Left out on the root, which is always at 0, 0                         |
+| `width`, `height` | number | yes      | Size                                                                            |
+| `identifier`      | string | no       | The view's [identifier](/api/privacy#selectors), when the developer gave it one |
+| `style`           | object | no       | How it looks. See [Style](#style)                                               |
+| `disabled`        | `true` | no       | The view does not react to the user. Left out when it does                      |
+
+### IDs
+
+1. An SDK gives every wireframe an `id` when it first records the view.
+2. A view keeps its `id` for as long as it exists, across UI changes and full snapshots.
+3. An `id` MUST NOT be given to a second view in the same recording.
+4. IDs mean nothing outside their recording.
+
+### Children and draw order
+
+1. Only `root`, `view` and `input` wireframes have `children`. The property is left out when there are none.
+2. Children are listed from back to front. A later child is drawn over an earlier one.
+3. A child MAY reach outside its parent. It is cut off only when the parent has `clip` set or scrolls.
+
+### What is recorded
+
+1. An SDK records the views that are laid out and drawn, including views inside a scrolling wireframe that are scrolled out of sight. A lazily created list has only the items it has created.
+2. A view that takes no space, or that is fully transparent, SHOULD be left out together with everything inside it.
+3. A view that draws nothing itself and has one child MAY be left out, with the child taking its place. Positions are adjusted so nothing moves.
+
+## Types
+
+| Type                          | What it is                                   | Converts to                         |
+| ----------------------------- | -------------------------------------------- | ----------------------------------- |
+| [`root`](#root)               | The app's window area. The top of the tree   | The page                            |
+| [`view`](#view)               | A container or a shape                       | `<div>`                             |
+| [`text`](#text)               | A piece of text                              | `<div>` with text                   |
+| [`input`](#input)             | A text input or a picker                     | `<input>`, `<textarea>`, `<select>` |
+| [`checkbox`](#controls)       | A checkbox                                   | `<input type="checkbox">`           |
+| [`radio`](#controls)          | A radio button                               | `<input type="radio">`              |
+| [`switch`](#controls)         | An on/off switch                             | `<input type="checkbox">`           |
+| [`slider`](#controls)         | A slider                                     | `<input type="range">`              |
+| [`progress`](#controls)       | A progress indicator                         | `<progress>`                        |
+| [`image`](#image)             | An image                                     | `<img>`                             |
+| [`placeholder`](#placeholder) | Content with no structure, or a blocked view | A labelled box                      |
+
+The last column is a summary. [rrweb mapping](/format/rrweb-mapping) has the rules.
+
+### root
+
+The area the app can draw in. There is exactly one, at the top of every full snapshot.
+
+1. Its `width` and `height` equal those of the meta event before it.
+2. Its children are the app's windows, from back to front: first the main content, then every dialog, sheet, menu and popup that is open. Each is a `view`.
+3. System UI that the app does not draw, such as the status bar and the keyboard, is not recorded.
+
+### view
+
+A rectangle that can have a background, a border, rounded corners and children. Layout containers, cards, buttons and dividers are all views.
+
+#### Scrolling
+
+A view that scrolls is recorded in one of two ways, depending on how the toolkit builds it.
+
+**A view whose content is laid out whole**, such as a scrolling column, has two more properties.
+
+| Property             | Type   | Meaning                                                  |
+| -------------------- | ------ | -------------------------------------------------------- |
+| `scrollX`, `scrollY` | number | How far the content has moved left and up from its start |
+
+1. A view is a scrolling wireframe when it has `scrollX` or `scrollY`. A missing one of the two is 0.
+2. A scrolling wireframe always cuts its children off at its edges.
+3. Its children are positioned in the content, as [Coordinates](#coordinates) says. Scrolling changes `scrollX` and `scrollY` and does not change the children.
+4. After the snapshot, scrolling is reported with [scroll events](/format/events#scroll), not with UI changes.
+
+**A list that creates its items only when they come into view**, such as a lazy column, a lazy grid or a pager, is recorded as an ordinary view.
+
+5. It has no `scrollX` and no `scrollY`, and it has `clip` set.
+6. Its items are positioned where they are drawn, measured from the top left corner of the list.
+7. Scrolling is reported with [UI changes](/format/events#ui-change): items that move get a new `x` or `y`, items that come into view are added, and items that leave are removed. No scroll event is emitted for it.
+
+> **This part is expected to change.** Recording a lazy list by new positions costs more data and replays in steps. It is the v1 rule because a lazy list does not tell an SDK how far its content has moved. Moving lazy lists to scroll events, like every other scrolling view, is planned work.
+
+### text
+
+| Property     | Type            | Required | Meaning                                              |
+| ------------ | --------------- | -------- | ---------------------------------------------------- |
+| `text`       | string          | yes      | The text shown. The masked text when `masked` is set |
+| `masked`     | `true`          | no       | The text was masked. Left out when it was not        |
+| `lineBreaks` | list of numbers | no       | Where each line after the first begins               |
+| `spans`      | list of spans   | no       | Parts of the text that look different from the rest  |
+
+1. `width` and `height` are the box the text was laid out in.
+2. Text that the device cut short, for example with an ellipsis, SHOULD be recorded as it was shown.
+3. The wireframe's `style` is the style of the whole text. A span changes it for part of the text.
+
+#### Offsets
+
+`lineBreaks` and spans point into `text` with offsets. An offset counts UTF-16 code units from the start of `text`, beginning at 0. This is how Kotlin, Dart and JavaScript already index a string.
+
+#### Line breaks
+
+1. `lineBreaks` holds the offset of the first character of every line after the first, in order. A text on one line has no `lineBreaks`.
+2. An SDK SHOULD record `lineBreaks` for every text that takes more than one line, so the replay breaks lines where the device did.
+3. A line break that is already in `text` as a newline character is listed as well.
+
+#### Spans
+
+A span gives part of the text its own look.
+
+| Property | Type   | Required | Meaning                                                                               |
+| -------- | ------ | -------- | ------------------------------------------------------------------------------------- |
+| `start`  | number | yes      | Offset of the first character of the span                                             |
+| `end`    | number | yes      | Offset just after the last character of the span                                      |
+| `style`  | object | no       | The [text style](#for-text-and-inputs) properties that differ, plus `backgroundColor` |
+| `link`   | `true` | no       | This part of the text is a link. Its address is not recorded                          |
+
+1. Spans are listed in order of `start`. Spans MAY overlap; where two set the same property, the later one in the list wins.
+2. A span changes only how text looks. It never changes `text`.
+
+#### Masked text
+
+1. `lineBreaks` and `spans` describe the masked text.
+2. If masking changed the length of the text, an SDK MUST leave out `lineBreaks` and `spans`, because their offsets no longer fit. The built-in mask keeps the length, so this only happens with a developer's own `maskTextFn`.
+
+### input
+
+A view the user types into, or a picker that shows one chosen value.
+
+| Property    | Type   | Required | Meaning                                                                               |
+| ----------- | ------ | -------- | ------------------------------------------------------------------------------------- |
+| `inputType` | string | yes      | An [input kind](/api/options#input-kinds), or `password`                              |
+| `value`     | string | yes      | The current value. The masked value when `masked` is set. Empty when nothing is typed |
+| `masked`    | `true` | no       | The value was masked. Left out when it was not                                        |
+
+1. The label, hint and icons of an input are ordinary wireframes. They are the input's children, or they sit beside it, as the toolkit lays them out.
+2. The cursor and a text selection are not recorded in v1.
+3. After the snapshot, a change to `value` is reported with an [input event](/format/events#input).
+
+### Controls
+
+| Type       | Property     | Type    | Meaning                                                  |
+| ---------- | ------------ | ------- | -------------------------------------------------------- |
+| `checkbox` | `checked`    | boolean | Whether it is ticked                                     |
+| `radio`    | `checked`    | boolean | Whether it is chosen                                     |
+| `switch`   | `checked`    | boolean | Whether it is on                                         |
+| `slider`   | `value`      | number  | The current value                                        |
+| `slider`   | `min`, `max` | number  | The ends of the range                                    |
+| `progress` | `value`      | number  | From 0 to 1. Left out when the indicator shows no amount |
+| `progress` | `shape`      | string  | `linear` or `circular`                                   |
+
+1. Toolkits draw these controls themselves, so their look has no structure to record. The type and the value are what is recorded, and the replay draws a control of its own.
+2. A checkbox that is neither on nor off is recorded as not ticked in v1.
+3. After the snapshot, a change to `checked` or to a slider's `value` is reported with an [input event](/format/events#input). A change to a progress `value` is a [UI change](/format/events#ui-change).
+4. The state of a control is not masked. A developer who needs to hide one blocks it.
+
+### image
+
+| Property | Type   | Required | Meaning                                                                              |
+| -------- | ------ | -------- | ------------------------------------------------------------------------------------ |
+| `src`    | string | no       | The URL of a network image                                                           |
+| `fit`    | string | no       | How the picture fills the box: `contain`, `cover` or `fill`. `contain` when left out |
+
+1. An image loaded from the network is recorded with its URL ([decision 0006](/architecture/decisions/0006-structure-only-no-pixels)), after `transformImageUrlFn` has seen it ([Privacy](/api/privacy#image-urls)).
+2. Any other image has no `src`: an image bundled in the app, an icon, or a picture made at run time. The replay shows an empty image box of the same size and shape. Recording the paths of icons is planned work and is not part of v1.
+3. An SDK MUST NOT put pixels in `src`, in any encoding.
+
+### placeholder
+
+Stands in for content that is not recorded.
+
+| Property | Type   | Required | Meaning                            |
+| -------- | ------ | -------- | ---------------------------------- |
+| `label`  | string | no       | A short word saying what was there |
+
+1. Content with no structure to record becomes a placeholder: a map, a video, a camera preview, a web view, a custom drawing.
+2. A blocked view becomes a placeholder ([Privacy](/api/privacy#block)).
+3. A placeholder has no children.
+4. An SDK SHOULD use one of these labels: `blocked`, `map`, `video`, `camera`, `web`, `drawing`. Any other short word is allowed.
+
+## Style
+
+Every style property is optional. A property that is left out has the value in the last column.
+
+### For every wireframe
+
+| Property             | Type                             | Meaning                                                                                                    | When left out |
+| -------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------- |
+| `backgroundColor`    | color                            | Fills the box                                                                                              | Transparent   |
+| `opacity`            | number from 0 to 1               | Applies to the wireframe and everything inside it                                                          | 1             |
+| `borderWidth`        | number                           | Width of a line drawn inside the edge of the box                                                           | 0             |
+| `borderColor`        | color                            | Color of that line                                                                                         | Black         |
+| `borderRadius`       | number, or four numbers          | Corner radius. Four numbers are top left, top right, bottom right, bottom left                             | 0             |
+| `clip`               | `true`                           | Children are cut off at the edges of the box, rounded corners included                                     | Not cut off   |
+| `backgroundGradient` | [gradient](#gradients)           | Fills the box with colors that change from one to the next                                                 | None          |
+| `shadow`             | [shadow](#shadows)               | A shadow behind the box                                                                                    | None          |
+| `elevation`          | number                           | How far the view is raised above what is behind it, when the platform knows that and not the shadow itself | 0             |
+| `transform`          | [transform](#rotation-and-scale) | Turns or resizes the wireframe and everything inside it                                                    | None          |
+
+A shape that is not a rectangle with rounded corners is recorded by the rounded rectangle closest to it. A circle is a square box with a radius of half its width.
+
+#### Gradients
+
+| Property     | Type                 | Required     | Meaning                                                                |
+| ------------ | -------------------- | ------------ | ---------------------------------------------------------------------- |
+| `type`       | `linear` or `radial` | yes          | The kind of gradient                                                   |
+| `stops`      | list of stops        | yes          | At least two. Each has an `offset` from 0 to 1 and a `color`, in order |
+| `from`, `to` | two numbers each     | for `linear` | Where the gradient starts and ends: `[x, y]` as fractions of the box   |
+| `center`     | two numbers          | for `radial` | The middle of the gradient: `[x, y]` as fractions of the box           |
+| `radius`     | number               | for `radial` | How far the gradient reaches from its middle, in points                |
+
+1. `[0, 0]` is the top left corner of the box and `[1, 1]` is the bottom right.
+2. A wireframe with both `backgroundColor` and `backgroundGradient` is filled with the color first and the gradient over it.
+3. A gradient of any other kind, such as one that sweeps around a point, is recorded as `backgroundColor` with its first color.
+
+#### Shadows
+
+| Property             | Type   | Required | Meaning                                             |
+| -------------------- | ------ | -------- | --------------------------------------------------- |
+| `color`              | color  | yes      | Color of the shadow                                 |
+| `offsetX`, `offsetY` | number | no       | How far it is moved right and down. 0 when left out |
+| `blur`               | number | yes      | How soft its edge is                                |
+
+1. An SDK records `shadow` when the platform tells it the shadow that is drawn, and `elevation` when the platform tells it only how far the view is raised. It records one of the two, never both.
+2. For `elevation`, the replay draws a shadow of its own. It will not match the device exactly.
+3. A shadow follows the box and its `borderRadius`.
+
+#### Rotation and scale
+
+| Property             | Type   | Required | Meaning                                                                   |
+| -------------------- | ------ | -------- | ------------------------------------------------------------------------- |
+| `rotation`           | number | no       | Degrees, clockwise. 0 when left out                                       |
+| `scaleX`, `scaleY`   | number | no       | 1 is the original size. 1 when left out                                   |
+| `originX`, `originY` | number | no       | The point that stays in place, as fractions of the box. 0.5 when left out |
+
+1. A wireframe with a `transform` is recorded with the position and size it has before the transform. The replay applies the transform.
+2. A move that a platform expresses as a transform is recorded in `x` and `y`, not here.
+3. Turning in three dimensions is not recorded.
+
+### For text and inputs
+
+| Property         | Type                                                      | Meaning                                                             | When left out  |
+| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------------- | -------------- |
+| `color`          | color                                                     | Color of the text                                                   | Black          |
+| `fontSize`       | number                                                    | Size of the text                                                    | 14             |
+| `fontWeight`     | number from 100 to 900                                    | 400 is regular, 700 is bold                                         | 400            |
+| `fontStyle`      | `italic`                                                  | Slanted text                                                        | Upright        |
+| `fontFamily`     | string                                                    | The font's name, or `sans-serif`, `serif` or `monospace`            | `sans-serif`   |
+| `textAlign`      | `left`, `center`, `right` or `justify`                    | How lines sit in the box. An SDK records the side, not start or end | `left`         |
+| `lineHeight`     | number                                                    | Distance from one line to the next                                  | The font's own |
+| `textDecoration` | `underline`, `line-through` or both, separated by a space | Lines drawn on the text                                             | None           |
+
+### Not recorded in v1
+
+- Gradients other than linear and radial ones.
+- Turning in three dimensions.
+- Blur and other drawing effects.
+- The paths of icons and other vector drawings. This is planned work.
+
+## Masking in wireframes
+
+1. A masked `text` or `value` holds the masked string, and the wireframe has `masked` set to `true` ([Privacy](/api/privacy#mask-and-unmask)).
+2. `masked` MUST be set whenever the string was changed by masking, so a replay can show that something was hidden.
+3. Masking changes only `text` and `value`. Position, size and style are recorded as they are.

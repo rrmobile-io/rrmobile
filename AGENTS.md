@@ -18,6 +18,7 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 
 - New feature: copy `specs/features/_template.md` to `specs/features/NNN-name.md` with `status: draft`, and get it approved before building.
 - If behavior, the wireframe format or a public API changes, update the spec in the same change.
+- The SDK API follows rrweb's `record` API. When you add or change an option, method or event, update `specs/api/rrweb-parity.md` in the same change, and follow `.agents/skills/rrweb-sync/SKILL.md` when rrweb publishes a new release.
 - The SDKs share no code. Never import from one SDK into another. The one exception is `sdks/react-native`, which depends on the published Android and iOS SDKs.
 - SDKs never capture screenshots or bitmaps.
 - Each SDK builds with its platform's own tool: Gradle, Swift Package Manager, Flutter, pnpm. Do not add Turborepo, Nx, Bazel or wrapper `package.json` files around native projects.
@@ -54,9 +55,9 @@ work/           private plans and notes; never published
 sdks/           android/  ios/  flutter/  react-native/
 apps/           example apps for testing the SDKs, one folder per <platform>-<variant>
 converter/      wireframe format -> rrweb events
-.agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean
+.agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/rrweb-sync follows rrweb releases
 .githooks/      local git hooks that format Markdown and run the repo check: pre-commit, post-commit, pre-push
-.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests
+.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, and the rrweb check once a week
 ```
 
 ## Commands
@@ -66,4 +67,5 @@ converter/      wireframe format -> rrweb events
 - `pnpm install` once, then `pnpm docs:dev` to preview the spec site with drafts included.
 - `pnpm docs:build` builds the publishable site. Pages with `status: draft` are left out.
 - `pnpm format` formats all Markdown files with Prettier; `pnpm format:check` only reports them.
+- `pnpm rrweb:check` compares `specs/api/rrweb-parity.md` with rrweb's recording interface and reports a newer rrweb release. It needs network access.
 - SDK and converter build and test commands are not defined yet. Add them here when the first SDK exists.
