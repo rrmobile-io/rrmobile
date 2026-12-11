@@ -125,7 +125,7 @@ fun SettingsSheet(onDismiss: () -> Unit) {
                     Text(text = "SDK not connected", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "The Android SDK does not exist yet. These controls turn on when it is added from sdks/android.",
+                        text = "This app does not use the Android SDK yet. These controls turn on when it is connected to sdks/android.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

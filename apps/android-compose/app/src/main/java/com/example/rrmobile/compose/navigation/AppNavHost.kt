@@ -11,6 +11,11 @@ import androidx.navigation.compose.rememberNavController
 import com.example.rrmobile.compose.catalog.CatalogScreen
 import com.example.rrmobile.compose.catalog.buttons.ButtonsSectionScreen
 import com.example.rrmobile.compose.catalog.input.TextInputSectionScreen
+import com.example.rrmobile.compose.catalog.layout.LayoutSectionScreen
+import com.example.rrmobile.compose.catalog.layout.WindowInsetsScreen
+import com.example.rrmobile.compose.catalog.scrolling.CollapsingBarScreen
+import com.example.rrmobile.compose.catalog.scrolling.LongListScreen
+import com.example.rrmobile.compose.catalog.scrolling.ScrollingSectionScreen
 import com.example.rrmobile.compose.catalog.selection.SelectionSectionScreen
 import com.example.rrmobile.compose.catalog.surfaces.SurfacesSectionScreen
 import com.example.rrmobile.compose.catalog.text.TextSectionScreen
@@ -27,6 +32,13 @@ object Routes {
     const val CatalogButtons = "catalog/buttons"
     const val CatalogSelection = "catalog/selection"
     const val CatalogSurfaces = "catalog/surfaces"
+    const val CatalogLayout = "catalog/layout"
+    const val CatalogScrolling = "catalog/scrolling"
+
+    // Demos that need the whole window have a screen of their own, opened from their catalog row.
+    const val DemoInsets = "catalog/layout/insets"
+    const val DemoLongList = "catalog/scrolling/long-list"
+    const val DemoCollapsingBar = "catalog/scrolling/collapsing-bar"
 }
 
 /**
@@ -79,6 +91,30 @@ fun AppNavHost() {
         }
         composable(Routes.CatalogSurfaces) {
             SurfacesSectionScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogLayout) {
+            LayoutSectionScreen(
+                onBack = goBack,
+                onOpenSettings = openSettings,
+                onOpenInsets = { navController.navigate(Routes.DemoInsets) },
+            )
+        }
+        composable(Routes.DemoInsets) {
+            WindowInsetsScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogScrolling) {
+            ScrollingSectionScreen(
+                onBack = goBack,
+                onOpenSettings = openSettings,
+                onOpenLongList = { navController.navigate(Routes.DemoLongList) },
+                onOpenCollapsingBar = { navController.navigate(Routes.DemoCollapsingBar) },
+            )
+        }
+        composable(Routes.DemoLongList) {
+            LongListScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.DemoCollapsingBar) {
+            CollapsingBarScreen(onBack = goBack, onOpenSettings = openSettings)
         }
     }
 
