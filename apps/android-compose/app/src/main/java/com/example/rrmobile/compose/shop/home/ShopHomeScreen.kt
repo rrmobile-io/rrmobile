@@ -31,11 +31,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,8 +42,6 @@ import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -63,12 +57,14 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.rrmobile.compose.R
 import com.example.rrmobile.compose.shop.LocalShopState
+import com.example.rrmobile.compose.shop.ShopTab
 import com.example.rrmobile.compose.shop.components.ProductCard
 import com.example.rrmobile.compose.shop.components.ShopImage
+import com.example.rrmobile.compose.shop.components.ShopTabBar
 import com.example.rrmobile.compose.shop.components.ShopWordmark
 import com.example.rrmobile.compose.shop.data.DemoImages
+import com.example.rrmobile.compose.shop.data.ShopAccount
 import com.example.rrmobile.compose.shop.data.ShopData
-import kotlinx.coroutines.launch
 
 private data class Hero(val slot: String, val kicker: String, val title: String, val categoryId: String)
 
@@ -90,18 +86,13 @@ fun ShopHomeScreen(
     onBack: () -> Unit,
     onOpenProduct: (Int, String) -> Unit,
     onOpenListing: (String?) -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenBag: () -> Unit,
+    onOpenTab: (ShopTab) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val shopState = LocalShopState.current
     var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val notYet: (String) -> Unit = { what ->
-        scope.launch {
-            snackbarHostState.currentSnackbarData?.dismiss()
-            snackbarHostState.showSnackbar("$what arrives in batch 2.")
-        }
-    }
 
     val gridProducts = ShopData.featured.filter { selectedCategory == null || it.categoryId == selectedCategory }
 
@@ -115,10 +106,10 @@ fun ShopHomeScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { notYet("Search") }, modifier = Modifier.testTag("SHP-04-search")) {
+                    IconButton(onClick = onOpenSearch, modifier = Modifier.testTag("SHP-04-search")) {
                         Icon(painter = painterResource(R.drawable.ic_search), contentDescription = "Search")
                     }
-                    IconButton(onClick = { notYet("The bag") }, modifier = Modifier.testTag("SHP-04-bag")) {
+                    IconButton(onClick = onOpenBag, modifier = Modifier.testTag("SHP-04-bag")) {
                         BagIcon(count = shopState.bagCount)
                     }
                     IconButton(onClick = onOpenSettings) {
@@ -132,13 +123,8 @@ fun ShopHomeScreen(
             )
         },
         bottomBar = {
-            ShopBottomBar(
-                bagCount = shopState.bagCount,
-                wishlistCount = shopState.favorites.size,
-                onNotYet = notYet,
-            )
+            ShopTabBar(selected = ShopTab.Home, onSelect = onOpenTab)
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         LazyVerticalGrid(
@@ -157,7 +143,7 @@ fun ShopHomeScreen(
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    text = "Hello, guest.",
+                    text = if (shopState.signedIn) "Hello, ${ShopAccount.customer.firstName}." else "Hello, guest.",
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.padding(top = 8.dp, bottom = 12.dp),
                 )
@@ -404,53 +390,5 @@ private fun PromoBanner(onClick: () -> Unit) {
                 imagePadding = 8.dp,
             )
         }
-    }
-}
-
-/** NAV-06: four destinations with badges. Only Home is built; the others arrive in batch 2. */
-@Composable
-private fun ShopBottomBar(bagCount: Int, wishlistCount: Int, onNotYet: (String) -> Unit) {
-    NavigationBar(modifier = Modifier.testTag("SHP-04-navigation")) {
-        NavigationBarItem(
-            selected = true,
-            onClick = {},
-            icon = { Icon(painter = painterResource(R.drawable.ic_home), contentDescription = null) },
-            label = { Text(text = "Home") },
-            modifier = Modifier.testTag("SHP-04-tab-home"),
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = { onNotYet("Search") },
-            icon = { Icon(painter = painterResource(R.drawable.ic_search), contentDescription = null) },
-            label = { Text(text = "Search") },
-            modifier = Modifier.testTag("SHP-04-tab-search"),
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = { onNotYet("The bag") },
-            icon = {
-                BadgedBox(
-                    badge = {
-                        if (bagCount > 0) Badge(containerColor = MaterialTheme.colorScheme.tertiary) { Text(text = bagCount.toString()) }
-                    },
-                ) {
-                    Icon(painter = painterResource(R.drawable.ic_shopping_bag), contentDescription = null)
-                }
-            },
-            label = { Text(text = "Bag") },
-            modifier = Modifier.testTag("SHP-04-tab-bag"),
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = { onNotYet("Your profile") },
-            icon = {
-                // A dot badge: something is saved in the wishlist.
-                BadgedBox(badge = { if (wishlistCount > 0) Badge(containerColor = MaterialTheme.colorScheme.tertiary) }) {
-                    Icon(painter = painterResource(R.drawable.ic_person), contentDescription = null)
-                }
-            },
-            label = { Text(text = "Profile") },
-            modifier = Modifier.testTag("SHP-04-tab-profile"),
-        )
     }
 }

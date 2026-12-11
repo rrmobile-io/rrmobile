@@ -2,7 +2,7 @@
 
 An Android example app built with Jetpack Compose, for testing `sdks/android`. It has two parts: a realistic shop flow, and a catalog of every Compose element.
 
-**Status: batch 1, the first half of the shop.** Builds with no compiler warnings (checked with a build from nothing; batch 0 had 5 deprecation warnings that an earlier build hid, now fixed). Every part listed below was checked on 2026-12-11 on Android 17 (API 37.1) and Android 10 (API 29) emulators.
+**Status: batch 2, the whole shop.** Builds with no compiler warnings, checked with a build from nothing. Every part listed below was checked on 2026-12-11 on Android 17 (API 37.1) and Android 10 (API 29) emulators.
 
 - What the app must contain: [`work/android-compose-app/elements.md`](../../work/android-compose-app/elements.md)
 - Decisions, shop screens, photo plan and build batches: [`work/android-compose-app/app-plan.md`](../../work/android-compose-app/app-plan.md)
@@ -11,13 +11,15 @@ An Android example app built with Jetpack Compose, for testing `sdks/android`. I
 
 ## What is in the app so far
 
-| Part           | What works                                                                                                                                                                       |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Home           | Two entry cards: Shop and Catalog                                                                                                                                                |
-| Shop           | Login (SHP-01), sign-up (SHP-02), forgot password (SHP-03), shop home (SHP-04), product listing (SHP-05) and product details (SHP-07). Search, bag and profile arrive in batch 2 |
-| Catalog        | The section list, and the Text section (TXT-01 to TXT-13)                                                                                                                        |
-| Settings sheet | Light, dark and system theme; dynamic color; right-to-left layout; font scale                                                                                                    |
-| SDK panel      | Placeholder only. It says "SDK not connected" until `sdks/android` exists                                                                                                        |
+| Part           | What works                                                                                                                                                                                                                                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home           | Two entry cards: Shop and Catalog                                                                                                                                                                                                                                                                                               |
+| Shop           | Every screen: login (SHP-01), sign-up (SHP-02), forgot password (SHP-03), home (SHP-04), product listing (SHP-05), search with filters and search by photo (SHP-06), product details (SHP-07), bag (SHP-08), checkout (SHP-09), profile and settings (SHP-10) and store locator (SHP-11). You can log in or continue as a guest |
+| Catalog        | The section list, and the Text section (TXT-01 to TXT-13)                                                                                                                                                                                                                                                                       |
+| Settings sheet | Light, dark and system theme; dynamic color; right-to-left layout; font scale                                                                                                                                                                                                                                                   |
+| SDK panel      | Placeholder only. It says "SDK not connected" until `sdks/android` exists                                                                                                                                                                                                                                                       |
+
+Log-in is pretend: any email with an @ and a password of 6 or more characters works, and the shop then shows the same fake customer. The bag starts with two items, so checkout can be tried at once. At payment, "Use the test card" fills the well-known test number 4242 4242 4242 4242. No order is sent anywhere.
 
 ## Open and run
 
@@ -47,17 +49,32 @@ Set in `gradle/libs.versions.toml`, `gradle/wrapper/gradle-wrapper.properties` a
 | Navigation 3                       | 1.2.2                                           |
 | Coil                               | 3.7.0                                           |
 | Media3                             | 1.11.1                                          |
+| CameraX                            | 1.7.0                                           |
+| Lottie for Compose                 | 6.7.1                                           |
+| ConstraintLayout for Compose       | 1.1.2                                           |
+| Maps for Compose                   | 9.0.1                                           |
 | Minimum Android version            | Android 7 (API 24)                              |
 | Compile SDK                        | API 37.1. Compose 1.13, from this BOM, needs it |
 | Target SDK                         | API 37                                          |
 
 Kotlin support is built into the Android Gradle plugin, so the project does not apply the `org.jetbrains.kotlin.android` plugin. The Kotlin serialization plugin is applied because Navigation 3 saves the shop's back stack.
 
-### Network
+### Permissions
 
-The shop loads its photos from the internet, so the app asks for the INTERNET permission. Nothing else uses the network. Every photo URL is in one file, `shop/data/DemoImages.kt`; change its base URL and paths to use your own photos.
+- **INTERNET.** The shop loads its photos from the internet. Every photo URL is in one file, `shop/data/DemoImages.kt`; change its base URL and paths to use your own photos.
+- **CAMERA.** Search by photo shows a live camera preview. The app asks for the camera only on that screen, when you tap "Allow camera". No picture is taken or saved; the shutter returns fixed results.
 
 On Android 10, if the shop's photos stay blank after you installed over an older build of this app, uninstall it and install again. That Android version applies a newly added permission only after a reinstall or a restart.
+
+### Map key
+
+The store locator shows a map only when a Google Maps key is set. Without one the app builds and runs, and the store locator shows a "no map key" notice above the list of stores. To show the map, add a Maps SDK for Android key to `apps/android-compose/local.properties`, which is never committed:
+
+```properties
+MAPS_API_KEY=your-key
+```
+
+Then build again. Gradle passes the key to the manifest and sets `BuildConfig.HAS_MAPS_KEY`; no code changes.
 
 ## Building from the command line
 
@@ -82,7 +99,9 @@ app/src/main/java/com/example/rrmobile/compose/
   home/                             home screen
   shop/                             the realistic shop flow, one package per screen; its
                                     screens use Navigation 3 (ShopNavigation.kt)
-  shop/data/                        the fake shop data and DemoImages.kt, every image URL
+  shop/data/                        the fake shop data, the fake account (ShopAccount.kt) and
+                                    DemoImages.kt, every image URL
+  shop/components/                  pieces shared by shop screens: tab bar, quantity stepper
   catalog/                          the section list, shared pieces, one package per section
   settings/                         app settings and the settings and SDK sheet
   ui/theme/, ui/components/         colors, type, shapes, shared components
@@ -92,6 +111,7 @@ app/src/main/java/com/example/rrmobile/compose/
 
 - Every catalog element is wrapped in `Element(id = "TXT-01", ...)`. The ID matches a row in `elements.md` and is also the element's test tag.
 - Shop screens use test tags that start with their screen ID, such as `SHP-01-email`.
-- All data is fake and fixed. No real brands, people or card numbers. Shop data is in `shop/data/ShopData.kt`.
-- The product video is a silent clip made for this app (`res/raw/product_clip.mp4`), and the size guide is a bundled page (`assets/size_guide.html`).
+- All data is fake and fixed. No real brands, people or card numbers. Products are in `shop/data/ShopData.kt`; the customer, orders, stores and promo codes are in `shop/data/ShopAccount.kt`.
+- The promo code field is not masked, on purpose (decision 16 in the plan).
+- The product video is a silent clip made for this app (`res/raw/product_clip.mp4`), the size guide is a bundled page (`assets/size_guide.html`), and the order confirmation animation is a Lottie file made for this app (`res/raw/order_confirmed.json`).
 - Icons are vector drawables in `res/drawable`. The app does not depend on an icon library.

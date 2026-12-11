@@ -4,11 +4,13 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -19,12 +21,26 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
+import com.example.rrmobile.compose.shop.bag.BagScreen
+import com.example.rrmobile.compose.shop.checkout.CheckoutScreen
+import com.example.rrmobile.compose.shop.data.Order
+import com.example.rrmobile.compose.shop.data.OrderStatus
+import com.example.rrmobile.compose.shop.data.Product
+import com.example.rrmobile.compose.shop.data.PromoCode
+import com.example.rrmobile.compose.shop.data.ShopData
 import com.example.rrmobile.compose.shop.details.ProductDetailsScreen
 import com.example.rrmobile.compose.shop.forgot.ForgotPasswordScreen
 import com.example.rrmobile.compose.shop.home.ShopHomeScreen
 import com.example.rrmobile.compose.shop.listing.ProductListingScreen
 import com.example.rrmobile.compose.shop.login.LoginScreen
+import com.example.rrmobile.compose.shop.profile.ProfileScreen
+import com.example.rrmobile.compose.shop.search.PhotoSearchScreen
+import com.example.rrmobile.compose.shop.search.SearchScreen
 import com.example.rrmobile.compose.shop.signup.SignUpScreen
+import com.example.rrmobile.compose.shop.stores.StoreLocatorScreen
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.serialization.Serializable
 
 /**
@@ -58,16 +74,155 @@ sealed interface ShopKey : NavKey {
      */
     @Serializable
     data class Details(val productNumber: Int, val from: String) : ShopKey
+
+    /** [expand] opens the full-screen search right away, as the search button on the home screen does. */
+    @Serializable
+    data class Search(val expand: Boolean = false) : ShopKey
+
+    @Serializable
+    data object PhotoSearch : ShopKey
+
+    @Serializable
+    data object Bag : ShopKey
+
+    @Serializable
+    data object Checkout : ShopKey
+
+    @Serializable
+    data object Profile : ShopKey
+
+    /** [choosing] is true when the checkout asks for a pick-up store. */
+    @Serializable
+    data class StoreLocator(val choosing: Boolean = false) : ShopKey
 }
 
-/** What the shop remembers while it is open: the bag count and the wishlist. Memory only. */
+/** The four destinations of the shop's bottom navigation bar (NAV-06). */
+enum class ShopTab { Home, Search, Bag, Profile }
+
+/** One row of the bag: a product in one colour and size. */
+@Immutable
+data class BagLine(
+    val id: Int,
+    val productNumber: Int,
+    val color: String,
+    val size: String,
+    val quantity: Int,
+) {
+    val product: Product get() = ShopData.product(productNumber)
+    val total: Int get() = product.price * quantity
+}
+
+/**
+ * What the shop remembers while the app runs: the bag, the wishlist, orders placed in this run and
+ * recent searches. Memory only, kept across rotation with `retain`, so every launch starts the same.
+ */
 @Stable
 class ShopState {
-    var bagCount by mutableIntStateOf(0)
+    val bag = mutableStateListOf<BagLine>()
     val favorites = mutableStateSetOf<Int>()
+
+    /** Orders the signed-in customer placed while the app runs, newest first. Past orders are in ShopAccount. */
+    val orders = mutableStateListOf<Order>()
+
+    /** The order placed last, signed in or not, for the checkout's confirmation. */
+    var lastOrder by mutableStateOf<Order?>(null)
+    val recentSearches = mutableStateListOf("linen dress", "tote")
+    var promoCode by mutableStateOf<PromoCode?>(null)
+
+    /** What a photo search found, waiting for the search screen to show it. */
+    var photoSearchQuery by mutableStateOf<String?>(null)
+
+    /** The store the checkout's pick-up option uses, chosen on the store locator. */
+    var pickUpStoreId by mutableStateOf<String?>(null)
+
+    /** False for a guest. A signed-in customer is always the demo customer in ShopAccount. */
+    var signedIn by mutableStateOf(false)
+
+    private var nextLineId = 1
+    private var ordersPlaced = 0
+
+    init {
+        // The bag is not empty on the first visit: a signed-in customer left two things in it.
+        addToBag(productNumber = 3, color = ShopData.product(3).colors.first().name, size = "M", quantity = 1)
+        addToBag(productNumber = 19, color = ShopData.product(19).colors.first().name, size = "One size", quantity = 1)
+    }
+
+    val bagCount: Int get() = bag.sumOf { it.quantity }
+    val subtotal: Int get() = bag.sumOf { it.total }
 
     fun toggleFavorite(productNumber: Int) {
         if (!favorites.remove(productNumber)) favorites.add(productNumber)
+    }
+
+    /** Adds to the bag, joining a row with the same product, colour and size. Returns the row's id. */
+    fun addToBag(productNumber: Int, color: String, size: String, quantity: Int): Int {
+        val index = bag.indexOfFirst { it.productNumber == productNumber && it.color == color && it.size == size }
+        if (index >= 0) {
+            val line = bag[index]
+            bag[index] = line.copy(quantity = (line.quantity + quantity).coerceAtMost(MAX_QUANTITY))
+            return line.id
+        }
+        val line = BagLine(nextLineId++, productNumber, color, size, quantity)
+        bag.add(line)
+        return line.id
+    }
+
+    /** Undoes [addToBag]: takes [quantity] off the row, and removes the row when nothing is left. */
+    fun takeFromBag(lineId: Int, quantity: Int) {
+        val index = bag.indexOfFirst { it.id == lineId }
+        if (index < 0) return
+        val left = bag[index].quantity - quantity
+        if (left > 0) bag[index] = bag[index].copy(quantity = left) else bag.removeAt(index)
+    }
+
+    fun setQuantity(lineId: Int, quantity: Int) {
+        val index = bag.indexOfFirst { it.id == lineId }
+        if (index >= 0) bag[index] = bag[index].copy(quantity = quantity.coerceIn(1, MAX_QUANTITY))
+    }
+
+    /** Removes a row and returns where it was, so the caller can offer Undo. */
+    fun removeFromBag(lineId: Int): Pair<Int, BagLine>? {
+        val index = bag.indexOfFirst { it.id == lineId }
+        if (index < 0) return null
+        return index to bag.removeAt(index)
+    }
+
+    /**
+     * Puts a removed row back. It gets a new id: the list keeps each row's saved swipe state by id,
+     * so the old id would bring the row back already swiped away.
+     */
+    fun restoreToBag(index: Int, line: BagLine) {
+        bag.add(index.coerceIn(0, bag.size), line.copy(id = nextLineId++))
+    }
+
+    fun recordSearch(query: String) {
+        val clean = query.trim().lowercase()
+        if (clean.isEmpty()) return
+        recentSearches.remove(clean)
+        recentSearches.add(0, clean)
+        while (recentSearches.size > MAX_RECENT_SEARCHES) recentSearches.removeAt(recentSearches.lastIndex)
+    }
+
+    /** Turns the bag into an order with today's date, then empties the bag. */
+    fun placeOrder(total: Int): Order {
+        val order = Order(
+            number = "RR-" + (10500 + ++ordersPlaced),
+            date = SimpleDateFormat("d MMM yyyy", Locale.US).format(Date()),
+            status = OrderStatus.Processing,
+            itemCount = bagCount,
+            total = total,
+        )
+        // A guest's order is not kept in the account's order list.
+        if (signedIn) orders.add(0, order)
+        lastOrder = order
+        bag.clear()
+        promoCode = null
+        return order
+    }
+
+    companion object {
+        const val MAX_QUANTITY = 9
+        private const val MAX_RECENT_SEARCHES = 5
     }
 }
 
@@ -105,15 +260,26 @@ fun ShopFlow(
     onOpenSettings: () -> Unit,
 ) {
     val backStack = rememberNavBackStack(ShopKey.Login)
-    val shopState = remember { ShopState() }
+    // retain, not remember: the bag must survive rotation, but not a new launch.
+    val shopState = retain { ShopState() }
 
     // Back from the top bar: one screen back, or out of the shop from its first screen.
     val goBack: () -> Unit = {
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) else onExit()
     }
-    val logIn: () -> Unit = { backStack.replaceAllWith(ShopKey.Home) }
+    val enter: (Boolean) -> Unit = { signedIn ->
+        shopState.signedIn = signedIn
+        backStack.replaceAllWith(ShopKey.Home)
+    }
+    val logIn: () -> Unit = { enter(true) }
     val openProduct: (Int, String) -> Unit = { number, from -> backStack.add(ShopKey.Details(number, from)) }
     val openListing: (String?) -> Unit = { categoryId -> backStack.add(ShopKey.Listing(categoryId)) }
+    val openTab: (ShopTab) -> Unit = { tab -> backStack.showTab(tab) }
+    val openBag: () -> Unit = { if (backStack.lastOrNull() != ShopKey.Bag) backStack.add(ShopKey.Bag) }
+    val logOut: () -> Unit = {
+        shopState.signedIn = false
+        backStack.replaceAllWith(ShopKey.Login)
+    }
 
     SharedTransitionLayout {
         CompositionLocalProvider(
@@ -130,6 +296,7 @@ fun ShopFlow(
                         LoginScreen(
                             onBack = goBack,
                             onLoggedIn = logIn,
+                            onContinueAsGuest = { enter(false) },
                             onSignUp = { backStack.add(ShopKey.SignUp) },
                             onForgotPassword = { backStack.add(ShopKey.ForgotPassword) },
                             onOpenSettings = onOpenSettings,
@@ -154,6 +321,9 @@ fun ShopFlow(
                             onBack = goBack,
                             onOpenProduct = openProduct,
                             onOpenListing = openListing,
+                            onOpenSearch = { backStack.showTab(ShopTab.Search, expand = true) },
+                            onOpenBag = openBag,
+                            onOpenTab = openTab,
                             onOpenSettings = onOpenSettings,
                         )
                     }
@@ -171,6 +341,66 @@ fun ShopFlow(
                             from = key.from,
                             onBack = goBack,
                             onOpenProduct = openProduct,
+                            onOpenBag = openBag,
+                            onOpenSettings = onOpenSettings,
+                        )
+                    }
+                    entry<ShopKey.Search> { key ->
+                        SearchScreen(
+                            expandAtStart = key.expand,
+                            onBack = goBack,
+                            onOpenProduct = openProduct,
+                            onSearchByPhoto = { backStack.add(ShopKey.PhotoSearch) },
+                            onOpenTab = openTab,
+                            onOpenSettings = onOpenSettings,
+                        )
+                    }
+                    entry<ShopKey.PhotoSearch> {
+                        PhotoSearchScreen(
+                            onBack = goBack,
+                            onResults = { query ->
+                                shopState.recordSearch(query)
+                                shopState.photoSearchQuery = query
+                                goBack()
+                            },
+                        )
+                    }
+                    entry<ShopKey.Bag> {
+                        BagScreen(
+                            onBack = goBack,
+                            onOpenProduct = openProduct,
+                            onCheckout = { backStack.add(ShopKey.Checkout) },
+                            onStartShopping = { openTab(ShopTab.Home) },
+                            onOpenTab = openTab,
+                            onOpenSettings = onOpenSettings,
+                        )
+                    }
+                    entry<ShopKey.Checkout> {
+                        CheckoutScreen(
+                            onBack = goBack,
+                            onChooseStore = { backStack.add(ShopKey.StoreLocator(choosing = true)) },
+                            onContinueShopping = { openTab(ShopTab.Home) },
+                            onViewOrders = { openTab(ShopTab.Profile) },
+                            onOpenSettings = onOpenSettings,
+                        )
+                    }
+                    entry<ShopKey.Profile> {
+                        ProfileScreen(
+                            onBack = goBack,
+                            onOpenStores = { backStack.add(ShopKey.StoreLocator()) },
+                            onLogOut = logOut,
+                            onOpenTab = openTab,
+                            onOpenSettings = onOpenSettings,
+                        )
+                    }
+                    entry<ShopKey.StoreLocator> { key ->
+                        StoreLocatorScreen(
+                            choosing = key.choosing,
+                            onBack = goBack,
+                            onChosen = { storeId ->
+                                shopState.pickUpStoreId = storeId
+                                goBack()
+                            },
                             onOpenSettings = onOpenSettings,
                         )
                     }
@@ -178,6 +408,29 @@ fun ShopFlow(
             )
         }
     }
+}
+
+/**
+ * Shows a bottom-bar tab. Tabs sit right above Home: whatever was opened on top of Home goes, so
+ * back from any tab returns to Home, and back from Home leaves the shop.
+ */
+private fun NavBackStack<NavKey>.showTab(tab: ShopTab, expand: Boolean = false) {
+    val home = indexOf(ShopKey.Home)
+    if (home < 0) return
+    val key: NavKey = when (tab) {
+        ShopTab.Home -> ShopKey.Home
+        ShopTab.Search -> ShopKey.Search(expand)
+        ShopTab.Bag -> ShopKey.Bag
+        ShopTab.Profile -> ShopKey.Profile
+    }
+    if (key == ShopKey.Home) {
+        while (size > home + 1) removeAt(lastIndex)
+        return
+    }
+    if (size == home + 2 && this[home + 1]::class == key::class) return
+    // Add first and then trim, so NavDisplay sees one change and animates it forward.
+    add(key)
+    while (size > home + 2) removeAt(home + 1)
 }
 
 /** Replaces the whole back stack in one step, so NavDisplay never sees it empty. */

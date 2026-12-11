@@ -1,9 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     // Navigation 3 saves the shop's back stack, so its keys are @Serializable.
     alias(libs.plugins.kotlin.serialization)
 }
+
+// Google Maps key (decision 17). It is read from local.properties, which is never committed.
+// Without it the store locator shows a "no map key" notice instead of the map.
+val mapsApiKey: String = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}.getProperty("MAPS_API_KEY", "").trim()
 
 android {
     namespace = "com.example.rrmobile.compose"
@@ -20,6 +29,9 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        buildConfigField("boolean", "HAS_MAPS_KEY", mapsApiKey.isNotEmpty().toString())
     }
 
     buildTypes {
@@ -35,6 +47,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -74,4 +87,13 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui.compose)
+
+    // Batch 2: the camera for search by photo (PLC-06), the checkout's confirmation
+    // animation (PLC-07), a ConstraintLayout screen (LAY-15) and the store map (PLC-04).
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.compose)
+    implementation(libs.lottie.compose)
+    implementation(libs.androidx.constraintlayout.compose)
+    implementation(libs.maps.compose)
 }

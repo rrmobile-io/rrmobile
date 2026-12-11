@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.rrmobile.compose.R
 import com.example.rrmobile.compose.shop.LocalShopState
+import com.example.rrmobile.compose.shop.ShopState
 import com.example.rrmobile.compose.shop.components.FavoriteToggle
 import com.example.rrmobile.compose.shop.components.PriceText
 import com.example.rrmobile.compose.shop.components.ProductCard
@@ -90,7 +91,6 @@ import com.example.rrmobile.compose.shop.home.BagIcon
 import com.example.rrmobile.compose.shop.sharedPhotoModifier
 import kotlinx.coroutines.launch
 
-private const val MAX_QUANTITY = 9
 private const val RELATED_FROM = "details-related"
 
 /** Shown under every product description. The same for all products (fake data). */
@@ -116,6 +116,7 @@ fun ProductDetailsScreen(
     from: String,
     onBack: () -> Unit,
     onOpenProduct: (Int, String) -> Unit,
+    onOpenBag: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val product = ShopData.product(productNumber)
@@ -136,13 +137,13 @@ fun ProductDetailsScreen(
                 return@launch
             }
             val added = quantity
-            shopState.bagCount += added
+            val lineId = shopState.addToBag(product.number, product.colors[colorIndex].name, chosenSize, added)
             val result = snackbarHostState.showSnackbar(
                 message = "Added $added × ${product.name} ($chosenSize) to your bag.",
                 actionLabel = "Undo",
                 duration = SnackbarDuration.Long,
             )
-            if (result == SnackbarResult.ActionPerformed) shopState.bagCount -= added
+            if (result == SnackbarResult.ActionPerformed) shopState.takeFromBag(lineId, added)
         }
     }
 
@@ -157,7 +158,7 @@ fun ProductDetailsScreen(
                 },
                 actions = {
                     FavoriteToggle(productNumber = product.number, tag = "SHP-07-favorite")
-                    IconButton(onClick = {}) { BagIcon(count = shopState.bagCount) }
+                    IconButton(onClick = onOpenBag, modifier = Modifier.testTag("SHP-07-bag")) { BagIcon(count = shopState.bagCount) }
                     IconButton(onClick = onOpenSettings) {
                         Icon(painter = painterResource(R.drawable.ic_tune), contentDescription = "Settings and SDK panel")
                     }
@@ -433,7 +434,7 @@ private fun QuantityStepper(quantity: Int, onChange: (Int) -> Unit) {
         }
         OutlinedIconButton(
             onClick = { onChange(quantity + 1) },
-            enabled = quantity < MAX_QUANTITY,
+            enabled = quantity < ShopState.MAX_QUANTITY,
             modifier = Modifier.testTag("SHP-07-quantity-plus"),
         ) {
             Icon(painter = painterResource(R.drawable.ic_add), contentDescription = "One more")

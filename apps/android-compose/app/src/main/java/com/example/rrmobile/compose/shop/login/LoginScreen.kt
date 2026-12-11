@@ -73,6 +73,7 @@ import kotlinx.coroutines.launch
 fun LoginScreen(
     onBack: () -> Unit,
     onLoggedIn: () -> Unit,
+    onContinueAsGuest: () -> Unit,
     onSignUp: () -> Unit,
     onForgotPassword: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -273,7 +274,7 @@ fun LoginScreen(
 
             Spacer(Modifier.height(20.dp))
             OutlinedButton(
-                onClick = onLoggedIn,
+                onClick = onContinueAsGuest,
                 enabled = !loading,
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier

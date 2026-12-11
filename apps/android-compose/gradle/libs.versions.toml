@@ -2,6 +2,8 @@
 # Compose 1.12 and newer need compileSdk 37 and AGP 9.
 # Batch 1 libraries (Navigation 3, Coil, Media3) checked against Google Maven
 # and Maven Central on 2026-12-11: the latest stable release of each.
+# Batch 2 libraries checked the same way on 2026-12-11. Maps Compose stays on
+# 9.0.1: 10.0.0, a new major version, came out on 2026-12-10 and is judged too new.
 
 [versions]
 agp = "9.5.3"
@@ -12,6 +14,10 @@ navigationCompose = "2.10.2"
 navigation3 = "1.2.2"
 coil = "3.7.0"
 media3 = "1.11.1"
+camerax = "1.7.0"
+lottie = "6.7.1"
+constraintlayoutCompose = "1.1.2"
+mapsCompose = "9.0.1"
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -28,6 +34,12 @@ coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref 
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 androidx-media3-ui-compose = { group = "androidx.media3", name = "media3-ui-compose", version.ref = "media3" }
+androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
+androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
+androidx-camera-compose = { group = "androidx.camera", name = "camera-compose", version.ref = "camerax" }
+lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
+androidx-constraintlayout-compose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "constraintlayoutCompose" }
+maps-compose = { group = "com.google.maps.android", name = "maps-compose", version.ref = "mapsCompose" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

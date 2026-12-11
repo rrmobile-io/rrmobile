@@ -87,9 +87,9 @@ fun HomeScreen(
 
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Batch 1. The shop has login, sign-up, forgot password, home, product listing and " +
-                    "product details; the catalog has its Text section. Everything uses fake data. " +
-                    "Shop photos load from the network.",
+                text = "Batch 2. The shop is complete: login, home, listing, details, search, bag, " +
+                    "checkout, profile and store locator. The catalog has its Text section. Everything " +
+                    "uses fake data. Shop photos load from the network.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
