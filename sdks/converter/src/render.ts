@@ -1,0 +1,259 @@
+// One wireframe -> one HTML element, as specs/format/rrweb-mapping.md says.
+// Nothing here knows about IDs or events: `render` says which element a
+// wireframe becomes and which nodes it holds beside its child wireframes.
+
+import { boxDeclarations, css, isNumber, surfaceDeclarations, textDeclarations } from './style.ts'
+import type { Attributes, TextSpan, Wireframe, WireframeStyle } from './types.ts'
+
+/** A node inside a wireframe's element that no wireframe stands for. */
+export type InnerSpec =
+  | { kind: 'text'; text: string }
+  | { kind: 'element'; tagName: string; attributes: Attributes; children: InnerSpec[] }
+
+export interface Rendered {
+  tagName: string
+  attributes: Attributes
+  /** Nodes the element holds before its child wireframes. */
+  inner: InnerSpec[]
+  /** True when `inner[0]` is the form control that input, focus and blur events go to. */
+  hasControl: boolean
+}
+
+const INPUT_TYPES = new Set(['text', 'email', 'tel', 'url', 'search', 'password'])
+
+export const isScrolling = (wireframe: Wireframe): boolean =>
+  wireframe.type === 'view' && (isNumber(wireframe.scrollX) || isNumber(wireframe.scrollY))
+
+export const canHaveChildren = (wireframe: Wireframe): boolean =>
+  wireframe.type === 'root' || wireframe.type === 'view' || wireframe.type === 'input'
+
+// ---------------------------------------------------------------- text -----
+
+function validBreaks(value: unknown, length: number): number[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter((offset): offset is number => Number.isInteger(offset) && offset > 0 && offset < length)
+    .sort((a, b) => a - b)
+}
+
+function validSpans(value: unknown, length: number): TextSpan[] {
+  if (!Array.isArray(value)) return []
+  const spans: TextSpan[] = []
+  for (const span of value as Partial<TextSpan>[]) {
+    if (!span || !Number.isInteger(span.start) || !Number.isInteger(span.end)) continue
+    const start = Math.max(0, span.start as number)
+    const end = Math.min(length, span.end as number)
+    if (end > start) spans.push({ ...span, start, end })
+  }
+  return spans
+}
+
+/**
+ * The text from `from` to `to`, with a newline wherever the device began a
+ * new line. A space the device broke at is dropped, so a centered line stays
+ * centered.
+ */
+function withBreaks(text: string, from: number, to: number, breaks: number[]): string {
+  let result = ''
+  let cursor = from
+  for (const offset of breaks) {
+    if (offset < from || offset >= to) continue
+    if (text[offset - 1] === '\n') continue
+    let end = offset
+    if (end > cursor && text[end - 1] === ' ') end -= 1
+    result += `${text.slice(cursor, end)}\n`
+    cursor = offset
+  }
+  return result + text.slice(cursor, to)
+}
+
+/**
+ * The nodes inside a text element. Spans may overlap, so the text is cut at
+ * every span edge and each piece gets the style of all spans over it, later
+ * spans winning. That way the elements always nest.
+ */
+function textInner(wireframe: Wireframe): { inner: InnerSpec[]; hasBreaks: boolean } {
+  const text = typeof wireframe.text === 'string' ? wireframe.text : ''
+  if (!text) return { inner: [], hasBreaks: false }
+  const breaks = validBreaks(wireframe.lineBreaks, text.length)
+  const spans = validSpans(wireframe.spans, text.length)
+  const edges = new Set<number>([0, text.length])
+  for (const span of spans) {
+    edges.add(span.start)
+    edges.add(span.end)
+  }
+  const points = [...edges].sort((a, b) => a - b)
+  const inner: InnerSpec[] = []
+  for (let i = 0; i + 1 < points.length; i++) {
+    const from = points[i] as number
+    const to = points[i + 1] as number
+    const piece = withBreaks(text, from, to, breaks)
+    const over = spans.filter((span) => span.start <= from && span.end >= to)
+    if (!over.length) {
+      const last = inner[inner.length - 1]
+      if (last?.kind === 'text') last.text += piece
+      else inner.push({ kind: 'text', text: piece })
+      continue
+    }
+    const style: WireframeStyle = Object.assign({}, ...over.map((span) => span.style ?? {}))
+    const attributes: Attributes = {}
+    if (over.some((span) => span.link === true)) attributes.class = 'rrm-link'
+    const declarations = css(textDeclarations(style, true))
+    if (declarations) attributes.style = declarations
+    inner.push({ kind: 'element', tagName: 'span', attributes, children: [{ kind: 'text', text: piece }] })
+  }
+  return { inner, hasBreaks: breaks.length > 0 }
+}
+
+// ------------------------------------------------------------ controls -----
+
+function inputControl(wireframe: Wireframe): InnerSpec {
+  const kind = typeof wireframe.inputType === 'string' ? wireframe.inputType : 'text'
+  const value = wireframe.value === undefined || wireframe.value === null ? '' : String(wireframe.value)
+  const attributes: Attributes = { class: 'rrm-control' }
+  const declarations = css(textDeclarations(wireframe.style))
+  if (declarations) attributes.style = declarations
+  if (wireframe.disabled === true) attributes.disabled = true
+
+  if (kind === 'select') {
+    attributes.value = value
+    return {
+      kind: 'element',
+      tagName: 'select',
+      attributes,
+      children: [
+        {
+          kind: 'element',
+          tagName: 'option',
+          attributes: { value, selected: true },
+          children: value ? [{ kind: 'text', text: value }] : [],
+        },
+      ],
+    }
+  }
+  if (kind === 'textarea') {
+    attributes.value = value
+    return { kind: 'element', tagName: 'textarea', attributes, children: [] }
+  }
+  // A number input shows nothing for a value that is not a number, and a
+  // masked value is not one. It is drawn as a text input.
+  attributes.type = INPUT_TYPES.has(kind) ? kind : 'text'
+  attributes.value = value
+  return { kind: 'element', tagName: 'input', attributes, children: [] }
+}
+
+// -------------------------------------------------------------- render -----
+
+/**
+ * The element a wireframe becomes.
+ *
+ * @param parentBorderWidth the border width of the wireframe's parent; 0 for the root
+ */
+export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: boolean): Rendered {
+  const scrolls = isScrolling(wireframe)
+  const box = [...boxDeclarations(wireframe, parentBorderWidth, isRoot), ...surfaceDeclarations(wireframe, scrolls)]
+  const attributes: Attributes = {}
+  const classes: string[] = isRoot ? ['rrm-root'] : ['rrm']
+  if (typeof wireframe.identifier === 'string' && wireframe.identifier) {
+    attributes['data-rrm-identifier'] = wireframe.identifier
+  }
+  let tagName = 'div'
+  let inner: InnerSpec[] = []
+  let hasControl = false
+
+  if (isRoot) {
+    tagName = 'body'
+  } else {
+    switch (wireframe.type) {
+      case 'view': {
+        classes.push('rrm-view')
+        if (scrolls) {
+          // rrweb's names for the scroll position of an element in a snapshot.
+          const left = isNumber(wireframe.scrollX) ? wireframe.scrollX : 0
+          const top = isNumber(wireframe.scrollY) ? wireframe.scrollY : 0
+          if (left) attributes.rr_scrollLeft = left
+          if (top) attributes.rr_scrollTop = top
+        }
+        break
+      }
+      case 'text': {
+        classes.push('rrm-text')
+        const built = textInner(wireframe)
+        inner = built.inner
+        if (built.hasBreaks) classes.push('rrm-lines')
+        if (wireframe.masked === true) classes.push('rrm-masked')
+        box.push(...textDeclarations(wireframe.style))
+        break
+      }
+      case 'input': {
+        // An HTML input cannot hold children, and an input wireframe can. The
+        // wireframe becomes a box that holds the control and the children.
+        classes.push('rrm-input')
+        if (wireframe.masked === true) classes.push('rrm-masked')
+        inner = [inputControl(wireframe)]
+        hasControl = true
+        break
+      }
+      case 'checkbox':
+      case 'radio':
+      case 'switch': {
+        tagName = 'input'
+        classes.push(`rrm-${wireframe.type}`)
+        attributes.type = wireframe.type === 'radio' ? 'radio' : 'checkbox'
+        if (wireframe.checked === true) attributes.checked = true
+        if (wireframe.disabled === true) attributes.disabled = true
+        break
+      }
+      case 'slider': {
+        tagName = 'input'
+        classes.push('rrm-slider')
+        attributes.type = 'range'
+        attributes.min = isNumber(wireframe.min) ? wireframe.min : 0
+        attributes.max = isNumber(wireframe.max) ? wireframe.max : 1
+        attributes.step = 'any'
+        const value = Number(wireframe.value)
+        attributes.value = Number.isFinite(value) ? value : 0
+        if (wireframe.disabled === true) attributes.disabled = true
+        break
+      }
+      case 'progress': {
+        tagName = 'progress'
+        classes.push('rrm-progress')
+        if (wireframe.shape === 'circular') classes.push('rrm-progress-circular')
+        attributes.max = 1
+        if (isNumber(wireframe.value)) attributes.value = Math.min(1, Math.max(0, wireframe.value))
+        break
+      }
+      case 'image': {
+        classes.push('rrm-image')
+        const src = typeof wireframe.src === 'string' && /^https?:\/\//i.test(wireframe.src) ? wireframe.src : null
+        if (src) {
+          tagName = 'img'
+          attributes.src = src
+          attributes.alt = ''
+          const fit = wireframe.fit === 'cover' || wireframe.fit === 'fill' ? wireframe.fit : 'contain'
+          if (fit !== 'contain') box.push(`object-fit: ${fit}`)
+        } else {
+          classes.push('rrm-image-empty')
+        }
+        break
+      }
+      case 'placeholder':
+      default: {
+        // A type the converter does not know is drawn as a placeholder of
+        // the same position and size (specs/format/versioning.md).
+        classes.push('rrm-placeholder')
+        const label = wireframe.type === 'placeholder' && typeof wireframe.label === 'string' ? wireframe.label : ''
+        if (label) {
+          attributes['data-rrm-label'] = label
+          inner = [{ kind: 'text', text: label }]
+        }
+        break
+      }
+    }
+  }
+
+  attributes.class = classes.join(' ')
+  attributes.style = css(box)
+  return { tagName, attributes, inner, hasControl }
+}

@@ -1,0 +1,79 @@
+# Collector service
+
+An internal backend for development. It receives recordings from an SDK, stores them on disk, runs the converter from [`sdks/converter`](../../sdks/converter/README.md) and replays them in an admin UI. It is not an example app, not a production backend and not part of what the project publishes.
+
+How it behaves is written down in [`work/collector-service/spec.md`](../../work/collector-service/spec.md). Update that file when the behavior changes.
+
+Built with TanStack Start, React, Vite, Tailwind CSS and lucide icons, the framework rrweb.com uses. Replay is the unmodified `rrweb-player`.
+
+## Run
+
+From the repo root, after `pnpm install`:
+
+```sh
+pnpm --filter collector-service dev
+```
+
+The admin UI is at `http://localhost:4100`. To see a recording without an SDK, send the made-up one:
+
+```sh
+pnpm --filter collector-service sample
+```
+
+The service runs as a dev server only. `pnpm --filter collector-service build` checks that it builds; there is no production start command.
+
+## Send events
+
+```text
+POST http://localhost:4100/recordings/{recordingId}/events
+Content-Type: application/x-ndjson
+Authorization: Bearer <any key>
+```
+
+The body is one wireframe-format event per line. This is the route `@rrweb/browser-client` posts to when it has no WebSocket, so an uploader that speaks the rrweb Cloud protocol can be pointed at this service.
+
+| From                        | Address                  |
+| --------------------------- | ------------------------ |
+| The same machine            | `http://localhost:4100`  |
+| An Android emulator         | `http://10.0.2.2:4100`   |
+| A phone on the same network | `http://<this Mac>:4100` |
+
+An Android app needs cleartext traffic allowed for the address, because the service has no HTTPS.
+
+## Read events
+
+| Route                                          | Answer                                  |
+| ---------------------------------------------- | --------------------------------------- |
+| `GET /api/recordings`                          | Every recording's summary, newest first |
+| `GET /api/recordings/{id}`                     | One recording's summary                 |
+| `GET /api/recordings/{id}/events`              | The stored wireframe-format events      |
+| `GET /api/recordings/{id}/events?format=rrweb` | The events the converter makes of them  |
+| `DELETE /api/recordings/{id}`                  | Deletes the recording                   |
+
+## Settings
+
+| Variable             | Default  | Meaning                                         |
+| -------------------- | -------- | ----------------------------------------------- |
+| `PORT`               | `4100`   | The port the service listens on                 |
+| `COLLECTOR_DATA_DIR` | `./data` | Where recordings are stored                     |
+| `COLLECTOR_API_KEY`  | not set  | When set, the only key the ingest route accepts |
+
+Recordings are kept in `data/`, which git ignores: one folder per recording, with `events.ndjson` and `meta.json`. Delete a folder to delete a recording.
+
+## Layout
+
+```text
+src/routes/                  pages, the ingest route and the read API
+src/server/                  storage, ingest and conversion; server only
+src/lib/                     server functions and helpers the pages use
+src/components/              the player, the event list
+scripts/send-sample.mjs      sends a made-up recording
+test/                        tests for parsing, ordering and the summary
+```
+
+## Check
+
+```sh
+pnpm --filter collector-service test
+pnpm --filter collector-service typecheck
+```

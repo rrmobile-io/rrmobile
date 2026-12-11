@@ -32,7 +32,7 @@ status: draft
 | iOS SDK          | `sdks/ios`               | Records SwiftUI in v1.                                                                     |
 | Flutter SDK      | `sdks/flutter`           | Records Flutter's own UI tree. Independent of the native SDKs.                             |
 | React Native SDK | `sdks/react-native`      | A thin wrapper over the Android and iOS SDKs.                                              |
-| Converter        | `converter`              | Wireframe format in, rrweb events out. A TypeScript library, written once.                 |
+| Converter        | `sdks/converter`         | Wireframe format in, rrweb events out. A TypeScript library, written once.                 |
 | Uploaders        | inside each SDK's folder | Wrap the recorder and send its events to a backend. A separate artifact from the recorder. |
 | Example apps     | `apps`                   | Small apps, one per platform and toolkit, for trying and testing the SDKs.                 |
 | Player           | not in this repo         | The rrweb player.                                                                          |

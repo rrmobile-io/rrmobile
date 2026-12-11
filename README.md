@@ -4,20 +4,82 @@ Session replay for mobile apps that records UI structure, not pixels. "rrmobile"
 
 - **Specs** live in [`specs/`](specs/index.md) and are the source of truth. Start with [`specs/index.md`](specs/index.md).
 - **Coding agents** start from [`AGENTS.md`](AGENTS.md).
-- **SDK code** will live in `sdks/`, and the rrweb converter in `converter/`. Neither exists yet.
-- **Example apps** for testing the SDKs live in [`apps/`](apps/README.md).
+- **SDK code** lives in `sdks/`, one folder per platform. The rrweb converter lives beside them in [`sdks/converter`](sdks/converter/README.md).
+- **Example apps** for testing the SDKs live in [`apps/`](apps/README.md), together with the collector service that receives and replays recordings.
 
-## Preview the spec site
+## Run it
 
-This repo uses pnpm.
+This repo uses pnpm for everything written in JavaScript or TypeScript. Install once, from the repo root:
 
 ```shell
 pnpm install
+```
+
+Every command below runs from the repo root unless it says otherwise.
+
+### Collector service
+
+Receives recordings, converts them and replays them in an admin UI at `http://localhost:4100`. More in [`apps/collector-service`](apps/collector-service/README.md).
+
+```shell
+pnpm --filter collector-service dev
+```
+
+With the service running, send it a made-up recording from a second terminal:
+
+```shell
+pnpm --filter collector-service sample
+```
+
+### Converter
+
+The service uses the converter from source, so a change shows in the running service at once. More in [`sdks/converter`](sdks/converter/README.md).
+
+```shell
+pnpm --filter @rrmobile/converter test
+pnpm --filter @rrmobile/converter typecheck
+```
+
+### Spec site
+
+Preview the specs, drafts included:
+
+```shell
 pnpm docs:dev
 ```
 
-To build the publishable site without draft pages:
+Build the publishable site without draft pages:
 
 ```shell
 pnpm docs:build
 ```
+
+### Android
+
+The Android projects use Gradle and need a JDK. On a Mac with Android Studio:
+
+```shell
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+```
+
+Install the example app on a running emulator or a connected phone, from [`apps/android-compose`](apps/android-compose/README.md):
+
+```shell
+./gradlew installDebug
+```
+
+Build and test the SDK, from [`sdks/android`](sdks/android/README.md):
+
+```shell
+./gradlew :recorder:assembleDebug
+./gradlew :recorder:testDebugUnitTest
+```
+
+### Before you commit
+
+```shell
+pnpm check
+pnpm format
+```
+
+`pnpm check` checks the repo's structure and links, and `pnpm format` formats the Markdown files. The git hooks run both for you.

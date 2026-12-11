@@ -23,7 +23,7 @@ rrweb and its player are written in TypeScript. The project owner's backend spea
 
 ## Consequences
 
-- The converter is a pnpm workspace package in `converter` ([decision 0009](/architecture/decisions/0009-repo-tooling-and-releases)).
+- The converter is a pnpm workspace package in `sdks/converter`, beside the SDKs. It is not an SDK: no SDK imports it, and it imports none ([decision 0009](/architecture/decisions/0009-repo-tooling-and-releases)).
 - A recording can be stored as wireframe events and converted when it is played, so a converter fix improves recordings that already exist.
 - The output shows one pointer. A second finger, which the format records with `pointerId`, is not shown.
 - A device frame, several fingers or a drawn keyboard would need a replay plugin. None is planned for v1.

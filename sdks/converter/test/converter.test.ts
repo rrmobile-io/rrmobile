@@ -1,0 +1,647 @@
+import { describe, expect, it } from 'vitest'
+
+import { Converter, ConverterError, convertEvents, rrwebIdOf } from '../src/index.ts'
+import type { ElementNode, RrwebMutationData, SerializedNode, Wireframe, WireframeEvent } from '../src/index.ts'
+
+// ------------------------------------------------------------- helpers -----
+
+const meta = (version: unknown = 1): WireframeEvent => ({
+  type: 4,
+  timestamp: 1000,
+  data: {
+    href: 'Checkout',
+    width: 400,
+    height: 800,
+    rrmobile: { version, platform: 'android', toolkit: 'compose', sdk: '0.1.0' },
+  },
+})
+
+const snapshot = (children: Wireframe[], timestamp = 1001): WireframeEvent => ({
+  type: 2,
+  timestamp,
+  data: { node: { id: 1, type: 'root', width: 400, height: 800, children }, initialOffset: { top: 0, left: 0 } },
+})
+
+const change = (data: Record<string, unknown>, timestamp = 2000): WireframeEvent => ({
+  type: 3,
+  timestamp,
+  data: { source: 0, removes: [], adds: [], texts: [], attributes: [], ...data },
+})
+
+function find(node: SerializedNode, id: number): SerializedNode | undefined {
+  if (node.id === id) return node
+  if (node.type === 0 || node.type === 2) {
+    for (const child of node.childNodes) {
+      const hit = find(child, id)
+      if (hit) return hit
+    }
+  }
+  return undefined
+}
+
+function element(node: SerializedNode, wireframeId: number): ElementNode {
+  const hit = find(node, rrwebIdOf(wireframeId))
+  if (!hit || hit.type !== 2) throw new Error(`No element for wireframe ${wireframeId}`)
+  return hit
+}
+
+function documentOf(events: WireframeEvent[]): SerializedNode {
+  const converted = convertEvents(events)
+  const full = converted.find((event) => event.type === 2)
+  if (!full) throw new Error('No full snapshot')
+  return (full.data as { node: SerializedNode }).node
+}
+
+function allIds(node: SerializedNode, out: number[] = []): number[] {
+  out.push(node.id)
+  if (node.type === 0 || node.type === 2) node.childNodes.forEach((child) => allIds(child, out))
+  return out
+}
+
+const style = (node: ElementNode): string => String(node.attributes.style)
+
+// ----------------------------------------------------------- snapshots -----
+
+describe('full snapshot', () => {
+  it('builds a page with one style sheet and the root as body', () => {
+    const doc = documentOf([meta(), snapshot([])])
+    expect(doc.type).toBe(0)
+    const body = element(doc, 1)
+    expect(body.tagName).toBe('body')
+    expect(style(body)).toContain('width: 400px')
+    expect(style(body)).toContain('height: 800px')
+    expect(style(body)).not.toContain('left')
+    const styles = JSON.stringify(doc).match(/"tagName":"style"/g)
+    expect(styles).toHaveLength(1)
+  })
+
+  it('places every wireframe by its position inside its parent', () => {
+    const doc = documentOf([
+      meta(),
+      snapshot([
+        {
+          id: 14,
+          type: 'view',
+          x: 16,
+          y: 96,
+          width: 379,
+          height: 56,
+          identifier: 'pay_button',
+          style: { backgroundColor: '#6750A4', borderRadius: 28 },
+          children: [{ id: 15, type: 'text', x: 150, y: 18, width: 79, height: 20, text: 'Pay now' }],
+        },
+      ]),
+    ])
+    const button = element(doc, 14)
+    expect(button.tagName).toBe('div')
+    expect(button.attributes['data-rrm-identifier']).toBe('pay_button')
+    expect(style(button)).toContain('left: 16px; top: 96px; width: 379px; height: 56px')
+    expect(style(button)).toContain('background-color: #6750a4')
+    expect(style(button)).toContain('border-radius: 28px')
+    const label = element(doc, 15)
+    expect(button.childNodes).toContain(label)
+    expect(label.childNodes).toHaveLength(1)
+    expect(label.childNodes[0]).toMatchObject({ type: 3, textContent: 'Pay now' })
+  })
+
+  it('writes children in order, so a later child is drawn over an earlier one', () => {
+    const doc = documentOf([
+      meta(),
+      snapshot([
+        { id: 2, type: 'view', x: 0, y: 0, width: 10, height: 10 },
+        { id: 3, type: 'view', x: 0, y: 0, width: 10, height: 10 },
+      ]),
+    ])
+    expect(element(doc, 1).childNodes.map((node) => node.id)).toEqual([rrwebIdOf(2), rrwebIdOf(3)])
+  })
+
+  it('gives every node its own id', () => {
+    const doc = documentOf([
+      meta(),
+      snapshot([
+        { id: 2, type: 'text', x: 0, y: 0, width: 10, height: 10, text: 'a' },
+        { id: 3, type: 'input', x: 0, y: 0, width: 10, height: 10, inputType: 'text', value: 'b' },
+        { id: 4, type: 'placeholder', x: 0, y: 0, width: 10, height: 10, label: 'map' },
+      ]),
+    ])
+    const ids = allIds(doc)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('gives the same wireframe the same rrweb id every time', () => {
+    const events = [meta(), snapshot([{ id: 7, type: 'text', x: 0, y: 0, width: 10, height: 10, text: 'a' }])]
+    expect(convertEvents(events)).toEqual(convertEvents(events))
+    // A piece that starts at a later full snapshot numbers the wireframe the same way.
+    const later = convertEvents([meta(), snapshot([{ id: 9, type: 'view', x: 0, y: 0, width: 1, height: 1 }]), ...events])
+    expect(later.slice(2)).toEqual(convertEvents(events))
+  })
+
+  it('moves children back by the width of their parent’s border', () => {
+    const doc = documentOf([
+      meta(),
+      snapshot([
+        {
+          id: 2,
+          type: 'view',
+          x: 0,
+          y: 0,
+          width: 100,
+          height: 100,
+          style: { borderWidth: 2, borderColor: '#ff0000' },
+          children: [{ id: 3, type: 'view', x: 10, y: 20, width: 5, height: 5 }],
+        },
+      ]),
+    ])
+    expect(style(element(doc, 2))).toContain('border-width: 2px; border-color: #ff0000')
+    expect(style(element(doc, 3))).toContain('left: 8px; top: 18px')
+  })
+})
+
+// ---------------------------------------------------------- wireframes -----
+
+describe('wireframe types', () => {
+  const one = (wireframe: Wireframe) => element(documentOf([meta(), snapshot([wireframe])]), wireframe.id)
+  const box = { x: 0, y: 0, width: 100, height: 40 }
+
+  it('scrolling view: cuts its children off and carries its scroll position', () => {
+    const view = one({ id: 2, type: 'view', ...box, scrollY: 480 })
+    expect(style(view)).toContain('overflow: hidden')
+    expect(view.attributes.rr_scrollTop).toBe(480)
+    expect(view.attributes.rr_scrollLeft).toBeUndefined()
+  })
+
+  it('text: breaks lines where the device did and nowhere else', () => {
+    const text = one({ id: 2, type: 'text', ...box, text: 'Hello wide world', lineBreaks: [6, 11] })
+    expect(text.attributes.class).toBe('rrm rrm-text rrm-lines')
+    expect(text.childNodes[0]).toMatchObject({ textContent: 'Hello\nwide\nworld' })
+  })
+
+  it('text: a line break that is already a newline is not doubled', () => {
+    const text = one({ id: 2, type: 'text', ...box, text: 'a\nb', lineBreaks: [2] })
+    expect(text.childNodes[0]).toMatchObject({ textContent: 'a\nb' })
+  })
+
+  it('text: spans become elements, split where they overlap', () => {
+    const text = one({
+      id: 2,
+      type: 'text',
+      ...box,
+      text: 'Hello world',
+      spans: [
+        { start: 0, end: 7, style: { fontWeight: 700 } },
+        { start: 6, end: 11, style: { color: '#ff0000' }, link: true },
+      ],
+    })
+    const parts = text.childNodes as ElementNode[]
+    expect(parts.map((part) => (part.childNodes[0] as { textContent: string }).textContent)).toEqual(['Hello ', 'w', 'orld'])
+    expect(parts[0]?.attributes.style).toBe('font-weight: 700')
+    expect(parts[1]?.attributes.style).toBe('color: #ff0000; font-weight: 700')
+    expect(parts[1]?.attributes.class).toBe('rrm-link')
+    expect(parts[2]?.attributes.style).toBe('color: #ff0000')
+  })
+
+  it('text: masked text is marked', () => {
+    expect(one({ id: 2, type: 'text', ...box, text: '****', masked: true }).attributes.class).toContain('rrm-masked')
+  })
+
+  it('input: a box that holds the control', () => {
+    const input = one({
+      id: 2,
+      type: 'input',
+      ...box,
+      inputType: 'email',
+      value: '*****',
+      masked: true,
+      style: { fontSize: 16 },
+      children: [{ id: 3, type: 'text', x: 0, y: 0, width: 10, height: 10, text: 'Email' }],
+    })
+    expect(input.tagName).toBe('div')
+    const [control, label] = input.childNodes as ElementNode[]
+    expect(control).toMatchObject({ tagName: 'input', attributes: { type: 'email', value: '*****', style: 'font-size: 16px' } })
+    expect(label?.id).toBe(rrwebIdOf(3))
+  })
+
+  it('input: textarea, select and number', () => {
+    const control = (inputType: string) =>
+      one({ id: 2, type: 'input', ...box, inputType, value: '42' }).childNodes[0] as ElementNode
+    expect(control('textarea')).toMatchObject({ tagName: 'textarea', attributes: { value: '42' } })
+    expect(control('select').tagName).toBe('select')
+    expect(control('select').childNodes[0]).toMatchObject({ tagName: 'option', attributes: { selected: true } })
+    expect(control('password').attributes.type).toBe('password')
+    // A number input cannot show a masked value.
+    expect(control('number').attributes.type).toBe('text')
+  })
+
+  it('controls', () => {
+    expect(one({ id: 2, type: 'checkbox', ...box, checked: true })).toMatchObject({
+      tagName: 'input',
+      attributes: { type: 'checkbox', checked: true },
+    })
+    expect(one({ id: 2, type: 'radio', ...box, checked: false }).attributes).not.toHaveProperty('checked')
+    expect(one({ id: 2, type: 'switch', ...box, checked: true }).attributes.class).toBe('rrm rrm-switch')
+    expect(one({ id: 2, type: 'slider', ...box, value: 3, min: 0, max: 10 })).toMatchObject({
+      tagName: 'input',
+      attributes: { type: 'range', min: 0, max: 10, value: 3 },
+    })
+    expect(one({ id: 2, type: 'progress', ...box, value: 0.4, shape: 'linear' })).toMatchObject({
+      tagName: 'progress',
+      attributes: { value: 0.4 },
+    })
+    expect(one({ id: 2, type: 'progress', ...box, shape: 'circular' }).attributes).not.toHaveProperty('value')
+  })
+
+  it('image: an img with a URL, an empty box without one', () => {
+    const withUrl = one({ id: 2, type: 'image', ...box, src: 'https://example.com/a.png', fit: 'cover' })
+    expect(withUrl).toMatchObject({ tagName: 'img', attributes: { src: 'https://example.com/a.png' } })
+    expect(style(withUrl)).toContain('object-fit: cover')
+    expect(one({ id: 2, type: 'image', ...box })).toMatchObject({ tagName: 'div', attributes: { class: 'rrm rrm-image rrm-image-empty' } })
+    // Pixels never travel in src.
+    expect(one({ id: 2, type: 'image', ...box, src: 'data:image/png;base64,AAAA' }).tagName).toBe('div')
+  })
+
+  it('placeholder: a labelled box, also for a type the converter does not know', () => {
+    const placeholder = one({ id: 2, type: 'placeholder', ...box, label: 'map' })
+    expect(placeholder.attributes.class).toBe('rrm rrm-placeholder')
+    expect(placeholder.childNodes[0]).toMatchObject({ textContent: 'map' })
+    const unknown = one({ id: 2, type: 'hologram', ...box })
+    expect(unknown.attributes.class).toBe('rrm rrm-placeholder')
+    expect(style(unknown)).toContain('width: 100px; height: 40px')
+  })
+})
+
+// --------------------------------------------------------------- style -----
+
+describe('style', () => {
+  const styled = (wireframeStyle: Wireframe['style'], extra: Partial<Wireframe> = {}) =>
+    style(
+      element(
+        documentOf([meta(), snapshot([{ id: 2, type: 'view', x: 0, y: 0, width: 200, height: 100, style: wireframeStyle, ...extra }])]),
+        2,
+      ),
+    )
+
+  it('surface properties', () => {
+    const css = styled({
+      opacity: 0.5,
+      borderRadius: [4, 8, 0, 0],
+      clip: true,
+      shadow: { color: '#00000040', offsetY: 2, blur: 6 },
+      transform: { rotation: 45, scaleX: 2, originX: 0, originY: 0 },
+    })
+    expect(css).toContain('opacity: 0.5')
+    expect(css).toContain('border-radius: 4px 8px 0px 0px')
+    expect(css).toContain('overflow: hidden')
+    expect(css).toContain('box-shadow: 0px 2px 6px #00000040')
+    expect(css).toContain('transform: rotate(45deg) scale(2, 1)')
+    expect(css).toContain('transform-origin: 0% 0%')
+  })
+
+  it('elevation gets a shadow the converter chooses', () => {
+    expect(styled({ elevation: 4 })).toContain('box-shadow: 0 2px 6px')
+  })
+
+  it('a linear gradient from top to bottom', () => {
+    const css = styled({
+      backgroundGradient: {
+        type: 'linear',
+        from: [0.5, 0],
+        to: [0.5, 1],
+        stops: [
+          { offset: 0, color: '#ff0000' },
+          { offset: 1, color: '#0000ff' },
+        ],
+      },
+    })
+    expect(css).toContain('background-image: linear-gradient(180deg, #ff0000 0%, #0000ff 100%)')
+  })
+
+  it('a linear gradient between two points inside the box keeps its stops at those points', () => {
+    const css = styled({
+      backgroundGradient: {
+        type: 'linear',
+        from: [0.25, 0.5],
+        to: [0.75, 0.5],
+        stops: [
+          { offset: 0, color: '#ff0000' },
+          { offset: 1, color: '#0000ff' },
+        ],
+      },
+    })
+    expect(css).toContain('linear-gradient(90deg, #ff0000 25%, #0000ff 75%)')
+  })
+
+  it('a radial gradient', () => {
+    const css = styled({
+      backgroundGradient: {
+        type: 'radial',
+        center: [0.5, 0.5],
+        radius: 40,
+        stops: [
+          { offset: 0, color: '#ffffff' },
+          { offset: 1, color: '#000000' },
+        ],
+      },
+    })
+    expect(css).toContain('radial-gradient(circle 40px at 50% 50%, #ffffff 0%, #000000 100%)')
+  })
+
+  it('text properties', () => {
+    const doc = documentOf([
+      meta(),
+      snapshot([
+        {
+          id: 2,
+          type: 'text',
+          x: 0,
+          y: 0,
+          width: 10,
+          height: 10,
+          text: 'a',
+          style: {
+            color: '#112233',
+            fontSize: 18,
+            fontWeight: 500,
+            fontStyle: 'italic',
+            fontFamily: 'Roboto',
+            textAlign: 'center',
+            lineHeight: 24,
+            textDecoration: 'underline line-through',
+          },
+        },
+      ]),
+    ])
+    expect(style(element(doc, 2))).toContain(
+      'color: #112233; font-size: 18px; font-weight: 500; font-style: italic; font-family: "Roboto", sans-serif; text-align: center; line-height: 24px; text-decoration: underline line-through',
+    )
+  })
+
+  it('a value that is not what the format allows is left out', () => {
+    const css = styled({ backgroundColor: 'red; background: url(x)', fontFamily: 'a"; color: red' } as Wireframe['style'])
+    expect(css).not.toContain('url(')
+    expect(css).not.toContain('background')
+  })
+})
+
+// ---------------------------------------------------------- UI changes -----
+
+describe('UI change', () => {
+  const start = () => {
+    const converter = new Converter()
+    converter.convertAll([
+      meta(),
+      snapshot([
+        {
+          id: 12,
+          type: 'view',
+          x: 0,
+          y: 0,
+          width: 400,
+          height: 400,
+          children: [
+            { id: 14, type: 'view', x: 0, y: 0, width: 10, height: 10 },
+            { id: 15, type: 'text', x: 0, y: 20, width: 100, height: 20, text: 'Total: 40.00' },
+            { id: 40, type: 'view', x: 0, y: 40, width: 10, height: 10 },
+          ],
+        },
+      ]),
+    ])
+    return converter
+  }
+  const mutation = (converter: Converter, data: Record<string, unknown>) => {
+    const [event] = converter.convert(change(data))
+    return event?.data as RrwebMutationData
+  }
+
+  it('removes by rrweb id', () => {
+    const out = mutation(start(), { removes: [{ parentId: 12, id: 40 }] })
+    expect(out.removes).toEqual([{ parentId: rrwebIdOf(12), id: rrwebIdOf(40) }])
+  })
+
+  it('adds a wireframe and everything inside it, one node at a time', () => {
+    const out = mutation(start(), {
+      adds: [
+        {
+          parentId: 12,
+          nextId: 15,
+          node: {
+            id: 57,
+            type: 'view',
+            x: 16,
+            y: 300,
+            width: 120,
+            height: 20,
+            children: [{ id: 58, type: 'text', x: 0, y: 0, width: 120, height: 20, text: '3 items' }],
+          },
+        },
+      ],
+    })
+    expect(out.adds).toHaveLength(3)
+    expect(out.adds[0]).toMatchObject({
+      parentId: rrwebIdOf(12),
+      nextId: rrwebIdOf(15),
+      node: { id: rrwebIdOf(57), tagName: 'div', childNodes: [] },
+    })
+    expect(out.adds[1]).toMatchObject({ parentId: rrwebIdOf(57), nextId: null, node: { id: rrwebIdOf(58), childNodes: [] } })
+    expect(out.adds[2]).toMatchObject({ parentId: rrwebIdOf(58), nextId: null, node: { type: 3, textContent: '3 items' } })
+  })
+
+  it('adds that name each other are placed in any order', () => {
+    const converter = start()
+    const out = mutation(converter, {
+      adds: [
+        { parentId: 12, nextId: 61, node: { id: 60, type: 'view', x: 0, y: 0, width: 1, height: 1 } },
+        { parentId: 12, nextId: null, node: { id: 61, type: 'view', x: 0, y: 0, width: 1, height: 1 } },
+      ],
+    })
+    expect(out.adds.map((add) => add.node.id)).toEqual([rrwebIdOf(61), rrwebIdOf(60)])
+    expect(out.adds[1]?.nextId).toBe(rrwebIdOf(61))
+  })
+
+  it('a new text is one text change on the text node', () => {
+    const converter = start()
+    const out = mutation(converter, { texts: [{ id: 15, value: 'Total: 42.00' }] })
+    expect(out.texts).toHaveLength(1)
+    expect(out.texts[0]?.value).toBe('Total: 42.00')
+    expect(out.texts[0]?.id).not.toBe(rrwebIdOf(15))
+    expect(out.removes).toEqual([])
+    expect(out.adds).toEqual([])
+  })
+
+  it('a text that gets spans is written again', () => {
+    const out = mutation(start(), {
+      texts: [{ id: 15, value: 'Total: 42.00' }],
+      attributes: [{ id: 15, attributes: { spans: [{ start: 7, end: 12, style: { fontWeight: 700 } }] } }],
+    })
+    expect(out.removes).toHaveLength(1)
+    expect(out.removes[0]?.parentId).toBe(rrwebIdOf(15))
+    expect(out.adds.map((add) => add.node.type)).toEqual([3, 2, 3])
+  })
+
+  it('changed properties become a new style, and null removes a property', () => {
+    const converter = start()
+    const moved = mutation(converter, { attributes: [{ id: 14, attributes: { y: 220, style: { opacity: 0.5 } } }] })
+    expect(moved.attributes).toEqual([
+      { id: rrwebIdOf(14), attributes: { style: 'left: 0px; top: 220px; width: 10px; height: 10px; opacity: 0.5' } },
+    ])
+    const cleared = mutation(converter, { attributes: [{ id: 14, attributes: { style: { opacity: null } } }] })
+    expect(cleared.attributes[0]?.attributes.style).toBe('left: 0px; top: 220px; width: 10px; height: 10px')
+  })
+
+  it('a wireframe that is added again without being removed has moved', () => {
+    const out = mutation(start(), {
+      adds: [{ parentId: 1, nextId: null, node: { id: 40, type: 'view', x: 0, y: 0, width: 10, height: 10 } }],
+    })
+    expect(out.removes).toEqual([{ parentId: rrwebIdOf(12), id: rrwebIdOf(40) }])
+    expect(out.adds[0]).toMatchObject({ parentId: rrwebIdOf(1), node: { id: rrwebIdOf(40) } })
+  })
+
+  it('a view added already scrolled is followed by a scroll event', () => {
+    const converter = start()
+    const events = converter.convert(
+      change({
+        adds: [{ parentId: 12, nextId: null, node: { id: 70, type: 'view', x: 0, y: 0, width: 10, height: 10, scrollY: 30 } }],
+      }),
+    )
+    expect(events).toHaveLength(2)
+    expect(events[1]).toMatchObject({ type: 3, data: { source: 3, id: rrwebIdOf(70), x: 0, y: 30 } })
+  })
+
+  it('an image that gets a URL becomes another element', () => {
+    const converter = new Converter()
+    converter.convertAll([meta(), snapshot([{ id: 2, type: 'image', x: 0, y: 0, width: 10, height: 10 }])])
+    const out = mutation(converter, { attributes: [{ id: 2, attributes: { src: 'https://example.com/a.png' } }] })
+    expect(out.removes).toEqual([{ parentId: rrwebIdOf(1), id: rrwebIdOf(2) }])
+    expect(out.adds[0]).toMatchObject({ node: { id: rrwebIdOf(2), tagName: 'img' } })
+  })
+
+  it('warns about a wireframe it does not know and carries on', () => {
+    const warnings: string[] = []
+    const converter = new Converter({ onWarning: (message) => warnings.push(message) })
+    converter.convertAll([meta(), snapshot([])])
+    const [event] = converter.convert(change({ removes: [{ parentId: 1, id: 99 }], texts: [{ id: 98, value: 'x' }] }))
+    expect(event?.data).toMatchObject({ removes: [], texts: [] })
+    expect(warnings).toHaveLength(2)
+  })
+})
+
+// ------------------------------------------------------- other events -----
+
+describe('events', () => {
+  const start = () => {
+    const converter = new Converter()
+    converter.convertAll([
+      meta(),
+      snapshot([
+        { id: 12, type: 'view', x: 0, y: 0, width: 400, height: 400, scrollY: 0 },
+        { id: 31, type: 'input', x: 0, y: 0, width: 100, height: 40, inputType: 'text', value: '' },
+        { id: 32, type: 'checkbox', x: 0, y: 0, width: 20, height: 20, checked: false },
+      ]),
+    ])
+    return converter
+  }
+  const touch = (type: number, x: number, y: number, timestamp: number, pointerId = 0): WireframeEvent => ({
+    type: 3,
+    timestamp,
+    data: { source: 2, type, id: 12, x, y, pointerType: 2, pointerId },
+  })
+
+  it('passes meta, custom, annotation, plugin and viewport resize on unchanged', () => {
+    const events: WireframeEvent[] = [
+      meta(),
+      { type: 5, timestamp: 1, data: { tag: 'checkout-started', payload: { cartSize: 3 } } },
+      { type: 8, timestamp: 2, data: { type: 'timelineMarker', text: 'Checkout started' } },
+      { type: 6, timestamp: 3, data: { plugin: 'rrmobile/lifecycle@1', payload: { state: 'background' } } },
+      { type: 6, timestamp: 3, data: { plugin: 'someone/else@7', payload: 1 } },
+      { type: 3, timestamp: 4, data: { source: 4, width: 891, height: 411 } },
+    ]
+    expect(convertEvents(events)).toEqual(events)
+  })
+
+  it('refuses a format version it does not read', () => {
+    expect(() => convertEvents([meta(2)])).toThrow(ConverterError)
+    expect(() => convertEvents([meta('1')])).toThrow(/version 1/)
+  })
+
+  it('adds a click after a tap and drops pointerId', () => {
+    const converter = start()
+    expect(converter.convert(touch(7, 120, 640, 5000))).toEqual([
+      { type: 3, timestamp: 5000, data: { source: 2, type: 7, id: rrwebIdOf(12), x: 120, y: 640, pointerType: 2 } },
+    ])
+    const out = converter.convert(touch(9, 122, 641, 5100))
+    expect(out).toHaveLength(2)
+    expect(out[1]).toEqual({
+      type: 3,
+      timestamp: 5100,
+      data: { source: 2, type: 2, id: rrwebIdOf(12), x: 122, y: 641, pointerType: 2 },
+    })
+  })
+
+  it('adds no click after a long press, a drag or a cancelled touch', () => {
+    const converter = start()
+    converter.convert(touch(7, 120, 640, 5000))
+    expect(converter.convert(touch(9, 120, 640, 5500))).toHaveLength(1)
+    converter.convert(touch(7, 120, 640, 6000))
+    expect(converter.convert(touch(9, 120, 600, 6100))).toHaveLength(1)
+    converter.convert(touch(7, 120, 640, 7000))
+    expect(converter.convert(touch(10, 120, 640, 7050))).toHaveLength(1)
+  })
+
+  it('keeps the first finger and drops the others', () => {
+    const converter = start()
+    expect(converter.convert(touch(7, 10, 10, 5000, 1))).toEqual([])
+    const [move] = converter.convert({
+      type: 3,
+      timestamp: 5200,
+      data: {
+        source: 6,
+        positions: [
+          { x: 1, y: 2, id: 12, timeOffset: -50 },
+          { x: 3, y: 4, id: 12, timeOffset: -40, pointerId: 1 },
+        ],
+      },
+    })
+    expect(move?.data).toEqual({ source: 6, positions: [{ x: 1, y: 2, id: rrwebIdOf(12), timeOffset: -50 }] })
+  })
+
+  it('translates the id of a scroll', () => {
+    const converter = start()
+    expect(converter.convert({ type: 3, timestamp: 1, data: { source: 3, id: 12, x: 0, y: 480 } })).toEqual([
+      { type: 3, timestamp: 1, data: { source: 3, id: rrwebIdOf(12), x: 0, y: 480 } },
+    ])
+  })
+
+  it('sends input, focus and blur to the control inside an input', () => {
+    const converter = new Converter()
+    const [, full] = converter.convertAll([
+      meta(),
+      snapshot([{ id: 31, type: 'input', x: 0, y: 0, width: 100, height: 40, inputType: 'text', value: '' }]),
+    ])
+    const control = element((full?.data as { node: SerializedNode }).node, 31).childNodes[0] as ElementNode
+    const [input] = converter.convert({ type: 3, timestamp: 1, data: { source: 5, id: 31, text: '*****', isChecked: false } })
+    expect(input?.data).toEqual({ source: 5, id: control.id, text: '*****', isChecked: false })
+    const [focus] = converter.convert({ type: 3, timestamp: 2, data: { source: 2, type: 5, id: 31 } })
+    expect(focus?.data).toEqual({ source: 2, type: 5, id: control.id })
+  })
+
+  it('sends the input of a checkbox to its own element', () => {
+    const [input, ...rest] = start().convert({ type: 3, timestamp: 1, data: { source: 5, id: 32, text: '', isChecked: true } })
+    expect(rest).toEqual([])
+    expect(input?.data).toEqual({ source: 5, id: rrwebIdOf(32), text: '', isChecked: true })
+  })
+
+  it('keeps fields beside the envelope, such as sequenceId', () => {
+    const [full] = convertEvents([{ ...snapshot([]), sequenceId: 7 }])
+    expect(full?.sequenceId).toBe(7)
+  })
+
+  it('does not change the events it is given', () => {
+    const events = [
+      meta(),
+      snapshot([{ id: 2, type: 'text', x: 0, y: 0, width: 1, height: 1, text: 'a', style: { color: '#000000' } }]),
+      change({ attributes: [{ id: 2, attributes: { style: { color: '#ffffff' } } }] }),
+    ]
+    const copy = JSON.parse(JSON.stringify(events))
+    convertEvents(events)
+    expect(events).toEqual(copy)
+  })
+})

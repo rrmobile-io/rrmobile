@@ -25,7 +25,7 @@ To also check what one commit changed, add `--commit` and the commit:
 node .agents/skills/repo-check/scripts/check.mjs --commit HEAD
 ```
 
-This adds warnings when the commit changed a page's status, edited an accepted decision, deleted a spec page, or changed code under `sdks/` or `converter/` without changing any spec. Each warning is a place to look in Step 2, not proof that something is wrong.
+This adds warnings when the commit changed a page's status, edited an accepted decision, deleted a spec page, or changed code under `sdks/`, which includes the converter, without changing any spec. Each warning is a place to look in Step 2, not proof that something is wrong.
 
 It checks:
 
@@ -36,7 +36,7 @@ It checks:
 - decisions are named and numbered without gaps, carry a date, and are all listed in the decisions index;
 - feature specs are named and numbered correctly;
 - every SDK folder has a platform spec, and every platform spec has an SDK folder;
-- every app follows the naming rule, has a README and is listed in `apps/README.md`;
+- every app follows the naming rule or is a known service, has a README and is listed in `apps/README.md`;
 - `AGENTS.md` mentions every top-level folder, and the specs home page links to every section;
 - open questions are numbered without gaps.
 

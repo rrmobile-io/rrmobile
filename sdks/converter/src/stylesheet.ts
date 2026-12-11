@@ -1,0 +1,30 @@
+// The one style sheet every converted page carries. It sets the defaults of
+// specs/format/wireframes.md#style and the look of placeholders, empty images
+// and controls. The look of those three is the converter's own choice: the
+// format does not design it yet.
+
+export const styleSheet = `
+html { margin: 0; padding: 0; background: #ffffff; }
+body.rrm-root { position: relative; margin: 0; padding: 0; overflow: hidden; box-sizing: border-box; border: 0 solid #000000; font: 400 14px/normal sans-serif; color: #000000; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.rrm { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0 solid #000000; }
+.rrm-text { font: 400 14px/normal sans-serif; color: #000000; text-align: left; white-space: pre-wrap; overflow-wrap: break-word; }
+.rrm-text.rrm-lines { white-space: pre; overflow-wrap: normal; }
+.rrm-link { text-decoration: underline; }
+.rrm-masked { outline: 1px dashed rgba(127, 127, 127, 0.55); outline-offset: -1px; }
+.rrm-control { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: inherit; outline: 0; background: transparent; resize: none; -webkit-appearance: none; appearance: none; font: 400 14px/normal sans-serif; color: #000000; text-align: left; }
+.rrm-control:disabled { opacity: 1; }
+.rrm-image { object-fit: contain; }
+.rrm-image-empty { background-color: rgba(127, 127, 127, 0.14); background-image: linear-gradient(to top right, transparent calc(50% - 0.5px), rgba(127, 127, 127, 0.45) calc(50% - 0.5px), rgba(127, 127, 127, 0.45) calc(50% + 0.5px), transparent calc(50% + 0.5px)), linear-gradient(to bottom right, transparent calc(50% - 0.5px), rgba(127, 127, 127, 0.45) calc(50% - 0.5px), rgba(127, 127, 127, 0.45) calc(50% + 0.5px), transparent calc(50% + 0.5px)); outline: 1px solid rgba(127, 127, 127, 0.45); outline-offset: -1px; }
+.rrm-placeholder { display: flex; align-items: center; justify-content: center; overflow: hidden; background-color: rgba(127, 127, 127, 0.16); background-image: repeating-linear-gradient(45deg, transparent 0, transparent 8px, rgba(127, 127, 127, 0.16) 8px, rgba(127, 127, 127, 0.16) 16px); outline: 1px dashed rgba(127, 127, 127, 0.7); outline-offset: -1px; font: 600 11px/1.2 sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #5f6368; }
+.rrm-checkbox, .rrm-radio { accent-color: #3b82f6; }
+.rrm-switch { -webkit-appearance: none; appearance: none; border-radius: 999px; background: #c4c7c5; }
+.rrm-switch::before { content: ""; position: absolute; top: 12%; left: 6%; height: 76%; aspect-ratio: 1; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.rrm-switch:checked { background: #3b82f6; }
+.rrm-switch:checked::before { left: auto; right: 6%; }
+.rrm-slider { accent-color: #3b82f6; }
+.rrm-progress { accent-color: #3b82f6; }
+.rrm-progress-circular { -webkit-appearance: none; appearance: none; border: 3px solid rgba(127, 127, 127, 0.3); border-top-color: #3b82f6; border-radius: 50%; background: transparent; }
+.rrm-progress-circular::-webkit-progress-bar { background: transparent; }
+.rrm-progress-circular::-webkit-progress-value { background: transparent; }
+.rrm-progress-circular::-moz-progress-bar { background: transparent; }
+`.trim()

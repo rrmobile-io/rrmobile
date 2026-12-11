@@ -1,2 +1,6 @@
+packages:
+  - sdks/converter
+  - apps/collector-service
+
 allowBuilds:
   esbuild: true

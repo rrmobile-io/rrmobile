@@ -25,7 +25,7 @@ const ROOT_ALLOWED = new Set([
   'AGENTS.md', 'README.md', 'LICENSE',
   'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml',
   'Package.swift', 'justfile',
-  'specs', 'work', 'sdks', 'apps', 'converter',
+  'specs', 'work', 'sdks', 'apps',
 ])
 
 // Local files that are not part of the repo and are not checked.
@@ -43,8 +43,12 @@ const ROOT_FORBIDDEN = {
 const TOOL_INSTRUCTION_FILES = ['CLAUDE.md', 'GEMINI.md', '.cursorrules', '.windsurfrules', '.clinerules']
 
 const STATUSES = new Set(['draft', 'accepted', 'implemented', 'deprecated'])
-const CONTENT_DIRS = ['specs', 'work', 'sdks', 'apps', 'converter']
+const CONTENT_DIRS = ['specs', 'work', 'sdks', 'apps']
 const PLATFORMS = ['android', 'ios', 'flutter', 'react-native']
+// Folders in sdks/ that are not an SDK for one platform, so they have no platform page.
+const SDK_TOOLS = ['converter']
+// Folders in apps/ that are not an example app for one platform.
+const APP_SERVICES = ['collector-service']
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
 
 // -------------------------------------------------------------- helpers ----
@@ -187,8 +191,8 @@ const otherDocs = [
   'AGENTS.md',
   'README.md',
   ...walk('.agents').filter((f) => f.endsWith('.md')),
-  ...['apps', 'sdks', 'converter', 'work'].flatMap((dir) =>
-    walk(dir, (name) => ['node_modules', 'build', 'dist', 'Pods', '.gradle', '.dart_tool'].includes(name))
+  ...['apps', 'sdks', 'work'].flatMap((dir) =>
+    walk(dir, (name) => ['node_modules', 'build', 'dist', 'Pods', '.gradle', '.dart_tool', '.output', '.tanstack', 'data'].includes(name))
       .filter((f) => path.posix.basename(f) === 'README.md'),
   ),
 ].filter(exists)
@@ -259,13 +263,20 @@ const platformPages = list('specs/platforms')
 const sdkDirs = list('sdks').filter((e) => e.isDirectory()).map((e) => e.name)
 
 for (const name of sdkDirs) {
+  if (SDK_TOOLS.includes(name)) {
+    if (!exists(`sdks/${name}/README.md`)) warn(`sdks/${name}`, 'Missing README.md.')
+    continue
+  }
   if (!platformPages.includes(name)) error(`sdks/${name}`, `No platform spec at specs/platforms/${name}.md.`)
   if (!exists(`sdks/${name}/README.md`)) warn(`sdks/${name}`, 'Missing README.md.')
 }
 for (const name of platformPages) {
   if (!sdkDirs.includes(name)) error(`specs/platforms/${name}.md`, `No SDK folder at sdks/${name}.`)
 }
-if (isDir('converter') && !exists('converter/README.md')) warn('converter', 'Missing README.md.')
+for (const name of SDK_TOOLS) {
+  if (!isDir(`sdks/${name}`)) error(`sdks/${name}`, 'Missing. The converter lives here.')
+}
+if (exists('converter')) error('converter', 'The converter lives in sdks/converter. Move it there.')
 
 // --------------------------------------------------------------- 7. apps ---
 
@@ -277,8 +288,8 @@ const appName = new RegExp(`^(${PLATFORMS.join('|')})(-${KEBAB})?$`)
 const listedApps = [...appsReadme.matchAll(/^\|\s*`([^`]+)`\s*\|/gm)].map((m) => m[1])
 
 for (const name of appDirs) {
-  if (!appName.test(name))
-    error(`apps/${name}`, `App folders are named <platform>-<variant>, where platform is one of: ${PLATFORMS.join(', ')}.`)
+  if (!appName.test(name) && !APP_SERVICES.includes(name))
+    error(`apps/${name}`, `App folders are named <platform>-<variant>, where platform is one of: ${PLATFORMS.join(', ')}. A service is listed in APP_SERVICES in the check script.`)
   if (!exists(`apps/${name}/README.md`)) error(`apps/${name}`, 'Missing README.md saying what the app tests and how to run it.')
   if (appsReadme && !listedApps.includes(name)) error('apps/README.md', `App "${name}" is not listed in the table.`)
 }
@@ -385,11 +396,11 @@ if (commitFlag !== -1) {
     }
 
     const isCode = (f) =>
-      (f.startsWith('sdks/') || f.startsWith('converter/')) && path.posix.basename(f) !== 'README.md'
+      f.startsWith('sdks/') && path.posix.basename(f) !== 'README.md'
     const touchedCode = changes.filter((c) => isCode(c.file))
     const touchedSpecs = changes.some((c) => c.file.startsWith('specs/'))
     if (touchedCode.length > 0 && !touchedSpecs)
-      warn(touchedCode[0].file, `This commit changed code in ${touchedCode.length} file(s) under sdks/ or converter/ and no spec. Check that the code still matches the accepted specs.`)
+      warn(touchedCode[0].file, `This commit changed code in ${touchedCode.length} file(s) under sdks/ and no spec. Check that the code still matches the accepted specs.`)
   }
 }
 

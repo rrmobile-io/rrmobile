@@ -13,6 +13,14 @@ Example apps for trying and testing the SDKs. Each app is a small, real app on o
 
 There is no iOS app yet. SwiftUI is a v1 toolkit, so `ios-swiftui` is the obvious next one.
 
+## Services
+
+Not example apps, and not named after a platform. The rules below are for apps; a service follows its own README.
+
+| Service             | What it is                                                                                                                                                                                           |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `collector-service` | An internal backend for development. Receives recordings from an SDK, stores them, runs the converter from `sdks/converter` and replays them in an admin UI. Spec: `work/collector-service/spec.md`. |
+
 ## Adding an app
 
 1. Name the folder `<platform>-<variant>`, for example `ios-swiftui`, `android-compose-navigation` or `flutter-web-view`. The variant says what makes this app different from the others.

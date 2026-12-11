@@ -1,6 +1,6 @@
 # rrmobile
 
-Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, React Native) record the UI as structure, never as pixels, and emit one shared wireframe format. A converter turns that format into rrweb events for replay.
+Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, React Native) record the UI as structure, never as pixels, and emit one shared wireframe format. A converter turns that format into rrweb events for replay. A collector service receives recordings and replays them while the SDKs are built.
 
 `specs/` is the source of truth. Code must match it.
 
@@ -20,10 +20,12 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 - If behavior, the wireframe format or a public API changes, update the spec in the same change.
 - The SDK API follows rrweb's `record` API. When you add or change an option, method or event, update `specs/api/rrweb-parity.md` in the same change, and follow `.agents/skills/rrweb-sync/SKILL.md` when rrweb publishes a new release.
 - The SDKs share no code. Never import from one SDK into another. The one exception is `sdks/react-native`, which depends on the published Android and iOS SDKs.
+- The converter lives in `sdks/converter`, beside the SDKs. It is not an SDK: no SDK imports it, and it imports none.
 - SDKs never capture screenshots or bitmaps.
 - Each SDK builds with its platform's own tool: Gradle, Swift Package Manager, Flutter, pnpm. Do not add Turborepo, Nx, Bazel or wrapper `package.json` files around native projects.
 - The iOS `Package.swift` lives at the repo root. Plain version tags such as `1.2.0` are iOS releases; every other component uses a prefixed tag such as `android-v1.2.0`. Never create or push a tag unless asked.
 - Example apps live in `apps/` and follow `apps/README.md`. An app uses its SDK from `sdks/` by local path and never contains SDK logic.
+- `apps/collector-service` is an internal tool, not an example app. It receives recordings, runs the converter from `sdks/converter` and shows them in an admin UI. Its spec is `work/collector-service/spec.md`, not a page in `specs/`; update that file when the service's behavior changes. No SDK may depend on the service.
 - Plans, task lists and notes go in `work/`, never in `specs/`.
 - Only the project owner changes a spec's `status` from `draft` to `accepted`.
 - Spec pages are plain Markdown (`.md`) with the frontmatter shown in `specs/features/_template.md`. Every page needs `title`, `description` and `status`.
@@ -52,9 +54,8 @@ specs/          source of truth, and the source of the docs site (VitePress)
   features/                 one spec per feature
   conformance/              shared test scenarios
 work/           private plans and notes; never published
-sdks/           android/  ios/  flutter/  react-native/
-apps/           example apps for testing the SDKs, one folder per <platform>-<variant>
-converter/      wireframe format -> rrweb events
+sdks/           android/  ios/  flutter/  react-native/  and converter/ (wireframe format -> rrweb events)
+apps/           example apps for testing the SDKs, one folder per <platform>-<variant>, and collector-service/
 .agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/rrweb-sync follows rrweb releases
 .githooks/      local git hooks that format Markdown and run the repo check: pre-commit, post-commit, pre-push
 .github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, and the rrweb check once a week
@@ -69,4 +70,6 @@ converter/      wireframe format -> rrweb events
 - `pnpm format` formats all Markdown files with Prettier; `pnpm format:check` only reports them.
 - `pnpm rrweb:check` compares `specs/api/rrweb-parity.md` with rrweb's recording interface and reports a newer rrweb release. It needs network access.
 - Android SDK, from `sdks/android`, with Android Studio's JDK as `JAVA_HOME`: `./gradlew :recorder:assembleDebug` builds it, `./gradlew :recorder:testDebugUnitTest` runs the unit tests, and `./gradlew :recorder:connectedDebugAndroidTest` runs the instrumented tests on every connected device or emulator.
-- Build and test commands for the other SDKs and the converter are not defined yet. Add them here when each one exists.
+- Converter: `pnpm --filter @rrmobile/converter test` runs its tests and `pnpm --filter @rrmobile/converter typecheck` checks its types.
+- Collector service: `pnpm --filter collector-service dev` starts it at `http://localhost:4100`, and `pnpm --filter collector-service sample` sends it a made-up recording. `apps/collector-service/README.md` has the rest.
+- Build and test commands for the other SDKs are not defined yet. Add them here when each one exists.
