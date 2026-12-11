@@ -11,12 +11,12 @@ Session replay for mobile apps that records UI structure, not pixels. "rrmobile"
 
 This repo uses pnpm.
 
-
 ```shell
 pnpm install
 pnpm docs:dev
 ```
-builds the publishable site without draft pages.
+
+To build the publishable site without draft pages:
 
 ```shell
 pnpm docs:build

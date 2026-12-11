@@ -9,12 +9,12 @@ order: 4
 
 ## Scope
 
-| | |
-|---|---|
-| Code | `sdks/react-native` |
-| Language | TypeScript, plus thin native bridges |
-| Records through | The Android and iOS SDKs |
-| Build order | After Android and iOS |
+|                 |                                      |
+| --------------- | ------------------------------------ |
+| Code            | `sdks/react-native`                  |
+| Language        | TypeScript, plus thin native bridges |
+| Records through | The Android and iOS SDKs             |
+| Build order     | After Android and iOS                |
 
 The React Native SDK is a thin wrapper. It depends on the Android and iOS SDKs and adds a JavaScript API and React Native-specific handling ([decision 0004](/architecture/decisions/0004-react-native-wraps-native)).
 

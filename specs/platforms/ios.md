@@ -9,12 +9,12 @@ order: 2
 
 ## Scope
 
-| | |
-|---|---|
-| Code | `sdks/ios` |
-| Language | Swift |
-| v1 toolkit | SwiftUI |
-| Later | UIKit |
+|             |                                           |
+| ----------- | ----------------------------------------- |
+| Code        | `sdks/ios`                                |
+| Language    | Swift                                     |
+| v1 toolkit  | SwiftUI                                   |
+| Later       | UIKit                                     |
 | Build order | After Android; exact position not decided |
 
 ## Rules

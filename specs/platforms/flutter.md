@@ -9,11 +9,11 @@ order: 3
 
 ## Scope
 
-| | |
-|---|---|
-| Code | `sdks/flutter` |
-| Language | Dart |
-| v1 toolkit | Flutter's own UI tree |
+|             |                                           |
+| ----------- | ----------------------------------------- |
+| Code        | `sdks/flutter`                            |
+| Language    | Dart                                      |
+| v1 toolkit  | Flutter's own UI tree                     |
 | Build order | After Android; exact position not decided |
 
 Flutter draws its own UI and does not use native views for it. The Flutter SDK walks Flutter's own tree and does not depend on the Android or iOS SDKs ([decision 0004](/architecture/decisions/0004-react-native-wraps-native)).

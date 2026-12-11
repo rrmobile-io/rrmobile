@@ -19,26 +19,27 @@ Swift Package Manager adds two constraints. It expects `Package.swift` at the ro
 2. pnpm is the only JavaScript package manager. pnpm workspaces cover the JavaScript parts: the spec site, the converter and the React Native SDK.
 3. Each SDK is built with its platform's own tool:
 
-   | SDK | Build tool |
-   |---|---|
-   | Android | Gradle |
-   | iOS | Swift Package Manager |
-   | Flutter | Flutter and pub |
-   | React Native | pnpm |
+   | SDK          | Build tool            |
+   | ------------ | --------------------- |
+   | Android      | Gradle                |
+   | iOS          | Swift Package Manager |
+   | Flutter      | Flutter and pub       |
+   | React Native | pnpm                  |
 
 4. A `justfile` at the repo root holds the commands that span the repo, once real build commands exist.
 5. The iOS SDK's `Package.swift` lives at the repo root and points into `sdks/ios`.
 6. Release tags:
 
-   | Component | Tag |
-   |---|---|
-   | iOS | `1.2.0` |
-   | Android | `android-v1.2.0` |
-   | Flutter | `flutter-v1.2.0` |
+   | Component    | Tag                   |
+   | ------------ | --------------------- |
+   | iOS          | `1.2.0`               |
+   | Android      | `android-v1.2.0`      |
+   | Flutter      | `flutter-v1.2.0`      |
    | React Native | `react-native-v1.2.0` |
-   | Converter | `converter-v1.2.0` |
+   | Converter    | `converter-v1.2.0`    |
 
    Plain version tags belong to the iOS SDK, because Swift Package Manager reads them.
+
 7. CI builds only what changed, using path filters per component.
 
 ## Consequences

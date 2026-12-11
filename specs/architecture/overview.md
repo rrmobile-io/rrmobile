@@ -26,16 +26,16 @@ status: draft
 
 ## The parts
 
-| Part | Where | What it does |
-|---|---|---|
-| Android SDK | `sdks/android` | Records Jetpack Compose in v1. Built first. |
-| iOS SDK | `sdks/ios` | Records SwiftUI in v1. |
-| Flutter SDK | `sdks/flutter` | Records Flutter's own UI tree. Independent of the native SDKs. |
-| React Native SDK | `sdks/react-native` | A thin wrapper over the Android and iOS SDKs. |
-| Converter | `converter` | Wireframe format in, rrweb events out. Written once. |
-| Uploader plugins | to be decided | Send events from the callback to a backend. |
-| Example apps | `apps` | Small apps, one per platform and toolkit, for trying and testing the SDKs. |
-| Player | not in this repo | The rrweb player. |
+| Part             | Where               | What it does                                                               |
+| ---------------- | ------------------- | -------------------------------------------------------------------------- |
+| Android SDK      | `sdks/android`      | Records Jetpack Compose in v1. Built first.                                |
+| iOS SDK          | `sdks/ios`          | Records SwiftUI in v1.                                                     |
+| Flutter SDK      | `sdks/flutter`      | Records Flutter's own UI tree. Independent of the native SDKs.             |
+| React Native SDK | `sdks/react-native` | A thin wrapper over the Android and iOS SDKs.                              |
+| Converter        | `converter`         | Wireframe format in, rrweb events out. Written once.                       |
+| Uploader plugins | to be decided       | Send events from the callback to a backend.                                |
+| Example apps     | `apps`              | Small apps, one per platform and toolkit, for trying and testing the SDKs. |
+| Player           | not in this repo    | The rrweb player.                                                          |
 
 ## What keeps four SDKs consistent
 

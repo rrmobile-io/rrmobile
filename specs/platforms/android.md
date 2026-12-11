@@ -9,14 +9,14 @@ order: 1
 
 ## Scope
 
-| | |
-|---|---|
-| Code | `sdks/android` |
-| Language | Kotlin |
+|                         |                    |
+| ----------------------- | ------------------ |
+| Code                    | `sdks/android`     |
+| Language                | Kotlin             |
 | Minimum Android version | Android 7 (API 24) |
-| v1 toolkit | Jetpack Compose |
-| Later | Android Views |
-| Build order | First |
+| v1 toolkit              | Jetpack Compose    |
+| Later                   | Android Views      |
+| Build order             | First              |
 
 The Android SDK is built first. It proves the [wireframe format](/format/) and the converter before the other SDKs follow ([decision 0008](/architecture/decisions/0008-v1-scope-and-order)).
 

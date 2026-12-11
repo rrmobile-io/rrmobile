@@ -1,9 +1,12 @@
 #!/bin/sh
-# Runs the repo check before every commit, on any branch, and stops the commit
-# when the check reports an error. Warnings do not stop it.
+# Runs before every commit, on any branch:
 #
-# The check reads the files as they are on disk, not only what is staged.
-# To commit anyway, use: git commit --no-verify
+# 1. Formats the staged Markdown files with Prettier and stages the result.
+#    A file that also has unstaged changes is not touched: if its staged
+#    version is not formatted, the commit stops instead.
+# 2. Runs the repo check and stops the commit when it reports an error.
+#    Warnings do not stop it. The check reads the files as they are on disk,
+#    not only what is staged.
 #
 # Turn hooks on once per clone:  git config core.hooksPath .githooks
 # (`pnpm install` does this for you through the "prepare" script.)
@@ -11,9 +14,69 @@
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
 if ! command -v node >/dev/null 2>&1; then
-  echo "repo-check: node was not found, so the check did not run."
+  echo "pre-commit: node was not found, so formatting and the repo check did not run."
   exit 0
 fi
+
+# ------------------------------------------------------------ 1. format ----
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR -- '*.md')
+
+if [ -n "$staged" ]; then
+  prettier=node_modules/.bin/prettier
+  if [ ! -x "$prettier" ]; then
+    echo "format: Prettier is not installed, so the Markdown files could not be formatted."
+    echo "format: commit stopped. Run pnpm install, then commit again."
+    exit 1
+  fi
+
+  tmp=$(mktemp) || exit 1
+  trap 'rm -f "$tmp"' EXIT
+  whole=""
+  partial=""
+
+  # Newline-separated paths; Markdown file names with newlines are not supported.
+  # No globbing, so names with * or [ are passed as they are.
+  set -f
+  old_ifs=$IFS
+  IFS='
+'
+  for file in $staged; do
+    if git diff --quiet -- "$file"; then
+      whole="$whole$file
+"
+    else
+      # Staged and unstaged changes in one file: check the staged version only.
+      git show ":$file" >"$tmp"
+      if ! "$prettier" --stdin-filepath "$file" <"$tmp" | cmp -s - "$tmp"; then
+        partial="$partial  $file
+"
+      fi
+    fi
+  done
+
+  if [ -n "$partial" ]; then
+    IFS=$old_ifs
+    echo "format: these files have unstaged changes, and their staged version is not formatted:"
+    printf '%s' "$partial"
+    echo "format: commit stopped. Run pnpm format, stage the files, then commit again."
+    exit 1
+  fi
+
+  if [ -n "$whole" ]; then
+    # shellcheck disable=SC2086 # split on newlines on purpose
+    if ! "$prettier" --write --log-level warn -- $whole; then
+      IFS=$old_ifs
+      echo "format: commit stopped. Prettier could not format the files above."
+      exit 1
+    fi
+    # shellcheck disable=SC2086
+    git add -- $whole
+  fi
+  IFS=$old_ifs
+fi
+
+# ------------------------------------------------------ 2. repo check ------
 
 # Quiet when there are no errors; the post-commit hook prints the full report on main.
 if ! output=$(node .agents/skills/repo-check/scripts/check.mjs 2>&1); then
