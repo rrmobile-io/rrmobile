@@ -1,0 +1,66 @@
+# rrmobile
+
+Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, React Native) record the UI as structure, never as pixels, and emit one shared wireframe format. A converter turns that format into rrweb events for replay.
+
+`specs/` is the source of truth. Code must match it.
+
+## Before you write code
+
+1. Read `specs/principles.md`.
+2. Read the spec for what you are changing:
+   - anything an SDK emits: `specs/format/`
+   - a public SDK API: `specs/api/`
+   - platform rules: `specs/platforms/<platform>.md`
+   - a feature: its page in `specs/features/`
+3. Read `specs/open-questions.md`. If your task depends on an open question, stop and ask the project owner. Do not pick an answer yourself.
+
+## Rules
+
+- New feature: copy `specs/features/_template.md` to `specs/features/NNN-name.md` with `status: draft`, and get it approved before building.
+- If behavior, the wireframe format or a public API changes, update the spec in the same change.
+- The SDKs share no code. Never import from one SDK into another. The one exception is `sdks/react-native`, which depends on the published Android and iOS SDKs.
+- SDKs never capture screenshots or bitmaps.
+- Each SDK builds with its platform's own tool: Gradle, Swift Package Manager, Flutter, pnpm. Do not add Turborepo, Nx, Bazel or wrapper `package.json` files around native projects.
+- The iOS `Package.swift` lives at the repo root. Plain version tags such as `1.2.0` are iOS releases; every other component uses a prefixed tag such as `android-v1.2.0`. Never create or push a tag unless asked.
+- Example apps live in `apps/` and follow `apps/README.md`. An app uses its SDK from `sdks/` by local path and never contains SDK logic.
+- Plans, task lists and notes go in `work/`, never in `specs/`.
+- Only the project owner changes a spec's `status` from `draft` to `accepted`.
+- Spec pages are plain Markdown (`.md`) with the frontmatter shown in `specs/features/_template.md`. Every page needs `title`, `description` and `status`.
+
+## Keeping the repo clean
+
+- Before you finish any change, run `pnpm check` (or `node .agents/skills/repo-check/scripts/check.mjs`) and fix what it reports.
+- For a full review of structure and drift between documents, follow `.agents/skills/repo-check/SKILL.md`.
+- The same script runs from the git hooks in `.githooks/`: before every commit (errors stop the commit), after every commit on `main` (report only) and before a push to `main` (errors stop the push). It also runs on every push to `main` through `.github/workflows/repo-check.yml`.
+- When a hook stops you, fix the error. Do not use `--no-verify`, and do not turn the hooks or the workflow off. If a problem is reported after your commit, fix it in a follow-up commit.
+- After you commit to `main` a change that touched `specs/`, this file or a README, do Step 2 of that skill for the pages you touched.
+- This file is the only place for agent instructions, whatever tool or model you are. Do not add tool-specific instruction files such as `CLAUDE.md`, `GEMINI.md` or `.cursorrules`. If a tool needs one, it may contain only a pointer to this file.
+- Do not add files or folders at the repo root. Everything belongs in one of the folders below.
+
+## Layout
+
+```
+specs/          source of truth, and the source of the docs site (VitePress)
+  principles.md             rules that never bend
+  open-questions.md         undecided things; check before building
+  architecture/             overview and decision records
+  format/                   the wireframe format every SDK emits
+  api/                      public SDK API contract
+  platforms/                per-platform rules and scope
+  features/                 one spec per feature
+  conformance/              shared test scenarios
+work/           private plans and notes; never published
+sdks/           android/  ios/  flutter/  react-native/
+apps/           example apps for testing the SDKs, one folder per <platform>-<variant>
+converter/      wireframe format -> rrweb events
+.agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean
+.githooks/      local git hooks that run the repo check: pre-commit, post-commit, pre-push
+.github/        CI; runs the repo check on every push to main
+```
+
+## Commands
+
+- This repo uses pnpm. Do not use npm or yarn, and do not commit a `package-lock.json` or `yarn.lock`.
+- `pnpm install` once, then `pnpm docs:dev` to preview the spec site with drafts included.
+- `pnpm docs:build` builds the publishable site. Pages with `status: draft` are left out.
+- SDK and converter build and test commands are not defined yet. Add them here when the first SDK exists.

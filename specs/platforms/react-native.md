@@ -1,0 +1,35 @@
+---
+title: React Native
+description: Scope and rules for the React Native SDK, a thin wrapper over the Android and iOS SDKs.
+status: draft
+order: 4
+---
+
+# React Native
+
+## Scope
+
+| | |
+|---|---|
+| Code | `sdks/react-native` |
+| Language | TypeScript, plus thin native bridges |
+| Records through | The Android and iOS SDKs |
+| Build order | After Android and iOS |
+
+The React Native SDK is a thin wrapper. It depends on the Android and iOS SDKs and adds a JavaScript API and React Native-specific handling ([decision 0004](/architecture/decisions/0004-react-native-wraps-native)).
+
+::: warning Blocked
+React Native renders its screens as Android Views and UIKit views. v1 of the native SDKs records only Jetpack Compose and SwiftUI. Until the native SDKs record Views and UIKit, this SDK has nothing to record. See [Open questions](/open-questions).
+:::
+
+## Rules
+
+1. The SDK MUST NOT contain its own capture code. Capture belongs in the native SDKs.
+2. The SDK MUST NOT capture screenshots or bitmaps.
+3. The public API SHOULD follow JavaScript conventions: Promises for async work.
+
+## To be decided
+
+- Minimum React Native version, and which React Native architectures are supported.
+- What React Native-specific handling is needed, such as navigation libraries and component names.
+- Package name and distribution.

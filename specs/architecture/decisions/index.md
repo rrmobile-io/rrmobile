@@ -1,0 +1,21 @@
+---
+title: Decisions
+description: The record of what was decided for rrmobile, and why.
+status: accepted
+---
+
+# Decisions
+
+Each record states one decision, the reason for it and what follows from it. Records are numbered in the order they were made and are not edited after they are accepted. To change a decision, add a new record that replaces the old one and mark the old one `deprecated`.
+
+| No. | Decision |
+|---|---|
+| [0001](/architecture/decisions/0001-specs-in-the-repo) | Specs live in the repo and are published from it |
+| [0002](/architecture/decisions/0002-no-shared-code) | No shared code between SDKs |
+| [0003](/architecture/decisions/0003-wireframe-format-and-converter) | Own wireframe format, converted to rrweb for replay |
+| [0004](/architecture/decisions/0004-react-native-wraps-native) | React Native wraps the native SDKs |
+| [0005](/architecture/decisions/0005-callback-and-uploader-plugins) | Delivery through a callback and uploader plugins |
+| [0006](/architecture/decisions/0006-structure-only-no-pixels) | Structure only: no pixels, network images by URL |
+| [0007](/architecture/decisions/0007-default-masking) | Default masking: typed input and keyword matches |
+| [0008](/architecture/decisions/0008-v1-scope-and-order) | v1 scope and build order |
+| [0009](/architecture/decisions/0009-repo-tooling-and-releases) | Repo tooling and release tags |

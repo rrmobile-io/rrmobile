@@ -1,0 +1,25 @@
+#!/bin/sh
+# Runs the repo check before every commit, on any branch, and stops the commit
+# when the check reports an error. Warnings do not stop it.
+#
+# The check reads the files as they are on disk, not only what is staged.
+# To commit anyway, use: git commit --no-verify
+#
+# Turn hooks on once per clone:  git config core.hooksPath .githooks
+# (`pnpm install` does this for you through the "prepare" script.)
+
+cd "$(git rev-parse --show-toplevel)" || exit 0
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "repo-check: node was not found, so the check did not run."
+  exit 0
+fi
+
+# Quiet when there are no errors; the post-commit hook prints the full report on main.
+if ! output=$(node .agents/skills/repo-check/scripts/check.mjs 2>&1); then
+  echo "$output"
+  echo ""
+  echo "repo-check: commit stopped. Fix the errors listed, then commit again."
+  exit 1
+fi
+exit 0

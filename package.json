@@ -1,0 +1,16 @@
+{
+  "name": "rrmobile-specs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node .agents/skills/repo-check/scripts/check.mjs",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "docs:dev": "vitepress dev specs",
+    "docs:build": "vitepress build specs",
+    "docs:preview": "vitepress preview specs"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4",
+    "vitepress-plugin-llms": "^1.13.0"
+  }
+}

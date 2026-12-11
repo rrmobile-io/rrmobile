@@ -1,0 +1,25 @@
+#!/bin/sh
+# Runs the repo check after every commit on main and reports what it finds.
+# It never blocks or undoes a commit.
+#
+# Turn it on once per clone:  git config core.hooksPath .githooks
+# (`pnpm install` does this for you through the "prepare" script.)
+
+branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+[ "$branch" = "main" ] || exit 0
+
+cd "$(git rev-parse --show-toplevel)" || exit 0
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "repo-check: node was not found, so the check did not run."
+  exit 0
+fi
+
+if ! node .agents/skills/repo-check/scripts/check.mjs --commit HEAD; then
+  echo ""
+  echo "repo-check: this commit left the repo inconsistent. Fix it in a follow-up commit."
+fi
+echo ""
+echo "For a full review of drift between documents, have your coding agent follow"
+echo ".agents/skills/repo-check/SKILL.md"
+exit 0

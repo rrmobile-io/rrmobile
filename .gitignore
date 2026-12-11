@@ -1,0 +1,5 @@
+.idea
+node_modules/
+specs/.vitepress/dist/
+specs/.vitepress/cache/
+.DS_Store
