@@ -12,20 +12,19 @@ import com.example.rrmobile.compose.catalog.CatalogScreen
 import com.example.rrmobile.compose.catalog.text.TextSectionScreen
 import com.example.rrmobile.compose.home.HomeScreen
 import com.example.rrmobile.compose.settings.SettingsSheet
-import com.example.rrmobile.compose.shop.ShopComingSoonScreen
-import com.example.rrmobile.compose.shop.login.LoginScreen
+import com.example.rrmobile.compose.shop.ShopFlow
 
 object Routes {
     const val Home = "home"
-    const val ShopLogin = "shop/login"
-    const val ShopHome = "shop/home"
+    const val Shop = "shop"
     const val Catalog = "catalog"
     const val CatalogText = "catalog/text"
 }
 
 /**
  * Top-level navigation, built with Navigation Compose.
- * The shop flow moves to Navigation 3 in batch 1, so both libraries get recorded.
+ * The shop is one destination here and runs its own screens with Navigation 3 (see ShopFlow),
+ * so a recorder is tested against both libraries (decision 12).
  */
 @Composable
 fun AppNavHost() {
@@ -37,21 +36,14 @@ fun AppNavHost() {
     NavHost(navController = navController, startDestination = Routes.Home) {
         composable(Routes.Home) {
             HomeScreen(
-                onOpenShop = { navController.navigate(Routes.ShopLogin) },
+                onOpenShop = { navController.navigate(Routes.Shop) },
                 onOpenCatalog = { navController.navigate(Routes.Catalog) },
                 onOpenSettings = openSettings,
             )
         }
-        composable(Routes.ShopLogin) {
-            LoginScreen(
-                onBack = goBack,
-                onLoggedIn = { navController.navigate(Routes.ShopHome) },
-                onOpenSettings = openSettings,
-            )
-        }
-        composable(Routes.ShopHome) {
-            ShopComingSoonScreen(
-                onBack = goBack,
+        composable(Routes.Shop) {
+            ShopFlow(
+                onExit = goBack,
                 onOpenSettings = openSettings,
             )
         }

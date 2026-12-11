@@ -1,8 +1,6 @@
 package com.example.rrmobile.compose.shop.login
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -31,8 +28,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,8 +51,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.rrmobile.compose.R
+import com.example.rrmobile.compose.shop.components.ShopWordmark
 import com.example.rrmobile.compose.ui.components.AppTopBar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -68,11 +63,18 @@ import kotlinx.coroutines.launch
  * A demo screen: any email and a password of six characters or more "logs in".
  * Nothing is sent anywhere. What a recorder must get right here is masking:
  * the password is always masked, and the email is typed input.
+ *
+ * The password uses the value-based field with a VisualTransformation (INP-08). That API is
+ * deprecated in Compose 1.13 in favour of state-based fields, and is kept here on purpose
+ * (decision 2): apps in the wild still use it. Sign-up uses the newer SecureTextField (INP-04).
  */
+@Suppress("DEPRECATION")
 @Composable
 fun LoginScreen(
     onBack: () -> Unit,
     onLoggedIn: () -> Unit,
+    onSignUp: () -> Unit,
+    onForgotPassword: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     var email by rememberSaveable { mutableStateOf("") }
@@ -83,7 +85,6 @@ fun LoginScreen(
     var passwordError by rememberSaveable { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
 
-    val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
 
@@ -102,13 +103,9 @@ fun LoginScreen(
             }
         }
     }
-    val notYet: (String) -> Unit = { what ->
-        scope.launch { snackbarHostState.showSnackbar("$what arrives in the next batch.") }
-    }
 
     Scaffold(
         topBar = { AppTopBar(title = "", onOpenSettings = onOpenSettings, onBack = onBack) },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         Column(
@@ -121,7 +118,7 @@ fun LoginScreen(
                 .padding(horizontal = 24.dp)
                 .testTag("SHP-01"),
         ) {
-            Wordmark()
+            ShopWordmark()
 
             Spacer(Modifier.height(32.dp))
             Text(
@@ -230,7 +227,10 @@ fun LoginScreen(
                     Text(text = "Remember me", style = MaterialTheme.typography.bodyMedium)
                 }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = { notYet("Forgot password") }) {
+                TextButton(
+                    onClick = onForgotPassword,
+                    modifier = Modifier.testTag("SHP-01-forgot"),
+                ) {
                     Text(text = "Forgot password?")
                 }
             }
@@ -295,7 +295,10 @@ fun LoginScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                TextButton(onClick = { notYet("Sign-up") }) {
+                TextButton(
+                    onClick = onSignUp,
+                    modifier = Modifier.testTag("SHP-01-sign-up"),
+                ) {
                     Text(text = "Create an account")
                 }
             }
@@ -308,22 +311,5 @@ fun LoginScreen(
             )
             Spacer(Modifier.height(24.dp))
         }
-    }
-}
-
-/** A text wordmark with an accent dot. The shop has no real name yet. */
-@Composable
-private fun Wordmark() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = "SHOP",
-            style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 6.sp),
-        )
-        Spacer(Modifier.width(2.dp))
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .background(color = MaterialTheme.colorScheme.tertiary, shape = CircleShape),
-        )
     }
 }

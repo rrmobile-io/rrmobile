@@ -1,6 +1,5 @@
 package com.example.rrmobile.compose.catalog
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,7 +41,8 @@ fun CatalogScreen(
                 val route = section.route
                 val available = route != null
                 ListItem(
-                    headlineContent = { Text(text = section.title) },
+                    onClick = { if (route != null) onOpenSection(route) },
+                    enabled = available,
                     supportingContent = { Text(text = "${section.elements} elements") },
                     leadingContent = { CodeChip(code = section.code) },
                     trailingContent = {
@@ -57,12 +57,11 @@ fun CatalogScreen(
                     },
                     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
                     modifier = Modifier
-                        .clickable(enabled = available) {
-                            if (route != null) onOpenSection(route)
-                        }
                         .alpha(if (available) 1f else 0.5f)
                         .testTag("CATALOG-${section.code}"),
-                )
+                ) {
+                    Text(text = section.title)
+                }
                 HorizontalDivider()
             }
         }

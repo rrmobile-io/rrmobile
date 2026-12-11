@@ -68,7 +68,7 @@ fun HomeScreen(
             HomeCard(
                 kicker = "REALISTIC FLOW",
                 title = "Shop",
-                caption = "Fashion and sneakers. Starts at login.",
+                caption = "Clothes, shoes and accessories. Starts at login.",
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 tag = "HOME-shop",
@@ -87,8 +87,9 @@ fun HomeScreen(
 
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Batch 0: the skeleton. The shop has its login screen and the catalog has its Text section. " +
-                    "Everything uses fake data.",
+                text = "Batch 1. The shop has login, sign-up, forgot password, home, product listing and " +
+                    "product details; the catalog has its Text section. Everything uses fake data. " +
+                    "Shop photos load from the network.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

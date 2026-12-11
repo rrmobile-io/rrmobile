@@ -19,11 +19,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,7 +41,11 @@ import java.util.Locale
 fun SettingsSheet(onDismiss: () -> Unit) {
     val state = LocalAppSettings.current
     val settings = state.settings
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    // Opens straight to full height: the partially expanded stop is left out.
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -94,10 +100,13 @@ fun SettingsSheet(onDismiss: () -> Unit) {
                 text = "Font scale: " + String.format(Locale.US, "%.2f", settings.fontScale) + "x",
                 style = MaterialTheme.typography.titleSmall,
             )
+            val fontScaleSlider = rememberSliderState(value = settings.fontScale, trackRange = 0.85f..2f)
             Slider(
-                value = settings.fontScale,
-                onValueChange = { state.settings = settings.copy(fontScale = it) },
-                valueRange = 0.85f..2f,
+                state = fontScaleSlider,
+                onValueChange = {
+                    fontScaleSlider.value = it
+                    state.settings = state.settings.copy(fontScale = it)
+                },
                 modifier = Modifier.testTag("THM-03-font-scale"),
             )
 

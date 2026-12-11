@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+    // Navigation 3 saves the shop's back stack, so its keys are @Serializable.
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -60,5 +62,16 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.androidx.activity.compose)
+
+    // Two navigation libraries on purpose (decision 12):
+    // the catalog uses Navigation Compose, the shop uses Navigation 3.
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+
+    // Network images (GFX-03) and the product video (PLC-05).
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.ui.compose)
 }
