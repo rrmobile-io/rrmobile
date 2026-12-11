@@ -9,14 +9,15 @@ order: 1
 
 ## Scope
 
-|                         |                    |
-| ----------------------- | ------------------ |
-| Code                    | `sdks/android`     |
-| Language                | Kotlin             |
-| Minimum Android version | Android 7 (API 24) |
-| v1 toolkit              | Jetpack Compose    |
-| Later                   | Android Views      |
-| Build order             | First              |
+|                         |                     |
+| ----------------------- | ------------------- |
+| Code                    | `sdks/android`      |
+| Language                | Kotlin              |
+| Minimum Android version | Android 7 (API 24)  |
+| Compose releases tested | 1.10, 1.12 and 1.13 |
+| v1 toolkit              | Jetpack Compose     |
+| Later                   | Android Views       |
+| Build order             | First               |
 
 The Android SDK is built first. It proves the [wireframe format](/format/) and the converter before the other SDKs follow ([decision 0008](/architecture/decisions/0008-v1-scope-and-order)).
 
@@ -59,6 +60,26 @@ stop()
 5. `record` MUST be called on the main thread. Called on another thread, it reports an error to `errorHandler` and starts nothing.
 6. `stop`, `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot` MAY be called from any thread. `stop` can therefore be called from inside `emit`.
 7. An event is an `Event` object with `type`, `data` and `timestamp`. `data` is a map of strings, numbers, booleans, lists and maps. `toJson()` returns the event as one JSON object.
+8. An annotation is `Annotation.Caption(text)` or `Annotation.TimelineMarker(text)`. A caption's `text` may be left out.
+
+### Options in Kotlin
+
+Where an [option](/api/options) has a type that Kotlin writes differently:
+
+| Option                                                | In Kotlin                                                                                                        |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `maskInputOptions`                                    | `Map<InputKind, Boolean>`. `InputKind` has one value for each [input kind](/api/options#input-kinds)             |
+| `maskInputFn`, `maskTextFn`                           | `(String, ViewInfo) -> String`                                                                                   |
+| `transformImageUrlFn`                                 | `(String, ViewInfo) -> String?`. `null` records a placeholder                                                    |
+| `blockSelector`, `ignoreSelector`, `maskTextSelector` | A list of `String` and `Regex` values. Any other value is reported to `errorHandler` and left out                |
+| `sampling`                                            | A `Sampling` object with one property for each key                                                               |
+| `sampling.touchMove`                                  | `Long?`. `null` records no touch movement, where the option table says `false`                                   |
+| `sampling.touchInteraction`                           | Two properties: `touchInteraction: Boolean`, and `touchInteractions: Map<TouchInteraction, Boolean>` for the map |
+| `sampling.input`                                      | `InputSampling.All` or `InputSampling.Last`                                                                      |
+| `plugins`                                             | A list of `RecordPlugin(name, options, observer, eventProcessor)`                                                |
+
+1. `ViewInfo` is what the three functions receive where rrweb passes the DOM element ([Privacy](/api/privacy)). It has `kind` (input, text or image), `inputKind`, `isPassword` and `identifier`. It gives no access to the view.
+2. `RecordOptions.copy(...)` returns the options with some properties changed.
 
 ### Events as a Flow
 
@@ -70,6 +91,8 @@ RRMobile.recordAsFlow(application, options).collect { (event, isCheckout) ->
 }
 ```
 
+Each item of the flow is a `RecordedEvent`, which holds the `event` and `isCheckout`.
+
 1. `recordAsFlow` returns a cold `Flow`. Collecting it starts the recording, and cancelling the collector stops it.
 2. The flow delivers the same events, in the same order, as `emit` would. It MUST NOT drop an event because the collector is slow.
 3. The rule of one recording per process holds. Collecting the flow while a recording is active fails the flow with an error.
@@ -80,12 +103,45 @@ RRMobile.recordAsFlow(application, options).collect { (event, isCheckout) ->
 1. The SDK reads the UI on the main thread and does everything else on one background thread of its own.
 2. `emit` is called on the executor given in `RecordOptions.emitExecutor`. This option is Android's own. Its default is the SDK's background thread.
 3. Whatever the executor, events reach `emit` one at a time and in order.
-4. `maskInputFn`, `maskTextFn`, `transformImageUrlFn`, plugin callbacks and `errorHandler` are called on the SDK's background thread.
+4. `maskInputFn`, `maskTextFn`, `transformImageUrlFn`, a plugin's `observer` and `eventProcessor`, and `errorHandler` are called on the SDK's background thread.
+5. The two errors of the `record` call itself, a wrong thread and a recording that is already active, are the exception: they are reported before `record` returns, on the thread that called it.
+6. The `callback` a plugin's `observer` receives MAY be called from any thread.
+
+### How the UI is observed
+
+Compose does not tell the SDK what changed. The SDK looks.
+
+1. Every window tells the SDK when it draws a frame. A timer on the main thread reads the whole UI again when something drew since the last reading, and at most once per `sampling.mutation`. A screen that does not change is not read, and nothing is emitted for it.
+2. The background thread compares each reading with the one before it and emits the difference as [UI change](/format/events#ui-change), [scroll](/format/events#scroll) and [input](/format/events#input) events.
+3. Scroll positions, input values and focus are found by the same reading. They are therefore never recorded more often than `sampling.mutation` allows, whatever `sampling.scroll` says.
+4. With `sampling.input` set to `all`, an input that changes twice between two readings produces one input event, with the later value.
+5. With `sampling.input` set to `last`, the value of a text input is emitted when the input loses focus, just before the blur. A checkbox, a radio button and a switch are emitted at once. A slider is emitted when its value has not changed for 300 ms.
+6. A [checkout](/api/recorder#checkout) made by `checkoutEveryNth` or `checkoutEveryNms` is written from the last reading and has the timestamp of the event that caused it.
+7. A reading that fails is reported to `errorHandler` and tried again. After five failures in a row, or a failure that cannot go away, such as a Compose release whose internals the SDK cannot read, the recording stops ([Recorder](/api/recorder#errors)).
 
 ### Screen names
 
 1. By default the name of a screen is the simple class name of the activity in front, such as `CheckoutActivity`.
 2. `RRMobile.setScreenName(name)` replaces it until the next call or until another activity comes to the front. An app with one activity and many Compose screens calls it on every navigation.
+3. Another activity coming to the front is a [screen change](/api/recorder#screens). Navigation inside one activity is not: the SDK does not see it, so without `setScreenName` every Compose screen of an activity has the activity's name.
+
+### Window size
+
+1. The root wireframe has the size of the window of the activity in front. Every other window, such as a dialog, is placed in it.
+2. When that size changes, for example when the device is turned, the SDK emits a [viewport resize](/format/events#viewport-resize) and then a checkout.
+
+### Lifecycle and keyboard
+
+1. The app is in the background when none of its activities is started. An activity that Android builds again for a new configuration does not count.
+2. In the background the SDK does not read the UI. A change made there is recorded after the app returns.
+3. The [keyboard event](/format/events#plugin) comes from the window's insets on Android 11 (API 30) and newer. Older versions do not say where the keyboard is: there it is taken to be whatever covers more than an eighth of the bottom of the window beyond the navigation bar.
+
+### Touches
+
+1. Android hands every touch to the callback of the window it lands in. The SDK puts its own callback around that one, passes every call on unchanged, and takes it out again when the recording stops.
+2. Activities and dialogs have such a callback. A popup window, such as `Popup`, `DropdownMenu` or a tooltip, has none: what it shows is recorded, touches on it are not.
+3. `pointerId` is the lowest number that no finger on the screen has, so the first finger is `0`. A pen has `pointerType` 1 and a mouse 0.
+4. The wireframe under a finger is looked up in the last reading of the UI.
 
 ### Markers
 
@@ -106,6 +162,81 @@ TextField(query, onQueryChange, Modifier.rrIgnore())
 | `rrUnmask()` | Unmask  |
 
 The names follow rrweb's class names `rr-block`, `rr-ignore` and `rr-mask`.
+
+### Inputs
+
+Every Compose text field is an `input`: `BasicTextField`, `TextField`, `OutlinedTextField` and the secure text fields, made from a value and a callback or from a `TextFieldState`.
+
+| Input kind | A text field with                               |
+| ---------- | ----------------------------------------------- |
+| `select`   | The `DropdownList` role                         |
+| `email`    | `KeyboardType.Email`                            |
+| `number`   | `KeyboardType.Number` or `KeyboardType.Decimal` |
+| `tel`      | `KeyboardType.Phone`                            |
+| `url`      | `KeyboardType.Uri`                              |
+| `search`   | `ImeAction.Search`                              |
+| `textarea` | None of the above, and more than one line       |
+| `text`     | None of the above, and a single line            |
+
+1. The first row that fits, from the top, is the kind.
+2. A text field with the password semantics property or a password keyboard is a [password input](/api/privacy#password-inputs), whatever the table says. Its `inputType` is `password`.
+3. The value read is what was typed, not the dots a password field shows. It is masked before it leaves the recorder ([Privacy](/api/privacy)).
+
+### Controls
+
+A control is found by what Compose says about a view for accessibility, so a control an app builds itself is recorded like Material's.
+
+| Wireframe  | A view with                                                                               |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `checkbox` | The `Checkbox` role and an on/off state. A state that is neither is recorded as off       |
+| `switch`   | The `Switch` role and an on/off state                                                     |
+| `radio`    | The `RadioButton` role                                                                    |
+| `slider`   | A progress range whose value can be set                                                   |
+| `progress` | A progress range whose value cannot be set. `shape` is `circular` when it is about square |
+
+1. A control with no text inside it is one wireframe. What Compose draws inside it is not recorded.
+2. A row that is a control together with its label, such as a row with a checkbox and a text that toggles as one, stays a `view`. The part of it that holds no text becomes the control: the last such part for a switch, the first for anything else.
+3. A `RangeSlider` is recorded as two sliders, one for each end.
+4. A view that Compose marks as disabled has `disabled: true`.
+
+### Images and placeholders
+
+1. A view that paints a picture (`Image`, `Icon`, `Modifier.paint`), carries the [image URL marker](#image-urls) or has the `Image` role is an `image`. When it has children, it is a `view` with the image as its first child.
+2. `ContentScale.Crop`, `FillWidth` and `FillHeight` are recorded as `fit: "cover"`, `FillBounds` as `"fill"`. Everything else is the default, `contain`.
+3. An Android view inside Compose is a placeholder, labelled by its class: `web` for a `WebView`, `camera` for CameraX's `PreviewView`, `map` for a class named `MapView`, `video` for a `SurfaceView`, `TextureView`, `VideoView` or a class named `PlayerView`, and `view` for anything else.
+4. A view with no children that draws with the app's own code (`Canvas`, `drawBehind`, `drawWithContent`, `drawWithCache`) is a placeholder labelled `drawing`. Material draws parts of its own components the same way; those are not placeholders.
+5. Rule 4 depends on class names. In an app shrunk with R8 the app's own drawing is not recognised, and such a view is recorded as an empty `view`.
+
+### Views that show nothing
+
+Compose builds a screen from many views that draw nothing. Recording each one would make every event several times larger.
+
+1. A view with no identifier and no children that paints nothing (no background, gradient, border or elevation) is left out.
+2. A view with no identifier, no style and exactly one child is left out, and the child takes its place.
+3. A view with a test tag is always recorded. So is the root of each window, and every view inside a control.
+
+### Scrolling
+
+1. A view with `verticalScroll` or `horizontalScroll` is a [scrolling wireframe](/format/wireframes#scrolling).
+2. A lazy layout, such as `LazyColumn`, `LazyRow`, a lazy grid or a pager, is an ordinary clipped `view`. Its items come, move and go as UI changes.
+
+### Boxes of one view
+
+One Compose view can draw in several boxes: `background(a).padding(4.dp).background(b)` draws `a` in a larger box than `b`.
+
+1. Each box that draws something is a wireframe, nested from the outside in. Boxes of the same size are one wireframe where that looks the same.
+2. The view's ID and identifier belong to the innermost box that draws something. A view that draws nothing is one wireframe with its outermost box, padding included.
+3. A text is recorded with the box it was laid out in. A background around a text's padding is a `view` with the text inside it.
+
+### What Compose does not give
+
+These parts of the [wireframe format](/format/wireframes) are left out on Android for now:
+
+- The name of a font that is not one of `sans-serif`, `serif`, `monospace` and `cursive`.
+- A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle.
+- The `shadow` style property. Compose gives the height a view is raised to, which is recorded as `elevation`.
+- A text color given as a gradient.
+- Where a text is cut off. A text that ends in an ellipsis on screen is recorded in full.
 
 ### Identifiers
 
@@ -144,6 +275,11 @@ In the [meta event](/format/events#meta):
 
 The `context` a [record plugin](/api/plugins#observer) receives is the `Application`.
 
+### Shrunk apps
+
+1. The recorder reads some of Compose through private fields. Its artifact carries the keep rules for them, so an app that is shrunk with R8 needs no rules of its own.
+2. A shrunk app is recorded like an unshrunk one, with the one exception in [Images and placeholders](#images-and-placeholders).
+
 ## Name and package
 
 `rrmobile` is a working name ([decision 0014](/architecture/decisions/0014-versions-license-and-working-name)).
@@ -154,7 +290,8 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 
 ## To be decided
 
-- Minimum Compose version. The prototype targets Compose 1.13 and then tests older releases; the project owner chooses the minimum from what it finds.
-- How the SDK reads a Compose screen. A prototype has to show that it can supply everything the [wireframe format](/format/) records. Notes are in `work/android-sdk/compose-capture-notes.md`.
+- Minimum Compose version. The SDK is built against Compose 1.13, and its tests pass with 1.10 and 1.12. It does not compile against 1.9 or older without changes. The project owner chooses the minimum.
+- The performance budget ([open question 6](/open-questions)). The first measurements are in `work/android-sdk/compose-capture-notes.md`.
+- Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4).
 - How the Coil module reads the URL from `AsyncImage`.
 - The final package name and where the SDK is published.

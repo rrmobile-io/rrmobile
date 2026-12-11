@@ -1,0 +1,42 @@
+# The recorder reads the style of a view from private fields of Compose's
+# modifier and brush classes, by class name and field name
+# (internal/StyleReader.kt and internal/TextReader.kt). These rules keep those
+# names when the app is shrunk with R8. Tried against a release build shrunk by R8 in
+# full mode, with Compose 1.13.1: the recording was the same as the unshrunk build's,
+# except that an app's own drawing is not recognised (specs/platforms/android.md).
+-keepnames class androidx.compose.foundation.BackgroundElement
+-keepclassmembers class androidx.compose.foundation.BackgroundElement { <fields>; }
+-keepnames class androidx.compose.foundation.BorderModifierNodeElement
+-keepclassmembers class androidx.compose.foundation.BorderModifierNodeElement { <fields>; }
+-keepnames class androidx.compose.ui.graphics.GraphicsLayerElement
+-keepclassmembers class androidx.compose.ui.graphics.GraphicsLayerElement { <fields>; }
+-keepnames class androidx.compose.ui.graphics.BlockGraphicsLayerElement
+-keepclassmembers class androidx.compose.ui.graphics.BlockGraphicsLayerElement { <fields>; }
+-keepnames class androidx.compose.ui.draw.ShadowGraphicsLayerElement
+-keepclassmembers class androidx.compose.ui.draw.ShadowGraphicsLayerElement { <fields>; }
+-keepnames class androidx.compose.ui.graphics.SolidColor
+-keepclassmembers class androidx.compose.ui.graphics.SolidColor { <fields>; }
+-keepnames class androidx.compose.ui.graphics.LinearGradient
+-keepclassmembers class androidx.compose.ui.graphics.LinearGradient { <fields>; }
+-keepnames class androidx.compose.ui.graphics.RadialGradient
+-keepclassmembers class androidx.compose.ui.graphics.RadialGradient { <fields>; }
+-keepclassmembers class androidx.compose.ui.graphics.SweepGradient { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.modifiers.TextStringSimpleElement { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.modifiers.TextAnnotatedStringElement { <fields>; }
+
+# The scrolling box of verticalScroll and horizontalScroll, images, and drawing modifiers.
+-keepnames class androidx.compose.foundation.ScrollingLayoutElement
+-keepclassmembers class androidx.compose.foundation.ScrollingLayoutElement { <fields>; }
+-keepnames class androidx.compose.ui.draw.PainterElement
+-keepclassmembers class androidx.compose.ui.draw.PainterElement { <fields>; }
+-keepnames class androidx.compose.ui.draw.DrawBehindElement
+-keepnames class androidx.compose.ui.draw.DrawWithCacheElement
+-keepnames class androidx.compose.ui.draw.DrawWithContentElement
+# Android views inside Compose are recorded as a placeholder that is labelled by class name.
+-keepnames class androidx.camera.view.PreviewView
+-keepnames class androidx.media3.ui.PlayerView
+-keepnames class com.google.android.gms.maps.MapView
+# The keyboard type of a text field. The modifier is found by these field names.
+-keepclassmembers class androidx.compose.foundation.text.input.internal.CoreTextFieldSemanticsModifier { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.input.internal.TextFieldDecoratorModifier { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.KeyboardOptions { <fields>; }

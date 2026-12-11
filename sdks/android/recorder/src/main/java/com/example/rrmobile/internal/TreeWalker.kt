@@ -5,16 +5,34 @@ import android.view.ViewGroup
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.LayoutInfo
+import androidx.compose.ui.layout.ModifierInfo
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import com.example.rrmobile.MarkerElement
 
 /**
  * Reads the app's windows into a tree of wireframes. Runs on the main thread,
  * because Compose may only be read there, and returns plain objects that any
  * thread can use.
  */
-internal class TreeWalker(private val ids: IdRegistry, private val density: Float) {
+internal class TreeWalker(private val ids: IdRegistry, val density: Float, private val rules: PrivacyRules) {
     private val location = IntArray(2)
+    private val reflection = Reflection()
+    private val styles = StyleReader(density, reflection)
+    private val texts = TextReader(styles, reflection)
+    private val contents = ContentReader(reflection)
+
+    /**
+     * One box of a view that draws something, with the style it draws. [frame] is the
+     * coordinates that the contents of the box's wireframe are measured in.
+     */
+    private class Layer(
+        val box: LayoutCoordinates,
+        val style: LayerStyle,
+        var frame: LayoutCoordinates,
+        var scrollBox: LayoutCoordinates?,
+    )
 
     /** [main] is the window whose size is the size of the root wireframe. */
     fun walk(windows: List<View>, main: View): Wireframe {
@@ -50,7 +68,7 @@ internal class TreeWalker(private val ids: IdRegistry, private val density: Floa
             view.getLocationOnScreen(location)
             val x = (location[0] - windowX).toFloat()
             val y = (location[1] - windowY).toFloat()
-            node(ComposeInternals.rootOf(view), null, null, x, y)?.let(into::add)
+            node(ComposeInternals.rootOf(view), null, null, x, y, Wireframe.MASK_DEFAULT, false)?.let(into::add)
             return
         }
         if (view is ViewGroup) {
@@ -59,44 +77,328 @@ internal class TreeWalker(private val ids: IdRegistry, private val density: Floa
     }
 
     /**
-     * [rootX] and [rootY] place a tree's root node. Every other node is placed inside
-     * [parentBox], the box its parent was recorded with.
+     * Records one layout node and everything inside it.
+     *
+     * One layout node has several boxes: every layout modifier, such as `padding`, starts a new
+     * one further in, and each drawing modifier draws in the box it sits in. A box that draws
+     * something becomes a wireframe, so `background(a).padding(4.dp).background(b)` is two nested
+     * wireframes. Boxes of the same size are recorded as one where that looks the same.
+     *
+     * [rootX] and [rootY] place a tree's root node. Every other node is placed in [parentFrame],
+     * the coordinates that the contents of its parent's wireframe are measured in. [inherited]
+     * is what the nearest view around this one says about masking. [inControl] is true inside a
+     * view that is a control, where a view that shows nothing may be the control itself.
      */
-    private fun node(node: LayoutInfo, parent: LayoutInfo?, parentBox: LayoutCoordinates?, rootX: Float, rootY: Float): Wireframe? {
+    private fun node(
+        node: LayoutInfo,
+        parent: LayoutInfo?,
+        parentFrame: LayoutCoordinates?,
+        rootX: Float,
+        rootY: Float,
+        inherited: Int,
+        inControl: Boolean,
+    ): Wireframe? {
         if (!node.isAttached || !node.isPlaced || node.isDeactivated) return null
         val semantics = ComposeInternals.semanticsOf(node)
-        val text = semantics?.getOrNull(SemanticsProperties.Text)?.joinToString("\n") { it.text }
-        // One layout node has several boxes: `padding(16.dp)` makes the outside of the node
-        // larger than what is drawn inside it. A text is recorded with the box it was laid out
-        // in, the innermost one. A view is recorded with its outermost box, padding included.
-        val box = if (text != null) node.coordinates else outermost(node, parent)
+        val modifiers = node.getModifierInfo()
+        val identifier = semantics?.getOrNull(SemanticsProperties.TestTag)
+
+        var marker = 0
+        var imageUrl: String? = null
+        var painter: ModifierInfo? = null
+        var drawing: ModifierInfo? = null
+        for (info in modifiers) {
+            val modifier = info.modifier
+            if (modifier is MarkerElement) {
+                marker = marker or modifier.control
+                if (modifier.url != null) imageUrl = modifier.url
+            } else {
+                when (modifier.javaClass.name) {
+                    PAINTER -> if (painter == null) painter = info
+                    DRAW_BEHIND, DRAW_WITH_CACHE, DRAW_WITH_CONTENT -> if (drawing == null && contents.appDrawing(modifier)) drawing = info
+                }
+            }
+        }
+        val flags = rules.flags(identifier)
+
+        // Block wins over everything: a placeholder of the same size, and nothing else about the view.
+        if (marker and MarkerElement.BLOCK != 0 || flags and PrivacyRules.BLOCK != 0) {
+            val blocked = place(ids.of(node), Wireframe.TYPE_PLACEHOLDER, parentFrame, outermost(node, parent), rootX, rootY)
+            blocked.put("label", "blocked")
+            return blocked
+        }
+        // An Android view inside Compose is not recorded in v1.
+        val androidView = ComposeInternals.interopViewOf(node)
+        if (androidView != null) {
+            val placeholder = place(ids.of(node), Wireframe.TYPE_PLACEHOLDER, parentFrame, outermost(node, parent), rootX, rootY)
+            placeholder.identifier = identifier
+            placeholder.put("label", contents.labelOf(androidView))
+            return placeholder
+        }
+
+        // What this view says about masking, and what holds for it and for the views inside it.
+        val own = when {
+            marker and MarkerElement.MASK != 0 -> Wireframe.MASK_ALWAYS
+            marker and MarkerElement.UNMASK != 0 -> Wireframe.MASK_NEVER
+            flags and PrivacyRules.MASK != 0 || (semantics != null && contents.sensitive(semantics)) -> Wireframe.MASK_ALWAYS
+            else -> Wireframe.MASK_DEFAULT
+        }
+        val scope = if (own != Wireframe.MASK_DEFAULT) own else inherited
+
+        // What kind of view this is.
+        val editable = semantics?.getOrNull(SemanticsProperties.EditableText)
+        val text = if (editable != null) null else semantics?.getOrNull(SemanticsProperties.Text)?.joinToString("\n") { it.text }
+        val control = if (semantics == null || editable != null || text != null) null else contents.controlOf(semantics)
+        val plain = editable == null && text == null && control == null
+        val children = ArrayList<LayoutInfo>()
+        ComposeInternals.childrenOf(node, children)
+        val leaf = children.isEmpty()
+        val isImage = plain && (painter != null || imageUrl != null || semantics?.getOrNull(SemanticsProperties.Role) == Role.Image)
+        val isDrawing = plain && !isImage && leaf && drawing != null
+        val type = when {
+            text != null -> Wireframe.TYPE_TEXT
+            editable != null -> Wireframe.TYPE_INPUT
+            isImage && leaf -> Wireframe.TYPE_IMAGE
+            isDrawing -> Wireframe.TYPE_PLACEHOLDER
+            else -> Wireframe.TYPE_VIEW
+        }
+
+        // The wireframe that stands for the node itself. A text, an image and a drawing are
+        // recorded with the box they are drawn in. A view is recorded with the innermost box
+        // that draws something, or with its outermost box, padding included, when it draws nothing.
+        val layers = layersOf(node, modifiers)
+        val contentBox = when (type) {
+            Wireframe.TYPE_TEXT -> node.coordinates
+            Wireframe.TYPE_IMAGE -> painter?.coordinates ?: node.coordinates
+            Wireframe.TYPE_PLACEHOLDER -> drawing?.coordinates ?: node.coordinates
+            else -> null
+        }
+        val box: LayoutCoordinates
+        var ownLayer: Layer? = null
+        if (contentBox != null) {
+            box = contentBox
+            val last = layers.lastOrNull()
+            if (last != null && sameBox(last.frame, last.box, box)) ownLayer = layers.removeAt(layers.size - 1)
+        } else if (layers.isNotEmpty()) {
+            ownLayer = layers.removeAt(layers.size - 1)
+            box = ownLayer.box
+        } else {
+            box = outermost(node, parent)
+        }
+
+        // The boxes around it, from the outside in.
+        var frame = parentFrame
+        var top: Wireframe? = null
+        var innermost: Wireframe? = null
+        for ((index, layer) in layers.withIndex()) {
+            val wrapper = place(ids.layer(node, index), Wireframe.TYPE_VIEW, frame, layer.box, rootX, rootY)
+            wrapper.style = LinkedHashMap<String, Any?>().also(layer.style::writeTo)
+            scroll(layer, node, wrapper)
+            if (top == null) top = wrapper else innermost?.add(wrapper)
+            innermost = wrapper
+            frame = layer.frame
+        }
+
+        val wireframe = place(ids.of(node), type, frame, box, rootX, rootY)
+        wireframe.identifier = identifier
+        val style = LinkedHashMap<String, Any?>()
+        if (ownLayer != null) {
+            ownLayer.style.writeTo(style)
+            scroll(ownLayer, node, wireframe)
+        }
+        val ignored = marker and MarkerElement.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0
+        val disabled = semantics?.contains(SemanticsProperties.Disabled) == true
+        when (type) {
+            Wireframe.TYPE_TEXT -> {
+                wireframe.text = text
+                if (semantics != null) texts.read(node, semantics, modifiers, wireframe, style)
+                wireframe.mask = when {
+                    scope != Wireframe.MASK_DEFAULT -> scope
+                    flags and PrivacyRules.KEYWORD != 0 -> Wireframe.MASK_ALWAYS
+                    else -> Wireframe.MASK_DEFAULT
+                }
+            }
+            Wireframe.TYPE_INPUT -> if (semantics != null) {
+                contents.input(semantics, modifiers, wireframe)
+                texts.read(node, semantics, modifiers, wireframe, style, withLayout = false)
+                wireframe.mask = when {
+                    // Only an unmask marker on the password input itself unmasks it.
+                    wireframe.password -> if (marker and (MarkerElement.MASK or MarkerElement.UNMASK) == MarkerElement.UNMASK) Wireframe.MASK_NEVER else Wireframe.MASK_ALWAYS
+                    scope != Wireframe.MASK_DEFAULT -> scope
+                    rules.masksInput(wireframe.inputKind) -> Wireframe.MASK_ALWAYS
+                    else -> Wireframe.MASK_NEVER
+                }
+                wireframe.ignored = ignored
+                wireframe.focused = semantics.getOrNull(SemanticsProperties.Focused) == true
+            }
+            Wireframe.TYPE_IMAGE -> {
+                wireframe.src = imageUrl
+                painter?.let { contents.fit(it.modifier) }?.let { wireframe.put("fit", it) }
+            }
+            Wireframe.TYPE_PLACEHOLDER -> wireframe.put("label", "drawing")
+        }
+        if (disabled) wireframe.put("disabled", true)
+        if (style.isNotEmpty()) wireframe.style = style
+
+        // Only a view and an input have children.
+        if (type == Wireframe.TYPE_VIEW || type == Wireframe.TYPE_INPUT) {
+            val childFrame = ownLayer?.frame ?: box
+            if (isImage) {
+                // A picture painted behind the view's children: an image wireframe as its first child.
+                val picture = place(ids.image(node), Wireframe.TYPE_IMAGE, childFrame, painter?.coordinates ?: node.coordinates, 0f, 0f)
+                picture.src = imageUrl
+                painter?.let { contents.fit(it.modifier) }?.let { picture.put("fit", it) }
+                wireframe.add(picture)
+            }
+            for (child in children) node(child, node, childFrame, 0f, 0f, scope, inControl || control != null)?.let(wireframe::add)
+        }
+
+        if (control != null) {
+            if (!wireframe.hasText()) {
+                // The whole view is the control. Compose draws it itself, so what is inside it has
+                // no meaning for a replay: one wireframe, with the box the control is drawn in.
+                val whole = place(ids.of(node), control.type, parentFrame, node.coordinates, rootX, rootY)
+                whole.identifier = identifier
+                control.writeTo(whole)
+                whole.ignored = ignored
+                if (disabled) whole.put("disabled", true)
+                return whole
+            }
+            // A row that is the control together with its label, such as a row with a checkbox
+            // and a text. The row stays a view, and the part of it that is not text is the control.
+            pick(wireframe, control.type)?.let { part ->
+                part.type = control.type
+                part.children = null
+                part.style = null
+                part.props = null
+                control.writeTo(part)
+                part.ignored = ignored
+                if (disabled) part.put("disabled", true)
+            }
+        }
+        val kept = if (inControl || parent == null) wireframe else simplify(wireframe)
+        if (innermost == null) return kept
+        if (kept != null) innermost.add(kept)
+        return top
+    }
+
+    /**
+     * Leaves out a view that shows nothing. Compose builds a screen from many layout nodes that
+     * draw nothing themselves; recording each would make every event several times larger.
+     * A view with no identifier and no children that paints nothing is dropped, and a view with
+     * no style and a single child is replaced by that child, moved so that it stays where it is.
+     */
+    private fun simplify(wireframe: Wireframe): Wireframe? {
+        if (wireframe.type != Wireframe.TYPE_VIEW || wireframe.identifier != null || wireframe.props != null) return wireframe
+        val style = wireframe.style
+        val children = wireframe.children
+        if (children == null || children.isEmpty()) {
+            // Clipping, opacity and a transform show nothing when there is nothing to show.
+            val paints = style != null && PAINT.any { style.containsKey(it) }
+            return if (paints) wireframe else null
+        }
+        if (style != null || children.size > 1) return wireframe
+        val child = children[0]
+        child.x = round1(child.x + wireframe.x)
+        child.y = round1(child.y + wireframe.y)
+        return child
+    }
+
+    private fun round1(value: Float): Float = Math.round(value * 10f) / 10f
+
+    /** The part of a labelled control that is the control itself: a part with no text in it. */
+    private fun pick(row: Wireframe, type: String): Wireframe? {
+        val parts = ArrayList<Wireframe>()
+        fun collect(wireframe: Wireframe) {
+            for (child in wireframe.children ?: return) {
+                if (child.hasText()) collect(child) else if (child.width > 0f && child.height > 0f) parts.add(child)
+            }
+        }
+        collect(row)
+        // An icon beside the label is not the control.
+        val drawn = parts.filter { it.type != Wireframe.TYPE_IMAGE }.ifEmpty { parts }
+        // A switch usually comes after its label, a checkbox and a radio button before it.
+        return if (type == Wireframe.TYPE_SWITCH) drawn.lastOrNull() else drawn.firstOrNull()
+    }
+
+    private fun place(id: Int, type: String, frame: LayoutCoordinates?, box: LayoutCoordinates, rootX: Float, rootY: Float): Wireframe {
         val x: Float
         val y: Float
-        if (parentBox == null) {
+        if (frame == null) {
             x = rootX
             y = rootY
         } else {
-            val position = parentBox.localPositionOf(box, Offset.Zero)
+            val position = frame.localPositionOf(box, Offset.Zero)
             x = position.x
             y = position.y
         }
-        val wireframe = Wireframe(
-            ids.of(node),
-            if (text != null) Wireframe.TYPE_TEXT else Wireframe.TYPE_VIEW,
-            points(x),
-            points(y),
-            points(box.size.width),
-            points(box.size.height),
-        )
-        wireframe.text = text
-        wireframe.identifier = semantics?.getOrNull(SemanticsProperties.TestTag)
-        // A text wireframe has no children.
-        if (text == null) {
-            val children = ArrayList<LayoutInfo>()
-            ComposeInternals.childrenOf(node, children)
-            for (child in children) node(child, node, box, 0f, 0f)?.let(wireframe::add)
-        }
+        val wireframe = Wireframe(id, type, points(x), points(y), points(box.size.width), points(box.size.height))
+        wireframe.box = box
         return wireframe
+    }
+
+    /** Writes how far a scrolling box has moved its content. */
+    private fun scroll(layer: Layer, node: LayoutInfo, wireframe: Wireframe) {
+        val scrollBox = layer.scrollBox ?: return
+        // The content is the next box in, and the scrolling box places it up and to the left.
+        val offset = scrollBox.localPositionOf(inside(scrollBox, node), Offset.Zero)
+        if (layer.style.scrollVertical) wireframe.put("scrollY", points(-offset.y)) else wireframe.put("scrollX", points(-offset.x))
+    }
+
+    /** The boxes of [node] that draw something, from the outside in. */
+    private fun layersOf(node: LayoutInfo, modifiers: List<ModifierInfo>): ArrayList<Layer> {
+        val layers = ArrayList<Layer>()
+        var box: LayoutCoordinates? = null
+        var style: LayerStyle? = null
+        fun finish() {
+            val finishedBox = box ?: return
+            val finished = style ?: return
+            if (finished.isEmpty) return
+            // A graphics layer's transform and a scrolling box's offset sit between the box and
+            // the next box in, so what is inside is measured from that next box.
+            val shifts = finished.hasLayer || finished.scroll
+            val outer = layers.lastOrNull()
+            if (outer != null && outer.style.canMerge(finished) && sameBox(outer.frame, outer.box, finishedBox)) {
+                outer.style.merge(finished)
+                if (shifts) outer.frame = inside(finishedBox, node)
+                if (finished.scroll) outer.scrollBox = finishedBox
+            } else {
+                layers.add(Layer(finishedBox, finished, if (shifts) inside(finishedBox, node) else finishedBox, if (finished.scroll) finishedBox else null))
+            }
+        }
+        for (info in modifiers) {
+            val modifier = info.modifier
+            // Modifiers that share coordinates draw in the same box. A graphics layer is the
+            // exception: what comes before it is drawn outside the layer, so it starts a new one.
+            val startsLayer = styles.isLayer(modifier) && style?.isEmpty == false
+            if (info.coordinates !== box || startsLayer) {
+                finish()
+                box = info.coordinates
+                style = LayerStyle()
+            }
+            style?.let { styles.read(modifier, info.coordinates.size, node, it) }
+        }
+        finish()
+        return layers
+    }
+
+    /** The box directly inside [box], or [box] itself when it is the node's innermost one. */
+    private fun inside(box: LayoutCoordinates, node: LayoutInfo): LayoutCoordinates {
+        var current = node.coordinates
+        if (current === box) return box
+        while (true) {
+            val up = current.parentCoordinates ?: return box
+            if (up === box) return current
+            current = up
+        }
+    }
+
+    /** True when [inner] has the size of [outer] and sits exactly on it. */
+    private fun sameBox(outerFrame: LayoutCoordinates, outer: LayoutCoordinates, inner: LayoutCoordinates): Boolean {
+        if (outer === inner) return true
+        if (outer.size != inner.size) return false
+        val offset = outerFrame.localPositionOf(inner, Offset.Zero)
+        return Math.abs(offset.x) < 0.5f && Math.abs(offset.y) < 0.5f
     }
 
     /**
@@ -117,4 +419,12 @@ internal class TreeWalker(private val ids: IdRegistry, private val density: Floa
 
     /** Pixels to points, rounded to one decimal place. */
     private fun points(pixels: Float): Float = Math.round(pixels / density * 10f) / 10f
+
+    private companion object {
+        val PAINT = arrayOf("backgroundColor", "backgroundGradient", "borderWidth", "elevation")
+        const val PAINTER = "androidx.compose.ui.draw.PainterElement"
+        const val DRAW_BEHIND = "androidx.compose.ui.draw.DrawBehindElement"
+        const val DRAW_WITH_CACHE = "androidx.compose.ui.draw.DrawWithCacheElement"
+        const val DRAW_WITH_CONTENT = "androidx.compose.ui.draw.DrawWithContentElement"
+    }
 }
