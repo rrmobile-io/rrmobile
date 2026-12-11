@@ -292,6 +292,6 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 
 - Minimum Compose version. The SDK is built against Compose 1.13, and its tests pass with 1.10 and 1.12. It does not compile against 1.9 or older without changes. The project owner chooses the minimum.
 - The performance budget ([open question 6](/open-questions)). The first measurements are in `work/android-sdk/compose-capture-notes.md`.
-- Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4).
+- Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 9](/open-questions).
 - How the Coil module reads the URL from `AsyncImage`.
 - The final package name and where the SDK is published.
