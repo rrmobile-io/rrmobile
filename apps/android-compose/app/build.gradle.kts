@@ -60,6 +60,7 @@ kotlin {
             "androidx.compose.foundation.ExperimentalFoundationApi",
             "androidx.compose.foundation.layout.ExperimentalLayoutApi",
             "androidx.compose.ui.ExperimentalComposeUiApi",
+            "androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi",
         )
     }
 }

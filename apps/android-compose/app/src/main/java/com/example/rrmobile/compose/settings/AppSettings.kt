@@ -21,7 +21,7 @@ enum class ThemeMode(val label: String) {
 
 /**
  * Conditions that change how every screen renders (catalog rows THM-02 to THM-04).
- * Kept in memory only, so each launch starts from the same state.
+ * Kept in memory only, so each new process starts from the same state.
  */
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.System,
@@ -33,6 +33,14 @@ data class AppSettings(
 @Stable
 class AppSettingsState(initial: AppSettings = AppSettings()) {
     var settings by mutableStateOf(initial)
+}
+
+/**
+ * The one settings state of the process. Both activities read it, so the second activity
+ * (catalog row NAV-21) follows the same theme and direction, and a rotation keeps the settings.
+ */
+object AppSettingsHolder {
+    val state = AppSettingsState()
 }
 
 val LocalAppSettings = staticCompositionLocalOf<AppSettingsState> {

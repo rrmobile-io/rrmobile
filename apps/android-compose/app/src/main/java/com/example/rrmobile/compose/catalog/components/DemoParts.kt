@@ -7,12 +7,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -156,4 +160,32 @@ fun DemoScreen(
         containerColor = MaterialTheme.colorScheme.background,
         content = content,
     )
+}
+
+/** A row of a demo list: a colored square and one line of text. */
+@Composable
+fun DemoRow(text: String, modifier: Modifier = Modifier, tone: Int = 0) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Block(label = "", tone = tone, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.width(16.dp))
+        Text(text = text, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** A plain list of numbered rows, for demos where the list only has to be there and scroll. */
+@Composable
+fun DemoList(
+    modifier: Modifier = Modifier,
+    count: Int = 30,
+    state: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+) {
+    LazyColumn(modifier = modifier, state = state, contentPadding = contentPadding) {
+        items(count = count, key = { it }) { index ->
+            DemoRow(text = "Row ${index + 1}", tone = index)
+        }
+    }
 }

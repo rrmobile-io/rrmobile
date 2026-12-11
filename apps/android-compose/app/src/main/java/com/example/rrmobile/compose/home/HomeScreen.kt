@@ -87,9 +87,10 @@ fun HomeScreen(
 
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Batch 3. The shop is complete. The catalog has five of its 16 sections: text, " +
-                    "text input, buttons, selection controls, and surfaces and containers. Everything " +
-                    "uses fake data. Shop photos load from the network.",
+                text = "Batch 4. The shop is complete. The catalog has eight of its 16 sections: text, " +
+                    "text input, buttons, selection controls, surfaces and containers, layout, lists " +
+                    "and scrolling, and navigation and app bars. Everything uses fake data. Shop " +
+                    "photos load from the network.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

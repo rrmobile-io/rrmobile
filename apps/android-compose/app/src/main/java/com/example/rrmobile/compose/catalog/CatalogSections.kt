@@ -25,7 +25,7 @@ val CatalogSections = listOf(
     CatalogSection(code = "SRF", title = "Surfaces and containers", elements = 11, batch = 3, route = Routes.CatalogSurfaces),
     CatalogSection(code = "LAY", title = "Layout", elements = 15, batch = 4, route = Routes.CatalogLayout),
     CatalogSection(code = "SCR", title = "Lists and scrolling", elements = 15, batch = 4, route = Routes.CatalogScrolling),
-    CatalogSection(code = "NAV", title = "Navigation and app bars", elements = 21, batch = 4),
+    CatalogSection(code = "NAV", title = "Navigation and app bars", elements = 21, batch = 4, route = Routes.CatalogNavigation),
     CatalogSection(code = "OVL", title = "Overlays", elements = 14, batch = 5),
     CatalogSection(code = "PRG", title = "Progress and loading", elements = 4, batch = 5),
     CatalogSection(code = "GFX", title = "Images and graphics", elements = 13, batch = 5),

@@ -29,6 +29,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Catalog row NAV-21: a screen change outside Compose navigation. Only this app starts it. -->
+        <activity
+            android:name=".catalog.navigation.SecondActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

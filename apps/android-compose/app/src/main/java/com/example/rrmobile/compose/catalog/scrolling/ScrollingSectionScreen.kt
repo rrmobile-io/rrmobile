@@ -43,6 +43,7 @@ import com.example.rrmobile.compose.R
 import com.example.rrmobile.compose.catalog.components.Block
 import com.example.rrmobile.compose.catalog.components.Caption
 import com.example.rrmobile.compose.catalog.components.DemoFrame
+import com.example.rrmobile.compose.catalog.components.DemoRow
 import com.example.rrmobile.compose.catalog.components.Element
 import com.example.rrmobile.compose.catalog.components.OpenDemoButton
 import com.example.rrmobile.compose.catalog.components.SectionPage

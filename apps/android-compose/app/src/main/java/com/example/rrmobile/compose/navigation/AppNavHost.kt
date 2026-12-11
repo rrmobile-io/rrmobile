@@ -13,6 +13,11 @@ import com.example.rrmobile.compose.catalog.buttons.ButtonsSectionScreen
 import com.example.rrmobile.compose.catalog.input.TextInputSectionScreen
 import com.example.rrmobile.compose.catalog.layout.LayoutSectionScreen
 import com.example.rrmobile.compose.catalog.layout.WindowInsetsScreen
+import com.example.rrmobile.compose.catalog.navigation.Navigation3DemoScreen
+import com.example.rrmobile.compose.catalog.navigation.NavigationComposeDemoScreen
+import com.example.rrmobile.compose.catalog.navigation.NavigationSectionScreen
+import com.example.rrmobile.compose.catalog.navigation.NavigationSuiteScreen
+import com.example.rrmobile.compose.catalog.navigation.PaneScaffoldsScreen
 import com.example.rrmobile.compose.catalog.scrolling.CollapsingBarScreen
 import com.example.rrmobile.compose.catalog.scrolling.LongListScreen
 import com.example.rrmobile.compose.catalog.scrolling.ScrollingSectionScreen
@@ -34,11 +39,16 @@ object Routes {
     const val CatalogSurfaces = "catalog/surfaces"
     const val CatalogLayout = "catalog/layout"
     const val CatalogScrolling = "catalog/scrolling"
+    const val CatalogNavigation = "catalog/navigation"
 
     // Demos that need the whole window have a screen of their own, opened from their catalog row.
     const val DemoInsets = "catalog/layout/insets"
     const val DemoLongList = "catalog/scrolling/long-list"
     const val DemoCollapsingBar = "catalog/scrolling/collapsing-bar"
+    const val DemoNavigationSuite = "catalog/navigation/navigation-suite"
+    const val DemoPaneScaffolds = "catalog/navigation/pane-scaffolds"
+    const val DemoNavigationCompose = "catalog/navigation/navigation-compose"
+    const val DemoNavigation3 = "catalog/navigation/navigation-3"
 }
 
 /**
@@ -115,6 +125,28 @@ fun AppNavHost() {
         }
         composable(Routes.DemoCollapsingBar) {
             CollapsingBarScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogNavigation) {
+            NavigationSectionScreen(
+                onBack = goBack,
+                onOpenSettings = openSettings,
+                onOpenNavigationSuite = { navController.navigate(Routes.DemoNavigationSuite) },
+                onOpenPaneScaffolds = { navController.navigate(Routes.DemoPaneScaffolds) },
+                onOpenNavigationCompose = { navController.navigate(Routes.DemoNavigationCompose) },
+                onOpenNavigation3 = { navController.navigate(Routes.DemoNavigation3) },
+            )
+        }
+        composable(Routes.DemoNavigationSuite) {
+            NavigationSuiteScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.DemoPaneScaffolds) {
+            PaneScaffoldsScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.DemoNavigationCompose) {
+            NavigationComposeDemoScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.DemoNavigation3) {
+            Navigation3DemoScreen(onBack = goBack, onOpenSettings = openSettings)
         }
     }
 

@@ -93,7 +93,7 @@ fun LongListScreen(
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    text = "First visible item: $firstVisible",
+                    text = "First visible index: $firstVisible",
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.testTag("SCR-01-position"),
                 )
@@ -291,18 +291,5 @@ fun CollapsingBarScreen(
                 }
             }
         }
-    }
-}
-
-/** A row of a demo list: a colored square and one line of text. */
-@Composable
-internal fun DemoRow(text: String, modifier: Modifier = Modifier, tone: Int = 0) {
-    Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Block(label = "", tone = tone, modifier = Modifier.size(28.dp))
-        Spacer(Modifier.width(16.dp))
-        Text(text = text, style = MaterialTheme.typography.bodyLarge)
     }
 }

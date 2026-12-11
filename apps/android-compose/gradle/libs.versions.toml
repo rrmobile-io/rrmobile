@@ -4,6 +4,8 @@
 # and Maven Central on 2026-12-11: the latest stable release of each.
 # Batch 2 libraries checked the same way on 2026-12-11. Maps Compose stays on
 # 9.0.1: 10.0.0, a new major version, came out on 2026-12-10 and is judged too new.
+# Batch 4 libraries (Material 3 adaptive) have no version here. The Compose BOM
+# sets them: the navigation suite is 1.5.0 and the three adaptive libraries are 1.3.0.
 
 [versions]
 agp = "9.5.3"
