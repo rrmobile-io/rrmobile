@@ -6,7 +6,7 @@ Example apps for trying and testing the SDKs. Each app is a small, real app on o
 
 | App | Platform and toolkit | SDK under test | Notes |
 |---|---|---|---|
-| `android-compose` | Android, Jetpack Compose | `sdks/android` | The first app to build. Compose is a v1 toolkit. |
+| `android-compose` | Android, Jetpack Compose | `sdks/android` | The first app to build. A catalog of every Compose element plus a realistic shop flow. |
 | `android-xml` | Android, Views (XML layouts) | `sdks/android` | Android Views are outside v1, so nothing is recorded until the SDK supports them. |
 | `react-native` | React Native | `sdks/react-native` | Depends on Android Views and UIKit support in the native SDKs. |
 | `flutter` | Flutter | `sdks/flutter` | |

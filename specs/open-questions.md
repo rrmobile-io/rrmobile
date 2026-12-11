@@ -18,7 +18,7 @@ If a task depends on one of these, stop and ask the project owner. When a questi
 ## Scope and order
 
 4. In what order do iOS, Flutter and React Native follow Android?
-5. Minimum OS versions per platform.
+5. Minimum OS versions for iOS, Flutter and React Native.
 6. Performance budget: how much CPU, memory and data may recording use?
 
 ## Privacy

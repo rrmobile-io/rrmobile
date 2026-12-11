@@ -13,6 +13,7 @@ order: 1
 |---|---|
 | Code | `sdks/android` |
 | Language | Kotlin |
+| Minimum Android version | Android 7 (API 24) |
 | v1 toolkit | Jetpack Compose |
 | Later | Android Views |
 | Build order | First |
@@ -27,7 +28,7 @@ The Android SDK is built first. It proves the [wireframe format](/format/) and t
 
 ## To be decided
 
-- Minimum Android API level and minimum Compose version.
+- Minimum Compose version.
 - How the SDK reads a Compose screen.
 - How the SDK detects screen changes.
 - How image URLs are obtained from image libraries.
