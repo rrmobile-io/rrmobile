@@ -66,6 +66,9 @@ kotlin {
 }
 
 dependencies {
+    // The Android SDK under test, built from sdks/android (see settings.gradle.kts).
+    implementation("com.example.rrmobile:recorder")
+
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)
 
