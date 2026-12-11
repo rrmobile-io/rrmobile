@@ -1,0 +1,49 @@
+# Runs the repo check and the Markdown format check on every push to main and
+# on every pull request. The same checks run locally from the hooks in .githooks/.
+# Errors fail the run; warnings do not.
+name: repo-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-check-${{ github.ref }}
+  # Cancel superseded runs on a pull request; let every run on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  repo-check:
+    name: Repo check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # --commit HEAD compares HEAD with its parent. On a pull request HEAD is
+          # the merge commit, whose first parent is the base branch, so the whole
+          # pull request is checked.
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Plain Node, no install needed. CI is set, so the local hooks check is skipped.
+      - run: node .agents/skills/repo-check/scripts/check.mjs --commit HEAD
+
+  format:
+    name: Markdown format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check

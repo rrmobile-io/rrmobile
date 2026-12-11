@@ -32,7 +32,7 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 - Before you finish any change, run `pnpm check` (or `node .agents/skills/repo-check/scripts/check.mjs`) and fix what it reports.
 - Markdown files are formatted with Prettier. The pre-commit hook formats the staged `.md` files and stages the result; `pnpm format` formats all of them.
 - For a full review of structure and drift between documents, follow `.agents/skills/repo-check/SKILL.md`.
-- The same script runs from the git hooks in `.githooks/`: before every commit, after the Markdown is formatted (errors stop the commit), after every commit on `main` (report only) and before a push to `main` (errors stop the push). It also runs on every push to `main` through `.github/workflows/repo-check.yml`.
+- The same script runs from the git hooks in `.githooks/`: before every commit, after the Markdown is formatted (errors stop the commit), after every commit on `main` (report only) and before a push to `main` (errors stop the push). It also runs in CI on every push to `main` and every pull request through `.github/workflows/repo-check.yml`, together with `pnpm format:check`.
 - When a hook stops you, fix the error. Do not use `--no-verify`, and do not turn the hooks or the workflow off. If a problem is reported after your commit, fix it in a follow-up commit.
 - After you commit to `main` a change that touched `specs/`, this file or a README, do Step 2 of that skill for the pages you touched.
 - This file is the only place for agent instructions, whatever tool or model you are. Do not add tool-specific instruction files such as `CLAUDE.md`, `GEMINI.md` or `.cursorrules`. If a tool needs one, it may contain only a pointer to this file.
@@ -56,7 +56,7 @@ apps/           example apps for testing the SDKs, one folder per <platform>-<va
 converter/      wireframe format -> rrweb events
 .agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean
 .githooks/      local git hooks that format Markdown and run the repo check: pre-commit, post-commit, pre-push
-.github/        CI; runs the repo check on every push to main
+.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests
 ```
 
 ## Commands
