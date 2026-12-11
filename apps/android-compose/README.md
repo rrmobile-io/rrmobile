@@ -2,7 +2,7 @@
 
 An Android example app built with Jetpack Compose, for testing `sdks/android`. It has two parts: a realistic shop flow, and a catalog of every Compose element.
 
-**Status: batch 2, the whole shop.** Builds with no compiler warnings, checked with a build from nothing. Every part listed below was checked on 2026-12-11 on Android 17 (API 37.1) and Android 10 (API 29) emulators.
+**Status: batch 3, the whole shop and five of the 16 catalog sections.** Builds with no compiler warnings, checked with a build from nothing. Every part listed below was checked on 2026-12-11 on Android 17 (API 37.1) and Android 10 (API 29) emulators.
 
 - What the app must contain: [`work/android-compose-app/elements.md`](../../work/android-compose-app/elements.md)
 - Decisions, shop screens, photo plan and build batches: [`work/android-compose-app/app-plan.md`](../../work/android-compose-app/app-plan.md)
@@ -15,7 +15,7 @@ An Android example app built with Jetpack Compose, for testing `sdks/android`. I
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Home           | Two entry cards: Shop and Catalog                                                                                                                                                                                                                                                                                               |
 | Shop           | Every screen: login (SHP-01), sign-up (SHP-02), forgot password (SHP-03), home (SHP-04), product listing (SHP-05), search with filters and search by photo (SHP-06), product details (SHP-07), bag (SHP-08), checkout (SHP-09), profile and settings (SHP-10) and store locator (SHP-11). You can log in or continue as a guest |
-| Catalog        | The section list, and the Text section (TXT-01 to TXT-13)                                                                                                                                                                                                                                                                       |
+| Catalog        | The section list, and five sections: Text (TXT-01 to TXT-13), Text input (INP-01 to INP-14), Buttons (BTN-01 to BTN-11), Selection controls (SEL-01 to SEL-10), and Surfaces and containers (SRF-01 to SRF-11). The other 11 sections are listed with the batch that adds them                                                  |
 | Settings sheet | Light, dark and system theme; dynamic color; right-to-left layout; font scale                                                                                                                                                                                                                                                   |
 | SDK panel      | Placeholder only. It says "SDK not connected" until `sdks/android` exists                                                                                                                                                                                                                                                       |
 
@@ -102,7 +102,9 @@ app/src/main/java/com/example/rrmobile/compose/
   shop/data/                        the fake shop data, the fake account (ShopAccount.kt) and
                                     DemoImages.kt, every image URL
   shop/components/                  pieces shared by shop screens: tab bar, quantity stepper
-  catalog/                          the section list, shared pieces, one package per section
+  catalog/                          the section list, and one package per section
+  catalog/components/               pieces every section uses: Element (one row) and SectionPage
+                                    (the page frame)
   settings/                         app settings and the settings and SDK sheet
   ui/theme/, ui/components/         colors, type, shapes, shared components
 ```
@@ -110,6 +112,8 @@ app/src/main/java/com/example/rrmobile/compose/
 ## Conventions
 
 - Every catalog element is wrapped in `Element(id = "TXT-01", ...)`. The ID matches a row in `elements.md` and is also the element's test tag.
+- A catalog section is one screen built with `SectionPage`, and its rows are in the order of `elements.md`. Parts inside a row have test tags that start with the row's ID, such as `BTN-05-small`.
+- Deprecated and experimental Compose APIs are shown on purpose (decision 2 in the plan). Each deprecated use has its own `@Suppress("DEPRECATION")` with a comment, so the build stays free of warnings and a new deprecation still shows up.
 - Shop screens use test tags that start with their screen ID, such as `SHP-01-email`.
 - All data is fake and fixed. No real brands, people or card numbers. Products are in `shop/data/ShopData.kt`; the customer, orders, stores and promo codes are in `shop/data/ShopAccount.kt`.
 - The promo code field is not masked, on purpose (decision 16 in the plan).

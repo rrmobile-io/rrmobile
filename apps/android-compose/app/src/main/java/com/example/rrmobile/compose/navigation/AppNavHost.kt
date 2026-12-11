@@ -9,6 +9,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.rrmobile.compose.catalog.CatalogScreen
+import com.example.rrmobile.compose.catalog.buttons.ButtonsSectionScreen
+import com.example.rrmobile.compose.catalog.input.TextInputSectionScreen
+import com.example.rrmobile.compose.catalog.selection.SelectionSectionScreen
+import com.example.rrmobile.compose.catalog.surfaces.SurfacesSectionScreen
 import com.example.rrmobile.compose.catalog.text.TextSectionScreen
 import com.example.rrmobile.compose.home.HomeScreen
 import com.example.rrmobile.compose.settings.SettingsSheet
@@ -19,6 +23,10 @@ object Routes {
     const val Shop = "shop"
     const val Catalog = "catalog"
     const val CatalogText = "catalog/text"
+    const val CatalogInput = "catalog/input"
+    const val CatalogButtons = "catalog/buttons"
+    const val CatalogSelection = "catalog/selection"
+    const val CatalogSurfaces = "catalog/surfaces"
 }
 
 /**
@@ -59,6 +67,18 @@ fun AppNavHost() {
                 onBack = goBack,
                 onOpenSettings = openSettings,
             )
+        }
+        composable(Routes.CatalogInput) {
+            TextInputSectionScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogButtons) {
+            ButtonsSectionScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogSelection) {
+            SelectionSectionScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogSurfaces) {
+            SurfacesSectionScreen(onBack = goBack, onOpenSettings = openSettings)
         }
     }
 

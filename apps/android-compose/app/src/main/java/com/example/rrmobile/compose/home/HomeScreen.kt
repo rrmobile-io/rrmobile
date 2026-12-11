@@ -87,8 +87,8 @@ fun HomeScreen(
 
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Batch 2. The shop is complete: login, home, listing, details, search, bag, " +
-                    "checkout, profile and store locator. The catalog has its Text section. Everything " +
+                text = "Batch 3. The shop is complete. The catalog has five of its 16 sections: text, " +
+                    "text input, buttons, selection controls, and surfaces and containers. Everything " +
                     "uses fake data. Shop photos load from the network.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

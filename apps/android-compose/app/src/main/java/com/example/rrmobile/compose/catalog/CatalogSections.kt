@@ -19,10 +19,10 @@ data class CatalogSection(
 
 val CatalogSections = listOf(
     CatalogSection(code = "TXT", title = "Text", elements = 13, batch = 0, route = Routes.CatalogText),
-    CatalogSection(code = "INP", title = "Text input", elements = 14, batch = 3),
-    CatalogSection(code = "BTN", title = "Buttons", elements = 11, batch = 3),
-    CatalogSection(code = "SEL", title = "Selection controls", elements = 10, batch = 3),
-    CatalogSection(code = "SRF", title = "Surfaces and containers", elements = 11, batch = 3),
+    CatalogSection(code = "INP", title = "Text input", elements = 14, batch = 3, route = Routes.CatalogInput),
+    CatalogSection(code = "BTN", title = "Buttons", elements = 11, batch = 3, route = Routes.CatalogButtons),
+    CatalogSection(code = "SEL", title = "Selection controls", elements = 10, batch = 3, route = Routes.CatalogSelection),
+    CatalogSection(code = "SRF", title = "Surfaces and containers", elements = 11, batch = 3, route = Routes.CatalogSurfaces),
     CatalogSection(code = "LAY", title = "Layout", elements = 15, batch = 4),
     CatalogSection(code = "SCR", title = "Lists and scrolling", elements = 15, batch = 4),
     CatalogSection(code = "NAV", title = "Navigation and app bars", elements = 21, batch = 4),
