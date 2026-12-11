@@ -61,6 +61,7 @@ converter/      wireframe format -> rrweb events
 ## Commands
 
 - This repo uses pnpm. Do not use npm or yarn, and do not commit a `package-lock.json` or `yarn.lock`.
+- In a fresh clone, or right after `git init`, turn the git hooks on before your first commit: `git config core.hooksPath .githooks`. `pnpm install` also does this. Git does not do it by itself, and until it is done no commit is checked.
 - `pnpm install` once, then `pnpm docs:dev` to preview the spec site with drafts included.
 - `pnpm docs:build` builds the publishable site. Pages with `status: draft` are left out.
 - SDK and converter build and test commands are not defined yet. Add them here when the first SDK exists.

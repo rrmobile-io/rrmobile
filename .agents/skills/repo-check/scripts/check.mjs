@@ -127,6 +127,21 @@ for (const name of ['AGENTS.md', 'README.md', 'package.json', 'pnpm-workspace.ya
   if (!exists(name)) error(name, 'Missing from the repo root.')
 }
 
+// Git never turns on hooks from a repo by itself, so every clone has to do it
+// once. Without this, commits are not checked at all. CI has no hooks to turn on.
+if (exists('.git') && isDir('.githooks') && !process.env.CI) {
+  let hooksPath = ''
+  try {
+    hooksPath = execFileSync('git', ['config', '--get', 'core.hooksPath'], {
+      cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+  } catch {
+    // Not set, or git is not installed.
+  }
+  if (hooksPath.replace(/\/$/, '') !== '.githooks')
+    error('.githooks', 'The git hooks are not turned on in this clone, so commits are not being checked. Run: git config core.hooksPath .githooks')
+}
+
 // --------------------------------------------------------- 2. spec pages ---
 
 const specFiles = walk('specs', (name) => name === '.vitepress' || name === 'node_modules')

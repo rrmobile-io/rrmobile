@@ -30,6 +30,7 @@ This adds warnings when the commit changed a page's status, edited an accepted d
 It checks:
 
 - nothing unexpected sits at the repo root, and no npm or yarn lockfile exists;
+- the git hooks are turned on in this clone;
 - every spec page is plain `.md` with `title`, `description` and a valid `status`;
 - every link in the specs, `AGENTS.md` and the READMEs points at something that exists;
 - decisions are named and numbered without gaps, carry a date, and are all listed in the decisions index;
