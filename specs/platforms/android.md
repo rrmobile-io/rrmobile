@@ -56,8 +56,9 @@ stop()
 2. `emit` is the last argument of `record`, so it can be written as a trailing lambda. It is not a property of `RecordOptions`. Leaving it out does not compile.
 3. `RecordOptions` is an immutable class with one property per [option](/api/options) other than `emit`. Every property has a default.
 4. `record` returns a `StopHandle`. Calling it stops the recording.
-5. `record` and `stop` MUST be called on the main thread.
-6. `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot` MAY be called from any thread.
+5. `record` MUST be called on the main thread. Called on another thread, it reports an error to `errorHandler` and starts nothing.
+6. `stop`, `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot` MAY be called from any thread. `stop` can therefore be called from inside `emit`.
+7. An event is an `Event` object with `type`, `data` and `timestamp`. `data` is a map of strings, numbers, booleans, lists and maps. `toJson()` returns the event as one JSON object.
 
 ### Events as a Flow
 

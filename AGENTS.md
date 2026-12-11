@@ -68,4 +68,5 @@ converter/      wireframe format -> rrweb events
 - `pnpm docs:build` builds the publishable site. Pages with `status: draft` are left out.
 - `pnpm format` formats all Markdown files with Prettier; `pnpm format:check` only reports them.
 - `pnpm rrweb:check` compares `specs/api/rrweb-parity.md` with rrweb's recording interface and reports a newer rrweb release. It needs network access.
-- SDK and converter build and test commands are not defined yet. Add them here when the first SDK exists.
+- Android SDK, from `sdks/android`, with Android Studio's JDK as `JAVA_HOME`: `./gradlew :recorder:assembleDebug` builds it, `./gradlew :recorder:testDebugUnitTest` runs the unit tests, and `./gradlew :recorder:connectedDebugAndroidTest` runs the instrumented tests on every connected device or emulator.
+- Build and test commands for the other SDKs and the converter are not defined yet. Add them here when each one exists.
