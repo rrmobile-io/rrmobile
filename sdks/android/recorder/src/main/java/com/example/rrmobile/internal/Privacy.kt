@@ -114,7 +114,9 @@ internal class Masker(private val options: RecordOptions, private val report: (T
         val src = wireframe.src
         if (type == Wireframe.TYPE_TEXT && text != null) {
             val masked = wireframe.mask == Wireframe.MASK_ALWAYS ||
-                (wireframe.mask == Wireframe.MASK_DEFAULT && patterns.any { it.containsMatchIn(text) })
+                // A text the device cut short is matched in full: a value must not get past a
+                // pattern because its end was not on the screen.
+                (wireframe.mask == Wireframe.MASK_DEFAULT && patterns.any { it.containsMatchIn(wireframe.wholeText ?: text) })
             val shown = if (masked) maskText(text, wireframe) else text
             props["text"] = shown
             if (masked) props["masked"] = true

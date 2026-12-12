@@ -2,10 +2,10 @@
 // Every value is checked before it is written, so a recording cannot put
 // CSS of its own into the replay.
 
-import type { Gradient, Wireframe, WireframeStyle } from './types.ts'
+import type { Gradient, Shadow, Wireframe, WireframeStyle } from './types.ts'
 
 const COLOR = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i
-const GENERIC_FONTS = new Set(['sans-serif', 'serif', 'monospace'])
+const GENERIC_FONTS = new Set(['sans-serif', 'serif', 'monospace', 'cursive'])
 const TEXT_ALIGN = new Set(['left', 'center', 'right', 'justify'])
 const TEXT_DECORATION = new Set(['underline', 'line-through'])
 
@@ -24,12 +24,39 @@ export function color(value: unknown): string | null {
   return typeof value === 'string' && COLOR.test(value) ? value.toLowerCase() : null
 }
 
-function fontFamily(value: unknown): string | null {
+/** Which font the device drew each font family with: `fonts` of the meta event. */
+export type FontTable = Readonly<Record<string, string>>
+
+const NO_FONTS: FontTable = {}
+
+function fontName(value: unknown): string | null {
   if (typeof value !== 'string') return null
   const name = value.replace(/["'\\;{}<>\n\r]/g, '').trim()
+  return name && name.length <= 100 ? name : null
+}
+
+/** The `fonts` of a meta event, with everything left out that is not a font family and a usable name. */
+export function fontTable(value: unknown): FontTable {
+  const table: Record<string, string> = {}
+  if (!value || typeof value !== 'object') return table
+  for (const [family, font] of Object.entries(value as Record<string, unknown>)) {
+    const name = fontName(font)
+    if (GENERIC_FONTS.has(family) && name && !GENERIC_FONTS.has(name)) table[family] = name
+  }
+  return table
+}
+
+/** A font family as CSS: the font the device drew it with, when the recording names it, then the family. */
+export function familyCss(family: string, fonts: FontTable): string {
+  const font = fonts[family]
+  return font ? `"${font}", ${family}` : family
+}
+
+function fontFamily(value: unknown, fonts: FontTable): string | null {
+  const name = fontName(value)
   if (!name) return null
-  if (GENERIC_FONTS.has(name)) return name
-  return `"${name}", sans-serif`
+  if (GENERIC_FONTS.has(name)) return familyCss(name, fonts)
+  return `"${name}", ${familyCss('sans-serif', fonts)}`
 }
 
 function borderRadius(value: unknown): string | null {
@@ -91,16 +118,19 @@ function radialGradient(gradient: Gradient): string | null {
   return stops ? `radial-gradient(${size} at ${num(center[0] * 100)}% ${num(center[1] * 100)}%, ${stops})` : null
 }
 
+/** A shadow as CSS writes it, for `box-shadow` and for `text-shadow`. */
+function shadowCss(shadow: unknown): string | null {
+  if (!shadow || typeof shadow !== 'object') return null
+  const { color: shadowColor, offsetX, offsetY, blur } = shadow as Shadow
+  const written = color(shadowColor)
+  if (!written) return null
+  const x = isNumber(offsetX) ? offsetX : 0
+  const y = isNumber(offsetY) ? offsetY : 0
+  return `${px(x)} ${px(y)} ${px(isNumber(blur) ? Math.max(0, blur) : 0)} ${written}`
+}
+
 function boxShadow(style: WireframeStyle): string | null {
-  const shadow = style.shadow
-  if (shadow && typeof shadow === 'object') {
-    const shadowColor = color(shadow.color)
-    if (!shadowColor) return null
-    const x = isNumber(shadow.offsetX) ? shadow.offsetX : 0
-    const y = isNumber(shadow.offsetY) ? shadow.offsetY : 0
-    const blur = isNumber(shadow.blur) ? Math.max(0, shadow.blur) : 0
-    return `${px(x)} ${px(y)} ${px(blur)} ${shadowColor}`
-  }
+  if (style.shadow && typeof style.shadow === 'object') return shadowCss(style.shadow)
   // The platform told the SDK only how far the view is raised. The converter
   // chooses a shadow for that height; it will not match the device exactly.
   if (isNumber(style.elevation) && style.elevation > 0) {
@@ -180,7 +210,7 @@ export function surfaceDeclarations(wireframe: Wireframe, scrolls: boolean): str
 }
 
 /** The style properties of text and inputs. Also used for a span, which may add a background. */
-export function textDeclarations(style: WireframeStyle | undefined, withBackground = false): string[] {
+export function textDeclarations(style: WireframeStyle | undefined, withBackground = false, fonts: FontTable = NO_FONTS): string[] {
   const out: string[] = []
   if (!style || typeof style !== 'object') return out
   const textColor = color(style.color)
@@ -189,7 +219,7 @@ export function textDeclarations(style: WireframeStyle | undefined, withBackgrou
   if (isNumber(style.fontWeight) && style.fontWeight >= 1 && style.fontWeight <= 1000)
     out.push(`font-weight: ${num(style.fontWeight)}`)
   if (style.fontStyle === 'italic') out.push('font-style: italic')
-  const family = fontFamily(style.fontFamily)
+  const family = fontFamily(style.fontFamily, fonts)
   if (family) out.push(`font-family: ${family}`)
   if (typeof style.textAlign === 'string' && TEXT_ALIGN.has(style.textAlign)) out.push(`text-align: ${style.textAlign}`)
   if (isNumber(style.lineHeight) && style.lineHeight > 0) out.push(`line-height: ${px(style.lineHeight)}`)
@@ -197,6 +227,8 @@ export function textDeclarations(style: WireframeStyle | undefined, withBackgrou
     const lines = style.textDecoration.split(/\s+/).filter((line) => TEXT_DECORATION.has(line))
     if (lines.length) out.push(`text-decoration: ${[...new Set(lines)].join(' ')}`)
   }
+  const textShadow = shadowCss(style.textShadow)
+  if (textShadow) out.push(`text-shadow: ${textShadow}`)
   if (withBackground) {
     const background = color(style.backgroundColor)
     if (background) out.push(`background-color: ${background}`)

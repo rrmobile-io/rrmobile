@@ -83,23 +83,43 @@ Says which screen is showing, how large the app's window is and where the record
 
 The fields of `rrmobile`:
 
-| Field             | Type   | Required | Meaning                                              |
-| ----------------- | ------ | -------- | ---------------------------------------------------- |
-| `version`         | number | yes      | The [format version](/format/versioning)             |
-| `platform`        | string | yes      | `android`, `ios`, `flutter` or `react-native`        |
-| `toolkit`         | string | yes      | The toolkit that was recorded, such as `compose`     |
-| `sdk`             | string | yes      | The version of the SDK that made the recording       |
-| `appVersion`      | string | yes      | The app's version, as its users see it               |
-| `appBuild`        | string | yes      | The app's build number, written as text              |
-| `osVersion`       | string | yes      | The version of the operating system                  |
-| `density`         | number | yes      | Screen pixels per point                              |
-| `layoutDirection` | string | yes      | `ltr` or `rtl`                                       |
-| `deviceModel`     | string | no       | The model of the device, such as `Pixel 9`           |
-| `locale`          | string | no       | The user's language, as a BCP 47 tag such as `en-US` |
+| Field             | Type   | Required | Meaning                                                              |
+| ----------------- | ------ | -------- | -------------------------------------------------------------------- |
+| `version`         | number | yes      | The [format version](/format/versioning)                             |
+| `platform`        | string | yes      | `android`, `ios`, `flutter` or `react-native`                        |
+| `toolkit`         | string | yes      | The toolkit that was recorded, such as `compose`                     |
+| `sdk`             | string | yes      | The version of the SDK that made the recording                       |
+| `appVersion`      | string | yes      | The app's version, as its users see it                               |
+| `appBuild`        | string | yes      | The app's build number, written as text                              |
+| `osVersion`       | string | yes      | The version of the operating system                                  |
+| `density`         | number | yes      | Screen pixels per point                                              |
+| `layoutDirection` | string | yes      | `ltr` or `rtl`                                                       |
+| `deviceModel`     | string | no       | The model of the device, such as `Pixel 9`                           |
+| `locale`          | string | no       | The user's language, as a BCP 47 tag such as `en-US`                 |
+| `fonts`           | object | no       | The font the device draws each font family with. See [Fonts](#fonts) |
 
 1. `deviceModel` and `locale` are personal data. An SDK MUST leave them out unless the `includePii` [option](/api/options#metadata) is on.
 2. The meta event carries nothing that identifies the user. A user ID is the uploader's business ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)).
 3. A platform MAY add fields of its own to `rrmobile`. Its [platform page](/platforms/android) lists them.
+
+### Fonts
+
+A text's [`fontFamily`](/format/wireframes#for-text-and-inputs) is most often a family and not a font: `sans-serif`, which is also the default, `serif`, `monospace` or `cursive`. Which font that is depends on the device. `fonts` says it once for the recording, so the replay can draw a text in the font it was laid out in and its lines come out as wide as they were.
+
+```json
+"fonts": {
+  "sans-serif": "Roboto",
+  "serif": "Noto Serif",
+  "monospace": "Droid Sans Mono",
+  "cursive": "Dancing Script"
+}
+```
+
+1. A key is a font family. A value is the family name of the font the device draws that family with, as the font file itself gives it.
+2. An SDK SHOULD record `fonts`, and in it at least `sans-serif`. A family whose font the SDK cannot find is left out. When none is found, `fonts` is left out.
+3. `fonts` is the same in every meta event of a recording.
+4. `fonts` names fonts. It never carries a font file or a part of one.
+5. A font the app brings itself is not listed here. Its name is the text's `fontFamily`.
 
 ## Full snapshot
 

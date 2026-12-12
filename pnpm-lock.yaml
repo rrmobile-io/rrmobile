@@ -20,6 +20,15 @@ importers:
 
   apps/collector-service:
     dependencies:
+      '@fontsource-variable/dancing-script':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/noto-serif':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/roboto':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@rrmobile/converter':
         specifier: workspace:*
         version: link:../../sdks/converter
@@ -398,6 +407,15 @@ packages:
     engines: {node: '>=12'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/dancing-script@5.3.1':
+    resolution: {integrity: sha512-Wj3FWbIH+Dxi4hjvXVgHaBNJjw1TcDaaGH2yBlhR7SeqYwCLtz//tZBusS9oESNj5yVveq3aZQ68V0LghjLVZw==}
+
+  '@fontsource-variable/noto-serif@5.3.1':
+    resolution: {integrity: sha512-huxuz7yZHMGGKTV+DYNnjQ5u8cVUXjh69GaIvQJiPUQiCNKnA5KS5wnaYd5UPJDAwf28AgNNWAOqPq8uem5jVg==}
+
+  '@fontsource-variable/roboto@5.3.1':
+    resolution: {integrity: sha512-EwmnbMFAw4WSkTuo6P2UFdOxW5EEN/A2dVMWy1w22/NXbH2yo0opHgaN95lbdKYoGsWBv11LbTesm8oX42DijQ==}
 
   '@iconify-json/simple-icons@1.2.106':
     resolution: {integrity: sha512-vN9TaRtJC/tF+reZQplrgRjHn3M88End8R0+vX6Oe+eY9j+MkM+PZoLKOe/F3azT3F4mMeYZUCcMzIC66uSrSA==}
@@ -2594,6 +2612,12 @@ snapshots:
 
   '@esbuild/win32-x64@0.21.5':
     optional: true
+
+  '@fontsource-variable/dancing-script@5.3.1': {}
+
+  '@fontsource-variable/noto-serif@5.3.1': {}
+
+  '@fontsource-variable/roboto@5.3.1': {}
 
   '@iconify-json/simple-icons@1.2.106':
     dependencies:

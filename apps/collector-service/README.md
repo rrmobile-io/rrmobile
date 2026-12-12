@@ -63,6 +63,10 @@ An Android app needs cleartext traffic allowed for the address, because the serv
 
 Recordings are kept in `data/`, which git ignores: one folder per recording, with `events.ndjson` and `meta.json`. Delete a folder to delete a recording.
 
+## Fonts
+
+The replay draws text in the fonts of a stock Android (Roboto, Noto Serif, Dancing Script), which the service carries as packages. `src/lib/replayFonts.ts` lists them. A recording made in another font is drawn in the browser's own font, and its lines can come out wider or narrower than on the device.
+
 ## Watch a recording live
 
 Open a recording that is still arriving and choose **Live** above the player; a recording that got events in the last 30 seconds opens in Live by itself. The view shows the screen the app is on and follows it, less than a second behind. Events that arrive by POST are shown a batch at a time, up to 5 seconds late.

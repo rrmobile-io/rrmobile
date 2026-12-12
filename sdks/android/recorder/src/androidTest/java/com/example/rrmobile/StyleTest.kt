@@ -7,12 +7,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,9 +27,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.LinkAnnotation
@@ -38,6 +44,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -210,6 +217,148 @@ class StyleTest {
     }
 
     @Test
+    fun aTextSizedToFitHasTheSizeItWasDrawnAt() {
+        val fit = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 40.sp, stepSize = 1.sp)
+        val all = snapshot("fit") {
+            Column {
+                Box(Modifier.width(300.dp).height(56.dp)) { Text("Sized to fit", Modifier.testTag("wide"), maxLines = 1, autoSize = fit) }
+                Box(Modifier.width(120.dp).height(56.dp)) { Text("Sized to fit", Modifier.testTag("narrow"), maxLines = 1, autoSize = fit) }
+                Box(Modifier.width(120.dp).height(120.dp)) { Text("Sized to fit a box of some lines", Modifier.testTag("lines"), autoSize = fit) }
+                SelectionContainer {
+                    Box(Modifier.width(120.dp).height(56.dp)) { Text("Sized to fit", Modifier.testTag("selectable"), maxLines = 1, autoSize = fit) }
+                }
+                Text("Big", Modifier.testTag("big"), fontSize = 40.sp, lineHeight = 24.sp)
+                Text("Usual", Modifier.testTag("usual"), fontSize = 20.sp, lineHeight = 30.sp)
+            }
+        }
+        fun style(id: String): Map<*, *> = all.tagged(id)["style"] as Map<*, *>
+        fun number(id: String, name: String): Double = (style(id)[name] as Number).toDouble()
+
+        // The style of each of these says 16, the size of the theme's body text.
+        assertEquals(40.0, number("wide", "fontSize"), 0.01)
+        val narrow = number("narrow", "fontSize")
+        assertTrue("narrow: $narrow", narrow > 16.0 && narrow < 40.0)
+        assertEquals(narrow, number("selectable", "fontSize"), 0.01)
+        val lines = number("lines", "fontSize")
+        assertTrue("lines: $lines", lines > 16.0 && lines < 40.0)
+
+        // One line is as high on the screen as its letters, not the 24 its style asks for.
+        for (id in listOf("wide", "narrow", "selectable", "big")) {
+            val height = (all.tagged(id)["height"] as Number).toDouble()
+            assertEquals(id, height, number(id, "lineHeight"), 0.11)
+        }
+        assertTrue(number("wide", "lineHeight") > 40.0)
+        // Lines between the first and the last keep the distance the style asks for.
+        assertEquals(24.0, number("lines", "lineHeight"), 0.01)
+        assertEquals(30.0, number("usual", "lineHeight"), 0.01)
+    }
+
+    @Test
+    fun aTextTheDeviceCutShortIsRecordedAsShown() {
+        val long = "The court sneaker returns in full-grain leather with a stitched cupsole, a padded collar and waxed cotton laces."
+        val styled = buildAnnotatedString {
+            append("The court ")
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("sneaker") }
+            append(" returns in full-grain leather with a stitched ")
+            withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("cupsole, a padded collar") }
+            append(" and waxed cotton laces.")
+        }
+        val all = snapshot("cut") {
+            Column(Modifier.width(300.dp)) {
+                Text(long, Modifier.testTag("end"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(long, Modifier.testTag("start"), maxLines = 1, overflow = TextOverflow.StartEllipsis)
+                Text(long, Modifier.testTag("middle"), maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                Text(long, Modifier.testTag("two"), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(long, Modifier.testTag("unwrapped"), softWrap = false, overflow = TextOverflow.Ellipsis)
+                Text(long, Modifier.testTag("clipped"), softWrap = false, overflow = TextOverflow.Clip)
+                Text(long, Modifier.testTag("stopped"), maxLines = 2, overflow = TextOverflow.Clip)
+                Text(long, Modifier.testTag("spilling"), softWrap = false, overflow = TextOverflow.Visible)
+                Text(styled, Modifier.testTag("styled"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Short", Modifier.testTag("short"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Ask the shop at customer.care@example.com first", Modifier.testTag("contact"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        fun text(id: String) = all.tagged(id)["text"] as String
+        val dots = "\u2026"
+
+        // An ellipsis at the end, at the start and in the middle. The rest is the app's text.
+        for (id in listOf("end", "unwrapped")) {
+            val shown = text(id)
+            assertTrue("$id: $shown", shown.endsWith(dots) && shown.length in 20..60 && long.startsWith(shown.dropLast(1)))
+            assertNull(id, all.tagged(id)["lineBreaks"])
+            assertNull(id, all.tagged(id).style()["clip"])
+        }
+        val start = text("start")
+        assertTrue("start: $start", start.startsWith(dots) && start.length in 20..60 && long.endsWith(start.drop(1)))
+        val middle = text("middle")
+        val (head, tail) = middle.split(dots).let { it[0] to it[1] }
+        assertTrue("middle: $middle", middle.length in 20..60 && head.length > 5 && tail.length > 5 && long.startsWith(head) && long.endsWith(tail))
+
+        // Two lines, the second with an ellipsis. Its line break is where the second line began.
+        val two = text("two")
+        assertTrue("two: $two", two.endsWith(dots) && two.length in 50..100 && long.startsWith(two.dropLast(1)))
+        val breaks = all.tagged("two")["lineBreaks"] as List<*>
+        assertEquals(1, breaks.size)
+        assertTrue("two: $breaks", (breaks[0] as Int) in 20..(two.length - 10))
+
+        // A text that is cut at the edge of its box keeps its letters and is clipped there.
+        assertEquals(long, text("clipped"))
+        assertEquals(true, all.tagged("clipped").style()["clip"])
+        assertEquals(long, text("spilling"))
+        assertNull(all.tagged("spilling").style()["clip"])
+        // One that may have two lines stops after the second, with nothing in place of the rest.
+        val stopped = text("stopped")
+        assertTrue("stopped: $stopped", stopped.length in 50..100 && long.startsWith(stopped) && !stopped.contains(dots))
+
+        // Spans keep to what was shown: the bold word, and nothing for the italic words that were cut.
+        val shownStyled = text("styled")
+        assertTrue("styled: $shownStyled", shownStyled.endsWith(dots) && shownStyled.length in 20..60)
+        assertEquals(
+            listOf(mapOf("start" to 10, "end" to 17, "style" to mapOf("fontWeight" to 700))),
+            all.tagged("styled")["spans"],
+        )
+
+        // A text that fits is as the app wrote it.
+        assertEquals("Short", text("short"))
+        // A pattern is matched against the whole text, also where the screen showed only its beginning.
+        assertEquals(true, all.tagged("contact")["masked"])
+        assertTrue(text("contact"), !text("contact").contains("customer"))
+    }
+
+    @Test
+    fun aShadowBehindTheLettersOfAText() {
+        var density = 1f
+        val all = snapshot("shadow") {
+            density = LocalDensity.current.density
+            Text("Drop shadow", Modifier.testTag("drop"), style = TextStyle(shadow = Shadow(color = Color.Red, offset = Offset(4f, 8f), blurRadius = 8f)))
+            Text("Sharp shadow", Modifier.testTag("sharp"), style = TextStyle(shadow = Shadow(color = Color.Blue, offset = Offset(4f, 0f), blurRadius = 0f)))
+            Text(
+                buildAnnotatedString {
+                    append("Only ")
+                    withStyle(SpanStyle(shadow = Shadow(color = Color.Green, blurRadius = 4f))) { append("this") }
+                },
+                Modifier.testTag("part"),
+            )
+            Text("No shadow", Modifier.testTag("none"), style = TextStyle(shadow = Shadow.None))
+        }
+        fun tenth(value: Float) = Math.round(value * 10f) / 10f
+
+        val drop = all.tagged("drop").style()["textShadow"] as Map<*, *>
+        assertEquals("#ff0000", drop["color"])
+        assertEquals(tenth(4f / density), drop["offsetX"])
+        assertEquals(tenth(8f / density), drop["offsetY"])
+        // Twice the standard deviation Android blurs a radius of 8 pixels with.
+        assertEquals(tenth(2f * (0.57735f * 8f + 0.5f) / density), drop["blur"])
+
+        assertEquals(mapOf("color" to "#0000ff", "offsetX" to tenth(4f / density), "blur" to 0f), all.tagged("sharp").style()["textShadow"])
+        assertNull(all.tagged("part").style()["textShadow"])
+        val span = (all.tagged("part")["spans"] as List<*>).single() as Map<*, *>
+        assertEquals(5 to 9, span["start"] to span["end"])
+        assertEquals("#00ff00", ((span["style"] as Map<*, *>)["textShadow"] as Map<*, *>)["color"])
+        assertNull(all.tagged("none").style()["textShadow"])
+    }
+
+    @Test
     fun textStyleLineBreaksAndSpans() {
         val all = snapshot("text") {
             Text(
@@ -237,6 +386,9 @@ class StyleTest {
             Text("On a chip", Modifier.testTag("chip").background(Color.Blue, CircleShape).padding(8.dp), color = Color.White)
             // Not Material's Text, which always sets a line height.
             BasicText("Defaults", Modifier.testTag("defaults"), style = TextStyle(fontSize = 14.sp, color = Color.Black))
+            // These do not wrap: the screen shows one line, and two for the newline.
+            Text("one two three four five six seven eight nine ten", Modifier.testTag("unwrapped").width(80.dp), softWrap = false)
+            Text("one two three four five\nsix seven eight nine ten", Modifier.testTag("newline").width(80.dp), softWrap = false)
         }
         assertEquals(
             mapOf(
@@ -258,6 +410,9 @@ class StyleTest {
         assertTrue("breaks: $breaks", breaks.size >= 2)
         // Every line after the first begins at the start of a word.
         for (offset in breaks) assertEquals(' ', text[(offset as Int) - 1])
+
+        assertEquals(null, all.tagged("unwrapped")["lineBreaks"])
+        assertEquals(listOf(24), all.tagged("newline")["lineBreaks"])
 
         val spans = all.tagged("spans")["spans"] as List<*>
         assertEquals(

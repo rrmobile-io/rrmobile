@@ -69,7 +69,7 @@ Text outside inputs can also be masked by keyword and by pattern. See [Keywords 
 [Decision 0007](/architecture/decisions/0007-default-masking) masks text outside inputs when it matches certain keywords. rrmobile matches in two ways, and a text is masked when either one matches.
 
 1. **Keywords** are matched against the view's identifier. A text is masked when one of the words of its view's identifier is one of the words in `maskTextKeywords`, ignoring upper and lower case.
-2. **Patterns** are matched against the text itself. A text is masked when part of it matches one of the expressions in `maskTextPatterns`.
+2. **Patterns** are matched against the text itself. A text is masked when part of it matches one of the expressions in `maskTextPatterns`. A text that the device cut short, for example with an ellipsis, is matched in full: an email address does not get past a pattern because its end was not on the screen.
 3. A match masks the whole text of that view, not only the part that matched.
 4. A developer who sets either option replaces its built-in list. An empty list turns that kind of matching off.
 

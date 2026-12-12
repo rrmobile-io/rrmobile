@@ -92,6 +92,7 @@ export interface WireframeStyle {
   textAlign?: string
   lineHeight?: number
   textDecoration?: string
+  textShadow?: Shadow
   [key: string]: unknown
 }
 

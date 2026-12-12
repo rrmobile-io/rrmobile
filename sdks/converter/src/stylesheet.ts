@@ -3,6 +3,10 @@
 // and controls. The look of those three is the converter's own choice: the
 // format does not design it yet.
 
+import { familyCss } from './style.ts'
+import type { FontTable } from './style.ts'
+
+/** The style sheet of a recording that names no fonts. */
 export const styleSheet = `
 html { margin: 0; padding: 0; background: #ffffff; }
 body.rrm-root { position: relative; margin: 0; padding: 0; overflow: hidden; box-sizing: border-box; border: 0 solid #000000; font: 400 14px/normal sans-serif; color: #000000; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -28,3 +32,13 @@ body.rrm-root { position: relative; margin: 0; padding: 0; overflow: hidden; box
 .rrm-progress-circular::-webkit-progress-value { background: transparent; }
 .rrm-progress-circular::-moz-progress-bar { background: transparent; }
 `.trim()
+
+/**
+ * The style sheet for a recording whose meta event names the device's fonts.
+ * The default font family is `sans-serif`; with a font named for it, everything
+ * that shows text starts from that font.
+ */
+export function styleSheetFor(fonts: FontTable): string {
+  if (!fonts['sans-serif']) return styleSheet
+  return `${styleSheet}body.rrm-root, .rrm-text, .rrm-control { font-family: ${familyCss('sans-serif', fonts)}; }\n`
+}

@@ -23,6 +23,23 @@
 -keepclassmembers class androidx.compose.ui.graphics.SweepGradient { <fields>; }
 -keepclassmembers class androidx.compose.foundation.text.modifiers.TextStringSimpleElement { <fields>; }
 -keepclassmembers class androidx.compose.foundation.text.modifiers.TextAnnotatedStringElement { <fields>; }
+# A text that is sized to fit its box: the size Compose chose is in the layout its node keeps.
+# Tried in a release build shrunk by R8: with these five rules the size is recorded, without
+# them the text keeps the size in its style.
+-keepclassmembers class androidx.compose.foundation.text.modifiers.SelectableTextAnnotatedStringElement { <fields>; }
+-keepclassmembers class androidx.compose.ui.node.LayoutModifierNodeCoordinator { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.modifiers.TextAnnotatedStringNode { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.modifiers.SelectableTextAnnotatedStringNode { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.modifiers.MultiParagraphLayoutCache { <fields>; }
+# A text the device cut short: the text as shown is in the platform's own layout of it, which
+# the text's node keeps, and so is whether the text is larger than its box. Tried in the same way:
+# without these six rules a cut-off text is recorded in full.
+-keepclassmembers class androidx.compose.foundation.text.modifiers.TextStringSimpleNode { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.modifiers.ParagraphLayoutCache { <fields>; }
+-keepclassmembers class androidx.compose.ui.text.MultiParagraph { <fields>; }
+-keepclassmembers class androidx.compose.ui.text.ParagraphInfo { <fields>; }
+-keepclassmembers class androidx.compose.ui.text.AndroidParagraph { <fields>; }
+-keepclassmembers class androidx.compose.ui.text.android.TextLayout { <fields>; }
 
 # The scrolling box of verticalScroll and horizontalScroll, images, and drawing modifiers.
 -keepnames class androidx.compose.foundation.ScrollingLayoutElement

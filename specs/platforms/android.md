@@ -263,6 +263,12 @@ One Compose view can draw in several boxes: `background(a).padding(4.dp).backgro
 1. Each box that draws something is a wireframe, nested from the outside in. Boxes of the same size are one wireframe where that looks the same.
 2. The view's ID and identifier belong to the innermost box that draws something. A view that draws nothing is one wireframe with its outermost box, padding included.
 3. A text is recorded with the box it was laid out in. A background around a text's padding is a `view` with the text inside it.
+4. A text's `lineBreaks` are where the lines began on the screen. A text that does not wrap (`softWrap = false`) has a line break only after a newline character: the layout Compose hands out for such a text is made again at the width of the box and wraps there, which the screen does not.
+5. A text's `fontSize` is the size it was drawn at. For a text that is sized to fit its box (`autoSize`), that is the size Compose chose, not the size in its style. Compose does not hand that size out: the SDK reads it from the layout the text's node keeps, through private fields. Where it cannot be read, the text keeps the size in its style.
+6. The `lineHeight` of a text of one line is the height of that line on the screen. Compose does not make the only line of a text lower than its letters, so a line height in the style that is smaller than the letters need is not what the screen shows. A text of several lines keeps the line height of its style, which is the distance between its lines; its first and last line can be higher than that on the screen.
+7. A text the device cut short is recorded as the screen showed it. With an ellipsis at the end, at the start or in the middle, `text` is the letters that were shown with the ellipsis among them. A text that may have only so many lines (`maxLines`) and has no ellipsis stops at the end of its last line. Line breaks and spans are offsets into the text that was shown, and a span that lies in what was left out is dropped. Compose does not hand the shown text out, and makes an ellipsis at the start or in the middle in two ways, by Android version. So the SDK reads it from Android's own layout of the text, which the text's node keeps, through private fields. Where it cannot be read, or the text has more than one paragraph style, the text is recorded in full.
+8. A text that is larger than its box and is cut at the edge of the box (`TextOverflow.Clip`, the default) keeps its letters and has `clip` set. A text that is drawn past its box (`TextOverflow.Visible`) has not.
+9. A shadow in a text's style or in a span's (`Shadow`) is recorded as `textShadow`. Compose gives its offset and blur radius in pixels; the SDK records points. Android draws a blur radius `r` with a standard deviation of `0.57735 × r + 0.5` pixels, so the `blur` that is recorded is twice that.
 
 ### What Compose does not give
 
@@ -272,7 +278,6 @@ These parts of the [wireframe format](/format/wireframes) are left out on Androi
 - A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle.
 - The `shadow` style property. Compose gives the height a view is raised to, which is recorded as `elevation`.
 - A text color given as a gradient.
-- Where a text is cut off. A text that ends in an ellipsis on screen is recorded in full.
 
 ### Identifiers
 
@@ -304,8 +309,18 @@ In the [meta event](/format/events#meta):
 | `appBuild`    | The app's `versionCode`, written as text                   |
 | `osVersion`   | `Build.VERSION.RELEASE`, such as `17`                      |
 | `apiLevel`    | Android's own field: `Build.VERSION.SDK_INT`, such as `37` |
+| `fonts`       | See [Fonts](#fonts)                                        |
 | `deviceModel` | `Build.MODEL`. Only with `includePii`                      |
 | `locale`      | The app's first locale. Only with `includePii`             |
+
+### Fonts
+
+The meta event's [`fonts`](/format/events#fonts) names the font the device draws `sans-serif`, `serif`, `monospace` and `cursive` with. A stock Android answers Roboto, Noto Serif, Droid Sans Mono and Dancing Script.
+
+1. The SDK finds the fonts once in a process, when the first meta event is made, and reads only names.
+2. On Android 12 and newer (API 31) it asks the system which font file draws a letter in each family (`TextRunShaper`), and reads the family name from that file's `name` table. `sans-serif` is asked as the default typeface, which is what a text with no family of its own is drawn with.
+3. On older versions the system cannot be asked. The SDK reads the system's list of fonts, `/system/etc/fonts.xml`, takes the regular font of each family and reads its name the same way. Every app can read this list, but it is not a public API: where it is missing or reads differently, the family is left out. A font that a device maker's settings put in place of the default is not in the list, so on such a device below Android 12 the name can be wrong.
+4. A font the app brings itself is not found; see [What Compose does not give](#what-compose-does-not-give).
 
 ### Plugin context
 

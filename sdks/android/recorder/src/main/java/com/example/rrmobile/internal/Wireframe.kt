@@ -40,6 +40,9 @@ internal class Wireframe(
     /** Where the view is. Used on the main thread to find the wireframe under a finger. */
     var box: LayoutCoordinates? = null
 
+    /** The whole text of a text the device cut short. [text] is then what the screen showed. */
+    var wholeText: String? = null
+
     /** One of [MASK_DEFAULT], [MASK_ALWAYS] and [MASK_NEVER]. */
     var mask = MASK_DEFAULT
 

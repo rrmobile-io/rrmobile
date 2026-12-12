@@ -163,6 +163,29 @@ describe('wireframe types', () => {
   const one = (wireframe: Wireframe) => element(documentOf([meta(), snapshot([wireframe])]), wireframe.id)
   const box = { x: 0, y: 0, width: 100, height: 40 }
 
+  it('text: a shadow behind the letters, for the whole text and for a span', () => {
+    const textShadow = { color: '#ff5533', offsetX: 1.5, offsetY: 1.5, blur: 3.9 }
+    const text = one({
+      id: 2,
+      type: 'text',
+      ...box,
+      text: 'Drop shadow',
+      style: { textShadow },
+      spans: [{ start: 0, end: 4, style: { textShadow: { color: '#000000', blur: 2 } } }],
+    })
+    expect(style(text)).toContain('text-shadow: 1.5px 1.5px 3.9px #ff5533')
+    expect(style(text)).not.toContain('box-shadow')
+    expect(JSON.stringify(text)).toContain('text-shadow: 0px 0px 2px #000000')
+    // A shadow with no color that can be written is left out.
+    expect(style(one({ id: 2, type: 'text', ...box, text: 'x', style: { textShadow: { color: 'url(x)', blur: 2 } } }))).not.toContain('text-shadow')
+  })
+
+  it('text: one that the device cut at the edge of its box is cut there', () => {
+    const long = 'The court sneaker returns in full-grain leather'
+    expect(style(one({ id: 2, type: 'text', ...box, height: 20, text: long, style: { clip: true } }))).toContain('overflow: hidden')
+    expect(style(one({ id: 2, type: 'text', ...box, height: 20, text: long }))).not.toContain('overflow')
+  })
+
   it('scrolling view: cuts its children off and carries its scroll position', () => {
     const view = one({ id: 2, type: 'view', ...box, scrollY: 480 })
     expect(style(view)).toContain('overflow: hidden')
@@ -174,6 +197,85 @@ describe('wireframe types', () => {
     const text = one({ id: 2, type: 'text', ...box, text: 'Hello wide world', lineBreaks: [6, 11] })
     expect(text.attributes.class).toBe('rrm rrm-text rrm-lines')
     expect(text.childNodes[0]).toMatchObject({ textContent: 'Hello\nwide\nworld' })
+  })
+
+  it('text: with no line breaks, a box too low for a second line keeps the text on one line', () => {
+    // The device showed it on one line. A wider font in the replay must not wrap it.
+    const title = one({ id: 2, type: 'text', x: 0, y: 0, width: 312.8, height: 67, style: { fontSize: 57, lineHeight: 64 }, text: 'displayLarge' })
+    expect(title.attributes.class).toBe('rrm rrm-text rrm-lines')
+    const plain = one({ id: 2, type: 'text', x: 0, y: 0, width: 80, height: 16.4, text: 'bodyMedium' })
+    expect(plain.attributes.class).toBe('rrm rrm-text rrm-lines')
+  })
+
+  it('text: with no line breaks, a box with room for more lines wraps', () => {
+    // An SDK that could not read the line breaks: the text wraps inside its box.
+    const two = one({ id: 2, type: 'text', x: 0, y: 0, width: 200, height: 48, style: { fontSize: 16, lineHeight: 24 }, text: 'Two lines of text here' })
+    expect(two.attributes.class).toBe('rrm rrm-text')
+    const plain = one({ id: 2, type: 'text', x: 0, y: 0, width: 80, height: 33, text: 'Two lines of text' })
+    expect(plain.attributes.class).toBe('rrm rrm-text')
+  })
+
+  it('text: when its box grows past one line, a text with no line breaks wraps again', () => {
+    const converter = new Converter()
+    converter.convertAll([
+      { type: 4, timestamp: 1, data: { href: 'a', width: 400, height: 800, rrmobile: { version: 1, platform: 'android', toolkit: 'compose', sdk: 't' } } },
+      { type: 2, timestamp: 1, data: { node: { id: 1, type: 'view', x: 0, y: 0, width: 400, height: 800, children: [{ id: 2, type: 'text', x: 0, y: 0, width: 100, height: 20, text: 'Short' }] }, initialOffset: { top: 0, left: 0 } } },
+    ])
+    const [change] = converter.convert({
+      type: 3,
+      timestamp: 2,
+      data: { source: 0, removes: [], adds: [], texts: [], attributes: [{ id: 2, attributes: { height: 40, text: 'Short no more' } }] },
+    })
+    expect(JSON.stringify(change)).toContain('"class":"rrm rrm-text"')
+  })
+
+  it('fonts: a family is written with the font the device drew it with', () => {
+    const converter = new Converter()
+    const fonts = { 'sans-serif': 'Roboto', monospace: 'Droid Sans Mono', serif: 'x"; } body { display: none', other: 'Nope', cursive: 'serif' }
+    const texts = [
+      { id: 2, type: 'text', x: 0, y: 0, width: 100, height: 20, text: 'default' },
+      { id: 3, type: 'text', x: 0, y: 20, width: 100, height: 20, text: 'mono', style: { fontFamily: 'monospace' } },
+      { id: 4, type: 'text', x: 0, y: 40, width: 100, height: 20, text: 'own', style: { fontFamily: 'Inter' } },
+      { id: 5, type: 'text', x: 0, y: 60, width: 100, height: 20, text: 'cursive', style: { fontFamily: 'cursive' } },
+      { id: 6, type: 'input', x: 0, y: 80, width: 100, height: 20, value: 'typed', style: { fontFamily: 'monospace' } },
+    ]
+    // The page alone: the meta event is passed on as it is, with the names as the SDK sent them.
+    const out = JSON.stringify(
+      converter
+        .convertAll([
+          { type: 4, timestamp: 1, data: { href: 'a', width: 400, height: 800, rrmobile: { version: 1, platform: 'android', toolkit: 'compose', sdk: 't', fonts } } },
+          { type: 2, timestamp: 1, data: { node: { id: 1, type: 'view', x: 0, y: 0, width: 400, height: 800, children: texts }, initialOffset: { top: 0, left: 0 } } },
+        ])
+        .filter((event) => event.type === 2),
+    )
+    // The default family, for every text that names none.
+    expect(out).toContain('body.rrm-root, .rrm-text, .rrm-control { font-family: \\"Roboto\\", sans-serif; }')
+    expect(out.match(/font-family: \\"Droid Sans Mono\\", monospace/g)).toHaveLength(2)
+    expect(out).toContain('font-family: \\"Inter\\", \\"Roboto\\", sans-serif')
+    // A value that is a family, or a key that is not one, names no font. A name cannot carry CSS.
+    expect(out).toContain('font-family: cursive')
+    expect(out).not.toContain('Nope')
+    expect(out).not.toContain('display: none"')
+    expect(out).not.toContain('"; }')
+  })
+
+  it('fonts: a recording that names none gets the families alone', () => {
+    const converter = new Converter()
+    const out = JSON.stringify(
+      converter.convertAll([
+        { type: 4, timestamp: 1, data: { href: 'a', width: 400, height: 800, rrmobile: { version: 1, platform: 'android', toolkit: 'compose', sdk: 't' } } },
+        {
+          type: 2,
+          timestamp: 1,
+          data: {
+            node: { id: 1, type: 'view', x: 0, y: 0, width: 400, height: 800, children: [{ id: 2, type: 'text', x: 0, y: 0, width: 100, height: 20, text: 'mono', style: { fontFamily: 'monospace' } }] },
+            initialOffset: { top: 0, left: 0 },
+          },
+        },
+      ]),
+    )
+    expect(out).toContain('font-family: monospace')
+    expect(out).not.toContain('body.rrm-root, .rrm-text, .rrm-control { font-family')
   })
 
   it('text: a line break that is already a newline is not doubled', () => {

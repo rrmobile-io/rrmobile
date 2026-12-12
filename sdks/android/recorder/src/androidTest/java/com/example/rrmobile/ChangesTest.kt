@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -32,6 +33,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -133,6 +135,34 @@ class ChangesTest : RecorderTest() {
         mark = events.size
         Thread.sleep(500)
         assertEquals(emptyList<Event>(), since(mark).filter { it.data["source"] != 2 && it.data["source"] != 6 })
+    }
+
+    /** A text is read again whenever the UI changes. What was kept from the first reading has to hold its color. */
+    @Test
+    fun aTextKeepsItsColorWhenItIsReadAgain() {
+        var count by mutableIntStateOf(0)
+        show {
+            BasicText("Count $count", Modifier.testTag("count"))
+            BasicText("Styled", Modifier.testTag("styled"), style = TextStyle(color = Color.Red))
+            Text("Material", Modifier.testTag("material"), color = Color.Blue)
+        }
+        record()
+        val first = latestSnapshot()
+        assertEquals("#ff0000", first.tagged("styled").style()["color"])
+        assertEquals("#0000ff", first.tagged("material").style()["color"])
+
+        val mark = events.size
+        rule.runOnUiThread { count = 1 }
+        settle()
+        val changes = since(mark).incremental(0)
+        assertEquals(listOf(mapOf("id" to first.tagged("count")["id"], "value" to "Count 1")), changes.flatMap { it.list("texts") })
+        assertEquals(emptyList<Any>(), changes.flatMap { it.list("attributes") })
+
+        rule.runOnUiThread { RRMobile.takeFullSnapshot() }
+        settle()
+        val second = latestSnapshot()
+        assertEquals("#ff0000", second.tagged("styled").style()["color"])
+        assertEquals("#0000ff", second.tagged("material").style()["color"])
     }
 
     @Suppress("DEPRECATION")

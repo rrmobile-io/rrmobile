@@ -6,6 +6,7 @@ import 'rrweb-player/dist/style.css'
 import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 
+import { replayFontRules } from '../lib/replayFonts.ts'
 import type { RecordedEvent } from '../lib/types.ts'
 
 export interface PlayerControls {
@@ -61,6 +62,8 @@ export function Player({
           speedOption: [1, 2, 4, 8],
           // A finger leaves no trail on a phone.
           mouseTail: false,
+          // The fonts of the device the recording was made on, where the replay has them.
+          insertStyleRules: replayFontRules(window.location.origin),
         },
       }) as unknown as PlayerInstance
       controls.current = { goto: (offset) => player?.goto(offset, false) }

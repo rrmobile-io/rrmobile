@@ -3,6 +3,7 @@
 // wireframe becomes and which nodes it holds beside its child wireframes.
 
 import { boxDeclarations, css, isNumber, surfaceDeclarations, textDeclarations } from './style.ts'
+import type { FontTable } from './style.ts'
 import type { Attributes, TextSpan, Wireframe, WireframeStyle } from './types.ts'
 
 /** A node inside a wireframe's element that no wireframe stands for. */
@@ -67,12 +68,30 @@ function withBreaks(text: string, from: number, to: number, breaks: number[]): s
   return result + text.slice(cursor, to)
 }
 
+/** The font size and line height a text has when its style leaves them out (specs/format/wireframes.md#style). */
+const DEFAULT_FONT_SIZE = 14
+const OWN_LINE_HEIGHT = 1.2
+
+/**
+ * Whether a text with no line breaks was on one line on the device: its box is
+ * too low to hold a second line. Such a text must not wrap in the replay. The
+ * replay's font is rarely the device's, and where it is wider the last word
+ * would drop to a second line, on top of whatever is below the text.
+ */
+function isOneLine(wireframe: Wireframe): boolean {
+  if (!isNumber(wireframe.height)) return false
+  const style = wireframe.style
+  const fontSize = isNumber(style?.fontSize) && style.fontSize > 0 ? style.fontSize : DEFAULT_FONT_SIZE
+  const line = isNumber(style?.lineHeight) && style.lineHeight > 0 ? style.lineHeight : fontSize * OWN_LINE_HEIGHT
+  return wireframe.height < line * 1.5
+}
+
 /**
  * The nodes inside a text element. Spans may overlap, so the text is cut at
  * every span edge and each piece gets the style of all spans over it, later
  * spans winning. That way the elements always nest.
  */
-function textInner(wireframe: Wireframe): { inner: InnerSpec[]; hasBreaks: boolean } {
+function textInner(wireframe: Wireframe, fonts: FontTable): { inner: InnerSpec[]; hasBreaks: boolean } {
   const text = typeof wireframe.text === 'string' ? wireframe.text : ''
   if (!text) return { inner: [], hasBreaks: false }
   const breaks = validBreaks(wireframe.lineBreaks, text.length)
@@ -98,7 +117,7 @@ function textInner(wireframe: Wireframe): { inner: InnerSpec[]; hasBreaks: boole
     const style: WireframeStyle = Object.assign({}, ...over.map((span) => span.style ?? {}))
     const attributes: Attributes = {}
     if (over.some((span) => span.link === true)) attributes.class = 'rrm-link'
-    const declarations = css(textDeclarations(style, true))
+    const declarations = css(textDeclarations(style, true, fonts))
     if (declarations) attributes.style = declarations
     inner.push({ kind: 'element', tagName: 'span', attributes, children: [{ kind: 'text', text: piece }] })
   }
@@ -107,11 +126,11 @@ function textInner(wireframe: Wireframe): { inner: InnerSpec[]; hasBreaks: boole
 
 // ------------------------------------------------------------ controls -----
 
-function inputControl(wireframe: Wireframe): InnerSpec {
+function inputControl(wireframe: Wireframe, fonts: FontTable): InnerSpec {
   const kind = typeof wireframe.inputType === 'string' ? wireframe.inputType : 'text'
   const value = wireframe.value === undefined || wireframe.value === null ? '' : String(wireframe.value)
   const attributes: Attributes = { class: 'rrm-control' }
-  const declarations = css(textDeclarations(wireframe.style))
+  const declarations = css(textDeclarations(wireframe.style, false, fonts))
   if (declarations) attributes.style = declarations
   if (wireframe.disabled === true) attributes.disabled = true
 
@@ -148,8 +167,9 @@ function inputControl(wireframe: Wireframe): InnerSpec {
  * The element a wireframe becomes.
  *
  * @param parentBorderWidth the border width of the wireframe's parent; 0 for the root
+ * @param fonts the font the device drew each font family with; from the meta event
  */
-export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: boolean): Rendered {
+export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: boolean, fonts: FontTable = {}): Rendered {
   const scrolls = isScrolling(wireframe)
   const box = [...boxDeclarations(wireframe, parentBorderWidth, isRoot), ...surfaceDeclarations(wireframe, scrolls)]
   const attributes: Attributes = {}
@@ -178,11 +198,12 @@ export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: 
       }
       case 'text': {
         classes.push('rrm-text')
-        const built = textInner(wireframe)
+        const built = textInner(wireframe, fonts)
         inner = built.inner
-        if (built.hasBreaks) classes.push('rrm-lines')
+        // The lines are known: the device's line breaks, or a single line.
+        if (built.hasBreaks || isOneLine(wireframe)) classes.push('rrm-lines')
         if (wireframe.masked === true) classes.push('rrm-masked')
-        box.push(...textDeclarations(wireframe.style))
+        box.push(...textDeclarations(wireframe.style, false, fonts))
         break
       }
       case 'input': {
@@ -190,7 +211,7 @@ export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: 
         // wireframe becomes a box that holds the control and the children.
         classes.push('rrm-input')
         if (wireframe.masked === true) classes.push('rrm-masked')
-        inner = [inputControl(wireframe)]
+        inner = [inputControl(wireframe, fonts)]
         hasControl = true
         break
       }

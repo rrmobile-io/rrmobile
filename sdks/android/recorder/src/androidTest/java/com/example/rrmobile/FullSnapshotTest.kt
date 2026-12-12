@@ -1,5 +1,12 @@
 package com.example.rrmobile
 
+import android.os.Build
+import com.example.rrmobile.internal.DeviceFonts
+import com.example.rrmobile.internal.FontName
+import com.example.rrmobile.internal.SystemFontList
+import java.io.File
+import java.io.RandomAccessFile
+import java.nio.channels.FileChannel
 import android.app.Application
 import android.util.Log
 import androidx.compose.foundation.background
@@ -152,6 +159,33 @@ class FullSnapshotTest {
         val rows = flatten(list).filter { (it["text"] as? String)?.startsWith("Row ") == true }
         assertTrue("rows: ${rows.size}", rows.size in 5..20)
         assertEquals("Row 0", rows.first()["text"])
+    }
+
+    /** The meta event says which font the device draws each font family with. */
+    @Test
+    fun theMetaEventNamesTheDeviceFonts() {
+        rule.setContent { BasicText("Fonts") }
+        val (meta) = record(2).map { it.first }
+        val fonts = (meta.data["rrmobile"] as Map<*, *>)["fonts"] as Map<*, *>
+        Log.i("rrmobile-test", "fonts on API ${Build.VERSION.SDK_INT}: $fonts")
+        assertTrue("fonts: $fonts", (fonts["sans-serif"] as String).isNotBlank())
+        assertTrue("fonts: $fonts", fonts.keys.all { it in setOf("sans-serif", "serif", "monospace", "cursive") })
+        assertTrue("fonts: $fonts", fonts.values.all { (it as String).isNotBlank() && it.length < 80 })
+
+        // The list every Android version has, which is all there is below API 31, gives the same names.
+        val families = listOf("sans-serif", "serif", "monospace", "cursive")
+        val started = System.nanoTime()
+        val listed = SystemFontList.read(families)
+        val names = listed.mapValues { (_, font) ->
+            RandomAccessFile(File(SystemFontList.FONTS, font.file), "r").use { file ->
+                FontName.read(file.channel.map(FileChannel.MapMode.READ_ONLY, 0, file.length()), font.index)
+            }
+        }
+        Log.i("rrmobile-test", "font list: $names from ${listed.mapValues { it.value.file }} in ${(System.nanoTime() - started) / 1_000_000.0} ms")
+        assertEquals(fonts, names.filterKeys { it in fonts.keys })
+        val again = System.nanoTime()
+        DeviceFonts.get()
+        Log.i("rrmobile-test", "second reading of the fonts: ${(System.nanoTime() - again) / 1_000.0} microseconds")
     }
 
     @Test

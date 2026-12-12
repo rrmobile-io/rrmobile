@@ -6,6 +6,7 @@ import 'rrweb-player/dist/style.css'
 
 import { useEffect, useRef, useState } from 'react'
 
+import { replayFontRules } from '../lib/replayFonts.ts'
 import type { RecordedEvent } from '../lib/types.ts'
 import { playerSize } from './Player.tsx'
 
@@ -123,6 +124,8 @@ export function LivePlayer({
             height,
             // A finger leaves no trail on a phone.
             mouseTail: false,
+            // The fonts of the device the recording was made on, where the replay has them.
+            insertStyleRules: replayFontRules(window.location.origin),
           },
         }) as unknown as LivePlayerInstance
         created = mine

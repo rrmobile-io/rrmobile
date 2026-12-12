@@ -77,10 +77,19 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 
 ## Text
 
-1. A text with no `lineBreaks` wraps inside its box.
-2. A text with `lineBreaks` does not wrap by itself. The converter breaks it at each offset and nowhere else. A space directly before a break is left out, so a centered line stays centered.
-3. Each span becomes a `<span>` around its part of the text, with the span's style. Where spans overlap, the converter splits them so the elements nest properly.
-4. A span with `link` is drawn as a link and does not lead anywhere.
+1. A text with no `lineBreaks` whose box is too low for a second line stays on one line. The device showed it on one line, and the replay's font is rarely the device's. Where the replay's font is wider, the text runs past the end of its box; it does not drop its last word onto whatever is below. A box is too low when its height is less than one and a half lines. A line is the `lineHeight`, or 1.2 times the `fontSize` when the style has no `lineHeight`.
+2. A text with no `lineBreaks` and a taller box wraps inside its box. This is the text of an SDK that could not read the line breaks.
+3. A text with `lineBreaks` does not wrap by itself. The converter breaks it at each offset and nowhere else. A space directly before a break is left out, so a centered line stays centered.
+4. Each span becomes a `<span>` around its part of the text, with the span's style. Where spans overlap, the converter splits them so the elements nest properly.
+5. A span with `link` is drawn as a link and does not lead anywhere.
+6. The converter does not fit a line to the width it had on the device. A line in a wider font is wider in the replay. A text the device ended with an ellipsis is shown as it was recorded, ellipsis included; the converter adds none. A text with `clip` is cut off at the edges of its box.
+
+## Fonts
+
+1. For a font family that the meta event's [`fonts`](/format/events#fonts) names a font for, the converter writes the font's name and then the family: `font-family: "Roboto", sans-serif`. This holds for the default family too, which a text has when its style has no `fontFamily`.
+2. For a family that `fonts` does not name, the converter writes the family alone.
+3. For a `fontFamily` that is a font's name, the converter writes that name, then what it writes for `sans-serif`.
+4. The converter names fonts and does not supply them. The page that plays the recording supplies the font files, for example with `@font-face` rules. Where the browser has no font of that name, it draws the family's own font, and a line can be wider or narrower than it was on the device.
 
 ## Style
 
@@ -99,10 +108,11 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 | `fontSize`                   | `font-size` in pixels                                          |
 | `fontWeight`                 | `font-weight`                                                  |
 | `fontStyle`                  | `font-style`                                                   |
-| `fontFamily`                 | `font-family`, followed by `sans-serif`                        |
+| `fontFamily`                 | `font-family`. See [Fonts](#fonts)                             |
 | `textAlign`                  | `text-align`                                                   |
 | `lineHeight`                 | `line-height` in pixels                                        |
 | `textDecoration`             | `text-decoration`                                              |
+| `textShadow`                 | `text-shadow`                                                  |
 
 ## What the replay cannot match
 

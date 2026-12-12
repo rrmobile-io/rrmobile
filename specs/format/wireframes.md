@@ -144,7 +144,7 @@ A view that scrolls is recorded in one of two ways, depending on how the toolkit
 | `spans`      | list of spans   | no       | Parts of the text that look different from the rest  |
 
 1. `width` and `height` are the box the text was laid out in.
-2. Text that the device cut short, for example with an ellipsis, SHOULD be recorded as it was shown.
+2. Text that the device cut short, for example with an ellipsis, SHOULD be recorded as it was shown: `text` holds the letters the screen showed, the ellipsis among them, and every offset is an offset into that text. A text that is cut at the edge of its box, with no ellipsis, keeps its letters and has [`clip`](#for-every-wireframe) set.
 3. The wireframe's `style` is the style of the whole text. A span changes it for part of the text.
 
 #### Offsets
@@ -244,7 +244,7 @@ Every style property is optional. A property that is left out has the value in t
 | `borderWidth`        | number                           | Width of a line drawn inside the edge of the box                                                           | 0             |
 | `borderColor`        | color                            | Color of that line                                                                                         | Black         |
 | `borderRadius`       | number, or four numbers          | Corner radius. Four numbers are top left, top right, bottom right, bottom left                             | 0             |
-| `clip`               | `true`                           | Children are cut off at the edges of the box, rounded corners included                                     | Not cut off   |
+| `clip`               | `true`                           | Children, and the letters of a text, are cut off at the edges of the box, rounded corners included         | Not cut off   |
 | `backgroundGradient` | [gradient](#gradients)           | Fills the box with colors that change from one to the next                                                 | None          |
 | `shadow`             | [shadow](#shadows)               | A shadow behind the box                                                                                    | None          |
 | `elevation`          | number                           | How far the view is raised above what is behind it, when the platform knows that and not the shadow itself | 0             |
@@ -276,7 +276,8 @@ A shape that is not a rectangle with rounded corners is recorded by the rounded 
 
 1. An SDK records `shadow` when the platform tells it the shadow that is drawn, and `elevation` when the platform tells it only how far the view is raised. It records one of the two, never both.
 2. For `elevation`, the replay draws a shadow of its own. It will not match the device exactly.
-3. A shadow follows the box and its `borderRadius`.
+3. A `shadow` follows the box and its `borderRadius`. A [`textShadow`](#for-text-and-inputs) follows the letters of a text.
+4. `blur` is the blur radius as CSS defines it for `box-shadow` and `text-shadow`: twice the standard deviation of the blur. An SDK converts the number its platform uses.
 
 #### Rotation and scale
 
@@ -292,16 +293,17 @@ A shape that is not a rectangle with rounded corners is recorded by the rounded 
 
 ### For text and inputs
 
-| Property         | Type                                                      | Meaning                                                             | When left out  |
-| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------------- | -------------- |
-| `color`          | color                                                     | Color of the text                                                   | Black          |
-| `fontSize`       | number                                                    | Size of the text                                                    | 14             |
-| `fontWeight`     | number from 100 to 900                                    | 400 is regular, 700 is bold                                         | 400            |
-| `fontStyle`      | `italic`                                                  | Slanted text                                                        | Upright        |
-| `fontFamily`     | string                                                    | The font's name, or `sans-serif`, `serif` or `monospace`            | `sans-serif`   |
-| `textAlign`      | `left`, `center`, `right` or `justify`                    | How lines sit in the box. An SDK records the side, not start or end | `left`         |
-| `lineHeight`     | number                                                    | Distance from one line to the next                                  | The font's own |
-| `textDecoration` | `underline`, `line-through` or both, separated by a space | Lines drawn on the text                                             | None           |
+| Property         | Type                                                      | Meaning                                                                                                                                                                           | When left out  |
+| ---------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `color`          | color                                                     | Color of the text                                                                                                                                                                 | Black          |
+| `fontSize`       | number                                                    | Size the text is drawn at                                                                                                                                                         | 14             |
+| `fontWeight`     | number from 100 to 900                                    | 400 is regular, 700 is bold                                                                                                                                                       | 400            |
+| `fontStyle`      | `italic`                                                  | Slanted text                                                                                                                                                                      | Upright        |
+| `fontFamily`     | string                                                    | A font family: `sans-serif`, `serif`, `monospace` or `cursive`. Or the name of a font. The meta event's [`fonts`](/format/events#fonts) says which font a family is on the device | `sans-serif`   |
+| `textAlign`      | `left`, `center`, `right` or `justify`                    | How lines sit in the box. An SDK records the side, not start or end                                                                                                               | `left`         |
+| `lineHeight`     | number                                                    | Distance from one line to the next                                                                                                                                                | The font's own |
+| `textDecoration` | `underline`, `line-through` or both, separated by a space | Lines drawn on the text                                                                                                                                                           | None           |
+| `textShadow`     | [shadow](#shadows)                                        | A shadow behind the letters                                                                                                                                                       |
 
 ### Not recorded in v1
 

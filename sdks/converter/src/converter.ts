@@ -8,7 +8,9 @@
 import { canHaveChildren, isScrolling, render } from './render.ts'
 import type { InnerSpec, Rendered } from './render.ts'
 import { borderWidthOf, isNumber } from './style.ts'
-import { styleSheet } from './stylesheet.ts'
+import { fontTable } from './style.ts'
+import type { FontTable } from './style.ts'
+import { styleSheetFor } from './stylesheet.ts'
 import { EventType, IncrementalSource, MouseInteractions } from './types.ts'
 import type {
   ElementNode,
@@ -162,6 +164,8 @@ export class Converter {
   private nextInnerId = INNER_ID_BASE
   private touchStart: { x: number; y: number; timestamp: number } | null = null
   private current: WireframeEvent | null = null
+  /** The font the device drew each font family with, from the latest meta event. */
+  private fonts: FontTable = {}
 
   constructor(options: ConverterOptions = {}) {
     this.onWarning = options.onWarning
@@ -178,7 +182,7 @@ export class Converter {
     this.current = event
     switch (event.type) {
       case EventType.Meta:
-        this.checkVersion(event)
+        this.readMeta(event)
         return [event]
       case EventType.FullSnapshot:
         return this.fullSnapshot(event)
@@ -199,8 +203,9 @@ export class Converter {
 
   // ---------------------------------------------------------------- meta ---
 
-  private checkVersion(event: WireframeEvent): void {
-    const info = (event.data as { rrmobile?: { version?: unknown } } | null)?.rrmobile
+  /** Reads what a meta event says about the recording: its format version and the device's fonts. */
+  private readMeta(event: WireframeEvent): void {
+    const info = (event.data as { rrmobile?: { version?: unknown; fonts?: unknown } } | null)?.rrmobile
     if (!info || typeof info !== 'object') return
     if (!SUPPORTED_FORMAT_VERSIONS.includes(info.version as number)) {
       throw new ConverterError(
@@ -208,6 +213,7 @@ export class Converter {
           `This converter reads version ${SUPPORTED_FORMAT_VERSIONS.join(', ')}.`,
       )
     }
+    this.fonts = fontTable(info.fonts)
   }
 
   // ------------------------------------------------------- full snapshot ---
@@ -244,7 +250,7 @@ export class Converter {
                   id: STYLE_ID,
                   tagName: 'style',
                   attributes: {},
-                  childNodes: [{ type: 3, id: STYLE_TEXT_ID, textContent: styleSheet, isStyle: true }],
+                  childNodes: [{ type: 3, id: STYLE_TEXT_ID, textContent: styleSheetFor(this.fonts), isStyle: true }],
                 },
               ],
             },
@@ -269,7 +275,7 @@ export class Converter {
   ): ElementNode {
     const isRoot = parentId === null
     const own = ownProperties(wireframe)
-    const rendered = render(own, parentBorderWidth, isRoot)
+    const rendered = render(own, parentBorderWidth, isRoot, this.fonts)
     const inner = rendered.inner.map((spec) => this.innerNode(spec))
     const entry: Entry = { wireframe: own, parentId, children: [], rendered, inner }
     this.entries.set(own.id, entry)
@@ -480,7 +486,7 @@ export class Converter {
     const entry = this.entries.get(id)
     if (!entry) return
     const parent = entry.parentId === null ? undefined : this.entries.get(entry.parentId)
-    const next = render(entry.wireframe, parent ? borderWidthOf(parent.wireframe) : 0, entry.parentId === null)
+    const next = render(entry.wireframe, parent ? borderWidthOf(parent.wireframe) : 0, entry.parentId === null, this.fonts)
     const previous = entry.rendered
 
     if (next.tagName !== previous.tagName && parent) {
