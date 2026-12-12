@@ -358,4 +358,5 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 - The performance budget ([open question 6](/open-questions)). The first measurements are in `work/android-sdk/compose-capture-notes.md`.
 - Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 8](/open-questions).
 - How the Coil module reads the URL from `AsyncImage`.
+- Whether the format can cut a view to any shape, so a clip that is not a rounded rectangle is no longer recorded as a rectangle ([open question 9](/open-questions#format)).
 - The final package name and where the SDK is published.
