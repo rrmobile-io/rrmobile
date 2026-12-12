@@ -5,6 +5,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.layout.LayoutInfo
 import androidx.compose.ui.layout.ModifierInfo
@@ -31,8 +34,8 @@ import kotlin.math.abs
 /**
  * Reads how a text looks: its style, where its lines break and which parts
  * are styled differently. Everything comes from the text's layout result,
- * which Compose hands out through a public semantics action. Three things are
- * read from private fields: a color given as a function, the size Compose
+ * which Compose hands out through a public semantics action. Four things are
+ * read from private fields: a color given as a function, a gradient, the size Compose
  * chose for a text that is sized to fit its box, and the text as the screen
  * showed it where the device cut it short.
  *
@@ -152,6 +155,12 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
         val drawn = if (withLayout) drawn(modifiers) else null
         // Compose draws a text that does not fit its box inside the box, unless it is told not to.
         if (drawn != null && drawn.sticksOut && input.overflow == TextOverflow.Clip) style["clip"] = true
+        // A text filled with a gradient. Compose spreads it over the area the text was laid out in.
+        textStyle.brush?.takeIf { it !is SolidColor }?.let { brush ->
+            val gradient = drawn?.let { styles.gradient(brush, textStyle.alpha.takeUnless { a -> a.isNaN() } ?: 1f, it.painted, node.coordinates.size) }
+            if (gradient != null) style["colorGradient"] = gradient
+            else styles.firstColor(brush, 1f)?.let { style["color"] = it }
+        }
 
         target.putAll(style)
         if (!withLayout) return
@@ -232,6 +241,8 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
     private fun spanStyle(span: SpanStyle, fontScale: Float, baseFontSize: Float, density: Float): Map<String, Any?> {
         val map = LinkedHashMap<String, Any?>()
         if (span.color.isSpecified) styles.hex(span.color, 1f)?.let { map["color"] = it }
+        // A span filled with a gradient has the gradient's first color.
+        else span.brush?.let { brush -> styles.firstColor(brush, span.alpha.takeUnless { it.isNaN() } ?: 1f)?.let { map["color"] = it } }
         fontSize(span.fontSize, fontScale, baseFontSize)?.let { map["fontSize"] = round1(it) }
         writeFont(span.fontWeight, span.fontStyle, span.fontFamily, span.textDecoration, map, defaults = false)
         if (span.background.isSpecified) styles.hex(span.background, 1f)?.let { map["backgroundColor"] = it }
@@ -316,6 +327,8 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
         val sticksOut: Boolean,
         /** The platform's own layout of the text. Null for a text of more than one paragraph. */
         val platform: Layout?,
+        /** The area, in pixels, a brush is spread over: the size the text was laid out at. */
+        val painted: Size,
     )
 
     /** Null where Compose's private fields cannot be read. The text is then recorded in full. */
@@ -325,11 +338,15 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
             val cache = reflection.get(reflection.get(node, "delegate") ?: node, "_layoutCache") ?: continue
             // A plain text keeps its one paragraph. A text with styles keeps a layout result.
             val plain = reflection.get(cache, "paragraph")
-            if (plain != null) return Drawn(reflection.get(cache, "didOverflow") == true, platform(plain))
+            if (plain != null) {
+                val paragraph = plain as? Paragraph ?: return null
+                return Drawn(reflection.get(cache, "didOverflow") == true, platform(plain), Size(paragraph.width, paragraph.height))
+            }
             val layout = reflection.get(cache, "layoutCache") as? TextLayoutResult ?: return null
             val paragraphs = reflection.get(layout.multiParagraph, "paragraphInfoList") as? List<*>
             val only = paragraphs?.singleOrNull()?.let { reflection.get(it, "paragraph") }
-            return Drawn(layout.didOverflowWidth || layout.size.height < layout.multiParagraph.height, only?.let { platform(it) })
+            val drawn = layout.multiParagraph
+            return Drawn(layout.didOverflowWidth || layout.size.height < drawn.height, only?.let { platform(it) }, Size(drawn.width, drawn.height))
         }
         return null
     }

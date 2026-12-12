@@ -203,7 +203,10 @@ export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: 
         // The lines are known: the device's line breaks, or a single line.
         if (built.hasBreaks || isOneLine(wireframe)) classes.push('rrm-lines')
         if (wireframe.masked === true) classes.push('rrm-masked')
-        box.push(...textDeclarations(wireframe.style, false, fonts))
+        // Letters filled with a gradient take the box's background, so a box with a background of its own keeps its first color.
+        const style = wireframe.style
+        const fill = style?.backgroundColor === undefined && style?.backgroundGradient === undefined ? wireframe : undefined
+        box.push(...textDeclarations(style, false, fonts, fill))
         break
       }
       case 'input': {

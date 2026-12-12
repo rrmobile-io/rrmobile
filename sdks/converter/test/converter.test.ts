@@ -163,6 +163,42 @@ describe('wireframe types', () => {
   const one = (wireframe: Wireframe) => element(documentOf([meta(), snapshot([wireframe])]), wireframe.id)
   const box = { x: 0, y: 0, width: 100, height: 40 }
 
+  it('text: letters filled with a gradient that reaches past the box', () => {
+    const colorGradient = {
+      type: 'linear',
+      stops: [
+        { offset: 0, color: '#ff5533' },
+        { offset: 1, color: '#121212' },
+      ],
+      from: [0, 0],
+      to: [2, 1],
+    }
+    const text = one({ id: 2, type: 'text', x: 0, y: 0, width: 100, height: 40, text: 'Gradient text', style: { colorGradient } })
+    const css = style(text)
+    expect(css).toContain('background-image: linear-gradient(')
+    expect(css).toContain('background-clip: text')
+    expect(css).toContain('-webkit-text-fill-color: transparent')
+    // The first color stays, for lines drawn on the text.
+    expect(css).toContain('color: #ff5533')
+    // The far end of the gradient lies past the end of the box.
+    const last = /#121212 (-?[\d.]+)%/.exec(css)
+    expect(Number(last?.[1])).toBeGreaterThan(100)
+  })
+
+  it('text: a gradient that cannot fill the letters is drawn as its first color', () => {
+    const colorGradient = { type: 'linear', stops: [{ offset: 0, color: '#ff5533' }, { offset: 1, color: '#121212' }], from: [0, 0], to: [1, 1] }
+    // The box has a background of its own, which the letters cannot take.
+    const boxed = style(one({ id: 2, type: 'text', ...box, text: 'x', style: { colorGradient, backgroundColor: '#ffffff' } }))
+    expect(boxed).toContain('color: #ff5533')
+    expect(boxed).not.toContain('background-clip')
+    // A color of its own wins over the gradient's first color.
+    expect(style(one({ id: 2, type: 'text', ...box, text: 'x', style: { colorGradient, color: '#000000' } }))).toContain('color: #000000')
+    // A span keeps its first color.
+    const span = one({ id: 2, type: 'text', ...box, text: 'abc', spans: [{ start: 0, end: 1, style: { colorGradient } }] })
+    expect(JSON.stringify(span)).toContain('color: #ff5533')
+    expect(JSON.stringify(span)).not.toContain('background-clip')
+  })
+
   it('text: a shadow behind the letters, for the whole text and for a span', () => {
     const textShadow = { color: '#ff5533', offsetX: 1.5, offsetY: 1.5, blur: 3.9 }
     const text = one({

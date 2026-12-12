@@ -19,7 +19,7 @@ The whole recorder API of [`specs/api/`](../../specs/api/recorder.md):
 - A meta event and a full snapshot of every window, then UI change, scroll, input, touch, touch move and viewport resize events, and the lifecycle and keyboard plugin events.
 - Every wireframe type: `view`, `text`, `input`, `checkbox`, `radio`, `switch`, `slider`, `progress`, `image` and `placeholder`.
 - Style: background color, linear and radial gradients, border, corner radius, clip, opacity, elevation, rotation and scale.
-- Text: color, size, weight, italic, generic font family, alignment, line height, decoration, shadow, line breaks, spans and links. A text that is sized to fit its box has the size it was drawn at, and a text that was cut short is recorded as the screen showed it, ellipsis included. The meta event names the font the device draws each family with.
+- Text: color, size, weight, italic, generic font family, alignment, line height, decoration, shadow, gradient fill, line breaks, spans and links. A text that is sized to fit its box has the size it was drawn at, and a text that was cut short is recorded as the screen showed it, ellipsis included. The meta event names the font the device draws each family with.
 - Privacy: the `rrBlock`, `rrIgnore`, `rrMask` and `rrUnmask` modifiers, selectors, keywords, patterns, password inputs, the mask functions and `rrImageUrl` with `transformImageUrlFn`.
 - Every option: checkouts, sampling, record plugins, `errorHandler`, `emitExecutor` and `includePii`.
 

@@ -93,26 +93,27 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 
 ## Style
 
-| Style property               | CSS                                                            |
-| ---------------------------- | -------------------------------------------------------------- |
-| `backgroundColor`            | `background-color`                                             |
-| `opacity`                    | `opacity`                                                      |
-| `borderWidth`, `borderColor` | `border`, with `box-sizing: border-box`                        |
-| `borderRadius`               | `border-radius`                                                |
-| `clip`                       | `overflow: hidden`                                             |
-| `backgroundGradient`         | `background-image` with `linear-gradient` or `radial-gradient` |
-| `shadow`                     | `box-shadow`                                                   |
-| `elevation`                  | A `box-shadow` the converter chooses for that height           |
-| `transform`                  | `transform` and `transform-origin`                             |
-| `color`                      | `color`                                                        |
-| `fontSize`                   | `font-size` in pixels                                          |
-| `fontWeight`                 | `font-weight`                                                  |
-| `fontStyle`                  | `font-style`                                                   |
-| `fontFamily`                 | `font-family`. See [Fonts](#fonts)                             |
-| `textAlign`                  | `text-align`                                                   |
-| `lineHeight`                 | `line-height` in pixels                                        |
-| `textDecoration`             | `text-decoration`                                              |
-| `textShadow`                 | `text-shadow`                                                  |
+| Style property               | CSS                                                                                                                                                                                                                               |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backgroundColor`            | `background-color`                                                                                                                                                                                                                |
+| `opacity`                    | `opacity`                                                                                                                                                                                                                         |
+| `borderWidth`, `borderColor` | `border`, with `box-sizing: border-box`                                                                                                                                                                                           |
+| `borderRadius`               | `border-radius`                                                                                                                                                                                                                   |
+| `clip`                       | `overflow: hidden`                                                                                                                                                                                                                |
+| `backgroundGradient`         | `background-image` with `linear-gradient` or `radial-gradient`                                                                                                                                                                    |
+| `shadow`                     | `box-shadow`                                                                                                                                                                                                                      |
+| `elevation`                  | A `box-shadow` the converter chooses for that height                                                                                                                                                                              |
+| `transform`                  | `transform` and `transform-origin`                                                                                                                                                                                                |
+| `color`                      | `color`                                                                                                                                                                                                                           |
+| `fontSize`                   | `font-size` in pixels                                                                                                                                                                                                             |
+| `fontWeight`                 | `font-weight`                                                                                                                                                                                                                     |
+| `fontStyle`                  | `font-style`                                                                                                                                                                                                                      |
+| `fontFamily`                 | `font-family`. See [Fonts](#fonts)                                                                                                                                                                                                |
+| `textAlign`                  | `text-align`                                                                                                                                                                                                                      |
+| `lineHeight`                 | `line-height` in pixels                                                                                                                                                                                                           |
+| `textDecoration`             | `text-decoration`                                                                                                                                                                                                                 |
+| `textShadow`                 | `text-shadow`                                                                                                                                                                                                                     |
+| `colorGradient`              | The gradient as `background-image` over the text's box, clipped to the letters with `background-clip: text`, and its first color as `color`. In a text whose box has a background of its own, and in a span, only the first color |
 
 ## What the replay cannot match
 

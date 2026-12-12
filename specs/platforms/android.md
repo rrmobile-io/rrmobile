@@ -269,6 +269,7 @@ One Compose view can draw in several boxes: `background(a).padding(4.dp).backgro
 7. A text the device cut short is recorded as the screen showed it. With an ellipsis at the end, at the start or in the middle, `text` is the letters that were shown with the ellipsis among them. A text that may have only so many lines (`maxLines`) and has no ellipsis stops at the end of its last line. Line breaks and spans are offsets into the text that was shown, and a span that lies in what was left out is dropped. Compose does not hand the shown text out, and makes an ellipsis at the start or in the middle in two ways, by Android version. So the SDK reads it from Android's own layout of the text, which the text's node keeps, through private fields. Where it cannot be read, or the text has more than one paragraph style, the text is recorded in full.
 8. A text that is larger than its box and is cut at the edge of the box (`TextOverflow.Clip`, the default) keeps its letters and has `clip` set. A text that is drawn past its box (`TextOverflow.Visible`) has not.
 9. A shadow in a text's style or in a span's (`Shadow`) is recorded as `textShadow`. Compose gives its offset and blur radius in pixels; the SDK records points. Android draws a blur radius `r` with a standard deviation of `0.57735 × r + 0.5` pixels, so the `blur` that is recorded is twice that.
+10. A text filled with a linear or radial gradient (`TextStyle.brush`) is recorded as `colorGradient`. Compose spreads the gradient over the area the text was laid out in, which is the text's box; the SDK reads that area from the layout the text's node keeps, so a position that Compose places at the far edge is recorded at the edge of the box. A gradient that sweeps around a point is recorded as `color`, its first color, and so is a gradient in a span.
 
 ### What Compose does not give
 
@@ -277,7 +278,6 @@ These parts of the [wireframe format](/format/wireframes) are left out on Androi
 - The name of a font that is not one of `sans-serif`, `serif`, `monospace` and `cursive`.
 - A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle.
 - The `shadow` style property. Compose gives the height a view is raised to, which is recorded as `elevation`.
-- A text color given as a gradient.
 
 ### Identifiers
 

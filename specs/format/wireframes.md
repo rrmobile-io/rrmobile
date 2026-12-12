@@ -262,9 +262,10 @@ A shape that is not a rectangle with rounded corners is recorded by the rounded 
 | `center`     | two numbers          | for `radial` | The middle of the gradient: `[x, y]` as fractions of the box           |
 | `radius`     | number               | for `radial` | How far the gradient reaches from its middle, in points                |
 
-1. `[0, 0]` is the top left corner of the box and `[1, 1]` is the bottom right.
+1. `[0, 0]` is the top left corner of the box and `[1, 1]` is the bottom right. A gradient that the platform spread over more than the box, such as the letters of a text laid out in a wider space, has positions below 0 or above 1.
 2. A wireframe with both `backgroundColor` and `backgroundGradient` is filled with the color first and the gradient over it.
-3. A gradient of any other kind, such as one that sweeps around a point, is recorded as `backgroundColor` with its first color.
+3. A gradient of any other kind, such as one that sweeps around a point, is recorded as `backgroundColor` with its first color, and in a text as `color`.
+4. A part of a text filled with a gradient of its own is recorded as a span with `color`, the gradient's first color.
 
 #### Shadows
 
@@ -296,6 +297,7 @@ A shape that is not a rectangle with rounded corners is recorded by the rounded 
 | Property         | Type                                                      | Meaning                                                                                                                                                                           | When left out  |
 | ---------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
 | `color`          | color                                                     | Color of the text                                                                                                                                                                 | Black          |
+| `colorGradient`  | [gradient](#gradients)                                    | Fills the letters with colors that change from one to the next, in place of `color`                                                                                               |
 | `fontSize`       | number                                                    | Size the text is drawn at                                                                                                                                                         | 14             |
 | `fontWeight`     | number from 100 to 900                                    | 400 is regular, 700 is bold                                                                                                                                                       | 400            |
 | `fontStyle`      | `italic`                                                  | Slanted text                                                                                                                                                                      | Upright        |

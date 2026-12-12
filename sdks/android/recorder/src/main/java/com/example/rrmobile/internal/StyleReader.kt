@@ -91,29 +91,9 @@ internal class StyleReader(private val density: Float, private val reflection: R
                 val color = (reflection.get(brush, "value") as? Long)?.let { Color(it.toULong()) } ?: return false
                 style.backgroundColor = hex(color, alpha) ?: return false
             }
-            LINEAR_GRADIENT -> {
-                val stops = stops(brush, alpha) ?: return false
-                val start = reflection.get(brush, "start") as? Long ?: return false
-                val end = reflection.get(brush, "end") as? Long ?: return false
-                style.backgroundGradient = linkedMapOf(
-                    "type" to "linear",
-                    "stops" to stops,
-                    "from" to listOf(fraction(Packed.x(start), size.width, 0f), fraction(Packed.y(start), size.height, 0f)),
-                    "to" to listOf(fraction(Packed.x(end), size.width, 1f), fraction(Packed.y(end), size.height, 1f)),
-                )
-            }
-            RADIAL_GRADIENT -> {
-                val stops = stops(brush, alpha) ?: return false
-                val center = reflection.get(brush, "center") as? Long ?: return false
-                val radius = reflection.get(brush, "radius") as? Float ?: Float.POSITIVE_INFINITY
-                // Compose's default radius reaches the nearer edge of the box.
-                val pixels = if (radius.isInfinite() || radius.isNaN()) minOf(size.width, size.height) / 2f else radius
-                style.backgroundGradient = linkedMapOf(
-                    "type" to "radial",
-                    "stops" to stops,
-                    "center" to listOf(fraction(Packed.x(center), size.width, 0.5f), fraction(Packed.y(center), size.height, 0.5f)),
-                    "radius" to points(pixels),
-                )
+            LINEAR_GRADIENT, RADIAL_GRADIENT -> {
+                val box = Size(size.width.toFloat(), size.height.toFloat())
+                style.backgroundGradient = gradient(brush, alpha, box, size) ?: return false
             }
             else -> {
                 // A sweep gradient, or any other brush with a list of colors: its first color.
@@ -123,6 +103,61 @@ internal class StyleReader(private val density: Float, private val reflection: R
             }
         }
         return true
+    }
+
+    /**
+     * A linear or radial gradient brush as the format writes it. [painted] is the area, in pixels,
+     * the brush was spread over, and [box] the wireframe's box: positions are fractions of the
+     * box, and lie outside 0 to 1 where the brush was spread over more than the box. Null for
+     * any other brush.
+     */
+    fun gradient(brush: Any, alpha: Float, painted: Size, box: IntSize): Map<String, Any?>? {
+        // Compose puts an end left at infinity at the far edge of what is painted, and a center
+        // left unspecified in its middle.
+        fun x(value: Float, unspecified: Float) = fraction(resolve(value, painted.width, unspecified), box.width, unspecified)
+        fun y(value: Float, unspecified: Float) = fraction(resolve(value, painted.height, unspecified), box.height, unspecified)
+        return when (brush.javaClass.name) {
+            LINEAR_GRADIENT -> {
+                val stops = stops(brush, alpha) ?: return null
+                val start = reflection.get(brush, "start") as? Long ?: return null
+                val end = reflection.get(brush, "end") as? Long ?: return null
+                linkedMapOf(
+                    "type" to "linear",
+                    "stops" to stops,
+                    "from" to listOf(x(Packed.x(start), 0f), y(Packed.y(start), 0f)),
+                    "to" to listOf(x(Packed.x(end), 1f), y(Packed.y(end), 1f)),
+                )
+            }
+            RADIAL_GRADIENT -> {
+                val stops = stops(brush, alpha) ?: return null
+                val center = reflection.get(brush, "center") as? Long ?: return null
+                val radius = reflection.get(brush, "radius") as? Float ?: Float.POSITIVE_INFINITY
+                // Compose's default radius reaches the nearer edge of what is painted.
+                val pixels = if (radius.isInfinite() || radius.isNaN()) minOf(painted.width, painted.height) / 2f else radius
+                linkedMapOf(
+                    "type" to "radial",
+                    "stops" to stops,
+                    "center" to listOf(x(Packed.x(center), 0.5f), y(Packed.y(center), 0.5f)),
+                    "radius" to points(pixels),
+                )
+            }
+            else -> null
+        }
+    }
+
+    /** The first color of a brush with a list of colors, such as a gradient. */
+    fun firstColor(brush: Any, alpha: Float): String? {
+        @Suppress("UNCHECKED_CAST")
+        val first = (reflection.get(brush, "colors") as? List<Color>)?.firstOrNull() ?: return null
+        return hex(first, alpha)
+    }
+
+    /** A position in pixels: [unspecified] of [extent] for one left unspecified, [extent] for infinity. */
+    private fun resolve(pixels: Float, extent: Float, unspecified: Float): Float = when {
+        pixels.isNaN() -> unspecified * extent
+        pixels == Float.POSITIVE_INFINITY -> extent
+        pixels == Float.NEGATIVE_INFINITY -> 0f
+        else -> pixels
     }
 
     private fun stops(brush: Any, alpha: Float): List<Map<String, Any?>>? {

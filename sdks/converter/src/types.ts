@@ -93,6 +93,7 @@ export interface WireframeStyle {
   lineHeight?: number
   textDecoration?: string
   textShadow?: Shadow
+  colorGradient?: Gradient
   [key: string]: unknown
 }
 

@@ -110,6 +110,24 @@ function linearGradient(gradient: Gradient, width: number, height: number): stri
   return stops ? `linear-gradient(${num(angle)}deg, ${stops})` : null
 }
 
+/** A gradient as a CSS image over a box of this size. */
+function gradientImage(gradient: unknown, box: { width?: unknown; height?: unknown }): string | null {
+  if (!gradient || typeof gradient !== 'object') return null
+  const g = gradient as Gradient
+  const width = isNumber(box.width) ? box.width : 0
+  const height = isNumber(box.height) ? box.height : 0
+  return g.type === 'linear' ? linearGradient(g, width, height)
+    : g.type === 'radial' ? radialGradient(g)
+    : null
+}
+
+/** The first color of a gradient, for where it cannot be drawn. */
+function firstStopColor(gradient: unknown): string | null {
+  if (!gradient || typeof gradient !== 'object') return null
+  const stops = (gradient as Gradient).stops
+  return Array.isArray(stops) ? color(stops[0]?.color) : null
+}
+
 function radialGradient(gradient: Gradient): string | null {
   const center = point(gradient.center)
   if (!center) return null
@@ -183,16 +201,8 @@ export function surfaceDeclarations(wireframe: Wireframe, scrolls: boolean): str
   const out: string[] = []
   const background = color(style.backgroundColor)
   if (background) out.push(`background-color: ${background}`)
-  const gradient = style.backgroundGradient
-  if (gradient && typeof gradient === 'object') {
-    const width = isNumber(wireframe.width) ? wireframe.width : 0
-    const height = isNumber(wireframe.height) ? wireframe.height : 0
-    const image =
-      gradient.type === 'linear' ? linearGradient(gradient, width, height)
-      : gradient.type === 'radial' ? radialGradient(gradient)
-      : null
-    if (image) out.push(`background-image: ${image}`)
-  }
+  const image = gradientImage(style.backgroundGradient, wireframe)
+  if (image) out.push(`background-image: ${image}`)
   if (isNumber(style.opacity) && style.opacity < 1) out.push(`opacity: ${num(Math.max(0, style.opacity))}`)
   const border = borderWidthOf(wireframe)
   if (border) {
@@ -210,11 +220,25 @@ export function surfaceDeclarations(wireframe: Wireframe, scrolls: boolean): str
 }
 
 /** The style properties of text and inputs. Also used for a span, which may add a background. */
-export function textDeclarations(style: WireframeStyle | undefined, withBackground = false, fonts: FontTable = NO_FONTS): string[] {
+/**
+ * @param fill the text's box, when the letters may be filled with the text's
+ *   `colorGradient`. Without it a gradient is drawn as its first color.
+ */
+export function textDeclarations(
+  style: WireframeStyle | undefined,
+  withBackground = false,
+  fonts: FontTable = NO_FONTS,
+  fill?: { width?: unknown; height?: unknown },
+): string[] {
   const out: string[] = []
   if (!style || typeof style !== 'object') return out
-  const textColor = color(style.color)
+  const textColor = color(style.color) ?? firstStopColor(style.colorGradient)
   if (textColor) out.push(`color: ${textColor}`)
+  const letters = fill ? gradientImage(style.colorGradient, fill) : null
+  if (letters) {
+    // The box's background is drawn only where the letters are. The color stays for lines drawn on the text.
+    out.push(`background-image: ${letters}`, '-webkit-background-clip: text', 'background-clip: text', '-webkit-text-fill-color: transparent')
+  }
   if (isNumber(style.fontSize) && style.fontSize > 0) out.push(`font-size: ${px(style.fontSize)}`)
   if (isNumber(style.fontWeight) && style.fontWeight >= 1 && style.fontWeight <= 1000)
     out.push(`font-weight: ${num(style.fontWeight)}`)

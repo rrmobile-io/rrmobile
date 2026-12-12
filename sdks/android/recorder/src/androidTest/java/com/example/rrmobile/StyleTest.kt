@@ -326,6 +326,51 @@ class StyleTest {
     }
 
     @Test
+    fun aTextFilledWithAGradient() {
+        val all = snapshot("gradient") {
+            Column(Modifier.width(300.dp)) {
+                Text("Linear", Modifier.testTag("linear"), style = TextStyle(brush = Brush.linearGradient(listOf(Color.Red, Color.Blue))))
+                Text("Radial", Modifier.testTag("radial"), style = TextStyle(brush = Brush.radialGradient(listOf(Color.Red, Color.Blue))))
+                Text("Fixed", Modifier.testTag("fixed").width(300.dp), style = TextStyle(brush = Brush.horizontalGradient(listOf(Color.Green, Color.Blue))))
+                Text("Sweep", Modifier.testTag("sweep"), style = TextStyle(brush = Brush.sweepGradient(listOf(Color.Green, Color.Blue))))
+                Text(
+                    buildAnnotatedString {
+                        append("Only ")
+                        withStyle(SpanStyle(brush = Brush.linearGradient(listOf(Color.Red, Color.Blue)))) { append("this") }
+                    },
+                    Modifier.testTag("part"),
+                )
+            }
+        }
+        fun gradient(id: String) = all.tagged(id).style()["colorGradient"] as Map<*, *>
+        fun numbers(value: Any?) = (value as List<*>).map { (it as Number).toDouble() }
+
+        val linear = gradient("linear")
+        assertEquals("linear", linear["type"])
+        assertEquals(listOf("#ff0000", "#0000ff"), (linear["stops"] as List<*>).map { (it as Map<*, *>)["color"] })
+        // Compose spreads it over the area the text was laid out in, which is the text's box.
+        assertEquals(listOf(0.0, 0.0), numbers(linear["from"]))
+        assertEquals(listOf(1.0, 1.0), numbers(linear["to"]))
+        assertNull(all.tagged("linear").style()["color"])
+
+        val radial = gradient("radial")
+        assertEquals("radial", radial["type"])
+        assertEquals(listOf(0.5, 0.5), numbers(radial["center"]))
+        // Its default radius reaches the nearer edge: half the height of one line.
+        assertEquals((all.tagged("radial")["height"] as Number).toDouble() / 2, (radial["radius"] as Number).toDouble(), 0.11)
+
+        // Across a box made wider than the text, from its left edge to its right.
+        assertEquals(listOf(0.0, 0.0), numbers(gradient("fixed")["from"]))
+        assertEquals(listOf(1.0, 0.0), numbers(gradient("fixed")["to"]))
+
+        // A sweep, and a gradient in a span, keep their first color.
+        assertEquals("#00ff00", all.tagged("sweep").style()["color"])
+        assertNull(all.tagged("sweep").style()["colorGradient"])
+        val span = (all.tagged("part")["spans"] as List<*>).single() as Map<*, *>
+        assertEquals(mapOf("color" to "#ff0000"), span["style"])
+    }
+
+    @Test
     fun aShadowBehindTheLettersOfAText() {
         var density = 1f
         val all = snapshot("shadow") {
