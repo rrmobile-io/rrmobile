@@ -28,5 +28,5 @@ Flutter draws its own UI and does not use native views for it. The Flutter SDK w
 
 - Minimum Flutter version.
 - How the SDK reads a Flutter screen.
-- How native views embedded in a Flutter screen are recorded. A placeholder is the default under [decision 0006](/architecture/decisions/0006-structure-only-no-pixels).
+- How native views embedded in a Flutter screen are recorded. A placeholder is the default under [decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths).
 - Package name and distribution.

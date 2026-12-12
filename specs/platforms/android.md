@@ -242,6 +242,10 @@ A control is found by what Compose says about a view for accessibility, so a con
 3. An Android view inside Compose is a placeholder, labelled by its class: `web` for a `WebView`, `camera` for CameraX's `PreviewView`, `map` for a class named `MapView`, `video` for a `SurfaceView`, `TextureView`, `VideoView` or a class named `PlayerView`, and `view` for anything else.
 4. A view with no children that draws with the app's own code (`Canvas`, `drawBehind`, `drawWithContent`, `drawWithCache`) is a placeholder labelled `drawing`. Material draws parts of its own components the same way; those are not placeholders.
 5. Rule 4 depends on class names. In an app shrunk with R8 the app's own drawing is not recognised, and such a view is recorded as an empty `view`.
+6. A picture that Compose draws from paths is recorded with [`vector`](/format/wireframes#drawings): `Icon` and `Image` with an `ImageVector`, and a vector drawable loaded with `painterResource` or `rememberAnimatedVectorPainter`. All of them draw with a `VectorPainter`. The SDK reads its groups and paths from private fields.
+7. Compose gives a drawing's tint in two places: the color filter of the paint modifier, which Material's `Icon` sets from its `tint`, and the drawing's own tint (`android:tint` in a vector drawable, `tintColor` of an `ImageVector`). The modifier's wins. Only a tint (`ColorFilter.tint` with `BlendMode.SrcIn`, its default) is recorded; another color filter is left out.
+8. A `VectorPainter` with `autoMirror` is recorded mirrored in a right-to-left layout.
+9. Any other painter, such as the `BitmapPainter` of a PNG, WebP or JPEG file, is an image with no `vector`.
 
 ### Views that show nothing
 
@@ -271,6 +275,7 @@ One Compose view can draw in several boxes: `background(a).padding(4.dp).backgro
 9. A shadow in a text's style or in a span's (`Shadow`) is recorded as `textShadow`. Compose gives its offset and blur radius in pixels; the SDK records points. Android draws a blur radius `r` with a standard deviation of `0.57735 × r + 0.5` pixels, so the `blur` that is recorded is twice that.
 10. A text filled with a linear or radial gradient (`TextStyle.brush`) is recorded as `colorGradient`. Compose spreads the gradient over the area the text was laid out in, which is the text's box; the SDK reads that area from the layout the text's node keeps, so a position that Compose places at the far edge is recorded at the edge of the box. A gradient that sweeps around a point is recorded as `color`, its first color, and so is a gradient in a span.
 11. A text's `letterSpacing`, and a span's, is in points: a value in `sp` times the user's font scale, a value in `em` times the font size of that text or span. Material's type styles give every style one, from −0.25 to 0.5 `sp`. Android 10 also adds half the letter spacing before the first letter of a line and after the last, which the replay does not. Android 17 adds none at the edges of a line, as the replay does.
+12. Inline content (`InlineTextContent`) is recorded as [inline boxes](/format/wireframes#inline-content). Compose keeps the alternate text in the string and draws the composable in its place; the SDK records U+FFFC in place of the alternate text. Each box's place and size come from the text's layout (`TextLayoutResult.placeholderRects`, which has no rectangle for a place the device did not show), and its children are the composables Compose placed there. `PlaceholderVerticalAlign.AboveBaseline` is `baseline`, `Top` is `top`, `Bottom` is `bottom`, `Center` is `center`, `TextTop` is `textTop`, `TextBottom` is `textBottom` and `TextCenter` is `textCenter`.
 
 ### What Compose does not give
 

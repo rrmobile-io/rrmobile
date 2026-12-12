@@ -124,6 +124,15 @@ internal class Masker(private val options: RecordOptions, private val report: (T
             if (shown.length == text.length) {
                 wireframe.lineBreaks?.takeIf { it.isNotEmpty() }?.let { props["lineBreaks"] = it }
                 wireframe.spans?.takeIf { it.isNotEmpty() }?.let { props["spans"] = it }
+                // Each inline box stands on a U+FFFC character, which the built-in mask leaves in place.
+                wireframe.inline?.takeIf { boxes -> boxes.isNotEmpty() && boxes.all { shown.getOrNull(it.offset) == InlineText.OBJECT } }?.let { boxes ->
+                    props["inline"] = boxes.map { box ->
+                        val map = linkedMapOf<String, Any?>("offset" to box.offset, "width" to box.width, "height" to box.height)
+                        box.verticalAlign?.let { map["verticalAlign"] = it }
+                        if (box.children.isNotEmpty()) map["children"] = box.children.map { node(it).toMap() }
+                        map
+                    }
+                }
             }
         } else if (type == Wireframe.TYPE_INPUT) {
             wireframe.props?.get("inputType")?.let { props["inputType"] = it }
@@ -172,7 +181,7 @@ internal class Masker(private val options: RecordOptions, private val report: (T
             }
         }
         val out = StringBuilder(text.length)
-        for (char in text) out.append(if (char.isWhitespace()) char else '*')
+        for (char in text) out.append(if (char.isWhitespace() || char == InlineText.OBJECT) char else '*')
         return out.toString()
     }
 

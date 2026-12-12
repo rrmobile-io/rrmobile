@@ -22,6 +22,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
     private val styles = StyleReader(density, reflection)
     private val texts = TextReader(styles, reflection)
     private val contents = ContentReader(reflection)
+    private val vectors = VectorReader(styles, reflection)
 
     /**
      * One box of a view that draws something, with the style it draws. [frame] is the
@@ -212,6 +213,9 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
             Wireframe.TYPE_TEXT -> {
                 wireframe.text = text
                 if (semantics != null) texts.read(node, semantics, modifiers, wireframe, style)
+                // Views placed among the letters, such as an icon in a sentence: each in its place.
+                val slots = wireframe.slots
+                if (!leaf && slots != null) wireframe.inline = inline(node, box, slots, children, scope, inControl)
                 wireframe.mask = when {
                     scope != Wireframe.MASK_DEFAULT -> scope
                     flags and PrivacyRules.KEYWORD != 0 -> Wireframe.MASK_ALWAYS
@@ -234,6 +238,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
             Wireframe.TYPE_IMAGE -> {
                 wireframe.src = imageUrl
                 painter?.let { contents.fit(it.modifier) }?.let { wireframe.put("fit", it) }
+                if (imageUrl == null) painter?.let { vectors.read(it.modifier, node.layoutDirection) }?.let { wireframe.put("vector", it) }
             }
             Wireframe.TYPE_PLACEHOLDER -> wireframe.put("label", "drawing")
         }
@@ -248,6 +253,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
                 val picture = place(ids.image(node), Wireframe.TYPE_IMAGE, childFrame, painter?.coordinates ?: node.coordinates, 0f, 0f)
                 picture.src = imageUrl
                 painter?.let { contents.fit(it.modifier) }?.let { picture.put("fit", it) }
+                if (imageUrl == null) painter?.let { vectors.read(it.modifier, node.layoutDirection) }?.let { picture.put("vector", it) }
                 wireframe.add(picture)
             }
             for (child in children) node(child, node, childFrame, 0f, 0f, scope, inControl || control != null)?.let(wireframe::add)
@@ -280,6 +286,25 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         if (innermost == null) return kept
         if (kept != null) innermost.add(kept)
         return top
+    }
+
+    /**
+     * The inline boxes of a text: each of its [slots], with the views Compose placed in it. The
+     * views are laid out over the text, in the place the text left for them.
+     */
+    private fun inline(node: LayoutInfo, box: LayoutCoordinates, slots: List<InlineSlot>, children: List<LayoutInfo>, scope: Int, inControl: Boolean): List<InlineBox> {
+        val held = Array(slots.size) { ArrayList<Wireframe>(1) }
+        for (child in children) {
+            val wireframe = node(child, node, box, 0f, 0f, scope, inControl) ?: continue
+            val x = wireframe.x + wireframe.width / 2f
+            val y = wireframe.y + wireframe.height / 2f
+            val index = slots.indexOfFirst { x >= it.x - 0.5f && x <= it.x + it.width + 0.5f && y >= it.y - 0.5f && y <= it.y + it.height + 0.5f }
+            if (index < 0) continue
+            wireframe.x = Math.round((wireframe.x - slots[index].x) * 10f) / 10f
+            wireframe.y = Math.round((wireframe.y - slots[index].y) * 10f) / 10f
+            held[index] += wireframe
+        }
+        return slots.mapIndexed { index, slot -> InlineBox(slot.offset, slot.width, slot.height, slot.verticalAlign, held[index]) }
     }
 
     /**

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { Converter, ConverterError, convertEvents, rrwebIdOf } from '../src/index.ts'
-import type { ElementNode, RrwebMutationData, SerializedNode, Wireframe, WireframeEvent } from '../src/index.ts'
+import type { Drawing, ElementNode, RrwebMutationData, SerializedNode, Wireframe, WireframeEvent } from '../src/index.ts'
 
 // ------------------------------------------------------------- helpers -----
 
@@ -411,6 +411,117 @@ describe('wireframe types', () => {
     expect(one({ id: 2, type: 'image', ...box, src: 'data:image/png;base64,AAAA' }).tagName).toBe('div')
   })
 
+  it('image: a vector drawing becomes an SVG that fills the box', () => {
+    const image = one({
+      id: 2,
+      type: 'image',
+      ...box,
+      fit: 'cover',
+      vector: {
+        width: 24,
+        height: 24,
+        children: [
+          { type: 'path', d: 'M2 2L22 22Z', fill: '#ff0000', fillRule: 'evenodd' },
+          {
+            type: 'group',
+            transform: [0, 1, -1, 0, 24, 0],
+            clip: 'M0 0H12V12H0Z',
+            children: [
+              { type: 'path', d: 'M4 4H20', stroke: '#0000ff80', strokeWidth: 2, lineCap: 'round', lineJoin: 'bevel', trim: [0, 0.5, 0] },
+            ],
+          },
+        ],
+      },
+    })
+    expect(image.attributes.class).toBe('rrm rrm-image')
+    const svg = image.childNodes[0] as ElementNode
+    expect(svg).toMatchObject({ tagName: 'svg', isSVG: true, attributes: { viewBox: '0 0 24 24', preserveAspectRatio: 'xMidYMid slice' } })
+    const [defs, filled, group] = svg.childNodes as ElementNode[]
+    expect(defs).toMatchObject({ tagName: 'defs', isSVG: true })
+    const clip = defs?.childNodes[0] as ElementNode
+    expect(clip).toMatchObject({ tagName: 'clipPath', isSVG: true, attributes: { id: 'rrm-2-clip-1' } })
+    expect(filled).toMatchObject({ tagName: 'path', isSVG: true, attributes: { d: 'M2 2L22 22Z', fill: '#ff0000', 'fill-rule': 'evenodd' } })
+    expect(group).toMatchObject({ tagName: 'g', attributes: { transform: 'matrix(0 1 -1 0 24 0)', 'clip-path': 'url(#rrm-2-clip-1)' } })
+    expect(group?.childNodes[0]).toMatchObject({
+      tagName: 'path',
+      isSVG: true,
+      attributes: {
+        fill: 'none',
+        stroke: '#0000ff80',
+        'stroke-width': '2',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'bevel',
+        pathLength: 1,
+        'stroke-dasharray': '0.5 0.5',
+        'stroke-dashoffset': '0',
+      },
+    })
+  })
+
+  it('image: a tint colors every path and keeps each one’s transparency', () => {
+    const image = one({
+      id: 2,
+      type: 'image',
+      ...box,
+      vector: {
+        width: 24,
+        height: 24,
+        tint: '#00ff0080',
+        children: [
+          { type: 'path', d: 'M0 0H24V24Z', fill: '#000000' },
+          { type: 'path', d: 'M0 0H12V12Z', fill: '#ffffff80', stroke: '#123456' },
+        ],
+      },
+    })
+    const [first, second] = (image.childNodes[0] as ElementNode).childNodes as ElementNode[]
+    expect(first?.attributes.fill).toBe('#00ff0080')
+    expect(second?.attributes).toMatchObject({ fill: '#00ff0040', stroke: '#00ff0080' })
+    expect((image.childNodes[0] as ElementNode).attributes.preserveAspectRatio).toBe('xMidYMid meet')
+  })
+
+  it('image: a drawing with no size is an empty box', () => {
+    const image = one({ id: 2, type: 'image', ...box, vector: { width: 0, height: 24, children: [] } })
+    expect(image.attributes.class).toBe('rrm rrm-image rrm-image-empty')
+    expect(image.childNodes).toHaveLength(0)
+  })
+
+  it('text: an inline box among the letters holds its wireframes', () => {
+    const text = one({
+      id: 2,
+      type: 'text',
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 48,
+      text: 'Adjust \uFFFC now\uFFFC',
+      lineBreaks: [12],
+      spans: [{ start: 0, end: 6, style: { fontWeight: 700 } }],
+      inline: [
+        {
+          offset: 7,
+          width: 20,
+          height: 20,
+          verticalAlign: 'center',
+          children: [{ id: 9, type: 'image', x: 0, y: 0, width: 20, height: 20, vector: { width: 24, height: 24, children: [{ type: 'path', d: 'M0 0H24', stroke: '#ff0000' }] } }],
+        },
+        // A box whose character is not U+FFFC is not drawn.
+        { offset: 0, width: 10, height: 10 },
+        { offset: 12, width: 8, height: 4, verticalAlign: 'top' },
+      ],
+    })
+    const [bold, before, icon, middle, last] = text.childNodes
+    expect(bold).toMatchObject({ tagName: 'span' })
+    expect(before).toMatchObject({ type: 3, textContent: ' ' })
+    expect(icon).toMatchObject({ tagName: 'span', attributes: { class: 'rrm-inline' } })
+    expect(style(icon as ElementNode)).toBe('display: inline-block; position: relative; width: 20px; height: 20px; vertical-align: middle')
+    const image = (icon as ElementNode).childNodes[0] as ElementNode
+    expect(image).toMatchObject({ tagName: 'div', attributes: { class: 'rrm rrm-image' } })
+    expect(image.childNodes[0]).toMatchObject({ tagName: 'svg', isSVG: true })
+    // The line that begins with the second box.
+    expect(middle).toMatchObject({ type: 3, textContent: ' now\n' })
+    expect(style(last as ElementNode)).toContain('vertical-align: top')
+  })
+
   it('placeholder: a labelled box, also for a type the converter does not know', () => {
     const placeholder = one({ id: 2, type: 'placeholder', ...box, label: 'map' })
     expect(placeholder.attributes.class).toBe('rrm rrm-placeholder')
@@ -664,6 +775,16 @@ describe('UI change', () => {
     const out = mutation(converter, { attributes: [{ id: 2, attributes: { src: 'https://example.com/a.png' } }] })
     expect(out.removes).toEqual([{ parentId: rrwebIdOf(1), id: rrwebIdOf(2) }])
     expect(out.adds[0]).toMatchObject({ node: { id: rrwebIdOf(2), tagName: 'img' } })
+  })
+
+  it('an image whose drawing changes gets a new SVG', () => {
+    const converter = new Converter()
+    const drawing = (d: string): Drawing => ({ width: 24, height: 24, children: [{ type: 'path', d, fill: '#000000' }] })
+    converter.convertAll([meta(), snapshot([{ id: 2, type: 'image', x: 0, y: 0, width: 24, height: 24, vector: drawing('M0 0H24Z') }])])
+    const out = mutation(converter, { attributes: [{ id: 2, attributes: { vector: drawing('M0 0V24Z') } }] })
+    expect(out.removes).toHaveLength(1)
+    expect(out.adds[0]).toMatchObject({ parentId: rrwebIdOf(2), node: { tagName: 'svg', isSVG: true, childNodes: [] } })
+    expect(out.adds[1]).toMatchObject({ node: { tagName: 'path', isSVG: true, attributes: { d: 'M0 0V24Z' } } })
   })
 
   it('warns about a wireframe it does not know and carries on', () => {

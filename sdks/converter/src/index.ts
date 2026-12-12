@@ -7,7 +7,11 @@ export { styleSheet, styleSheetFor } from './stylesheet.ts'
 export { EventType, IncrementalSource, MouseInteractions, NodeType } from './types.ts'
 export type {
   Attributes,
+  Drawing,
+  DrawingGroup,
+  DrawingPath,
   ElementNode,
+  InlineBox,
   RecordedEvent,
   RrwebEvent,
   RrwebMutationData,

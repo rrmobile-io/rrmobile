@@ -19,14 +19,14 @@ The wireframe format is the central contract of rrmobile. Every SDK emits it, an
 
 ## Fixed by decisions
 
-1. The format MUST describe UI as structure and MUST NOT carry pixels ([0006](/architecture/decisions/0006-structure-only-no-pixels)).
+1. The format MUST describe UI as structure and MUST NOT carry pixels ([0016](/architecture/decisions/0016-vector-drawings-by-their-paths)).
 2. The format MUST be convertible to rrweb events ([0003](/architecture/decisions/0003-wireframe-format-and-converter)).
 3. The format MUST be the same on every platform ([0002](/architecture/decisions/0002-no-shared-code)).
 4. The format needs at least these kinds of wireframe:
    - text;
    - containers and shapes;
    - text inputs, masked by default ([0007](/architecture/decisions/0007-default-masking));
-   - images, with an optional source URL ([0006](/architecture/decisions/0006-structure-only-no-pixels));
+   - images, with an optional source URL ([0016](/architecture/decisions/0016-vector-drawings-by-their-paths));
    - placeholders for content with no structure.
 5. The format needs at least these kinds of event ([0008](/architecture/decisions/0008-v1-scope-and-order)):
    - the UI at a point in time, and changes to it;
@@ -49,7 +49,7 @@ Answers from 2026-12-11. They are written into the pages and are not yet accepte
 - The encoding is JSON.
 - Scrolling is reported with scroll events, except for lazily created lists, which are recorded by new positions.
 - UI changes are limited by a `sampling.mutation` option, 100 milliseconds by default.
-- An icon or a bundled image is an image wireframe with no source.
+- An icon or a bundled image is an image wireframe with no source. On 2026-12-12 the owner chose to record vector drawings, such as most icons, by their paths ([decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths)).
 - A text records where its lines break and which parts have their own style.
 - An SDK never emits a tap; the converter works it out.
 - Every finger is recorded, with a `pointerId`.
@@ -63,7 +63,6 @@ Answers from 2026-12-11. They are written into the pages and are not yet accepte
 Things v1 does in a simple way on purpose, and that are expected to change.
 
 - **Lazy lists.** They are recorded by new positions on every scroll. Moving them to scroll events, like every other scrolling view, needs a way for an SDK to learn how far a lazy list's content has moved.
-- **Icons.** They are recorded as empty image boxes. Recording a vector icon's paths, which are structure and not pixels, needs a way to read them from each toolkit and a place for them in the format.
 
 ## Not designed yet
 

@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -65,6 +66,7 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
         val shown: String?,
         val lineBreaks: List<Int>?,
         val spans: List<Map<String, Any?>>?,
+        val slots: List<InlineSlot>?,
     ) {
         fun holdsFor(text: String?, modifiers: List<ModifierInfo>, node: LayoutInfo): Boolean {
             if (text != this.text || modifiers.size != this.modifiers.size || node.coordinates.size != size) return false
@@ -104,6 +106,7 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
                 }
                 wireframe.lineBreaks = known.lineBreaks
                 wireframe.spans = known.spans
+                wireframe.slots = known.slots
                 return
             }
         }
@@ -177,6 +180,26 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
             wireframe.wholeText = wireframe.text
             wireframe.text = cut.shown
         }
+        // Inline content: Compose keeps a text in place of each view it places among the letters,
+        // and draws the view there. The text is not shown, so one U+FFFC stands for it.
+        val density = node.density.density
+        val slots = ArrayList<InlineSlot>(0)
+        val ranges = ArrayList<Pair<Int, Int>>(0)
+        val rects = if (input.placeholders.isEmpty()) emptyList() else layout.placeholderRects
+        for ((index, placeholder) in input.placeholders.withIndex()) {
+            val rect = rects.getOrNull(index) ?: continue
+            val start = cut?.start(placeholder.start) ?: placeholder.start
+            val end = cut?.end(placeholder.end) ?: placeholder.end
+            if (end <= start || ranges.isNotEmpty() && start < ranges.last().second) continue
+            ranges += start to end
+            slots += InlineSlot(start, round1(rect.left / density), round1(rect.top / density), round1(rect.width / density), round1(rect.height / density), verticalAlign(placeholder.item.placeholderVerticalAlign))
+        }
+        val objects = if (ranges.isEmpty()) null else InlineText(ranges)
+        if (objects != null) {
+            if (wireframe.wholeText == null) wireframe.wholeText = wireframe.text
+            wireframe.text = wireframe.text?.let(objects::text)
+            wireframe.slots = slots.mapIndexed { index, slot -> InlineSlot(objects.start(ranges[index].first), slot.x, slot.y, slot.width, slot.height, slot.verticalAlign) }
+        }
         val breaks = if (input.softWrap) {
             (1 until layout.lineCount).map { layout.getLineStart(it) }
         } else {
@@ -184,14 +207,15 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
             // Compose hands out for it is made again at the width of the box, and wraps there.
             newlineBreaks(whole, input.maxLines)
         }.let { all -> if (cut == null) all else all.filter { it <= cut.from } }
+            .let { all -> if (objects == null) all else all.map(objects::start).distinct() }
         if (breaks.isNotEmpty()) wireframe.lineBreaks = breaks
 
         val text = input.text
         val spans = ArrayList<Pair<Int, MutableMap<String, Any?>>>()
         try {
             for (range in text.getLinkAnnotations(0, text.length)) {
-                val start = cut?.start(range.start) ?: range.start
-                val end = cut?.end(range.end) ?: range.end
+                val start = (cut?.start(range.start) ?: range.start).let { objects?.start(it) ?: it }
+                val end = (cut?.end(range.end) ?: range.end).let { objects?.end(it) ?: it }
                 if (end <= start) continue
                 val span = linkedMapOf<String, Any?>("start" to start, "end" to end)
                 range.item.styles?.style?.let { spanStyle(it, fontScale, fontSize, node.density.density) }?.takeIf { it.isNotEmpty() }?.let { span["style"] = it }
@@ -203,8 +227,8 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
         val links = spans.size
         for (range in text.spanStyles) {
             val spanStyle = spanStyle(range.item, fontScale, fontSize, node.density.density)
-            val start = cut?.start(range.start) ?: range.start
-            val end = cut?.end(range.end) ?: range.end
+            val start = (cut?.start(range.start) ?: range.start).let { objects?.start(it) ?: it }
+            val end = (cut?.end(range.end) ?: range.end).let { objects?.end(it) ?: it }
             if (spanStyle.isEmpty() || end <= start) continue
             // Compose lays a link out with its style as an ordinary span over the same range.
             // That span and the link are one span here.
@@ -229,10 +253,21 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
             colorIsProduced,
             fittedBy,
             fittedSize,
-            cut?.shown,
+            if (cut != null || objects != null) wireframe.text else null,
             wireframe.lineBreaks,
             wireframe.spans,
+            wireframe.slots,
         )
+    }
+
+    private fun verticalAlign(align: PlaceholderVerticalAlign): String? = when (align) {
+        PlaceholderVerticalAlign.Top -> "top"
+        PlaceholderVerticalAlign.Bottom -> "bottom"
+        PlaceholderVerticalAlign.Center -> "center"
+        PlaceholderVerticalAlign.TextTop -> "textTop"
+        PlaceholderVerticalAlign.TextBottom -> "textBottom"
+        PlaceholderVerticalAlign.TextCenter -> "textCenter"
+        else -> null
     }
 
     private fun writeColor(color: Color?, style: MutableMap<String, Any?>) {

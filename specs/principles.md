@@ -12,7 +12,7 @@ These rules apply to every SDK, the converter and every spec. A feature spec tha
 ## Decided
 
 1. **The spec is the source of truth.** Code MUST match the accepted specs. When they disagree, the code is wrong or the spec gets changed first.
-2. **Structure, never pixels.** An SDK MUST NOT capture screenshots, bitmaps or video of the screen. Content with no structure to record becomes a placeholder. See [decision 0006](/architecture/decisions/0006-structure-only-no-pixels).
+2. **Structure, never pixels.** An SDK MUST NOT capture screenshots, bitmaps or video of the screen. Content with no structure to record becomes a placeholder. See [decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths).
 3. **One format, independent SDKs.** Every SDK MUST emit the same [wireframe format](/format/). The SDKs share no code; the spec and the [conformance scenarios](/conformance/) keep them consistent. See [decision 0002](/architecture/decisions/0002-no-shared-code).
 4. **Typed input is private by default.** What a user types MUST be masked unless the developer unmasks it. See [decision 0007](/architecture/decisions/0007-default-masking).
 

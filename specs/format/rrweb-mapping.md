@@ -53,19 +53,19 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 
 ## Wireframes
 
-| Wireframe     | Element                                                         | Notes                                                                                                                     |
-| ------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `root`        | `<body>`                                                        |                                                                                                                           |
-| `view`        | `<div>`                                                         | With `scrollX` or `scrollY`: `overflow: hidden`, and the scroll position set the way rrweb sets it for a scrolled element |
-| `text`        | `<div>` holding text nodes                                      | See [Text](#text). `masked` adds a class the style sheet can show                                                         |
-| `input`       | `<input>`, `<textarea>` for `textarea`, `<select>` for `select` | See [Inputs](#inputs). `inputType` becomes the `type` attribute. `password` stays `password`                              |
-| `checkbox`    | `<input type="checkbox">`                                       |                                                                                                                           |
-| `radio`       | `<input type="radio">`                                          |                                                                                                                           |
-| `switch`      | `<input type="checkbox">`                                       | Styled as a switch                                                                                                        |
-| `slider`      | `<input type="range">`                                          | With `min` and `max`                                                                                                      |
-| `progress`    | `<progress>`                                                    | No `value` attribute when the wireframe has none                                                                          |
-| `image`       | `<img>` with `src`; a `<div>` when there is none                | `fit` becomes `object-fit`                                                                                                |
-| `placeholder` | `<div>`                                                         | Drawn the way rrweb draws a blocked element, with the `label` inside                                                      |
+| Wireframe     | Element                                                                                         | Notes                                                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `root`        | `<body>`                                                                                        |                                                                                                                           |
+| `view`        | `<div>`                                                                                         | With `scrollX` or `scrollY`: `overflow: hidden`, and the scroll position set the way rrweb sets it for a scrolled element |
+| `text`        | `<div>` holding text nodes                                                                      | See [Text](#text). `masked` adds a class the style sheet can show                                                         |
+| `input`       | `<input>`, `<textarea>` for `textarea`, `<select>` for `select`                                 | See [Inputs](#inputs). `inputType` becomes the `type` attribute. `password` stays `password`                              |
+| `checkbox`    | `<input type="checkbox">`                                                                       |                                                                                                                           |
+| `radio`       | `<input type="radio">`                                                                          |                                                                                                                           |
+| `switch`      | `<input type="checkbox">`                                                                       | Styled as a switch                                                                                                        |
+| `slider`      | `<input type="range">`                                                                          | With `min` and `max`                                                                                                      |
+| `progress`    | `<progress>`                                                                                    | No `value` attribute when the wireframe has none                                                                          |
+| `image`       | `<img>` with `src`; a `<div>` holding an `<svg>` with `vector`; a `<div>` when there is neither | `fit` becomes `object-fit`. See [Drawings](#drawings)                                                                     |
+| `placeholder` | `<div>`                                                                                         | Drawn the way rrweb draws a blocked element, with the `label` inside                                                      |
 
 ## Inputs
 
@@ -83,6 +83,19 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 4. Each span becomes a `<span>` around its part of the text, with the span's style. Where spans overlap, the converter splits them so the elements nest properly.
 5. A span with `link` is drawn as a link and does not lead anywhere.
 6. The converter does not fit a line to the width it had on the device. A line in a wider font is wider in the replay. A text the device ended with an ellipsis is shown as it was recorded, ellipsis included; the converter adds none. A text with `clip` is cut off at the edges of its box.
+7. An [inline box](/format/wireframes#inline-content) becomes a `<span>` in place of its character, with `display: inline-block`, the box's width and height, and `position: relative`. Its children are placed in it as in a view.
+8. `verticalAlign` becomes `vertical-align`: `baseline`, `top` and `bottom` as they are, `textTop` as `text-top`, `textBottom` as `text-bottom`, and `center` and `textCenter` as `middle`.
+9. When `inline` changes, the converter writes the text's content again.
+
+## Drawings
+
+1. A [drawing](/format/wireframes#drawings) is an `<svg>` that fills the image's box, with `viewBox="0 0 width height"`. `fit` becomes `preserveAspectRatio`: `contain` is `xMidYMid meet`, `cover` is `xMidYMid slice` and `fill` is `none`.
+2. A group is a `<g>`, with `transform="matrix(a b c d e f)"`. A group's `clip` is a `<clipPath>` that the `<g>` refers to. Its `id` is made from the wireframe's ID, so it is unique in the page.
+3. A path is a `<path>` with `d`, and with `fill`, `fill-rule`, `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin` and `stroke-miterlimit` from the path's properties. A path with no `fill` gets `fill="none"`.
+4. With `tint`, every `fill` and `stroke` that is set takes the tint's color, with its own transparency kept.
+5. A `trim` becomes `pathLength="1"` and a `stroke-dasharray` and `stroke-dashoffset` that leave only the trimmed part of the outline.
+6. The SVG elements are rrweb element nodes with `isSVG` set.
+7. When `vector` changes, the converter replaces the `<svg>`.
 
 ## Fonts
 
@@ -122,3 +135,5 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 - The browser adds `letterSpacing` after every letter and none before the first. A platform that adds space at the edges of a line draws the line a little further right.
 - A lazily created list scrolls in steps, because its scrolling arrives as new positions and not as scroll events.
 - An image whose URL no longer works shows as broken.
+- A `trim` cuts only the outline of a path. A filled path is drawn whole.
+- An inline box with `center` or `textCenter` sits in the middle the browser works out from the letters, which can be a point or two from where the device put it.

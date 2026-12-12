@@ -116,13 +116,15 @@ function diffAttributes(
 
 function serializeInner(node: InnerNode): SerializedNode {
   if (node.spec.kind === 'text') return { type: 3, id: node.id, textContent: node.spec.text }
-  return {
+  const element: ElementNode = {
     type: 2,
     id: node.id,
     tagName: node.spec.tagName,
     attributes: { ...node.spec.attributes },
     childNodes: node.children.map(serializeInner),
   }
+  if (node.spec.svg) element.isSVG = true
+  return element
 }
 
 /** rrweb adds each node by itself, parent first. */

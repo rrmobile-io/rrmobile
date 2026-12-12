@@ -41,6 +41,13 @@
 -keepclassmembers class androidx.compose.ui.text.AndroidParagraph { <fields>; }
 -keepclassmembers class androidx.compose.ui.text.android.TextLayout { <fields>; }
 
+# Vector drawings (specs/features/001-vector-drawings.md): the groups and paths a VectorPainter
+# draws, the drawing's own size and tint, and whether it mirrors itself, are in these fields.
+-keepclassmembers class androidx.compose.ui.graphics.vector.VectorPainter { <fields>; }
+-keepclassmembers class androidx.compose.ui.graphics.vector.VectorComponent { <fields>; }
+-keepclassmembers class androidx.compose.ui.graphics.vector.GroupComponent { <fields>; }
+-keepclassmembers class androidx.compose.ui.graphics.vector.PathComponent { <fields>; }
+
 # The scrolling box of verticalScroll and horizontalScroll, images, and drawing modifiers.
 -keepnames class androidx.compose.foundation.ScrollingLayoutElement
 -keepclassmembers class androidx.compose.foundation.ScrollingLayoutElement { <fields>; }

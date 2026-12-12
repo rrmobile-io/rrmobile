@@ -26,6 +26,9 @@ internal class Wireframe(
     var lineBreaks: List<Int>? = null
     var spans: List<Map<String, Any?>>? = null
 
+    /** The places among a text's letters that hold other wireframes, such as an icon. */
+    var inline: List<InlineBox>? = null
+
     /** The value of an input. */
     var value: String? = null
 
@@ -40,8 +43,14 @@ internal class Wireframe(
     /** Where the view is. Used on the main thread to find the wireframe under a finger. */
     var box: LayoutCoordinates? = null
 
-    /** The whole text of a text the device cut short. [text] is then what the screen showed. */
+    /**
+     * The whole text of a text the device cut short, or that leaves places for other views.
+     * [text] is then what the screen showed.
+     */
     var wholeText: String? = null
+
+    /** Where a text leaves places for other views. The tree walk fills [inline] from them. */
+    var slots: List<InlineSlot>? = null
 
     /** One of [MASK_DEFAULT], [MASK_ALWAYS] and [MASK_NEVER]. */
     var mask = MASK_DEFAULT

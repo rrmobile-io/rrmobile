@@ -130,8 +130,47 @@ export interface Wireframe {
   shape?: string
   src?: string
   fit?: string
+  vector?: Drawing
+  inline?: InlineBox[]
   label?: string
   [key: string]: unknown
+}
+
+/** A box among a text's letters that holds other wireframes (specs/format/wireframes.md#inline-content). */
+export interface InlineBox {
+  offset: number
+  width: number
+  height: number
+  verticalAlign?: string
+  children?: Wireframe[]
+}
+
+/** A picture described as paths (specs/format/wireframes.md#drawings). */
+export interface Drawing {
+  width: number
+  height: number
+  tint?: string
+  children: (DrawingGroup | DrawingPath)[]
+}
+
+export interface DrawingGroup {
+  type: 'group'
+  transform?: number[]
+  clip?: string
+  children: (DrawingGroup | DrawingPath)[]
+}
+
+export interface DrawingPath {
+  type: 'path'
+  d: string
+  fill?: string
+  fillRule?: string
+  stroke?: string
+  strokeWidth?: number
+  lineCap?: string
+  lineJoin?: string
+  miterLimit?: number
+  trim?: number[]
 }
 
 // --------------------------------------------------------- rrweb nodes -----
@@ -166,6 +205,7 @@ export interface ElementNode {
   tagName: string
   attributes: Attributes
   childNodes: SerializedNode[]
+  isSVG?: true
 }
 
 export interface TextNode {

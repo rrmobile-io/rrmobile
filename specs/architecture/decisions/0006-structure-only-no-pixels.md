@@ -1,11 +1,13 @@
 ---
 title: "0006: Structure only: no pixels, network images by URL"
 description: SDKs never capture pixels; unstructured content becomes a placeholder, and network images are recorded by URL.
-status: accepted
+status: deprecated
 date: 2026-12-11
 ---
 
 # 0006: Structure only: no pixels, network images by URL
+
+Replaced by [decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths), which records vector drawings by their paths.
 
 ## Context
 

@@ -100,7 +100,7 @@ An identifier is split into words before it is compared.
 
 ## Image URLs
 
-1. A network image is recorded with its full URL ([decision 0006](/architecture/decisions/0006-structure-only-no-pixels)).
+1. A network image is recorded with its full URL ([decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths)).
 2. If `transformImageUrlFn` is set, the recorder MUST call it for every network image and record the URL it returns.
 3. If it returns nothing, the image MUST be recorded as a placeholder and its URL MUST NOT be recorded.
 4. An image inside a blocked view is never recorded, and the function is not called for it.

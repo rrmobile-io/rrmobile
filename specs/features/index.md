@@ -6,7 +6,11 @@ status: draft
 
 # Features
 
-Every feature gets a spec before it is built. There are no feature specs yet.
+Every feature gets a spec before it is built.
+
+| No.                                  | Feature                                                          |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| [001](/features/001-vector-drawings) | Vector drawings: icons recorded as their paths, also inside text |
 
 ## Writing a feature spec
 

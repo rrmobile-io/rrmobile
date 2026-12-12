@@ -71,7 +71,7 @@ Every wireframe has these.
 
 ### Children and draw order
 
-1. Only `root`, `view` and `input` wireframes have `children`. The property is left out when there are none.
+1. Only `root`, `view` and `input` wireframes have `children`. The property is left out when there are none. A text holds other wireframes only in its [inline boxes](#inline-content).
 2. Children are listed from back to front. A later child is drawn over an earlier one.
 3. A child MAY reach outside its parent. It is cut off only when the parent has `clip` set or scrolls.
 
@@ -136,12 +136,13 @@ A view that scrolls is recorded in one of two ways, depending on how the toolkit
 
 ### text
 
-| Property     | Type            | Required | Meaning                                              |
-| ------------ | --------------- | -------- | ---------------------------------------------------- |
-| `text`       | string          | yes      | The text shown. The masked text when `masked` is set |
-| `masked`     | `true`          | no       | The text was masked. Left out when it was not        |
-| `lineBreaks` | list of numbers | no       | Where each line after the first begins               |
-| `spans`      | list of spans   | no       | Parts of the text that look different from the rest  |
+| Property     | Type                 | Required | Meaning                                                                           |
+| ------------ | -------------------- | -------- | --------------------------------------------------------------------------------- |
+| `text`       | string               | yes      | The text shown. The masked text when `masked` is set                              |
+| `masked`     | `true`               | no       | The text was masked. Left out when it was not                                     |
+| `lineBreaks` | list of numbers      | no       | Where each line after the first begins                                            |
+| `spans`      | list of spans        | no       | Parts of the text that look different from the rest                               |
+| `inline`     | list of inline boxes | no       | Boxes among the letters that hold other wireframes, such as an icon in a sentence |
 
 1. `width` and `height` are the box the text was laid out in.
 2. Text that the device cut short, for example with an ellipsis, SHOULD be recorded as it was shown: `text` holds the letters the screen showed, the ellipsis among them, and every offset is an offset into that text. A text that is cut at the edge of its box, with no ellipsis, keeps its letters and has [`clip`](#for-every-wireframe) set.
@@ -171,10 +172,28 @@ A span gives part of the text its own look.
 1. Spans are listed in order of `start`. Spans MAY overlap; where two set the same property, the later one in the list wins.
 2. A span changes only how text looks. It never changes `text`.
 
+#### Inline content
+
+Some toolkits place other views among the letters of a text, such as an icon in a sentence. The text leaves room for each one: an inline box.
+
+| Property        | Type               | Required | Meaning                                                  |
+| --------------- | ------------------ | -------- | -------------------------------------------------------- |
+| `offset`        | number             | yes      | Offset of the box's character in `text`                  |
+| `width`         | number             | yes      | Width of the box                                         |
+| `height`        | number             | yes      | Height of the box                                        |
+| `verticalAlign` | string             | no       | Where the box sits in its line. `baseline` when left out |
+| `children`      | list of wireframes | no       | What the box holds, positioned in the box                |
+
+1. Each box is one character of `text`, U+FFFC OBJECT REPLACEMENT CHARACTER, at the place of the box. A text that the toolkit keeps for the box and does not show is not recorded.
+2. `inline` lists the boxes in the order of their characters.
+3. `verticalAlign` is one of `baseline` (the bottom of the box on the baseline), `top`, `bottom` and `center` (of the line), and `textTop`, `textBottom` and `textCenter` (of the letters).
+4. A box that the device did not show, for example in a part cut short by an ellipsis, is left out together with its character.
+5. The wireframes in a box belong to the text. When any of them changes, the whole `inline` is sent again in a [UI change](/format/events#ui-change), as `spans` are. A wireframe in a box is never the `parentId` of an add or a remove.
+
 #### Masked text
 
-1. `lineBreaks` and `spans` describe the masked text.
-2. If masking changed the length of the text, an SDK MUST leave out `lineBreaks` and `spans`, because their offsets no longer fit. The built-in mask keeps the length, so this only happens with a developer's own `maskTextFn`.
+1. `lineBreaks`, `spans` and `inline` describe the masked text. The built-in mask leaves the U+FFFC character of each inline box in place.
+2. If masking changed the length of the text, an SDK MUST leave out `lineBreaks`, `spans` and `inline`, because their offsets no longer fit. The built-in mask keeps the length, so this only happens with a developer's own `maskTextFn`.
 
 ### input
 
@@ -209,14 +228,60 @@ A view the user types into, or a picker that shows one chosen value.
 
 ### image
 
-| Property | Type   | Required | Meaning                                                                              |
-| -------- | ------ | -------- | ------------------------------------------------------------------------------------ |
-| `src`    | string | no       | The URL of a network image                                                           |
-| `fit`    | string | no       | How the picture fills the box: `contain`, `cover` or `fill`. `contain` when left out |
+| Property | Type                 | Required | Meaning                                                                              |
+| -------- | -------------------- | -------- | ------------------------------------------------------------------------------------ |
+| `src`    | string               | no       | The URL of a network image                                                           |
+| `fit`    | string               | no       | How the picture fills the box: `contain`, `cover` or `fill`. `contain` when left out |
+| `vector` | [drawing](#drawings) | no       | The paths of a vector drawing                                                        |
 
-1. An image loaded from the network is recorded with its URL ([decision 0006](/architecture/decisions/0006-structure-only-no-pixels)), after `transformImageUrlFn` has seen it ([Privacy](/api/privacy#image-urls)).
-2. Any other image has no `src`: an image bundled in the app, an icon, or a picture made at run time. The replay shows an empty image box of the same size and shape. Recording the paths of icons is planned work and is not part of v1.
-3. An SDK MUST NOT put pixels in `src`, in any encoding.
+1. An image loaded from the network is recorded with its URL ([decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths)), after `transformImageUrlFn` has seen it ([Privacy](/api/privacy#image-urls)).
+2. A vector drawing, such as most icons, is recorded with `vector` ([decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths)). See [Drawings](#drawings).
+3. Any other image has neither `src` nor `vector`: a PNG or WebP file bundled in the app, or a picture made at run time. The replay shows an empty image box of the same size and shape.
+4. An SDK MUST NOT put pixels in `src` or `vector`, in any encoding.
+5. An image has `src` or `vector`, never both.
+
+#### Drawings
+
+A drawing is a picture described as paths. Its paths are placed in the drawing's own space, which runs from `[0, 0]` at the top left to `[width, height]`.
+
+| Property   | Type                     | Required | Meaning                                                     |
+| ---------- | ------------------------ | -------- | ----------------------------------------------------------- |
+| `width`    | number                   | yes      | Width of the drawing's own space                            |
+| `height`   | number                   | yes      | Height of the drawing's own space                           |
+| `tint`     | color                    | no       | One color for every path, in place of the paths' own colors |
+| `children` | list of groups and paths | yes      | What the drawing holds, from back to front                  |
+
+A group moves, turns, scales or cuts what it holds.
+
+| Property    | Type                     | Required | Meaning                                                                                                      |
+| ----------- | ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `type`      | `group`                  | yes      |                                                                                                              |
+| `transform` | list of six numbers      | no       | `[a, b, c, d, e, f]`: a point `(x, y)` is drawn at `(a·x + c·y + e, b·x + d·y + f)`. Unchanged when left out |
+| `clip`      | string                   | no       | Path data. What the group holds is cut off outside this path                                                 |
+| `children`  | list of groups and paths | yes      | What the group holds, from back to front                                                                     |
+
+| Property      | Type                        | Required | Meaning                                                                         |
+| ------------- | --------------------------- | -------- | ------------------------------------------------------------------------------- |
+| `type`        | `path`                      | yes      |                                                                                 |
+| `d`           | string                      | yes      | Path data, written as in SVG                                                    |
+| `fill`        | color                       | no       | Color inside the path. Not filled when left out                                 |
+| `fillRule`    | `evenodd`                   | no       | Which parts count as inside. `nonzero` when left out                            |
+| `stroke`      | color                       | no       | Color of the outline. No outline when left out                                  |
+| `strokeWidth` | number                      | no       | Width of the outline, in the drawing's own units. `1` when left out             |
+| `lineCap`     | `butt`, `round` or `square` | no       | How an open outline ends. `butt` when left out                                  |
+| `lineJoin`    | `miter`, `round` or `bevel` | no       | How an outline turns a corner. `miter` when left out                            |
+| `miterLimit`  | number                      | no       | When a sharp `miter` corner is cut. `4` when left out                           |
+| `trim`        | list of three numbers       | no       | `[start, end, offset]`, fractions of the path's length: only that part is drawn |
+
+1. The replay scales the drawing's own space to the image's box, as `fit` says.
+2. A color includes the path's own transparency.
+3. `tint` replaces the color of every fill and outline and keeps each one's transparency. An SDK sets it when the toolkit draws the drawing in one color, as it usually does for an icon.
+4. A path filled or outlined with a gradient is recorded with the gradient's first color.
+5. A path whose outline is 0 wide has no `stroke`.
+6. A drawing that the toolkit mirrors in a right-to-left layout is recorded mirrored: its paths are in a group whose `transform` flips them.
+7. The path data of all of a drawing's paths and clips together is at most 10,000 characters. An SDK leaves out `vector` for a larger drawing.
+8. Numbers in path data SHOULD be rounded to two decimal places.
+9. When a drawing changes, the whole `vector` is sent again in a [UI change](/format/events#ui-change).
 
 ### placeholder
 
@@ -313,7 +378,6 @@ A shape that is not a rectangle with rounded corners is recorded by the rounded 
 - Gradients other than linear and radial ones.
 - Turning in three dimensions.
 - Blur and other drawing effects.
-- The paths of icons and other vector drawings. This is planned work.
 
 ## Masking in wireframes
 

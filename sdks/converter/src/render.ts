@@ -2,14 +2,15 @@
 // Nothing here knows about IDs or events: `render` says which element a
 // wireframe becomes and which nodes it holds beside its child wireframes.
 
-import { boxDeclarations, css, isNumber, surfaceDeclarations, textDeclarations } from './style.ts'
+import { drawingSvg } from './drawing.ts'
+import { borderWidthOf, boxDeclarations, css, isNumber, num, surfaceDeclarations, textDeclarations } from './style.ts'
 import type { FontTable } from './style.ts'
-import type { Attributes, TextSpan, Wireframe, WireframeStyle } from './types.ts'
+import type { Attributes, InlineBox, TextSpan, Wireframe, WireframeStyle } from './types.ts'
 
 /** A node inside a wireframe's element that no wireframe stands for. */
 export type InnerSpec =
   | { kind: 'text'; text: string }
-  | { kind: 'element'; tagName: string; attributes: Attributes; children: InnerSpec[] }
+  | { kind: 'element'; tagName: string; attributes: Attributes; children: InnerSpec[]; svg?: true }
 
 export interface Rendered {
   tagName: string
@@ -68,6 +69,58 @@ function withBreaks(text: string, from: number, to: number, breaks: number[]): s
   return result + text.slice(cursor, to)
 }
 
+/** The character that stands for an inline box in a text. */
+const OBJECT = '\uFFFC'
+
+const VERTICAL_ALIGN: Record<string, string> = {
+  baseline: 'baseline',
+  top: 'top',
+  bottom: 'bottom',
+  center: 'middle',
+  textTop: 'text-top',
+  textBottom: 'text-bottom',
+  textCenter: 'middle',
+}
+
+/** The inline boxes that stand on a U+FFFC character of the text, by offset. */
+function validInline(value: unknown, text: string): Map<number, InlineBox> {
+  const boxes = new Map<number, InlineBox>()
+  if (!Array.isArray(value)) return boxes
+  for (const box of value as Partial<InlineBox>[]) {
+    if (!box || !Number.isInteger(box.offset) || !isNumber(box.width) || !isNumber(box.height)) continue
+    if (text[box.offset as number] !== OBJECT) continue
+    boxes.set(box.offset as number, box as InlineBox)
+  }
+  return boxes
+}
+
+/** A wireframe inside an inline box, with everything inside it, as nodes that no wireframe of the page stands for. */
+function tree(wireframe: unknown, parentBorderWidth: number, fonts: FontTable): InnerSpec | null {
+  if (!wireframe || typeof wireframe !== 'object' || !Number.isInteger((wireframe as Wireframe).id)) return null
+  const node = wireframe as Wireframe
+  const rendered = render(node, parentBorderWidth, false, fonts)
+  const children = [...rendered.inner]
+  if (canHaveChildren(node) && Array.isArray(node.children)) {
+    for (const child of node.children) {
+      const built = tree(child, borderWidthOf(node), fonts)
+      if (built) children.push(built)
+    }
+  }
+  return { kind: 'element', tagName: rendered.tagName, attributes: rendered.attributes, children }
+}
+
+/** An inline box: room among the letters, with what it holds placed in it. */
+function inlineBox(box: InlineBox, fonts: FontTable): InnerSpec {
+  const align = typeof box.verticalAlign === 'string' ? VERTICAL_ALIGN[box.verticalAlign] : undefined
+  const declarations = ['display: inline-block', 'position: relative', `width: ${num(box.width)}px`, `height: ${num(box.height)}px`, `vertical-align: ${align ?? 'baseline'}`]
+  const children: InnerSpec[] = []
+  for (const child of Array.isArray(box.children) ? box.children : []) {
+    const built = tree(child, 0, fonts)
+    if (built) children.push(built)
+  }
+  return { kind: 'element', tagName: 'span', attributes: { class: 'rrm-inline', style: css(declarations) }, children }
+}
+
 /** The font size and line height a text has when its style leaves them out (specs/format/wireframes.md#style). */
 const DEFAULT_FONT_SIZE = 14
 const OWN_LINE_HEIGHT = 1.2
@@ -96,10 +149,15 @@ function textInner(wireframe: Wireframe, fonts: FontTable): { inner: InnerSpec[]
   if (!text) return { inner: [], hasBreaks: false }
   const breaks = validBreaks(wireframe.lineBreaks, text.length)
   const spans = validSpans(wireframe.spans, text.length)
+  const boxes = validInline(wireframe.inline, text)
   const edges = new Set<number>([0, text.length])
   for (const span of spans) {
     edges.add(span.start)
     edges.add(span.end)
+  }
+  for (const offset of boxes.keys()) {
+    edges.add(offset)
+    edges.add(offset + 1)
   }
   const points = [...edges].sort((a, b) => a - b)
   const inner: InnerSpec[] = []
@@ -107,6 +165,17 @@ function textInner(wireframe: Wireframe, fonts: FontTable): { inner: InnerSpec[]
     const from = points[i] as number
     const to = points[i + 1] as number
     const piece = withBreaks(text, from, to, breaks)
+    const box = to === from + 1 ? boxes.get(from) : undefined
+    if (box) {
+      // A line that begins with the box.
+      if (piece.startsWith('\n')) {
+        const last = inner[inner.length - 1]
+        if (last?.kind === 'text') last.text += '\n'
+        else inner.push({ kind: 'text', text: '\n' })
+      }
+      inner.push(inlineBox(box, fonts))
+      continue
+    }
     const over = spans.filter((span) => span.start <= from && span.end >= to)
     if (!over.length) {
       const last = inner[inner.length - 1]
@@ -258,7 +327,9 @@ export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: 
           const fit = wireframe.fit === 'cover' || wireframe.fit === 'fill' ? wireframe.fit : 'contain'
           if (fit !== 'contain') box.push(`object-fit: ${fit}`)
         } else {
-          classes.push('rrm-image-empty')
+          const svg = drawingSvg(wireframe.vector, wireframe.fit, wireframe.id)
+          if (svg) inner = [svg]
+          else classes.push('rrm-image-empty')
         }
         break
       }
