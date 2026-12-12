@@ -91,6 +91,7 @@ export interface WireframeStyle {
   fontFamily?: string
   textAlign?: string
   lineHeight?: number
+  letterSpacing?: number
   textDecoration?: string
   textShadow?: Shadow
   colorGradient?: Gradient

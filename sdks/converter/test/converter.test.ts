@@ -163,6 +163,20 @@ describe('wireframe types', () => {
   const one = (wireframe: Wireframe) => element(documentOf([meta(), snapshot([wireframe])]), wireframe.id)
   const box = { x: 0, y: 0, width: 100, height: 40 }
 
+  it('text: letter spacing, for the whole text and for a span', () => {
+    const text = one({
+      id: 2,
+      type: 'text',
+      ...box,
+      text: 'WIDE TRACKING',
+      style: { letterSpacing: 6 },
+      spans: [{ start: 0, end: 4, style: { letterSpacing: -0.25 } }],
+    })
+    expect(style(text)).toContain('letter-spacing: 6px')
+    expect(JSON.stringify(text)).toContain('letter-spacing: -0.25px')
+    expect(style(one({ id: 2, type: 'text', ...box, text: 'x', style: { letterSpacing: 0 } }))).not.toContain('letter-spacing')
+  })
+
   it('text: letters filled with a gradient that reaches past the box', () => {
     const colorGradient = {
       type: 'linear',

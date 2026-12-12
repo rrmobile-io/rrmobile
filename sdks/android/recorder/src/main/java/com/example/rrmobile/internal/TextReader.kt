@@ -149,6 +149,7 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
             if (shown > 0f && abs(shown - lineHeight) >= 0.5f) lineHeight = shown
         }
         lineHeight?.let { style["lineHeight"] = round1(it) }
+        fontSize(textStyle.letterSpacing, fontScale, fontSize)?.let { round2(it) }?.takeIf { it != 0f }?.let { style["letterSpacing"] = it }
         shadow(textStyle.shadow, node.density.density)?.let { style["textShadow"] = it }
         // What the screen drew is in the layout the text's node keeps. The layout Compose hands
         // out for a plain text is made again, at the widest the text could have been.
@@ -243,7 +244,10 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
         if (span.color.isSpecified) styles.hex(span.color, 1f)?.let { map["color"] = it }
         // A span filled with a gradient has the gradient's first color.
         else span.brush?.let { brush -> styles.firstColor(brush, span.alpha.takeUnless { it.isNaN() } ?: 1f)?.let { map["color"] = it } }
-        fontSize(span.fontSize, fontScale, baseFontSize)?.let { map["fontSize"] = round1(it) }
+        val spanFontSize = fontSize(span.fontSize, fontScale, baseFontSize)
+        spanFontSize?.let { map["fontSize"] = round1(it) }
+        // An em of letter spacing is an em of the span's own font size.
+        fontSize(span.letterSpacing, fontScale, spanFontSize ?: baseFontSize)?.let { map["letterSpacing"] = round2(it) }
         writeFont(span.fontWeight, span.fontStyle, span.fontFamily, span.textDecoration, map, defaults = false)
         if (span.background.isSpecified) styles.hex(span.background, 1f)?.let { map["backgroundColor"] = it }
         shadow(span.shadow, density)?.let { map["textShadow"] = it }
@@ -384,6 +388,9 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
     }
 
     private fun round1(value: Float): Float = Math.round(value * 10f) / 10f
+
+    /** Letter spacing is added at every letter, so it keeps two decimal places. */
+    private fun round2(value: Float): Float = Math.round(value * 100f) / 100f
 
     private companion object {
         const val DEFAULT_FONT_SIZE = 14f

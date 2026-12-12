@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -326,6 +327,35 @@ class StyleTest {
     }
 
     @Test
+    fun letterSpacingInPoints() {
+        var fontScale = 1f
+        val all = snapshot("spacing") {
+            fontScale = LocalDensity.current.fontScale
+            Text("Wide", Modifier.testTag("wide"), letterSpacing = 6.sp)
+            Text("Em", Modifier.testTag("em"), fontSize = 20.sp, letterSpacing = 0.1.em)
+            BasicText("None", Modifier.testTag("none"), style = TextStyle(letterSpacing = 0.sp))
+            Text(
+                buildAnnotatedString {
+                    append("Tight ")
+                    withStyle(SpanStyle(fontSize = 10.sp, letterSpacing = 0.5.em)) { append("loose") }
+                },
+                Modifier.testTag("part"),
+                letterSpacing = (-0.25).sp,
+            )
+        }
+        fun spacing(id: String) = (all.tagged(id).style()["letterSpacing"] as Number).toDouble()
+
+        assertEquals(6.0 * fontScale, spacing("wide"), 0.01)
+        // An em is the text's font size.
+        assertEquals(2.0 * fontScale, spacing("em"), 0.01)
+        assertNull(all.tagged("none").style()["letterSpacing"])
+        assertEquals(-0.25 * fontScale, spacing("part"), 0.01)
+        // In a span, an em is the span's own font size.
+        val span = (all.tagged("part")["spans"] as List<*>).single() as Map<*, *>
+        assertEquals(5.0 * fontScale, ((span["style"] as Map<*, *>)["letterSpacing"] as Number).toDouble(), 0.01)
+    }
+
+    @Test
     fun aTextFilledWithAGradient() {
         val all = snapshot("gradient") {
             Column(Modifier.width(300.dp)) {
@@ -445,6 +475,8 @@ class StyleTest {
                 "textDecoration" to "underline",
                 "textAlign" to "center",
                 "lineHeight" to 30f,
+                // Material's body style, which MaterialTheme gives every Text.
+                "letterSpacing" to 0.5f,
             ),
             all.tagged("styled")["style"],
         )

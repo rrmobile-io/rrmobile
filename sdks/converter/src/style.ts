@@ -247,6 +247,7 @@ export function textDeclarations(
   if (family) out.push(`font-family: ${family}`)
   if (typeof style.textAlign === 'string' && TEXT_ALIGN.has(style.textAlign)) out.push(`text-align: ${style.textAlign}`)
   if (isNumber(style.lineHeight) && style.lineHeight > 0) out.push(`line-height: ${px(style.lineHeight)}`)
+  if (isNumber(style.letterSpacing) && style.letterSpacing !== 0) out.push(`letter-spacing: ${px(style.letterSpacing)}`)
   if (typeof style.textDecoration === 'string') {
     const lines = style.textDecoration.split(/\s+/).filter((line) => TEXT_DECORATION.has(line))
     if (lines.length) out.push(`text-decoration: ${[...new Set(lines)].join(' ')}`)

@@ -111,6 +111,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 | `fontFamily`                 | `font-family`. See [Fonts](#fonts)                                                                                                                                                                                                |
 | `textAlign`                  | `text-align`                                                                                                                                                                                                                      |
 | `lineHeight`                 | `line-height` in pixels                                                                                                                                                                                                           |
+| `letterSpacing`              | `letter-spacing` in pixels                                                                                                                                                                                                        |
 | `textDecoration`             | `text-decoration`                                                                                                                                                                                                                 |
 | `textShadow`                 | `text-shadow`                                                                                                                                                                                                                     |
 | `colorGradient`              | The gradient as `background-image` over the text's box, clipped to the letters with `background-clip: text`, and its first color as `color`. In a text whose box has a background of its own, and in a span, only the first color |
@@ -118,5 +119,6 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 ## What the replay cannot match
 
 - The player's fonts differ from the device's. Lines break where the device broke them, but a line can be a little wider or narrower than it was.
+- The browser adds `letterSpacing` after every letter and none before the first. A platform that adds space at the edges of a line draws the line a little further right.
 - A lazily created list scrolls in steps, because its scrolling arrives as new positions and not as scroll events.
 - An image whose URL no longer works shows as broken.

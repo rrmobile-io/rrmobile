@@ -270,6 +270,7 @@ One Compose view can draw in several boxes: `background(a).padding(4.dp).backgro
 8. A text that is larger than its box and is cut at the edge of the box (`TextOverflow.Clip`, the default) keeps its letters and has `clip` set. A text that is drawn past its box (`TextOverflow.Visible`) has not.
 9. A shadow in a text's style or in a span's (`Shadow`) is recorded as `textShadow`. Compose gives its offset and blur radius in pixels; the SDK records points. Android draws a blur radius `r` with a standard deviation of `0.57735 × r + 0.5` pixels, so the `blur` that is recorded is twice that.
 10. A text filled with a linear or radial gradient (`TextStyle.brush`) is recorded as `colorGradient`. Compose spreads the gradient over the area the text was laid out in, which is the text's box; the SDK reads that area from the layout the text's node keeps, so a position that Compose places at the far edge is recorded at the edge of the box. A gradient that sweeps around a point is recorded as `color`, its first color, and so is a gradient in a span.
+11. A text's `letterSpacing`, and a span's, is in points: a value in `sp` times the user's font scale, a value in `em` times the font size of that text or span. Material's type styles give every style one, from −0.25 to 0.5 `sp`. Android 10 also adds half the letter spacing before the first letter of a line and after the last, which the replay does not. Android 17 adds none at the edges of a line, as the replay does.
 
 ### What Compose does not give
 
