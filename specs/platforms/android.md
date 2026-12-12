@@ -279,13 +279,16 @@ One Compose view can draw in several boxes: `background(a).padding(4.dp).backgro
 10. A text filled with a linear or radial gradient (`TextStyle.brush`) is recorded as `colorGradient`. Compose spreads the gradient over the area the text was laid out in, which is the text's box; the SDK reads that area from the layout the text's node keeps, so a position that Compose places at the far edge is recorded at the edge of the box. A gradient that sweeps around a point is recorded as `color`, its first color, and so is a gradient in a span.
 11. A text's `letterSpacing`, and a span's, is in points: a value in `sp` times the user's font scale, a value in `em` times the font size of that text or span. Material's type styles give every style one, from −0.25 to 0.5 `sp`. Android 10 also adds half the letter spacing before the first letter of a line and after the last, which the replay does not. Android 17 adds none at the edges of a line, as the replay does.
 12. Inline content (`InlineTextContent`) is recorded as [inline boxes](/format/wireframes#inline-content). Compose keeps the alternate text in the string and draws the composable in its place; the SDK records U+FFFC in place of the alternate text. Each box's place and size come from the text's layout (`TextLayoutResult.placeholderRects`, which has no rectangle for a place the device did not show), and its children are the composables Compose placed there. `PlaceholderVerticalAlign.AboveBaseline` is `baseline`, `Top` is `top`, `Bottom` is `bottom`, `Center` is `center`, `TextTop` is `textTop`, `TextBottom` is `textBottom` and `TextCenter` is `textCenter`.
+13. A shape is read from the outline Compose makes for it. An outline that is a path counts as a rounded rectangle when the path is one, with straight sides along its bounds and a curve in each corner, as a `GenericShape` that adds a rounded rectangle makes. Any other shape is a rectangle.
+14. A clip whose shape covers only part of its box, such as the mask Material's carousels put on their items, makes the box that part: its wireframe has the place and size of the part, and what it holds stays where it was on the screen. Around a text or an image, which keep their size, that part is a `view` of its own.
+15. A layout modifier can place what is inside it in a graphics layer of its own, as Material's carousels and `carouselParallaxScrollEffect` do. That layer's opacity, clip and shadow are recorded as a `graphicsLayer`'s are, and its move, turn and scale are already in the place of what it holds. Compose keeps the layer only in a private field of the box (`layerBlock`), which the SDK reads by name. A layer that a view's parent places it in is not read.
 
 ### What Compose does not give
 
 These parts of the [wireframe format](/format/wireframes) are left out on Android for now:
 
 - The name of a font that is not one of `sans-serif`, `serif`, `monospace` and `cursive`.
-- A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle.
+- A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle: the format can cut a view off only at a rounded rectangle ([open question 9](/open-questions#format)).
 - The `shadow` style property. Compose gives the height a view is raised to, which is recorded as `elevation`.
 - What a modifier node of a library's own draws, rather than `Canvas`, `drawBehind`, `drawWithContent` or `drawWithCache`. The line under Material's filled `TextField` is one.
 

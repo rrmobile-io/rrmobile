@@ -15,6 +15,9 @@
 -keepclassmembers class androidx.compose.ui.draw.ShadowGraphicsLayerElement { <fields>; }
 -keepnames class androidx.compose.ui.graphics.SolidColor
 -keepclassmembers class androidx.compose.ui.graphics.SolidColor { <fields>; }
+# A layout modifier the recorder does not know may place what is inside it in a graphics layer,
+# as Material's carousel parallax does to clip its items: the layer's block is kept by the box.
+-keepclassmembers class androidx.compose.ui.node.NodeCoordinator { kotlin.jvm.functions.Function1 layerBlock; }
 -keepnames class androidx.compose.ui.graphics.LinearGradient
 -keepclassmembers class androidx.compose.ui.graphics.LinearGradient { <fields>; }
 -keepnames class androidx.compose.ui.graphics.RadialGradient

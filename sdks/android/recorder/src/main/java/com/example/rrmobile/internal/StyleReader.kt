@@ -1,5 +1,6 @@
 package com.example.rrmobile.internal
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
@@ -7,12 +8,15 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathSegment
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.LayoutInfo
 import androidx.compose.ui.unit.IntSize
 
@@ -22,7 +26,8 @@ import androidx.compose.ui.unit.IntSize
  * Compose keeps what `background`, `border`, `clip`, `graphicsLayer` and
  * `shadow` were given in private fields of internal classes. Those are read
  * by class name and field name; the names were checked against Compose UI and
- * Foundation 1.13.1. A modifier this reader does not know is ignored.
+ * Foundation 1.13.1. A modifier this reader does not know is ignored, apart
+ * from the graphics layer it may place what is inside it in ([placedLayer]).
  */
 internal class StyleReader(private val density: Float, private val reflection: Reflection) {
 
@@ -54,11 +59,32 @@ internal class StyleReader(private val density: Float, private val reflection: R
                     style.elevation = round1(elevation)
                     radius(reflection.get(modifier, "shape"), size, node)?.let { style.borderRadius = it }
                 }
-                if (reflection.get(modifier, "clip") == true) {
-                    style.clip = true
-                    radius(reflection.get(modifier, "shape"), size, node)?.let { style.borderRadius = it }
-                }
+                if (reflection.get(modifier, "clip") == true) clip(style, reflection.get(modifier, "shape"), size, node)
             }
+        }
+    }
+
+    /**
+     * Adds to [style] the graphics layer that a modifier this reader does not know placed the box
+     * [coordinates] in, as Material's `carouselParallaxScrollEffect` does. Only its opacity, its
+     * clip and its shadow are read: the box's position on the screen already includes the layer's
+     * move, turn and scale.
+     */
+    fun placedLayer(coordinates: LayoutCoordinates, node: LayoutInfo, style: LayerStyle) {
+        @Suppress("UNCHECKED_CAST")
+        val block = reflection.get(coordinates, "layerBlock") as? (GraphicsLayerScope.() -> Unit) ?: return
+        val size = coordinates.size
+        val scope = LayerProbe(node.density.density, node.density.fontScale, Size(size.width.toFloat(), size.height.toFloat()))
+        try {
+            scope.block()
+        } catch (_: Throwable) {
+            return
+        }
+        if (scope.alpha != 1f) style.opacity *= scope.alpha.coerceIn(0f, 1f)
+        if (scope.clip) clip(style, scope.shape, size, node)
+        if (scope.shadowElevation > 0f) {
+            style.elevation = points(scope.shadowElevation)
+            radius(scope.shape, size, node)?.let { style.borderRadius = it }
         }
     }
 
@@ -229,10 +255,7 @@ internal class StyleReader(private val density: Float, private val reflection: R
     ) {
         style.hasLayer = true
         if (alpha != 1f) style.opacity *= alpha.coerceIn(0f, 1f)
-        if (clip) {
-            style.clip = true
-            radius(shape, size, node)?.let { style.borderRadius = it }
-        }
+        if (clip) clip(style, shape, size, node)
         if (elevationPixels > 0f) {
             style.elevation = points(elevationPixels)
             radius(shape, size, node)?.let { style.borderRadius = it }
@@ -251,29 +274,113 @@ internal class StyleReader(private val density: Float, private val reflection: R
     }
 
     /**
-     * The corner radius of a shape in a box of [size]. A shape that is not a
-     * rounded rectangle is recorded as a plain rectangle.
+     * Cuts what is inside the box off at [shape]. A shape that covers only part of the box, such
+     * as the mask of a Material carousel item, gives the part it covers ([LayerStyle.clipPart]).
      */
-    private fun radius(shape: Any?, size: IntSize, node: LayoutInfo): Any? {
+    private fun clip(style: LayerStyle, shape: Any?, size: IntSize, node: LayoutInfo) {
+        style.clip = true
+        val corners = corners(shape, size, node) ?: return
+        corners.radius?.let { style.borderRadius = it }
+        style.clipPart = corners.part
+    }
+
+    /** The corner radius of a shape in a box of [size]. A shape that is not a rounded rectangle has none. */
+    private fun radius(shape: Any?, size: IntSize, node: LayoutInfo): Any? = corners(shape, size, node)?.radius
+
+    /**
+     * A shape that is a rectangle or a rounded rectangle, in a box of [size]: its corner radius,
+     * and the part of the box it covers, in pixels, when that is not the whole box.
+     */
+    private class Corners(val radius: Any?, val part: Rect?)
+
+    /**
+     * Reads [shape] as a rectangle or a rounded rectangle. A shape whose outline is a path counts
+     * when the path is one, as with a `GenericShape` that adds a rounded rectangle. Null for any
+     * other shape, which is recorded as a plain rectangle.
+     */
+    private fun corners(shape: Any?, size: IntSize, node: LayoutInfo): Corners? {
         if (shape !is Shape || shape === RectangleShape) return null
         val outline = try {
             shape.createOutline(Size(size.width.toFloat(), size.height.toFloat()), node.layoutDirection, node.density)
         } catch (_: Throwable) {
             return null
         }
-        if (outline !is Outline.Rounded) return null
-        val rect = outline.roundRect
-        val corners = listOf(
-            points(rect.topLeftCornerRadius.x),
-            points(rect.topRightCornerRadius.x),
-            points(rect.bottomRightCornerRadius.x),
-            points(rect.bottomLeftCornerRadius.x),
-        )
-        return when {
+        val rect: Rect
+        val radii: FloatArray
+        when (outline) {
+            is Outline.Rectangle -> {
+                rect = outline.rect
+                radii = FloatArray(4)
+            }
+            is Outline.Rounded -> {
+                val rounded = outline.roundRect
+                rect = Rect(rounded.left, rounded.top, rounded.right, rounded.bottom)
+                radii = floatArrayOf(
+                    rounded.topLeftCornerRadius.x,
+                    rounded.topRightCornerRadius.x,
+                    rounded.bottomRightCornerRadius.x,
+                    rounded.bottomLeftCornerRadius.x,
+                )
+            }
+            is Outline.Generic -> {
+                val read = roundedRect(outline.path) ?: return null
+                rect = read.first
+                radii = read.second
+            }
+        }
+        // A shape can reach past its box, as the clip of a scrolling view does: only what it
+        // leaves of the box counts.
+        val shown = rect.intersect(Rect(0f, 0f, size.width.toFloat(), size.height.toFloat()))
+        if (shown.width <= 0f || shown.height <= 0f) return null
+        val whole = shown.left < EDGE && shown.top < EDGE && shown.right > size.width - EDGE && shown.bottom > size.height - EDGE
+        val part = if (whole) null else shown
+        val corners = radii.map { points(it) }
+        val radius = when {
             corners.all { it == 0f } -> null
             corners.all { it == corners[0] } -> corners[0]
             else -> corners
         }
+        return Corners(radius, part)
+    }
+
+    /**
+     * The rectangle and the corner radii (top left, top right, bottom right, bottom left) of a
+     * path that is a rectangle or a rounded rectangle: one outline whose straight parts run along
+     * the edges of its bounds and whose curves each stay in one corner. Null for any other path.
+     */
+    private fun roundedRect(path: Path): Pair<Rect, FloatArray>? {
+        val bounds = path.getBounds()
+        if (bounds.width <= 0f || bounds.height <= 0f) return null
+        val centerX = bounds.center.x
+        val centerY = bounds.center.y
+        val radii = FloatArray(4)
+        var moves = 0
+        for (segment in path) {
+            val p = segment.points
+            when (segment.type) {
+                PathSegment.Type.Move -> if (++moves > 1) return null
+                PathSegment.Type.Line -> {
+                    val vertical = Math.abs(p[2] - p[0]) < EDGE && (Math.abs(p[0] - bounds.left) < EDGE || Math.abs(p[0] - bounds.right) < EDGE)
+                    val horizontal = Math.abs(p[3] - p[1]) < EDGE && (Math.abs(p[1] - bounds.top) < EDGE || Math.abs(p[1] - bounds.bottom) < EDGE)
+                    if (!vertical && !horizontal) return null
+                }
+                PathSegment.Type.Quadratic, PathSegment.Type.Conic, PathSegment.Type.Cubic -> {
+                    val count = if (segment.type == PathSegment.Type.Cubic) 4 else 3
+                    val left = (p[0] + p[2 * count - 2]) / 2f < centerX
+                    val top = (p[1] + p[2 * count - 1]) / 2f < centerY
+                    val corner = if (top) (if (left) 0 else 1) else (if (left) 3 else 2)
+                    for (i in 0 until count) {
+                        val x = p[2 * i]
+                        val y = p[2 * i + 1]
+                        if (if (left) x > centerX + EDGE else x < centerX - EDGE) return null
+                        if (if (top) y > centerY + EDGE else y < centerY - EDGE) return null
+                        radii[corner] = maxOf(radii[corner], if (left) x - bounds.left else bounds.right - x)
+                    }
+                }
+                else -> {}
+            }
+        }
+        return if (moves == 1) bounds to radii else null
     }
 
     /** `#rrggbb`, or `#rrggbbaa` when partly transparent. Null for no color, and for a fully transparent one unless asked to keep it. */
@@ -336,6 +443,9 @@ internal class StyleReader(private val density: Float, private val reflection: R
     }
 
     private companion object {
+        /** How far apart, in pixels, two edges may be and still count as the same. */
+        const val EDGE = 0.75f
+
         const val BACKGROUND = "androidx.compose.foundation.BackgroundElement"
         const val BORDER = "androidx.compose.foundation.BorderModifierNodeElement"
         const val GRAPHICS_LAYER = "androidx.compose.ui.graphics.GraphicsLayerElement"

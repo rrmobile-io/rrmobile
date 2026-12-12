@@ -18,7 +18,7 @@ The whole recorder API of [`specs/api/`](../../specs/api/recorder.md):
 - `RRMobile.record` and `recordAsFlow`, the stop handle, `takeFullSnapshot`, `setScreenName`, `addCustomEvent` and `addAnnotation`.
 - A meta event and a full snapshot of every window, then UI change, scroll, input, touch, touch move and viewport resize events, and the lifecycle and keyboard plugin events.
 - Every wireframe type: `view`, `text`, `input`, `checkbox`, `radio`, `switch`, `slider`, `progress`, `image` and `placeholder`.
-- Style: background color, linear and radial gradients, border, corner radius, clip, opacity, elevation, rotation and scale.
+- Style: background color, linear and radial gradients, border, corner radius, clip, opacity, elevation, rotation and scale. A clip drawn as a rounded rectangle path, such as the mask of a Material carousel item, keeps its corners and the part of the box it leaves.
 - Vector drawings, such as icons, as their paths, colors and tint ([feature 001](../../specs/features/001-vector-drawings.md)), also when they sit among the letters of a text.
 - What a view draws in code, such as a divider, a chart or the track of a slider, as paths ([feature 003](../../specs/features/003-drawings-made-in-code.md)).
 - Controls as they look: a checkbox, switch, slider or other control keeps its state and holds what it shows ([feature 002](../../specs/features/002-controls-as-they-look.md)).
@@ -60,6 +60,6 @@ adb reverse tcp:4100 tcp:4100
 
 Compose's public API reaches only the views that have semantics. The recorder reads every layout node through Compose's internal `LayoutNode`, from one file: `recorder/src/main/java/com/example/rrmobile/internal/ComposeInternals.java`. It is checked against Compose UI 1.13.1.
 
-Style is not in any public API either. `background`, `border`, `graphicsLayer` and `shadow` keep their values in private fields of internal classes, which `StyleReader.kt` reads by class name and field name. The scrolling box, a painter, a drawing modifier and a text field's keyboard type are read the same way. `recorder/consumer-rules.pro` keeps those names when an app is shrunk with R8.
+Style is not in any public API either. `background`, `border`, `graphicsLayer` and `shadow` keep their values in private fields of internal classes, which `StyleReader.kt` reads by class name and field name. The scrolling box, a painter, a drawing modifier, a text field's keyboard type and the graphics layer a layout modifier places its content in are read the same way. `recorder/consumer-rules.pro` keeps those names when an app is shrunk with R8.
 
 The tests pass with Compose 1.10, 1.12 and 1.13. The SDK does not compile against Compose 1.9 or older.

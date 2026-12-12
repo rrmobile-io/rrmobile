@@ -3,6 +3,7 @@ package com.example.rrmobile.internal
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.LayoutInfo
 import androidx.compose.ui.layout.ModifierInfo
@@ -193,8 +194,10 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         var ownLayer: Layer? = null
         if (contentBox != null) {
             box = contentBox
+            // A clip that leaves only part of the box stays a view around a text or an image,
+            // which keep their own size.
             val last = layers.lastOrNull()
-            if (last != null && sameBox(last.frame, last.box, box)) ownLayer = layers.removeAt(layers.size - 1)
+            if (last != null && last.style.clipPart == null && sameBox(last.frame, last.box, box)) ownLayer = layers.removeAt(layers.size - 1)
         } else if (layers.isNotEmpty()) {
             ownLayer = layers.removeAt(layers.size - 1)
             box = ownLayer.box
@@ -281,6 +284,8 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
             if (drawn != null) for ((index, drawing) in drawn.over) wireframe.add(drawingImage(node, index, childFrame, drawing))
         }
 
+        ownLayer?.style?.clipPart?.let { cutTo(wireframe, it) }
+
         var result = wireframe
         if (control != null) {
             if (!wireframe.hasText()) {
@@ -314,7 +319,30 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         val kept = if (inControl || parent == null || result !== wireframe) result else simplify(wireframe)
         if (innermost == null) return kept
         if (kept != null) innermost.add(kept)
+        var wrapper = top
+        for (layer in layers) {
+            val current = wrapper ?: break
+            layer.style.clipPart?.let { cutTo(current, it) }
+            wrapper = current.children?.firstOrNull()
+        }
         return top
+    }
+
+    /**
+     * Moves [wireframe] in to [part] of its box, in pixels: the part its clip leaves, such as the
+     * part of a Material carousel item that shows. What it holds stays where it is on the screen.
+     */
+    private fun cutTo(wireframe: Wireframe, part: Rect) {
+        val dx = part.left / density
+        val dy = part.top / density
+        wireframe.x = round1(wireframe.x + dx)
+        wireframe.y = round1(wireframe.y + dy)
+        wireframe.width = points(part.width)
+        wireframe.height = points(part.height)
+        for (child in wireframe.children ?: return) {
+            child.x = round1(child.x - dx)
+            child.y = round1(child.y - dy)
+        }
     }
 
     /**
@@ -513,11 +541,17 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         if (layer.style.scrollVertical) wireframe.put("scrollY", points(-offset.y)) else wireframe.put("scrollX", points(-offset.x))
     }
 
-    /** The boxes of [node] that draw something, from the outside in. */
+    /**
+     * The boxes of [node] that draw something, from the outside in. Modifiers that share a box
+     * come one after another, and the last of them is the layout modifier the box belongs to. It
+     * may place the next box in in a graphics layer: a layout modifier the style reader does not
+     * know is asked for that layer (Material's carousel parallax clips its items that way).
+     */
     private fun layersOf(node: LayoutInfo, modifiers: List<ModifierInfo>): ArrayList<Layer> {
         val layers = ArrayList<Layer>()
         var box: LayoutCoordinates? = null
         var style: LayerStyle? = null
+        var previous: ModifierInfo? = null
         fun finish() {
             val finishedBox = box ?: return
             val finished = style ?: return
@@ -540,11 +574,20 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
             // exception: what comes before it is drawn outside the layer, so it starts a new one.
             val startsLayer = styles.isLayer(modifier) && style?.isEmpty == false
             if (info.coordinates !== box || startsLayer) {
+                val placed = info.coordinates !== box && previous != null && !styles.isLayer(previous.modifier)
                 finish()
                 box = info.coordinates
-                style = LayerStyle()
+                style = LayerStyle().also { if (placed) styles.placedLayer(info.coordinates, node, it) }
             }
             style?.let { styles.read(modifier, info.coordinates.size, node, it) }
+            previous = info
+        }
+        // The last modifier is a layout modifier: it places the node's own box, where none draws.
+        val last = previous
+        if (last != null && box !== node.coordinates && !styles.isLayer(last.modifier)) {
+            finish()
+            box = node.coordinates
+            style = LayerStyle().also { styles.placedLayer(node.coordinates, node, it) }
         }
         finish()
         return layers

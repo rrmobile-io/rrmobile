@@ -14,8 +14,8 @@ internal class Wireframe(
     var type: String,
     var x: Float,
     var y: Float,
-    val width: Float,
-    val height: Float,
+    var width: Float,
+    var height: Float,
 ) {
     var identifier: String? = null
     var style: MutableMap<String, Any?>? = null

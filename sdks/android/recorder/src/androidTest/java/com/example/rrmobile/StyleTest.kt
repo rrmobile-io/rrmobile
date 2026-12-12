@@ -3,6 +3,7 @@ package com.example.rrmobile
 import android.app.Application
 import android.util.Log
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -27,11 +29,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -117,6 +125,73 @@ class StyleTest {
         assertEquals(10f, border["borderRadius"] as Float, 0.2f)
         assertEquals(mapOf("opacity" to 0.5f, "borderRadius" to 6f, "clip" to true), all.tagged("clip")["style"])
         assertNull(all.tagged("plain")["style"])
+    }
+
+    @Test
+    fun clipShapesDrawnAsPathsAndPlacedLayers() {
+        // A rounded rectangle added to a path: over the whole box, and over its middle half, the way
+        // Material's carousels mask their items.
+        val whole = GenericShape { size, _ -> addRoundRect(RoundRect(size.toRect(), CornerRadius(size.width / 5f))) }
+        val middle = GenericShape { size, _ ->
+            addRoundRect(RoundRect(Rect(size.width / 4f, 0f, size.width * 3f / 4f, size.height), CornerRadius(size.height / 4f)))
+        }
+        val triangle = GenericShape { size, _ ->
+            moveTo(size.width / 2f, 0f)
+            lineTo(size.width, size.height)
+            lineTo(0f, size.height)
+            close()
+        }
+        val all = snapshot("paths") {
+            Box(Modifier.testTag("whole").size(30.dp).clip(whole).background(Color.Red))
+            Box(Modifier.size(40.dp, 20.dp).clip(middle).background(Color.Blue).testTag("middle")) {
+                Box(Modifier.testTag("inside").size(40.dp, 20.dp).background(Color.Green))
+            }
+            Box(Modifier.testTag("triangle").size(20.dp).clip(triangle).background(Color.Red))
+            Image(ColorPainter(Color.Red), null, Modifier.size(40.dp, 20.dp).clip(middle).testTag("picture"))
+            // A layout modifier that places what is inside it in a graphics layer of its own.
+            Box(
+                Modifier
+                    .size(20.dp)
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        layout(placeable.width, placeable.height) {
+                            placeable.placeWithLayer(0, 0) {
+                                clip = true
+                                shape = RoundedCornerShape(7.dp)
+                                alpha = 0.5f
+                            }
+                        }
+                    }
+                    .background(Color.Yellow)
+                    .testTag("placed"),
+            )
+        }
+        assertEquals(mapOf("backgroundColor" to "#ff0000", "borderRadius" to 6f, "clip" to true), all.tagged("whole")["style"])
+
+        // The clip leaves the middle half: the box is that half, and what it holds stays in place.
+        val middleBox = all.tagged("middle")
+        assertEquals(mapOf("backgroundColor" to "#0000ff", "borderRadius" to 5f, "clip" to true), middleBox["style"])
+        assertEquals(10f, middleBox["x"] as Float, 0.3f)
+        assertEquals(20f, middleBox["width"] as Float, 0.3f)
+        assertEquals(20f, middleBox["height"] as Float, 0.3f)
+        val inside = all.tagged("inside")
+        assertEquals(-10f, inside["x"] as Float, 0.3f)
+        assertEquals(40f, inside["width"] as Float, 0.3f)
+
+        // Any other path is a rectangle.
+        assertEquals(mapOf("backgroundColor" to "#ff0000", "clip" to true), all.tagged("triangle")["style"])
+        assertEquals(20f, all.tagged("triangle")["width"] as Float, 0.3f)
+
+        // A picture keeps its size, in a view that is the part the clip leaves.
+        val picture = all.tagged("picture")
+        assertEquals("image", picture["type"])
+        assertEquals(40f, picture["width"] as Float, 0.3f)
+        assertEquals(-10f, picture["x"] as Float, 0.3f)
+        val frame = all.single { wireframe -> children(wireframe).any { it === picture } }
+        assertEquals(mapOf("borderRadius" to 5f, "clip" to true), frame["style"])
+        assertEquals(20f, frame["width"] as Float, 0.3f)
+
+        assertEquals(mapOf("backgroundColor" to "#ffff00", "opacity" to 0.5f, "borderRadius" to 7f, "clip" to true), all.tagged("placed")["style"])
     }
 
     @Test
