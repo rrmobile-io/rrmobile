@@ -9,6 +9,8 @@ date: 2026-12-12
 
 This record adds to [decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths). Its rules still hold.
 
+One of its consequences, that a progress indicator that shows no amount holds nothing, is changed by [decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame).
+
 ## Context
 
 The format records a checkbox, a radio button, a switch, a slider and a progress indicator by their type and value, and the replay draws a control of its own. The reason given was that toolkits draw their controls themselves, so their look has no structure to record.
