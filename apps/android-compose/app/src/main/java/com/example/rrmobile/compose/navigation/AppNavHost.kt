@@ -9,7 +9,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.rrmobile.compose.catalog.CatalogScreen
+import com.example.rrmobile.compose.catalog.animation.AnimationSectionScreen
 import com.example.rrmobile.compose.catalog.buttons.ButtonsSectionScreen
+import com.example.rrmobile.compose.catalog.graphics.GraphicsSectionScreen
 import com.example.rrmobile.compose.catalog.input.TextInputSectionScreen
 import com.example.rrmobile.compose.catalog.layout.LayoutSectionScreen
 import com.example.rrmobile.compose.catalog.layout.WindowInsetsScreen
@@ -18,6 +20,8 @@ import com.example.rrmobile.compose.catalog.navigation.NavigationComposeDemoScre
 import com.example.rrmobile.compose.catalog.navigation.NavigationSectionScreen
 import com.example.rrmobile.compose.catalog.navigation.NavigationSuiteScreen
 import com.example.rrmobile.compose.catalog.navigation.PaneScaffoldsScreen
+import com.example.rrmobile.compose.catalog.overlays.OverlaysSectionScreen
+import com.example.rrmobile.compose.catalog.progress.ProgressSectionScreen
 import com.example.rrmobile.compose.catalog.scrolling.CollapsingBarScreen
 import com.example.rrmobile.compose.catalog.scrolling.LongListScreen
 import com.example.rrmobile.compose.catalog.scrolling.ScrollingSectionScreen
@@ -40,6 +44,10 @@ object Routes {
     const val CatalogLayout = "catalog/layout"
     const val CatalogScrolling = "catalog/scrolling"
     const val CatalogNavigation = "catalog/navigation"
+    const val CatalogOverlays = "catalog/overlays"
+    const val CatalogProgress = "catalog/progress"
+    const val CatalogGraphics = "catalog/graphics"
+    const val CatalogAnimation = "catalog/animation"
 
     // Demos that need the whole window have a screen of their own, opened from their catalog row.
     const val DemoInsets = "catalog/layout/insets"
@@ -147,6 +155,18 @@ fun AppNavHost() {
         }
         composable(Routes.DemoNavigation3) {
             Navigation3DemoScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogOverlays) {
+            OverlaysSectionScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogProgress) {
+            ProgressSectionScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogGraphics) {
+            GraphicsSectionScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogAnimation) {
+            AnimationSectionScreen(onBack = goBack, onOpenSettings = openSettings)
         }
     }
 

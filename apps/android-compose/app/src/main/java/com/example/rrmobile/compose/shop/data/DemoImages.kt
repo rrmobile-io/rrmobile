@@ -1,7 +1,8 @@
 package com.example.rrmobile.compose.shop.data
 
 /**
- * Every image the shop shows, in one place (app plan, "Photos: one place for every image").
+ * Every network image the app shows, in one place (app plan, "Photos: one place for every
+ * image"): the shop's photos and the few the catalog's Images and graphics section loads.
  *
  * Screens never hold an image URL. They ask for a slot, such as "hero-01" or "product-007-b",
  * and this file turns the slot into a URL.
@@ -42,6 +43,17 @@ object DemoImages {
         "review-02" to "https://dummyjson.com/icon/theo-marsh/120",
         "review-03" to "https://dummyjson.com/icon/noor-haddad/120",
         "review-04" to "https://dummyjson.com/icon/kit-oyelaran/120",
+        // Catalog, Images and graphics section (GFX-03 and GFX-04).
+        // A photo that loads, a generated image the server holds back for 3 seconds (so the
+        // loading state can be seen), and a path that does not exist (so the load fails).
+        "catalog-photo-01" to "product-images/womens-bags/white-faux-leather-backpack/1.webp",
+        "catalog-slow-01" to "https://dummyjson.com/image/600x400/5b6b7a/ffffff?text=Slow+image&delay=3000",
+        "catalog-missing-01" to "product-images/catalog/missing-on-purpose.webp",
+        // A URL that carries a token, as signed image URLs do. The token and the user are made
+        // up; the server ignores them.
+        "catalog-token-01" to
+            "product-images/womens-bags/white-faux-leather-backpack/2.webp" +
+            "?token=demo-not-a-real-token-4f9a2c&user=demo-user-42",
         // Products: three angles (a, b, c) for each of the 24 products in ShopData.products.
         "product-001-a" to "product-images/tops/blue-frock/1.webp",
         "product-001-b" to "product-images/tops/blue-frock/2.webp",
