@@ -214,7 +214,7 @@ internal class VectorReader(private val styles: StyleReader, private val reflect
         }
 
         /** A number rounded to two decimal places, without a trailing zero or a fraction it does not need. */
-        private fun number(out: StringBuilder, value: Float) {
+        fun number(out: StringBuilder, value: Float) {
             if (value.isNaN() || value.isInfinite()) {
                 out.append('0')
                 return

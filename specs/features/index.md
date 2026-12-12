@@ -8,10 +8,11 @@ status: draft
 
 Every feature gets a spec before it is built.
 
-| No.                                            | Feature                                                                             |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [001](/features/001-vector-drawings)           | Vector drawings: icons recorded as their paths, also inside text                    |
-| [002](/features/002-controls-drawn-by-the-app) | Controls drawn by the app: a toggling heart or a colour swatch replayed as it looks |
+| No.                                        | Feature                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| [001](/features/001-vector-drawings)       | Vector drawings: icons recorded as their paths, also inside text                                 |
+| [002](/features/002-controls-as-they-look) | Controls as they look: checkboxes, switches and sliders replayed in the app's colours and shapes |
+| [003](/features/003-drawings-made-in-code) | Drawings made in code: dividers, control parts and charts recorded as paths                      |
 
 ## Writing a feature spec
 

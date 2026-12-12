@@ -230,22 +230,25 @@ A control is found by what Compose says about a view for accessibility, so a con
 | `slider`   | A progress range whose value can be set                                                   |
 | `progress` | A progress range whose value cannot be set. `shape` is `circular` when it is about square |
 
-1. A control with no text inside it is one wireframe. What Compose draws inside it is not recorded.
-2. A row that is a control together with its label, such as a row with a checkbox and a text that toggles as one, stays a `view`. The part of it that holds no text becomes the control: the last such part for a switch, the first for anything else.
-3. A `RangeSlider` is recorded as two sliders, one for each end.
-4. A view that Compose marks as disabled has `disabled: true`.
+1. A control with no text inside it is one wireframe that holds what it shows ([feature 002](/features/002-controls-as-they-look)): what Compose draws for it in code, recorded as [drawings](#images-and-placeholders), and the views inside it. Material's `Checkbox`, `TriStateCheckbox`, `RadioButton` and slider tracks draw in code. A `Switch` and the thumb of a slider are backgrounds and borders. The control keeps its own background and border. A control that shows itself only that way, such as a colour swatch, holds its box as a child instead, because the replay draws its own control for one with no children.
+2. A row that is a control together with its label, such as a row with a checkbox and a text that toggles as one, stays a `view`. The part of it that holds no text and shows more than a picture becomes the control: the last such part for a switch, the first for anything else. When no part does, as in a toggle button with an icon and a label, the whole row is the control. A part that shows nothing never becomes the control.
+3. A `RangeSlider` is recorded as two sliders, one for each thumb, each holding its thumb. The track is a drawing of the view around them.
+4. A progress indicator with no amount holds nothing.
+5. Material's `Checkbox`, `TriStateCheckbox` and `RadioButton` with a `null` callback tell Compose nothing about being a control. Each is recorded as its drawing.
+6. A view that Compose marks as disabled has `disabled: true`.
 
 ### Images and placeholders
 
 1. A view that paints a picture (`Image`, `Icon`, `Modifier.paint`), carries the [image URL marker](#image-urls) or has the `Image` role is an `image`. When it has children, it is a `view` with the image as its first child.
 2. `ContentScale.Crop`, `FillWidth` and `FillHeight` are recorded as `fit: "cover"`, `FillBounds` as `"fill"`. Everything else is the default, `contain`.
 3. An Android view inside Compose is a placeholder, labelled by its class: `web` for a `WebView`, `camera` for CameraX's `PreviewView`, `map` for a class named `MapView`, `video` for a `SurfaceView`, `TextureView`, `VideoView` or a class named `PlayerView`, and `view` for anything else.
-4. A view with no children that draws with the app's own code (`Canvas`, `drawBehind`, `drawWithContent`, `drawWithCache`) is a placeholder labelled `drawing`. Material draws parts of its own components the same way; those are not placeholders.
-5. Rule 4 depends on class names. In an app shrunk with R8 the app's own drawing is not recognised, and such a view is recorded as an empty `view`.
-6. A picture that Compose draws from paths is recorded with [`vector`](/format/wireframes#drawings): `Icon` and `Image` with an `ImageVector`, and a vector drawable loaded with `painterResource` or `rememberAnimatedVectorPainter`. All of them draw with a `VectorPainter`. The SDK reads its groups and paths from private fields.
-7. Compose gives a drawing's tint in two places: the color filter of the paint modifier, which Material's `Icon` sets from its `tint`, and the drawing's own tint (`android:tint` in a vector drawable, `tintColor` of an `ImageVector`). The modifier's wins. Only a tint (`ColorFilter.tint` with `BlendMode.SrcIn`, its default) is recorded; another color filter is left out.
-8. A `VectorPainter` with `autoMirror` is recorded mirrored in a right-to-left layout.
-9. Any other painter, such as the `BitmapPainter` of a PNG, WebP or JPEG file, is an image with no `vector`.
+4. What a view draws with `Canvas`, `drawBehind`, `drawWithContent` or `drawWithCache` is recorded as a [drawing made in code](/features/003-drawings-made-in-code), whether Material or the app wrote the code. The SDK runs the modifier's drawing code into a canvas of its own that writes down each call and draws nothing. For `drawWithCache` it builds the drawing again from the modifier's code and runs it; a build that asks for a graphics layer fails, and that drawing is left out.
+5. What `drawWithContent` draws before it calls `drawContent` is behind the view's children, and what it draws after is over them.
+6. Compose's text fields draw their letters, cursor and selection in code, in a view that has a child. The input records its value instead, so inside an input only views with no children are recorded with their drawing. Material draws the container and the indicator line of a `TextField` that way.
+7. A picture that Compose draws from paths is recorded with [`vector`](/format/wireframes#drawings): `Icon` and `Image` with an `ImageVector`, and a vector drawable loaded with `painterResource` or `rememberAnimatedVectorPainter`. All of them draw with a `VectorPainter`. The SDK reads its groups and paths from private fields.
+8. Compose gives a drawing's tint in two places: the color filter of the paint modifier, which Material's `Icon` sets from its `tint`, and the drawing's own tint (`android:tint` in a vector drawable, `tintColor` of an `ImageVector`). The modifier's wins. Only a tint (`ColorFilter.tint` with `BlendMode.SrcIn`, its default) is recorded; another color filter is left out.
+9. A `VectorPainter` with `autoMirror` is recorded mirrored in a right-to-left layout.
+10. Any other painter, such as the `BitmapPainter` of a PNG, WebP or JPEG file, is an image with no `vector`.
 
 ### Views that show nothing
 
@@ -284,6 +287,7 @@ These parts of the [wireframe format](/format/wireframes) are left out on Androi
 - The name of a font that is not one of `sans-serif`, `serif`, `monospace` and `cursive`.
 - A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle.
 - The `shadow` style property. Compose gives the height a view is raised to, which is recorded as `elevation`.
+- What a modifier node of a library's own draws, rather than `Canvas`, `drawBehind`, `drawWithContent` or `drawWithCache`. The line under Material's filled `TextField` is one.
 
 ### Identifiers
 
@@ -335,7 +339,7 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 ### Shrunk apps
 
 1. The recorder reads some of Compose through private fields. Its artifact carries the keep rules for them, so an app that is shrunk with R8 needs no rules of its own.
-2. A shrunk app is recorded like an unshrunk one, with the one exception in [Images and placeholders](#images-and-placeholders).
+2. A shrunk app is recorded like an unshrunk one.
 
 ## Name and package
 

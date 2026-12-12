@@ -71,7 +71,7 @@ Every wireframe has these.
 
 ### Children and draw order
 
-1. Only `root`, `view` and `input` wireframes have `children`. The property is left out when there are none. A text holds other wireframes only in its [inline boxes](#inline-content).
+1. Only `root`, `view` and `input` wireframes and the [controls](#controls) have `children`. The property is left out when there are none. A text holds other wireframes only in its [inline boxes](#inline-content).
 2. Children are listed from back to front. A later child is drawn over an earlier one.
 3. A child MAY reach outside its parent. It is cut off only when the parent has `clip` set or scrolls.
 
@@ -221,7 +221,7 @@ A view the user types into, or a picker that shows one chosen value.
 | `progress` | `value`      | number  | From 0 to 1. Left out when the indicator shows no amount |
 | `progress` | `shape`      | string  | `linear` or `circular`                                   |
 
-1. Toolkits draw these controls themselves, so their look has no structure to record. The type and the value are what is recorded, and the replay draws a control of its own.
+1. A control holds what it shows as its children: what the toolkit draws for it in code, and the app's own backgrounds, borders, pictures and texts ([decision 0017](/architecture/decisions/0017-drawings-made-in-code)). The replay draws its children. A control with no children, such as a progress indicator that shows no amount, is drawn by the replay itself.
 2. A checkbox that is neither on nor off is recorded as not ticked in v1.
 3. After the snapshot, a change to `checked` or to a slider's `value` is reported with an [input event](/format/events#input). A change to a progress `value` is a [UI change](/format/events#ui-change).
 4. The state of a control is not masked. A developer who needs to hide one blocks it.
@@ -232,17 +232,17 @@ A view the user types into, or a picker that shows one chosen value.
 | -------- | -------------------- | -------- | ------------------------------------------------------------------------------------ |
 | `src`    | string               | no       | The URL of a network image                                                           |
 | `fit`    | string               | no       | How the picture fills the box: `contain`, `cover` or `fill`. `contain` when left out |
-| `vector` | [drawing](#drawings) | no       | The paths of a vector drawing                                                        |
+| `vector` | [drawing](#drawings) | no       | The paths of a vector drawing or of a drawing made in code                           |
 
 1. An image loaded from the network is recorded with its URL ([decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths)), after `transformImageUrlFn` has seen it ([Privacy](/api/privacy#image-urls)).
-2. A vector drawing, such as most icons, is recorded with `vector` ([decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths)). See [Drawings](#drawings).
+2. A vector drawing, such as most icons, is recorded with `vector` ([decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths)), and so is what a view draws in code, such as a divider or a chart ([decision 0017](/architecture/decisions/0017-drawings-made-in-code)). See [Drawings](#drawings).
 3. Any other image has neither `src` nor `vector`: a PNG or WebP file bundled in the app, or a picture made at run time. The replay shows an empty image box of the same size and shape.
 4. An SDK MUST NOT put pixels in `src` or `vector`, in any encoding.
 5. An image has `src` or `vector`, never both.
 
 #### Drawings
 
-A drawing is a picture described as paths. Its paths are placed in the drawing's own space, which runs from `[0, 0]` at the top left to `[width, height]`.
+A drawing is a picture described as paths: a vector drawing that the app describes, or what a view draws in code. Its paths are placed in the drawing's own space, which runs from `[0, 0]` at the top left to `[width, height]`.
 
 | Property   | Type                     | Required | Meaning                                                     |
 | ---------- | ------------------------ | -------- | ----------------------------------------------------------- |
@@ -291,7 +291,7 @@ Stands in for content that is not recorded.
 | -------- | ------ | -------- | ---------------------------------- |
 | `label`  | string | no       | A short word saying what was there |
 
-1. Content with no structure to record becomes a placeholder: a map, a video, a camera preview, a web view, a custom drawing.
+1. Content with no structure to record becomes a placeholder: a map, a video, a camera preview, a web view, a drawing that cannot be recorded as paths.
 2. A blocked view becomes a placeholder ([Privacy](/api/privacy#block)).
 3. A placeholder has no children.
 4. An SDK SHOULD use one of these labels: `blocked`, `map`, `video`, `camera`, `web`, `drawing`. Any other short word is allowed.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { Converter, ConverterError, convertEvents, rrwebIdOf } from '../src/index.ts'
+import { Converter, ConverterError, convertEvents, rrwebIdOf, styleSheet } from '../src/index.ts'
 import type { Drawing, ElementNode, RrwebMutationData, SerializedNode, Wireframe, WireframeEvent } from '../src/index.ts'
 
 // ------------------------------------------------------------- helpers -----
@@ -384,22 +384,57 @@ describe('wireframe types', () => {
     expect(control('number').attributes.type).toBe('text')
   })
 
-  it('controls', () => {
-    expect(one({ id: 2, type: 'checkbox', ...box, checked: true })).toMatchObject({
+  it('controls: a box that holds the form element', () => {
+    const widget = (wireframe: Wireframe) => {
+      const holder = one(wireframe)
+      expect(holder.tagName).toBe('div')
+      expect(holder.attributes.class).toBe('rrm rrm-holder')
+      return holder.childNodes[0] as ElementNode
+    }
+    expect(widget({ id: 2, type: 'checkbox', ...box, checked: true })).toMatchObject({
       tagName: 'input',
-      attributes: { type: 'checkbox', checked: true },
+      attributes: { type: 'checkbox', checked: true, class: 'rrm-widget rrm-checkbox' },
     })
-    expect(one({ id: 2, type: 'radio', ...box, checked: false }).attributes).not.toHaveProperty('checked')
-    expect(one({ id: 2, type: 'switch', ...box, checked: true }).attributes.class).toBe('rrm rrm-switch')
-    expect(one({ id: 2, type: 'slider', ...box, value: 3, min: 0, max: 10 })).toMatchObject({
+    expect(widget({ id: 2, type: 'radio', ...box, checked: false }).attributes).not.toHaveProperty('checked')
+    expect(widget({ id: 2, type: 'switch', ...box, checked: true, disabled: true }).attributes).toMatchObject({
+      type: 'checkbox',
+      class: 'rrm-widget rrm-switch',
+      disabled: true,
+    })
+    expect(widget({ id: 2, type: 'slider', ...box, value: 3, min: 0, max: 10 })).toMatchObject({
       tagName: 'input',
       attributes: { type: 'range', min: 0, max: 10, value: 3 },
     })
-    expect(one({ id: 2, type: 'progress', ...box, value: 0.4, shape: 'linear' })).toMatchObject({
+    expect(widget({ id: 2, type: 'progress', ...box, value: 0.4, shape: 'linear' })).toMatchObject({
       tagName: 'progress',
       attributes: { value: 0.4 },
     })
-    expect(one({ id: 2, type: 'progress', ...box, shape: 'circular' }).attributes).not.toHaveProperty('value')
+    expect(widget({ id: 2, type: 'progress', ...box, shape: 'circular' }).attributes).not.toHaveProperty('value')
+  })
+
+  it('controls: the box takes the style and holds the children after the form element', () => {
+    const [, full] = convertEvents([
+      meta(),
+      snapshot([
+        {
+          id: 2,
+          type: 'radio',
+          ...box,
+          checked: true,
+          style: { backgroundColor: '#ff0000', borderRadius: 16 },
+          children: [{ id: 3, type: 'image', x: 0, y: 0, width: 20, height: 20, vector: { width: 20, height: 20, children: [] } }],
+        },
+      ]),
+    ])
+    const holder = element((full?.data as { node: SerializedNode }).node, 2)
+    expect(holder.tagName).toBe('div')
+    expect(holder.attributes.style).toContain('background-color: #ff0000')
+    const [radio, image] = holder.childNodes as ElementNode[]
+    expect(radio).toMatchObject({ tagName: 'input', attributes: { type: 'radio', checked: true } })
+    expect(radio?.attributes).not.toHaveProperty('style')
+    expect(image?.id).toBe(rrwebIdOf(3))
+    // The style sheet hides the form element when children follow it.
+    expect(styleSheet).toContain('.rrm-widget:not(:only-child) { opacity: 0; }')
   })
 
   it('image: an img with a URL, an empty box without one', () => {
@@ -896,10 +931,31 @@ describe('events', () => {
     expect(focus?.data).toEqual({ source: 2, type: 5, id: control.id })
   })
 
-  it('sends the input of a checkbox to its own element', () => {
-    const [input, ...rest] = start().convert({ type: 3, timestamp: 1, data: { source: 5, id: 32, text: '', isChecked: true } })
-    expect(rest).toEqual([])
-    expect(input?.data).toEqual({ source: 5, id: rrwebIdOf(32), text: '', isChecked: true })
+  it('sends the input of a checkbox to its form element, with children or without', () => {
+    const converter = new Converter()
+    const [, full] = converter.convertAll([
+      meta(),
+      snapshot([
+        { id: 32, type: 'checkbox', x: 0, y: 0, width: 20, height: 20, checked: false },
+        {
+          id: 33,
+          type: 'checkbox',
+          x: 0,
+          y: 30,
+          width: 40,
+          height: 40,
+          checked: false,
+          children: [{ id: 34, type: 'image', x: 8, y: 8, width: 24, height: 24 }],
+        },
+      ]),
+    ])
+    const node = (full?.data as { node: SerializedNode }).node
+    for (const id of [32, 33]) {
+      const widget = element(node, id).childNodes[0] as ElementNode
+      const [input, ...rest] = converter.convert({ type: 3, timestamp: 1, data: { source: 5, id, text: '', isChecked: true } })
+      expect(rest).toEqual([])
+      expect(input?.data).toEqual({ source: 5, id: widget.id, text: '', isChecked: true })
+    }
   })
 
   it('keeps fields beside the envelope, such as sequenceId', () => {

@@ -52,14 +52,6 @@ public final class ComposeInternals {
         return ((LayoutNode) node).getInteropView();
     }
 
-    /**
-     * False in an app whose code was shrunk and renamed, where a class name no longer says
-     * which library the class came from.
-     */
-    public static boolean classNamesIntact() {
-        return LayoutNode.class.getName().startsWith("androidx.compose.");
-    }
-
     /** The node's own semantics, not merged with its children's. Null when it has none. */
     public static SemanticsConfiguration semanticsOf(LayoutInfo node) {
         return ((LayoutNode) node).getSemanticsConfiguration();

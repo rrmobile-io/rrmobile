@@ -59,13 +59,19 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 | `view`        | `<div>`                                                                                         | With `scrollX` or `scrollY`: `overflow: hidden`, and the scroll position set the way rrweb sets it for a scrolled element |
 | `text`        | `<div>` holding text nodes                                                                      | See [Text](#text). `masked` adds a class the style sheet can show                                                         |
 | `input`       | `<input>`, `<textarea>` for `textarea`, `<select>` for `select`                                 | See [Inputs](#inputs). `inputType` becomes the `type` attribute. `password` stays `password`                              |
-| `checkbox`    | `<input type="checkbox">`                                                                       |                                                                                                                           |
-| `radio`       | `<input type="radio">`                                                                          |                                                                                                                           |
-| `switch`      | `<input type="checkbox">`                                                                       | Styled as a switch                                                                                                        |
-| `slider`      | `<input type="range">`                                                                          | With `min` and `max`                                                                                                      |
-| `progress`    | `<progress>`                                                                                    | No `value` attribute when the wireframe has none                                                                          |
+| `checkbox`    | `<div>` holding `<input type="checkbox">`                                                       | See [Controls](#controls)                                                                                                 |
+| `radio`       | `<div>` holding `<input type="radio">`                                                          | See [Controls](#controls)                                                                                                 |
+| `switch`      | `<div>` holding `<input type="checkbox">`                                                       | Styled as a switch. See [Controls](#controls)                                                                             |
+| `slider`      | `<div>` holding `<input type="range">`                                                          | With `min` and `max`. See [Controls](#controls)                                                                           |
+| `progress`    | `<div>` holding `<progress>`                                                                    | No `value` attribute when the wireframe has none. See [Controls](#controls)                                               |
 | `image`       | `<img>` with `src`; a `<div>` holding an `<svg>` with `vector`; a `<div>` when there is neither | `fit` becomes `object-fit`. See [Drawings](#drawings)                                                                     |
 | `placeholder` | `<div>`                                                                                         | Drawn the way rrweb draws a blocked element, with the `label` inside                                                      |
+
+## Controls
+
+1. A control becomes a `<div>` with the wireframe's position, size and box style. The `<div>` holds the control element first, filling the box, and then the wireframe's children. A control whose children come and go in UI changes stays the same element.
+2. A control with no children shows the control element, with the converter's own look. A control with children does not show it (`opacity: 0`): the children show what the device showed.
+3. Input events go to the control element, so its state follows the recording. Touches go to the `<div>`.
 
 ## Inputs
 

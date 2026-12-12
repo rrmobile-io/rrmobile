@@ -2,8 +2,7 @@
 # modifier and brush classes, by class name and field name
 # (internal/StyleReader.kt and internal/TextReader.kt). These rules keep those
 # names when the app is shrunk with R8. Tried against a release build shrunk by R8 in
-# full mode, with Compose 1.13.1: the recording was the same as the unshrunk build's,
-# except that an app's own drawing is not recognised (specs/platforms/android.md).
+# full mode, with Compose 1.13.1: the recording was the same as the unshrunk build's.
 -keepnames class androidx.compose.foundation.BackgroundElement
 -keepclassmembers class androidx.compose.foundation.BackgroundElement { <fields>; }
 -keepnames class androidx.compose.foundation.BorderModifierNodeElement
@@ -49,13 +48,21 @@
 -keepclassmembers class androidx.compose.ui.graphics.vector.PathComponent { <fields>; }
 
 # The scrolling box of verticalScroll and horizontalScroll, images, and drawing modifiers.
+# A drawing modifier keeps its drawing code in a field (specs/features/003-drawings-made-in-code.md).
 -keepnames class androidx.compose.foundation.ScrollingLayoutElement
 -keepclassmembers class androidx.compose.foundation.ScrollingLayoutElement { <fields>; }
 -keepnames class androidx.compose.ui.draw.PainterElement
 -keepclassmembers class androidx.compose.ui.draw.PainterElement { <fields>; }
 -keepnames class androidx.compose.ui.draw.DrawBehindElement
+-keepclassmembers class androidx.compose.ui.draw.DrawBehindElement { <fields>; }
 -keepnames class androidx.compose.ui.draw.DrawWithCacheElement
+-keepclassmembers class androidx.compose.ui.draw.DrawWithCacheElement { <fields>; }
+# drawWithCache: its build block runs again on a cache scope the recorder makes, and the
+# drawing code it returns is in a field of the result.
+-keepclassmembers class androidx.compose.ui.draw.CacheDrawScope { <init>(); <fields>; }
+-keepclassmembers class androidx.compose.ui.draw.DrawResult { <fields>; }
 -keepnames class androidx.compose.ui.draw.DrawWithContentElement
+-keepclassmembers class androidx.compose.ui.draw.DrawWithContentElement { <fields>; }
 # Android views inside Compose are recorded as a placeholder that is labelled by class name.
 -keepnames class androidx.camera.view.PreviewView
 -keepnames class androidx.media3.ui.PlayerView

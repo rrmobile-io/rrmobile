@@ -10,7 +10,7 @@ import com.example.rrmobile.InputKind
  * goes into an event.
  */
 internal class Wireframe(
-    val id: Int,
+    var id: Int,
     var type: String,
     var x: Float,
     var y: Float,
@@ -42,6 +42,12 @@ internal class Wireframe(
 
     /** Where the view is. Used on the main thread to find the wireframe under a finger. */
     var box: LayoutCoordinates? = null
+
+    /** The Compose node this wireframe stands for, where it stands for one. */
+    var source: Any? = null
+
+    /** True for an image whose drawing was made in code, as opposed to a picture. */
+    var drawn = false
 
     /**
      * The whole text of a text the device cut short, or that leaves places for other views.

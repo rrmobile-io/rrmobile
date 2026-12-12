@@ -26,3 +26,4 @@ Each record states one decision, the reason for it and what follows from it. Rec
 | [0014](/architecture/decisions/0014-versions-license-and-working-name) | Versions, license and working name (draft)                                                      |
 | [0015](/architecture/decisions/0015-uploader-transport-and-queue)      | The uploader sends by WebSocket, then POST, from a queue in memory (draft)                      |
 | [0016](/architecture/decisions/0016-vector-drawings-by-their-paths)    | Structure only: no pixels, network images by URL, vector drawings by their paths; replaces 0006 |
+| [0017](/architecture/decisions/0017-drawings-made-in-code)             | Drawings made in code are recorded as paths, and controls as they look                          |

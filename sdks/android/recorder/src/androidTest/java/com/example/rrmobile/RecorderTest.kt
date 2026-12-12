@@ -234,4 +234,20 @@ abstract class RecorderTest {
 
     protected fun flatten(wireframe: Map<*, *>): List<Map<*, *>> =
         listOf(wireframe) + children(wireframe).flatMap { flatten(it) }
+
+    /** The paths of an image's drawing, groups opened. */
+    protected fun paths(image: Map<*, *>): List<Map<*, *>> {
+        fun open(node: Map<*, *>): List<Map<*, *>> =
+            if (node["type"] == "path") listOf(node) else children(node).flatMap { open(it) }
+        val vector = image["vector"] as? Map<*, *> ?: return emptyList()
+        return children(vector).flatMap { open(it) }
+    }
+
+    /** The groups of an image's drawing, at any depth. */
+    protected fun groups(image: Map<*, *>): List<Map<*, *>> {
+        fun open(node: Map<*, *>): List<Map<*, *>> =
+            if (node["type"] == "group") listOf(node) + children(node).flatMap { open(it) } else emptyList()
+        val vector = image["vector"] as? Map<*, *> ?: return emptyList()
+        return children(vector).flatMap { open(it) }
+    }
 }

@@ -26,8 +26,10 @@ const INPUT_TYPES = new Set(['text', 'email', 'tel', 'url', 'search', 'password'
 export const isScrolling = (wireframe: Wireframe): boolean =>
   wireframe.type === 'view' && (isNumber(wireframe.scrollX) || isNumber(wireframe.scrollY))
 
+const CONTROLS = new Set(['checkbox', 'radio', 'switch', 'slider', 'progress'])
+
 export const canHaveChildren = (wireframe: Wireframe): boolean =>
-  wireframe.type === 'root' || wireframe.type === 'view' || wireframe.type === 'input'
+  wireframe.type === 'root' || wireframe.type === 'view' || wireframe.type === 'input' || CONTROLS.has(wireframe.type)
 
 // ---------------------------------------------------------------- text -----
 
@@ -230,6 +232,42 @@ function inputControl(wireframe: Wireframe, fonts: FontTable): InnerSpec {
   return { kind: 'element', tagName: 'input', attributes, children: [] }
 }
 
+/**
+ * The form element of a checkbox, radio button, switch, slider or progress
+ * indicator. The style sheet hides it when the control holds children, which
+ * show what the device showed.
+ */
+function widget(wireframe: Wireframe): InnerSpec {
+  const classes = ['rrm-widget', `rrm-${wireframe.type}`]
+  const attributes: Attributes = {}
+  let tagName = 'input'
+  switch (wireframe.type) {
+    case 'slider': {
+      attributes.type = 'range'
+      attributes.min = isNumber(wireframe.min) ? wireframe.min : 0
+      attributes.max = isNumber(wireframe.max) ? wireframe.max : 1
+      attributes.step = 'any'
+      const value = Number(wireframe.value)
+      attributes.value = Number.isFinite(value) ? value : 0
+      break
+    }
+    case 'progress': {
+      tagName = 'progress'
+      if (wireframe.shape === 'circular') classes.push('rrm-progress-circular')
+      attributes.max = 1
+      if (isNumber(wireframe.value)) attributes.value = Math.min(1, Math.max(0, wireframe.value))
+      break
+    }
+    default: {
+      attributes.type = wireframe.type === 'radio' ? 'radio' : 'checkbox'
+      if (wireframe.checked === true) attributes.checked = true
+    }
+  }
+  if (wireframe.disabled === true && tagName === 'input') attributes.disabled = true
+  attributes.class = classes.join(' ')
+  return { kind: 'element', tagName, attributes, children: [] }
+}
+
 // -------------------------------------------------------------- render -----
 
 /**
@@ -289,32 +327,14 @@ export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: 
       }
       case 'checkbox':
       case 'radio':
-      case 'switch': {
-        tagName = 'input'
-        classes.push(`rrm-${wireframe.type}`)
-        attributes.type = wireframe.type === 'radio' ? 'radio' : 'checkbox'
-        if (wireframe.checked === true) attributes.checked = true
-        if (wireframe.disabled === true) attributes.disabled = true
-        break
-      }
-      case 'slider': {
-        tagName = 'input'
-        classes.push('rrm-slider')
-        attributes.type = 'range'
-        attributes.min = isNumber(wireframe.min) ? wireframe.min : 0
-        attributes.max = isNumber(wireframe.max) ? wireframe.max : 1
-        attributes.step = 'any'
-        const value = Number(wireframe.value)
-        attributes.value = Number.isFinite(value) ? value : 0
-        if (wireframe.disabled === true) attributes.disabled = true
-        break
-      }
+      case 'switch':
+      case 'slider':
       case 'progress': {
-        tagName = 'progress'
-        classes.push('rrm-progress')
-        if (wireframe.shape === 'circular') classes.push('rrm-progress-circular')
-        attributes.max = 1
-        if (isNumber(wireframe.value)) attributes.value = Math.min(1, Math.max(0, wireframe.value))
+        // A control can hold what it shows. The wireframe becomes a box that
+        // holds the form element, which input events change, and the children.
+        classes.push('rrm-holder')
+        inner = [widget(wireframe)]
+        hasControl = true
         break
       }
       case 'image': {

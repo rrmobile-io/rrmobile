@@ -5,16 +5,19 @@ import android.widget.TextView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -24,15 +27,19 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TriStateCheckbox
+import androidx.compose.material3.VerticalSlider
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.paint
@@ -99,15 +106,19 @@ class ContentTest : RecorderTest() {
         assertEquals("555", all.tagged("state")["value"])
     }
 
-    @Suppress("DEPRECATION")
+    @Suppress("DEPRECATION") // Sliders made from a value and a callback are deprecated, and still in every app.
+    @OptIn(ExperimentalMaterial3Api::class)
     @Test
     fun controls() {
         val all = snapshot("controls") {
             Checkbox(true, {}, Modifier.testTag("checkbox"))
             TriStateCheckbox(ToggleableState.Indeterminate, {}, Modifier.testTag("tristate"))
             Switch(false, {}, Modifier.testTag("switch"), enabled = false)
+            Switch(true, {}, Modifier.testTag("thumb_icon"), thumbContent = { Icon(ColorPainter(Color.Red), null) })
             RadioButton(true, {}, Modifier.testTag("radio"))
-            Slider(3f, {}, Modifier.testTag("slider"), valueRange = 0f..10f)
+            Slider(4f, {}, Modifier.testTag("slider"), valueRange = 0f..10f, steps = 4)
+            RangeSlider(2f..8f, {}, Modifier.testTag("range"), valueRange = 0f..10f)
+            VerticalSlider(rememberSliderState(0.3f), {}, Modifier.testTag("vertical").height(200.dp))
             LinearProgressIndicator({ 0.4f }, Modifier.testTag("linear"))
             CircularProgressIndicator(Modifier.testTag("circular"))
             Row(Modifier.testTag("row").toggleable(true, role = Role.Checkbox) {}) {
@@ -119,48 +130,112 @@ class ContentTest : RecorderTest() {
                 Text("Wi-Fi")
                 Switch(true, null)
             }
+            Row(Modifier.testTag("toggle").toggleable(false, role = Role.Checkbox) {}) {
+                Icon(ColorPainter(Color.Red), null)
+                Spacer(Modifier.size(8.dp))
+                Text("Bold")
+            }
+            Box(Modifier.testTag("swatch").size(32.dp).clip(CircleShape).background(Color.Red).border(2.dp, Color.Blue, CircleShape).selectable(true, role = Role.RadioButton) {})
+            Checkbox(true, null, Modifier.testTag("readonly"))
         }
-        // A control is one wireframe with the box the control is drawn in, and nothing inside it.
+        // A control keeps its type and value and holds what it shows (feature 002).
         val checkbox = all.tagged("checkbox")
         assertEquals("checkbox", checkbox["type"])
         assertEquals(true, checkbox["checked"])
         assertEquals(20f, checkbox["width"] as Float, 0.3f)
-        assertNull(checkbox["children"])
-        assertEquals(false, all.tagged("tristate")["checked"])
+        val box = children(checkbox).single()
+        assertEquals("image", box["type"])
+        assertEquals(0f, box["x"])
+        assertEquals(20f, box["width"] as Float, 0.3f)
+        // The box in the theme's primary colour, and the tick.
+        assertTrue(paths(box).any { it["fill"] == "#6750a4" })
+        assertTrue(paths(box).any { it["stroke"] == "#ffffff" })
 
+        // A state that is neither on nor off is recorded as off, and shows its dash.
+        val tristate = all.tagged("tristate")
+        assertEquals(false, tristate["checked"])
+        assertTrue(paths(children(tristate).single()).isNotEmpty())
+
+        // A switch is its track, and holds its thumb.
         val switch = all.tagged("switch")
         assertEquals("switch", switch["type"])
         assertEquals(false, switch["checked"])
         assertEquals(true, switch["disabled"])
         assertEquals(52f, switch["width"] as Float, 0.5f)
-        assertNull(switch["children"])
-        assertNull(switch["style"])
+        assertTrue(switch.style().containsKey("borderWidth"))
+        assertTrue(children(switch).isNotEmpty())
+        assertTrue(flatten(all.tagged("thumb_icon")).drop(1).any { it["type"] == "image" })
 
-        assertEquals("radio", all.tagged("radio")["type"])
-        assertEquals(true, all.tagged("radio")["checked"])
+        val radio = all.tagged("radio")
+        assertEquals("radio", radio["type"])
+        assertEquals(true, radio["checked"])
+        assertEquals(2, paths(children(radio).single()).size)
 
+        // A slider holds the drawing of its track, stop marks included, and its thumb.
         val slider = all.tagged("slider")
         assertEquals("slider", slider["type"])
-        assertEquals(3f, slider["value"])
+        assertEquals(4f, slider["value"])
         assertEquals(0f, slider["min"])
         assertEquals(10f, slider["max"])
-        assertNull(slider["children"])
+        val track = flatten(slider).single { it["type"] == "image" }
+        assertTrue(paths(track).size >= 5)
+        assertTrue(flatten(slider).drop(1).any { it.style().containsKey("backgroundColor") })
+
+        // A slider with two ends: two sliders that each hold a thumb, and the track around them.
+        val range = flatten(all.tagged("range"))
+        val ends = range.filter { it["type"] == "slider" }
+        assertEquals(2, ends.size)
+        assertTrue(ends.all { children(it).isNotEmpty() })
+        assertEquals(listOf(2f, 8f), ends.map { it["value"] })
+        assertTrue(range.any { it["type"] == "image" && paths(it).isNotEmpty() })
+
+        // A vertical slider draws its track upright.
+        val vertical = flatten(all.tagged("vertical")).single { it["type"] == "slider" }
+        val upright = flatten(vertical).single { it["type"] == "image" }
+        assertTrue((upright["height"] as Float) > 150f)
 
         val linear = all.tagged("linear")
         assertEquals("progress", linear["type"])
         assertEquals(0.4f, linear["value"])
         assertEquals("linear", linear["shape"])
+        assertTrue(paths(children(linear).single()).isNotEmpty())
+        // An indicator that shows no amount holds nothing.
         val circular = all.tagged("circular")
         assertEquals("circular", circular["shape"])
         assertNull(circular["value"])
+        assertNull(circular["children"])
 
         // A row that is the checkbox together with its label: the row is a view, the box is the checkbox.
         val row = all.tagged("row")
         assertEquals("view", row["type"])
         assertEquals(listOf("checkbox", "text"), children(row).map { it["type"] })
         assertEquals(true, children(row)[0]["checked"])
+        assertEquals("image", children(children(row)[0]).single()["type"])
         val switchRow = all.tagged("switch_row")
         assertEquals(listOf("image", "text", "switch"), children(switchRow).map { it["type"] })
+
+        // An icon, a spacer and a label: no part shows more than a picture, so the row is the control.
+        val toggle = all.tagged("toggle")
+        assertEquals("checkbox", toggle["type"])
+        assertEquals(false, toggle["checked"])
+        assertEquals(1, flatten(toggle).count { it["type"] == "checkbox" })
+        assertTrue(flatten(toggle).any { it["text"] == "Bold" })
+
+        // A swatch the app made selectable holds its colour, ring and shape.
+        val swatch = all.tagged("swatch")
+        assertEquals("radio", swatch["type"])
+        assertNull(swatch["style"])
+        val shown = children(swatch).single()
+        assertEquals("view", shown["type"])
+        assertEquals(32f, shown["width"] as Float, 0.3f)
+        assertEquals("#ff0000", shown.style()["backgroundColor"])
+        assertEquals("#0000ff", shown.style()["borderColor"])
+        assertEquals(16f, shown.style()["borderRadius"] as Float, 0.2f)
+
+        // A checkbox the user cannot change is what it shows.
+        val readonly = all.tagged("readonly")
+        assertEquals("image", readonly["type"])
+        assertTrue(paths(readonly).isNotEmpty())
     }
 
     @Test
@@ -198,9 +273,10 @@ class ContentTest : RecorderTest() {
         assertEquals("fill", children(banner)[0]["fit"])
         assertEquals(40f, children(banner)[0]["width"] as Float, 0.3f)
 
+        // A drawing made in code is an image with its drawing, in the box it is drawn in.
         val canvas = all.tagged("canvas")
-        assertEquals("placeholder", canvas["type"])
-        assertEquals("drawing", canvas["label"])
+        assertEquals("image", canvas["type"])
+        assertEquals("#ff0000", paths(canvas).single()["fill"])
         assertEquals(20f, canvas["width"] as Float, 0.3f)
         assertEquals(4f, canvas["x"] as Float, 0.3f)
 

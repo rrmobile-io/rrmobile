@@ -53,7 +53,7 @@ Answers from 2026-12-11. They are written into the pages and are not yet accepte
 - A text records where its lines break and which parts have their own style.
 - An SDK never emits a tap; the converter works it out.
 - Every finger is recorded, with a `pointerId`.
-- Checkboxes, radio buttons, switches, sliders and progress indicators have their own wireframe types.
+- Checkboxes, radio buttons, switches, sliders and progress indicators have their own wireframe types. On 2026-12-12 the owner chose to record what they draw, and what any view draws in code, as paths ([decision 0017](/architecture/decisions/0017-drawings-made-in-code)).
 - The [style properties](/format/wireframes#style) include linear and radial gradients, shadows and elevation, and rotation and scale.
 - The meta event carries the app's version and build, the OS version, the screen density and the layout direction, and with `includePii` the device model and the user's language.
 - The converter is a TypeScript library whose output plays in the unmodified rrweb player ([decision 0013](/architecture/decisions/0013-converter-typescript-library)).

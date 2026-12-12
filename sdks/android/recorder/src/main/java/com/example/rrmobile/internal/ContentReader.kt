@@ -23,7 +23,11 @@ internal class Control(
     private val min: Float? = null,
     private val max: Float? = null,
 ) {
+    /** True for a progress indicator that shows no amount, which holds nothing (feature 002). */
+    val holdsNothing: Boolean get() = type == Wireframe.TYPE_PROGRESS && value == null
+
     fun writeTo(wireframe: Wireframe) {
+        wireframe.props?.keys?.removeAll(KEYS)
         checked?.let { wireframe.put("checked", it) }
         value?.let { wireframe.put("value", it) }
         min?.let { wireframe.put("min", it) }
@@ -34,6 +38,10 @@ internal class Control(
             val round = longer > 0f && Math.abs(wireframe.width - wireframe.height) <= longer * 0.2f
             wireframe.put("shape", if (round) "circular" else "linear")
         }
+    }
+
+    private companion object {
+        val KEYS = setOf("checked", "value", "min", "max", "shape")
     }
 }
 
@@ -129,21 +137,6 @@ internal class ContentReader(private val reflection: Reflection) {
         wireframe.inputKind = kind
         wireframe.put("inputType", if (password) "password" else kind.key)
     }
-
-    /**
-     * True when a drawing modifier holds the app's own drawing code, such as a chart drawn on a
-     * `Canvas`. Material draws parts of its own components the same way, a divider and the
-     * background of a text field among them, and those are not content. The only thing that
-     * tells the two apart is the class the drawing code was compiled into, so in an app whose
-     * classes were renamed nothing is taken for the app's drawing.
-     */
-    fun appDrawing(modifier: Any): Boolean {
-        if (!namesIntact) return false
-        val code = reflection.get(modifier, "onDraw") ?: reflection.get(modifier, "onBuildDrawCache") ?: return false
-        return !code.javaClass.name.startsWith("androidx.compose.")
-    }
-
-    private val namesIntact = ComposeInternals.classNamesIntact()
 
     /** How an image fills its box. Null for the format's default, `contain`. */
     fun fit(painter: Any): String? = when (reflection.get(painter, "contentScale")) {
