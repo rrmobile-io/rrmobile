@@ -17,6 +17,7 @@ order: 3
 | **Masking**              | Replacing recorded content with a neutral stand-in so the real value never leaves the device.                                                                                    |
 | **Callback**             | The function an app gives the SDK to receive events as they are produced. In the SDK API it is the `emit` option.                                                                |
 | **Uploader plugin**      | A separate module that wraps the recorder, supplies `emit`, creates the recording ID and sends events to a backend. Also called an uploader. It is not a record plugin.          |
+| **Recording ID**         | The random ID an uploader gives a recording. A backend stores a recording's events under it. See [Uploader](/api/uploader#recording-id).                                         |
 | **Conformance scenario** | A shared test: a described screen and interactions, plus the wireframe events an SDK must produce for them.                                                                      |
 | **Example app**          | A small app in `apps/` that installs an SDK from this repo and records itself, for trying and testing that SDK.                                                                  |
 | **Toolkit**              | A UI framework an SDK can record: Jetpack Compose, Android Views, SwiftUI, UIKit, Flutter.                                                                                       |

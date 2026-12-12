@@ -62,6 +62,39 @@ stop()
 7. An event is an `Event` object with `type`, `data` and `timestamp`. `data` is a map of strings, numbers, booleans, lists and maps. `toJson()` returns the event as one JSON object.
 8. An annotation is `Annotation.Caption(text)` or `Annotation.TimelineMarker(text)`. A caption's `text` may be left out.
 
+### Uploader
+
+The [uploader](/api/uploader) in Kotlin. It is its own artifact, `uploader`, and brings the recorder with it.
+
+```kotlin
+RRMobileUploader.start(
+    application,
+    UploaderOptions(
+        serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
+        publicApiKey = "public_key_...",
+        meta = mapOf("environment" to "production"),
+        record = RecordOptions(includePii = true, errorHandler = { error -> Log.w("replay", error) }),
+    ),
+)
+
+RRMobileUploader.addMeta(mapOf("plan" to "pro"))
+RRMobileUploader.addAnnotation(Annotation.TimelineMarker("Checkout started"))
+val id = RRMobileUploader.getRecordingId()
+
+RRMobileUploader.stop(resetRecordingId = false)
+```
+
+1. `start` takes the `Application` as its first argument and MUST be called on the main thread, like `record`. Called on another thread, it reports an error to `errorHandler` and starts nothing.
+2. `UploaderOptions` holds the uploader's own options. The record options are a `RecordOptions` in its `record` property, so `includePii` and `errorHandler` are set there.
+3. The `emit` option has a third parameter, `sequenceId: Long?`, because an `Event` has no place for another field. It is `null` for a `recording-meta` event.
+4. `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta` MAY be called from any thread.
+5. `setScreenName` and `takeFullSnapshot` stay calls of `RRMobile`.
+6. The uploader depends on OkHttp for its WebSocket and its requests ([decision 0015](/architecture/decisions/0015-uploader-transport-and-queue)). The recorder does not.
+7. The uploader's manifest asks for the `INTERNET` permission. Whether plain `http` is allowed is the app's own setting.
+8. `domain` in the [recording's metadata](/api/uploader#recording-metadata) is the application ID. `visitor` is kept in the app's shared preferences under the name `rrmobile-uploader`. `screenWidth` and `screenHeight` are the display's size in dp, and `devicePixelRatio` is its density.
+9. A request that failed is written to logcat as a warning with the tag `rrmobile`.
+10. The uploader runs its timers on one thread of its own and its network work on OkHttp's threads. It does no work on the main thread.
+
 ### Options in Kotlin
 
 Where an [option](/api/options) has a type that Kotlin writes differently:
@@ -292,6 +325,6 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 
 - Minimum Compose version. The SDK is built against Compose 1.13, and its tests pass with 1.10 and 1.12. It does not compile against 1.9 or older without changes. The project owner chooses the minimum.
 - The performance budget ([open question 6](/open-questions)). The first measurements are in `work/android-sdk/compose-capture-notes.md`.
-- Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 9](/open-questions).
+- Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 8](/open-questions).
 - How the Coil module reads the URL from `AsyncImage`.
 - The final package name and where the SDK is published.

@@ -24,3 +24,4 @@ Each record states one decision, the reason for it and what follows from it. Rec
 | [0012](/architecture/decisions/0012-uploader-wraps-recorder)           | Uploaders wrap the recorder and speak the rrweb Cloud protocol (draft)        |
 | [0013](/architecture/decisions/0013-converter-typescript-library)      | The converter is a TypeScript library for the unmodified rrweb player (draft) |
 | [0014](/architecture/decisions/0014-versions-license-and-working-name) | Versions, license and working name (draft)                                    |
+| [0015](/architecture/decisions/0015-uploader-transport-and-queue)      | The uploader sends by WebSocket, then POST, from a queue in memory (draft)    |

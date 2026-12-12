@@ -6,9 +6,10 @@ Records Jetpack Compose screens as wireframe events. Being built in batches; the
 
 ## Modules
 
-| Module     | What it is                                                         |
-| ---------- | ------------------------------------------------------------------ |
-| `recorder` | The recorder: reads the UI and hands events to the app's callback. |
+| Module     | What it is                                                                                                                                                      |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `recorder` | The recorder: reads the UI and hands events to the app's callback.                                                                                              |
+| `uploader` | The uploader: wraps the recorder and sends its events to a backend with the rrweb Cloud protocol. Spec: [`specs/api/uploader.md`](../../specs/api/uploader.md). |
 
 ## What works so far
 
@@ -22,7 +23,9 @@ The whole recorder API of [`specs/api/`](../../specs/api/recorder.md):
 - Privacy: the `rrBlock`, `rrIgnore`, `rrMask` and `rrUnmask` modifiers, selectors, keywords, patterns, password inputs, the mask functions and `rrImageUrl` with `transformImageUrlFn`.
 - Every option: checkouts, sampling, record plugins, `errorHandler`, `emitExecutor` and `includePii`.
 
-Not built: the Coil module that reads an image's URL by itself, and the uploader. Android Views are not recorded in v1. What Compose cannot supply, and what is not recorded yet, is listed in the spec.
+The whole uploader API of [`specs/api/uploader.md`](../../specs/api/uploader.md): `RRMobileUploader.start`, `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta`. It sends over a WebSocket and falls back to POST, from a queue in memory.
+
+Not built: the Coil module that reads an image's URL by itself, and the uploader's queue on disk. Android Views are not recorded in v1. What Compose cannot supply, and what is not recorded yet, is listed in the spec.
 
 ## Build and test
 
@@ -33,9 +36,20 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew :recorder:assembleDebug
 ./gradlew :recorder:testDebugUnitTest
 ./gradlew :recorder:connectedDebugAndroidTest
+./gradlew :uploader:testDebugUnitTest
+./gradlew :uploader:connectedDebugAndroidTest
 ```
 
-The last command needs a running emulator or a connected device, and runs on all of them. Set `ANDROID_SERIAL` to run on one. The tests send real touches and turn the screen off and on, so nothing else should be using the device.
+The `connected` commands need a running emulator or a connected device, and run on all of them. Set `ANDROID_SERIAL` to run on one. The tests send real touches and turn the screen off and on, so nothing else should be using the device.
+
+The uploader's unit tests run it against a backend on this machine, with a made-up recorder. Its device tests use the real recorder. One of them sends a recording to the [collector service](../../apps/collector-service/README.md) when it is given the address:
+
+```sh
+adb reverse tcp:4100 tcp:4100
+./gradlew :uploader:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.collectorUrl=http://localhost:4100
+```
+
+`adb reverse` makes the service reachable as `localhost` on the device. The emulator's usual address for the development machine, `10.0.2.2`, did not work from an app on Android 17: the connection timed out, though it worked from the device's shell and on Android 10.
 
 `MeasureTest` writes what recording costs on a busy screen to logcat under the tag `rrmobile-measure`.
 

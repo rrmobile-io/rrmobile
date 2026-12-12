@@ -54,4 +54,4 @@ If an `observer` or an `eventProcessor` throws, the recorder reports the error t
 - it keeps custom events and annotations added before the recording starts;
 - it sends events with the rrweb Cloud protocol.
 
-**The uploader's API page is not written yet.** See [Open questions](/open-questions).
+The uploader's calls, options and behavior are on the [Uploader](/api/uploader) page.

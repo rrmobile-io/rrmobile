@@ -21,7 +21,7 @@ node .agents/skills/rrweb-sync/scripts/check.mjs
 
 It reports two things:
 
-- **Coverage.** Every option, sampling key, input kind, plugin field, method, event type, source, interaction and annotation type of the tracked rrweb release must be named on the parity page. A missing name is an error.
+- **Coverage.** Every option, sampling key, input kind, plugin field, method, event type, source, interaction and annotation type of the tracked rrweb release must be named on the parity page. So must every option and call of `@rrweb/browser-client`, the model for the uploader. A missing name is an error.
 - **Drift.** When rrweb's latest release on npm is newer than the tracked one, it lists what was added to or removed from each of those lists, and from `@rrweb/browser-client`.
 
 If coverage is complete and there is no drift, you are done. Say so.

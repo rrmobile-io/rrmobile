@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The tests talk to a backend on the device itself, and to the collector service on the
+         development machine, over plain HTTP. An app decides this for itself. -->
+    <application android:usesCleartextTraffic="true" />
+
+</manifest>

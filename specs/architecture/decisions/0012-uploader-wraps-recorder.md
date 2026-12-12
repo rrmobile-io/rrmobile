@@ -27,4 +27,4 @@ rrweb has two different things that could be called a plugin. A record plugin is
 - `@rrweb/browser-client` joins the files that [rrweb parity](/api/rrweb-parity) tracks.
 - A short trip to another app stays in the same recording. A cold start always begins a new one.
 - The uploader lives in this repo, next to each recorder ([decision 0014](/architecture/decisions/0014-versions-license-and-working-name)).
-- The uploader's API page and its handling of batches, retries and offline storage are still open. See [Open questions](/open-questions).
+- How the uploader sends, and what it does with events that are not sent yet, is [decision 0015](/architecture/decisions/0015-uploader-transport-and-queue). Its calls and options are on the [Uploader](/api/uploader) page.

@@ -2,7 +2,7 @@
 title: rrweb parity
 description: Every part of rrweb's recording interface (options, methods, plugins and event types) with what rrmobile does with it, the rrweb release the specs track and how to follow a new release.
 status: draft
-order: 5
+order: 6
 ---
 
 # rrweb parity
@@ -57,39 +57,39 @@ The mobile names apply to the API. The events keep rrweb's field names and numbe
 
 All 31 keys of `recordOptions`.
 
-| rrweb option               | rrweb default        | Status         | rrmobile                                                                                                                                               |
-| -------------------------- | -------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `emit`                     | required             | Same           | [Recorder](/api/recorder#emit)                                                                                                                         |
-| `checkoutEveryNth`         | not set              | Same           | [Recorder](/api/recorder#checkout)                                                                                                                     |
-| `checkoutEveryNms`         | not set              | Same           | [Recorder](/api/recorder#checkout)                                                                                                                     |
-| `blockClass`               | `'rr-block'`         | Adapted        | A block marker on the view. A view has no class names. [Privacy](/api/privacy)                                                                         |
-| `blockSelector`            | none                 | Adapted        | Matches a view's identifier, not a CSS selector. [Privacy](/api/privacy#selectors)                                                                     |
-| `ignoreClass`              | `'rr-ignore'`        | Adapted        | An ignore marker on the input. [Privacy](/api/privacy)                                                                                                 |
-| `ignoreSelector`           | none                 | Adapted        | Matches a view's identifier, not a CSS selector. [Privacy](/api/privacy#selectors)                                                                     |
-| `maskTextClass`            | `'rr-mask'`          | Adapted        | A mask marker on the view. [Privacy](/api/privacy)                                                                                                     |
-| `maskTextSelector`         | none                 | Adapted        | Matches a view's identifier, not a CSS selector. [Privacy](/api/privacy#selectors)                                                                     |
-| `maskAllInputs`            | `false`              | Adapted        | Default is `true` ([decision 0007](/architecture/decisions/0007-default-masking))                                                                      |
-| `maskInputOptions`         | `{ password: true }` | Adapted        | The keys are the input kinds a mobile input can be. There is no `password` key: a password input is always masked. [Options](/api/options#input-kinds) |
-| `maskInputFn`              | none                 | Adapted        | Receives a description of the view, not a DOM element. [Privacy](/api/privacy)                                                                         |
-| `maskTextFn`               | none                 | Adapted        | Receives a description of the view, not a DOM element. [Privacy](/api/privacy)                                                                         |
-| `slimDOMOptions`           | `{}`                 | Not applicable | Removes scripts, comments and `<head>` tags. A mobile UI has none                                                                                      |
-| `ignoreCSSAttributes`      | empty                | Not applicable | There is no CSS                                                                                                                                        |
-| `inlineStylesheet`         | `true`               | Not applicable | There are no style sheets. Deprecated in rrweb                                                                                                         |
-| `hooks`                    | none                 | Later          | A callback per kind of event, next to `emit`                                                                                                           |
-| `packFn`                   | none                 | Later          | Compresses each event before `emit`. Compression is an uploader's job in v1                                                                            |
-| `sampling`                 | `{}`                 | Adapted        | Three keys are renamed. See the next table                                                                                                             |
-| `dataURLOptions`           | `{}`                 | Not applicable | Sets image quality for captured pixels. rrmobile captures none ([decision 0006](/architecture/decisions/0006-structure-only-no-pixels))                |
-| `recordDOM`                | `true`               | Later          | `false` records events without the UI tree                                                                                                             |
-| `recordCanvas`             | `false`              | Not applicable | Custom-drawn content is a placeholder ([decision 0006](/architecture/decisions/0006-structure-only-no-pixels))                                         |
-| `recordCrossOriginIframes` | `false`              | Not applicable | There are no iframes. A web view is a placeholder in v1                                                                                                |
-| `recordAfter`              | `'load'`             | Not applicable | There is no page load. Recording starts when `record` is called                                                                                        |
-| `userTriggeredOnInput`     | `false`              | Later          | Marks whether the user or the app changed an input                                                                                                     |
-| `collectFonts`             | `false`              | Later          | Custom fonts                                                                                                                                           |
-| `inlineImages`             | `false`              | Not applicable | Copies image pixels into the recording ([decision 0006](/architecture/decisions/0006-structure-only-no-pixels)). Deprecated in rrweb                   |
-| `plugins`                  | none                 | Adapted        | [Plugins](/api/plugins)                                                                                                                                |
-| `mousemoveWait`            | none                 | Not applicable | Replaced by `sampling.mousemove` in rrweb itself                                                                                                       |
-| `keepIframeSrcFn`          | always `false`       | Not applicable | There are no iframes                                                                                                                                   |
-| `errorHandler`             | none                 | Adapted        | rrmobile never throws the error again, so the handler returns nothing. [Recorder](/api/recorder#errors)                                                |
+| rrweb option               | rrweb default        | Status         | rrmobile                                                                                                                                                |
+| -------------------------- | -------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `emit`                     | required             | Same           | [Recorder](/api/recorder#emit)                                                                                                                          |
+| `checkoutEveryNth`         | not set              | Same           | [Recorder](/api/recorder#checkout)                                                                                                                      |
+| `checkoutEveryNms`         | not set              | Same           | [Recorder](/api/recorder#checkout)                                                                                                                      |
+| `blockClass`               | `'rr-block'`         | Adapted        | A block marker on the view. A view has no class names. [Privacy](/api/privacy)                                                                          |
+| `blockSelector`            | none                 | Adapted        | Matches a view's identifier, not a CSS selector. [Privacy](/api/privacy#selectors)                                                                      |
+| `ignoreClass`              | `'rr-ignore'`        | Adapted        | An ignore marker on the input. [Privacy](/api/privacy)                                                                                                  |
+| `ignoreSelector`           | none                 | Adapted        | Matches a view's identifier, not a CSS selector. [Privacy](/api/privacy#selectors)                                                                      |
+| `maskTextClass`            | `'rr-mask'`          | Adapted        | A mask marker on the view. [Privacy](/api/privacy)                                                                                                      |
+| `maskTextSelector`         | none                 | Adapted        | Matches a view's identifier, not a CSS selector. [Privacy](/api/privacy#selectors)                                                                      |
+| `maskAllInputs`            | `false`              | Adapted        | Default is `true` ([decision 0007](/architecture/decisions/0007-default-masking))                                                                       |
+| `maskInputOptions`         | `{ password: true }` | Adapted        | The keys are the input kinds a mobile input can be. There is no `password` key: a password input is always masked. [Options](/api/options#input-kinds)  |
+| `maskInputFn`              | none                 | Adapted        | Receives a description of the view, not a DOM element. [Privacy](/api/privacy)                                                                          |
+| `maskTextFn`               | none                 | Adapted        | Receives a description of the view, not a DOM element. [Privacy](/api/privacy)                                                                          |
+| `slimDOMOptions`           | `{}`                 | Not applicable | Removes scripts, comments and `<head>` tags. A mobile UI has none                                                                                       |
+| `ignoreCSSAttributes`      | empty                | Not applicable | There is no CSS                                                                                                                                         |
+| `inlineStylesheet`         | `true`               | Not applicable | There are no style sheets. Deprecated in rrweb                                                                                                          |
+| `hooks`                    | none                 | Later          | A callback per kind of event, next to `emit`                                                                                                            |
+| `packFn`                   | none                 | Later          | Compresses each event before `emit`. The uploader does not compress either ([decision 0015](/architecture/decisions/0015-uploader-transport-and-queue)) |
+| `sampling`                 | `{}`                 | Adapted        | Three keys are renamed. See the next table                                                                                                              |
+| `dataURLOptions`           | `{}`                 | Not applicable | Sets image quality for captured pixels. rrmobile captures none ([decision 0006](/architecture/decisions/0006-structure-only-no-pixels))                 |
+| `recordDOM`                | `true`               | Later          | `false` records events without the UI tree                                                                                                              |
+| `recordCanvas`             | `false`              | Not applicable | Custom-drawn content is a placeholder ([decision 0006](/architecture/decisions/0006-structure-only-no-pixels))                                          |
+| `recordCrossOriginIframes` | `false`              | Not applicable | There are no iframes. A web view is a placeholder in v1                                                                                                 |
+| `recordAfter`              | `'load'`             | Not applicable | There is no page load. Recording starts when `record` is called                                                                                         |
+| `userTriggeredOnInput`     | `false`              | Later          | Marks whether the user or the app changed an input                                                                                                      |
+| `collectFonts`             | `false`              | Later          | Custom fonts                                                                                                                                            |
+| `inlineImages`             | `false`              | Not applicable | Copies image pixels into the recording ([decision 0006](/architecture/decisions/0006-structure-only-no-pixels)). Deprecated in rrweb                    |
+| `plugins`                  | none                 | Adapted        | [Plugins](/api/plugins)                                                                                                                                 |
+| `mousemoveWait`            | none                 | Not applicable | Replaced by `sampling.mousemove` in rrweb itself                                                                                                        |
+| `keepIframeSrcFn`          | always `false`       | Not applicable | There are no iframes                                                                                                                                    |
+| `errorHandler`             | none                 | Adapted        | rrmobile never throws the error again, so the handler returns nothing. [Recorder](/api/recorder#errors)                                                 |
 
 ### Sampling
 
@@ -153,19 +153,45 @@ Things in the rrmobile API that rrweb does not have.
 | `includePii`                           | The device model and the user's language are personal data. rrweb has this option in `@rrweb/browser-client`, not in `record`. [Options](/api/options#metadata) |
 | The `pointerId` field in touch events  | A phone has more than one finger. [Events](/format/events#touch-interaction)                                                                                    |
 | The `rrmobile` field in meta events    | Where the recording was made. [Events](/format/events#meta)                                                                                                     |
+| `sessionTimeout`, `maxQueueBytes`      | Uploader options. An app stays in the background for hours and can be without a network. [Uploader](/api/uploader#options)                                      |
 
 A platform may add what its language needs. Those additions are on the [platform pages](/platforms/android).
 
 ## Other rrweb packages
 
-| Package                                    | What it does                                              | Status         | rrmobile                                                                                                                            |
-| ------------------------------------------ | --------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `@rrweb/browser-client`                    | Wraps `record`, gives the recording an ID, uploads events | Adapted        | The model for the uploader ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)). Its API page is not written yet |
-| `@rrweb/rrweb-plugin-console-record`       | Records console logs                                      | Later          | Logs are not in v1 ([decision 0008](/architecture/decisions/0008-v1-scope-and-order))                                               |
-| `@rrweb/rrweb-plugin-network-record`       | Records network requests                                  | Later          | Network requests are not in v1 ([decision 0008](/architecture/decisions/0008-v1-scope-and-order))                                   |
-| `@rrweb/rrweb-plugin-sequential-id-record` | Numbers every event                                       | Later          | Possible with `eventProcessor`                                                                                                      |
-| `@rrweb/rrweb-plugin-canvas-webrtc-record` | Streams a canvas as video                                 | Not applicable | Pixels ([decision 0006](/architecture/decisions/0006-structure-only-no-pixels))                                                     |
-| `@rrweb/packer`                            | Compresses events                                         | Later          | See `packFn`                                                                                                                        |
+| Package                                    | What it does                                              | Status         | rrmobile                                                                                                                                  |
+| ------------------------------------------ | --------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `@rrweb/browser-client`                    | Wraps `record`, gives the recording an ID, uploads events | Adapted        | The model for the uploader ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)). See [Browser client](#browser-client) |
+| `@rrweb/rrweb-plugin-console-record`       | Records console logs                                      | Later          | Logs are not in v1 ([decision 0008](/architecture/decisions/0008-v1-scope-and-order))                                                     |
+| `@rrweb/rrweb-plugin-network-record`       | Records network requests                                  | Later          | Network requests are not in v1 ([decision 0008](/architecture/decisions/0008-v1-scope-and-order))                                         |
+| `@rrweb/rrweb-plugin-sequential-id-record` | Numbers every event                                       | Later          | Possible with `eventProcessor`                                                                                                            |
+| `@rrweb/rrweb-plugin-canvas-webrtc-record` | Streams a canvas as video                                 | Not applicable | Pixels ([decision 0006](/architecture/decisions/0006-structure-only-no-pixels))                                                           |
+| `@rrweb/packer`                            | Compresses events                                         | Later          | See `packFn`                                                                                                                              |
+
+## Browser client
+
+`@rrweb/browser-client` is the model for the [uploader](/api/uploader). Its options are `clientConfig`; a `start` call also takes every record option.
+
+| rrweb                          | Status         | rrmobile                                                                                                      |
+| ------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `start(options)`               | Same           | [Uploader](/api/uploader#start)                                                                               |
+| `stop(resetRecordingId)`       | Same           | [Uploader](/api/uploader#stop)                                                                                |
+| `getRecordingId()`             | Adapted        | The ID lives as long as the process, not as long as a browser tab. [Uploader](/api/uploader#recording-id)     |
+| `addCustomEvent(tag, payload)` | Same           | Kept until the recording starts. [Uploader](/api/uploader#before-the-recording-starts)                        |
+| `addAnnotation(annotation)`    | Same           | Kept until the recording starts                                                                               |
+| `addMeta(payload)`             | Same           | [Uploader](/api/uploader#addmeta-and-addpageviewmeta)                                                         |
+| `addPageviewMeta(payload)`     | Adapted        | Describes the current screen                                                                                  |
+| `serverUrl`                    | Adapted        | Required. rrweb defaults to rrweb Cloud, which does not replay the wireframe format                           |
+| `publicApiKey`                 | Same           | [Uploader](/api/uploader#options)                                                                             |
+| `includePii`                   | Adapted        | One option for the recorder and the uploader. [Uploader](/api/uploader#recording-metadata)                    |
+| `meta`                         | Same           | [Uploader](/api/uploader#recording-metadata)                                                                  |
+| `autostart`                    | Not applicable | Belongs to a script tag                                                                                       |
+| `jsSource`                     | Not applicable | Belongs to a script tag                                                                                       |
+| `jsEntrypoint`                 | Not applicable | Belongs to a script tag                                                                                       |
+| WebSocket with POST fallback   | Same           | [Decision 0015](/architecture/decisions/0015-uploader-transport-and-queue). [Uploader](/api/uploader#sending) |
+| `sequenceId` on every event    | Same           | [Uploader](/api/uploader#numbering)                                                                           |
+
+The other differences are listed on the [uploader page](/api/uploader#differences-from-rrweb).
 
 ## Events
 

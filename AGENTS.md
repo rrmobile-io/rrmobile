@@ -69,7 +69,7 @@ apps/           example apps for testing the SDKs, one folder per <platform>-<va
 - `pnpm docs:build` builds the publishable site. Pages with `status: draft` are left out.
 - `pnpm format` formats all Markdown files with Prettier; `pnpm format:check` only reports them.
 - `pnpm rrweb:check` compares `specs/api/rrweb-parity.md` with rrweb's recording interface and reports a newer rrweb release. It needs network access.
-- Android SDK, from `sdks/android`, with Android Studio's JDK as `JAVA_HOME`: `./gradlew :recorder:assembleDebug` builds it, `./gradlew :recorder:testDebugUnitTest` runs the unit tests, and `./gradlew :recorder:connectedDebugAndroidTest` runs the instrumented tests on every connected device or emulator.
+- Android SDK, from `sdks/android`, with Android Studio's JDK as `JAVA_HOME`: `./gradlew :recorder:assembleDebug` builds it, `./gradlew :recorder:testDebugUnitTest` runs the unit tests, and `./gradlew :recorder:connectedDebugAndroidTest` runs the instrumented tests on every connected device or emulator. The uploader is the module `:uploader`, with the same three tasks.
 - Converter: `pnpm --filter @rrmobile/converter test` runs its tests and `pnpm --filter @rrmobile/converter typecheck` checks its types.
 - Collector service: `pnpm --filter collector-service dev` starts it at `http://localhost:4100`, and `pnpm --filter collector-service sample` sends it a made-up recording. `apps/collector-service/README.md` has the rest.
 - Build and test commands for the other SDKs are not defined yet. Add them here when each one exists.

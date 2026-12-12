@@ -1,0 +1,217 @@
+---
+title: Uploader
+description: The uploader's calls and options, the recording ID, the events it adds, and how it sends events to a backend with the rrweb Cloud protocol.
+status: draft
+order: 5
+---
+
+# Uploader
+
+An uploader wraps the recorder and sends its events to a backend. It is a separate module, so an app can use the recorder alone ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)). This page defines the uploader for the rrweb Cloud protocol.
+
+The model is `@rrweb/browser-client` at the rrweb release that [rrweb parity](/api/rrweb-parity#tracked-release) tracks. The uploader has the same calls and options and sends the same messages, wherever they make sense in an app. [Differences from rrweb](#differences-from-rrweb) lists where it does not. How it sends, and what it does not do yet, was chosen in [decision 0015](/architecture/decisions/0015-uploader-transport-and-queue).
+
+## Calls
+
+| Call                           | What it does                                                               |
+| ------------------------------ | -------------------------------------------------------------------------- |
+| `start(options)`               | Starts the recorder and starts sending its events                          |
+| `stop(resetRecordingId)`       | Stops the recorder and closes the recording                                |
+| `getRecordingId()`             | Returns the [recording ID](#recording-id)                                  |
+| `addCustomEvent(tag, payload)` | Adds a [custom event](/api/recorder#addcustomevent)                        |
+| `addAnnotation(annotation)`    | Adds an [annotation](/api/recorder#addannotation)                          |
+| `addMeta(payload)`             | Adds to the [recording's metadata](#recording-metadata)                    |
+| `addPageviewMeta(payload)`     | Adds metadata for the current screen, as a custom event of `pageview-meta` |
+
+### start
+
+1. `start` MUST start the recorder with the [record options](#options) it was given and with its own `emit`.
+2. When the uploader is already started, `start` MUST first stop it as `stop(false)` does, and then start again.
+3. `start` MUST NOT throw. When it cannot start, for example because `serverUrl` is not a URL, it reports the error to `errorHandler` and records nothing.
+4. An app that uses the uploader does not call the recorder's `record` itself. Only one recording can be active ([Recorder](/api/recorder#starting)).
+
+### stop
+
+1. `stop` MUST stop the recorder, send a [close event](#events-the-uploader-adds) and then send what is still in the [queue](#sending), once.
+2. `stop(true)` forgets the recording ID. The next `start` begins a new recording, numbered from 0.
+3. `stop(false)` keeps the recording ID and the numbering. The next `start` in the same process carries on with the same recording.
+4. `stop` discards custom events and annotations that are still [waiting for the recording to start](#before-the-recording-starts).
+5. `stop` without a started uploader does nothing, except that `stop(true)` still forgets the recording ID.
+
+### addCustomEvent and addAnnotation
+
+1. While the recorder is recording, these calls are the recorder's own calls.
+2. Before that, the uploader keeps them. See [Before the recording starts](#before-the-recording-starts).
+
+### addMeta and addPageviewMeta
+
+1. `payload` is a list of names with values. A value is a string, a number or a boolean.
+2. `addMeta(payload)` is `addCustomEvent("recording-meta", payload)`. The backend merges the payload into the recording's metadata.
+3. `addPageviewMeta(payload)` is `addCustomEvent("pageview-meta", payload)`. In an app it describes the current [screen](/api/recorder#screens).
+
+## Options
+
+`start` takes the uploader's own options and every [record option](/api/options).
+
+| Option           | Type                                     | Default    | What it does                                                                                                 |
+| ---------------- | ---------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------ |
+| `serverUrl`      | string                                   | required   | Where events are sent. See [Addresses](#addresses)                                                           |
+| `publicApiKey`   | string                                   | required   | The backend's public, write-only key. Sent with every request                                                |
+| `meta`           | names with values                        | empty      | Added to the [recording's metadata](#recording-metadata) when the recording starts                           |
+| `includePii`     | boolean                                  | `false`    | The recorder's [`includePii`](/api/options#metadata). It also decides what the uploader puts in the metadata |
+| `emit`           | `(event, isCheckout: boolean) → nothing` | none       | Also receives every event of the recorder, after the uploader has numbered it                                |
+| `sessionTimeout` | number of milliseconds                   | `1800000`  | Time in the background after which the app's return starts a new recording                                   |
+| `maxQueueBytes`  | number of bytes                          | `10000000` | The most the [queue](#queue-limit) may hold                                                                  |
+
+1. `emit` is optional here, because the uploader supplies the recorder's `emit` itself.
+2. `sessionTimeout` and `maxQueueBytes` are rrmobile's own.
+3. Every other record option is passed to the recorder unchanged. Uploader errors go to the record option `errorHandler`.
+
+## Recording ID
+
+1. The recording ID is a random UUID, written in lowercase with hyphens. The uploader makes it; the app cannot supply one.
+2. `getRecordingId()` returns the current recording ID. When there is none it makes one, and the next `start` uses it.
+3. The recording ID is kept in memory. A new process of the app always begins a new recording.
+4. When the app returns to the foreground after more than `sessionTimeout` in the background, the uploader MUST begin a new recording before it sends anything else:
+   1. it sends a `close-permanent` event to the old recording, with the time the app went to the background, and sends what the old recording's queue still holds, once;
+   2. it makes a new recording ID and numbers its events from 0;
+   3. it sends the [recording's metadata](#recording-metadata) again;
+   4. the [lifecycle event](/api/recorder#app-lifecycle) for the return, and the checkout the recorder takes after it, are the first events of the new recording.
+5. The uploader learns that the app went to the background, and that it returned, from the recorder's lifecycle events.
+
+## Events the uploader adds
+
+The uploader sends every event the recorder emits. It adds these, each a [custom event](/format/events#custom):
+
+| Tag               | Payload                                         | When                                               |
+| ----------------- | ----------------------------------------------- | -------------------------------------------------- |
+| `recording-meta`  | The [recording's metadata](#recording-metadata) | First, each time `start` or a new recording begins |
+| `close-permanent` | `{}`                                            | `stop(true)`, and a recording that timed out       |
+| `close-temporary` | `{}`                                            | `stop(false)`                                      |
+
+1. A close event is sent only when the recorder emitted at least one event since `start`.
+2. The uploader's own events do not pass through record plugins and are not passed to the `emit` option, as in rrweb.
+
+### Numbering
+
+1. Every event the uploader sends carries a top-level `sequenceId`: its place in the recording, counting from 0 with no number left out.
+2. A `recording-meta` event has no `sequenceId`, whether it comes from the uploader or from `addMeta`. A backend stores metadata apart from the recording's events.
+3. An event is numbered before the `emit` option sees it and before anything is sent. The `emit` option receives the number with the event.
+4. Numbering carries on after `stop(false)` and starts again from 0 for a new recording ID.
+5. Numbers, not timestamps, give the order of a recording. Events can share a timestamp, and an upload that is tried again can arrive after newer events.
+
+### Recording metadata
+
+The payload of the first `recording-meta` event, in this order. A later entry replaces an earlier one with the same name.
+
+| Name               | Value                                                              | Sent                                    |
+| ------------------ | ------------------------------------------------------------------ | --------------------------------------- |
+| `domain`           | The app's ID: the application ID on Android, the bundle ID on iOS  | Always                                  |
+| `includePii`       | The `includePii` option                                            | Always                                  |
+| `recordingId`      | The recording ID                                                   | When `serverUrl` has no `{recordingId}` |
+| `visitor`          | A random UUID that the uploader keeps in the app's private storage | With `includePii`                       |
+| `timezone`         | The device's time zone, such as `Europe/Berlin`                    | With `includePii`                       |
+| `language`         | The user's first language, such as `en-US`                         | With `includePii`                       |
+| `screenWidth`      | The screen's width in [points](/glossary)                          | With `includePii`                       |
+| `screenHeight`     | The screen's height in points                                      | With `includePii`                       |
+| `devicePixelRatio` | Pixels per point                                                   | With `includePii`                       |
+| the `meta` option  | Each of its entries                                                | Always                                  |
+| `recordVersion`    | The uploader's version                                             | Always                                  |
+
+1. `includePii: false` tells the backend not to store the sender's network address or device details either.
+2. The `visitor` value stays the same until the app's data is cleared. Without `includePii` the uploader MUST NOT create or read it.
+
+### Before the recording starts
+
+1. `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta` MAY be called before `start`, and after `start` while the recorder has not emitted its first full snapshot.
+2. The uploader MUST keep each such call with the time of the call, and a copy of its payload as it was then.
+3. Right after the recorder's first full snapshot the uploader MUST emit the kept events in the order of the calls, with their own timestamps. They are numbered and reach the `emit` option like any other event, but do not pass through record plugins.
+
+## Sending
+
+### Addresses
+
+1. `{recordingId}` in `serverUrl` is replaced by the recording ID. When `serverUrl` has no `{recordingId}`, the uploader adds the query parameter `recordingId` instead.
+2. The WebSocket address is `serverUrl` with `http` read as `ws` and `https` as `wss`, and with the query parameter `token` set to `publicApiKey`.
+3. The POST address is `serverUrl` without a `/ws` at the end of its path, and without `token`.
+4. The usual form is `https://host/recordings/{recordingId}/events/ws`.
+
+### WebSocket
+
+1. The uploader opens the WebSocket when the recorder emits its first event, not at `start`.
+2. Each event is one text message: the event as JSON.
+3. While the socket is not open, events wait in the queue. When it opens, the uploader sends the queue in order.
+4. When the socket fails or is closed by the backend, the uploader opens it again after a wait. The first wait is between 0.5 and 1.5 seconds, chosen at random; each next wait is twice as long, up to 64 times the first.
+5. When the backend sends a message that is JSON with `"type": "error"`, or with `"type": "upstream-result"` and no true `ok`, the uploader MUST stop sending over that socket. Events then wait in the queue and go out by POST. Any other message is ignored.
+6. An event whose JSON is longer than 1,000,000 characters is never sent over the socket. It is sent in a POST of its own, once.
+
+### POST
+
+```text
+POST <POST address>
+Content-Type: application/x-ndjson
+Authorization: Bearer <publicApiKey>
+
+<event as JSON>
+<event as JSON>
+```
+
+1. The uploader looks at the queue 5 seconds after an event enters it, and again after each wait in rule 3. When the socket is open and usable, the queue is sent over it. Otherwise the queue is sent by POST.
+2. One request carries events from the front of the queue, in order, up to 65,000 bytes. An event that is larger than that goes in a request of its own. Requests follow each other until the queue is empty; an event that enters the queue meanwhile goes out with them.
+3. Any `2xx` answer means the events were accepted. Anything else, an error or no answer within 30 seconds means they were not: they go back to the front of the queue and the wait before the next look doubles, up to 60 seconds. A request that succeeds sets the wait back to 5 seconds.
+4. The numbers 5 seconds, 60 seconds, 30 seconds and 65,000 bytes are rrweb's. They are kept so that a backend sees the same requests from an app as from a web page.
+
+### Queue limit
+
+rrweb's client has no limit. An app can be without a network for hours, so the uploader has one.
+
+1. The queue MUST NOT hold more than `maxQueueBytes` of JSON. An event is always accepted into an empty queue, whatever its size.
+2. An event that would take the queue over the limit is dropped, and so is every event after it. The uploader reports the loss to `errorHandler` once. What the queue already holds is kept: it is the recording up to the gap, and it can be replayed.
+3. A `recording-meta` event is never dropped.
+4. When the queue has been sent, the uploader asks the recorder for a full snapshot. It accepts events again from the next [meta event](/format/events#meta), so what is sent after the gap can be replayed too.
+5. Dropped events keep their `sequenceId`, so the backend can see that events are missing.
+
+### In the background
+
+1. When the app goes to the background the uploader MUST send what the queue holds: over the socket when it is open and usable, otherwise by POST at once.
+2. It then closes the socket. The uploader holds no WebSocket while the app is in the background.
+3. It keeps sending by POST until the queue is empty, and then does nothing until the next event.
+4. The socket is opened again with the first event after the app returns. A backend that stopped the socket (rule 5 of [WebSocket](#websocket)) is tried again then.
+
+### What can be lost
+
+1. Events in the queue when the app's process ends.
+2. Events that were handed to a WebSocket that then broke. The protocol has no acknowledgment.
+3. Events dropped by the [queue limit](#queue-limit), an event of over 1,000,000 characters whose one POST failed, and what the one attempt after `stop` or after a timed-out recording could not send.
+
+A queue on disk would close the first and the third ([decision 0015](/architecture/decisions/0015-uploader-transport-and-queue)). It is planned and not specified.
+
+## Errors
+
+1. The uploader MUST NOT throw into the app and MUST NOT crash it ([principle 5](/principles)).
+2. A wrong option, a lost queue and a failure inside the uploader are reported to `errorHandler`.
+3. A request that fails is not reported to `errorHandler`, because it is tried again. The uploader writes it to the platform's log, as rrweb writes it to the console.
+
+## Differences from rrweb
+
+| `@rrweb/browser-client`                                    | rrmobile                                                                                                                                              |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `serverUrl` defaults to rrweb Cloud                        | Required. rrweb Cloud does not replay the wireframe format                                                                                            |
+| `autostart`, `jsSource`, `jsEntrypoint`                    | Not applicable. They belong to a script tag                                                                                                           |
+| `recordCommitHash`, `jsSource`, `jsEntrypoint` metadata    | Not sent                                                                                                                                              |
+| `domain` is the page's host name                           | The app's ID                                                                                                                                          |
+| `title` and `referrer` in the meta event                   | Not applicable. The meta event carries the [screen name](/format/events#meta)                                                                         |
+| `page-hidden` and `page-visible` custom events             | Not sent. The recorder's [lifecycle events](/api/recorder#app-lifecycle) say the same                                                                 |
+| Stops the recorder when the page is frozen                 | The recorder stops observing in the background by itself                                                                                              |
+| The recording ID lives as long as the browser tab          | As long as the process, and no longer than `sessionTimeout` in the background ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)) |
+| The visitor ID is a cookie that lasts a year               | A value in the app's private storage                                                                                                                  |
+| No limit on the queue                                      | `maxQueueBytes`                                                                                                                                       |
+| A POST that takes over 30 seconds is left running          | It is cancelled and its events are sent again                                                                                                         |
+| `emit` may be the name of a global function                | A function only                                                                                                                                       |
+| Sets `slimDOMOptions`, `maskAllInputs`, `inlineStylesheet` | Not needed. The recorder's defaults already mask every input ([decision 0007](/architecture/decisions/0007-default-masking))                          |
+
+## Not in this version
+
+- A queue on disk, so that events survive the end of the process and a long time without a network.
+- Compression.
+- An option to send only on an unmetered network.

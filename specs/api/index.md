@@ -16,6 +16,7 @@ Every SDK exposes the same capabilities, written in the way that is natural for 
 | [Options](/api/options)           | Every option `record` accepts, with its type and default                                     |
 | [Privacy](/api/privacy)           | Block, ignore, mask and unmask, by marker, selector, keyword and pattern                     |
 | [Plugins](/api/plugins)           | Record plugins, and how uploaders differ from them                                           |
+| [Uploader](/api/uploader)         | The uploader's calls and options, the recording ID, and how events are sent to a backend     |
 | [rrweb parity](/api/rrweb-parity) | Every part of rrweb's recording interface, and what rrmobile does with it                    |
 
 ## Fixed by decisions
@@ -27,10 +28,7 @@ Every SDK exposes the same capabilities, written in the way that is natural for 
 5. The API follows rrweb's `record` API, with mobile names where rrweb's name only fits a mouse or a web page ([0010](/architecture/decisions/0010-api-follows-rrweb-record), draft).
 6. Events have rrweb's envelope and numbers ([0011](/architecture/decisions/0011-rrweb-event-envelope), draft).
 7. An uploader is a separate module that wraps the recorder. It owns the recording ID, and the recorder has none ([0012](/architecture/decisions/0012-uploader-wraps-recorder), draft).
-
-## Not specified yet
-
-- The uploader's API page. It is listed in [Open questions](/open-questions).
+8. The uploader sends over a WebSocket and falls back to POST, from a queue in memory ([0015](/architecture/decisions/0015-uploader-transport-and-queue), draft).
 
 ## How this section is organized
 

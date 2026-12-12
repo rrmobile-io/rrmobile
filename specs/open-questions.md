@@ -21,14 +21,10 @@ If a task depends on one of these, stop and ask the project owner. When a questi
 5. Minimum versions: Compose, iOS, Flutter and React Native. Each is chosen with that platform's prototype, when work on its SDK starts.
 6. Performance budget: how much CPU, memory and data may recording use? The Compose prototype measures the example app first; the project owner sets the limits from those numbers.
 
-## Delivery
-
-7. The uploader's API and behavior. It follows `@rrweb/browser-client` and the rrweb Cloud protocol ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)); its calls, its options, and how it batches, compresses, retries and stores events while offline are not written down.
-
 ## Project
 
-8. Final name and package names for each SDK. `rrmobile` is a working name ([decision 0014](/architecture/decisions/0014-versions-license-and-working-name)); the final names are chosen before the first release.
+7. Final name and package names for each SDK. `rrmobile` is a working name ([decision 0014](/architecture/decisions/0014-versions-license-and-working-name)); the final names are chosen before the first release.
 
 ## API
 
-9. Do `sampling.scroll` and `sampling.input` work apart from `sampling.mutation`? The Android SDK finds scroll positions, input values and focus by the same reading of the UI that finds UI changes, so it never records them more often than `sampling.mutation` allows ([Android](/platforms/android#how-the-ui-is-observed)). Recording them more often means reading the UI more often. The project owner decides whether the [options](/api/options#sampling) should require it.
+8. Do `sampling.scroll` and `sampling.input` work apart from `sampling.mutation`? The Android SDK finds scroll positions, input values and focus by the same reading of the UI that finds UI changes, so it never records them more often than `sampling.mutation` allows ([Android](/platforms/android#how-the-ui-is-observed)). Recording them more often means reading the UI more often. The project owner decides whether the [options](/api/options#sampling) should require it.

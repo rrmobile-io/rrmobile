@@ -114,12 +114,12 @@ function readInterface(src, version, strict) {
     'incremental sources': members(block(src.types, /export enum IncrementalSource \{/)),
     interactions: members(block(src.types, /export enum MouseInteractions \{/)),
     'annotation types': annotation ? all(annotation[1], /type: '(\w+)'/g) : null,
-    // Not checked for coverage: the uploader's page is not written yet.
+    // The uploader's model. specs/api/uploader.md is written against it.
     'browser-client options': src.client ? keys(block(src.client, /export type clientConfig = \{/)) : [],
     'browser-client calls': src.client ? all(src.client, /^export (?:async )?function (\w+)|^export const (\w+)/gm) : [],
   }
   for (const [name, list] of Object.entries(lists)) {
-    if (list && (list.length > 0 || name.startsWith('browser-client'))) continue
+    if (list && list.length > 0) continue
     if (strict)
       fail(`Could not read the ${name} of rrweb ${version}. rrweb changed how they are written; update the parsing in this script.`)
     unreadable.push(name)
@@ -183,7 +183,6 @@ const trackedLists = await fetchInterface(tracked, true)
 const missing = []
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 for (const [list, names] of Object.entries(trackedLists)) {
-  if (list.startsWith('browser-client')) continue
   const prefix = list === 'record methods' ? 'record\\.' : ''
   for (const name of names) {
     if (!new RegExp('`' + prefix + escape(name) + '(?![\\w-])').test(page)) missing.push({ list, name })

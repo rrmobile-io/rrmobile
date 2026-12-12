@@ -23,3 +23,4 @@ dependencyResolutionManagement {
 // "rrmobile" is a working name (decision 0014). Nothing here is published.
 rootProject.name = "rrmobile-android"
 include(":recorder")
+include(":uploader")
