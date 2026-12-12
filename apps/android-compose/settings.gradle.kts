@@ -28,5 +28,6 @@ include(":app")
 includeBuild("../../sdks/android") {
     dependencySubstitution {
         substitute(module("com.example.rrmobile:recorder")).using(project(":recorder"))
+        substitute(module("com.example.rrmobile:uploader")).using(project(":uploader"))
     }
 }

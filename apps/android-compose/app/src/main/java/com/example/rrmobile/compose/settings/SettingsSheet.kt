@@ -11,15 +11,14 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -31,14 +30,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.rrmobile.compose.catalog.sdk.RecordingControls
+import com.example.rrmobile.compose.sdk.Recording
 import java.util.Locale
 
 /**
  * Settings and SDK panel, reachable from every screen.
- * The theme controls work now. The SDK controls are placeholders until sdks/android exists.
+ * The SDK panel holds the controls a tester wants on any screen: the state of the recording,
+ * the buttons of SDK-01, and a custom event. The rest is in the catalog's SDK section.
  */
 @Composable
-fun SettingsSheet(onDismiss: () -> Unit) {
+fun SettingsSheet(onDismiss: () -> Unit, onOpenSdkControls: () -> Unit) {
     val state = LocalAppSettings.current
     val settings = state.settings
     // Opens straight to full height: the partially expanded stop is left out.
@@ -121,38 +123,28 @@ fun SettingsSheet(onDismiss: () -> Unit) {
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(text = "SDK not connected", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "This app does not use the Android SDK yet. These controls turn on when it is connected to sdks/android.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                RecordingControls(modifier = Modifier.padding(16.dp))
             }
             Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Button(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("SDK-01-start"),
-                ) {
-                    Text(text = "Start recording")
-                }
                 OutlinedButton(
-                    onClick = {},
-                    enabled = false,
+                    onClick = { Recording.sendDemoEvent() },
                     modifier = Modifier
                         .weight(1f)
                         .testTag("SDK-04-custom-event"),
                 ) {
                     Text(text = "Custom event")
+                }
+                OutlinedButton(
+                    onClick = onOpenSdkControls,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("SETTINGS-sdk-controls"),
+                ) {
+                    Text(text = "All SDK controls")
                 }
             }
             Spacer(Modifier.height(24.dp))

@@ -7,12 +7,19 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Google Maps key (decision 17). It is read from local.properties, which is never committed.
-// Without it the store locator shows a "no map key" notice instead of the map.
-val mapsApiKey: String = Properties().apply {
+// local.properties is never committed. It may hold two things for this app.
+val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
-}.getProperty("MAPS_API_KEY", "").trim()
+}
+
+// Google Maps key (decision 17). Without it the store locator shows a "no map key" notice
+// instead of the map.
+val mapsApiKey: String = localProperties.getProperty("MAPS_API_KEY", "").trim()
+
+// Where recordings are sent: the collector service of this repo. `adb reverse tcp:4100 tcp:4100`
+// makes the development machine's port 4100 the device's own localhost.
+val collectorUrl: String = localProperties.getProperty("COLLECTOR_URL", "http://localhost:4100").trim().trimEnd('/')
 
 android {
     namespace = "com.example.rrmobile.compose"
@@ -32,6 +39,7 @@ android {
 
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
         buildConfigField("boolean", "HAS_MAPS_KEY", mapsApiKey.isNotEmpty().toString())
+        buildConfigField("String", "COLLECTOR_URL", "\"$collectorUrl\"")
     }
 
     buildTypes {
@@ -67,7 +75,9 @@ kotlin {
 
 dependencies {
     // The Android SDK under test, built from sdks/android (see settings.gradle.kts).
+    // The uploader brings the recorder with it; the recorder is named for the markers.
     implementation("com.example.rrmobile:recorder")
+    implementation("com.example.rrmobile:uploader")
 
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)

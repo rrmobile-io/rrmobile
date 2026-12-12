@@ -56,6 +56,7 @@ import com.example.rrmobile.compose.R
 import com.example.rrmobile.compose.catalog.components.Caption
 import com.example.rrmobile.compose.catalog.components.Element
 import com.example.rrmobile.compose.shop.data.DemoImages
+import com.example.rrmobile.rrImageUrl
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 
@@ -136,7 +137,8 @@ internal fun NetworkImages() {
                         contentDescription = "White backpack",
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(8.dp),
+                            .padding(8.dp)
+                            .rrImageUrl(DemoImages.url("catalog-photo-01")),
                         onState = { report(it.label()) },
                     )
                 }
@@ -144,7 +146,7 @@ internal fun NetworkImages() {
                     SubcomposeAsyncImage(
                         model = rememberUncachedRequest("catalog-slow-01"),
                         contentDescription = "Grey picture with the words Slow image",
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().rrImageUrl(DemoImages.url("catalog-slow-01")),
                         loading = {
                             Box(contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                         },
@@ -158,7 +160,7 @@ internal fun NetworkImages() {
                     AsyncImage(
                         model = rememberUncachedRequest("catalog-slow-01"),
                         contentDescription = "Grey picture with the words Slow image",
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().rrImageUrl(DemoImages.url("catalog-slow-01")),
                         placeholder = painterResource(R.drawable.catalog_pattern),
                         onLoading = { report(it.label()) },
                         onSuccess = { report(it.label()) },
@@ -170,7 +172,7 @@ internal fun NetworkImages() {
                     SubcomposeAsyncImage(
                         model = rememberUncachedRequest("catalog-missing-01"),
                         contentDescription = "A picture that cannot be loaded",
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().rrImageUrl(DemoImages.url("catalog-missing-01")),
                         error = {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -201,7 +203,9 @@ internal fun SensitiveUrlImage() {
         id = "GFX-04",
         title = "Network image with a sensitive URL",
         note = "The address of this picture carries a token and a user name in its query string, " +
-            "as signed image addresses do. Both are made up, and the server ignores them.",
+            "as signed image addresses do. Both are made up, and the server ignores them. " +
+            "The app's transformImageUrlFn cuts the query string off before the address is recorded. " +
+            "The text below is ordinary text and is recorded as it is.",
     ) {
         val url = DemoImages.url("catalog-token-01")
         Box(
@@ -216,6 +220,7 @@ internal fun SensitiveUrlImage() {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(8.dp)
+                    .rrImageUrl(url)
                     .testTag("GFX-04-image"),
             )
         }

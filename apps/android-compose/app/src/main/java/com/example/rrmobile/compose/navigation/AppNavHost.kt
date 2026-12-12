@@ -1,12 +1,14 @@
 package com.example.rrmobile.compose.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.rrmobile.compose.catalog.CatalogScreen
 import com.example.rrmobile.compose.catalog.animation.AnimationSectionScreen
@@ -25,10 +27,13 @@ import com.example.rrmobile.compose.catalog.progress.ProgressSectionScreen
 import com.example.rrmobile.compose.catalog.scrolling.CollapsingBarScreen
 import com.example.rrmobile.compose.catalog.scrolling.LongListScreen
 import com.example.rrmobile.compose.catalog.scrolling.ScrollingSectionScreen
+import com.example.rrmobile.compose.catalog.sdk.SdkSectionScreen
+import com.example.rrmobile.compose.catalog.sdk.StressTestScreen
 import com.example.rrmobile.compose.catalog.selection.SelectionSectionScreen
 import com.example.rrmobile.compose.catalog.surfaces.SurfacesSectionScreen
 import com.example.rrmobile.compose.catalog.text.TextSectionScreen
 import com.example.rrmobile.compose.home.HomeScreen
+import com.example.rrmobile.compose.sdk.Recording
 import com.example.rrmobile.compose.settings.SettingsSheet
 import com.example.rrmobile.compose.shop.ShopFlow
 
@@ -48,6 +53,7 @@ object Routes {
     const val CatalogProgress = "catalog/progress"
     const val CatalogGraphics = "catalog/graphics"
     const val CatalogAnimation = "catalog/animation"
+    const val CatalogSdk = "catalog/sdk"
 
     // Demos that need the whole window have a screen of their own, opened from their catalog row.
     const val DemoInsets = "catalog/layout/insets"
@@ -57,12 +63,16 @@ object Routes {
     const val DemoPaneScaffolds = "catalog/navigation/pane-scaffolds"
     const val DemoNavigationCompose = "catalog/navigation/navigation-compose"
     const val DemoNavigation3 = "catalog/navigation/navigation-3"
+    const val DemoStressTest = "catalog/sdk/stress-test"
 }
 
 /**
  * Top-level navigation, built with Navigation Compose.
  * The shop is one destination here and runs its own screens with Navigation 3 (see ShopFlow),
  * so a recorder is tested against both libraries (decision 12).
+ *
+ * The recorder cannot see navigation inside one activity, so each destination's route is given
+ * to it as the screen name. The shop names its own screens (see ShopFlow).
  */
 @Composable
 fun AppNavHost() {
@@ -70,6 +80,7 @@ fun AppNavHost() {
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val openSettings = { showSettings = true }
     val goBack: () -> Unit = { navController.popBackStack() }
+
 
     NavHost(navController = navController, startDestination = Routes.Home) {
         composable(Routes.Home) {
@@ -168,9 +179,33 @@ fun AppNavHost() {
         composable(Routes.CatalogAnimation) {
             AnimationSectionScreen(onBack = goBack, onOpenSettings = openSettings)
         }
+        composable(Routes.CatalogSdk) {
+            SdkSectionScreen(
+                onBack = goBack,
+                onOpenSettings = openSettings,
+                onOpenStressTest = { navController.navigate(Routes.DemoStressTest) },
+            )
+        }
+        composable(Routes.DemoStressTest) {
+            StressTestScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+    }
+
+    // After the NavHost, so the first destination is known in the first composition and the
+    // recording starts with its name, not with the activity's.
+    val entry by navController.currentBackStackEntryAsState()
+    val route = (entry ?: navController.currentBackStackEntry)?.destination?.route
+    SideEffect {
+        if (route != null && route != Routes.Shop) Recording.screen(route)
     }
 
     if (showSettings) {
-        SettingsSheet(onDismiss = { showSettings = false })
+        SettingsSheet(
+            onDismiss = { showSettings = false },
+            onOpenSdkControls = {
+                showSettings = false
+                navController.navigate(Routes.CatalogSdk) { launchSingleTop = true }
+            },
+        )
     }
 }

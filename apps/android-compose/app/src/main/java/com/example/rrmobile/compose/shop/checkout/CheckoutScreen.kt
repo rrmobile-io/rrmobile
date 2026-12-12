@@ -77,6 +77,7 @@ import com.example.rrmobile.compose.shop.data.Address
 import com.example.rrmobile.compose.shop.data.DeliveryOption
 import com.example.rrmobile.compose.shop.data.ShopAccount
 import com.example.rrmobile.compose.shop.data.formatPrice
+import com.example.rrmobile.rrMask
 import kotlinx.coroutines.delay
 
 private enum class Step(val title: String, val next: String) {
@@ -563,9 +564,13 @@ private fun ReviewStep(
             title = if (delivery == DeliveryOption.PickUp) "Billing address" else "Ship to",
             onEdit = { onEdit(Step.Address) },
         ) {
-            Text(text = address.fullName, style = MaterialTheme.typography.bodyLarge)
-            address.lines.forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
-            Text(text = address.phone, style = MaterialTheme.typography.bodyMedium)
+            // Text is recorded as it is unless something says otherwise. A name, an address and
+            // a phone number are what rrMask is for: the recording keeps their place and length.
+            Column(modifier = Modifier.rrMask().testTag("SHP-09-review-address")) {
+                Text(text = address.fullName, style = MaterialTheme.typography.bodyLarge)
+                address.lines.forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
+                Text(text = address.phone, style = MaterialTheme.typography.bodyMedium)
+            }
         }
         ReviewSection(title = "Delivery", onEdit = { onEdit(Step.Delivery) }) {
             Text(text = delivery.title, style = MaterialTheme.typography.bodyLarge)
@@ -575,8 +580,10 @@ private fun ReviewStep(
             )
         }
         ReviewSection(title = "Payment", onEdit = { onEdit(Step.Payment) }) {
-            Text(text = "Card ending in ${card.last4}", style = MaterialTheme.typography.bodyLarge)
-            Text(text = "Expires ${card.expiryText} · ${card.name}", style = MaterialTheme.typography.bodyMedium)
+            Column(modifier = Modifier.rrMask().testTag("SHP-09-review-card")) {
+                Text(text = "Card ending in ${card.last4}", style = MaterialTheme.typography.bodyLarge)
+                Text(text = "Expires ${card.expiryText} · ${card.name}", style = MaterialTheme.typography.bodyMedium)
+            }
         }
         ReviewSection(title = "Items (${shopState.bagCount})", onEdit = null) {
             shopState.bag.forEach { line ->

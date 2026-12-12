@@ -2,7 +2,7 @@
 
 An Android example app built with Jetpack Compose, for testing `sdks/android`. It has two parts: a realistic shop flow, and a catalog of every Compose element.
 
-**Status: batch 5, the whole shop and twelve of the 16 catalog sections.** Builds with no compiler warnings, checked with a build from nothing. Every part listed below was checked on Android 17 (API 37.1) and Android 10 (API 29) emulators: batches 0 to 4 on 2026-12-11, and the four sections of batch 5 on 2026-12-12.
+**Status: batch 5 and the SDK: the whole shop, 13 of the 16 catalog sections, and recording with `sdks/android`.** Builds with no compiler warnings, checked with a build from nothing. Every part listed below was checked on Android 17 (API 37.1) and Android 10 (API 29) emulators: batches 0 to 4 on 2026-12-11, and the four sections of batch 5 and the SDK on 2026-12-12.
 
 - What the app must contain: [`work/android-compose-app/elements.md`](../../work/android-compose-app/elements.md)
 - Decisions, shop screens, photo plan and build batches: [`work/android-compose-app/app-plan.md`](../../work/android-compose-app/app-plan.md)
@@ -11,13 +11,14 @@ An Android example app built with Jetpack Compose, for testing `sdks/android`. I
 
 ## What is in the app so far
 
-| Part           | What works                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Home           | Two entry cards: Shop and Catalog                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Shop           | Every screen: login (SHP-01), sign-up (SHP-02), forgot password (SHP-03), home (SHP-04), product listing (SHP-05), search with filters and search by photo (SHP-06), product details (SHP-07), bag (SHP-08), checkout (SHP-09), profile and settings (SHP-10) and store locator (SHP-11). You can log in or continue as a guest                                                                                                                                                                                                            |
-| Catalog        | The section list, and twelve sections: Text (TXT-01 to TXT-13), Text input (INP-01 to INP-14), Buttons (BTN-01 to BTN-11), Selection controls (SEL-01 to SEL-10), Surfaces and containers (SRF-01 to SRF-11), Layout (LAY-01 to LAY-15), Lists and scrolling (SCR-01 to SCR-15), Navigation and app bars (NAV-01 to NAV-21), Overlays (OVL-01 to OVL-14), Progress and loading (PRG-01 to PRG-04), Images and graphics (GFX-01 to GFX-13), and Animation (ANI-01 to ANI-10). The other 4 sections are listed with the batch that adds them |
-| Settings sheet | Light, dark and system theme; dynamic color; right-to-left layout; font scale                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| SDK panel      | Not working yet. It says "SDK not connected" until this app is connected to `sdks/android`                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Part           | What works                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home           | Two entry cards: Shop and Catalog                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Shop           | Every screen: login (SHP-01), sign-up (SHP-02), forgot password (SHP-03), home (SHP-04), product listing (SHP-05), search with filters and search by photo (SHP-06), product details (SHP-07), bag (SHP-08), checkout (SHP-09), profile and settings (SHP-10) and store locator (SHP-11). You can log in or continue as a guest                                                                                                                                                                                                                                         |
+| Catalog        | The section list, and 13 sections: Text (TXT-01 to TXT-13), Text input (INP-01 to INP-14), Buttons (BTN-01 to BTN-11), Selection controls (SEL-01 to SEL-10), Surfaces and containers (SRF-01 to SRF-11), Layout (LAY-01 to LAY-15), Lists and scrolling (SCR-01 to SCR-15), Navigation and app bars (NAV-01 to NAV-21), Overlays (OVL-01 to OVL-14), Progress and loading (PRG-01 to PRG-04), Images and graphics (GFX-01 to GFX-13), Animation (ANI-01 to ANI-10), and SDK controls (SDK-01 to SDK-07). The other 3 sections are listed with the batch that adds them |
+| Settings sheet | Light, dark and system theme; dynamic color; right-to-left layout; font scale                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| SDK panel      | The state of the recording, with the pause, resume, stop and start buttons of SDK-01, a custom event button, and a button that opens the SDK controls section                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Recording      | The app records itself from the moment it starts and sends the recording to the collector service. See [Recording](#recording)                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 Log-in is pretend: any email with an @ and a password of 6 or more characters works, and the shop then shows the same fake customer. The bag starts with two items, so checkout can be tried at once. At payment, "Use the test card" fills the well-known test number 4242 4242 4242 4242. No order is sent anywhere.
 
@@ -64,7 +65,7 @@ Kotlin support is built into the Android Gradle plugin, so the project does not 
 
 ### Permissions
 
-- **INTERNET.** The shop loads its photos from the internet, and so do catalog rows GFX-03 and GFX-04. Every photo URL is in one file, `shop/data/DemoImages.kt`; change its base URL and paths to use your own photos.
+- **INTERNET.** The shop loads its photos from the internet, and so do catalog rows GFX-03 and GFX-04. The SDK's uploader sends recordings to the collector service. Every photo URL is in one file, `shop/data/DemoImages.kt`; change its base URL and paths to use your own photos.
 - **CAMERA.** Search by photo shows a live camera preview. The app asks for the camera on that screen, when you tap "Allow camera". No picture is taken or saved; the shutter returns fixed results. Catalog row OVL-14 asks for the same permission from its "Ask for the camera" button, only to show the system's permission dialog; it opens no camera.
 
 On Android 10, if the shop's photos stay blank after you installed over an older build of this app, uninstall it and install again. That Android version applies a newly added permission only after a reinstall or a restart.
@@ -78,6 +79,57 @@ MAPS_API_KEY=your-key
 ```
 
 Then build again. Gradle passes the key to the manifest and sets `BuildConfig.HAS_MAPS_KEY`; no code changes.
+
+## Recording
+
+The app uses both modules of `sdks/android`: the recorder and the uploader. `settings.gradle.kts` includes the SDK's build by local path, so a change in `sdks/android` is in the next build of the app.
+
+`RrmobileApplication` starts the uploader when the app starts, and the uploader starts the recorder. Every recording goes to the collector service of this repo. To see one:
+
+1. Start the collector service on the development machine: `pnpm --filter collector-service dev`.
+2. Give the emulator or the phone a way to reach it. Port 4100 of the machine becomes the device's own `localhost`:
+
+   ```bash
+   adb reverse tcp:4100 tcp:4100
+   ```
+
+3. Start the app and use it. Each event is sent as it is made, over the collector's WebSocket.
+4. Open `http://localhost:4100` on the development machine and pick the recording. While it is arriving it opens in the **Live** view, which follows the app less than a second behind.
+
+The forward lasts until the emulator restarts or `adb reverse --remove tcp:4100` is run. Without the collector service the app works as before: the uploader keeps up to 10 MB of events in memory, logs a warning under the tag `rrmobile`, and drops what does not fit.
+
+To send recordings somewhere else, set the address in `apps/android-compose/local.properties` and build again. The app adds `/recordings/{recordingId}/events/ws` to it.
+
+```properties
+COLLECTOR_URL=http://10.0.2.2:4100
+```
+
+`res/xml/network_security_config.xml` allows plain HTTP to `localhost`, `127.0.0.1` and `10.0.2.2` only. Any other address has to be HTTPS. On the Android 17 emulator an app cannot reach `10.0.2.2`, so use `adb reverse` there.
+
+### What the app tells the SDK
+
+All of it goes through one object, `sdk/Recording.kt`, or is a marker on a view. The app has no recording logic of its own.
+
+| What                 | Where                                                                                                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Screen names         | The recorder cannot see navigation inside one activity. `AppNavHost` gives it each route, such as `catalog/text`, and `ShopFlow` gives it each shop screen, such as `shop/bag`. `MainActivity` gives the name again when `SecondActivity` closes |
+| Image addresses      | Every network image carries `rrImageUrl` with the address it was loaded from. The Coil module of the SDK, which would do this by itself, is not built yet                                                                                        |
+| Signed image address | `transformImageUrlFn` cuts the query string off every address, so the made-up token of GFX-04 is not recorded                                                                                                                                    |
+| Unmasked input       | The promo code field of the bag carries `rrUnmask` (decision 16). Every other input is masked, which is the SDK's default                                                                                                                        |
+| Masked text          | The address and the card on the review step of the checkout carry `rrMask`. The profile's personal details carry no marker on purpose: only keyword and pattern masking can hide them                                                            |
+| Blocked views        | The live event log (SDK-05) and the rates of the stress test (SDK-07) carry `rrBlock`. They change because of events, so recording them would add events without end                                                                             |
+| Custom events        | `add-to-bag` from the product page and `order-placed` from the checkout, and `demo-event` from the SDK controls                                                                                                                                  |
+| Errors               | `errorHandler` writes the SDK's errors to the log under `rrmobile-app` and shows the last one in the SDK panel                                                                                                                                   |
+
+The API key the app sends, `public_key_android_compose`, is made up. The collector service stores it and does not check it.
+
+### Exporting a session
+
+SDK-06 writes the current recording to a file, one wireframe-format event per line, which is what `sdks/converter` reads. The screen shows the path. Fetch it with:
+
+```bash
+adb pull /sdcard/Android/data/com.example.rrmobile.compose/files/
+```
 
 ## Building from the command line
 
@@ -99,6 +151,8 @@ The folder has the Gradle wrapper, so no local Gradle install is needed. Run the
 app/src/main/java/com/example/rrmobile/compose/
   MainActivity.kt, RrmobileApp.kt   entry point: settings, theme, navigation. AppFrame, in
                                     RrmobileApp.kt, is what every activity puts its content in
+  RrmobileApplication.kt            starts recording when the app starts
+  sdk/                              Recording.kt, the one place where the app calls the SDK
   navigation/                       routes and the navigation host (Navigation Compose)
   home/                             home screen
   shop/                             the realistic shop flow, one package per screen; its
@@ -111,6 +165,7 @@ app/src/main/java/com/example/rrmobile/compose/
                                     (the page frame) and the demo parts in DemoParts.kt
   catalog/navigation/               the Navigation and app bars section. It also holds the
                                     app's second activity, SecondActivity.kt (row NAV-21)
+  catalog/sdk/                      the SDK controls section and the stress test (SDK-07)
   settings/                         app settings and the settings and SDK sheet
   ui/theme/, ui/components/         colors, type, shapes, shared components
 ```
@@ -132,6 +187,8 @@ app/src/main/java/com/example/rrmobile/compose/
 - Deprecated and experimental Compose APIs are shown on purpose (decision 2 in the plan). Each deprecated use has its own `@Suppress("DEPRECATION")` with a comment, so the build stays free of warnings and a new deprecation still shows up.
 - Shop screens use test tags that start with their screen ID, such as `SHP-01-email`.
 - All data is fake and fixed. No real brands, people or card numbers. Products are in `shop/data/ShopData.kt`; the customer, orders, stores and promo codes are in `shop/data/ShopAccount.kt`.
-- The promo code field is not masked, on purpose (decision 16 in the plan).
+- The promo code field is not masked, on purpose (decision 16 in the plan): it carries `rrUnmask`.
+- Only `sdk/Recording.kt` calls `RRMobile` and `RRMobileUploader`. Other code calls `Recording`, or puts a marker (`rrMask`, `rrUnmask`, `rrBlock`, `rrImageUrl`) on a view. A new network image needs `rrImageUrl`, and a new screen gets its name from its route.
+- The SDK controls section was built before the rest of batch 6, when the app was connected to the SDK. A view that shows what the recorder emits must carry `rrBlock`.
 - The product video is a silent clip made for this app (`res/raw/product_clip.mp4`), the size guide is a bundled page (`assets/size_guide.html`), and the order confirmation animation is a Lottie file made for this app (`res/raw/order_confirmed.json`).
 - Icons are vector drawables in `res/drawable`. The app does not depend on an icon library.

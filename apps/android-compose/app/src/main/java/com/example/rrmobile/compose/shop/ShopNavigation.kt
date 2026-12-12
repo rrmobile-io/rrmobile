@@ -5,6 +5,7 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -21,6 +22,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
+import com.example.rrmobile.compose.sdk.Recording
 import com.example.rrmobile.compose.shop.bag.BagScreen
 import com.example.rrmobile.compose.shop.checkout.CheckoutScreen
 import com.example.rrmobile.compose.shop.data.Order
@@ -98,6 +100,23 @@ sealed interface ShopKey : NavKey {
 
 /** The four destinations of the shop's bottom navigation bar (NAV-06). */
 enum class ShopTab { Home, Search, Bag, Profile }
+
+/** The name the recorder gets for a shop screen, such as "shop/details". */
+private val ShopKey.screenName: String
+    get() = "shop/" + when (this) {
+        ShopKey.Login -> "login"
+        ShopKey.SignUp -> "sign-up"
+        ShopKey.ForgotPassword -> "forgot-password"
+        ShopKey.Home -> "home"
+        is ShopKey.Listing -> "listing"
+        is ShopKey.Details -> "details"
+        is ShopKey.Search -> "search"
+        ShopKey.PhotoSearch -> "photo-search"
+        ShopKey.Bag -> "bag"
+        ShopKey.Checkout -> "checkout"
+        ShopKey.Profile -> "profile"
+        is ShopKey.StoreLocator -> "store-locator"
+    }
 
 /** One row of the bag: a product in one colour and size. */
 @Immutable
@@ -215,6 +234,7 @@ class ShopState {
         // A guest's order is not kept in the account's order list.
         if (signedIn) orders.add(0, order)
         lastOrder = order
+        Recording.event("order-placed", mapOf("order" to order.number, "items" to order.itemCount, "total" to total))
         bag.clear()
         promoCode = null
         return order
@@ -260,6 +280,11 @@ fun ShopFlow(
     onOpenSettings: () -> Unit,
 ) {
     val backStack = rememberNavBackStack(ShopKey.Login)
+    // The recorder cannot see Navigation 3 either: the key on top names the screen.
+    val top = backStack.lastOrNull()
+    LaunchedEffect(top) {
+        if (top is ShopKey) Recording.screen(top.screenName)
+    }
     // retain, not remember: the bag must survive rotation, but not a new launch.
     val shopState = retain { ShopState() }
 

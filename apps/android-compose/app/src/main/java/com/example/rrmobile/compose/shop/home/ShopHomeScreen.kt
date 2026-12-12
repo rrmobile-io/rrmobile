@@ -65,6 +65,7 @@ import com.example.rrmobile.compose.shop.components.ShopWordmark
 import com.example.rrmobile.compose.shop.data.DemoImages
 import com.example.rrmobile.compose.shop.data.ShopAccount
 import com.example.rrmobile.compose.shop.data.ShopData
+import com.example.rrmobile.rrImageUrl
 
 private data class Hero(val slot: String, val kicker: String, val title: String, val categoryId: String)
 
@@ -222,7 +223,8 @@ private fun HeroCarousel(onOpenListing: (String?) -> Unit) {
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = 8.dp, bottom = 56.dp),
+                    .padding(top = 8.dp, bottom = 56.dp)
+                    .rrImageUrl(DemoImages.url(hero.slot)),
             )
             Box(
                 modifier = Modifier
@@ -291,7 +293,8 @@ private fun CategoryChips(selected: String?, onSelect: (String?) -> Unit) {
                         modifier = Modifier
                             .size(FilterChipDefaults.IconSize + 4.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                            .rrImageUrl(DemoImages.url(category.imageSlot)),
                     )
                 },
                 modifier = Modifier.testTag("SHP-04-category-${category.id}"),

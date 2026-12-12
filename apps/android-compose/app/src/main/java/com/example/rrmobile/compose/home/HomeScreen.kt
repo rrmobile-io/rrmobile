@@ -87,11 +87,11 @@ fun HomeScreen(
 
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Batch 5. The shop is complete. The catalog has twelve of its 16 sections: text, " +
-                    "text input, buttons, selection controls, surfaces and containers, layout, lists " +
-                    "and scrolling, navigation and app bars, overlays, progress and loading, images " +
-                    "and graphics, and animation. Everything uses fake data. Shop photos load from " +
-                    "the network.",
+                text = "Batch 5, and the SDK. The shop is complete. The catalog has 13 of its 16 sections: " +
+                    "text, text input, buttons, selection controls, surfaces and containers, layout, " +
+                    "lists and scrolling, navigation and app bars, overlays, progress and loading, " +
+                    "images and graphics, animation, and SDK controls. The app records itself from " +
+                    "the moment it starts. Everything uses fake data. Shop photos load from the network.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

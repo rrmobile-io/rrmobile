@@ -40,6 +40,7 @@ import com.example.rrmobile.compose.shop.LocalShopState
 import com.example.rrmobile.compose.shop.data.Product
 import com.example.rrmobile.compose.shop.data.formatPrice
 import com.example.rrmobile.compose.shop.sharedPhotoModifier
+import com.example.rrmobile.rrImageUrl
 import java.util.Locale
 
 /** A text wordmark with an accent dot. The shop has no real name yet (decision 19). */
@@ -62,6 +63,9 @@ fun ShopWordmark(modifier: Modifier = Modifier) {
 /**
  * A network image (GFX-03) loaded with Coil. The product renders have transparent backgrounds,
  * so they sit on a soft backdrop that also shows while the image loads or when it fails.
+ *
+ * The recorder never reads pixels, so every network image in the app tells it the address the
+ * picture came from, with rrImageUrl. A replay then loads the picture from that address.
  */
 @Composable
 fun ShopImage(
@@ -82,7 +86,8 @@ fun ShopImage(
             contentScale = contentScale,
             modifier = imageModifier
                 .fillMaxSize()
-                .padding(imagePadding),
+                .padding(imagePadding)
+                .rrImageUrl(url),
         )
     }
 }

@@ -69,6 +69,7 @@ import com.example.rrmobile.compose.shop.components.ShopTabBar
 import com.example.rrmobile.compose.shop.data.DemoImages
 import com.example.rrmobile.compose.shop.data.ShopAccount
 import com.example.rrmobile.compose.shop.data.formatPrice
+import com.example.rrmobile.rrUnmask
 import kotlinx.coroutines.launch
 
 /**
@@ -326,7 +327,7 @@ private fun FreeDeliveryHint(subtotal: Int, modifier: Modifier = Modifier) {
  * INP-01: a filled text field for a promo code, with an Apply button at its end.
  *
  * Unmasked on purpose (decision 16): a promo code is not private, so this field is the place to
- * try the SDK's per-field unmask API. Until the SDK exists, this comment is all the field carries.
+ * try the SDK's per-field unmask API. The field carries rrUnmask, so what is typed is recorded as it is.
  */
 @Composable
 private fun PromoCodeField(modifier: Modifier = Modifier) {
@@ -391,6 +392,7 @@ private fun PromoCodeField(modifier: Modifier = Modifier) {
                 keyboardActions = KeyboardActions(onDone = { apply() }),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .rrUnmask()
                     .testTag("SHP-08-promo"),
             )
         }

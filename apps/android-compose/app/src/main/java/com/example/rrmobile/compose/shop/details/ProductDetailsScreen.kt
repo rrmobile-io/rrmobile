@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.rrmobile.compose.R
+import com.example.rrmobile.compose.sdk.Recording
 import com.example.rrmobile.compose.shop.LocalShopState
 import com.example.rrmobile.compose.shop.ShopState
 import com.example.rrmobile.compose.shop.components.FavoriteToggle
@@ -89,6 +90,7 @@ import com.example.rrmobile.compose.shop.data.ShopData
 import com.example.rrmobile.compose.shop.data.formatPrice
 import com.example.rrmobile.compose.shop.home.BagIcon
 import com.example.rrmobile.compose.shop.sharedPhotoModifier
+import com.example.rrmobile.rrImageUrl
 import kotlinx.coroutines.launch
 
 private const val RELATED_FROM = "details-related"
@@ -138,6 +140,7 @@ fun ProductDetailsScreen(
             }
             val added = quantity
             val lineId = shopState.addToBag(product.number, product.colors[colorIndex].name, chosenSize, added)
+            Recording.event("add-to-bag", mapOf("productNumber" to product.number, "quantity" to added))
             val result = snackbarHostState.showSnackbar(
                 message = "Added $added × ${product.name} ($chosenSize) to your bag.",
                 actionLabel = "Undo",
@@ -491,7 +494,8 @@ private fun ReviewItem(review: Review) {
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .rrImageUrl(DemoImages.url(review.avatarSlot)),
             )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {

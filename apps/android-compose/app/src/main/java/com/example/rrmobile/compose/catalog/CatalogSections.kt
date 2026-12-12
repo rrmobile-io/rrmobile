@@ -33,5 +33,5 @@ val CatalogSections = listOf(
     CatalogSection(code = "GES", title = "Gestures and input", elements = 11, batch = 6),
     CatalogSection(code = "PLC", title = "Content with no structure", elements = 9, batch = 6),
     CatalogSection(code = "THM", title = "Theme and conditions", elements = 7, batch = 6),
-    CatalogSection(code = "SDK", title = "SDK controls", elements = 7, batch = 6),
+    CatalogSection(code = "SDK", title = "SDK controls", elements = 7, batch = 6, route = Routes.CatalogSdk),
 )
