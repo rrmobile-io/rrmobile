@@ -66,4 +66,4 @@ Things v1 does in a simple way on purpose, and that are expected to change.
 
 ## Not designed yet
 
-- The exact look of placeholders and controls in a replay.
+- The exact look of placeholders, and of controls that hold nothing, in a replay.

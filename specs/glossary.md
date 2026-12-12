@@ -14,6 +14,7 @@ order: 3
 | **Wireframe format**     | The schema of the events every SDK emits. Defined in [Wireframe format](/format/).                                                                                               |
 | **Converter**            | The program that turns wireframe-format events into rrweb events for replay.                                                                                                     |
 | **Placeholder**          | A labelled box of the right size that stands in for content with no structure to record, such as a map, a video or a camera preview.                                             |
+| **Drawing**              | A picture recorded as paths with their colours: a vector drawing such as an icon, or what a view draws in code. See [Drawings](/format/wireframes#drawings).                     |
 | **Masking**              | Replacing recorded content with a neutral stand-in so the real value never leaves the device.                                                                                    |
 | **Callback**             | The function an app gives the SDK to receive events as they are produced. In the SDK API it is the `emit` option.                                                                |
 | **Uploader plugin**      | A separate module that wraps the recorder, supplies `emit`, creates the recording ID and sends events to a backend. Also called an uploader. It is not a record plugin.          |
