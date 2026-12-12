@@ -1,5 +1,6 @@
 package com.example.rrmobile.internal
 
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.geometry.Offset
@@ -10,6 +11,7 @@ import androidx.compose.ui.layout.ModifierInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.IntSize
 import com.example.rrmobile.MarkerElement
 
 /**
@@ -39,6 +41,8 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
 
     /** [main] is the window whose size is the size of the root wireframe. */
     fun walk(windows: List<View>, main: View): Wireframe {
+        walks++
+        still = false
         main.getLocationOnScreen(location)
         val originX = location[0]
         val originY = location[1]
@@ -58,6 +62,10 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
             addComposeRoots(window, wireframe, windowX, windowY)
             root.add(wireframe)
         }
+        // Frames kept for views this reading did not reach are let go: such a view is read again
+        // when it comes back, and what is kept does not hold on to views that are gone.
+        held.values.removeAll { it.seen != walks }
+        drawnBefore.values.removeAll { it.seen != walks }
         return root
     }
 
@@ -71,7 +79,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
             view.getLocationOnScreen(location)
             val x = (location[0] - windowX).toFloat()
             val y = (location[1] - windowY).toFloat()
-            node(ComposeInternals.rootOf(view), null, null, x, y, Wireframe.MASK_DEFAULT, false, false)?.let(into::add)
+            node(ComposeInternals.rootOf(view), null, null, x, y, Wireframe.MASK_DEFAULT, false, false, false)?.let(into::add)
             return
         }
         if (view is ViewGroup) {
@@ -91,7 +99,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
      * the coordinates that the contents of its parent's wireframe are measured in. [inherited]
      * is what the nearest view around this one says about masking. [inControl] is true inside a
      * view that is a control, where a view that shows nothing may be the control itself. [inInput]
-     * is true inside an input.
+     * is true inside an input, and [inProgress] inside a progress indicator.
      */
     private fun node(
         node: LayoutInfo,
@@ -102,6 +110,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         inherited: Int,
         inControl: Boolean,
         inInput: Boolean,
+        inProgress: Boolean,
     ): Wireframe? {
         if (!node.isAttached || !node.isPlaced || node.isDeactivated) return null
         val semantics = ComposeInternals.semanticsOf(node)
@@ -111,8 +120,8 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         var marker = 0
         var imageUrl: String? = null
         var painter: ModifierInfo? = null
-        var drawingCode: ArrayList<ModifierInfo>? = null
-        for (info in modifiers) {
+        var drawingCode: ArrayList<Code>? = null
+        for ((index, info) in modifiers.withIndex()) {
             val modifier = info.modifier
             if (modifier is MarkerElement) {
                 marker = marker or modifier.control
@@ -121,7 +130,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
                 if (modifier.javaClass.name == PAINTER) {
                     if (painter == null) painter = info
                 } else if (drawings.isDrawing(modifier)) {
-                    (drawingCode ?: ArrayList<ModifierInfo>().also { drawingCode = it }).add(info)
+                    (drawingCode ?: ArrayList<Code>().also { drawingCode = it }).add(Code(index, modifier, info.coordinates))
                 }
             }
         }
@@ -165,9 +174,36 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         // What the view draws in code (feature 003). A text shows its letters and nothing else. A
         // text field draws its letters, cursor and selection in a view with a child, and the
         // input records its value instead, so inside an input only views with no children draw.
-        val drawn = drawingCode
-            ?.takeIf { plain && control?.holdsNothing != true && (leaf || !inInput) }
-            ?.let { readDrawings(it, node) }
+        val progress = inProgress || control?.type == Wireframe.TYPE_PROGRESS
+        // A progress indicator that keeps its frame (decision 0018): what it and the views inside
+        // it draw is what they drew when it was last read.
+        val stillFrame = if (control?.type == Wireframe.TYPE_PROGRESS && plain) frameOf(node, control) else null
+        val keeps = stillFrame?.still ?: still
+        val before = if (keeps) drawnBefore[node]?.takeIf { it.drawings?.attached() != false } else null
+        val drawn = when {
+            !plain || !(leaf || !inInput) -> null
+            before != null -> {
+                before.seen = walks
+                before.drawings
+            }
+            else -> {
+                // Inside a progress indicator a library's own drawing node is drawing code too: Material
+                // draws its wavy indicators that way. Compose keeps one node for each modifier, in order.
+                if (progress) {
+                    val chain = nodesOf(node)
+                    if (chain.size == modifiers.size) {
+                        for ((index, info) in modifiers.withIndex()) {
+                            val code = drawings.libraryDrawing(info.modifier, chain[index]) ?: continue
+                            (drawingCode ?: ArrayList<Code>().also { drawingCode = it }).add(Code(index, code, info.coordinates))
+                        }
+                        drawingCode?.sortBy { it.index }
+                    }
+                }
+                val read = drawingCode?.let { readDrawings(it, node) }
+                if (progress) drawnBefore[node] = Before(read, walks)
+                read
+            }
+        }
         val leafDrawing = if (leaf && !isImage && drawn != null) drawn.asLeaf() else null
         val isDrawing = leafDrawing != null
         val layers = layersOf(node, modifiers)
@@ -234,7 +270,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
                 if (semantics != null) texts.read(node, semantics, modifiers, wireframe, style)
                 // Views placed among the letters, such as an icon in a sentence: each in its place.
                 val slots = wireframe.slots
-                if (!leaf && slots != null) wireframe.inline = inline(node, box, slots, children, scope, inControl, inInput)
+                if (!leaf && slots != null) wireframe.inline = inline(node, box, slots, children, scope, inControl, inInput, progress)
                 wireframe.mask = when {
                     scope != Wireframe.MASK_DEFAULT -> scope
                     flags and PrivacyRules.KEYWORD != 0 -> Wireframe.MASK_ALWAYS
@@ -280,7 +316,10 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
             }
             // What it draws in code: behind its children first, over them last.
             if (drawn != null) for ((index, drawing) in drawn.behind) wireframe.add(drawingImage(node, index, childFrame, drawing))
-            for (child in children) node(child, node, childFrame, 0f, 0f, scope, inControl || control != null, inInput || editable != null)?.let(wireframe::add)
+            val outer = still
+            still = keeps
+            for (child in children) node(child, node, childFrame, 0f, 0f, scope, inControl || control != null, inInput || editable != null, progress)?.let(wireframe::add)
+            still = outer
             if (drawn != null) for ((index, drawing) in drawn.over) wireframe.add(drawingImage(node, index, childFrame, drawing))
         }
 
@@ -289,7 +328,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         var result = wireframe
         if (control != null) {
             if (!wireframe.hasText()) {
-                if (control.holdsNothing || !shows(wireframe)) {
+                if (!shows(wireframe)) {
                     // A control that shows nothing the recorder can read: the replay draws its own,
                     // in the box the control is drawn in.
                     val whole = place(ids.of(node), control.type, parentFrame, node.coordinates, rootX, rootY)
@@ -301,18 +340,18 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
                     return whole
                 }
                 // The whole view is the control, and holds what it shows.
-                result = becomeControl(wireframe, control, ignored, disabled)
+                result = becomeControl(wireframe, control, ignored, disabled, stillFrame)
             } else {
                 // A row that is the control together with its label, such as a row with a checkbox
                 // and a text. The row stays a view, and the part of it that holds no text and shows
                 // more than a picture is the control. When there is no such part, the row is.
                 val picked = pick(wireframe, control.type)
                 if (picked == null) {
-                    result = becomeControl(wireframe, control, ignored, disabled)
+                    result = becomeControl(wireframe, control, ignored, disabled, stillFrame)
                 } else {
                     val (part, holder) = picked
                     val list = holder.children!!
-                    list[list.indexOf(part)] = becomeControl(part, control, ignored, disabled)
+                    list[list.indexOf(part)] = becomeControl(part, control, ignored, disabled, stillFrame)
                 }
             }
         }
@@ -349,10 +388,10 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
      * The inline boxes of a text: each of its [slots], with the views Compose placed in it. The
      * views are laid out over the text, in the place the text left for them.
      */
-    private fun inline(node: LayoutInfo, box: LayoutCoordinates, slots: List<InlineSlot>, children: List<LayoutInfo>, scope: Int, inControl: Boolean, inInput: Boolean): List<InlineBox> {
+    private fun inline(node: LayoutInfo, box: LayoutCoordinates, slots: List<InlineSlot>, children: List<LayoutInfo>, scope: Int, inControl: Boolean, inInput: Boolean, inProgress: Boolean): List<InlineBox> {
         val held = Array(slots.size) { ArrayList<Wireframe>(1) }
         for (child in children) {
-            val wireframe = node(child, node, box, 0f, 0f, scope, inControl, inInput) ?: continue
+            val wireframe = node(child, node, box, 0f, 0f, scope, inControl, inInput, inProgress) ?: continue
             val x = wireframe.x + wireframe.width / 2f
             val y = wireframe.y + wireframe.height / 2f
             val index = slots.indexOfFirst { x >= it.x - 0.5f && x <= it.x + it.width + 0.5f && y >= it.y - 0.5f && y <= it.y + it.height + 0.5f }
@@ -430,7 +469,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
      * A control that shows something always holds it as children, because a control with no
      * children is drawn by the replay itself.
      */
-    private fun becomeControl(look: Wireframe, control: Control, ignored: Boolean, disabled: Boolean): Wireframe {
+    private fun becomeControl(look: Wireframe, control: Control, ignored: Boolean, disabled: Boolean, frame: Held?): Wireframe {
         val result = when (look.type) {
             Wireframe.TYPE_IMAGE -> {
                 val holder = Wireframe(look.id, control.type, look.x, look.y, look.width, look.height)
@@ -467,8 +506,68 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         control.writeTo(result)
         result.ignored = ignored
         if (disabled) result.put("disabled", true)
+        if (frame != null) {
+            if (frame.still) frame.children?.let { result.children = it } else frame.children = result.children
+        }
         return result
     }
+
+    /**
+     * The frame of a progress indicator, whose drawing can change on every frame while its value
+     * stays the same (decision 0018). [since] is when its value or size last changed, [renewed]
+     * whether it has been read again a second after that, and [still] whether this reading keeps
+     * the frame: then the indicator holds [children], what it held when it was last read.
+     */
+    private class Held(val value: Float?, val size: IntSize, val since: Long, var seen: Int) {
+        var renewed = false
+        var still = false
+        var children: MutableList<Wireframe>? = null
+    }
+
+    /** What a view inside a progress indicator drew when it was last read, kept for its still frames. */
+    private class Before(val drawings: Drawings?, var seen: Int)
+
+    // Both are emptied of the views a reading did not reach, in walk(). [seen] is the last reading that reached one.
+    private val held = HashMap<Any, Held>()
+    private val drawnBefore = HashMap<Any, Before>()
+
+    /** How many readings this walker has made. */
+    private var walks = 0
+
+    /** True while reading the views inside a progress indicator that keeps its frame. */
+    private var still = false
+
+    /**
+     * Whether a progress indicator keeps its frame. It is read when it appears, once more a second
+     * later, and whenever its value or size changes, and keeps its frame in between. The second
+     * reading keeps an animation from being held at its first frame, which can be nearly empty.
+     */
+    private fun frameOf(node: LayoutInfo, control: Control): Held {
+        val now = SystemClock.uptimeMillis()
+        val size = node.coordinates.size
+        val last = held[node]
+        if (last == null || last.value != control.value || last.size != size) return Held(control.value, size, now, walks).also { held[node] = it }
+        last.seen = walks
+        last.still = last.renewed || now - last.since < RENEW_AFTER
+        if (!last.still) last.renewed = true
+        return last
+    }
+
+    /** The modifier nodes of [node], from the outside in: one for each of its modifiers, in the same order. */
+    private fun nodesOf(node: LayoutInfo): List<Any> {
+        val chain = reflection.get(node, "nodes") ?: return emptyList()
+        val tail = reflection.get(chain, "tail") ?: return emptyList()
+        val list = ArrayList<Any>()
+        var current = reflection.get(chain, "head")
+        while (current != null && current !== tail) {
+            list.add(current)
+            current = reflection.get(current, "child")
+        }
+        return list
+    }
+
+    /** One piece of drawing code: a drawing modifier, or a library's drawing node, and the box it draws in. */
+    private class Code(val index: Int, val code: Any, val coordinates: LayoutCoordinates)
 
     /** What the drawing modifiers of one view drew, in the order they draw. */
     private class Drawings(
@@ -478,6 +577,9 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         val leftOut: Boolean,
     ) {
         val isEmpty get() = behind.isEmpty() && over.isEmpty()
+
+        /** True while the boxes it was drawn in are still on the screen, so it can be placed again. */
+        fun attached(): Boolean = box.isAttached && behind.all { it.second.box.isAttached } && over.all { it.second.box.isAttached }
 
         /** All of it as one drawing, for a view with no children that draws in one box. Null when it cannot be. */
         fun asLeaf(): Map<String, Any?>? {
@@ -496,12 +598,12 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
      * Runs the drawing code of [code] on [node]. What an outer modifier draws before its content
      * comes first and what it draws after comes last, so the inner ones draw in between.
      */
-    private fun readDrawings(code: List<ModifierInfo>, node: LayoutInfo): Drawings {
+    private fun readDrawings(code: List<Code>, node: LayoutInfo): Drawings {
         val behind = ArrayList<Pair<Int, Placed>>()
         val over = ArrayList<Pair<Int, Placed>>()
         var leftOut = false
         for ((index, info) in code.withIndex()) {
-            val drawn = drawings.read(info.modifier, info.coordinates.size, node.density, node.layoutDirection) ?: continue
+            val drawn = drawings.read(info.code, info.coordinates.size, node.density, node.layoutDirection) ?: continue
             if (drawn.leftOut) leftOut = true
             drawn.behind?.let { behind.add(index * 2 to Placed(info.coordinates, it)) }
             drawn.over?.let { over.add(0, index * 2 + 1 to Placed(info.coordinates, it)) }
@@ -634,5 +736,8 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
     private companion object {
         val PAINT = arrayOf("backgroundColor", "backgroundGradient", "borderWidth", "elevation")
         const val PAINTER = "androidx.compose.ui.draw.PainterElement"
+
+        /** How long after a progress indicator appears, or changes, it is read once more, in milliseconds. */
+        const val RENEW_AFTER = 1000L
     }
 }

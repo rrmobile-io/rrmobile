@@ -60,6 +60,6 @@ adb reverse tcp:4100 tcp:4100
 
 Compose's public API reaches only the views that have semantics. The recorder reads every layout node through Compose's internal `LayoutNode`, from one file: `recorder/src/main/java/com/example/rrmobile/internal/ComposeInternals.java`. It is checked against Compose UI 1.13.1.
 
-Style is not in any public API either. `background`, `border`, `graphicsLayer` and `shadow` keep their values in private fields of internal classes, which `StyleReader.kt` reads by class name and field name. The scrolling box, a painter, a drawing modifier, a text field's keyboard type and the graphics layer a layout modifier places its content in are read the same way. `recorder/consumer-rules.pro` keeps those names when an app is shrunk with R8.
+Style is not in any public API either. `background`, `border`, `graphicsLayer` and `shadow` keep their values in private fields of internal classes, which `StyleReader.kt` reads by class name and field name. The scrolling box, a painter, a drawing modifier, a text field's keyboard type, the graphics layer a layout modifier places its content in, and the list of a view's modifier nodes, where a progress indicator's own drawing node is found, are read the same way. `recorder/consumer-rules.pro` keeps those names when an app is shrunk with R8.
 
 The tests pass with Compose 1.10, 1.12 and 1.13. The SDK does not compile against Compose 1.9 or older.

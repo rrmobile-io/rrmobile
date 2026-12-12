@@ -18,6 +18,15 @@
 # A layout modifier the recorder does not know may place what is inside it in a graphics layer,
 # as Material's carousel parallax does to clip its items: the layer's block is kept by the box.
 -keepclassmembers class androidx.compose.ui.node.NodeCoordinator { kotlin.jvm.functions.Function1 layerBlock; }
+# Inside a progress indicator the recorder runs a library's own drawing node, such as Material's
+# wavy indicators: it walks a view's modifier nodes, the delegates a node hands its drawing to, and
+# builds a cache node's drawing again from its block.
+-keepclassmembers class androidx.compose.ui.node.LayoutNode { androidx.compose.ui.node.NodeChain nodes; }
+-keepclassmembers class androidx.compose.ui.node.NodeChain { androidx.compose.ui.Modifier$Node head; androidx.compose.ui.Modifier$Node tail; }
+-keepclassmembers class androidx.compose.ui.Modifier$Node { androidx.compose.ui.Modifier$Node child; }
+-keepclassmembers class androidx.compose.ui.node.DelegatingNode { androidx.compose.ui.Modifier$Node delegate; }
+-keepnames class androidx.compose.ui.draw.CacheDrawModifierNodeImpl
+-keepclassmembers class androidx.compose.ui.draw.CacheDrawModifierNodeImpl { kotlin.jvm.functions.Function1 block; }
 -keepnames class androidx.compose.ui.graphics.LinearGradient
 -keepclassmembers class androidx.compose.ui.graphics.LinearGradient { <fields>; }
 -keepnames class androidx.compose.ui.graphics.RadialGradient

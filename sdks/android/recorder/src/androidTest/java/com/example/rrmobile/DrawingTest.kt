@@ -6,7 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -168,4 +172,24 @@ class DrawingTest : RecorderTest() {
         assertTrue(since(mark).any { it.type == 3 && it.data["source"] == 0 })
         assertReplayMatches("a drawing that changes")
     }
+
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+    @Test
+    fun libraryDrawingInsideProgressIndicators() {
+        val all = snapshot("library_progress") {
+            LinearWavyProgressIndicator({ 0.4f }, Modifier.testTag("wavy").width(200.dp))
+            CircularWavyProgressIndicator({ 0.4f }, Modifier.testTag("round_wavy"))
+            LoadingIndicator(Modifier.testTag("loading"))
+        }
+        // Material draws its wavy indicators with a drawing node of its own, which is run as drawing code.
+        for (tag in listOf("wavy", "round_wavy", "loading")) {
+            val indicator = all.tagged(tag)
+            assertEquals(tag, "progress", indicator["type"])
+            assertTrue(tag, flatten(indicator).any { it["type"] == "image" && paths(it).isNotEmpty() })
+        }
+        assertEquals(0.4f, all.tagged("wavy")["value"] as Float, 0.01f)
+        assertEquals("circular", all.tagged("round_wavy")["shape"])
+        assertNull(all.tagged("loading")["value"])
+    }
+
 }

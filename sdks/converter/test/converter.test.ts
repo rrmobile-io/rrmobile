@@ -437,6 +437,26 @@ describe('wireframe types', () => {
     expect(styleSheet).toContain('.rrm-widget:not(:only-child) { opacity: 0; }')
   })
 
+  it('controls: a round progress indicator with no amount that holds a drawing turns', () => {
+    const drawing = { id: 3, type: 'image', x: 0, y: 0, width: 48, height: 48, vector: { width: 48, height: 48, children: [] } }
+    const [, full] = convertEvents([
+      meta(),
+      snapshot([
+        { id: 2, type: 'progress', x: 0, y: 0, width: 48, height: 48, shape: 'circular', children: [drawing] },
+        { id: 4, type: 'progress', x: 0, y: 60, width: 48, height: 48, shape: 'circular', value: 0.4, children: [{ ...drawing, id: 5 }] },
+      ]),
+    ])
+    const node = (full?.data as { node: SerializedNode }).node
+    // The style sheet turns a holder whose round element shows no value and is followed by children.
+    const [turning] = element(node, 2).childNodes as ElementNode[]
+    expect(turning).toMatchObject({ tagName: 'progress', attributes: { class: 'rrm-widget rrm-progress rrm-progress-circular' } })
+    expect(turning?.attributes).not.toHaveProperty('value')
+    const [still] = element(node, 4).childNodes as ElementNode[]
+    expect(still?.attributes.value).toBe(0.4)
+    expect(styleSheet).toContain('.rrm-holder:has(> .rrm-progress-circular:indeterminate:not(:only-child)) { animation: rrm-turn 1.5s linear infinite; }')
+    expect(styleSheet).toContain('@keyframes rrm-turn { to { rotate: 360deg; } }')
+  })
+
   it('image: an img with a URL, an empty box without one', () => {
     const withUrl = one({ id: 2, type: 'image', ...box, src: 'https://example.com/a.png', fit: 'cover' })
     expect(withUrl).toMatchObject({ tagName: 'img', attributes: { src: 'https://example.com/a.png' } })

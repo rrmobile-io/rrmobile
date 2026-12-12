@@ -26,7 +26,7 @@ The format records a checkbox, a radio button, a switch, a slider and a progress
 1. A `checkbox`, `radio`, `switch`, `slider` or `progress` MUST keep its type and value, and MUST hold what it shows as its children: what the toolkit draws for it in code ([feature 003](/features/003-drawings-made-in-code)), and its backgrounds, borders, pictures and texts, as ordinary wireframes.
 2. When a control holds children, the replay MUST draw them in place of a control of its own. When it holds none, the replay draws its own, as before.
 3. A change to `checked` or to a slider's `value` MUST still be reported with an [input event](/format/events#input). A change to what the control shows, such as an outlined heart that becomes a filled one, is a UI change.
-4. A progress indicator that shows no amount MUST hold nothing. Its drawing changes on every frame, and the replay draws its own moving indicator.
+4. A progress indicator MUST hold what it draws, also when it shows no amount. Its drawing can change on every frame while its value stays the same, so what it holds MUST be read when it appears, once more one second later, and whenever its value or its size changes, and kept in between ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)). The replay turns a round one that shows no amount.
 5. In a row that is a control together with its label, the part that shows the control is the control, as before. When no part does, the whole row MUST be the control, holding its parts. A part that shows nothing, such as a spacer, MUST NOT become the control.
 6. A slider with two ends is recorded as two sliders, one for each thumb, each holding its thumb. The track is drawn by the view around them.
 7. A view that looks like a control but tells the toolkit nothing about being one, such as a checkbox that the user cannot change, is recorded as what it shows ([feature 003](/features/003-drawings-made-in-code)), not as a control.
@@ -66,5 +66,6 @@ Each check maps to a conformance scenario.
 - [ ] Given a round colour swatch that the app made selectable as a radio button, the SDK emits a `radio` that holds the swatch's colour, its ring and its round shape.
 - [ ] Given a toggle button with an icon and a label, the SDK emits one `checkbox` that holds the icon and the label, and no other checkbox.
 - [ ] Given Material's `Checkbox` that the user cannot change, the SDK emits an image with its drawing and no `checkbox`.
-- [ ] Given a progress indicator that shows no amount, the SDK emits a `progress` with no `value` and no children.
+- [ ] Given a progress indicator that shows no amount, the SDK emits a `progress` with no `value` that holds its drawing, and after its first second it sends no change while it moves.
+- [ ] Given a round `progress` with no `value` that holds children, the replay turns it.
 - [ ] Given a control with children, the replay shows the children and no control of its own, and an input event changes its state without drawing one.

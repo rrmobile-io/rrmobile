@@ -19,13 +19,10 @@ import com.example.rrmobile.InputKind
 internal class Control(
     val type: String,
     private val checked: Boolean? = null,
-    private val value: Float? = null,
+    val value: Float? = null,
     private val min: Float? = null,
     private val max: Float? = null,
 ) {
-    /** True for a progress indicator that shows no amount, which holds nothing (feature 002). */
-    val holdsNothing: Boolean get() = type == Wireframe.TYPE_PROGRESS && value == null
-
     fun writeTo(wireframe: Wireframe) {
         wireframe.props?.keys?.removeAll(KEYS)
         checked?.let { wireframe.put("checked", it) }

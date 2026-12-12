@@ -221,7 +221,7 @@ A view the user types into, or a picker that shows one chosen value.
 | `progress` | `value`      | number  | From 0 to 1. Left out when the indicator shows no amount |
 | `progress` | `shape`      | string  | `linear` or `circular`                                   |
 
-1. A control holds what it shows as its children: what the toolkit draws for it in code, and the app's own backgrounds, borders, pictures and texts ([decision 0017](/architecture/decisions/0017-drawings-made-in-code)). The replay draws its children. A control with no children, such as a progress indicator that shows no amount, is drawn by the replay itself.
+1. A control holds what it shows as its children: what the toolkit draws for it in code, and the app's own backgrounds, borders, pictures and texts ([decision 0017](/architecture/decisions/0017-drawings-made-in-code)). The replay draws its children. A control with no children is drawn by the replay itself. A progress indicator that moves on its own holds a still frame of what it draws ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)).
 2. A checkbox that is neither on nor off is recorded as not ticked in v1.
 3. After the snapshot, a change to `checked` or to a slider's `value` is reported with an [input event](/format/events#input). A change to a progress `value` is a [UI change](/format/events#ui-change).
 4. The state of a control is not masked. A developer who needs to hide one blocks it.

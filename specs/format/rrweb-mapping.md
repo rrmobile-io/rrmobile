@@ -72,6 +72,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 1. A control becomes a `<div>` with the wireframe's position, size and box style. The `<div>` holds the control element first, filling the box, and then the wireframe's children. A control whose children come and go in UI changes stays the same element.
 2. A control with no children shows the control element, with the converter's own look. A control with children does not show it (`opacity: 0`): the children show what the device showed.
 3. Input events go to the control element, so its state follows the recording. Touches go to the `<div>`.
+4. A `progress` with `shape: circular`, no `value` and children turns steadily around the middle of its box, once every 1.5 seconds, as the device turns it ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)).
 
 ## Inputs
 

@@ -1,5 +1,7 @@
 package com.example.rrmobile
 
+import android.os.SystemClock
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -23,9 +24,14 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
@@ -328,4 +334,56 @@ class ChangesTest : RecorderTest() {
         assertEquals(listOf(id("check") to "", id("slider") to "0.6"), inputs.map { it["id"] to it["text"] })
         assertReplayMatches("sampling")
     }
+
+    @Test
+    fun movingProgressIndicatorHoldsAStillFrame() {
+        var phase by mutableFloatStateOf(0f)
+        var amount by mutableStateOf<Float?>(null)
+        show {
+            Box(
+                Modifier.testTag("moving").size(48.dp)
+                    .semantics { progressBarRangeInfo = amount?.let { ProgressBarRangeInfo(it, 0f..1f) } ?: ProgressBarRangeInfo.Indeterminate }
+                    .drawBehind { drawArc(Color.Blue, phase, 90f, false, style = Stroke(4.dp.toPx())) },
+            )
+        }
+        // The app turns the arc on every frame, and its value stays the same.
+        fun turn() {
+            rule.runOnUiThread { phase += 12f }
+            rule.waitForIdle()
+            Thread.sleep(16)
+        }
+        fun turnUntil(ms: Long, done: () -> Boolean): Boolean {
+            val end = SystemClock.uptimeMillis() + ms
+            while (SystemClock.uptimeMillis() < end) {
+                turn()
+                if (done()) return true
+            }
+            return false
+        }
+        repeat(5) { turn() }
+        record()
+        val snapshot = events[1]
+        val indicator = latestSnapshot().tagged("moving")
+        assertEquals("progress", indicator["type"])
+        val drawing = flatten(indicator).single { it["type"] == "image" }["id"]
+        fun changes(from: Int, id: Any?) = events.toList().drop(from)
+            .filter { e -> e.type == 3 && e.data["source"] == 0 && e.data.list("attributes").any { it["id"] == id } }
+
+        // What it holds is read once more a second after it appeared, and then held.
+        assertTrue("read again", turnUntil(6000) { changes(2, drawing).isNotEmpty() })
+        assertTrue(changes(2, drawing).single().timestamp - snapshot.timestamp >= 900)
+        turnUntil(1500) { false }
+        settle()
+        assertEquals(1, changes(2, drawing).size)
+        assertTrue(since(2).incremental(0).flatMap { it.list("adds") + it.list("removes") }.isEmpty())
+
+        // A new value is read at once, with what it draws then.
+        val mark = events.size
+        rule.runOnUiThread { amount = 0.5f }
+        assertTrue("the new value", turnUntil(3000) { changes(mark, indicator["id"]).isNotEmpty() })
+        val changed = since(mark).incremental(0).flatMap { it.list("attributes") }
+        assertEquals(0.5f, (changed.first { it["id"] == indicator["id"] }["attributes"] as Map<*, *>)["value"])
+        assertTrue((changed.first { it["id"] == drawing }["attributes"] as Map<*, *>).containsKey("vector"))
+    }
+
 }

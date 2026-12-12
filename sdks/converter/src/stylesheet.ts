@@ -1,7 +1,9 @@
 // The one style sheet every converted page carries. It sets the defaults of
 // specs/format/wireframes.md#style and the look of placeholders, empty images
 // and controls. The look of those three is the converter's own choice: the
-// format does not design it yet.
+// format does not design it yet. A round progress indicator that shows no
+// amount and holds what the device drew turns (specs/format/rrweb-mapping.md#controls):
+// the individual `rotate` property adds to the box's own `transform`.
 
 import { familyCss } from './style.ts'
 import type { FontTable } from './style.ts'
@@ -33,6 +35,8 @@ body.rrm-root { position: relative; margin: 0; padding: 0; overflow: hidden; box
 .rrm-progress-circular::-webkit-progress-bar { background: transparent; }
 .rrm-progress-circular::-webkit-progress-value { background: transparent; }
 .rrm-progress-circular::-moz-progress-bar { background: transparent; }
+.rrm-holder:has(> .rrm-progress-circular:indeterminate:not(:only-child)) { animation: rrm-turn 1.5s linear infinite; }
+@keyframes rrm-turn { to { rotate: 360deg; } }
 `.trim()
 
 /**

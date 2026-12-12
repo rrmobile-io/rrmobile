@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.DrawStyle
+import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -50,7 +51,32 @@ internal class DrawingReader(private val reflection: Reflection) {
         else -> false
     }
 
-    /** What [modifier] draws in a box of [size] pixels. Null when its drawing code failed. */
+    /**
+     * The drawing node of a library's own that [node], the node of [modifier], draws with: the node
+     * itself, or a node it hands its drawing to, as Material's wavy progress indicators do. Null
+     * when it draws nothing, or when the recorder reads the modifier in another way.
+     */
+    fun libraryDrawing(modifier: Any, node: Any?): Any? {
+        if (node == null || isDrawing(modifier) || modifier.javaClass.name in READ_ELSEWHERE) return null
+        return drawingNode(node, 0)
+    }
+
+    private fun drawingNode(node: Any, depth: Int): Any? {
+        if (node is DrawModifierNode) return node
+        if (depth > 4) return null
+        // A delegating node keeps its first delegate, and each delegate the next one as its child.
+        var delegate = reflection.get(node, "delegate")
+        while (delegate != null) {
+            drawingNode(delegate, depth + 1)?.let { return it }
+            delegate = reflection.get(delegate, "child")
+        }
+        return null
+    }
+
+    /**
+     * What [modifier] draws in a box of [size] pixels: a drawing modifier, or a drawing node from
+     * [libraryDrawing]. Null when its drawing code failed.
+     */
     @Suppress("UNCHECKED_CAST")
     fun read(modifier: Any, size: IntSize, density: Density, direction: LayoutDirection): Drawn? {
         if (size.width <= 0 || size.height <= 0) return null
@@ -64,7 +90,15 @@ internal class DrawingReader(private val reflection: Reflection) {
                     val build = reflection.get(modifier, "onBuildDrawCache") as? (CacheDrawScope) -> DrawResult ?: return null
                     cached(build, Params(area, density, direction)) ?: return null
                 }
-                else -> return null
+                // A cache node is built again, as `drawWithCache` is, so that its own cache stays as it is.
+                CACHE_NODE -> {
+                    val build = reflection.get(modifier, "block") as? (CacheDrawScope) -> DrawResult ?: return null
+                    cached(build, Params(area, density, direction)) ?: return null
+                }
+                else -> {
+                    val node = modifier as? DrawModifierNode ?: return null
+                    { scope -> with(node) { scope.draw() } }
+                }
             }
             scope.draw(density, direction, canvas, area) { code(Scope(this, catcher)) }
         } catch (_: Throwable) {
@@ -595,6 +629,17 @@ internal class DrawingReader(private val reflection: Reflection) {
         const val DRAW_BEHIND = "androidx.compose.ui.draw.DrawBehindElement"
         const val DRAW_WITH_CACHE = "androidx.compose.ui.draw.DrawWithCacheElement"
         const val DRAW_WITH_CONTENT = "androidx.compose.ui.draw.DrawWithContentElement"
+        const val CACHE_NODE = "androidx.compose.ui.draw.CacheDrawModifierNodeImpl"
+
+        /** Modifiers whose drawing the recorder reads in another way: as style, a picture or a text. */
+        val READ_ELSEWHERE = setOf(
+            "androidx.compose.foundation.BackgroundElement",
+            "androidx.compose.foundation.BorderModifierNodeElement",
+            "androidx.compose.ui.draw.PainterElement",
+            "androidx.compose.foundation.text.modifiers.TextStringSimpleElement",
+            "androidx.compose.foundation.text.modifiers.TextAnnotatedStringElement",
+            "androidx.compose.foundation.text.modifiers.SelectableTextAnnotatedStringElement",
+        )
         const val BIG = 1 shl 20
         val IDENTITY = listOf(1f, 0f, 0f, 1f, 0f, 0f)
 

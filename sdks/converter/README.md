@@ -35,7 +35,7 @@ Everything on the [rrweb mapping](../../specs/format/rrweb-mapping.md) page: eve
 
 Not done:
 
-- The look of placeholders, empty images and controls that hold nothing is the converter's own choice. The format has not designed it yet. A control that holds what the device showed is drawn as the device drew it.
+- The look of placeholders, empty images and controls that hold nothing is the converter's own choice. The format has not designed it yet. A control that holds what the device showed is drawn as the device drew it, and a round progress indicator that shows no amount turns.
 - `rrmobile/keyboard@1` and `rrmobile/lifecycle@1` pass through and draw nothing.
 
 ## Build and test

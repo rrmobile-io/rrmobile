@@ -199,11 +199,11 @@ class ContentTest : RecorderTest() {
         assertEquals(0.4f, linear["value"])
         assertEquals("linear", linear["shape"])
         assertTrue(paths(children(linear).single()).isNotEmpty())
-        // An indicator that shows no amount holds nothing.
+        // An indicator that shows no amount holds what it draws too (decision 0018).
         val circular = all.tagged("circular")
         assertEquals("circular", circular["shape"])
         assertNull(circular["value"])
-        assertNull(circular["children"])
+        assertTrue(flatten(circular).any { it["type"] == "image" && paths(it).isNotEmpty() })
 
         // A row that is the checkbox together with its label: the row is a view, the box is the checkbox.
         val row = all.tagged("row")

@@ -8,22 +8,23 @@ status: accepted
 
 Each record states one decision, the reason for it and what follows from it. Records are numbered in the order they were made and are not edited after they are accepted. To change a decision, add a new record that replaces the old one and mark the old one `deprecated`.
 
-| No.                                                                    | Decision                                                                                        |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| [0001](/architecture/decisions/0001-specs-in-the-repo)                 | Specs live in the repo and are published from it                                                |
-| [0002](/architecture/decisions/0002-no-shared-code)                    | No shared code between SDKs                                                                     |
-| [0003](/architecture/decisions/0003-wireframe-format-and-converter)    | Own wireframe format, converted to rrweb for replay                                             |
-| [0004](/architecture/decisions/0004-react-native-wraps-native)         | React Native wraps the native SDKs                                                              |
-| [0005](/architecture/decisions/0005-callback-and-uploader-plugins)     | Delivery through a callback and uploader plugins                                                |
-| [0006](/architecture/decisions/0006-structure-only-no-pixels)          | Structure only: no pixels, network images by URL (deprecated, replaced by 0016)                 |
-| [0007](/architecture/decisions/0007-default-masking)                   | Default masking: typed input and keyword matches                                                |
-| [0008](/architecture/decisions/0008-v1-scope-and-order)                | v1 scope and build order                                                                        |
-| [0009](/architecture/decisions/0009-repo-tooling-and-releases)         | Repo tooling and release tags                                                                   |
-| [0010](/architecture/decisions/0010-api-follows-rrweb-record)          | The SDK API follows rrweb's record API (draft)                                                  |
-| [0011](/architecture/decisions/0011-rrweb-event-envelope)              | Events use rrweb's envelope and numbers (draft)                                                 |
-| [0012](/architecture/decisions/0012-uploader-wraps-recorder)           | Uploaders wrap the recorder and speak the rrweb Cloud protocol (draft)                          |
-| [0013](/architecture/decisions/0013-converter-typescript-library)      | The converter is a TypeScript library for the unmodified rrweb player (draft)                   |
-| [0014](/architecture/decisions/0014-versions-license-and-working-name) | Versions, license and working name (draft)                                                      |
-| [0015](/architecture/decisions/0015-uploader-transport-and-queue)      | The uploader sends by WebSocket, then POST, from a queue in memory (draft)                      |
-| [0016](/architecture/decisions/0016-vector-drawings-by-their-paths)    | Structure only: no pixels, network images by URL, vector drawings by their paths; replaces 0006 |
-| [0017](/architecture/decisions/0017-drawings-made-in-code)             | Drawings made in code are recorded as paths, and controls as they look                          |
+| No.                                                                       | Decision                                                                                        |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [0001](/architecture/decisions/0001-specs-in-the-repo)                    | Specs live in the repo and are published from it                                                |
+| [0002](/architecture/decisions/0002-no-shared-code)                       | No shared code between SDKs                                                                     |
+| [0003](/architecture/decisions/0003-wireframe-format-and-converter)       | Own wireframe format, converted to rrweb for replay                                             |
+| [0004](/architecture/decisions/0004-react-native-wraps-native)            | React Native wraps the native SDKs                                                              |
+| [0005](/architecture/decisions/0005-callback-and-uploader-plugins)        | Delivery through a callback and uploader plugins                                                |
+| [0006](/architecture/decisions/0006-structure-only-no-pixels)             | Structure only: no pixels, network images by URL (deprecated, replaced by 0016)                 |
+| [0007](/architecture/decisions/0007-default-masking)                      | Default masking: typed input and keyword matches                                                |
+| [0008](/architecture/decisions/0008-v1-scope-and-order)                   | v1 scope and build order                                                                        |
+| [0009](/architecture/decisions/0009-repo-tooling-and-releases)            | Repo tooling and release tags                                                                   |
+| [0010](/architecture/decisions/0010-api-follows-rrweb-record)             | The SDK API follows rrweb's record API (draft)                                                  |
+| [0011](/architecture/decisions/0011-rrweb-event-envelope)                 | Events use rrweb's envelope and numbers (draft)                                                 |
+| [0012](/architecture/decisions/0012-uploader-wraps-recorder)              | Uploaders wrap the recorder and speak the rrweb Cloud protocol (draft)                          |
+| [0013](/architecture/decisions/0013-converter-typescript-library)         | The converter is a TypeScript library for the unmodified rrweb player (draft)                   |
+| [0014](/architecture/decisions/0014-versions-license-and-working-name)    | Versions, license and working name (draft)                                                      |
+| [0015](/architecture/decisions/0015-uploader-transport-and-queue)         | The uploader sends by WebSocket, then POST, from a queue in memory (draft)                      |
+| [0016](/architecture/decisions/0016-vector-drawings-by-their-paths)       | Structure only: no pixels, network images by URL, vector drawings by their paths; replaces 0006 |
+| [0017](/architecture/decisions/0017-drawings-made-in-code)                | Drawings made in code are recorded as paths, and controls as they look                          |
+| [0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame) | Moving progress indicators hold a still frame, and round ones turn in the replay                |

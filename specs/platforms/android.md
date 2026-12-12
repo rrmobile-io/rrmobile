@@ -233,7 +233,7 @@ A control is found by what Compose says about a view for accessibility, so a con
 1. A control with no text inside it is one wireframe that holds what it shows ([feature 002](/features/002-controls-as-they-look)): what Compose draws for it in code, recorded as [drawings](#images-and-placeholders), and the views inside it. Material's `Checkbox`, `TriStateCheckbox`, `RadioButton` and slider tracks draw in code. A `Switch` and the thumb of a slider are backgrounds and borders. The control keeps its own background and border. A control that shows itself only that way, such as a colour swatch, holds its box as a child instead, because the replay draws its own control for one with no children.
 2. A row that is a control together with its label, such as a row with a checkbox and a text that toggles as one, stays a `view`. The part of it that holds no text and shows more than a picture becomes the control: the last such part for a switch, the first for anything else. When no part does, as in a toggle button with an icon and a label, the whole row is the control. A part that shows nothing never becomes the control.
 3. A `RangeSlider` is recorded as two sliders, one for each thumb, each holding its thumb. The track is a drawing of the view around them.
-4. A progress indicator with no amount holds nothing.
+4. A progress indicator holds what it draws, also with no amount, and keeps it while only its own animation moves: it is read when it appears, once more one second later, and whenever its value or size changes, and one that leaves the screen is read again when it comes back ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)). Inside a progress indicator, a drawing node of a library's own is run like drawing code: Material draws its wavy indicators that way. Compose pairs each modifier with its node in the same order, and the SDK reads that list of nodes through private fields.
 5. Material's `Checkbox`, `TriStateCheckbox` and `RadioButton` with a `null` callback tell Compose nothing about being a control. Each is recorded as its drawing.
 6. A view that Compose marks as disabled has `disabled: true`.
 
@@ -290,7 +290,7 @@ These parts of the [wireframe format](/format/wireframes) are left out on Androi
 - The name of a font that is not one of `sans-serif`, `serif`, `monospace` and `cursive`.
 - A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle: the format can cut a view off only at a rounded rectangle ([open question 9](/open-questions#format)).
 - The `shadow` style property. Compose gives the height a view is raised to, which is recorded as `elevation`.
-- What a modifier node of a library's own draws, rather than `Canvas`, `drawBehind`, `drawWithContent` or `drawWithCache`. The line under Material's filled `TextField` is one.
+- What a modifier node of a library's own draws, rather than `Canvas`, `drawBehind`, `drawWithContent` or `drawWithCache`, outside a progress indicator. The line under Material's filled `TextField` is one.
 
 ### Identifiers
 
