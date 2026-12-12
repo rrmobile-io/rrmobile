@@ -104,6 +104,9 @@ internal class Recorder(
     private var screenName: String? = screenName
     private var screenNameFor: WeakReference<Activity>? = null
 
+    /** The activity the platform resumed last, while it stays resumed. */
+    private var resumed: WeakReference<Activity>? = null
+
     private var keyboardVisible = false
     private var keyboardHeight = 0f
     private val startedActivities: MutableSet<Activity> = Collections.newSetFromMap(WeakHashMap())
@@ -143,6 +146,7 @@ internal class Recorder(
 
         override fun onActivityResumed(activity: Activity) {
             startedActivities.add(activity)
+            resumed = WeakReference(activity)
             dirty = true
             // The app may have had no UI when record was called. Try again now that it has.
             if (!started) tries = 0
@@ -161,7 +165,9 @@ internal class Recorder(
         }
 
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
-        override fun onActivityPaused(activity: Activity) {}
+        override fun onActivityPaused(activity: Activity) {
+            if (resumed?.get() === activity) resumed = null
+        }
         override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
         override fun onActivityDestroyed(activity: Activity) {
             startedActivities.remove(activity)
@@ -227,12 +233,19 @@ internal class Recorder(
 
     /** Any thread. */
     fun setScreenName(name: String) {
+        val rename = Runnable {
+            if (!stopped) {
+                screenName = name
+                screenNameFor = null
+            }
+        }
+        // On the main thread the name holds at once. An app that names its first screen while
+        // it builds that screen then starts its recording with the name, not with the activity's.
+        // The reading itself always waits: the call may come from the middle of a composition.
+        if (Looper.myLooper() == Looper.getMainLooper()) rename.run() else mainHandler.post(rename)
         mainHandler.post {
-            if (stopped) return@post
-            screenName = name
-            screenNameFor = null
-            // A new name is a new screen: the next reading emits a meta event and a full snapshot.
-            if (started) reading { read() }
+            // A new name is a new screen: this reading emits a meta event and a full snapshot.
+            if (!stopped && started) reading { read() }
         }
     }
 
@@ -333,17 +346,22 @@ internal class Recorder(
         val activity = activityOf(main)
         if (activity != null) startedActivities.add(activity)
 
-        val named = screenNameFor
+        // A name set by hand belongs to one activity: the one the platform has resumed, or else
+        // the one whose window is in front. The two differ for a moment when an activity closes:
+        // the one below is resumed while the closing one still has its window on top. A name
+        // set in that moment waits until its activity's window is in front.
+        val owner = screenNameFor?.get()
+        val resumedNow = resumed?.get()
         if (screenName != null) {
-            if (named == null) {
-                screenNameFor = WeakReference(activity)
-            } else if (named.get() !== activity) {
+            if (screenNameFor == null) {
+                screenNameFor = WeakReference(resumedNow ?: activity)
+            } else if (owner !== activity && owner !== resumedNow) {
                 // Another activity came to the front: the platform reports a new screen.
                 screenName = null
                 screenNameFor = null
             }
         }
-        val screen = screenName ?: activity?.javaClass?.simpleName.orEmpty()
+        val screen = screenName?.takeIf { screenNameFor?.get() === activity } ?: activity?.javaClass?.simpleName.orEmpty()
 
         val metrics = application.resources.displayMetrics
         val walker = walker?.takeIf { it.density == metrics.density } ?: TreeWalker(ids, metrics.density, rules).also { walker = it }

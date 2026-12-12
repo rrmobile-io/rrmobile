@@ -157,6 +157,9 @@ Compose does not tell the SDK what changed. The SDK looks.
 1. By default the name of a screen is the simple class name of the activity in front, such as `CheckoutActivity`.
 2. `RRMobile.setScreenName(name)` replaces it until the next call or until another activity comes to the front. An app with one activity and many Compose screens calls it on every navigation.
 3. Another activity coming to the front is a [screen change](/api/recorder#screens). Navigation inside one activity is not: the SDK does not see it, so without `setScreenName` every Compose screen of an activity has the activity's name.
+4. A name set on the main thread holds at once. An app that names its first screen while it builds that screen, before the SDK has read the UI for the first time, starts its recording with that name and not with the activity's.
+5. A name belongs to the activity that is resumed when it is set. When an activity closes, the one below it is resumed while the closing one is still on the screen for a moment. A name set in that moment, such as from `onResume`, takes effect when its activity is in front, and holds from then on.
+6. The SDK does not keep a name for an activity that is not in front. An app that opens a second activity and comes back calls `setScreenName` again, or its first activity has its class name.
 
 ### Window size
 

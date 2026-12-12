@@ -1,15 +1,20 @@
 package com.example.rrmobile
 
-import android.content.pm.ActivityInfo
+import android.app.Activity
+import android.app.Application
 import android.content.Context
+import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.graphics.Rect
 import android.os.Build
+import android.os.Bundle
 import android.os.ParcelFileDescriptor
-import android.view.inputmethod.InputMethodManager
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.WindowInsets
+import android.view.inputmethod.InputMethodManager
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -24,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -350,6 +356,43 @@ class InteractionTest : RecorderTest() {
         assertEquals(size, events.size)
     }
 
+    private fun screenNames(): List<Any?> = events.filter { it.type == 4 }.map { it.data["href"] }
+
+    @Test
+    fun screenNameAfterAnotherActivity() {
+        show { BasicText("First") }
+        RRMobile.setScreenName("Cart")
+        record()
+
+        // Another activity in front is a new screen, with the activity's own name.
+        rule.runOnUiThread { rule.activity.startActivity(Intent(rule.activity, OtherActivity::class.java)) }
+        waitFor("the other activity's screen") { screenNames().lastOrNull() == "OtherActivity" }
+
+        // An app names its screen again as soon as its activity is resumed. The activity that is
+        // closing still has its window then, and the name has to hold all the same.
+        val renames = object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityResumed(activity: Activity) {
+                if (activity === rule.activity) RRMobile.setScreenName("Cart")
+            }
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+            override fun onActivityStarted(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivityStopped(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        }
+        application.registerActivityLifecycleCallbacks(renames)
+        try {
+            rule.runOnUiThread { OtherActivity.current?.finish() }
+            waitFor("the first screen again") { screenNames().lastOrNull() == "Cart" }
+            waitFor("the other activity to be gone") { OtherActivity.current == null }
+            settle(600)
+            assertEquals(listOf<Any?>("Cart", "OtherActivity", "Cart"), screenNames())
+        } finally {
+            application.unregisterActivityLifecycleCallbacks(renames)
+        }
+    }
+
     @Test
     fun screenNamesAndCheckouts() {
         var count by mutableIntStateOf(0)
@@ -403,7 +446,7 @@ class InteractionTest : RecorderTest() {
         waitFor("the first activity's screen") { since(mark).any { it.type == 2 } }
         assertEquals("ComponentActivity", since(mark).first { it.type == 4 }.data["href"])
         // The app never left the foreground.
-        assertTrue(events.none { it.type == 6 })
+        assertEquals(emptyList<Any?>(), events.filter { it.type == 6 }.map { it.data })
         assertTrue(checkouts.drop(mark).all { it })
         assertInOrder()
         assertEquals(emptyList<Throwable>(), errors.toList())
@@ -564,5 +607,24 @@ class InteractionTest : RecorderTest() {
         record()
         assertEquals(listOf(4, 2), events.take(2).map { it.type })
         assertEquals(emptyList<Throwable>(), errors.toList())
+    }
+}
+
+/** A second activity, for the screen change that no navigation library takes part in. */
+class OtherActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        current = this
+        setContentView(ComposeView(this).apply { setContent { BasicText("Other") } })
+    }
+
+    override fun onDestroy() {
+        if (current === this) current = null
+        super.onDestroy()
+    }
+
+    companion object {
+        @Volatile
+        var current: OtherActivity? = null
     }
 }
