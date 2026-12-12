@@ -120,6 +120,7 @@ A text's [`fontFamily`](/format/wireframes#for-text-and-inputs) is most often a 
 3. `fonts` is the same in every meta event of a recording.
 4. `fonts` names fonts. It never carries a font file or a part of one.
 5. A font the app brings itself is not listed here. Its name is the text's `fontFamily`.
+6. `fonts` is not personal data. An SDK records it whether or not `includePii` is on. Where the user chose a system font of their own it says which, and that is accepted: the replay needs the font to lay text out as the device did.
 
 ## Full snapshot
 

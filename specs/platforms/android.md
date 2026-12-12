@@ -309,7 +309,7 @@ In the [meta event](/format/events#meta):
 | `appBuild`    | The app's `versionCode`, written as text                   |
 | `osVersion`   | `Build.VERSION.RELEASE`, such as `17`                      |
 | `apiLevel`    | Android's own field: `Build.VERSION.SDK_INT`, such as `37` |
-| `fonts`       | See [Fonts](#fonts)                                        |
+| `fonts`       | See [Fonts](#fonts). Also without `includePii`             |
 | `deviceModel` | `Build.MODEL`. Only with `includePii`                      |
 | `locale`      | The app's first locale. Only with `includePii`             |
 
