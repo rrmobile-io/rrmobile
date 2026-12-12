@@ -1,9 +1,10 @@
 import { Link, createFileRoute, notFound, useRouter } from '@tanstack/react-router'
-import { AlertTriangle, ArrowLeft, Braces, Loader2, Trash2 } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Braces, Loader2, Radio, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 
 import { EventList } from '../../components/EventList.tsx'
+import { LivePlayer } from '../../components/LivePlayer.tsx'
 import { Player, playerSize } from '../../components/Player.tsx'
 import type { PlayerControls } from '../../components/Player.tsx'
 import { StatusBadge } from '../../components/StatusBadge.tsx'
@@ -24,6 +25,11 @@ export const Route = createFileRoute('/sessions/$recordingId')({
 })
 
 type Tab = 'wireframe' | 'rrweb' | 'details'
+type Mode = 'replay' | 'live'
+
+/** A recording that got events this recently, and was not closed, opens in its live view. */
+const RECEIVING_MS = 30_000
+const isReceiving = (recording: RecordingMeta) => !recording.closed && Date.now() - recording.updatedAt < RECEIVING_MS
 
 function SessionPage() {
   const recording = Route.useLoaderData()
@@ -33,10 +39,12 @@ function SessionPage() {
   const [wireframeEvents, setWireframeEvents] = useState<RecordedEvent[] | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('wireframe')
+  const [mode, setMode] = useState<Mode>(() => (isReceiving(recording) ? 'live' : 'replay'))
 
   // The events can be large, so they are fetched in the browser and kept out of the page's HTML.
   useEffect(() => {
     let cancelled = false
+    setMode(isReceiving(recording) ? 'live' : 'replay')
     setReplay(null)
     setWireframeEvents(null)
     setFailure(null)
@@ -93,9 +101,27 @@ function SessionPage() {
 
       <div className="mt-6 flex flex-col items-start gap-6 lg:flex-row">
         <section className="shrink-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div style={{ width: size.width, minHeight: size.height + 80 }} className="flex items-center justify-center">
-            <ReplayArea replay={replay} failure={failure} recording={recording} controls={controls} />
+          <div className="mb-3 flex gap-1 rounded-lg bg-slate-100 p-1 text-sm" role="tablist" aria-label="How the recording is shown">
+            <ModeButton active={mode === 'replay'} onClick={() => setMode('replay')}>
+              Replay
+            </ModeButton>
+            <ModeButton active={mode === 'live'} onClick={() => setMode('live')}>
+              <Radio className="size-4" aria-hidden />
+              Live
+            </ModeButton>
           </div>
+          <div style={{ width: size.width, minHeight: size.height + 80 }} className="flex items-center justify-center">
+            {mode === 'live' ? (
+              <LivePlayer recordingId={recording.id} viewport={recording.viewport} />
+            ) : (
+              <ReplayArea replay={replay} failure={failure} recording={recording} controls={controls} />
+            )}
+          </div>
+          {mode === 'live' && (
+            <p className="mt-2 max-w-xs text-xs text-slate-400" style={{ maxWidth: size.width }}>
+              The lists beside this view show what had arrived when the page was opened.
+            </p>
+          )}
         </section>
 
         <section className="flex h-[46rem] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -226,6 +252,22 @@ function PropertyList({ rows }: { rows: [string, ReactNode][] }) {
         </div>
       ))}
     </dl>
+  )
+}
+
+function ModeButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      onClick={onClick}
+      className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1 font-medium ${
+        active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+      }`}
+    >
+      {children}
+    </button>
   )
 }
 

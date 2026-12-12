@@ -1,5 +1,6 @@
-// The ingest route: what @rrweb/browser-client posts when it has no
-// WebSocket. See work/collector-service/spec.md, "Ingest".
+// The two ingest routes of the rrweb Cloud protocol: the WebSocket
+// @rrweb/browser-client tries first, and the POST it falls back to.
+// See work/collector-service/spec.md, "Ingest".
 
 import type { RecordedEvent } from '../lib/types.ts'
 import { appendEvents, isRecordingId } from './storage.server.ts'
@@ -83,4 +84,74 @@ export async function ingest(request: Request, recordingId: string): Promise<Res
   }
   await appendEvents(recordingId, events, apiKey)
   return answer(200, { ok: true, received: events.length })
+}
+
+
+// ------------------------------------------------------------ WebSocket ---
+
+/** Events that arrive within this many milliseconds are stored together. */
+const SOCKET_BATCH_MS = 25
+
+/** Why a WebSocket for this recording and key is refused, or null when it is accepted. */
+export function socketRefusal(recordingId: string, apiKey: string | null): { status: number; error: string } | null {
+  if (!isRecordingId(recordingId)) {
+    return { status: 400, error: 'The recording ID may hold letters, digits, "-" and "_", up to 128 characters.' }
+  }
+  const required = process.env.COLLECTOR_API_KEY
+  if (required && apiKey !== required) return { status: 401, error: 'This API key is not accepted.' }
+  return null
+}
+
+export interface SocketIngest {
+  /** One text message from the client: one event as JSON. */
+  message: (text: string) => void
+  /** The socket closed. Resolves when everything that arrived is stored. */
+  close: () => Promise<void>
+}
+
+/**
+ * Stores what one WebSocket sends. Each message is one event. The client
+ * sends its whole queue when the socket opens, so events that arrive close
+ * together are stored in one batch, in the order they came.
+ *
+ * [reply] sends a message back. The only one the service sends is
+ * `{ type: "error", error }`, for a message that is not an event or a batch
+ * that could not be stored. The client then stops using the socket and posts.
+ */
+export function socketIngest(
+  recordingId: string,
+  apiKey: string | null,
+  reply: (message: Record<string, unknown>) => void,
+): SocketIngest {
+  let waiting: RecordedEvent[] = []
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let stored: Promise<unknown> = Promise.resolve()
+
+  const store = () => {
+    timer = undefined
+    const events = waiting
+    waiting = []
+    if (!events.length) return
+    stored = appendEvents(recordingId, events, apiKey).catch((error: unknown) => {
+      reply({ type: 'error', error: `The events could not be stored: ${error instanceof Error ? error.message : String(error)}` })
+    })
+  }
+
+  return {
+    message(text) {
+      try {
+        waiting.push(checkEvent(JSON.parse(text), 'The message'))
+      } catch (error) {
+        const reason = error instanceof SyntaxError ? 'The message is not valid JSON.' : (error as Error).message
+        reply({ type: 'error', error: `${reason} It was not stored.` })
+        return
+      }
+      timer ??= setTimeout(store, SOCKET_BATCH_MS)
+    },
+    close() {
+      clearTimeout(timer)
+      store()
+      return stored.then(() => undefined)
+    },
+  }
 }

@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 
-import { parseEvents } from '../src/server/ingest.server.ts'
-import { inSequence, isRecordingId, summarize } from '../src/server/storage.server.ts'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { parseEvents, socketIngest, socketRefusal } from '../src/server/ingest.server.ts'
+import { getRecording, inSequence, isRecordingId, readEvents, summarize } from '../src/server/storage.server.ts'
 import type { RecordedEvent, RecordingMeta } from '../src/lib/types.ts'
 
 const emptyMeta = (): RecordingMeta => ({
@@ -113,5 +117,49 @@ describe('summarize', () => {
     expect(meta.closed).toBe(true)
     summarize(meta, [{ type: 3, timestamp: 2, data: { source: 3, id: 1, x: 0, y: 0 } }], 0)
     expect(meta.closed).toBe(false)
+  })
+})
+
+describe('the WebSocket route', () => {
+  let dir = ''
+  beforeEach(async () => {
+    dir = await mkdtemp(path.join(tmpdir(), 'collector-socket-'))
+    process.env.COLLECTOR_DATA_DIR = dir
+  })
+  afterEach(async () => {
+    delete process.env.COLLECTOR_DATA_DIR
+    delete process.env.COLLECTOR_API_KEY
+    await rm(dir, { recursive: true, force: true })
+  })
+
+  it('stores each message as one event, in the order they came', async () => {
+    const replies: Record<string, unknown>[] = []
+    const socket = socketIngest('rec', 'key', (message) => replies.push(message))
+    for (const timestamp of [1, 2, 3]) socket.message(JSON.stringify({ type: 3, timestamp, data: {}, sequenceId: timestamp }))
+    await socket.close()
+    expect((await readEvents('rec'))?.map((event) => event.timestamp)).toEqual([1, 2, 3])
+    expect((await getRecording('rec'))?.apiKey).toBe('key')
+    expect(replies).toEqual([])
+  })
+
+  it('answers a message that is not an event with an error, and stores the others', async () => {
+    const replies: Record<string, unknown>[] = []
+    const socket = socketIngest('rec', null, (message) => replies.push(message))
+    socket.message(JSON.stringify({ type: 4, timestamp: 1, data: {} }))
+    socket.message('not json')
+    socket.message(JSON.stringify({ timestamp: 2 }))
+    socket.message(JSON.stringify({ type: 2, timestamp: 3, data: {} }))
+    await socket.close()
+    expect((await readEvents('rec'))?.map((event) => event.type)).toEqual([4, 2])
+    expect(replies.map((reply) => reply.type)).toEqual(['error', 'error'])
+    expect(String(replies[0]?.error)).toContain('not valid JSON')
+  })
+
+  it('refuses a bad recording ID, and a wrong key when one is set', () => {
+    expect(socketRefusal('rec', null)).toBeNull()
+    expect(socketRefusal('bad id', null)?.status).toBe(400)
+    process.env.COLLECTOR_API_KEY = 'secret'
+    expect(socketRefusal('rec', 'other')?.status).toBe(401)
+    expect(socketRefusal('rec', 'secret')).toBeNull()
   })
 })

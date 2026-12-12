@@ -150,8 +150,21 @@ export function inSequence(events: RecordedEvent[]): RecordedEvent[] {
   return keyed.map((item) => item.event)
 }
 
+// What the process keeps in memory. It is one object for the whole process and not a
+// variable of this module: the dev server loads this module again when a server file
+// changes, and a WebSocket or a live stream that was opened before keeps the copy it
+// started with. Both copies have to write in the same queue and call the same watchers.
+type Watcher = (events: RecordedEvent[], meta: RecordingMeta) => void
+interface Shared {
+  queues: Map<string, Promise<unknown>>
+  watchers: Map<string, Set<Watcher>>
+}
+const SHARED = Symbol.for('rrmobile.collector-service.storage')
+const holder = globalThis as { [SHARED]?: Shared }
+const shared = (holder[SHARED] ??= { queues: new Map(), watchers: new Map() })
+
 // Writes to one recording happen one after another. The service is one process.
-const queues = new Map<string, Promise<unknown>>()
+const queues = shared.queues
 
 function inTurn<T>(id: string, task: () => Promise<T>): Promise<T> {
   const previous = queues.get(id) ?? Promise.resolve()
@@ -163,6 +176,9 @@ function inTurn<T>(id: string, task: () => Promise<T>): Promise<T> {
   })
   return next
 }
+
+// Who is watching a recording arrive. Each watcher is called after a batch is stored.
+const watchers = shared.watchers
 
 // ---------------------------------------------------------------- public ---
 
@@ -181,7 +197,44 @@ export function appendEvents(id: string, events: RecordedEvent[], apiKey: string
     meta.updatedAt = now
     if (apiKey) meta.apiKey = apiKey
     await writeMeta(meta)
+    for (const watcher of watchers.get(id) ?? []) {
+      try {
+        watcher(events, meta)
+      } catch {
+        // A watcher that fails must not fail the request that brought the events.
+      }
+    }
     return meta
+  })
+}
+
+/**
+ * Reads what a recording holds now and calls [watcher] with every batch stored from now on.
+ * Both happen in the recording's turn, so no event is missed and none comes twice.
+ * `events` is null when there is no such recording; nothing is watched then.
+ */
+export function watchEvents(
+  id: string,
+  watcher: Watcher,
+): Promise<{ events: RecordedEvent[] | null; meta: RecordingMeta | null; stop: () => void }> {
+  if (!isRecordingId(id)) return Promise.resolve({ events: null, meta: null, stop: () => undefined })
+  return inTurn(id, async () => {
+    const meta = await readMeta(id)
+    if (!meta) return { events: null, meta: null, stop: () => undefined }
+    let events: RecordedEvent[] = []
+    try {
+      events = inSequence(parseLines(await readFile(eventsFile(id), 'utf8')))
+    } catch {
+      // A recording with a summary and no events file yet.
+    }
+    const set = watchers.get(id) ?? new Set<Watcher>()
+    watchers.set(id, set)
+    set.add(watcher)
+    const stop = () => {
+      set.delete(watcher)
+      if (!set.size && watchers.get(id) === set) watchers.delete(id)
+    }
+    return { events, meta, stop }
   })
 }
 

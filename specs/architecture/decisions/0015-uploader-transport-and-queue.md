@@ -29,5 +29,5 @@ The project owner chose these on 2026-12-12.
 - The Android uploader depends on OkHttp for its WebSocket. The recorder still has no dependency on a network library.
 - Events that are in memory when the app's process ends are lost. So are events that were handed to a WebSocket that then broke, because the protocol has no acknowledgment. `sequenceId` shows the gap in both cases.
 - A queue in memory needs a size limit, which rrweb's client does not have. The [uploader page](/api/uploader#queue-limit) sets it.
-- The collector service accepts POST only, so against it the uploader always uses its fallback.
+- The collector service accepted POST only at first, so against it the uploader always used its fallback. Since 2026-12-12 it has the WebSocket route too.
 - The rest of the uploader's API and behavior is on the [uploader page](/api/uploader). Open question 7 is closed.

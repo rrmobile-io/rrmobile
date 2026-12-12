@@ -7,7 +7,7 @@ import type { ConverterWarning, RecordedEvent, Replay } from '../lib/types.ts'
 const MAX_WARNINGS = 200
 
 /** The uploader's own events. They are metadata about the recording and are kept out of the replay. */
-function isUploaderEvent(event: RecordedEvent): boolean {
+export function isUploaderEvent(event: RecordedEvent): boolean {
   if (event.type !== 5) return false
   const tag = (event.data as { tag?: unknown } | null)?.tag
   return tag === 'recording-meta' || tag === 'pageview-meta'

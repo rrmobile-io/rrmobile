@@ -30,7 +30,9 @@ Content-Type: application/x-ndjson
 Authorization: Bearer <any key>
 ```
 
-The body is one wireframe-format event per line. This is the route `@rrweb/browser-client` posts to when it has no WebSocket, so an uploader that speaks the rrweb Cloud protocol can be pointed at this service.
+The body is one wireframe-format event per line. This is the route `@rrweb/browser-client` posts to when it has no WebSocket.
+
+The WebSocket it tries first is here too: `ws://localhost:4100/recordings/{recordingId}/events/ws?token=<public API key>`, one event as JSON per text message. An uploader that speaks the rrweb Cloud protocol can be pointed at this service with either address.
 
 | From                        | Address                  |
 | --------------------------- | ------------------------ |
@@ -42,13 +44,14 @@ An Android app needs cleartext traffic allowed for the address, because the serv
 
 ## Read events
 
-| Route                                          | Answer                                  |
-| ---------------------------------------------- | --------------------------------------- |
-| `GET /api/recordings`                          | Every recording's summary, newest first |
-| `GET /api/recordings/{id}`                     | One recording's summary                 |
-| `GET /api/recordings/{id}/events`              | The stored wireframe-format events      |
-| `GET /api/recordings/{id}/events?format=rrweb` | The events the converter makes of them  |
-| `DELETE /api/recordings/{id}`                  | Deletes the recording                   |
+| Route                                          | Answer                                                |
+| ---------------------------------------------- | ----------------------------------------------------- |
+| `GET /api/recordings`                          | Every recording's summary, newest first               |
+| `GET /api/recordings/{id}`                     | One recording's summary                               |
+| `GET /api/recordings/{id}/events`              | The stored wireframe-format events                    |
+| `GET /api/recordings/{id}/events?format=rrweb` | The events the converter makes of them                |
+| `GET /api/recordings/{id}/live`                | The same events as they arrive, as server-sent events |
+| `DELETE /api/recordings/{id}`                  | Deletes the recording                                 |
 
 ## Settings
 
@@ -60,15 +63,21 @@ An Android app needs cleartext traffic allowed for the address, because the serv
 
 Recordings are kept in `data/`, which git ignores: one folder per recording, with `events.ndjson` and `meta.json`. Delete a folder to delete a recording.
 
+## Watch a recording live
+
+Open a recording that is still arriving and choose **Live** above the player; a recording that got events in the last 30 seconds opens in Live by itself. The view shows the screen the app is on and follows it, less than a second behind. Events that arrive by POST are shown a batch at a time, up to 5 seconds late.
+
+The view is rrweb's player in its own live mode. It shows one recording. When the app starts a new recording, open that one from the list.
+
 ## Layout
 
 ```text
 src/routes/                  pages, the ingest route and the read API
-src/server/                  storage, ingest and conversion; server only
+src/server/                  storage, ingest, conversion and the live stream; server only
 src/lib/                     server functions and helpers the pages use
-src/components/              the player, the event list
+src/components/              the player, the live player, the event list
 scripts/send-sample.mjs      sends a made-up recording
-test/                        tests for parsing, ordering and the summary
+test/                        tests for parsing, ordering, the summary and the live view
 ```
 
 ## Check
