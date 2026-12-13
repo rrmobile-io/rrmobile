@@ -51,7 +51,7 @@ Each platform page says what its SDK records inside a control. Android: [Control
 ## Out of scope
 
 - How the replay draws a control that holds nothing. That is still the converter's choice.
-- Android Views, which v1 does not record ([decision 0008](/architecture/decisions/0008-v1-scope-and-order)).
+- Android Views. v1 records them ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)), and their own feature spec covers them.
 
 ## Acceptance checks
 

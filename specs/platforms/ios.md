@@ -1,6 +1,6 @@
 ---
 title: iOS
-description: Scope and rules for the iOS SDK. Records SwiftUI in v1.
+description: Scope and rules for the iOS SDK. Records SwiftUI and UIKit in v1.
 status: draft
 order: 2
 ---
@@ -13,8 +13,7 @@ order: 2
 | ----------- | ----------------------------------------- |
 | Code        | `sdks/ios`                                |
 | Language    | Swift                                     |
-| v1 toolkit  | SwiftUI                                   |
-| Later       | UIKit                                     |
+| v1 toolkits | SwiftUI and UIKit                         |
 | Build order | After Android; exact position not decided |
 
 ## Rules

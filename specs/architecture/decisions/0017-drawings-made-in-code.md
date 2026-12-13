@@ -35,6 +35,6 @@ The project owner chose on 2026-12-12 to record what controls draw.
 - Controls replay in the app's colours and shapes, including those the user cannot change. Range and vertical sliders, stop marks and the mark of a checkbox that is neither on nor off replay as the device drew them ([feature 002](/features/002-controls-as-they-look)).
 - Dividers and the other lines that a toolkit draws appear in the replay. Charts and drawings that an app makes on a canvas replay as drawn, where they were placeholders ([feature 003](/features/003-drawings-made-in-code)).
 - A drawing that an app makes from what the user does or sees, such as a signature drawn with a finger or a chart of the user's data, is recorded like any other. A developer who shows such a drawing blocks it ([Privacy](/api/privacy#block)).
-- An SDK runs drawing code a second time, outside the toolkit's own drawing, at each snapshot that reads the view. That costs time on the main thread, which has to fit the performance budget ([open question 6](/open-questions)).
+- An SDK runs drawing code a second time, outside the toolkit's own drawing, at each snapshot that reads the view. That costs time on the main thread, which has to fit the performance budget ([open question 5](/open-questions)).
 - A drawing that changes on every frame, such as a progress indicator that shows no amount, would be sent again at every change. Such a control holds nothing, and the replay draws its own moving indicator.
 - The format's controls can hold children, and the [rrweb mapping](/format/rrweb-mapping) draws them.

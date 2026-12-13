@@ -28,8 +28,8 @@ status: draft
 
 | Part             | Where                    | What it does                                                                               |
 | ---------------- | ------------------------ | ------------------------------------------------------------------------------------------ |
-| Android SDK      | `sdks/android`           | Records Jetpack Compose in v1. Built first.                                                |
-| iOS SDK          | `sdks/ios`               | Records SwiftUI in v1.                                                                     |
+| Android SDK      | `sdks/android`           | Records Jetpack Compose and Android Views in v1. Built first.                              |
+| iOS SDK          | `sdks/ios`               | Records SwiftUI and UIKit in v1.                                                           |
 | Flutter SDK      | `sdks/flutter`           | Records Flutter's own UI tree. Independent of the native SDKs.                             |
 | React Native SDK | `sdks/react-native`      | A thin wrapper over the Android and iOS SDKs.                                              |
 | Converter        | `sdks/converter`         | Wireframe format in, rrweb events out. A TypeScript library, written once.                 |

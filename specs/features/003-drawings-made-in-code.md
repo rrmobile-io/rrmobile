@@ -45,7 +45,7 @@ Each platform page says which drawing code its SDK runs and how. Android: [Image
 - Bitmaps and text drawn in code.
 - Gradients beyond their first colour, blend modes, colour filters, path effects and shadows drawn in code.
 - Sending each drawing only once per recording.
-- Android Views, which v1 does not record ([decision 0008](/architecture/decisions/0008-v1-scope-and-order)).
+- Android Views. v1 records them ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)), and their own feature spec covers them.
 
 ## Acceptance checks
 

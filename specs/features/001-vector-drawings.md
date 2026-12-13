@@ -45,7 +45,7 @@ Each platform page says how its SDK finds drawings and inline boxes. Android: [I
 - Pixels of any kind, in any encoding.
 - Gradients inside a drawing, beyond their first color.
 - Sending each drawing only once per recording. A drawing is sent again in every snapshot that shows it.
-- Android Views and their `VectorDrawable`, which v1 does not record ([decision 0008](/architecture/decisions/0008-v1-scope-and-order)).
+- Android Views and their `VectorDrawable`. v1 records Views ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)), and their own feature spec covers them.
 - Emoji, and text drawn in an icon font. They are recorded as text, and the replay draws them with the browser's fonts.
 
 ## Acceptance checks

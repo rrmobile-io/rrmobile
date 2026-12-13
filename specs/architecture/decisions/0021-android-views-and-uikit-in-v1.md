@@ -1,7 +1,7 @@
 ---
 title: "0021: Android Views and UIKit are recorded in v1"
 description: v1 records both toolkits on each native platform, Jetpack Compose and Android Views on Android, SwiftUI and UIKit on iOS; the Android SDK stays one SDK, and Views and UIKit are built before React Native.
-status: draft
+status: accepted
 date: 2026-12-13
 ---
 
@@ -30,5 +30,5 @@ On 2026-12-13 the project owner chose to record Android Views as well, and answe
 - The wireframe format was shaped by Compose (decision 0008). What Views and UIKit need beyond it is added to the [format](/format/) the usual way.
 - Views and UIKit need markers and identifiers of their own, like `rrMask` and the test tag in Compose. Each platform's feature spec defines them.
 - The recorder depends on Compose UI today, so an app built only with Views, such as a React Native app, gets Compose with it. The feature spec for Views decides whether the SDK keeps that dependency or reads Compose only when the app has it.
-- UIKit has a public view tree, which SwiftUI lacks (open question 2).
+- UIKit has a public view tree, which SwiftUI lacks ([Open questions](/open-questions)).
 - Each toolkit gets example apps of its own, such as `apps/android-views`, named as `apps/README.md` asks.

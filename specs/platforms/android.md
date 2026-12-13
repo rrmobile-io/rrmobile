@@ -1,6 +1,6 @@
 ---
 title: Android
-description: Scope and rules for the Android SDK. Built first; records Jetpack Compose in v1.
+description: Scope and rules for the Android SDK. Built first; records Jetpack Compose and Android Views in v1.
 status: draft
 order: 1
 ---
@@ -9,17 +9,16 @@ order: 1
 
 ## Scope
 
-|                         |                     |
-| ----------------------- | ------------------- |
-| Code                    | `sdks/android`      |
-| Language                | Kotlin              |
-| Minimum Android version | Android 7 (API 24)  |
-| Compose releases tested | 1.10, 1.12 and 1.13 |
-| v1 toolkit              | Jetpack Compose     |
-| Later                   | Android Views       |
-| Build order             | First               |
+|                         |                                   |
+| ----------------------- | --------------------------------- |
+| Code                    | `sdks/android`                    |
+| Language                | Kotlin                            |
+| Minimum Android version | Android 7 (API 24)                |
+| Compose releases tested | 1.10, 1.12 and 1.13               |
+| v1 toolkits             | Jetpack Compose and Android Views |
+| Build order             | First                             |
 
-The Android SDK is built first. It proves the [wireframe format](/format/) and the converter before the other SDKs follow ([decision 0008](/architecture/decisions/0008-v1-scope-and-order)).
+The Android SDK is built first. It proves the [wireframe format](/format/) and the converter before the other SDKs follow ([decision 0008](/architecture/decisions/0008-v1-scope-and-order)). It records Android Views too, in the same SDK, and Views are built before the React Native SDK, which records through them ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)). The rules for Views are not written yet, so the rules below are for Compose.
 
 ## Rules
 
@@ -312,7 +311,7 @@ One Compose view can draw in several boxes: `background(a).padding(4.dp).backgro
 These parts of the [wireframe format](/format/wireframes) are left out on Android for now:
 
 - The name of a font that is not one of `sans-serif`, `serif`, `monospace` and `cursive`.
-- A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle: the format can cut a view off only at a rounded rectangle ([open question 10](/open-questions#format)).
+- A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle: the format can cut a view off only at a rounded rectangle ([open question 9](/open-questions#format)).
 - The `shadow` style property. Compose gives the height a view is raised to, which is recorded as `elevation`.
 - What a modifier node of a library's own draws, rather than `Canvas`, `drawBehind`, `drawWithContent` or `drawWithCache`, outside a progress indicator. The line under Material's filled `TextField` is one.
 
@@ -379,9 +378,9 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 ## To be decided
 
 - Minimum Compose version. The SDK is built against Compose 1.13, and its tests pass with 1.10 and 1.12. It does not compile against 1.9 or older without changes. The project owner chooses the minimum.
-- The performance budget ([open question 6](/open-questions)). The first measurements are in `work/android-sdk/compose-capture-notes.md`.
-- Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 8](/open-questions).
+- The performance budget ([open question 5](/open-questions)). The first measurements are in `work/android-sdk/compose-capture-notes.md`.
+- Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 7](/open-questions).
 - How the Coil module reads the URL from `AsyncImage`.
-- Whether the format can cut a view to any shape, so a clip that is not a rounded rectangle is no longer recorded as a rectangle ([open question 10](/open-questions#format)).
-- Whether `rrMask` and `rrUnmask` around a recorded WebView reach into its page ([open question 9](/open-questions#api)).
+- Whether the format can cut a view to any shape, so a clip that is not a rounded rectangle is no longer recorded as a rectangle ([open question 9](/open-questions#format)).
+- Whether `rrMask` and `rrUnmask` around a recorded WebView reach into its page ([open question 8](/open-questions#api)).
 - The final package name and where the SDK is published.

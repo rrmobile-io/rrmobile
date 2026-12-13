@@ -18,8 +18,8 @@ order: 4
 
 The React Native SDK is a thin wrapper. It depends on the Android and iOS SDKs and adds a JavaScript API and React Native-specific handling ([decision 0004](/architecture/decisions/0004-react-native-wraps-native)).
 
-::: warning Blocked
-React Native renders its screens as Android Views and UIKit views. v1 of the native SDKs records only Jetpack Compose and SwiftUI. Until the native SDKs record Views and UIKit, this SDK has nothing to record. See [Open questions](/open-questions).
+::: warning Waits for Views and UIKit
+React Native renders its screens as Android Views and UIKit views. The native SDKs record both in v1, and build them before this SDK ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)). Until they do, this SDK has nothing to record.
 :::
 
 ## Rules

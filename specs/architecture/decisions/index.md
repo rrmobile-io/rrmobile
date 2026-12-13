@@ -30,4 +30,4 @@ Each record states one decision, the reason for it and what follows from it. Rec
 | [0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame) | Moving progress indicators hold a still frame, and round ones turn in the replay                |
 | [0019](/architecture/decisions/0019-web-pages-recorded-with-rrweb)        | Web pages in a web view are recorded with rrweb, and replayed in the app's screen               |
 | [0020](/architecture/decisions/0020-name-and-public-site)                 | The name rrmobile, and a public site at rrmobile.io (draft)                                     |
-| [0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)        | Android Views and UIKit are recorded in v1, and the Android SDK stays one SDK (draft)           |
+| [0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)        | Android Views and UIKit are recorded in v1, and the Android SDK stays one SDK                   |
