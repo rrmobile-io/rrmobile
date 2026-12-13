@@ -56,7 +56,7 @@ specs/          source of truth, and the source of the docs site (VitePress)
   features/                 one spec per feature
   conformance/              shared test scenarios
 sdks/           android/  ios/  flutter/  react-native/  and converter/ (wireframe format -> rrweb events)
-apps/           example apps for testing the SDKs, one folder per <platform>-<variant>, plus collector-service/ and website/
+apps/           example apps for testing the SDKs, one folder per platform or <platform>-<variant>, plus collector-service/ and website/
 .agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/security-review checks every commit, skills/rrweb-sync follows rrweb releases
 .githooks/      local git hooks that format Markdown and run the repo check: pre-commit, post-commit, pre-push
 .github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, the rrweb check once a week, and deploys the website

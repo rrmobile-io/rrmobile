@@ -4,12 +4,11 @@ Example apps for trying and testing the SDKs. Each app is a small, real app on o
 
 ## Apps
 
-| App               | Platform and toolkit         | SDK under test      | Notes                                                                                  |
-| ----------------- | ---------------------------- | ------------------- | -------------------------------------------------------------------------------------- |
-| `android-compose` | Android, Jetpack Compose     | `sdks/android`      | The first app to build. A catalog of every Compose element plus a realistic shop flow. |
-| `android-xml`     | Android, Views (XML layouts) | `sdks/android`      | Android Views are outside v1, so nothing is recorded until the SDK supports them.      |
-| `react-native`    | React Native                 | `sdks/react-native` | Depends on Android Views and UIKit support in the native SDKs.                         |
-| `flutter`         | Flutter                      | `sdks/flutter`      |                                                                                        |
+| App            | Platform and toolkit                                      | SDK under test      | Notes                                                                                             |
+| -------------- | --------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------- |
+| `android`      | Android, Jetpack Compose, and Views (XML layouts) to come | `sdks/android`      | A catalog of every Compose element plus a realistic shop flow. Its release build is shrunk by R8. |
+| `react-native` | React Native                                              | `sdks/react-native` | Depends on Android Views and UIKit support in the native SDKs.                                    |
+| `flutter`      | Flutter                                                   | `sdks/flutter`      |                                                                                                   |
 
 There is no iOS app yet. SwiftUI is a v1 toolkit, so `ios-swiftui` is the obvious next one.
 
@@ -20,11 +19,11 @@ Not example apps, and not named after a platform. The rules below are for apps; 
 | Service             | What it is                                                                                                                                                   |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `collector-service` | An internal backend for development. Receives recordings from an SDK, stores them, runs the converter from `sdks/converter` and replays them in an admin UI. |
-| `website`           | The public site at www.rrmobile.io, with the spec site under `/docs` and a live demo of `android-compose`. Deployed to GitHub Pages.                         |
+| `website`           | The public site at www.rrmobile.io, with the spec site under `/docs` and a live demo of the `android` app. Deployed to GitHub Pages.                         |
 
 ## Adding an app
 
-1. Name the folder `<platform>-<variant>`, for example `ios-swiftui`, `android-compose-navigation` or `flutter-web-view`. The variant says what makes this app different from the others.
+1. Name the folder after its platform, such as `android`, or `<platform>-<variant>` when the platform needs another app, for example `ios-swiftui` or `flutter-web-view`. The variant says what makes this app different from the others.
 2. Add a `README.md` that says what the app tests and how to run it.
 3. Add the app to the table above.
 

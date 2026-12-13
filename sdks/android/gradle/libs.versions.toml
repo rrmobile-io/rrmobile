@@ -1,4 +1,4 @@
-# Gradle, AGP, Kotlin and Compose match apps/android-compose, which uses this
+# Gradle, AGP, Kotlin and Compose match apps/android, which uses this
 # SDK by local path. Test library versions checked against Google Maven and
 # Maven Central on 2026-12-11: the latest stable release of each.
 

@@ -71,7 +71,7 @@ The Android projects use Gradle and need a JDK. On a Mac with Android Studio:
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ```
 
-Install the example app on a running emulator or a connected phone, from [`apps/android-compose`](apps/android-compose/README.md):
+Install the example app on a running emulator or a connected phone, from [`apps/android`](apps/android/README.md):
 
 ```shell
 ./gradlew installDebug
