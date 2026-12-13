@@ -61,7 +61,7 @@ export const platforms: Platform[] = [
   {
     slug: 'ios',
     name: 'iOS',
-    summary: 'Will record SwiftUI screens, in Swift.',
+    summary: 'Will record SwiftUI and UIKit screens, in Swift.',
     status: 'planned',
     statusLabel: 'Planned',
   },

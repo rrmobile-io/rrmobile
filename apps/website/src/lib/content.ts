@@ -15,7 +15,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
     facts: [
       { label: 'Language', value: 'Kotlin' },
       { label: 'Records', value: 'Jetpack Compose' },
-      { label: 'Later', value: 'Android Views' },
+      { label: 'Also in v1', value: 'Android Views' },
       { label: 'Runs on', value: 'Android 7 (API 24) and up' },
       { label: 'Compose tested', value: '1.10, 1.12 and 1.13' },
     ],
@@ -29,7 +29,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
     ],
     doesNot: [
       'Screenshots, bitmaps or video of the screen. Content with no structure to read, such as a map or a video, becomes a labelled placeholder.',
-      'Screens built with Android Views, until the SDK supports them.',
+      'Screens built with Android Views, until the SDK records them. They are part of v1, in the same SDK.',
       'What a user types, unless you unmask it.',
     ],
     note: 'The SDK is being built, and its example app records with it today. Nothing is published yet.',
@@ -37,15 +37,14 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
   ios: {
     facts: [
       { label: 'Language', value: 'Swift' },
-      { label: 'Will record', value: 'SwiftUI' },
-      { label: 'Later', value: 'UIKit' },
+      { label: 'Will record', value: 'SwiftUI and UIKit' },
       { label: 'Build order', value: 'After Android' },
     ],
     records: [
-      'SwiftUI screens, in the same wireframe format as every other SDK, so the same converter and player replay them.',
+      'SwiftUI and UIKit screens, in the same wireframe format as every other SDK, so the same converter and player replay them.',
       'The same privacy rules: typed input masked by default, never a screenshot.',
     ],
-    doesNot: ['Screenshots, bitmaps or video of the screen.', 'UIKit screens in its first version.'],
+    doesNot: ['Screenshots, bitmaps or video of the screen.'],
     note: 'Planned. SwiftUI has no public view tree to walk, so how the SDK reads a screen is being worked out first.',
   },
   flutter: {
@@ -73,7 +72,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'The same wireframe format and privacy rules as every other SDK.',
     ],
     doesNot: ['Screenshots, bitmaps or video of the screen.'],
-    note: 'Planned. React Native draws its screens with Android Views and UIKit, so this SDK waits until the native SDKs record those.',
+    note: 'Planned. React Native draws its screens with Android Views and UIKit, so this SDK comes after the native SDKs record those, both of which are part of v1.',
   },
 }
 
