@@ -15,22 +15,9 @@
 		5A0000000000000000000010 /* RRMobileSwiftUI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RRMobileSwiftUI.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		5A0000000000000000000021 /* Exceptions for "App" folder in "RRMobileSwiftUI" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Catalog/Graphics/CatalogShaders.metal,
-			);
-			target = 5A0000000000000000000040 /* RRMobileSwiftUI */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5A0000000000000000000020 /* App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				5A0000000000000000000021 /* Exceptions for "App" folder in "RRMobileSwiftUI" target */,
-			);
 			path = App;
 			sourceTree = "<group>";
 		};

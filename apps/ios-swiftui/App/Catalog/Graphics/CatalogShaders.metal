@@ -5,9 +5,9 @@ using namespace metal;
 
 // The shaders of catalog row GFX-52 (SwiftUI shader effects).
 //
-// This file is left out of the app target (see the exception set in the project file), because
-// Xcode 26 compiles Metal files only when its Metal Toolchain component is installed. Without
-// the file the app still builds, and row GFX-52 says that its shaders are missing.
+// Xcode 26 compiles this file only when its Metal Toolchain component is installed:
+// xcodebuild -downloadComponent MetalToolchain. To build the app without it, take this file out
+// of the app target; row GFX-52 then says that its shaders are missing.
 
 // colorEffect: paints diagonal stripes over the view, keeping its shape.
 [[ stitchable ]] half4 catalogStripes(float2 position, half4 color, float width, half4 stripe) {

@@ -309,7 +309,7 @@ struct ShaderEffects: View {
                 .accessibilityIdentifier("GFX-52-layer")
             } else {
                 Label(
-                    "The shaders are not in this build. CatalogShaders.metal is left out of the app target until Xcode's Metal Toolchain is installed.",
+                    "The shaders are not in this build: CatalogShaders.metal was left out of the app target. Xcode compiles it with its Metal Toolchain.",
                     systemImage: "exclamationmark.triangle"
                 )
                 .appFont(.bodySmall)
