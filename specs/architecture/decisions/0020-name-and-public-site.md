@@ -23,6 +23,6 @@ On 2026-12-13 the project owner chose a public website at `www.rrmobile.io`, wit
 
 ## Consequences
 
-- A `LICENSE` file has to be added before the repo goes public (decision 0014).
+- The repo carries a `LICENSE` file before it goes public (decision 0014).
 - A public repo shows `work/` and the whole history on GitHub, though the docs site never shows `work/`.
 - The website is to live in `apps/website`. The plan for it and its demo is in `work/website/spec.md`.

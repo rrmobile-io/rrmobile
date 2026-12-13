@@ -91,3 +91,7 @@ pnpm format
 ```
 
 `pnpm check` checks the repo's structure and links, and `pnpm format` formats the Markdown files. The git hooks run both for you.
+
+## License
+
+MIT, the license rrweb uses. See [LICENSE](LICENSE).

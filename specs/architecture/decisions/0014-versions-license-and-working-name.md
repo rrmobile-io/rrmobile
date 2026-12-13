@@ -28,5 +28,5 @@ Points 7 and 8 are replaced by [decision 0020](/architecture/decisions/0020-name
 
 - One tag per platform covers that platform's recorder and uploader.
 - The final name and the package names have to be chosen before the first release. Changing them then is one rename. See [Open questions](/open-questions).
-- A `LICENSE` file has to be added before anything is published. It needs the copyright holder's name.
+- The `LICENSE` file at the repo root has the same MIT text as rrweb's and, like rrweb's, names the project's contributors as the copyright holder.
 - Hosting the spec site is decided again when someone other than the project owner needs to read it.
