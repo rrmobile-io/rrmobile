@@ -42,10 +42,13 @@ nonisolated enum DemoImages {
         "review-04": "https://dummyjson.com/icon/kit-oyelaran/120",
         // Catalog, Images and graphics section (GFX-03 and GFX-04).
         // A photo that loads, a generated image the server holds back for 3 seconds (so the
-        // loading state can be seen), and a path that does not exist (so the load fails).
+        // loading state can be seen), and a path that does not exist.
         "catalog-photo-01": "product-images/womens-bags/white-faux-leather-backpack/1.webp",
         "catalog-slow-01": "https://dummyjson.com/image/600x400/5b6b7a/ffffff?text=Slow+image&delay=3000",
         "catalog-missing-01": "product-images/catalog/missing-on-purpose.webp",
+        // The server answers the missing path with status 404 and a picture of its own, which
+        // AsyncImage draws. This address answers 404 with JSON, so every loader fails on it.
+        "catalog-notimage-01": "https://dummyjson.com/http/404/Not%20a%20picture",
         // A URL that carries a token, as signed image URLs do. The token and the user are made
         // up; the server ignores them.
         "catalog-token-01": "product-images/womens-bags/white-faux-leather-backpack/2.webp?token=demo-not-a-real-token-4f9a2c&user=demo-user-42",

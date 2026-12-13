@@ -23,10 +23,10 @@ enum CatalogSections {
         CatalogSection(code: "LAY", title: "Layout", elements: 12, batch: 4, built: true),
         CatalogSection(code: "SCR", title: "Lists and scrolling", elements: 19, batch: 4, built: true),
         CatalogSection(code: "NAV", title: "Navigation and bars", elements: 13, batch: 4, built: true),
-        CatalogSection(code: "OVL", title: "Overlays", elements: 16, batch: 5),
-        CatalogSection(code: "PRG", title: "Progress and loading", elements: 5, batch: 5),
-        CatalogSection(code: "GFX", title: "Images and graphics", elements: 16, batch: 5),
-        CatalogSection(code: "ANI", title: "Animation", elements: 10, batch: 5),
+        CatalogSection(code: "OVL", title: "Overlays", elements: 16, batch: 5, built: true),
+        CatalogSection(code: "PRG", title: "Progress and loading", elements: 5, batch: 5, built: true),
+        CatalogSection(code: "GFX", title: "Images and graphics", elements: 16, batch: 5, built: true),
+        CatalogSection(code: "ANI", title: "Animation", elements: 10, batch: 5, built: true),
         CatalogSection(code: "GES", title: "Gestures and input", elements: 13, batch: 6),
         CatalogSection(code: "PLC", title: "Content with no structure", elements: 13, batch: 6),
         CatalogSection(code: "THM", title: "Theme and conditions", elements: 9, batch: 6),
@@ -49,6 +49,10 @@ enum CatalogSections {
         case "LAY": LayoutSectionScreen()
         case "SCR": ListsSectionScreen()
         case "NAV": NavigationSectionScreen()
+        case "OVL": OverlaysSectionScreen()
+        case "PRG": ProgressSectionScreen()
+        case "GFX": GraphicsSectionScreen()
+        case "ANI": AnimationSectionScreen()
         default: ContentUnavailableView("Not built yet", systemImage: "hammer")
         }
     }
