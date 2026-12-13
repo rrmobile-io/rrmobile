@@ -2,7 +2,7 @@
 
 Records Jetpack Compose screens as wireframe events. Being built in batches; the plan is in [`work/android-sdk/plan.md`](../../work/android-sdk/plan.md). Spec: [`specs/platforms/android.md`](../../specs/platforms/android.md).
 
-`rrmobile` and the package `com.example.rrmobile` are working names. Nothing here is published.
+The package `com.example.rrmobile` is a placeholder until the package names are chosen. Nothing here is published.
 
 ## Modules
 

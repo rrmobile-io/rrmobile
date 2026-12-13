@@ -7,6 +7,8 @@ date: 2026-12-11
 
 # 0014: Versions, license and working name
 
+Points 7 and 8 are replaced by [decision 0020](/architecture/decisions/0020-name-and-public-site): `rrmobile` is the final name, and the spec site is published at `www.rrmobile.io/docs`.
+
 ## Context
 
 [Decision 0009](/architecture/decisions/0009-repo-tooling-and-releases) sets one release tag per component and leaves open whether the components share a version number. [Decision 0012](/architecture/decisions/0012-uploader-wraps-recorder) adds an uploader module on every platform. The license, the final name and the home of the spec site were open as well.

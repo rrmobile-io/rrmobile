@@ -23,7 +23,7 @@ If a task depends on one of these, stop and ask the project owner. When a questi
 
 ## Project
 
-7. Final name and package names for each SDK. `rrmobile` is a working name ([decision 0014](/architecture/decisions/0014-versions-license-and-working-name)); the final names are chosen before the first release.
+7. Package names for each SDK. The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)); the package names, such as the Android SDK's placeholder `com.example.rrmobile`, are chosen before the first release.
 
 ## API
 

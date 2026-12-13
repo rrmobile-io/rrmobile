@@ -23,9 +23,10 @@ Each record states one decision, the reason for it and what follows from it. Rec
 | [0011](/architecture/decisions/0011-rrweb-event-envelope)                 | Events use rrweb's envelope and numbers (draft)                                                 |
 | [0012](/architecture/decisions/0012-uploader-wraps-recorder)              | Uploaders wrap the recorder and speak the rrweb Cloud protocol (draft)                          |
 | [0013](/architecture/decisions/0013-converter-typescript-library)         | The converter is a TypeScript library for the unmodified rrweb player (draft)                   |
-| [0014](/architecture/decisions/0014-versions-license-and-working-name)    | Versions, license and working name (draft)                                                      |
+| [0014](/architecture/decisions/0014-versions-license-and-working-name)    | Versions, license and working name (draft; points 7 and 8 replaced by 0020)                     |
 | [0015](/architecture/decisions/0015-uploader-transport-and-queue)         | The uploader sends by WebSocket, then POST, from a queue in memory (draft)                      |
 | [0016](/architecture/decisions/0016-vector-drawings-by-their-paths)       | Structure only: no pixels, network images by URL, vector drawings by their paths; replaces 0006 |
 | [0017](/architecture/decisions/0017-drawings-made-in-code)                | Drawings made in code are recorded as paths, and controls as they look                          |
 | [0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame) | Moving progress indicators hold a still frame, and round ones turn in the replay                |
 | [0019](/architecture/decisions/0019-web-pages-recorded-with-rrweb)        | Web pages in a web view are recorded with rrweb, and replayed in the app's screen               |
+| [0020](/architecture/decisions/0020-name-and-public-site)                 | The name rrmobile, and a public site at rrmobile.io (draft)                                     |

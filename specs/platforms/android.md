@@ -370,10 +370,10 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 
 ## Name and package
 
-`rrmobile` is a working name ([decision 0014](/architecture/decisions/0014-versions-license-and-working-name)).
+The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)). Its package names are not chosen yet ([Open questions](/open-questions)).
 
-1. Until the final name is chosen, the SDK's package is the placeholder `com.example.rrmobile`.
-2. Nothing is published under the working name. The example app uses the SDK by local path.
+1. Until they are, the SDK's package is the placeholder `com.example.rrmobile`.
+2. Nothing is published under the placeholder. The example app uses the SDK by local path.
 3. The recorder and the uploader are separate artifacts with one version number, released together.
 
 ## To be decided

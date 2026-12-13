@@ -1,6 +1,6 @@
 # rrmobile
 
-Session replay for mobile apps that records UI structure, not pixels. "rrmobile" is a working name.
+Session replay for mobile apps that records UI structure, not pixels.
 
 - **Specs** live in [`specs/`](specs/index.md) and are the source of truth. Start with [`specs/index.md`](specs/index.md).
 - **Coding agents** start from [`AGENTS.md`](AGENTS.md).

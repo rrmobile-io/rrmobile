@@ -6,7 +6,7 @@ status: accepted
 
 # rrmobile
 
-rrmobile records what users see and do in a mobile app and replays it later, the way [rrweb](https://www.rrweb.io/) does for the web. "rrmobile" is a working name.
+rrmobile records what users see and do in a mobile app and replays it later, the way [rrweb](https://www.rrweb.io/) does for the web.
 
 ## What it is
 
