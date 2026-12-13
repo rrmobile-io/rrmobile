@@ -8,16 +8,16 @@ order: 2
 # Install
 
 ::: warning Pending
-Nothing is published yet. The package names and the first version are chosen before the first release, so this page shows them as `<pending>`.
+Nothing is published yet. The package names, where each package is published and the first version are chosen before the first release, so this page shows them as `<pending>`.
 :::
 
-| Part         | Where it goes      | Status                                      |
-| ------------ | ------------------ | ------------------------------------------- |
-| Android SDK  | Gradle, from Maven | Pending. Can be used from source, see below |
-| iOS SDK      | Swift Package      | Pending: planned                            |
-| Flutter SDK  | pub                | Pending: planned                            |
-| React Native | npm                | Pending: planned                            |
-| Converter    | npm                | Pending. Can be used from source            |
+| Part         | Added with            | Status                                      |
+| ------------ | --------------------- | ------------------------------------------- |
+| Android SDK  | Gradle                | Pending. Can be used from source, see below |
+| iOS SDK      | Swift Package Manager | Pending: planned                            |
+| Flutter SDK  | pub                   | Pending: planned                            |
+| React Native | npm                   | Pending: planned                            |
+| Converter    | npm                   | Pending. Can be used from source            |
 
 ## Android
 
@@ -32,7 +32,7 @@ Once they are published, an app adds them in its module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    // Pending: the group and the version are chosen before the first release.
+    // Pending: the group, the repository and the version are chosen before the first release.
     implementation("<pending>:recorder:<pending>")
     implementation("<pending>:uploader:<pending>")
 }
@@ -81,4 +81,4 @@ Pending: the React Native SDK is planned. See [Platforms](/guide/platforms#react
 
 ## Converter
 
-The converter is a TypeScript library with no dependencies, for the browser and Node. It will be published on npm; its name is pending, with `@rrmobile/converter` as the working name. Until then it is used from source in `sdks/converter`. See [Replay](/guide/replay).
+The converter is a TypeScript library with no dependencies, for the browser and Node, planned as one npm package. Its name and its release are pending, with `@rrmobile/converter` as the working name. Until then it is used from source in `sdks/converter`. See [Replay](/guide/replay).

@@ -37,7 +37,7 @@ Everything the site can be told lives in [`src/site.config.ts`](src/site.config.
 | `appetize.publicKey` | The Appetize app of the demo, from `VITE_APPETIZE_PUBLIC_KEY`, which the website workflow takes from the repository variable `APPETIZE_PUBLIC_KEY_ANDROID`. The demo stays off, and the sample replay plays, while it is `null`. |
 | `appetize.mode`      | `window` opens the phone in a small window (Appetize's free plan); `embed` puts it in the page (a paid plan).                                                                                                                    |
 | `demo`               | The session length, when the page gives up waiting, and the retention it tells visitors.                                                                                                                                         |
-| `platforms`, `docs`  | The platform pages with their status, and the links into `/docs`. Link only to accepted spec pages.                                                                                                                              |
+| `platforms`, `docs`  | The platform pages with their status, and the links into `/docs`. Link only to published spec pages: accepted, and never a decision, which is internal.                                                                          |
 
 ## How the build works
 
