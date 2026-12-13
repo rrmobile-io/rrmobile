@@ -1,0 +1,12 @@
+// Build settings of the app target that do not belong in the project file.
+//
+// The Google Maps key of catalog row PLC-04 comes from Secrets.xcconfig, a file beside this one
+// that is never committed (see .gitignore). Without that file the key is empty, the app builds
+// and runs, and the row shows a "no map key" notice. To show the map, create Secrets.xcconfig
+// with one line:
+//
+//     GOOGLE_MAPS_API_KEY = your-key
+
+GOOGLE_MAPS_API_KEY =
+
+#include? "Secrets.xcconfig"

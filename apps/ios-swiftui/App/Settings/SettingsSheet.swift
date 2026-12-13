@@ -90,7 +90,7 @@ struct SettingsSheet: View {
                 } header: {
                     Text("SDK panel")
                 } footer: {
-                    Text("The controls work once the iOS SDK exists. The rest are in the catalog's SDK section, which arrives in batch 6.")
+                    Text("The controls work once the iOS SDK exists. The rest are in the catalog's SDK section.")
                 }
             }
             .scrollContentBackground(.hidden)

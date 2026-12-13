@@ -27,10 +27,10 @@ enum CatalogSections {
         CatalogSection(code: "PRG", title: "Progress and loading", elements: 5, batch: 5, built: true),
         CatalogSection(code: "GFX", title: "Images and graphics", elements: 16, batch: 5, built: true),
         CatalogSection(code: "ANI", title: "Animation", elements: 10, batch: 5, built: true),
-        CatalogSection(code: "GES", title: "Gestures and input", elements: 13, batch: 6),
-        CatalogSection(code: "PLC", title: "Content with no structure", elements: 13, batch: 6),
-        CatalogSection(code: "THM", title: "Theme and conditions", elements: 9, batch: 6),
-        CatalogSection(code: "SDK", title: "SDK controls", elements: 7, batch: 6),
+        CatalogSection(code: "GES", title: "Gestures and input", elements: 13, batch: 6, built: true),
+        CatalogSection(code: "PLC", title: "Content with no structure", elements: 13, batch: 6, built: true),
+        CatalogSection(code: "THM", title: "Theme and conditions", elements: 9, batch: 6, built: true),
+        CatalogSection(code: "SDK", title: "SDK controls", elements: 7, batch: 6, built: true),
     ]
 
     static var elementCount: Int {
@@ -53,6 +53,10 @@ enum CatalogSections {
         case "PRG": ProgressSectionScreen()
         case "GFX": GraphicsSectionScreen()
         case "ANI": AnimationSectionScreen()
+        case "GES": GesturesSectionScreen()
+        case "PLC": UnstructuredSectionScreen()
+        case "THM": ThemeSectionScreen()
+        case "SDK": SDKSectionScreen()
         default: ContentUnavailableView("Not built yet", systemImage: "hammer")
         }
     }
@@ -67,6 +71,9 @@ enum CatalogDemos {
         "LAY-13-edge", "LAY-13-inset", "LAY-13-bar",
         "SCR-01-list", "SCR-01-lazy", "SCR-07-title", "SCR-10-refresh", "SCR-51-styles", "SCR-53-index", "SCR-54-edge",
         "NAV-01-bar", "NAV-02-menu", "NAV-02-principal", "NAV-03-bars", "NAV-04-overflow", "NAV-05-bottom", "NAV-20-zoom",
+        "GES-11-edges",
+        "PLC-10-site",
+        "SDK-07-stress",
     ]
 
     @ViewBuilder
@@ -110,6 +117,9 @@ enum CatalogDemos {
         case "NAV-04-overflow": ToolbarOverflowDemo()
         case "NAV-05-bottom": BottomBarDemo()
         case "NAV-20-zoom": ZoomTransitionDemo()
+        case "GES-11-edges": SystemGestureAreasDemo()
+        case "PLC-10-site": WebsiteDemo()
+        case "SDK-07-stress": StressTestDemo()
         default: ContentUnavailableView("Not built yet", systemImage: "hammer")
         }
     }
