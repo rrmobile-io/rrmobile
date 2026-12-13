@@ -66,11 +66,19 @@ struct DemoPage<Content: View>: View {
     let title: String
     /// The ID of the row that opens the screen, such as "INP-12-always".
     let id: String
+    /// Inline for most screens; large for a screen that shows the large title.
+    var displayMode: NavigationBarItem.TitleDisplayMode = .inline
     @ViewBuilder var content: Content
 
-    init(title: String, id: String, @ViewBuilder content: () -> Content) {
+    init(
+        title: String,
+        id: String,
+        displayMode: NavigationBarItem.TitleDisplayMode = .inline,
+        @ViewBuilder content: () -> Content
+    ) {
         self.title = title
         self.id = id
+        self.displayMode = displayMode
         self.content = content()
     }
 
@@ -79,7 +87,7 @@ struct DemoPage<Content: View>: View {
             // Before the toolbar, so that the settings button keeps the app's tint.
             .catalogTint()
             .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(displayMode)
             .toolbar { SettingsToolbarButton() }
             .accessibilityIdentifier("\(id)-screen")
             .screenName("catalog/\(id.prefix(3))/\(id)")

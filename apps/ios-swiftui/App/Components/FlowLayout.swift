@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Lays its children out in rows, starting a new row when one is full.
-/// SwiftUI has no flow layout of its own, so this is a custom `Layout` (catalog row LAY-06).
+/// SwiftUI has no flow layout of its own, so this is a custom `Layout` (catalog row LAY-09).
 nonisolated struct FlowLayout: Layout {
     var spacing: CGFloat = 8
 

@@ -20,9 +20,9 @@ enum CatalogSections {
         CatalogSection(code: "BTN", title: "Buttons", elements: 11, batch: 3, built: true),
         CatalogSection(code: "SEL", title: "Selection controls", elements: 8, batch: 3, built: true),
         CatalogSection(code: "SRF", title: "Surfaces and containers", elements: 14, batch: 3, built: true),
-        CatalogSection(code: "LAY", title: "Layout", elements: 12, batch: 4),
-        CatalogSection(code: "SCR", title: "Lists and scrolling", elements: 19, batch: 4),
-        CatalogSection(code: "NAV", title: "Navigation and bars", elements: 13, batch: 4),
+        CatalogSection(code: "LAY", title: "Layout", elements: 12, batch: 4, built: true),
+        CatalogSection(code: "SCR", title: "Lists and scrolling", elements: 19, batch: 4, built: true),
+        CatalogSection(code: "NAV", title: "Navigation and bars", elements: 13, batch: 4, built: true),
         CatalogSection(code: "OVL", title: "Overlays", elements: 16, batch: 5),
         CatalogSection(code: "PRG", title: "Progress and loading", elements: 5, batch: 5),
         CatalogSection(code: "GFX", title: "Images and graphics", elements: 16, batch: 5),
@@ -46,6 +46,9 @@ enum CatalogSections {
         case "BTN": ButtonsSectionScreen()
         case "SEL": SelectionSectionScreen()
         case "SRF": SurfacesSectionScreen()
+        case "LAY": LayoutSectionScreen()
+        case "SCR": ListsSectionScreen()
+        case "NAV": NavigationSectionScreen()
         default: ContentUnavailableView("Not built yet", systemImage: "hammer")
         }
     }
@@ -57,6 +60,9 @@ enum CatalogDemos {
     static let ids: Set<String> = [
         "INP-12-always", "INP-12-scroll", "INP-13-suggestions", "INP-13-tokens", "INP-13-presented",
         "SRF-10-frame",
+        "LAY-13-edge", "LAY-13-inset", "LAY-13-bar",
+        "SCR-01-list", "SCR-01-lazy", "SCR-07-title", "SCR-10-refresh", "SCR-51-styles", "SCR-53-index", "SCR-54-edge",
+        "NAV-01-bar", "NAV-02-menu", "NAV-02-principal", "NAV-03-bars", "NAV-04-overflow", "NAV-05-bottom", "NAV-20-zoom",
     ]
 
     @ViewBuilder
@@ -68,6 +74,38 @@ enum CatalogDemos {
         case "INP-13-tokens": SearchTokensDemo()
         case "INP-13-presented": SearchPresentedDemo()
         case "SRF-10-frame": ScreenFrameDemo()
+        case "LAY-13-edge": EdgeToEdgeDemo()
+        case "LAY-13-inset": SafeAreaInsetDemo()
+        case "LAY-13-bar":
+            if #available(iOS 26, *) {
+                SafeAreaBarDemo()
+            } else {
+                NeedsNewerSystem(version: "26")
+            }
+        case "SCR-01-list": ThousandRowListDemo()
+        case "SCR-01-lazy": ThousandRowLazyStackDemo()
+        case "SCR-07-title": LargeTitleDemo()
+        case "SCR-10-refresh": RefreshDemo()
+        case "SCR-51-styles": ListStylesDemo()
+        case "SCR-53-index":
+            if #available(iOS 26, *) {
+                SectionIndexDemo()
+            } else {
+                NeedsNewerSystem(version: "26")
+            }
+        case "SCR-54-edge":
+            if #available(iOS 26, *) {
+                ScrollEdgeEffectDemo()
+            } else {
+                NeedsNewerSystem(version: "26")
+            }
+        case "NAV-01-bar": NavigationBarDemo()
+        case "NAV-02-menu": TitleMenuDemo()
+        case "NAV-02-principal": PrincipalTitleDemo()
+        case "NAV-03-bars": ReactingBarsDemo()
+        case "NAV-04-overflow": ToolbarOverflowDemo()
+        case "NAV-05-bottom": BottomBarDemo()
+        case "NAV-20-zoom": ZoomTransitionDemo()
         default: ContentUnavailableView("Not built yet", systemImage: "hammer")
         }
     }
