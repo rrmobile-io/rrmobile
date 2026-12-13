@@ -26,6 +26,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 | [Custom](/format/events#custom)                       | Passes it on                                                                                  |
 | [Annotation](/format/events#annotation)               | Passes it on                                                                                  |
 | [Plugin](/format/events#plugin)                       | Passes it on. A replay that knows `rrmobile/keyboard@1` can draw a keyboard-sized box         |
+| [Web page](/format/events#web-pages)                  | Becomes the page's own events, nested in the web view. See [Web views](#web-views)            |
 
 ## IDs
 
@@ -34,6 +35,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 3. Every `id` in an event is translated to the ID of that element.
 4. The same wireframe MUST get the same rrweb ID every time, so a recording can be converted in pieces. The converter works the ID out from the wireframe's `id` alone.
 5. A node that no wireframe stands for, such as a text node, is numbered by the converter. The numbering starts again at every full snapshot, so a piece of a recording can be converted by itself when it starts at a full snapshot.
+6. The nodes of a recorded web page get IDs of their own. See [Web views](#web-views).
 
 ## Taps
 
@@ -65,6 +67,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 | `slider`      | `<div>` holding `<input type="range">`                                                          | With `min` and `max`. See [Controls](#controls)                                                                           |
 | `progress`    | `<div>` holding `<progress>`                                                                    | No `value` attribute when the wireframe has none. See [Controls](#controls)                                               |
 | `image`       | `<img>` with `src`; a `<div>` holding an `<svg>` with `vector`; a `<div>` when there is neither | `fit` becomes `object-fit`. See [Drawings](#drawings)                                                                     |
+| `web`         | `<div>` holding an `<iframe>`                                                                   | See [Web views](#web-views)                                                                                               |
 | `placeholder` | `<div>`                                                                                         | Drawn the way rrweb draws a blocked element, with the `label` inside                                                      |
 
 ## Controls
@@ -104,6 +107,20 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 5. A `trim` becomes `pathLength="1"` and a `stroke-dasharray` and `stroke-dashoffset` that leave only the trimmed part of the outline.
 6. The SVG elements are rrweb element nodes with `isSVG` set.
 7. When `vector` changes, the converter replaces the `<svg>`.
+
+## Web views
+
+A recorded web page arrives in rrweb's own events ([Web pages](/format/events#web-pages)). The converter nests it in the web view the way rrweb's recorder nests a frame of another origin in the page around it.
+
+1. A `web` wireframe becomes a `<div>` with the wireframe's position and size, holding an `<iframe>` that fills it. While no page of it is shown, the `<div>` looks like a placeholder labelled `web`, and the `<iframe>` is hidden.
+2. A page's full snapshot becomes a UI change that puts the page's document in the `<iframe>` (rrweb's `isAttachIframe`). The `<iframe>` is shown, over white, as a web view draws before the page paints.
+3. Every node ID in the page's events becomes an rrweb ID of its own, which no wireframe and no node of another page gets. The page's own numbering starts again at each of its full snapshots, and so does the converter's for that page.
+4. The page's meta, `Load`, `DomContentLoaded` and viewport resize events are left out. The web view's size is the wireframe's.
+5. Every other event of the page keeps rrweb's data, with its IDs translated. Each one takes the `timestamp` of the plugin event that carried it.
+6. `left` hides the `<iframe>` and shows the placeholder again.
+7. A full snapshot of the app builds the `<iframe>` empty. Directly after it, the converter puts back the page of every `web` wireframe in it: the page's last full snapshot, then each of the page's events since then that changed what it shows, such as its UI changes, scrolling and input. They all take the full snapshot's `timestamp`. A page that has left is not put back.
+8. Events of a page whose `web` wireframe is not in the UI yet are kept, and applied when the wireframe arrives.
+9. A piece of a recording that is converted by itself knows nothing of the pages before it. A page shows there from its own next full snapshot.
 
 ## Fonts
 
@@ -145,3 +162,4 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 - An image whose URL no longer works shows as broken.
 - A `trim` cuts only the outline of a path. A filled path is drawn whole.
 - An inline box with `center` or `textCenter` sits in the middle the browser works out from the letters, which can be a point or two from where the device put it.
+- A recorded web page is drawn by the player's browser, not by the device's web view. A page the user zoomed shows at the scale the page itself sets.

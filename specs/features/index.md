@@ -13,6 +13,7 @@ Every feature gets a spec before it is built.
 | [001](/features/001-vector-drawings)       | Vector drawings: icons recorded as their paths, also inside text                                 |
 | [002](/features/002-controls-as-they-look) | Controls as they look: checkboxes, switches and sliders replayed in the app's colours and shapes |
 | [003](/features/003-drawings-made-in-code) | Drawings made in code: dividers, control parts and charts recorded as paths                      |
+| [004](/features/004-web-views)             | Web pages in web views: recorded with rrweb in the page, replayed in the app's screen            |
 
 ## Writing a feature spec
 

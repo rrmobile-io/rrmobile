@@ -30,7 +30,7 @@ The rules are in [Recorder](/api/recorder#checkout).
 
 ## Privacy
 
-[Privacy](/api/privacy) defines what these options do and which one wins.
+[Privacy](/api/privacy) defines what these options do and which one wins. [Web views](/api/web-views#rrweb-options-in-the-page) says how they apply in a recorded web page.
 
 ### Inputs
 

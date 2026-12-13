@@ -2,7 +2,7 @@
 title: Uploader
 description: The uploader's calls and options, the recording ID, the events it adds, and how it sends events to a backend with the rrweb Cloud protocol.
 status: draft
-order: 5
+order: 6
 ---
 
 # Uploader

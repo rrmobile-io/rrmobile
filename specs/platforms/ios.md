@@ -30,4 +30,5 @@ order: 2
 - Minimum iOS version.
 - How the SDK detects screen changes.
 - How image URLs are obtained from image libraries.
+- How the SDK runs its script in a `WKWebView` and receives the page's events ([feature 004](/features/004-web-views)).
 - Package name and distribution.

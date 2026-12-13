@@ -95,6 +95,7 @@ Every wireframe has these.
 | [`slider`](#controls)         | A slider                                     | `<input type="range">`              |
 | [`progress`](#controls)       | A progress indicator                         | `<progress>`                        |
 | [`image`](#image)             | An image                                     | `<img>`                             |
+| [`web`](#web)                 | A web view whose page is recorded            | `<iframe>`                          |
 | [`placeholder`](#placeholder) | Content with no structure, or a blocked view | A labelled box                      |
 
 The last column is a summary. [rrweb mapping](/format/rrweb-mapping) has the rules.
@@ -283,6 +284,14 @@ A group moves, turns, scales or cuts what it holds.
 8. Numbers in path data SHOULD be rounded to two decimal places.
 9. When a drawing changes, the whole `vector` is sent again in a [UI change](/format/events#ui-change).
 
+### web
+
+A web view whose page is recorded ([feature 004](/features/004-web-views)). The page is not in the wireframe: it arrives in [web page events](/format/events#web-pages) that carry the wireframe's `id`. A `web` wireframe has only the [common properties](#common-properties).
+
+1. An SDK emits `web` only for a web view whose pages it records. Any other web view is a [placeholder](#placeholder) labelled `web`.
+2. A `web` wireframe has no children.
+3. A `web` wireframe stays a `web` wireframe while its page changes, and also while no page of it is recorded. The replay then shows a placeholder labelled `web` ([rrweb mapping](/format/rrweb-mapping#web-views)).
+
 ### placeholder
 
 Stands in for content that is not recorded.
@@ -291,7 +300,7 @@ Stands in for content that is not recorded.
 | -------- | ------ | -------- | ---------------------------------- |
 | `label`  | string | no       | A short word saying what was there |
 
-1. Content with no structure to record becomes a placeholder: a map, a video, a camera preview, a web view, a drawing that cannot be recorded as paths.
+1. Content with no structure to record becomes a placeholder: a map, a video, a camera preview, a web view whose page is not recorded, a drawing that cannot be recorded as paths.
 2. A blocked view becomes a placeholder ([Privacy](/api/privacy#block)).
 3. A placeholder has no children.
 4. An SDK SHOULD use one of these labels: `blocked`, `map`, `video`, `camera`, `web`, `drawing`. Any other short word is allowed.
@@ -384,3 +393,4 @@ A shape that is not a rectangle with rounded corners is recorded by the rounded 
 1. A masked `text` or `value` holds the masked string, and the wireframe has `masked` set to `true` ([Privacy](/api/privacy#mask-and-unmask)).
 2. `masked` MUST be set whenever the string was changed by masking, so a replay can show that something was hidden.
 3. Masking changes only `text` and `value`. Position, size and style are recorded as they are.
+4. A recorded web page is masked in its own events, which have no place for `masked` ([feature 004](/features/004-web-views)).

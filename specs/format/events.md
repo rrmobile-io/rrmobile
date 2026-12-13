@@ -375,7 +375,42 @@ Plugin names that start with `rrmobile/` are reserved. These are all of them:
 | ---------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `rrmobile/lifecycle@1` | `{ "state": "background" or "foreground" }` | The app goes to the background or returns ([Recorder](/api/recorder#app-lifecycle)) |
 | `rrmobile/keyboard@1`  | `{ "visible": boolean, "height": number }`  | The on-screen keyboard opens, closes or changes height                              |
+| `rrmobile/web@1`       | See [Web pages](#web-pages)                 | A recorded web page emits an event, or stops being recorded                         |
 
 The number after `@` is the version of that payload. It goes up when the payload changes in a way an old reader cannot handle.
 
 The keyboard is not part of the app's UI and is never recorded as wireframes. `height` is how much of the app's window it covers.
+
+### Web pages
+
+An event of the page inside a recorded web view ([feature 004](/features/004-web-views)).
+
+```json
+{
+  "type": 6,
+  "timestamp": 1765432105010,
+  "data": {
+    "plugin": "rrmobile/web@1",
+    "payload": {
+      "id": 31,
+      "event": {
+        "type": 3,
+        "data": { "source": 5, "id": 48, "text": "*****", "isChecked": false },
+        "timestamp": 1765432105002
+      }
+    }
+  }
+}
+```
+
+| Field   | Type        | Meaning                                                                         |
+| ------- | ----------- | ------------------------------------------------------------------------------- |
+| `id`    | number      | The `id` of the web view's [`web` wireframe](/format/wireframes#web)            |
+| `event` | rrweb event | An event of the page, as rrweb's recorder in the page emitted it, after masking |
+| `left`  | `true`      | The web view's page is no longer recorded. Present instead of `event`           |
+
+1. `event` is in rrweb's own format, of the release in [rrweb parity](/api/rrweb-parity#tracked-release), not in the wireframe format. Its nodes are HTML, its positions are CSS pixels of the page, and its IDs are the page's own.
+2. Each time a page starts being recorded, its events start with a meta event and a full snapshot of its own.
+3. `left` is sent when the web view goes to a page that is not recorded, when the script in the page cannot load or start, and when the app stops recording the web view or the web view is destroyed.
+4. The envelope's `timestamp` is when the SDK received the page's event, so events stay in order. `event.timestamp` is the page's own.
+5. A web page event is a plugin event. It does not count for `checkoutEveryNth`, and `emit` receives it with `isCheckout` set to `false`.

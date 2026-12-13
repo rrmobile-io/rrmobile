@@ -104,6 +104,7 @@ An identifier is split into words before it is compared.
 2. If `transformImageUrlFn` is set, the recorder MUST call it for every network image and record the URL it returns.
 3. If it returns nothing, the image MUST be recorded as a placeholder and its URL MUST NOT be recorded.
 4. An image inside a blocked view is never recorded, and the function is not called for it.
+5. The function is also called for the image addresses of a recorded web page ([Web views](/api/web-views#privacy-in-a-page)).
 
 ### Where the URL comes from
 
@@ -126,6 +127,10 @@ For each view, the first rule that matches decides:
 5. A view around it carries a marker, matches `maskTextSelector` or is marked as sensitive: the nearest one decides.
 6. The view is an input: `maskAllInputs` and `maskInputOptions` decide.
 7. The view is other text: it is masked if a keyword or a pattern matches, and recorded as it is otherwise.
+
+## Web pages
+
+The four controls apply in a recorded web page too, with class names as markers and an element's `data-testid` or `id` as its identifier. [Privacy in a page](/api/web-views#privacy-in-a-page) has the rules. `maskInputFn` and `maskTextFn` are not called for a web page, which masks with the defaults.
 
 ## The node passed to functions
 

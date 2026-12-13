@@ -33,6 +33,7 @@ Each SDK builds the screen in its own toolkit, replays the interactions and comp
 - A scrolling list.
 - Navigation from one screen to another.
 - A custom event.
-- Content that becomes a placeholder, such as a map, a video or a web view.
+- Content that becomes a placeholder, such as a map or a video.
+- A web view showing a recorded page, with an input and a frame ([feature 004](/features/004-web-views)).
 
 The example apps in `apps/` grow toward the same set of screens, so these scenarios can be tried by hand on every platform.

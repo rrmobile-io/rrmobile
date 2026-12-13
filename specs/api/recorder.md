@@ -11,14 +11,15 @@ The recorder is the core of every SDK. It matches rrweb's `record` function: one
 
 ## Calls
 
-| Call                                     | rrweb                         | What it does                               |
-| ---------------------------------------- | ----------------------------- | ------------------------------------------ |
-| `record(options) → stop`                 | `record(options)`             | Starts a recording                         |
-| `stop()`                                 | the function `record` returns | Stops the recording                        |
-| `addCustomEvent(tag, payload)`           | `record.addCustomEvent`       | Adds a custom event                        |
-| `addAnnotation(annotation)`              | `record.addAnnotation`        | Adds a caption or a timeline marker        |
-| `takeFullSnapshot(isCheckout?: boolean)` | `record.takeFullSnapshot`     | Emits a meta event and a full snapshot now |
-| `setScreenName(name)`                    | none                          | Names the current screen                   |
+| Call                                     | rrweb                         | What it does                                                        |
+| ---------------------------------------- | ----------------------------- | ------------------------------------------------------------------- |
+| `record(options) → stop`                 | `record(options)`             | Starts a recording                                                  |
+| `stop()`                                 | the function `record` returns | Stops the recording                                                 |
+| `addCustomEvent(tag, payload)`           | `record.addCustomEvent`       | Adds a custom event                                                 |
+| `addAnnotation(annotation)`              | `record.addAnnotation`        | Adds a caption or a timeline marker                                 |
+| `takeFullSnapshot(isCheckout?: boolean)` | `record.takeFullSnapshot`     | Emits a meta event and a full snapshot now                          |
+| `setScreenName(name)`                    | none                          | Names the current screen                                            |
+| `recordWebView(webView, options)`        | none                          | Records the page inside a web view. See [Web views](/api/web-views) |
 
 rrweb's `record.freezePage` and `record.mirror` are not part of v1. See [rrweb parity](/api/rrweb-parity).
 

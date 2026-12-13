@@ -131,6 +131,29 @@ Each item of the flow is a `RecordedEvent`, which holds the `event` and `isCheck
 3. The rule of one recording per process holds. Collecting the flow while a recording is active fails the flow with an error.
 4. The SDK therefore depends on `kotlinx.coroutines`.
 
+### Web views
+
+[Web views](/api/web-views) in Kotlin. [Feature 004](/features/004-web-views) has the rules.
+
+```kotlin
+val handle = RRMobile.recordWebView(
+    webView,
+    WebViewOptions(allowedOrigins = setOf("https://shop.example.com")),
+)
+
+handle.stop()
+```
+
+1. `recordWebView` MUST be called on the main thread, before the web view loads the page to record. A page that was already loaded is recorded from the next one.
+2. The SDK uses two features of `androidx.webkit`. `WebViewCompat.addDocumentStartJavaScript` runs the SDK's script at the start of each document of a listed origin, before the page's own scripts. `WebViewCompat.addWebMessageListener` is the bridge, and only documents of the same origins can use it. Neither replaces the app's `WebViewClient` or `WebChromeClient`.
+3. A WebView whose `WebViewFeature.isFeatureSupported` is false for `DOCUMENT_START_SCRIPT` or `WEB_MESSAGE_LISTENER` is not recorded. The call reports an error.
+4. `allowedOrigins` are passed to both calls as their origin rules, so they follow `androidx.webkit`'s rules for origins.
+5. The bridge accepts events only from the top frame. It answers a frame of a listed origin with the options only while the top frame's page is recorded.
+6. When the SDK reads the UI, it reads the URL of each recorded WebView. A URL whose origin is not listed means the page left.
+7. `RRWebView` is a `WebView` that records its own pages. Its constructor takes a `WebViewOptions`, and it is `open`, so an app can extend it. `RecordedWebView` is a composable that shows a WebView through `AndroidView` and records it.
+8. A page loaded from `file:///android_asset/` has no origin that can be listed. An app serves such pages with `WebViewAssetLoader`, whose origin is `https://appassets.androidplatform.net`.
+9. The SDK depends on `androidx.webkit`.
+
 ### Threads
 
 1. The SDK reads the UI on the main thread and does everything else on one background thread of its own.
@@ -241,7 +264,7 @@ A control is found by what Compose says about a view for accessibility, so a con
 
 1. A view that paints a picture (`Image`, `Icon`, `Modifier.paint`), carries the [image URL marker](#image-urls) or has the `Image` role is an `image`. When it has children, it is a `view` with the image as its first child.
 2. `ContentScale.Crop`, `FillWidth` and `FillHeight` are recorded as `fit: "cover"`, `FillBounds` as `"fill"`. Everything else is the default, `contain`.
-3. An Android view inside Compose is a placeholder, labelled by its class: `web` for a `WebView`, `camera` for CameraX's `PreviewView`, `map` for a class named `MapView`, `video` for a `SurfaceView`, `TextureView`, `VideoView` or a class named `PlayerView`, and `view` for anything else.
+3. An Android view inside Compose is a placeholder, labelled by its class: `web` for a `WebView` whose pages are not recorded (a recorded one is a [`web`](/format/wireframes#web) wireframe; see [Web views](#web-views)), `camera` for CameraX's `PreviewView`, `map` for a class named `MapView`, `video` for a `SurfaceView`, `TextureView`, `VideoView` or a class named `PlayerView`, and `view` for anything else.
 4. What a view draws with `Canvas`, `drawBehind`, `drawWithContent` or `drawWithCache` is recorded as a [drawing made in code](/features/003-drawings-made-in-code), whether Material or the app wrote the code. The SDK runs the modifier's drawing code into a canvas of its own that writes down each call and draws nothing. For `drawWithCache` it builds the drawing again from the modifier's code and runs it; a build that asks for a graphics layer fails, and that drawing is left out.
 5. What `drawWithContent` draws before it calls `drawContent` is behind the view's children, and what it draws after is over them.
 6. Compose's text fields draw their letters, cursor and selection in code, in a view that has a child. The input records its value instead, so inside an input only views with no children are recorded with their drawing. Material draws the container and the indicator line of a `TextField` that way.

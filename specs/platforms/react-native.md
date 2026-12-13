@@ -32,4 +32,5 @@ React Native renders its screens as Android Views and UIKit views. v1 of the nat
 
 - Minimum React Native version, and which React Native architectures are supported.
 - What React Native-specific handling is needed, such as navigation libraries and component names.
+- How `recordWebView` reaches the native web view behind a React Native web view component ([feature 004](/features/004-web-views)).
 - Package name and distribution.

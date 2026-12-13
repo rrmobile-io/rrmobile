@@ -57,6 +57,7 @@ Answers from 2026-12-11. They are written into the pages and are not yet accepte
 - The [style properties](/format/wireframes#style) include linear and radial gradients, shadows and elevation, and rotation and scale.
 - The meta event carries the app's version and build, the OS version, the screen density and the layout direction, and with `includePii` the device model and the user's language.
 - The converter is a TypeScript library whose output plays in the unmodified rrweb player ([decision 0013](/architecture/decisions/0013-converter-typescript-library)).
+- On 2026-12-13 the owner chose to record the page inside a web view that the app picks with rrweb's recorder, carry the page's rrweb events in [web page events](/format/events#web-pages) and replay the page in a [`web`](/format/wireframes#web) wireframe ([decision 0019](/architecture/decisions/0019-web-pages-recorded-with-rrweb)).
 
 ## Planned work
 

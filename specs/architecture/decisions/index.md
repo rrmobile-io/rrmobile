@@ -28,3 +28,4 @@ Each record states one decision, the reason for it and what follows from it. Rec
 | [0016](/architecture/decisions/0016-vector-drawings-by-their-paths)       | Structure only: no pixels, network images by URL, vector drawings by their paths; replaces 0006 |
 | [0017](/architecture/decisions/0017-drawings-made-in-code)                | Drawings made in code are recorded as paths, and controls as they look                          |
 | [0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame) | Moving progress indicators hold a still frame, and round ones turn in the replay                |
+| [0019](/architecture/decisions/0019-web-pages-recorded-with-rrweb)        | Web pages in a web view are recorded with rrweb, and replayed in the app's screen               |

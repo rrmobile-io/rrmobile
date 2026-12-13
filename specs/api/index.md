@@ -16,6 +16,7 @@ Every SDK exposes the same capabilities, written in the way that is natural for 
 | [Options](/api/options)           | Every option `record` accepts, with its type and default                                     |
 | [Privacy](/api/privacy)           | Block, ignore, mask and unmask, by marker, selector, keyword and pattern                     |
 | [Plugins](/api/plugins)           | Record plugins, and how uploaders differ from them                                           |
+| [Web views](/api/web-views)       | Recording the page inside a web view, and how the recording's options apply in it            |
 | [Uploader](/api/uploader)         | The uploader's calls and options, the recording ID, and how events are sent to a backend     |
 | [rrweb parity](/api/rrweb-parity) | Every part of rrweb's recording interface, and what rrmobile does with it                    |
 

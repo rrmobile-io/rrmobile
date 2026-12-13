@@ -2,7 +2,7 @@
 title: rrweb parity
 description: Every part of rrweb's recording interface (options, methods, plugins and event types) with what rrmobile does with it, the rrweb release the specs track and how to follow a new release.
 status: draft
-order: 6
+order: 7
 ---
 
 # rrweb parity
@@ -17,6 +17,8 @@ The SDK API follows rrweb's recording interface ([decision 0010](/architecture/d
 | Git tag       | `rrweb@2.4.0` in `rrweb-io/rrweb` |
 | Published     | 2026-12-07                        |
 | Page checked  | 2026-12-11                        |
+
+A recorded web page loads this release's record build ([Web views](/api/web-views#options)), and the converter reads that release's events.
 
 The interface is defined by these files in the rrweb repository:
 
@@ -81,14 +83,14 @@ All 31 keys of `recordOptions`.
 | `dataURLOptions`           | `{}`                 | Not applicable | Sets image quality for captured pixels. rrmobile captures none ([decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths))           |
 | `recordDOM`                | `true`               | Later          | `false` records events without the UI tree                                                                                                              |
 | `recordCanvas`             | `false`              | Not applicable | What a view draws in code is recorded as paths ([decision 0017](/architecture/decisions/0017-drawings-made-in-code))                                    |
-| `recordCrossOriginIframes` | `false`              | Not applicable | There are no iframes. A web view is a placeholder in v1                                                                                                 |
+| `recordCrossOriginIframes` | `false`              | Not applicable | Not an option. The SDK's script turns it on in a recorded web page ([Web views](/api/web-views#rrweb-options-in-the-page))                              |
 | `recordAfter`              | `'load'`             | Not applicable | There is no page load. Recording starts when `record` is called                                                                                         |
 | `userTriggeredOnInput`     | `false`              | Later          | Marks whether the user or the app changed an input                                                                                                      |
 | `collectFonts`             | `false`              | Later          | Custom fonts                                                                                                                                            |
 | `inlineImages`             | `false`              | Not applicable | Copies image pixels into the recording ([decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths)). Deprecated in rrweb              |
 | `plugins`                  | none                 | Adapted        | [Plugins](/api/plugins)                                                                                                                                 |
 | `mousemoveWait`            | none                 | Not applicable | Replaced by `sampling.mousemove` in rrweb itself                                                                                                        |
-| `keepIframeSrcFn`          | always `false`       | Not applicable | There are no iframes                                                                                                                                    |
+| `keepIframeSrcFn`          | always `false`       | Not applicable | Not an option. In a recorded web page the SDK's script leaves rrweb's default                                                                           |
 | `errorHandler`             | none                 | Adapted        | rrmobile never throws the error again, so the handler returns nothing. [Recorder](/api/recorder#errors)                                                 |
 
 ### Sampling
@@ -149,6 +151,8 @@ Things in the rrmobile API that rrweb does not have.
 | `transformImageUrlFn`                  | An image URL can carry a token. [Privacy](/api/privacy#image-urls)                                                                                              |
 | The image URL marker                   | An image library hides the URL from the recorder. [Privacy](/api/privacy#where-the-url-comes-from)                                                              |
 | `setScreenName(name)`                  | An app has screens, not page addresses. [Recorder](/api/recorder#screens)                                                                                       |
+| `recordWebView(webView, options)`      | On the web the recorder already runs in the page. In an app it has to be put in. [Web views](/api/web-views)                                                    |
+| The `rrm-unmask` class in a web page   | The unmask marker of [decision 0007](/architecture/decisions/0007-default-masking) in a web page. [Web views](/api/web-views#privacy-in-a-page)                 |
 | `sampling.mutation`                    | An app can change a view on every frame. [Options](/api/options#sampling)                                                                                       |
 | `includePii`                           | The device model and the user's language are personal data. rrweb has this option in `@rrweb/browser-client`, not in `record`. [Options](/api/options#metadata) |
 | The `pointerId` field in touch events  | A phone has more than one finger. [Events](/format/events#touch-interaction)                                                                                    |
@@ -274,6 +278,7 @@ These are plugin events, `type` 6, with a reserved plugin name.
 | ------------------------------- | ---------------------- | --------------------------------------- |
 | App to background or foreground | `rrmobile/lifecycle@1` | [Recorder](/api/recorder#app-lifecycle) |
 | Keyboard shown or hidden        | `rrmobile/keyboard@1`  | [Events](/format/events#plugin)         |
+| An event of a recorded web page | `rrmobile/web@1`       | [Events](/format/events#web-pages)      |
 
 A screen change needs no event of its own. It is a meta event followed by a full snapshot ([Recorder](/api/recorder#screens)).
 
@@ -292,4 +297,5 @@ The script cannot judge a change. After it reports one:
 2. If the new name only fits a mouse or a web page, give it a mobile name and add it to the [name map](#name-map).
 3. A row with the status Same or Adapted also changes [Recorder](/api/recorder), [Options](/api/options), [Privacy](/api/privacy) or [Plugins](/api/plugins). Change that page in the same commit.
 4. Read the release notes for changes the lists cannot show, such as a changed default or changed behavior.
-5. Update the tracked release at the top of this page.
+5. Change the default `scriptUrl` and `scriptIntegrity` on [Web views](/api/web-views#options) to the new release's record build, and check that the converter reads that release's events.
+6. Update the tracked release at the top of this page.
