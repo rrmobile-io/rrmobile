@@ -29,7 +29,10 @@ export const site = {
 export const collectorUrl: string = (import.meta.env?.VITE_COLLECTOR_URL as string | undefined) ?? 'https://collector.rrmobile.io'
 
 export const appetize = {
-  /** The Appetize app's public key. The demo is off while this is null. `VITE_APPETIZE_PUBLIC_KEY` sets it in a build. */
+  /**
+   * The Appetize app's public key. The demo is off while this is null. `VITE_APPETIZE_PUBLIC_KEY` sets it in a
+   * build; the website workflow takes it from the repository variable `APPETIZE_PUBLIC_KEY_ANDROID`.
+   */
   publicKey: ((import.meta.env?.VITE_APPETIZE_PUBLIC_KEY as string | undefined) || null) as string | null,
   device: 'pixel7',
   /** `window` for Appetize's Free plan; `embed` once a plan that allows embedding is bought. */

@@ -1,6 +1,7 @@
 package io.rrmobile.demo.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,11 +84,20 @@ object Routes {
  * to it as the screen name. The shop names its own screens (see ShopFlow).
  */
 @Composable
-fun AppNavHost() {
+fun AppNavHost(openShop: Boolean = false) {
     val navController = rememberNavController()
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val openSettings = { showSettings = true }
     val goBack: () -> Unit = { navController.popBackStack() }
+
+    // The website's demo opens on the shop. Once, on top of home, so Back still leads home.
+    var openedShop by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(openShop) {
+        if (openShop && !openedShop) {
+            openedShop = true
+            navController.navigate(Routes.Shop)
+        }
+    }
 
 
     NavHost(navController = navController, startDestination = Routes.Home) {

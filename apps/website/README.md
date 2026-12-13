@@ -30,14 +30,14 @@ pnpm --filter website preview
 
 Everything the site can be told lives in [`src/site.config.ts`](src/site.config.ts):
 
-| Setting              | What it does                                                                                                                      |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `site.repoUrl`       | The GitHub repo. GitHub links stay hidden while it is `null`.                                                                     |
-| `collectorUrl`       | The collector the demo reads from. `VITE_COLLECTOR_URL` overrides it, for example to try the demo against a local one.            |
-| `appetize.publicKey` | The Appetize app of the demo, or `VITE_APPETIZE_PUBLIC_KEY`. The demo stays off, and the sample replay plays, while it is `null`. |
-| `appetize.mode`      | `window` opens the phone in a small window (Appetize's free plan); `embed` puts it in the page (a paid plan).                     |
-| `demo`               | The session length, when the page gives up waiting, and the retention it tells visitors.                                          |
-| `platforms`, `docs`  | The platform pages with their status, and the links into `/docs`. Link only to accepted spec pages.                               |
+| Setting              | What it does                                                                                                                                                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site.repoUrl`       | The GitHub repo. GitHub links stay hidden while it is `null`.                                                                                                                                                                    |
+| `collectorUrl`       | The collector the demo reads from. `VITE_COLLECTOR_URL` overrides it, for example to try the demo against a local one.                                                                                                           |
+| `appetize.publicKey` | The Appetize app of the demo, from `VITE_APPETIZE_PUBLIC_KEY`, which the website workflow takes from the repository variable `APPETIZE_PUBLIC_KEY_ANDROID`. The demo stays off, and the sample replay plays, while it is `null`. |
+| `appetize.mode`      | `window` opens the phone in a small window (Appetize's free plan); `embed` puts it in the page (a paid plan).                                                                                                                    |
+| `demo`               | The session length, when the page gives up waiting, and the retention it tells visitors.                                                                                                                                         |
+| `platforms`, `docs`  | The platform pages with their status, and the links into `/docs`. Link only to accepted spec pages.                                                                                                                              |
 
 ## How the build works
 

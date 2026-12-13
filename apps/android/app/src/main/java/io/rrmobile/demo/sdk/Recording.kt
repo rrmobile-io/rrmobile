@@ -113,6 +113,15 @@ object Recording {
         lastError = null
     }
 
+    /**
+     * Puts the website demo's token in the recording's metadata, as `demo`, starting a recording
+     * first if none is running ([DemoMode]). The collector serves a demo replay by its token only.
+     */
+    fun joinDemo(token: String) {
+        if (status != RecordingStatus.Recording) application?.let(::start)
+        RRMobileUploader.addMeta(mapOf("demo" to token))
+    }
+
     /** Stops recording for now. [start] carries on with the same recording (SDK-01). */
     fun pause() {
         if (status != RecordingStatus.Recording) return
