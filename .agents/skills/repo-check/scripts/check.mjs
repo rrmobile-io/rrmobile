@@ -29,7 +29,7 @@ const ROOT_ALLOWED = new Set([
 ])
 
 // Local files that are not part of the repo and are not checked.
-const ROOT_IGNORED = new Set(['node_modules', '.idea', '.vscode', '.DS_Store'])
+const ROOT_IGNORED = new Set(['node_modules', '.idea', '.vscode', '.claude', '.DS_Store'])
 
 const ROOT_FORBIDDEN = {
   'package-lock.json': 'This repo uses pnpm. Delete package-lock.json.',
@@ -48,7 +48,7 @@ const PLATFORMS = ['android', 'ios', 'flutter', 'react-native']
 // Folders in sdks/ that are not an SDK for one platform, so they have no platform page.
 const SDK_TOOLS = ['converter']
 // Folders in apps/ that are not an example app for one platform.
-const APP_SERVICES = ['collector-service']
+const APP_SERVICES = ['collector-service', 'website']
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
 
 // -------------------------------------------------------------- helpers ----
@@ -338,7 +338,59 @@ for (const file of walk('work', (name) => name === 'node_modules')) {
     warn(file, 'This looks like a spec page. Specs belong in specs/, not work/.')
 }
 
-// ------------------------------------------- 10. one commit (--commit) -----
+// ----------------------------------------------------------- 10. secrets ----
+// A file git would commit must not hold a private key or a token in a format a
+// known service issues: once pushed to a public repo it is public, and deleting
+// it later does not take it back. A line that only looks like one, such as a
+// made-up test value, is allowed with `repo-check: not a secret` on that line.
+
+const SECRET_PATTERNS = [
+  ['a private key', /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/],
+  ['a GitHub token', /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})/],
+  ['an AWS access key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/],
+  ['a Google API key', /\bAIza[0-9A-Za-z_-]{35}/],
+  ['a Stripe secret key', /\b[rs]k_live_[0-9A-Za-z]{20,}/],
+  ['a Slack token', /\bxox[abprs]-[0-9A-Za-z-]{10,}/],
+  ['an npm token', /\bnpm_[A-Za-z0-9]{36}\b/],
+  ['an Anthropic or OpenAI key', /\bsk-(?:ant|proj)-[A-Za-z0-9_-]{20,}/],
+]
+const NOT_A_SECRET = 'repo-check: not a secret'
+const SCAN_MAX_BYTES = 5 * 1024 * 1024
+
+let committable = []
+try {
+  committable = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+    maxBuffer: 64 * 1024 * 1024,
+  })
+    .split('\0')
+    .filter(Boolean)
+} catch {
+  warn('.git', 'Could not list the files git would commit, so the secret scan was skipped.')
+}
+for (const file of committable) {
+  let stat
+  try {
+    stat = fs.statSync(abs(file))
+  } catch {
+    continue // deleted in the working tree
+  }
+  if (!stat.isFile() || stat.size > SCAN_MAX_BYTES) continue
+  const bytes = fs.readFileSync(abs(file))
+  if (bytes.includes(0)) continue // binary
+  const lines = bytes.toString('utf8').split('\n')
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].includes(NOT_A_SECRET)) continue
+    const hit = SECRET_PATTERNS.find(([, pattern]) => pattern.test(lines[i]))
+    if (!hit) continue
+    error(file, `Line ${i + 1} looks like ${hit[0]}. Take it out, and revoke it if it is real. A value that only looks like one may carry "${NOT_A_SECRET}" on its line.`)
+    break
+  }
+}
+
+// ------------------------------------------- 11. one commit (--commit) -----
 // Looks at what a single commit changed and flags the changes that most often
 // break the shared context. These are warnings: a person or an agent has to
 // read the change to know whether anything is actually wrong.

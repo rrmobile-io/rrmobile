@@ -38,7 +38,8 @@ It checks:
 - every SDK folder has a platform spec, and every platform spec has an SDK folder;
 - every app follows the naming rule or is a known service, has a README and is listed in `apps/README.md`;
 - `AGENTS.md` mentions every top-level folder, and the specs home page links to every section;
-- open questions are numbered without gaps.
+- open questions are numbered without gaps;
+- no file git would commit holds a private key or a token in a known format (GitHub, AWS, Google, Stripe, Slack, npm, Anthropic, OpenAI). A made-up value that only looks like one may carry `repo-check: not a secret` on its line.
 
 ## Step 2: Review what the script cannot check
 

@@ -1,6 +1,12 @@
 packages:
   - sdks/converter
   - apps/collector-service
+  - apps/website
 
 allowBuilds:
   esbuild: true
+
+# Supply chain: pnpm installs no version published less than a day (1440
+# minutes) ago, and checks every lockfile entry against this on each install,
+# CI included. Most malicious releases are found and pulled within hours.
+minimumReleaseAge: 1440

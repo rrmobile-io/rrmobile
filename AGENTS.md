@@ -25,6 +25,7 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 - Each SDK builds with its platform's own tool: Gradle, Swift Package Manager, Flutter, pnpm. Do not add Turborepo, Nx, Bazel or wrapper `package.json` files around native projects.
 - The iOS `Package.swift` lives at the repo root. Plain version tags such as `1.2.0` are iOS releases; every other component uses a prefixed tag such as `android-v1.2.0`. Never create or push a tag unless asked.
 - Example apps live in `apps/` and follow `apps/README.md`. An app uses its SDK from `sdks/` by local path and never contains SDK logic.
+- `apps/website` is the public site at www.rrmobile.io, not an example app. Its spec is `work/website/spec.md`; update that file when the site's behavior changes. It links only to accepted spec pages.
 - `apps/collector-service` is an internal tool, not an example app. It receives recordings, runs the converter from `sdks/converter` and shows them in an admin UI. Its spec is `work/collector-service/spec.md`, not a page in `specs/`; update that file when the service's behavior changes. No SDK may depend on the service.
 - Plans, task lists and notes go in `work/`, never in `specs/`.
 - Only the project owner changes a spec's `status` from `draft` to `accepted`.
@@ -33,6 +34,7 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 ## Keeping the repo clean
 
 - Before you finish any change, run `pnpm check` (or `node .agents/skills/repo-check/scripts/check.mjs`) and fix what it reports.
+- Before every commit, however it is asked for (a message or a commit button), review the change for security with `.agents/skills/security-review/SKILL.md`. When something is wrong or uncertain, interview the project owner on each finding and its fix before you commit. Never commit around a finding, and keep findings out of the repo: it is public.
 - Markdown files are formatted with Prettier. The pre-commit hook formats the staged `.md` files and stages the result; `pnpm format` formats all of them.
 - For a full review of structure and drift between documents, follow `.agents/skills/repo-check/SKILL.md`.
 - The same script runs from the git hooks in `.githooks/`: before every commit, after the Markdown is formatted (errors stop the commit), after every commit on `main` (report only) and before a push to `main` (errors stop the push). It also runs in CI on every push to `main` and every pull request through `.github/workflows/repo-check.yml`, together with `pnpm format:check`.
@@ -55,15 +57,15 @@ specs/          source of truth, and the source of the docs site (VitePress)
   conformance/              shared test scenarios
 work/           private plans and notes; never published
 sdks/           android/  ios/  flutter/  react-native/  and converter/ (wireframe format -> rrweb events)
-apps/           example apps for testing the SDKs, one folder per <platform>-<variant>, and collector-service/
-.agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/rrweb-sync follows rrweb releases
+apps/           example apps for testing the SDKs, one folder per <platform>-<variant>, plus collector-service/ and website/
+.agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/security-review checks every commit, skills/rrweb-sync follows rrweb releases
 .githooks/      local git hooks that format Markdown and run the repo check: pre-commit, post-commit, pre-push
-.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, and the rrweb check once a week
+.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, the rrweb check once a week, and deploys the website
 ```
 
 ## Commands
 
-- This repo uses pnpm. Do not use npm or yarn, and do not commit a `package-lock.json` or `yarn.lock`.
+- This repo uses pnpm. Do not use npm or yarn, and do not commit a `package-lock.json` or `yarn.lock`. pnpm installs no version published less than a day ago (`minimumReleaseAge` in `pnpm-workspace.yaml`); wait a day for a new release rather than lowering it.
 - In a fresh clone, or right after `git init`, turn the git hooks on before your first commit: `git config core.hooksPath .githooks`. `pnpm install` also does this. Git does not do it by itself, and until it is done no commit is checked.
 - `pnpm install` once, then `pnpm docs:dev` to preview the spec site with drafts included.
 - `pnpm docs:build` builds the publishable site. Pages with `status: draft` are left out.
@@ -72,4 +74,5 @@ apps/           example apps for testing the SDKs, one folder per <platform>-<va
 - Android SDK, from `sdks/android`, with Android Studio's JDK as `JAVA_HOME`: `./gradlew :recorder:assembleDebug` builds it, `./gradlew :recorder:testDebugUnitTest` runs the unit tests, and `./gradlew :recorder:connectedDebugAndroidTest` runs the instrumented tests on every connected device or emulator. The uploader is the module `:uploader`, with the same three tasks.
 - Converter: `pnpm --filter @rrmobile/converter test` runs its tests and `pnpm --filter @rrmobile/converter typecheck` checks its types.
 - Collector service: `pnpm --filter collector-service dev` starts it at `http://localhost:4100`, and `pnpm --filter collector-service sample` sends it a made-up recording. `apps/collector-service/README.md` has the rest.
+- Website: `pnpm --filter website dev` starts it at `http://localhost:4200`, `pnpm --filter website build:pages` builds what GitHub Pages serves, the spec site under `/docs` included, and checks its links, and `pnpm --filter website preview` serves that build at `http://localhost:4300`. `apps/website/README.md` has the rest.
 - Build and test commands for the other SDKs are not defined yet. Add them here when each one exists.

@@ -5,7 +5,7 @@ Session replay for mobile apps that records UI structure, not pixels.
 - **Specs** live in [`specs/`](specs/index.md) and are the source of truth. Start with [`specs/index.md`](specs/index.md).
 - **Coding agents** start from [`AGENTS.md`](AGENTS.md).
 - **SDK code** lives in `sdks/`, one folder per platform. The rrweb converter lives beside them in [`sdks/converter`](sdks/converter/README.md).
-- **Example apps** for testing the SDKs live in [`apps/`](apps/README.md), together with the collector service that receives and replays recordings.
+- **Example apps** for testing the SDKs live in [`apps/`](apps/README.md), together with the collector service that receives and replays recordings, and the website at www.rrmobile.io.
 
 ## Run it
 
@@ -29,6 +29,14 @@ With the service running, send it a made-up recording from a second terminal:
 
 ```shell
 pnpm --filter collector-service sample
+```
+
+### Website
+
+The public site, with the spec site under `/docs` and a live demo of the Android example app. More in [`apps/website`](apps/website/README.md).
+
+```shell
+pnpm --filter website dev
 ```
 
 ### Converter

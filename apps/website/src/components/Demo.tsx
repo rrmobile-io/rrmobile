@@ -1,0 +1,457 @@
+// The live demo (work/website/spec.md, "Live demo"). The visitor presses Start,
+// the page makes a token and opens the Android app in Appetize with it, and the
+// collector's demo stream for that token plays the visitor's session live. After
+// the demo length the page closes the window and plays the whole recording.
+
+import { CirclePlay, ExternalLink, LoaderCircle, RotateCcw, ShieldCheck, Smartphone, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+
+import { WINDOW_NAME, appetizeAppUrl, appetizeEmbedUrl, loadAppetizeSdk, openPhoneWindow, startParams } from '../lib/appetize.ts'
+import type { AppetizeClient, AppetizeSession } from '../lib/appetize.ts'
+import { makeToken } from '../lib/token.ts'
+import { appetize, collectorUrl, demo, demoIsOn } from '../site.config.ts'
+import { LivePlayer } from './LivePlayer.tsx'
+import { PhoneFrame, usePhoneSize } from './PhoneFrame.tsx'
+import { CONTROLLER_HEIGHT, ReplayPlayer } from './ReplayPlayer.tsx'
+import type { ReplayEvent } from './ReplayPlayer.tsx'
+
+type State =
+  | { kind: 'ready' }
+  | { kind: 'starting'; token: string; url: string | null; blocked: boolean; queueHint: boolean; queuePosition: number | null }
+  | { kind: 'live'; token: string; endsAt: number }
+  | { kind: 'ended'; token: string }
+  | { kind: 'unavailable'; reason: 'off' | 'no-phone' }
+
+const IFRAME_ID = 'appetize-demo'
+
+function useSampleReplay(): ReplayEvent[] | null {
+  const [events, setEvents] = useState<ReplayEvent[] | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    fetch('/sample-replay.json')
+      .then((response) => (response.ok ? (response.json() as Promise<ReplayEvent[]>) : null))
+      .then((loaded) => {
+        if (!cancelled) setEvents(loaded)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  return events
+}
+
+function useSeconds(until: number | null): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (until === null) return
+    const timer = window.setInterval(() => setNow(Date.now()), 250)
+    return () => window.clearInterval(timer)
+  }, [until])
+  return until === null ? 0 : Math.max(0, Math.ceil((until - now) / 1000))
+}
+
+export function Demo() {
+  const [state, setState] = useState<State>(() => (demoIsOn ? { kind: 'ready' } : { kind: 'unavailable', reason: 'off' }))
+  const sample = useSampleReplay()
+  const phone = usePhoneSize()
+  const popup = useRef<Window | null>(null)
+  const client = useRef<AppetizeClient | null>(null)
+  const session = useRef<AppetizeSession | null>(null)
+  const embed = appetize.mode === 'embed' && demoIsOn
+
+  const closePhone = useCallback(() => {
+    popup.current?.close()
+    popup.current = null
+    void session.current?.end().catch(() => undefined)
+    session.current = null
+  }, [])
+
+  const start = useCallback(async () => {
+    const publicKey = appetize.publicKey
+    if (!publicKey) return
+    closePhone()
+    const token = makeToken()
+    if (embed) {
+      setState({ kind: 'starting', token, url: null, blocked: false, queueHint: false, queuePosition: null })
+      try {
+        await loadAppetizeSdk()
+        client.current ??= (await window.appetize?.getClient(`#${IFRAME_ID}`)) ?? null
+        const mine = client.current
+        if (!mine) throw new Error('Appetize did not start')
+        mine.on('queue', (data) => {
+          const position = (data as { position?: number }).position ?? null
+          setState((before) => (before.kind === 'starting' && before.token === token ? { ...before, queuePosition: position } : before))
+        })
+        const started = await mine.startSession(startParams(token))
+        session.current = started
+        started.on('end', () => setState((before) => (before.kind === 'live' && before.token === token ? { kind: 'ended', token } : before)))
+      } catch {
+        setState({ kind: 'unavailable', reason: 'no-phone' })
+      }
+      return
+    }
+    // Window mode: the click opens the window, so the browser does not block it.
+    const url = appetizeAppUrl(publicKey, token)
+    popup.current = openPhoneWindow(url)
+    setState({ kind: 'starting', token, url, blocked: popup.current === null, queueHint: false, queuePosition: null })
+  }, [closePhone, embed])
+
+  // The link shown when the browser blocked the window: a click of the visitor's own may open it.
+  const reopen = useCallback(() => {
+    if (state.kind !== 'starting' || !state.url) return false
+    popup.current = openPhoneWindow(state.url)
+    if (!popup.current) return false
+    setState({ ...state, blocked: false })
+    return true
+  }, [state])
+
+  const cancel = useCallback(() => {
+    closePhone()
+    setState({ kind: 'ready' })
+  }, [closePhone])
+
+  // Starting: a hint about Appetize's queue, then give up.
+  useEffect(() => {
+    if (state.kind !== 'starting') return
+    const { token } = state
+    const hint = window.setTimeout(
+      () => setState((before) => (before.kind === 'starting' && before.token === token ? { ...before, queueHint: true } : before)),
+      demo.queueHintSeconds * 1000,
+    )
+    const giveUp = window.setTimeout(() => {
+      closePhone()
+      setState((before) => (before.kind === 'starting' && before.token === token ? { kind: 'unavailable', reason: 'no-phone' } : before))
+    }, demo.giveUpSeconds * 1000)
+    return () => {
+      window.clearTimeout(hint)
+      window.clearTimeout(giveUp)
+    }
+  }, [state.kind, state.kind === 'starting' ? state.token : null, closePhone])
+
+  // Live: five seconds after the demo length, the page ends the phone's session.
+  useEffect(() => {
+    if (state.kind !== 'live') return
+    const { token, endsAt } = state
+    const timer = window.setTimeout(() => {
+      closePhone()
+      setState((before) => (before.kind === 'live' && before.token === token ? { kind: 'ended', token } : before))
+    }, endsAt + 5000 - Date.now())
+    return () => window.clearTimeout(timer)
+  }, [state, closePhone])
+
+  // The visitor may close the window sooner.
+  useEffect(() => {
+    if (state.kind !== 'starting' && state.kind !== 'live') return
+    const timer = window.setInterval(() => {
+      if (!popup.current?.closed) return
+      popup.current = null
+      setState((before) => {
+        if (before.kind === 'starting') return { kind: 'ready' }
+        if (before.kind === 'live') return { kind: 'ended', token: before.token }
+        return before
+      })
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [state.kind])
+
+  // When the visitor leaves the page, the phone goes too.
+  useEffect(() => {
+    window.addEventListener('pagehide', closePhone)
+    return () => window.removeEventListener('pagehide', closePhone)
+  }, [closePhone])
+
+  const token = state.kind === 'starting' || state.kind === 'live' ? state.token : null
+  const callbacks = {
+    onFirstEvents: () =>
+      setState((before) =>
+        before.kind === 'starting' && before.token === token ? { kind: 'live', token: before.token, endsAt: Date.now() + demo.seconds * 1000 } : before,
+      ),
+    onClosed: () =>
+      setState((before) => (before.kind === 'live' && before.token === token ? { kind: 'ended', token: before.token } : before)),
+    onFailure: () => {
+      if (state.kind === 'starting') closePhone()
+      setState((before) => {
+        if (before.kind === 'live' && before.token === token) return { kind: 'ended', token: before.token }
+        if (before.kind === 'starting' && before.token === token) return { kind: 'unavailable', reason: 'no-phone' }
+        return before
+      })
+    },
+  }
+
+  return (
+    <div id="demo" className="card relative scroll-mt-24 overflow-hidden p-5 sm:p-8 lg:p-10">
+      <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-brand-300/30 blur-3xl dark:bg-brand-500/15" aria-hidden />
+      <div className={`relative grid items-center gap-10 ${embed ? 'lg:grid-cols-[1fr_auto_auto]' : 'lg:grid-cols-[1fr_auto]'}`}>
+        <div className="max-w-md">
+          <Story state={state} onStart={start} onCancel={cancel} onReopen={reopen} onFocus={() => popup.current?.focus()} />
+        </div>
+        {embed ? (
+          <PhoneFrame width={phone.width} height={phone.height} label="The Android app, running in Appetize">
+            <iframe
+              id={IFRAME_ID}
+              title="The Android demo app in Appetize"
+              src={appetizeEmbedUrl(appetize.publicKey ?? '')}
+              className="size-full border-0"
+              allow="clipboard-write"
+            />
+          </PhoneFrame>
+        ) : null}
+        <Screen state={state} sample={sample} phone={phone} callbacks={callbacks} />
+      </div>
+    </div>
+  )
+}
+
+function Screen({
+  state,
+  sample,
+  phone,
+  callbacks,
+}: {
+  state: State
+  sample: ReplayEvent[] | null
+  phone: { width: number; height: number }
+  callbacks: Parameters<typeof LivePlayer>[0]['callbacks']
+}) {
+  const seconds = useSeconds(state.kind === 'live' ? state.endsAt : null)
+
+  if (state.kind === 'starting' || state.kind === 'live') {
+    return (
+      <PhoneFrame
+        width={phone.width}
+        height={phone.height}
+        label={state.kind === 'live' ? 'Your session, replayed live' : 'Waiting for your phone'}
+        overlay={
+          state.kind === 'starting' ? (
+            <div className="flex flex-col items-center gap-3 px-6 text-center text-sm text-slate-600">
+              <LoaderCircle className="size-7 animate-spin text-brand-600" aria-hidden />
+              Starting the phone…
+            </div>
+          ) : (
+            <span className="absolute top-8 right-3 flex items-center gap-1.5 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white shadow">
+              <span className="size-1.5 animate-pulse rounded-full bg-white" aria-hidden />
+              LIVE · {seconds}s
+            </span>
+          )
+        }
+      >
+        <LivePlayer streamUrl={`${collectorUrl}/demo/${state.token}/live`} width={phone.width} height={phone.height} callbacks={callbacks} />
+      </PhoneFrame>
+    )
+  }
+
+  if (state.kind === 'ended') return <EndedReplay token={state.token} phone={phone} />
+
+  return (
+    <PhoneFrame width={phone.width} height={phone.height} label="A sample replay, recorded with the same app">
+      {sample ? (
+        <ReplayPlayer events={sample} width={phone.width} height={phone.height} loop />
+      ) : (
+        <div className="flex size-full items-center justify-center">
+          <LoaderCircle className="size-6 animate-spin text-brand-600" aria-hidden />
+        </div>
+      )}
+    </PhoneFrame>
+  )
+}
+
+function EndedReplay({ token, phone }: { token: string; phone: { width: number; height: number } }) {
+  const [events, setEvents] = useState<ReplayEvent[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    fetch(`${collectorUrl}/demo/${token}`)
+      .then((response) => (response.ok ? (response.json() as Promise<{ events: ReplayEvent[] }>) : Promise.reject(new Error(String(response.status)))))
+      .then((body) => {
+        if (!cancelled) setEvents(body.events)
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [token])
+
+  return (
+    <PhoneFrame width={phone.width} height={phone.height} extra={CONTROLLER_HEIGHT} label="Your whole session">
+      {events ? (
+        <ReplayPlayer events={events} width={phone.width} height={phone.height} controls />
+      ) : (
+        <div className="flex size-full items-center justify-center px-6 text-center text-sm text-slate-600">
+          {failed ? 'Your replay could not be loaded.' : <LoaderCircle className="size-6 animate-spin text-brand-600" aria-hidden />}
+        </div>
+      )}
+    </PhoneFrame>
+  )
+}
+
+function Story({
+  state,
+  onStart,
+  onCancel,
+  onReopen,
+  onFocus,
+}: {
+  state: State
+  onStart: () => void
+  onCancel: () => void
+  onReopen: () => boolean
+  onFocus: () => void
+}) {
+  const embed = appetize.mode === 'embed'
+  const privacy = (
+    <p className="mt-6 flex gap-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+      <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600 dark:text-brand-400" aria-hidden />
+      <span>
+        One minute. Your taps in the app are recorded and kept for {demo.keptDays} days, and what you type is masked. The phone runs on Appetize, under
+        Appetize's own privacy policy, and the key to your replay passes through it. The app's product photos load from dummyjson.com.
+      </span>
+    </p>
+  )
+
+  switch (state.kind) {
+    case 'ready':
+      return (
+        <>
+          <p className="eyebrow">Live demo</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">Use the app. Watch the replay.</h2>
+          <ol className="mt-6 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+            <Step n={1}>{embed ? 'Press Start: the phone beside this text comes on.' : 'Press Start: a phone opens in a new window.'}</Step>
+            <Step n={2}>Shop around in the example app for a minute.</Step>
+            <Step n={3}>Your session replays here as you go, then plays in full.</Step>
+          </ol>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <button type="button" className="button-primary" onClick={onStart}>
+              <CirclePlay className="size-4" aria-hidden />
+              Start the demo
+            </button>
+            {!embed ? <span className="text-xs text-slate-500 sm:hidden dark:text-slate-400">Easier on a computer.</span> : null}
+          </div>
+          {privacy}
+        </>
+      )
+    case 'starting':
+      return (
+        <>
+          <p className="eyebrow">Starting</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Your phone is on its way.</h2>
+          <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
+            {state.blocked
+              ? 'Your browser blocked the window. Open it with the link below.'
+              : embed
+                ? 'The phone beside this text is starting the app.'
+                : 'The app is starting in the new window. Your replay appears here as soon as it records.'}
+          </p>
+          {state.queuePosition !== null ? (
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">You are number {state.queuePosition} in Appetize's queue.</p>
+          ) : state.queueHint ? (
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Still waiting: Appetize may have put you in a queue.</p>
+          ) : null}
+          <div className="mt-8 flex flex-wrap gap-3">
+            {state.blocked && state.url ? (
+              <a
+                className="button-primary"
+                href={state.url}
+                target={WINDOW_NAME}
+                // Followed only when the script could not open the window: then with no link back either.
+                rel="noopener"
+                onClick={(event) => {
+                  if (onReopen()) event.preventDefault()
+                }}
+              >
+                <ExternalLink className="size-4" aria-hidden />
+                Open the demo phone
+              </a>
+            ) : !embed ? (
+              <button type="button" className="button-secondary" onClick={onFocus}>
+                <Smartphone className="size-4" aria-hidden />
+                Show the phone
+              </button>
+            ) : null}
+            <button type="button" className="button-secondary" onClick={onCancel}>
+              <X className="size-4" aria-hidden />
+              Cancel
+            </button>
+          </div>
+          {privacy}
+        </>
+      )
+    case 'live':
+      return (
+        <>
+          <p className="eyebrow">Recording</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">This is you, live.</h2>
+          <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
+            {embed
+              ? 'Tap around in the phone. Every screen and tap shows up in the replay, recorded as structure, not as video.'
+              : 'Use the app in the other window. Every screen and tap shows up here, recorded as structure, not as video.'}
+          </p>
+          {!embed ? (
+            <div className="mt-8">
+              <button type="button" className="button-secondary" onClick={onFocus}>
+                <Smartphone className="size-4" aria-hidden />
+                Show the phone
+              </button>
+            </div>
+          ) : null}
+          {privacy}
+        </>
+      )
+    case 'ended':
+      return (
+        <>
+          <p className="eyebrow">Done</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Here is your whole session.</h2>
+          <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
+            Play it, skip through it, speed it up. It was rebuilt from the app's structure: nothing on the phone was filmed.
+          </p>
+          <div className="mt-8">
+            <button type="button" className="button-primary" onClick={onStart}>
+              <RotateCcw className="size-4" aria-hidden />
+              Try again
+            </button>
+          </div>
+          {privacy}
+        </>
+      )
+    case 'unavailable':
+      return state.reason === 'off' ? (
+        <>
+          <p className="eyebrow">Live demo</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">A replay, rebuilt from structure.</h2>
+          <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
+            This replay was recorded with the Android SDK in its example app: a short trip through a shop. The live demo, where you use the app yourself, opens
+            soon.
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="eyebrow">Not right now</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">The demo phone did not start.</h2>
+          <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
+            Appetize may be busy. Try again later; meanwhile, here is a replay recorded with the same app.
+          </p>
+          <div className="mt-8">
+            <button type="button" className="button-secondary" onClick={onStart}>
+              <RotateCcw className="size-4" aria-hidden />
+              Try again
+            </button>
+          </div>
+        </>
+      )
+  }
+}
+
+function Step({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">
+        {n}
+      </span>
+      <span className="pt-0.5">{children}</span>
+    </li>
+  )
+}

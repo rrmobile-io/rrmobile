@@ -1,0 +1,63 @@
+# Builds www.rrmobile.io and deploys it to GitHub Pages: the website from
+# apps/website, with the spec site under /docs. GitHub serves the uploaded files
+# as they are, so Jekyll never runs.
+#
+# It deploys only where the repository variable DEPLOY_WEBSITE is 'true'. Set it
+# once in this repository's settings, together with Pages > Source: GitHub
+# Actions. A fork or a copy of the repo does not have the variable, so it never
+# deploys the site.
+name: website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/website/**
+      - specs/**
+      - pnpm-lock.yaml
+      - .github/workflows/website.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website
+  # Let a deploy that has started finish; a newer push deploys after it.
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    if: vars.DEPLOY_WEBSITE == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter website typecheck
+      # The docs with base /docs/, the website, the docs copied in, and the link check.
+      - run: pnpm --filter website build:pages
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/website/dist/client
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

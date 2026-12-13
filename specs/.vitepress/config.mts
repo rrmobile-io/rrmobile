@@ -14,12 +14,19 @@ const isBuild = process.argv.includes('build')
 const pages = scanPages(srcDir)
 const hidden = hiddenPages(pages, isBuild)
 
+// The website publishes the spec site under /docs/ (apps/website/scripts/build-pages.mjs).
+// DOCS_BASE sets that base, and DOCS_HOME_URL adds a link back to the website's home page.
+const base = process.env.DOCS_BASE ?? '/'
+const homeUrl = process.env.DOCS_HOME_URL
+
 export default defineConfig({
+  base,
   title: 'rrmobile',
   description: 'Session replay for mobile apps that records UI structure, not pixels.',
   srcExclude: hidden,
   ignoreDeadLinks: [ignoreLinksTo(hidden)],
   themeConfig: {
+    nav: homeUrl ? [{ text: 'rrmobile.io', link: homeUrl, target: '_self' }] : [],
     sidebar: buildSidebar(pages, isBuild),
     outline: [2, 3],
     search: { provider: 'local' },

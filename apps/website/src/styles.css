@@ -1,0 +1,78 @@
+@import 'tailwindcss';
+
+/* The site's scheme follows the device's, and the switch in the nav sets a class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* The phone's own font: San Francisco on Apple devices, Roboto on Android. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Teal and mint: the main color. */
+  --color-brand-50: #effefa;
+  --color-brand-100: #c8fff1;
+  --color-brand-200: #91fee3;
+  --color-brand-300: #52f5d2;
+  --color-brand-400: #1fe0bd;
+  --color-brand-500: #06c4a5;
+  --color-brand-600: #019e88;
+  --color-brand-700: #067e6f;
+  --color-brand-800: #0a645a;
+  --color-brand-900: #0d534b;
+  --color-brand-950: #01332f;
+
+  /* Each platform's color, and the text that sits on it with a contrast of at least 4.5:1. */
+  --color-android: #3ddc84;
+  --color-android-ink: #062b16;
+  --color-ios: #f2f2f7;
+  --color-ios-ink: #1c1c1e;
+  --color-react-native: #61dafb;
+  --color-react-native-ink: #04263a;
+  --color-flutter: #0175c2;
+  --color-flutter-ink: #ffffff;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-white font-sans text-slate-700 antialiased dark:bg-slate-950 dark:text-slate-300;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+@layer components {
+  .button-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-400 px-5 py-2.5 text-sm font-semibold text-brand-950 shadow-sm shadow-brand-500/30 transition hover:bg-brand-300 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .button-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-800;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.18em] text-brand-700 uppercase dark:text-brand-300;
+  }
+  .section {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .card {
+    @apply rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/60;
+  }
+}
+
+/* rrweb's player is drawn by the replay, not by the site; only its outer box is fitted to the phone. */
+.replay-host .rr-player {
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  float: none !important;
+}
+.replay-host .rr-player__frame {
+  background: #ffffff;
+}
