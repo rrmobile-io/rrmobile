@@ -114,11 +114,11 @@ A recorded web page arrives in rrweb's own events ([Web pages](/format/events#we
 
 1. A `web` wireframe becomes a `<div>` with the wireframe's position and size, holding an `<iframe>` that fills it. While no page of it is shown, the `<div>` looks like a placeholder labelled `web`, and the `<iframe>` is hidden.
 2. A page's full snapshot becomes a UI change that puts the page's document in the `<iframe>` (rrweb's `isAttachIframe`). The `<iframe>` is shown, over white, as a web view draws before the page paints.
-3. Every node ID in the page's events becomes an rrweb ID of its own, which no wireframe and no node of another page gets. The page's own numbering starts again at each of its full snapshots, and so does the converter's for that page.
+3. Every node ID in the page's events becomes an rrweb ID of its own, which no wireframe and no node of another page gets. The page's own numbering starts again at each of its full snapshots, and so does the converter's for that page. It also starts again each time the converter puts the page in an `<iframe>` again: rrweb's player keeps the IDs of a document that went away with its `<iframe>`, and does not build a document whose ID it already knows.
 4. The page's meta, `Load`, `DomContentLoaded` and viewport resize events are left out. The web view's size is the wireframe's.
 5. Every other event of the page keeps rrweb's data, with its IDs translated. Each one takes the `timestamp` of the plugin event that carried it.
 6. `left` hides the `<iframe>` and shows the placeholder again.
-7. A full snapshot of the app builds the `<iframe>` empty. Directly after it, the converter puts back the page of every `web` wireframe in it: the page's last full snapshot, then each of the page's events since then that changed what it shows, such as its UI changes, scrolling and input. They all take the full snapshot's `timestamp`. A page that has left is not put back.
+7. A full snapshot of the app builds the `<iframe>` empty, and so does a UI change that builds a `web` wireframe again, such as when the views around it are rebuilt. Directly after it, the converter puts back the page of every `web` wireframe in it: the page's last full snapshot, then each of the page's events since then that changed what it shows, such as its UI changes, scrolling and input. They all take the `timestamp` of that full snapshot or UI change. A page that has left is not put back.
 8. Events of a page whose `web` wireframe is not in the UI yet are kept, and applied when the wireframe arrives.
 9. A piece of a recording that is converted by itself knows nothing of the pages before it. A page shows there from its own next full snapshot.
 

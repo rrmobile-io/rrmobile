@@ -275,8 +275,9 @@ function widget(wireframe: Wireframe): InnerSpec {
  *
  * @param parentBorderWidth the border width of the wireframe's parent; 0 for the root
  * @param fonts the font the device drew each font family with; from the meta event
+ * @param pageShown for a `web` wireframe: whether a page of it is shown
  */
-export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: boolean, fonts: FontTable = {}): Rendered {
+export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: boolean, fonts: FontTable = {}, pageShown = false): Rendered {
   const scrolls = isScrolling(wireframe)
   const box = [...boxDeclarations(wireframe, parentBorderWidth, isRoot), ...surfaceDeclarations(wireframe, scrolls)]
   const attributes: Attributes = {}
@@ -351,6 +352,19 @@ export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: 
           if (svg) inner = [svg]
           else classes.push('rrm-image-empty')
         }
+        break
+      }
+      case 'web': {
+        // A web view whose page is recorded (specs/format/rrweb-mapping.md#web-views).
+        // The page goes into the frame, which stays the first inner node so a
+        // page can be put back in it. Until a page is shown it is a placeholder.
+        classes.push('rrm-placeholder', 'rrm-web')
+        if (pageShown) classes.push('rrm-web-shown')
+        attributes['data-rrm-label'] = 'web'
+        inner = [
+          { kind: 'element', tagName: 'iframe', attributes: { class: 'rrm-web-frame' }, children: [] },
+          { kind: 'text', text: 'web' },
+        ]
         break
       }
       case 'placeholder':

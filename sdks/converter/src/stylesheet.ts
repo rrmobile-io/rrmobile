@@ -1,7 +1,9 @@
 // The one style sheet every converted page carries. It sets the defaults of
-// specs/format/wireframes.md#style and the look of placeholders, empty images
-// and controls. The look of those three is the converter's own choice: the
-// format does not design it yet. A round progress indicator that shows no
+// specs/format/wireframes.md#style and the look of placeholders, empty images,
+// controls and the frames of web views. That look is the converter's own
+// choice: the format does not design it yet. A web view's frame shows over
+// white, as a web view draws before its page paints
+// (specs/format/rrweb-mapping.md#web-views). A round progress indicator that shows no
 // amount and holds what the device drew turns (specs/format/rrweb-mapping.md#controls):
 // the individual `rotate` property adds to the box's own `transform`.
 
@@ -21,6 +23,9 @@ body.rrm-root { position: relative; margin: 0; padding: 0; overflow: hidden; box
 .rrm-image { object-fit: contain; }
 .rrm-image-empty { background-color: rgba(127, 127, 127, 0.14); background-image: linear-gradient(to top right, transparent calc(50% - 0.5px), rgba(127, 127, 127, 0.45) calc(50% - 0.5px), rgba(127, 127, 127, 0.45) calc(50% + 0.5px), transparent calc(50% + 0.5px)), linear-gradient(to bottom right, transparent calc(50% - 0.5px), rgba(127, 127, 127, 0.45) calc(50% - 0.5px), rgba(127, 127, 127, 0.45) calc(50% + 0.5px), transparent calc(50% + 0.5px)); outline: 1px solid rgba(127, 127, 127, 0.45); outline-offset: -1px; }
 .rrm-placeholder { display: flex; align-items: center; justify-content: center; overflow: hidden; background-color: rgba(127, 127, 127, 0.16); background-image: repeating-linear-gradient(45deg, transparent 0, transparent 8px, rgba(127, 127, 127, 0.16) 8px, rgba(127, 127, 127, 0.16) 16px); outline: 1px dashed rgba(127, 127, 127, 0.7); outline-offset: -1px; font: 600 11px/1.2 sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #5f6368; }
+.rrm-web-frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: #ffffff; display: none; }
+.rrm-web.rrm-web-shown { outline: none; background: #ffffff; }
+.rrm-web.rrm-web-shown > .rrm-web-frame { display: block; }
 .rrm-widget { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 0; border-radius: inherit; }
 .rrm-widget:not(:only-child) { opacity: 0; }
 .rrm-checkbox, .rrm-radio { accent-color: #3b82f6; }

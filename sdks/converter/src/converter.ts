@@ -11,6 +11,7 @@ import { borderWidthOf, isNumber } from './style.ts'
 import { fontTable } from './style.ts'
 import type { FontTable } from './style.ts'
 import { styleSheetFor } from './stylesheet.ts'
+import { Page, WEB_PLUGIN } from './web.ts'
 import { EventType, IncrementalSource, MouseInteractions } from './types.ts'
 import type {
   ElementNode,
@@ -38,6 +39,10 @@ const STYLE_ID = 5
 const STYLE_TEXT_ID = 6
 const WIREFRAME_ID_BASE = 16
 const INNER_ID_BASE = 1_000_000_000
+// The nodes of recorded web pages (specs/format/rrweb-mapping.md#web-views).
+// They are numbered from here on through the whole recording, so no two pages
+// share an ID, also when a page is put back after a full snapshot of the app.
+const PAGE_ID_BASE = 2 ** 40
 
 /** A tap: a finger that comes up this soon and this close to where it went down. */
 const TAP_MAX_MS = 500
@@ -168,6 +173,16 @@ export class Converter {
   private current: WireframeEvent | null = null
   /** The font the device drew each font family with, from the latest meta event. */
   private fonts: FontTable = {}
+  /** The page each `web` wireframe shows, by wireframe id, from the page's last full snapshot on. */
+  private readonly pages = new Map<number, Page>()
+  private readonly pageIds = {
+    nextNode: PAGE_ID_BASE,
+    nextStyle: 1,
+    node: () => this.pageIds.nextNode++,
+    style: () => this.pageIds.nextStyle++,
+  }
+  /** The `web` wireframes whose element the event being converted built. Their pages are put in after it. */
+  private builtWeb: number[] = []
 
   constructor(options: ConverterOptions = {}) {
     this.onWarning = options.onWarning
@@ -182,6 +197,14 @@ export class Converter {
   convert(event: WireframeEvent): RrwebEvent[] {
     if (!event || typeof event !== 'object') return []
     this.current = event
+    this.builtWeb = []
+    const out = this.convertOne(event)
+    // A web view's element is new and its frame empty: its page goes back in.
+    for (const id of this.builtWeb) out.push(...this.putPage(id, event.timestamp))
+    return out
+  }
+
+  private convertOne(event: WireframeEvent): RrwebEvent[] {
     switch (event.type) {
       case EventType.Meta:
         this.readMeta(event)
@@ -190,8 +213,11 @@ export class Converter {
         return this.fullSnapshot(event)
       case EventType.IncrementalSnapshot:
         return this.incremental(event)
+      case EventType.Plugin:
+        if ((event.data as { plugin?: unknown } | null)?.plugin === WEB_PLUGIN) return this.webPage(event)
+        return [event]
       default:
-        // Custom, annotation and plugin events, and anything a later format adds.
+        // Custom and annotation events, and anything a later format adds.
         return [event]
     }
   }
@@ -277,10 +303,11 @@ export class Converter {
   ): ElementNode {
     const isRoot = parentId === null
     const own = ownProperties(wireframe)
-    const rendered = render(own, parentBorderWidth, isRoot, this.fonts)
+    const rendered = render(own, parentBorderWidth, isRoot, this.fonts, this.pageShown(own))
     const inner = rendered.inner.map((spec) => this.innerNode(spec))
     const entry: Entry = { wireframe: own, parentId, children: [], rendered, inner }
     this.entries.set(own.id, entry)
+    if (own.type === 'web' && !isRoot) this.builtWeb.push(own.id)
 
     const childNodes: SerializedNode[] = inner.map(serializeInner)
     const children = list<Wireframe>(wireframe.children)
@@ -488,7 +515,13 @@ export class Converter {
     const entry = this.entries.get(id)
     if (!entry) return
     const parent = entry.parentId === null ? undefined : this.entries.get(entry.parentId)
-    const next = render(entry.wireframe, parent ? borderWidthOf(parent.wireframe) : 0, entry.parentId === null, this.fonts)
+    const next = render(
+      entry.wireframe,
+      parent ? borderWidthOf(parent.wireframe) : 0,
+      entry.parentId === null,
+      this.fonts,
+      this.pageShown(entry.wireframe),
+    )
     const previous = entry.rendered
 
     if (next.tagName !== previous.tagName && parent) {
@@ -685,6 +718,90 @@ export class Converter {
     }
     out.push({ ...event, data: { ...data, id: this.controlIdOf(data.id) as number } })
     return out
+  }
+
+  // ------------------------------------------------------------ web pages ---
+
+  /** A web page event (specs/format/events.md#web-pages): the page's own event, with rrweb IDs, in its web view's frame. */
+  private webPage(event: WireframeEvent): RrwebEvent[] {
+    const payload = (event.data as { payload?: { id?: unknown; event?: unknown; left?: unknown } } | null)?.payload
+    if (!payload || typeof payload !== 'object' || !isId(payload.id)) {
+      this.warn('A web page event names no web view. It was left out.')
+      return []
+    }
+    const id = payload.id
+    if (payload.left === true) return this.pageLeft(id, event.timestamp)
+    const pageEvent = payload.event as RrwebEvent | undefined
+    if (!pageEvent || typeof pageEvent !== 'object') {
+      this.warn(`A web page event of wireframe ${id} holds no event. It was left out.`)
+      return []
+    }
+    if (pageEvent.type === EventType.FullSnapshot) {
+      const node = (pageEvent.data as { node?: unknown } | null)?.node
+      if (!node || typeof node !== 'object' || !isId((node as { id?: unknown }).id)) {
+        this.warn(`A full snapshot of the page of wireframe ${id} has no document. It was left out.`)
+        return []
+      }
+      this.pages.set(id, new Page(node as SerializedNode, this.pageIds))
+      return this.putPage(id, event.timestamp)
+    }
+    // A page shows from its full snapshot on. A piece of a recording knows nothing of the pages before it.
+    const page = this.pages.get(id)
+    if (!page) return []
+    const translated = page.translate(pageEvent, event.timestamp)
+    if (!translated) return []
+    page.remember(pageEvent)
+    // A page whose web view is not on the screen is kept, and put in when the web view comes.
+    return this.isWeb(id) ? [translated] : []
+  }
+
+  /** A page no longer recorded: its web view is a placeholder again. */
+  private pageLeft(id: number, timestamp: number): RrwebEvent[] {
+    if (!this.pages.delete(id)) return []
+    const out = emptyMutation()
+    this.update(id, out, [])
+    return isEmptyMutation(out) ? [] : [{ type: EventType.IncrementalSnapshot, data: out, timestamp }]
+  }
+
+  /**
+   * Puts the page of a `web` wireframe in its frame: the page's full snapshot,
+   * then its changes since, all at the given timestamp. The frame is the
+   * wireframe's first inner node. A page that was in a frame before gets new
+   * IDs (see `Page.place`).
+   */
+  private putPage(id: number, timestamp: number): RrwebEvent[] {
+    const page = this.pages.get(id)
+    const entry = this.entries.get(id)
+    const frame = entry?.inner[0]
+    if (!page || !entry || entry.wireframe.type !== 'web' || !frame) return []
+    const { document, changes } = page.place(timestamp)
+    const out: RrwebEvent[] = []
+    // The frame is shown once a page is in it.
+    const shown = emptyMutation()
+    this.update(id, shown, [])
+    if (!isEmptyMutation(shown)) out.push({ type: EventType.IncrementalSnapshot, data: shown, timestamp })
+    out.push({
+      type: EventType.IncrementalSnapshot,
+      data: {
+        source: IncrementalSource.Mutation,
+        adds: [{ parentId: frame.id, nextId: null, node: document }],
+        removes: [],
+        texts: [],
+        attributes: [],
+        isAttachIframe: true,
+      },
+      timestamp,
+    })
+    out.push(...changes)
+    return out
+  }
+
+  private isWeb(id: number): boolean {
+    return this.entries.get(id)?.wireframe.type === 'web'
+  }
+
+  private pageShown(wireframe: Wireframe): boolean {
+    return wireframe.type === 'web' && this.pages.has(wireframe.id)
   }
 
   // ------------------------------------------------------------------- IDs ---

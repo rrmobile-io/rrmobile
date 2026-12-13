@@ -994,3 +994,219 @@ describe('events', () => {
     expect(events).toEqual(copy)
   })
 })
+
+// ------------------------------------------------------------ web views -----
+
+describe('web views', () => {
+  const webView: Wireframe = { id: 31, type: 'web', x: 0, y: 100, width: 400, height: 300, identifier: 'help_page' }
+
+  const web = (payload: Record<string, unknown>, timestamp = 3000): WireframeEvent => ({
+    type: 6,
+    timestamp,
+    data: { plugin: 'rrmobile/web@1', payload },
+  })
+
+  const pageEvent = (type: number, data: unknown, timestamp = 50): Record<string, unknown> => ({ type, data, timestamp })
+
+  const pageDocument = {
+    type: 0,
+    id: 1,
+    childNodes: [
+      { type: 1, id: 2, name: 'html', publicId: '', systemId: '' },
+      {
+        type: 2,
+        id: 3,
+        tagName: 'html',
+        attributes: {},
+        childNodes: [
+          {
+            type: 2,
+            id: 4,
+            tagName: 'body',
+            attributes: {},
+            childNodes: [{ type: 2, id: 5, tagName: 'input', attributes: { value: '***' }, childNodes: [] }],
+          },
+        ],
+      },
+    ],
+  }
+
+  const pageSnapshot = (timestamp = 3000) =>
+    web({ id: 31, event: pageEvent(2, { node: pageDocument, initialOffset: { top: 0, left: 0 } }) }, timestamp)
+
+  const frameOf = (node: SerializedNode): ElementNode => {
+    const frame = element(node, 31).childNodes[0]
+    if (!frame || frame.type !== 2) throw new Error('No frame')
+    return frame
+  }
+
+  const mutationData = (event: { data: unknown } | undefined) => event?.data as RrwebMutationData & { isAttachIframe?: boolean }
+
+  it('is a placeholder labelled web holding a hidden frame until a page arrives', () => {
+    const doc = documentOf([meta(), snapshot([webView])])
+    const div = element(doc, 31)
+    expect(div.tagName).toBe('div')
+    expect(div.attributes.class).toBe('rrm rrm-placeholder rrm-web')
+    expect(div.attributes['data-rrm-label']).toBe('web')
+    expect(frameOf(doc).tagName).toBe('iframe')
+    expect(div.childNodes[1]).toMatchObject({ type: 3, textContent: 'web' })
+    expect(styleSheet).toContain('.rrm-web.rrm-web-shown > .rrm-web-frame { display: block; }')
+  })
+
+  it('puts the page in the frame with IDs of its own, and shows the frame', () => {
+    const converter = new Converter()
+    const [, full] = converter.convertAll([meta(), snapshot([webView])])
+    const doc = (full?.data as { node: SerializedNode }).node
+    const out = converter.convert(pageSnapshot())
+    expect(out).toHaveLength(2)
+    const [shown, attach] = out
+    expect(mutationData(shown).attributes).toEqual([{ id: rrwebIdOf(31), attributes: { class: 'rrm rrm-placeholder rrm-web rrm-web-shown' } }])
+    expect(attach?.timestamp).toBe(3000)
+    const data = mutationData(attach)
+    expect(data.isAttachIframe).toBe(true)
+    expect(data.adds).toHaveLength(1)
+    expect(data.adds[0]?.parentId).toBe(frameOf(doc).id)
+    const page = data.adds[0]?.node as SerializedNode
+    const pageIds = allIds(page)
+    expect(new Set(pageIds).size).toBe(5)
+    for (const id of pageIds) expect(allIds(doc)).not.toContain(id)
+    expect(page.type).toBe(0)
+    // Every node but the document says which document it belongs to.
+    expect((find(page, pageIds[1] as number) as { rootId?: number }).rootId).toBe(page.id)
+  })
+
+  it('leaves out the page meta, Load, DomContentLoaded and viewport resize events', () => {
+    const converter = new Converter()
+    converter.convertAll([meta(), snapshot([webView]), pageSnapshot()])
+    expect(converter.convert(web({ id: 31, event: pageEvent(4, { href: 'https://example.test/', width: 400, height: 300 }) }))).toEqual([])
+    expect(converter.convert(web({ id: 31, event: pageEvent(1, {}) }))).toEqual([])
+    expect(converter.convert(web({ id: 31, event: pageEvent(0, {}) }))).toEqual([])
+    expect(converter.convert(web({ id: 31, event: pageEvent(3, { source: 4, width: 1, height: 1 }) }))).toEqual([])
+  })
+
+  it('translates the IDs of the page events and gives them the time of the web page event', () => {
+    const converter = new Converter()
+    const out = converter.convertAll([meta(), snapshot([webView]), pageSnapshot()])
+    const page = mutationData(out[out.length - 1]).adds[0]?.node as SerializedNode
+    const [inputId, bodyId] = [5, 4].map((own) => allIds(page)[[1, 2, 3, 4, 5].indexOf(own)] as number)
+    const [input] = converter.convert(web({ id: 31, event: pageEvent(3, { source: 5, id: 5, text: '****', isChecked: false }, 77) }, 4000))
+    expect(input).toEqual({ type: 3, timestamp: 4000, data: { source: 5, id: inputId, text: '****', isChecked: false } })
+    const [added] = converter.convert(
+      web({
+        id: 31,
+        event: pageEvent(3, {
+          source: 0,
+          removes: [{ parentId: 4, id: 5 }],
+          adds: [{ parentId: 4, nextId: null, node: { type: 3, id: 6, textContent: 'Hello' } }],
+          texts: [],
+          attributes: [{ id: 4, attributes: { class: 'ready' } }],
+        }),
+      }),
+    )
+    const data = mutationData(added)
+    expect(data.removes).toEqual([{ parentId: bodyId, id: inputId }])
+    expect(data.attributes).toEqual([{ id: bodyId, attributes: { class: 'ready' } }])
+    expect(data.adds[0]).toMatchObject({ parentId: bodyId, nextId: null, node: { type: 3, textContent: 'Hello', rootId: page.id } })
+    expect(allIds(page)).not.toContain(data.adds[0]?.node.id)
+  })
+
+  it('shows the placeholder again when the page left', () => {
+    const converter = new Converter()
+    converter.convertAll([meta(), snapshot([webView]), pageSnapshot()])
+    const [hidden] = converter.convert(web({ id: 31, left: true }, 5000))
+    expect(hidden?.timestamp).toBe(5000)
+    expect(mutationData(hidden).attributes).toEqual([{ id: rrwebIdOf(31), attributes: { class: 'rrm rrm-placeholder rrm-web' } }])
+    // Its events stop there.
+    expect(converter.convert(web({ id: 31, event: pageEvent(3, { source: 3, id: 1, x: 0, y: 10 }) }))).toEqual([])
+  })
+
+  it('puts the page back after every full snapshot of the app, with its changes since', () => {
+    const converter = new Converter()
+    converter.convertAll([meta(), snapshot([webView]), pageSnapshot()])
+    converter.convert(web({ id: 31, event: pageEvent(3, { source: 3, id: 1, x: 0, y: 10 }) }))
+    converter.convert(web({ id: 31, event: pageEvent(3, { source: 5, id: 5, text: '*', isChecked: false }) }))
+    converter.convert(web({ id: 31, event: pageEvent(3, { source: 3, id: 1, x: 0, y: 40 }) }))
+    const out = converter.convert(snapshot([webView], 9000))
+    expect(out.map((event) => [event.type, (event.data as { source?: number }).source])).toEqual([
+      [2, undefined],
+      [3, 0],
+      [3, 5],
+      [3, 3],
+    ])
+    for (const event of out) expect(event.timestamp).toBe(9000)
+    const doc = (out[0]?.data as { node: SerializedNode }).node
+    expect(element(doc, 31).attributes.class).toBe('rrm rrm-placeholder rrm-web rrm-web-shown')
+    expect(mutationData(out[1]).adds[0]?.parentId).toBe(frameOf(doc).id)
+    // Only the last scroll of the document is kept.
+    expect((out[3]?.data as { y: number }).y).toBe(40)
+  })
+
+  it('does not put back a page that left', () => {
+    const converter = new Converter()
+    converter.convertAll([meta(), snapshot([webView]), pageSnapshot(), web({ id: 31, left: true })])
+    expect(converter.convert(snapshot([webView], 9000))).toHaveLength(1)
+  })
+
+  it('keeps a page whose web view is not on the screen and puts it in when it comes', () => {
+    const converter = new Converter()
+    converter.convertAll([meta(), snapshot([])])
+    expect(converter.convert(pageSnapshot())).toEqual([])
+    expect(converter.convert(web({ id: 31, event: pageEvent(3, { source: 5, id: 5, text: '**', isChecked: false }) }))).toEqual([])
+    const out = converter.convert(change({ adds: [{ parentId: 1, nextId: null, node: webView }] }, 6000))
+    expect(out.map((event) => (event.data as { source?: number; isAttachIframe?: boolean }).isAttachIframe ?? (event.data as { source?: number }).source)).toEqual([
+      0,
+      true,
+      5,
+    ])
+    const add = mutationData(out[0]).adds.find((item) => item.node.id === rrwebIdOf(31))
+    expect((add?.node as ElementNode).attributes.class).toContain('rrm-web-shown')
+  })
+
+  it('numbers the page again when a UI change builds its web view again', () => {
+    // rrweb's player keeps the IDs of a document that went away with its frame, and builds
+    // nothing for a document whose ID it already knows. So the new frame would stay empty.
+    const converter = new Converter()
+    const first = converter.convertAll([meta(), snapshot([webView]), pageSnapshot()])
+    const firstIds = allIds(mutationData(first[first.length - 1]).adds[0]?.node as SerializedNode)
+    converter.convert(web({ id: 31, event: pageEvent(3, { source: 5, id: 5, text: '*', isChecked: false }) }))
+    const out = converter.convert(change({ removes: [{ parentId: 1, id: 31 }], adds: [{ parentId: 1, nextId: null, node: webView }] }, 6000))
+    const attach = out.find((event) => mutationData(event).isAttachIframe)
+    const secondIds = allIds(mutationData(attach).adds[0]?.node as SerializedNode)
+    expect(secondIds).toHaveLength(firstIds.length)
+    for (const id of secondIds) expect(firstIds).not.toContain(id)
+    // The changes since the page's full snapshot, and the page's later events, use the new IDs.
+    const input = out[out.length - 1]?.data as { source: number; id: number }
+    expect(input.source).toBe(5)
+    expect(secondIds).toContain(input.id)
+    const [later] = converter.convert(web({ id: 31, event: pageEvent(3, { source: 5, id: 5, text: '**', isChecked: false }) }))
+    expect((later?.data as { id: number }).id).toBe(input.id)
+  })
+
+  it('shows nothing of a page before its full snapshot', () => {
+    const converter = new Converter()
+    converter.convertAll([meta(), snapshot([webView])])
+    expect(converter.convert(web({ id: 31, event: pageEvent(3, { source: 5, id: 5, text: '*', isChecked: false }) }))).toEqual([])
+  })
+
+  it('numbers a page again at each of its full snapshots', () => {
+    const converter = new Converter()
+    const first = converter.convertAll([meta(), snapshot([webView]), pageSnapshot()])
+    const second = converter.convert(pageSnapshot(3500))
+    const before = allIds(mutationData(first[first.length - 1]).adds[0]?.node as SerializedNode)
+    const after = allIds(mutationData(second[second.length - 1]).adds[0]?.node as SerializedNode)
+    expect(after).toHaveLength(before.length)
+    for (const id of after) expect(before).not.toContain(id)
+  })
+
+  it('does not change the page events it is given', () => {
+    const events = [
+      meta(),
+      snapshot([webView]),
+      pageSnapshot(),
+      web({ id: 31, event: pageEvent(3, { source: 0, removes: [], adds: [{ parentId: 4, nextId: null, node: { type: 3, id: 6, textContent: 'a' } }], texts: [], attributes: [] }) }),
+    ]
+    const copy = JSON.parse(JSON.stringify(events))
+    convertEvents(events)
+    expect(events).toEqual(copy)
+  })
+})
