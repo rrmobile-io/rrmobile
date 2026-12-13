@@ -7,7 +7,7 @@ import { CirclePlay, ExternalLink, LoaderCircle, RotateCcw, ShieldCheck, Smartph
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { WINDOW_NAME, appetizeEmbedUrl, appetizeWindowUrl, loadAppetizeSdk, openPhoneWindow, startParams } from '../lib/appetize.ts'
+import { WINDOW_NAME, appetizeEmbedUrl, appetizeWindowUrl, besideReplay, loadAppetizeSdk, openPhoneWindow, startParams } from '../lib/appetize.ts'
 import type { AppetizeClient, AppetizeSession } from '../lib/appetize.ts'
 import { makeToken } from '../lib/token.ts'
 import { wakeCollector } from '../lib/wake.ts'
@@ -58,6 +58,7 @@ export function Demo() {
   const sample = useSampleReplay()
   const phone = usePhoneSize()
   const root = useRef<HTMLDivElement | null>(null)
+  const replay = useRef<HTMLDivElement | null>(null)
   const popup = useRef<Window | null>(null)
   const client = useRef<AppetizeClient | null>(null)
   const session = useRef<AppetizeSession | null>(null)
@@ -69,6 +70,12 @@ export function Demo() {
     void session.current?.end().catch(() => undefined)
     session.current = null
   }, [])
+
+  // Where the phone's window goes: beside the replay's screen, which is where the live replay plays.
+  const spot = useCallback(() => {
+    const screen = replay.current?.querySelector('[data-phone-screen]')
+    return screen ? besideReplay(screen.getBoundingClientRect(), phone) : null
+  }, [phone])
 
   const start = useCallback(async () => {
     const publicKey = appetize.publicKey
@@ -96,18 +103,18 @@ export function Demo() {
     }
     // Window mode: the click opens the window, so the browser does not block it.
     const url = appetizeWindowUrl(publicKey, token)
-    popup.current = openPhoneWindow(url, phone)
+    popup.current = openPhoneWindow(url, phone, spot())
     setState({ kind: 'starting', token, url, blocked: popup.current === null, queueHint: false, queuePosition: null })
-  }, [closePhone, embed, phone])
+  }, [closePhone, embed, phone, spot])
 
   // The link shown when the browser blocked the window: a click of the visitor's own may open it.
   const reopen = useCallback(() => {
     if (state.kind !== 'starting' || !state.url) return false
-    popup.current = openPhoneWindow(state.url, phone)
+    popup.current = openPhoneWindow(state.url, phone, spot())
     if (!popup.current) return false
     setState({ ...state, blocked: false })
     return true
-  }, [state, phone])
+  }, [state, phone, spot])
 
   const cancel = useCallback(() => {
     closePhone()
@@ -218,7 +225,9 @@ export function Demo() {
             />
           </PhoneFrame>
         ) : null}
-        <Screen state={state} sample={sample} phone={phone} callbacks={callbacks} />
+        <div ref={replay}>
+          <Screen state={state} sample={sample} phone={phone} callbacks={callbacks} />
+        </div>
       </div>
     </div>
   )

@@ -12,8 +12,37 @@ export const WINDOW_NAME = 'rrmobile-demo'
  * screen alone in it, so the phone and its replay look the same size. The Pixel's screen and
  * the recording have the same shape.
  */
-function windowFeatures(screen: { width: number; height: number }): string {
-  return `popup,width=${screen.width},height=${screen.height}`
+function windowFeatures(screen: { width: number; height: number }, spot: { left: number; top: number } | null): string {
+  const size = `popup,width=${screen.width},height=${screen.height}`
+  return spot ? `${size},left=${spot.left},top=${spot.top}` : size
+}
+
+/** Room between the replay and the window, in pixels. */
+const GAP = 24
+/** About how tall a popup's own title and address bars are. Browsers do not say. */
+const POPUP_BARS = 56
+
+/**
+ * Where to put the phone's window on the monitor, so it sits beside the replay's screen at the
+ * same height: on its right when the monitor has room there, otherwise on its left, and always
+ * on the monitor. `replay` is the replay screen's place in the page. A browser does not say how
+ * big its own frame and toolbars are, so where the page starts on the monitor is worked out from
+ * the browser window's outer and inner sizes.
+ */
+export function besideReplay(replay: DOMRect, size: { width: number; height: number }): { left: number; top: number } {
+  const monitor = window.screen as Screen & { availLeft?: number; availTop?: number }
+  const monitorLeft = monitor.availLeft ?? 0
+  const monitorTop = monitor.availTop ?? 0
+  const pageLeft = window.screenX + Math.max(0, (window.outerWidth - window.innerWidth) / 2)
+  const pageTop = window.screenY + Math.max(0, window.outerHeight - window.innerHeight)
+  const right = pageLeft + replay.right + GAP
+  const left = right + size.width <= monitorLeft + monitor.availWidth ? right : pageLeft + replay.left - GAP - size.width
+  const top = pageTop + replay.top - POPUP_BARS
+  const clamp = (value: number, low: number, high: number) => Math.round(Math.min(Math.max(value, low), Math.max(low, high)))
+  return {
+    left: clamp(left, monitorLeft, monitorLeft + monitor.availWidth - size.width),
+    top: clamp(top, monitorTop, monitorTop + monitor.availHeight - size.height - POPUP_BARS),
+  }
 }
 
 /**
@@ -24,8 +53,12 @@ function windowFeatures(screen: { width: number; height: number }): string {
  * it is still on this origin its opener is cleared, and then it goes to Appetize.
  * Returns null when the browser blocked the window.
  */
-export function openPhoneWindow(url: string, screen: { width: number; height: number }): Window | null {
-  const opened = window.open('about:blank', WINDOW_NAME, windowFeatures(screen))
+export function openPhoneWindow(
+  url: string,
+  screen: { width: number; height: number },
+  spot: { left: number; top: number } | null = null,
+): Window | null {
+  const opened = window.open('about:blank', WINDOW_NAME, windowFeatures(screen, spot))
   if (!opened) return null
   try {
     opened.opener = null
