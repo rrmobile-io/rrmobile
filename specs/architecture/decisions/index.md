@@ -17,7 +17,7 @@ Each record states one decision, the reason for it and what follows from it. Rec
 | [0005](/architecture/decisions/0005-callback-and-uploader-plugins)        | Delivery through a callback and uploader plugins                                                |
 | [0006](/architecture/decisions/0006-structure-only-no-pixels)             | Structure only: no pixels, network images by URL (deprecated, replaced by 0016)                 |
 | [0007](/architecture/decisions/0007-default-masking)                      | Default masking: typed input and keyword matches                                                |
-| [0008](/architecture/decisions/0008-v1-scope-and-order)                   | v1 scope and build order                                                                        |
+| [0008](/architecture/decisions/0008-v1-scope-and-order)                   | v1 scope and build order (point 2 replaced by 0021)                                             |
 | [0009](/architecture/decisions/0009-repo-tooling-and-releases)            | Repo tooling and release tags                                                                   |
 | [0010](/architecture/decisions/0010-api-follows-rrweb-record)             | The SDK API follows rrweb's record API (draft)                                                  |
 | [0011](/architecture/decisions/0011-rrweb-event-envelope)                 | Events use rrweb's envelope and numbers (draft)                                                 |
@@ -30,3 +30,4 @@ Each record states one decision, the reason for it and what follows from it. Rec
 | [0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame) | Moving progress indicators hold a still frame, and round ones turn in the replay                |
 | [0019](/architecture/decisions/0019-web-pages-recorded-with-rrweb)        | Web pages in a web view are recorded with rrweb, and replayed in the app's screen               |
 | [0020](/architecture/decisions/0020-name-and-public-site)                 | The name rrmobile, and a public site at rrmobile.io (draft)                                     |
+| [0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)        | Android Views and UIKit are recorded in v1, and the Android SDK stays one SDK (draft)           |
