@@ -21,7 +21,7 @@ object DemoMode {
     const val EXTRA = "rrmobileDemo"
 
     /** How long a demo records. The website's config holds the same length: change both together. */
-    const val SECONDS = 60L
+    const val SECONDS = 30L
 
     private val TOKEN = Regex("[0-9a-f]{32}")
 
@@ -29,7 +29,7 @@ object DemoMode {
     var token by mutableStateOf<String?>(null)
         private set
 
-    /** The demo's minute is over and recording has stopped. The app shows a message until it is dismissed. */
+    /** The demo's time is over and recording has stopped. The app shows a message until it is dismissed. */
     var timeUp by mutableStateOf(false)
         private set
 

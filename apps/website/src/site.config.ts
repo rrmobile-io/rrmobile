@@ -42,7 +42,7 @@ export const appetize = {
 export const demo = {
   enabled: true,
   /** How long a demo records. The app stops at the same length. */
-  seconds: 60,
+  seconds: 30,
   /** How long the page waits for the first events before it gives up. */
   giveUpSeconds: 120,
   /** When the page says the visitor may be in Appetize's queue. */

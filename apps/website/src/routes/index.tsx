@@ -21,7 +21,7 @@ import { CodeBlock } from '../components/CodeBlock.tsx'
 import { Demo } from '../components/Demo.tsx'
 import { PlatformMark } from '../components/PlatformMark.tsx'
 import { kotlinSample, rrwebSample, wireframeSample } from '../lib/content.ts'
-import { docs, platforms, site } from '../site.config.ts'
+import { demo, docs, platforms, site } from '../site.config.ts'
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -293,7 +293,7 @@ function ClosingCall() {
             See it on a real Android app.
           </h2>
           <p className="relative mx-auto mt-5 max-w-xl text-pretty text-brand-100/80">
-            One minute in the example app, replayed as you go. Then read how it works, or follow the project as the other platforms arrive.
+            {demo.seconds} seconds in the example app, replayed as you go. Then read how it works, or follow the project as the other platforms arrive.
           </p>
           <div className="relative mt-9 flex flex-wrap justify-center gap-3">
             <a href="#demo" className="button-primary px-6 py-3">

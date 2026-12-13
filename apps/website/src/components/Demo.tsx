@@ -10,6 +10,7 @@ import type { ReactNode } from 'react'
 import { WINDOW_NAME, appetizeEmbedUrl, appetizeWindowUrl, loadAppetizeSdk, openPhoneWindow, startParams } from '../lib/appetize.ts'
 import type { AppetizeClient, AppetizeSession } from '../lib/appetize.ts'
 import { makeToken } from '../lib/token.ts'
+import { wakeCollector } from '../lib/wake.ts'
 import { appetize, collectorUrl, demo, demoIsOn } from '../site.config.ts'
 import { LivePlayer } from './LivePlayer.tsx'
 import { PhoneFrame, usePhoneSize } from './PhoneFrame.tsx'
@@ -56,6 +57,7 @@ export function Demo() {
   const [state, setState] = useState<State>(() => (demoIsOn ? { kind: 'ready' } : { kind: 'unavailable', reason: 'off' }))
   const sample = useSampleReplay()
   const phone = usePhoneSize()
+  const root = useRef<HTMLDivElement | null>(null)
   const popup = useRef<Window | null>(null)
   const client = useRef<AppetizeClient | null>(null)
   const session = useRef<AppetizeSession | null>(null)
@@ -156,6 +158,24 @@ export function Demo() {
     return () => window.clearInterval(timer)
   }, [state.kind])
 
+  // When the visitor scrolls to the demo, the collector is woken, so it is up by the time of Start.
+  // The demo has to reach the top half of the window: on the landing page its top edge already
+  // shows under the hero, and that alone does not mean the visitor came for it.
+  useEffect(() => {
+    const element = root.current
+    if (!demoIsOn || !element) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        wakeCollector()
+        observer.disconnect()
+      },
+      { rootMargin: '0px 0px -50% 0px' },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
   // When the visitor leaves the page, the phone goes too.
   useEffect(() => {
     window.addEventListener('pagehide', closePhone)
@@ -181,7 +201,7 @@ export function Demo() {
   }
 
   return (
-    <div id="demo" className="card relative scroll-mt-24 overflow-hidden p-5 sm:p-8 lg:p-10">
+    <div id="demo" ref={root} className="card relative scroll-mt-24 overflow-hidden p-5 sm:p-8 lg:p-10">
       <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-brand-300/30 blur-3xl dark:bg-brand-500/15" aria-hidden />
       <div className={`relative grid items-center gap-10 ${embed ? 'lg:grid-cols-[1fr_auto_auto]' : 'lg:grid-cols-[1fr_auto]'}`}>
         <div className="max-w-md">
@@ -306,7 +326,7 @@ function Story({
     <p className="mt-6 flex gap-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
       <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600 dark:text-brand-400" aria-hidden />
       <span>
-        One minute. Your taps in the app are recorded and kept for {demo.keptDays} days, and what you type is masked. The phone runs on Appetize, under
+        {demo.seconds} seconds. Your taps in the app are recorded and kept for {demo.keptDays} days, and what you type is masked. The phone runs on Appetize, under
         Appetize's own privacy policy, and the key to your replay passes through it. The app's product photos load from dummyjson.com.
       </span>
     </p>
@@ -320,7 +340,7 @@ function Story({
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">Use the app. Watch the replay.</h2>
           <ol className="mt-6 space-y-3 text-sm text-slate-600 dark:text-slate-300">
             <Step n={1}>{embed ? 'Press Start: the phone beside this text comes on.' : 'Press Start: a phone opens in a new window.'}</Step>
-            <Step n={2}>Shop around in the example app for a minute.</Step>
+            <Step n={2}>Shop around in the example app for {demo.seconds} seconds.</Step>
             <Step n={3}>Your session replays here as you go, then plays in full.</Step>
           </ol>
           <div className="mt-8 flex flex-wrap items-center gap-3">

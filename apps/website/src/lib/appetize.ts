@@ -20,7 +20,7 @@ function windowFeatures(screen: { width: number; height: number }): string {
  * Opens `url` in the demo's window with no link back to this page: Appetize's page
  * runs third-party scripts, and through `window.opener` any of them could send this
  * tab elsewhere. `noopener` would do the same but return no handle, and the page
- * needs one to close the window after the minute. So the window opens blank, while
+ * needs one to close the window when the demo is over. So the window opens blank, while
  * it is still on this origin its opener is cleared, and then it goes to Appetize.
  * Returns null when the browser blocked the window.
  */
