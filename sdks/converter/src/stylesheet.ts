@@ -16,7 +16,6 @@ body.rrm-root { position: relative; margin: 0; padding: 0; overflow: hidden; box
 .rrm-text { font: 400 14px/normal sans-serif; color: #000000; text-align: left; white-space: pre-wrap; overflow-wrap: break-word; }
 .rrm-text.rrm-lines { white-space: pre; overflow-wrap: normal; }
 .rrm-link { text-decoration: underline; }
-.rrm-masked { outline: 1px dashed rgba(127, 127, 127, 0.55); outline-offset: -1px; }
 .rrm-control { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: inherit; outline: 0; background: transparent; resize: none; -webkit-appearance: none; appearance: none; font: 400 14px/normal sans-serif; color: #000000; text-align: left; }
 .rrm-control:disabled { opacity: 1; }
 .rrm-image { object-fit: contain; }

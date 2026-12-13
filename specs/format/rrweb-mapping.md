@@ -57,7 +57,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 | ------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `root`        | `<body>`                                                                                        |                                                                                                                           |
 | `view`        | `<div>`                                                                                         | With `scrollX` or `scrollY`: `overflow: hidden`, and the scroll position set the way rrweb sets it for a scrolled element |
-| `text`        | `<div>` holding text nodes                                                                      | See [Text](#text). `masked` adds a class the style sheet can show                                                         |
+| `text`        | `<div>` holding text nodes                                                                      | See [Text](#text). `masked` adds the class `rrm-masked`, which draws nothing                                              |
 | `input`       | `<input>`, `<textarea>` for `textarea`, `<select>` for `select`                                 | See [Inputs](#inputs). `inputType` becomes the `type` attribute. `password` stays `password`                              |
 | `checkbox`    | `<div>` holding `<input type="checkbox">`                                                       | See [Controls](#controls)                                                                                                 |
 | `radio`       | `<div>` holding `<input type="radio">`                                                          | See [Controls](#controls)                                                                                                 |
@@ -81,6 +81,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 3. Input, focus and blur events go to the control. Touches go to the `<div>`.
 4. An input of kind `number` is written as `type="text"`. A number input shows nothing for a value that is not a number, and a masked value is not one.
 5. A `select` holds one option, the current value. When an input event changes the value, the converter writes the option again before the event.
+6. A masked input, like a masked text, gets the class `rrm-masked`, and the style sheet draws nothing for it. The masked value shows that something was hidden, so an empty masked input looks like any empty input. A page that plays the recording can style the class to show what was masked.
 
 ## Text
 
