@@ -6,7 +6,15 @@ import { appetize } from '../site.config.ts'
 
 /** The window the Free plan's demo opens in. A fixed name, so a second Start reuses it. */
 export const WINDOW_NAME = 'rrmobile-demo'
-export const WINDOW_FEATURES = 'popup,width=400,height=860'
+
+/**
+ * The window is the size of the replay's screen on this page, and Appetize shows the phone's
+ * screen alone in it, so the phone and its replay look the same size. The Pixel's screen and
+ * the recording have the same shape.
+ */
+function windowFeatures(screen: { width: number; height: number }): string {
+  return `popup,width=${screen.width},height=${screen.height}`
+}
 
 /**
  * Opens `url` in the demo's window with no link back to this page: Appetize's page
@@ -16,8 +24,8 @@ export const WINDOW_FEATURES = 'popup,width=400,height=860'
  * it is still on this origin its opener is cleared, and then it goes to Appetize.
  * Returns null when the browser blocked the window.
  */
-export function openPhoneWindow(url: string): Window | null {
-  const opened = window.open('about:blank', WINDOW_NAME, WINDOW_FEATURES)
+export function openPhoneWindow(url: string, screen: { width: number; height: number }): Window | null {
+  const opened = window.open('about:blank', WINDOW_NAME, windowFeatures(screen))
   if (!opened) return null
   try {
     opened.opener = null
@@ -40,6 +48,7 @@ function launchParams(token: string): string {
 export function appetizeWindowUrl(publicKey: string, token: string): string {
   const url = new URL(`https://appetize.io/embed/${encodeURIComponent(publicKey)}`)
   url.searchParams.set('device', appetize.device)
+  url.searchParams.set('screenOnly', 'true')
   url.searchParams.set('scale', 'auto')
   url.searchParams.set('centered', 'both')
   url.searchParams.set('autoplay', 'true')

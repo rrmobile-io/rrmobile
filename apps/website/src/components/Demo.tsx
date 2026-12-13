@@ -94,18 +94,18 @@ export function Demo() {
     }
     // Window mode: the click opens the window, so the browser does not block it.
     const url = appetizeWindowUrl(publicKey, token)
-    popup.current = openPhoneWindow(url)
+    popup.current = openPhoneWindow(url, phone)
     setState({ kind: 'starting', token, url, blocked: popup.current === null, queueHint: false, queuePosition: null })
-  }, [closePhone, embed])
+  }, [closePhone, embed, phone])
 
   // The link shown when the browser blocked the window: a click of the visitor's own may open it.
   const reopen = useCallback(() => {
     if (state.kind !== 'starting' || !state.url) return false
-    popup.current = openPhoneWindow(state.url)
+    popup.current = openPhoneWindow(state.url, phone)
     if (!popup.current) return false
     setState({ ...state, blocked: false })
     return true
-  }, [state])
+  }, [state, phone])
 
   const cancel = useCallback(() => {
     closePhone()

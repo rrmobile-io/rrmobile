@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 
 /** The demo app's screen, in the recording's own units (a Pixel phone). */
@@ -16,7 +16,7 @@ export function usePhoneSize(): { width: number; height: number } {
     window.addEventListener('resize', pick)
     return () => window.removeEventListener('resize', pick)
   }, [])
-  return { width, height: Math.round(width * SCREEN_RATIO) }
+  return useMemo(() => ({ width, height: Math.round(width * SCREEN_RATIO) }), [width])
 }
 
 /** A phone around a replay. `extra` is room under the screen, for the player's controls. */
