@@ -76,7 +76,7 @@ fun HomeScreen(
             )
             Spacer(Modifier.height(16.dp))
             HomeCard(
-                kicker = "16 SECTIONS, 185 ELEMENTS",
+                kicker = "16 SECTIONS, 186 ELEMENTS",
                 title = "Catalog",
                 caption = "Every Compose element, one section at a time.",
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,

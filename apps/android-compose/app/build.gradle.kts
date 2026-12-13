@@ -127,4 +127,7 @@ dependencies {
     implementation(libs.androidx.fragment.compose)
     implementation(libs.vico.compose.m3)
     implementation(libs.mpandroidchart)
+
+    // The recorded web page (PLC-03): WebViewAssetLoader serves bundled pages from an https origin.
+    implementation(libs.androidx.webkit)
 }

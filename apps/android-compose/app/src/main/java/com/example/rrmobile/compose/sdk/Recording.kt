@@ -10,6 +10,7 @@ import com.example.rrmobile.Annotation
 import com.example.rrmobile.Event
 import com.example.rrmobile.RRMobile
 import com.example.rrmobile.RecordOptions
+import com.example.rrmobile.WebViewOptions
 import com.example.rrmobile.compose.BuildConfig
 import com.example.rrmobile.uploader.RRMobileUploader
 import com.example.rrmobile.uploader.UploaderOptions
@@ -42,6 +43,21 @@ object Recording {
     private const val PUBLIC_API_KEY = "public_key_android_compose"
 
     val serverUrl: String = BuildConfig.COLLECTOR_URL + "/recordings/{recordingId}/events/ws"
+
+    /** The origin of the bundled pages, which WebViewAssetLoader serves (PLC-03). */
+    const val PAGE_ORIGIN = "https://appassets.androidplatform.net"
+
+    /** A second origin for the frame inside the page, so the frame runs its own rrweb. */
+    const val FRAME_ORIGIN = "https://frame.appassets.androidplatform.net"
+
+    /** For the web view whose pages are recorded (PLC-03): pages and frames of these origins only. */
+    val webViewOptions = WebViewOptions(allowedOrigins = setOf(PAGE_ORIGIN, FRAME_ORIGIN))
+
+    /** The real website of PLC-10, loaded from the network. */
+    const val WEBSITE = "https://example.com"
+
+    /** For the web view of PLC-10: example.com only, so a page of any other site is not recorded. */
+    val websiteOptions = WebViewOptions(allowedOrigins = setOf(WEBSITE))
 
     var status by mutableStateOf(RecordingStatus.Stopped)
         private set

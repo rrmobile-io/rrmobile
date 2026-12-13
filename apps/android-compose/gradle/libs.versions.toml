@@ -28,6 +28,9 @@ mapsCompose = "9.0.1"
 fragmentCompose = "1.9.1"
 vico = "3.4.0"
 mpAndroidChart = "v4.0.1"
+# Web view recording (feature 004): WebViewAssetLoader serves the catalog's web page from an https
+# origin, which the SDK can list. Checked on Google Maven on 2026-12-13; the SDK uses the same release.
+webkit = "1.18.0"
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -59,6 +62,7 @@ androidx-compose-ui-viewbinding = { group = "androidx.compose.ui", name = "ui-vi
 androidx-fragment-compose = { group = "androidx.fragment", name = "fragment-compose", version.ref = "fragmentCompose" }
 vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version.ref = "vico" }
 mpandroidchart = { group = "com.github.PhilJay.MPAndroidChart", name = "MPChartLib", version.ref = "mpAndroidChart" }
+androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

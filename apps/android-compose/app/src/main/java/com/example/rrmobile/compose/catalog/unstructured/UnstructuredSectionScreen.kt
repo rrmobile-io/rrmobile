@@ -32,11 +32,13 @@ import com.example.rrmobile.compose.catalog.components.outlined
 import com.example.rrmobile.compose.databinding.PlcBindingCardBinding
 
 /**
- * Catalog section PLC: content with no structure. Rows PLC-01 to PLC-09.
+ * Catalog section PLC: content with no structure. Rows PLC-01 to PLC-10.
  *
  * Everything here draws itself where Compose cannot see: classic Views, a web page, a map, video,
  * the camera, and two libraries. Decision 0016 makes each a placeholder, and decision 0008 keeps
- * Android Views out of the first version, so a View inside Compose is a placeholder too. Two
+ * Android Views out of the first version, so a View inside Compose is a placeholder too. The web
+ * views are the exception: the SDK records their pages with rrweb (feature 004), a bundled page in
+ * PLC-03 and a real website in PLC-10. Two
  * libraries draw on a Compose Canvas instead. Lottie (PLC-07) draws paths there, which are recorded
  * as a drawing made in code (feature 003). Vico (PLC-08) paints its bars into a bitmap first, which
  * is never recorded, so its chart is a placeholder too.
@@ -45,10 +47,11 @@ import com.example.rrmobile.compose.databinding.PlcBindingCardBinding
  * text colors from the Compose theme, because the window's own theme is always light.
  *
  * The Views (PLC-01, PLC-02 and PLC-09) are here. The web page, the map, the video, the camera,
- * Lottie and the charts (PLC-03 to PLC-08) are in MediaAndLibraries.kt.
+ * Lottie and the charts (PLC-03 to PLC-08) are in MediaAndLibraries.kt, and the real website
+ * (PLC-10) and its screen are in RealWebsite.kt.
  */
 @Composable
-fun UnstructuredSectionScreen(onBack: () -> Unit, onOpenSettings: () -> Unit) {
+fun UnstructuredSectionScreen(onBack: () -> Unit, onOpenSettings: () -> Unit, onOpenWebsite: () -> Unit) {
     SectionPage(title = "Content with no structure", tag = "PLC", onBack = onBack, onOpenSettings = onOpenSettings) {
         AndroidViews()
         HorizontalDivider()
@@ -67,6 +70,8 @@ fun UnstructuredSectionScreen(onBack: () -> Unit, onOpenSettings: () -> Unit) {
         Charts()
         HorizontalDivider()
         ComposeInsideAView()
+        HorizontalDivider()
+        RealWebsite(onOpen = onOpenWebsite)
     }
 }
 

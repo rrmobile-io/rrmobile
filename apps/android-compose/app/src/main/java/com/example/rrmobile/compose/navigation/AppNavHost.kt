@@ -35,6 +35,7 @@ import com.example.rrmobile.compose.catalog.surfaces.SurfacesSectionScreen
 import com.example.rrmobile.compose.catalog.text.TextSectionScreen
 import com.example.rrmobile.compose.catalog.theme.ThemeSectionScreen
 import com.example.rrmobile.compose.catalog.unstructured.UnstructuredSectionScreen
+import com.example.rrmobile.compose.catalog.unstructured.WebsiteScreen
 import com.example.rrmobile.compose.home.HomeScreen
 import com.example.rrmobile.compose.sdk.Recording
 import com.example.rrmobile.compose.settings.SettingsSheet
@@ -70,6 +71,7 @@ object Routes {
     const val DemoNavigationCompose = "catalog/navigation/navigation-compose"
     const val DemoNavigation3 = "catalog/navigation/navigation-3"
     const val DemoStressTest = "catalog/sdk/stress-test"
+    const val DemoWebsite = "catalog/no-structure/website"
 }
 
 /**
@@ -189,7 +191,14 @@ fun AppNavHost() {
             GesturesSectionScreen(onBack = goBack, onOpenSettings = openSettings)
         }
         composable(Routes.CatalogUnstructured) {
-            UnstructuredSectionScreen(onBack = goBack, onOpenSettings = openSettings)
+            UnstructuredSectionScreen(
+                onBack = goBack,
+                onOpenSettings = openSettings,
+                onOpenWebsite = { navController.navigate(Routes.DemoWebsite) },
+            )
+        }
+        composable(Routes.DemoWebsite) {
+            WebsiteScreen(onBack = goBack, onOpenSettings = openSettings)
         }
         composable(Routes.CatalogTheme) {
             ThemeSectionScreen(onBack = goBack, onOpenSettings = openSettings)

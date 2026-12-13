@@ -72,12 +72,14 @@ import com.airbnb.lottie.compose.rememberLottieAnimatable
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.airbnb.lottie.compose.rememberLottieDynamicProperties
 import com.airbnb.lottie.compose.rememberLottieDynamicProperty
+import com.example.rrmobile.RecordedWebView
 import com.example.rrmobile.compose.BuildConfig
 import com.example.rrmobile.compose.R
 import com.example.rrmobile.compose.catalog.components.Caption
 import com.example.rrmobile.compose.catalog.components.ChoiceChips
 import com.example.rrmobile.compose.catalog.components.Element
 import com.example.rrmobile.compose.catalog.components.outlined
+import com.example.rrmobile.compose.sdk.Recording
 import com.example.rrmobile.compose.shop.data.ShopAccount
 import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.components.XAxis
@@ -108,23 +110,24 @@ internal fun WebPage() {
     Element(
         id = "PLC-03",
         title = "WebView",
-        note = "A bundled HTML page with a heading, a list, a text field and a part that opens. " +
-            "JavaScript stays off and nothing is loaded from the network.",
+        note = "A bundled HTML page that the SDK records with rrweb, inside the page: a heading, a list, " +
+            "two text fields, a part that opens and a frame from a second origin. The page has no script " +
+            "of its own; the SDK's script loads rrweb from rrweb's CDN.",
     ) {
         val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
         // A new WebView when the theme flips, so the page is loaded again in the other colors.
         key(dark) {
-            AndroidView(
+            RecordedWebView(
+                options = Recording.webViewOptions,
                 factory = { context ->
                     WebView(context).apply {
-                        settings.javaScriptEnabled = false
+                        // rrweb runs in the page, so the page needs JavaScript.
+                        settings.javaScriptEnabled = true
                         setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                        val html = context.assets.open("catalog_page.html").bufferedReader().use { it.readText() }
-                            .replace("{{theme}}", if (dark) "dark" else "light")
-                        loadDataWithBaseURL("file:///android_asset/", html, "text/html", "utf-8", null)
+                        webViewClient = BundledPages.client(context)
                     }
                 },
-                onRelease = { it.destroy() },
+                onCreated = { it.loadUrl(BundledPages.url("catalog_page.html", dark)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(340.dp)
