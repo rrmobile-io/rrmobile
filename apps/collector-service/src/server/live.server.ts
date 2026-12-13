@@ -1,5 +1,5 @@
 // The live view: sends a recording to a page while it is still arriving, as
-// server-sent events. See work/collector-service/spec.md, "Live view".
+// server-sent events.
 //
 // The page gives the events to rrweb's player, which has a live mode of its
 // own. Nothing here replays anything; this only carries events to the page.

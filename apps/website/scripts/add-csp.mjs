@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Adds a Content-Security-Policy to every page the website prerendered
-// (work/website/spec.md, "Security"). GitHub Pages sends no headers of a site's
-// choosing, so the policy goes in a <meta> tag at the top of <head>. Each page's
-// inline scripts (the theme script and TanStack's hydration data) are allowed
-// by their SHA-256 hash; every other script must come from this site.
+// Adds a Content-Security-Policy to every page the website prerendered.
+// GitHub Pages sends no headers of a site's choosing, so the policy goes in a
+// <meta> tag at the top of <head>. Each page's inline scripts (the theme script
+// and TanStack's hydration data) are allowed by their SHA-256 hash; every other
+// script must come from this site.
 //
 // Runs after `vite build` (see package.json). The spec site under /docs is
 // VitePress's own and is left as it is.

@@ -1,6 +1,6 @@
 // rrweb's player in its live mode, unmodified, fed by the collector's demo
-// stream. It follows the steps of the collector's live view
-// (work/collector-service/spec.md, "Live view") in the site's own code: live
+// stream. It follows the steps of the collector service's live view in the
+// site's own code: live
 // mode, no virtual DOM, no controller, `startLive` with the stream's `lead`, and
 // no event added before the first full snapshot is built.
 

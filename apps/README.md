@@ -17,10 +17,10 @@ There is no iOS app yet. SwiftUI is a v1 toolkit, so `ios-swiftui` is the obviou
 
 Not example apps, and not named after a platform. The rules below are for apps; a service follows its own README.
 
-| Service             | What it is                                                                                                                                                                                           |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `collector-service` | An internal backend for development. Receives recordings from an SDK, stores them, runs the converter from `sdks/converter` and replays them in an admin UI. Spec: `work/collector-service/spec.md`. |
-| `website`           | The public site at www.rrmobile.io, with the spec site under `/docs` and a live demo of `android-compose`. Deployed to GitHub Pages. Spec: `work/website/spec.md`.                                   |
+| Service             | What it is                                                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `collector-service` | An internal backend for development. Receives recordings from an SDK, stores them, runs the converter from `sdks/converter` and replays them in an admin UI. |
+| `website`           | The public site at www.rrmobile.io, with the spec site under `/docs` and a live demo of `android-compose`. Deployed to GitHub Pages.                         |
 
 ## Adding an app
 

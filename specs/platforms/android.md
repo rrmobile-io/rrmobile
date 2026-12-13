@@ -378,7 +378,7 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 ## To be decided
 
 - Minimum Compose version. The SDK is built against Compose 1.13, and its tests pass with 1.10 and 1.12. It does not compile against 1.9 or older without changes. The project owner chooses the minimum.
-- The performance budget ([open question 5](/open-questions)). The first measurements are in `work/android-sdk/compose-capture-notes.md`.
+- The performance budget ([open question 5](/open-questions)).
 - Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 7](/open-questions).
 - How the Coil module reads the URL from `AsyncImage`.
 - Whether the format can cut a view to any shape, so a clip that is not a rounded rectangle is no longer recorded as a rectangle ([open question 9](/open-questions#format)).

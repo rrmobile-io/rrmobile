@@ -2,8 +2,9 @@
 
 Session replay for mobile apps that records UI structure, not pixels.
 
+**Status: early development.** The Android SDK records Jetpack Compose screens, and the converter turns its recordings into rrweb events. The iOS, Flutter and React Native SDKs are not started. Nothing is published yet, and the API and the wireframe format can still change.
+
 - **Specs** live in [`specs/`](specs/index.md) and are the source of truth. Start with [`specs/index.md`](specs/index.md).
-- **Coding agents** start from [`AGENTS.md`](AGENTS.md).
 - **SDK code** lives in `sdks/`, one folder per platform. The rrweb converter lives beside them in [`sdks/converter`](sdks/converter/README.md).
 - **Example apps** for testing the SDKs live in [`apps/`](apps/README.md), together with the collector service that receives and replays recordings, and the website at www.rrmobile.io.
 
@@ -83,7 +84,11 @@ Build and test the SDK, from [`sdks/android`](sdks/android/README.md):
 ./gradlew :recorder:testDebugUnitTest
 ```
 
-### Before you commit
+## Contributing
+
+A change starts from the spec: read [`specs/principles.md`](specs/principles.md) and the spec page for what you are changing, and update the spec in the same change. Coding agents follow [`AGENTS.md`](AGENTS.md).
+
+Before you commit:
 
 ```shell
 pnpm check

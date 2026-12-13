@@ -25,9 +25,9 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 - Each SDK builds with its platform's own tool: Gradle, Swift Package Manager, Flutter, pnpm. Do not add Turborepo, Nx, Bazel or wrapper `package.json` files around native projects.
 - The iOS `Package.swift` lives at the repo root. Plain version tags such as `1.2.0` are iOS releases; every other component uses a prefixed tag such as `android-v1.2.0`. Never create or push a tag unless asked.
 - Example apps live in `apps/` and follow `apps/README.md`. An app uses its SDK from `sdks/` by local path and never contains SDK logic.
-- `apps/website` is the public site at www.rrmobile.io, not an example app. Its spec is `work/website/spec.md`; update that file when the site's behavior changes. It links only to accepted spec pages.
-- `apps/collector-service` is an internal tool, not an example app. It receives recordings, runs the converter from `sdks/converter` and shows them in an admin UI. Its spec is `work/collector-service/spec.md`, not a page in `specs/`; update that file when the service's behavior changes. No SDK may depend on the service.
-- Plans, task lists and notes go in `work/`, never in `specs/`.
+- `apps/website` is the public site at www.rrmobile.io, not an example app. It links only to accepted spec pages.
+- `apps/collector-service` is an internal tool, not an example app. It receives recordings, runs the converter from `sdks/converter` and shows them in an admin UI. No SDK may depend on the service.
+- Plans, task lists, research and notes are not kept in this repo. Never add them, in `specs/` or in a folder of their own; ask the project owner where they go.
 - Only the project owner changes a spec's `status` from `draft` to `accepted`.
 - Spec pages are plain Markdown (`.md`) with the frontmatter shown in `specs/features/_template.md`. Every page needs `title`, `description` and `status`.
 
@@ -55,7 +55,6 @@ specs/          source of truth, and the source of the docs site (VitePress)
   platforms/                per-platform rules and scope
   features/                 one spec per feature
   conformance/              shared test scenarios
-work/           private plans and notes; never published
 sdks/           android/  ios/  flutter/  react-native/  and converter/ (wireframe format -> rrweb events)
 apps/           example apps for testing the SDKs, one folder per <platform>-<variant>, plus collector-service/ and website/
 .agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/security-review checks every commit, skills/rrweb-sync follows rrweb releases

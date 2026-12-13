@@ -43,7 +43,7 @@ const ROOT_FORBIDDEN = {
 const TOOL_INSTRUCTION_FILES = ['CLAUDE.md', 'GEMINI.md', '.cursorrules', '.windsurfrules', '.clinerules']
 
 const STATUSES = new Set(['draft', 'accepted', 'implemented', 'deprecated'])
-const CONTENT_DIRS = ['specs', 'work', 'sdks', 'apps']
+const CONTENT_DIRS = ['specs', 'sdks', 'apps']
 const PLATFORMS = ['android', 'ios', 'flutter', 'react-native']
 // Folders in sdks/ that are not an SDK for one platform, so they have no platform page.
 const SDK_TOOLS = ['converter']

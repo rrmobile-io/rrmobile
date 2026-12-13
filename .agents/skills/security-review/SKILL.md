@@ -36,7 +36,7 @@ Go through every group. Skip an item only when the change cannot touch it.
 **Privacy**
 
 - The SDKs keep the [principles](../../../specs/principles.md): no pixels, typed input masked by default, nothing sent anywhere the app did not configure. A change that records more, or sends more, is in an accepted spec first.
-- The website keeps its promises: no cookies or analytics, and no third party beyond those listed in the Security section of `work/website/spec.md`. The demo's privacy note and the footer stay true.
+- The website keeps its promises: no cookies or analytics, and no third party beyond those the site names in the demo's privacy note and the footer, and both stay true.
 - Wherever a token, key or recording travels (an address, a log, storage, a third party), only those meant to see it can.
 
 **Abuse and cost**
@@ -72,6 +72,6 @@ Severity:
 
 ## Step 5: Record
 
-- A rule a review settles goes into the spec of the area it protects, such as the Security section of `work/website/spec.md`, so the next review checks it.
+- A rule a review settles goes into the spec of the area it protects, so the next review checks it.
 - Findings stay in the conversation, never in the repo: a public list of open weaknesses helps only an attacker. Findings about systems outside this repo go to the owner the same way.
 - Name the risks the owner accepted in the review's summary.

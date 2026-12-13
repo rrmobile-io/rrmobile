@@ -1,6 +1,6 @@
 # Android SDK
 
-Records Jetpack Compose screens as wireframe events. Android Views follow in the same SDK ([decision 0021](../../specs/architecture/decisions/0021-android-views-and-uikit-in-v1.md)). Being built in batches; the plan is in [`work/android-sdk/plan.md`](../../work/android-sdk/plan.md). Spec: [`specs/platforms/android.md`](../../specs/platforms/android.md).
+Records Jetpack Compose screens as wireframe events. Android Views follow in the same SDK ([decision 0021](../../specs/architecture/decisions/0021-android-views-and-uikit-in-v1.md)). Spec: [`specs/platforms/android.md`](../../specs/platforms/android.md).
 
 The package `com.example.rrmobile` is a placeholder until the package names are chosen. Nothing here is published.
 

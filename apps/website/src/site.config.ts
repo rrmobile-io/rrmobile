@@ -1,7 +1,7 @@
 // Everything about the site that changes without a code change: the name, the
 // addresses, the Appetize app, the demo and each platform's status. Changing the
 // Appetize plan, the collector's address or a platform's status is a change to
-// this file only (work/website/spec.md, "Stack").
+// this file only.
 
 export type PlatformSlug = 'android' | 'ios' | 'flutter' | 'react-native'
 
@@ -38,7 +38,7 @@ export const appetize = {
 
 export const demo = {
   enabled: true,
-  /** How long a demo records. The app stops at the same length (work/website/spec.md, "Demo mode in the app"). */
+  /** How long a demo records. The app stops at the same length. */
   seconds: 60,
   /** How long the page waits for the first events before it gives up. */
   giveUpSeconds: 120,

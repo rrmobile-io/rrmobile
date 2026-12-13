@@ -50,7 +50,7 @@ Read the pages involved and compare them. Look for:
 3. **Stale open questions.** Is any question in `specs/open-questions.md` already answered by a decision or a spec? Does any page say "not decided" about something that has been decided?
 4. **Missing open questions.** Does any page raise something undecided that is not in `specs/open-questions.md`?
 5. **Terms.** Is every term used the way `specs/glossary.md` defines it? Does a page introduce a term the glossary lacks?
-6. **Wrong place.** Are there plans, task lists or notes inside `specs/`? Is there spec content in `work/`, a README or `AGENTS.md` that exists nowhere in `specs/`?
+6. **Wrong place.** Are there plans, task lists or notes anywhere in the repo, `specs/` included? Is there spec content in a README or `AGENTS.md` that exists nowhere in `specs/`?
 7. **Stale placeholders.** Does a README say "Not started" for a folder that now has code?
 8. **Code against specs.** Once SDK or converter code exists: does the public API or the emitted format differ from the accepted specs?
 
@@ -71,7 +71,7 @@ You must not:
 - change any page's `status`;
 - change the meaning of a decision, or edit an accepted decision's Decision section. A changed decision is a new decision record;
 - choose between two pages that disagree when no accepted decision settles it;
-- delete, move or rename files, or delete anything in `work/`;
+- delete, move or rename files;
 - add tool-specific instruction files. Agent instructions live in `AGENTS.md` only.
 
 Anything in the second list goes in the report for the project owner.
@@ -87,7 +87,7 @@ Give a short report with these parts, in this order:
 3. **Needs the owner:** each thing you could not fix, with the files involved and the question to answer.
 4. **Nothing found:** say so plainly when that is the case.
 
-When you run unattended, such as on a schedule, write the report to `work/repo-check.md`, replacing the previous one, and put the date at the top. Do not ask questions; put them under "Needs the owner".
+When you run unattended, such as on a schedule, put the date at the top of the report and send it where the run was set up to send it, never as a file in this repo. Do not ask questions; put them under "Needs the owner".
 
 ## When it runs by itself
 

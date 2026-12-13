@@ -2,8 +2,6 @@
 
 An internal backend for development. It receives recordings from an SDK, stores them on disk, runs the converter from [`sdks/converter`](../../sdks/converter/README.md) and replays them in an admin UI. It is not an example app, not a production backend and not part of what the project publishes.
 
-How it behaves is written down in [`work/collector-service/spec.md`](../../work/collector-service/spec.md). Update that file when the behavior changes.
-
 Built with TanStack Start, React, Vite, Tailwind CSS and lucide icons, the framework rrweb.com uses. Replay is the unmodified `rrweb-player`.
 
 ## Run

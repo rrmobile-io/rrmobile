@@ -1,5 +1,5 @@
 // Recordings on disk: one folder per recording, with the events as they
-// arrived and a summary. See work/collector-service/spec.md, "Storage".
+// arrived and a summary.
 
 import { appendFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'

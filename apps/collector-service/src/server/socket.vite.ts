@@ -2,7 +2,6 @@
 // plugin. The framework's server routes answer requests and cannot take a
 // WebSocket, and the service runs as Vite's dev server, so the route is added
 // to that server here. What it does with a message is in ingest.server.ts.
-// See work/collector-service/spec.md, "Ingest".
 
 import type { IncomingMessage } from 'node:http'
 import type { Duplex } from 'node:stream'

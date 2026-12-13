@@ -1,4 +1,4 @@
-// The live demo (work/website/spec.md, "Live demo"). The visitor presses Start,
+// The live demo. The visitor presses Start,
 // the page makes a token and opens the Android app in Appetize with it, and the
 // collector's demo stream for that token plays the visitor's session live. After
 // the demo length the page closes the window and plays the whole recording.

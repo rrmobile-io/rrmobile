@@ -4,8 +4,6 @@ An Android example app built with Jetpack Compose, for testing `sdks/android`. I
 
 **Status: all seven batches and the SDK: the whole shop, all 16 catalog sections, and recording with `sdks/android`.** Builds with no compiler warnings, checked with a build from nothing. Every part listed below was checked on Android 17 (API 37.1) and Android 10 (API 29) emulators: batches 0 to 4 on 2026-12-11, the four sections of batch 5 and the SDK on 2026-12-12, and the three sections of batch 6 on 2026-12-13.
 
-- What the app must contain: [`work/android-compose-app/elements.md`](../../work/android-compose-app/elements.md)
-- Decisions, shop screens, photo plan and build batches: [`work/android-compose-app/app-plan.md`](../../work/android-compose-app/app-plan.md)
 - Spec: [`specs/platforms/android.md`](../../specs/platforms/android.md)
 - Rules for example apps: [`apps/README.md`](../README.md)
 

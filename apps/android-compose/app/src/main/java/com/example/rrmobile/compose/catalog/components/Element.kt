@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * One catalog element: its ID, a title, and the element itself.
- * The ID matches a row in work/android-compose-app/elements.md and is also the test tag.
+ * The ID is also the test tag.
  */
 @Composable
 fun Element(

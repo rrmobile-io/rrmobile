@@ -1,6 +1,5 @@
 // The two ingest routes of the rrweb Cloud protocol: the WebSocket
 // @rrweb/browser-client tries first, and the POST it falls back to.
-// See work/collector-service/spec.md, "Ingest".
 
 import type { RecordedEvent } from '../lib/types.ts'
 import { appendEvents, isRecordingId } from './storage.server.ts'

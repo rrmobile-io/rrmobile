@@ -1,6 +1,6 @@
 // Appetize, the emulator the demo runs the Android app in. The page passes the
 // demo token as a launch parameter, which reaches the app as the intent extra
-// `rrmobileDemo` (work/website/spec.md, "Demo mode in the app").
+// `rrmobileDemo`.
 
 import { appetize } from '../site.config.ts'
 

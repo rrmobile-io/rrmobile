@@ -3,8 +3,7 @@ package com.example.rrmobile.compose.catalog
 import com.example.rrmobile.compose.navigation.Routes
 
 /**
- * One catalog section. The codes, titles and element counts match
- * work/android-compose-app/elements.md in the repo.
+ * One catalog section, with its code, title and number of elements.
  *
  * @param route where the section lives, or null while it is not built yet
  * @param batch the build batch that adds the section
