@@ -378,10 +378,20 @@ function AndroidDemo({ onBusy }: { onBusy: (busy: boolean) => void }) {
     return () => onBusy(false)
   }, [busy, onBusy])
 
-  // When the visitor leaves the page, the phone goes too.
+  // When the demo has ended, however it ended, the phone goes, which ends its Appetize session.
+  // The recording usually closes before the timer above, and Ended stops that timer.
+  useEffect(() => {
+    if (state.kind === 'ended') closePhone()
+  }, [state.kind, closePhone])
+
+  // When the visitor leaves the page, or this panel goes because they switched platforms, the
+  // phone goes too: after that nothing on the page could close it.
   useEffect(() => {
     window.addEventListener('pagehide', closePhone)
-    return () => window.removeEventListener('pagehide', closePhone)
+    return () => {
+      window.removeEventListener('pagehide', closePhone)
+      closePhone()
+    }
   }, [closePhone])
 
   const token = state.kind === 'starting' || state.kind === 'live' ? state.token : null
