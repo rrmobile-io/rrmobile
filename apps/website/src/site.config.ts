@@ -88,15 +88,19 @@ export function platformBySlug(slug: string): Platform | undefined {
   return platforms.find((platform) => platform.slug === slug)
 }
 
-/** Pages of the spec site, which is published under /docs. Only accepted pages are published. */
+/**
+ * Pages of the spec site, which is published under /docs. Only accepted pages are published,
+ * and never the decisions, which are internal (decision 0022).
+ */
 export const docs = {
   home: '/docs/',
-  masking: '/docs/architecture/decisions/0007-default-masking',
-  structure: '/docs/architecture/decisions/0016-vector-drawings-by-their-paths',
-  format: '/docs/architecture/decisions/0003-wireframe-format-and-converter',
-  delivery: '/docs/architecture/decisions/0005-callback-and-uploader-plugins',
+  start: '/docs/guide/',
+  install: '/docs/guide/install',
+  masking: '/docs/guide/android#privacy',
+  structure: '/docs/guide/#how-it-works',
+  format: '/docs/guide/replay',
+  delivery: '/docs/guide/android#start-recording',
   webViews: '/docs/features/004-web-views',
   controls: '/docs/features/002-controls-as-they-look',
   vectors: '/docs/features/001-vector-drawings',
-  decisions: '/docs/architecture/decisions/',
 }

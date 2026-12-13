@@ -32,13 +32,13 @@ export function SiteFooter() {
           <h2 className={heading}>Docs</h2>
           <ul className="mt-4 space-y-2.5">
             <li>
-              <a href={docs.home} className={item}>
-                Overview
+              <a href={docs.start} className={item}>
+                Getting started
               </a>
             </li>
             <li>
-              <a href={docs.decisions} className={item}>
-                Decisions
+              <a href={docs.install} className={item}>
+                Install
               </a>
             </li>
             <li>
