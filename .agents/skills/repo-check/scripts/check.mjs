@@ -301,9 +301,10 @@ for (const name of listedApps) {
 
 if (exists('AGENTS.md')) {
   const agents = read('AGENTS.md')
-  for (const entry of list('')) {
-    if (!entry.isDirectory() || entry.name.startsWith('.') || ROOT_IGNORED.has(entry.name)) continue
-    if (!agents.includes(`${entry.name}/`)) error('AGENTS.md', `The Layout section does not mention ${entry.name}/.`)
+  // Every folder the repo must have is in the Layout section. Any other folder
+  // at the root is already an error unless ROOT_ALLOWED lists it.
+  for (const name of CONTENT_DIRS) {
+    if (!agents.includes(`${name}/`)) error('AGENTS.md', `The Layout section does not mention ${name}/.`)
   }
 }
 
