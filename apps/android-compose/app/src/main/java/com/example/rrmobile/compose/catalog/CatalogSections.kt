@@ -30,8 +30,8 @@ val CatalogSections = listOf(
     CatalogSection(code = "PRG", title = "Progress and loading", elements = 4, batch = 5, route = Routes.CatalogProgress),
     CatalogSection(code = "GFX", title = "Images and graphics", elements = 13, batch = 5, route = Routes.CatalogGraphics),
     CatalogSection(code = "ANI", title = "Animation", elements = 10, batch = 5, route = Routes.CatalogAnimation),
-    CatalogSection(code = "GES", title = "Gestures and input", elements = 11, batch = 6),
-    CatalogSection(code = "PLC", title = "Content with no structure", elements = 9, batch = 6),
-    CatalogSection(code = "THM", title = "Theme and conditions", elements = 7, batch = 6),
+    CatalogSection(code = "GES", title = "Gestures and input", elements = 11, batch = 6, route = Routes.CatalogGestures),
+    CatalogSection(code = "PLC", title = "Content with no structure", elements = 9, batch = 6, route = Routes.CatalogUnstructured),
+    CatalogSection(code = "THM", title = "Theme and conditions", elements = 7, batch = 6, route = Routes.CatalogTheme),
     CatalogSection(code = "SDK", title = "SDK controls", elements = 7, batch = 6, route = Routes.CatalogSdk),
 )

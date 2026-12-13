@@ -8,6 +8,9 @@
 # sets them: the navigation suite is 1.5.0 and the three adaptive libraries are 1.3.0.
 # Batch 5 adds animation-graphics (animated vector drawables, GFX-06). The Compose BOM
 # sets its version too: 1.13.1.
+# Batch 6 libraries checked on 2026-12-13: Fragment Compose on Google Maven, Vico on Maven
+# Central and MPAndroidChart on JitPack, the latest stable release of each. View binding for
+# Compose has no version here: the Compose BOM sets it.
 
 [versions]
 agp = "9.5.3"
@@ -22,6 +25,9 @@ camerax = "1.7.0"
 lottie = "6.7.1"
 constraintlayoutCompose = "1.1.2"
 mapsCompose = "9.0.1"
+fragmentCompose = "1.9.1"
+vico = "3.4.0"
+mpAndroidChart = "v4.0.1"
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -49,6 +55,10 @@ androidx-camera-compose = { group = "androidx.camera", name = "camera-compose", 
 lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
 androidx-constraintlayout-compose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "constraintlayoutCompose" }
 maps-compose = { group = "com.google.maps.android", name = "maps-compose", version.ref = "mapsCompose" }
+androidx-compose-ui-viewbinding = { group = "androidx.compose.ui", name = "ui-viewbinding" }
+androidx-fragment-compose = { group = "androidx.fragment", name = "fragment-compose", version.ref = "fragmentCompose" }
+vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version.ref = "vico" }
+mpandroidchart = { group = "com.github.PhilJay.MPAndroidChart", name = "MPChartLib", version.ref = "mpAndroidChart" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

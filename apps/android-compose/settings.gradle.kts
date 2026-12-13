@@ -17,6 +17,11 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // MPAndroidChart (catalog row PLC-08) is published on JitPack only. Nothing else is
+        // looked up there.
+        maven("https://jitpack.io") {
+            content { includeGroup("com.github.PhilJay.MPAndroidChart") }
+        }
     }
 }
 

@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.rrmobile.compose.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -199,6 +200,10 @@ private fun CameraPreview(onError: (String) -> Unit, modifier: Modifier = Modifi
         try {
             provider.bindToLifecycle(lifecycleOwner, selector, preview)
             awaitCancellation()
+        } catch (e: CancellationException) {
+            // Leaving the composition is not a camera error. CancellationException is an
+            // IllegalStateException, so it must be let through before the catch below.
+            throw e
         } catch (e: IllegalStateException) {
             onError("The camera could not start: ${e.message}")
         } catch (e: IllegalArgumentException) {

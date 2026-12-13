@@ -56,6 +56,8 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        // Catalog row PLC-02 inflates an XML layout with AndroidViewBinding.
+        viewBinding = true
     }
 }
 
@@ -118,4 +120,11 @@ dependencies {
     implementation(libs.lottie.compose)
     implementation(libs.androidx.constraintlayout.compose)
     implementation(libs.maps.compose)
+
+    // Batch 6: classic Views inside Compose (PLC-02: AndroidViewBinding and AndroidFragment), and
+    // two chart libraries (PLC-08): Vico draws in Compose, MPAndroidChart is a View.
+    implementation(libs.androidx.compose.ui.viewbinding)
+    implementation(libs.androidx.fragment.compose)
+    implementation(libs.vico.compose.m3)
+    implementation(libs.mpandroidchart)
 }

@@ -20,11 +20,14 @@ enum class ThemeMode(val label: String) {
 }
 
 /**
- * Conditions that change how every screen renders (catalog rows THM-02 to THM-04).
+ * Conditions that change how every screen renders (catalog rows THM-01 to THM-04).
  * Kept in memory only, so each new process starts from the same state.
+ *
+ * @param expressiveTheme MaterialExpressiveTheme in place of MaterialTheme (THM-01)
  */
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.System,
+    val expressiveTheme: Boolean = false,
     val dynamicColor: Boolean = false,
     val rightToLeft: Boolean = false,
     val fontScale: Float = 1f,

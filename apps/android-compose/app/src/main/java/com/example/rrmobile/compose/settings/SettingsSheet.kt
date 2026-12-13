@@ -81,6 +81,14 @@ fun SettingsSheet(onDismiss: () -> Unit, onOpenSdkControls: () -> Unit) {
 
             Spacer(Modifier.height(8.dp))
             SettingSwitch(
+                label = "Expressive theme",
+                caption = "MaterialExpressiveTheme: expressive motion, and its own light colors.",
+                checked = settings.expressiveTheme,
+                enabled = true,
+                tag = "THM-01-expressive",
+                onCheckedChange = { state.settings = settings.copy(expressiveTheme = it) },
+            )
+            SettingSwitch(
                 label = "Dynamic color",
                 caption = "Colors from the wallpaper. Needs Android 12 or newer.",
                 checked = settings.dynamicColor,

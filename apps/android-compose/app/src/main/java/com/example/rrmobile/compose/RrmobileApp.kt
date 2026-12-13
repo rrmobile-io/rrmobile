@@ -27,7 +27,12 @@ fun AppFrame(content: @Composable () -> Unit) {
 
     CompositionLocalProvider(LocalAppSettings provides settingsState) {
         AppEnvironment(settings = settings) {
-            AppTheme(themeMode = settings.themeMode, dynamicColor = settings.dynamicColor, content = content)
+            AppTheme(
+                themeMode = settings.themeMode,
+                dynamicColor = settings.dynamicColor,
+                expressive = settings.expressiveTheme,
+                content = content,
+            )
         }
     }
 }

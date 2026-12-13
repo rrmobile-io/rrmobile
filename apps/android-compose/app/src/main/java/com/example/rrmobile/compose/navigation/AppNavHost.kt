@@ -13,6 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.rrmobile.compose.catalog.CatalogScreen
 import com.example.rrmobile.compose.catalog.animation.AnimationSectionScreen
 import com.example.rrmobile.compose.catalog.buttons.ButtonsSectionScreen
+import com.example.rrmobile.compose.catalog.gestures.GesturesSectionScreen
 import com.example.rrmobile.compose.catalog.graphics.GraphicsSectionScreen
 import com.example.rrmobile.compose.catalog.input.TextInputSectionScreen
 import com.example.rrmobile.compose.catalog.layout.LayoutSectionScreen
@@ -32,6 +33,8 @@ import com.example.rrmobile.compose.catalog.sdk.StressTestScreen
 import com.example.rrmobile.compose.catalog.selection.SelectionSectionScreen
 import com.example.rrmobile.compose.catalog.surfaces.SurfacesSectionScreen
 import com.example.rrmobile.compose.catalog.text.TextSectionScreen
+import com.example.rrmobile.compose.catalog.theme.ThemeSectionScreen
+import com.example.rrmobile.compose.catalog.unstructured.UnstructuredSectionScreen
 import com.example.rrmobile.compose.home.HomeScreen
 import com.example.rrmobile.compose.sdk.Recording
 import com.example.rrmobile.compose.settings.SettingsSheet
@@ -53,6 +56,9 @@ object Routes {
     const val CatalogProgress = "catalog/progress"
     const val CatalogGraphics = "catalog/graphics"
     const val CatalogAnimation = "catalog/animation"
+    const val CatalogGestures = "catalog/gestures"
+    const val CatalogUnstructured = "catalog/no-structure"
+    const val CatalogTheme = "catalog/theme"
     const val CatalogSdk = "catalog/sdk"
 
     // Demos that need the whole window have a screen of their own, opened from their catalog row.
@@ -178,6 +184,15 @@ fun AppNavHost() {
         }
         composable(Routes.CatalogAnimation) {
             AnimationSectionScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogGestures) {
+            GesturesSectionScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogUnstructured) {
+            UnstructuredSectionScreen(onBack = goBack, onOpenSettings = openSettings)
+        }
+        composable(Routes.CatalogTheme) {
+            ThemeSectionScreen(onBack = goBack, onOpenSettings = openSettings)
         }
         composable(Routes.CatalogSdk) {
             SdkSectionScreen(
