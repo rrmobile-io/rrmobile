@@ -20,6 +20,8 @@ final class AppRouter {
     var area: AppArea = .main
     var path: [AppRoute] = []
     var settingsShown = false
+    /// The screen the shop opens on, from a "-startRoute shop/…" launch argument. Empty for the login.
+    var shopStart: [String] = []
 
     init() {
         // "-startRoute catalog/TXT" on the command line opens the app on that screen,
@@ -30,6 +32,7 @@ final class AppRouter {
     }
 
     func openShop() {
+        shopStart = []
         area = .shop
     }
 
@@ -38,11 +41,12 @@ final class AppRouter {
         path = []
     }
 
-    /// Opens a screen by name: "home", "shop", "catalog", "catalog/TXT" or "settings".
+    /// Opens a screen by name: "home", "shop", "shop/details/7", "catalog", "catalog/TXT" or "settings".
     func open(_ route: String) {
         let parts = route.split(separator: "/").map(String.init)
         switch parts.first {
         case "shop":
+            shopStart = Array(parts.dropFirst())
             area = .shop
         case "catalog":
             area = .main

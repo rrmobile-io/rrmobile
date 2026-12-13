@@ -26,6 +26,8 @@ nonisolated enum Theme {
     static let onSurfaceVariant = Color(light: 0x55504A, dark: 0xBEB8AF)
     static let inverseSurface = Color(light: 0x2B2927, dark: 0xEDE8E1)
     static let inverseOnSurface = Color(light: 0xF3EFE9, dark: 0x2B2927)
+    /// The accent on the inverse surface, for the action of a snackbar.
+    static let accentOnInverse = Color(light: 0xFF7A52, dark: 0xFF4B1F)
 
     static let error = Color(light: 0xB3261E, dark: 0xF2B8B5)
     static let onError = Color(light: 0xFFFFFF, dark: 0x601410)

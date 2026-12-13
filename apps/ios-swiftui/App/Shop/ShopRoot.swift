@@ -1,28 +1,234 @@
 import SwiftUI
 
-/// A screen of the shop pushed above the login screen.
+/// The four tabs of the shop.
+enum ShopTab: Hashable {
+    case home, search, bag, profile
+}
+
+/// A screen of the shop pushed onto a navigation stack.
 enum ShopRoute: Hashable {
     case signUp
     case forgotPassword
+    /// All products when the category is nil.
+    case listing(categoryId: String?)
+    /// `from` names the photo the user tapped, such as "home-grid". The photo grows from there
+    /// into the details screen, and each place a product appears needs its own name.
+    case details(Int, from: String)
 }
 
-/// The shop: a flow of its own, starting at login.
+/// Where the shop is: before or after the login, the tab, and each tab's stack.
+@Observable
+final class ShopNavigator {
+    /// False while the login screens are shown.
+    var entered = false
+    var authPath: [ShopRoute] = []
+    var tab: ShopTab = .home
+    var homePath: [ShopRoute] = []
+    var searchPath: [ShopRoute] = []
+    var bagPath: [ShopRoute] = []
+    var profilePath: [ShopRoute] = []
+
+    /// `start` is the rest of a "-startRoute shop/…" launch argument, such as ["details", "7"].
+    init(start: [String] = []) {
+        switch start.first {
+        case "sign-up":
+            authPath = [.signUp]
+        case "forgot-password":
+            authPath = [.forgotPassword]
+        case "home":
+            entered = true
+        case "listing":
+            entered = true
+            homePath = [.listing(categoryId: start.count > 1 ? start[1] : nil)]
+        case "details":
+            entered = true
+            homePath = [.details(start.count > 1 ? Int(start[1]) ?? 1 : 1, from: "home-grid")]
+        default:
+            break
+        }
+    }
+
+    /// Leaves the login screens for the shop.
+    func enter() {
+        tab = .home
+        homePath = []
+        entered = true
+        authPath = []
+    }
+
+    /// Back to the first screen of the home tab.
+    func showHome() {
+        homePath = []
+        tab = .home
+    }
+}
+
+/// The shop: a flow of its own. It starts at the login screens; behind them is a `TabView`
+/// with a navigation stack in each tab (catalog rows NAV-01 and NAV-06).
 ///
-/// Batch 0 has the login screen only. Sign-up, forgot password and the shop behind the login
-/// arrive in batch 1; until then their buttons show a short message.
+/// Batch 1 has the home tab with the product listing and details. Search, the bag and the
+/// profile arrive in batch 2; until then their tabs say so.
 struct ShopRoot: View {
-    @State private var path: [ShopRoute] = []
-    @State private var notice: String?
+    @Environment(AppRouter.self) private var router
+    @State private var shop = ShopState()
+    @State private var navigator: ShopNavigator
+
+    init(start: [String] = []) {
+        _navigator = State(initialValue: ShopNavigator(start: start))
+    }
+
+    var body: some View {
+        @Bindable var navigator = navigator
+        ZStack {
+            if navigator.entered {
+                TabView(selection: $navigator.tab) {
+                    ShopStack(path: $navigator.homePath) {
+                        ShopHomeScreen()
+                    }
+                    .tabItem { Label("Home", systemImage: "house") }
+                    .tag(ShopTab.home)
+
+                    ShopStack(path: $navigator.searchPath) {
+                        ShopComingSoon(title: "Search", systemImage: "magnifyingglass", screen: "shop/search")
+                    }
+                    .tabItem { Label("Search", systemImage: "magnifyingglass") }
+                    .tag(ShopTab.search)
+
+                    ShopStack(path: $navigator.bagPath) {
+                        ShopComingSoon(title: "Bag", systemImage: "bag", screen: "shop/bag")
+                    }
+                    .tabItem { Label("Bag", systemImage: "bag") }
+                    .badge(shop.bagCount)
+                    .tag(ShopTab.bag)
+
+                    ShopStack(path: $navigator.profilePath) {
+                        ShopComingSoon(title: "Profile", systemImage: "person", screen: "shop/profile")
+                    }
+                    .tabItem { Label("Profile", systemImage: "person") }
+                    .tag(ShopTab.profile)
+                }
+                .transition(.opacity)
+            } else {
+                ShopStack(path: $navigator.authPath) {
+                    LoginScreen(
+                        onLoggedIn: { enter(signedIn: true) },
+                        onContinueAsGuest: { enter(signedIn: false) },
+                        onSignUp: { navigator.authPath.append(.signUp) },
+                        onForgotPassword: { navigator.authPath.append(.forgotPassword) }
+                    )
+                }
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: navigator.entered)
+        .environment(shop)
+        .environment(navigator)
+    }
+
+    private func enter(signedIn: Bool) {
+        shop.signedIn = signedIn
+        navigator.enter()
+    }
+}
+
+/// One navigation stack of the shop, with every screen that can be pushed onto it.
+private struct ShopStack<Root: View>: View {
+    @Binding var path: [ShopRoute]
+    @ViewBuilder var root: Root
+
+    @Environment(ShopState.self) private var shop
+    @Environment(ShopNavigator.self) private var navigator
+    @Namespace private var zoom
 
     var body: some View {
         NavigationStack(path: $path) {
-            LoginScreen(
-                onLoggedIn: { notice = "Logged in. The shop behind the login arrives in batch 1." },
-                onContinueAsGuest: { notice = "The shop behind the login arrives in batch 1." },
-                onSignUp: { notice = "Sign-up arrives in batch 1." },
-                onForgotPassword: { notice = "Forgot password arrives in batch 1." }
-            )
+            root
+                .navigationDestination(for: ShopRoute.self) { route in
+                    switch route {
+                    case .signUp:
+                        SignUpScreen {
+                            shop.signedIn = true
+                            navigator.enter()
+                        }
+                    case .forgotPassword:
+                        ForgotPasswordScreen {
+                            path.removeAll()
+                        }
+                    case .listing(let categoryId):
+                        ProductListingScreen(categoryId: categoryId)
+                    case .details(let number, let from):
+                        ProductDetailsScreen(product: ShopData.product(number))
+                            .productPhotoDestination(number, from: from)
+                    }
+                }
         }
-        .shopSnackbar(message: $notice)
+        .environment(\.shopZoomNamespace, zoom)
+    }
+}
+
+/// What a tab shows until its batch is built.
+private struct ShopComingSoon: View {
+    let title: String
+    let systemImage: String
+    let screen: String
+
+    var body: some View {
+        ContentUnavailableView {
+            Label(title, systemImage: systemImage)
+        } description: {
+            Text("This part of the shop arrives in batch 2.")
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.background)
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { SettingsToolbarButton() }
+        .screenName(screen)
+    }
+}
+
+// MARK: - The photo that grows into the details screen
+
+nonisolated extension EnvironmentValues {
+    /// The namespace that ties a product photo in a list to the details screen it opens.
+    @Entry var shopZoomNamespace: Namespace.ID?
+}
+
+private struct ProductPhotoSource: ViewModifier {
+    let id: String
+    @Environment(\.shopZoomNamespace) private var namespace
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *), let namespace {
+            content.matchedTransitionSource(id: id, in: namespace)
+        } else {
+            content
+        }
+    }
+}
+
+private struct ProductPhotoDestination: ViewModifier {
+    let id: String
+    @Environment(\.shopZoomNamespace) private var namespace
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *), let namespace {
+            content.navigationTransition(.zoom(sourceID: id, in: namespace))
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Marks a product photo as the place the details screen grows from (catalog row ANI-07).
+    /// iOS 18 and newer; older systems push the screen the usual way.
+    func productPhotoSource(_ number: Int, from: String) -> some View {
+        modifier(ProductPhotoSource(id: "product-\(number)-photo-\(from)"))
+    }
+
+    /// Marks a details screen as the one that grows from the photo with the same number and place.
+    func productPhotoDestination(_ number: Int, from: String) -> some View {
+        modifier(ProductPhotoDestination(id: "product-\(number)-photo-\(from)"))
     }
 }

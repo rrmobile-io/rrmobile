@@ -174,42 +174,75 @@ struct LabeledDivider: View {
 
 // MARK: - Snackbar
 
-/// A short message at the bottom of the screen that leaves by itself.
-/// iOS has no snackbar, so the shop draws its own.
+/// A short message at the bottom of the screen, with at most one action such as Undo.
+struct ShopNotice: Identifiable, Equatable {
+    let id = UUID()
+    let message: String
+    var actionTitle: String?
+    var action: (() -> Void)?
+    /// How long the message stays.
+    var seconds: Double = 3
+
+    static func == (lhs: ShopNotice, rhs: ShopNotice) -> Bool {
+        lhs.id == rhs.id
+    }
+}
+
+/// The snackbar itself. iOS has no snackbar, so the shop draws its own (catalog row OVL-10).
+/// It clears `notice` when its time is up or its action is tapped.
+struct ShopSnackbar: View {
+    @Binding var notice: ShopNotice?
+
+    var body: some View {
+        if let notice {
+            HStack(spacing: 12) {
+                Text(notice.message)
+                    .appFont(.bodyMedium)
+                    .foregroundStyle(Theme.inverseOnSurface)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let title = notice.actionTitle {
+                    Button(title) {
+                        notice.action?()
+                        self.notice = nil
+                    }
+                    .appFont(.labelLarge)
+                    .foregroundStyle(Theme.accentOnInverse)
+                    .accessibilityIdentifier("SHOP-snackbar-action")
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .background(Theme.inverseSurface, in: RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
+            .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 12)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .accessibilityIdentifier("SHOP-snackbar")
+            .task(id: notice.id) {
+                try? await Task.sleep(for: .seconds(notice.seconds))
+                if !Task.isCancelled {
+                    self.notice = nil
+                }
+            }
+        }
+    }
+}
+
 private struct ShopSnackbarModifier: ViewModifier {
-    @Binding var message: String?
+    @Binding var notice: ShopNotice?
 
     func body(content: Content) -> some View {
         content
             .overlay(alignment: .bottom) {
-                if let message {
-                    Text(message)
-                        .appFont(.bodyMedium)
-                        .foregroundStyle(Theme.inverseOnSurface)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 14)
-                        .background(Theme.inverseSurface, in: RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
-                        .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 12)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                        .accessibilityIdentifier("SHOP-snackbar")
-                        .task(id: message) {
-                            try? await Task.sleep(for: .seconds(3))
-                            if !Task.isCancelled {
-                                self.message = nil
-                            }
-                        }
-                }
+                ShopSnackbar(notice: $notice)
             }
-            .animation(.spring(duration: 0.3), value: message)
+            .animation(.spring(duration: 0.3), value: notice)
     }
 }
 
 extension View {
-    /// Shows `message` for three seconds, then clears it.
-    func shopSnackbar(message: Binding<String?>) -> some View {
-        modifier(ShopSnackbarModifier(message: message))
+    /// Shows `notice` at the bottom of this view until its time is up, then clears it.
+    func shopSnackbar(_ notice: Binding<ShopNotice?>) -> some View {
+        modifier(ShopSnackbarModifier(notice: notice))
     }
 }

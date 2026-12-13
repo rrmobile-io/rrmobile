@@ -15,7 +15,7 @@ nonisolated enum Recording {
     static func setScreenName(_ name: String) {}
 
     /// A custom event with a name and a few values.
-    static func addCustomEvent(_ tag: String, payload: [String: String] = [:]) {}
+    static func addCustomEvent(_ tag: String, payload: [String: any Sendable] = [:]) {}
 
     /// The custom event the SDK panel sends (SDK-04).
     static func sendDemoEvent() {

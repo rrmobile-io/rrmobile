@@ -22,7 +22,7 @@ struct RootView: View {
                 }
                 .transition(.opacity)
             case .shop:
-                ShopRoot()
+                ShopRoot(start: router.shopStart)
                     .transition(.opacity)
             }
         }
