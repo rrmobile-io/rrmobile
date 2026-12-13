@@ -32,10 +32,16 @@ function launchParams(token: string): string {
   return JSON.stringify({ rrmobileDemo: token })
 }
 
-/** The app's public Appetize page, for window mode. */
-export function appetizeAppUrl(publicKey: string, token: string): string {
-  const url = new URL(`https://appetize.io/app/${encodeURIComponent(publicKey)}`)
+/**
+ * The phone alone, for window mode: Appetize's embed page, opened as a window of its own. Its
+ * app page would show Appetize's settings and menus around the phone. The Free plan does not
+ * allow the embed page in another site's frame, but it runs as a window.
+ */
+export function appetizeWindowUrl(publicKey: string, token: string): string {
+  const url = new URL(`https://appetize.io/embed/${encodeURIComponent(publicKey)}`)
   url.searchParams.set('device', appetize.device)
+  url.searchParams.set('scale', 'auto')
+  url.searchParams.set('centered', 'both')
   url.searchParams.set('autoplay', 'true')
   url.searchParams.set('params', launchParams(token))
   return url.href

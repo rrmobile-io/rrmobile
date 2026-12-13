@@ -7,7 +7,7 @@ import { CirclePlay, ExternalLink, LoaderCircle, RotateCcw, ShieldCheck, Smartph
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { WINDOW_NAME, appetizeAppUrl, appetizeEmbedUrl, loadAppetizeSdk, openPhoneWindow, startParams } from '../lib/appetize.ts'
+import { WINDOW_NAME, appetizeEmbedUrl, appetizeWindowUrl, loadAppetizeSdk, openPhoneWindow, startParams } from '../lib/appetize.ts'
 import type { AppetizeClient, AppetizeSession } from '../lib/appetize.ts'
 import { makeToken } from '../lib/token.ts'
 import { appetize, collectorUrl, demo, demoIsOn } from '../site.config.ts'
@@ -93,7 +93,7 @@ export function Demo() {
       return
     }
     // Window mode: the click opens the window, so the browser does not block it.
-    const url = appetizeAppUrl(publicKey, token)
+    const url = appetizeWindowUrl(publicKey, token)
     popup.current = openPhoneWindow(url)
     setState({ kind: 'starting', token, url, blocked: popup.current === null, queueHint: false, queuePosition: null })
   }, [closePhone, embed])

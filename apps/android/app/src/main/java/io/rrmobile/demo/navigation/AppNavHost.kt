@@ -1,7 +1,6 @@
 package io.rrmobile.demo.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,17 +89,9 @@ fun AppNavHost(openShop: Boolean = false) {
     val openSettings = { showSettings = true }
     val goBack: () -> Unit = { navController.popBackStack() }
 
-    // The website's demo opens on the shop. Once, on top of home, so Back still leads home.
-    var openedShop by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(openShop) {
-        if (openShop && !openedShop) {
-            openedShop = true
-            navController.navigate(Routes.Shop)
-        }
-    }
 
-
-    NavHost(navController = navController, startDestination = Routes.Home) {
+    // The website's demo starts on the shop, so its replay never shows home first.
+    NavHost(navController = navController, startDestination = if (openShop) Routes.Shop else Routes.Home) {
         composable(Routes.Home) {
             HomeScreen(
                 onOpenShop = { navController.navigate(Routes.Shop) },
@@ -110,7 +101,14 @@ fun AppNavHost(openShop: Boolean = false) {
         }
         composable(Routes.Shop) {
             ShopFlow(
-                onExit = goBack,
+                // When the shop is the first screen, as in the website's demo, leaving it opens home.
+                onExit = {
+                    if (navController.previousBackStackEntry != null) {
+                        navController.popBackStack()
+                    } else {
+                        navController.navigate(Routes.Home) { popUpTo(Routes.Shop) { inclusive = true } }
+                    }
+                },
                 onOpenSettings = openSettings,
             )
         }
