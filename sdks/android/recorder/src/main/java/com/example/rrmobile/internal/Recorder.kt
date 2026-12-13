@@ -14,6 +14,7 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.view.Window
 import android.view.WindowInsets
+import android.webkit.WebView
 import androidx.compose.ui.geometry.Offset
 import com.example.rrmobile.Annotation
 import com.example.rrmobile.Event
@@ -64,6 +65,10 @@ internal class Recorder(
     // Background thread only.
     private val pipeline = Pipeline(this.options, plugins, ::deliver, ::report)
     private val pluginStops = ArrayList<() -> Unit>()
+    private val webPages = WebPages(this.options.transformImageUrlFn, ::report)
+
+    /** The message that starts rrweb in a recorded page, with this recording's options (feature 004). Main thread. */
+    val pageStart: String by lazy(LazyThreadSafetyMode.NONE) { WebPageOptions.start(this.options) }
 
     /** Held while emit runs, and while stop sets [stopped], so no call to emit begins after stop returns. */
     private val emitLock = Any()
@@ -382,21 +387,43 @@ internal class Recorder(
         started = true
         if (!full) {
             enqueue { timestamp -> pipeline.update(root, timestamp) }
-            return
-        }
-        val meta = linkedMapOf<String, Any?>(
-            "href" to screen,
-            "width" to root.width,
-            "height" to root.height,
-            "rrmobile" to describeRecording(),
-        )
-        enqueue { timestamp ->
-            if (resized) {
-                pipeline.interaction(linkedMapOf("source" to Pipeline.SOURCE_RESIZE, "width" to root.width, "height" to root.height), timestamp)
+        } else {
+            val meta = linkedMapOf<String, Any?>(
+                "href" to screen,
+                "width" to root.width,
+                "height" to root.height,
+                "rrmobile" to describeRecording(),
+            )
+            enqueue { timestamp ->
+                if (resized) {
+                    pipeline.interaction(linkedMapOf("source" to Pipeline.SOURCE_RESIZE, "width" to root.width, "height" to root.height), timestamp)
+                }
+                pipeline.snapshot(root, meta, timestamp, isCheckout)
             }
-            pipeline.snapshot(root, meta, timestamp, isCheckout)
         }
+        // After the UI it read, so a web view's events follow its wireframe.
+        WebViewRegistry.afterRead(this, walker.webViews)
     }
+
+    /** Main thread. An event of the page in [webView], as the message the page sent (feature 004). */
+    fun webEvent(webView: WebView, message: String) {
+        val id = ids.of(webView)
+        enqueue { timestamp -> webPages.event(id, message)?.let { web(it, timestamp) } }
+    }
+
+    /** Main thread. The page in [webView] is no longer recorded. */
+    fun webLeft(webView: WebView) {
+        val id = ids.of(webView)
+        enqueue { timestamp -> web(webPages.left(id), timestamp) }
+    }
+
+    /** A web page event: a plugin event, which does not count towards a checkout (specs/format/events.md#web-pages). */
+    private fun web(payload: Map<String, Any?>, timestamp: Long) {
+        pipeline.extra(Pipeline.EVENT_PLUGIN, linkedMapOf("plugin" to WEB_PLUGIN, "payload" to payload), timestamp)
+    }
+
+    /** Any thread. An error of a recorded web view, for the app's errorHandler. */
+    fun reportError(error: Throwable) = report(error)
 
     /** The `rrmobile` object of a meta event: where the recording was made. */
     private fun describeRecording(): Map<String, Any?> {
@@ -645,6 +672,7 @@ internal class Recorder(
     companion object {
         const val FORMAT_VERSION = 1
         const val SDK_VERSION = "0.1.0"
+        const val WEB_PLUGIN = "rrmobile/web@1"
         private const val FULL = 1
         private const val CHECKOUT = 2
         private const val MAX_TRIES = 120

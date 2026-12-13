@@ -150,9 +150,10 @@ handle.stop()
 4. `allowedOrigins` are passed to both calls as their origin rules, so they follow `androidx.webkit`'s rules for origins.
 5. The bridge accepts events only from the top frame. It answers a frame of a listed origin with the options only while the top frame's page is recorded.
 6. When the SDK reads the UI, it reads the URL of each recorded WebView. A URL whose origin is not listed means the page left.
-7. `RRWebView` is a `WebView` that records its own pages. Its constructor takes a `WebViewOptions`, and it is `open`, so an app can extend it. `RecordedWebView` is a composable that shows a WebView through `AndroidView` and records it.
+7. `RRWebView` is a `WebView` that records its own pages. Its constructor takes a `WebViewOptions`, and it is `open`, so an app can extend it. `RecordedWebView` is a composable that shows a WebView through `AndroidView` and records it. It records the WebView before it calls `onCreated`, where the app loads the first page, and stops recording it when the composable leaves.
 8. A page loaded from `file:///android_asset/` has no origin that can be listed. An app serves such pages with `WebViewAssetLoader`, whose origin is `https://appassets.androidplatform.net`.
 9. The SDK depends on `androidx.webkit`.
+10. A `web` wireframe has the WebView's own box, where the page is drawn: inside any padding that modifiers put around the WebView ([Boxes of one view](#boxes-of-one-view), rule 2).
 
 ### Threads
 

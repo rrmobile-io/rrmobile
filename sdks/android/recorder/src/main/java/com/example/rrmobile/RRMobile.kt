@@ -2,7 +2,9 @@ package com.example.rrmobile
 
 import android.app.Application
 import android.os.Looper
+import android.webkit.WebView
 import com.example.rrmobile.internal.Recorder
+import com.example.rrmobile.internal.WebViewRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
@@ -75,13 +77,25 @@ object RRMobile {
             }
         } ?: return null
         recorder.start()
+        WebViewRegistry.recordingStarted(recorder)
         return StopHandle { release(recorder) }
     }
 
     private fun release(recorder: Recorder) {
         synchronized(lock) { if (active === recorder) active = null }
         recorder.stop()
+        WebViewRegistry.recordingStopped(recorder)
     }
+
+    /**
+     * Records the pages this web view shows from now on, with rrweb's recorder in the page
+     * (specs/api/web-views.md). A page is recorded while a recording is active. Must be called on
+     * the main thread, before the web view loads the page to record: a page that was already
+     * loaded is recorded from the next one. A second call for the same web view replaces the first.
+     * Errors go to the `errorHandler` of the active recording, or of the next one.
+     */
+    @JvmStatic
+    fun recordWebView(webView: WebView, options: WebViewOptions): WebViewHandle = WebViewRegistry.record(webView, options)
 
     /**
      * Emits a meta event and a full snapshot now. Does nothing when no

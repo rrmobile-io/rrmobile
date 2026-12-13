@@ -3,6 +3,7 @@ package com.example.rrmobile.internal
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebView
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -39,9 +40,16 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         var scrollBox: LayoutCoordinates?,
     )
 
+    /**
+     * The recorded web views the last reading found, and whether each one is blocked. Its id is the
+     * one its `web` wireframe has, and its page's events carry.
+     */
+    val webViews = HashMap<WebView, Boolean>()
+
     /** [main] is the window whose size is the size of the root wireframe. */
     fun walk(windows: List<View>, main: View): Wireframe {
         walks++
+        webViews.clear()
         still = false
         main.getLocationOnScreen(location)
         val originX = location[0]
@@ -67,6 +75,15 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         held.values.removeAll { it.seen != walks }
         drawnBefore.values.removeAll { it.seen != walks }
         return root
+    }
+
+    /** Notes every recorded web view inside a blocked node as blocked. */
+    private fun blockWebViews(node: LayoutInfo) {
+        val view = ComposeInternals.interopViewOf(node)
+        if (view is WebView && WebViewRegistry.isRecorded(view)) webViews[view] = true
+        val children = ArrayList<LayoutInfo>()
+        ComposeInternals.childrenOf(node, children)
+        for (child in children) blockWebViews(child)
     }
 
     /**
@@ -140,10 +157,19 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         if (marker and MarkerElement.BLOCK != 0 || flags and PrivacyRules.BLOCK != 0) {
             val blocked = place(ids.of(node), Wireframe.TYPE_PLACEHOLDER, parentFrame, outermost(node, parent), rootX, rootY)
             blocked.put("label", "blocked")
+            // The pages of recorded web views in here are not recorded either.
+            if (WebViewRegistry.isRecordingAny()) blockWebViews(node)
             return blocked
         }
-        // An Android view inside Compose is not recorded in v1.
+        // An Android view inside Compose is not recorded in v1, except a web view whose page is (feature 004).
         val androidView = ComposeInternals.interopViewOf(node)
+        if (androidView is WebView && WebViewRegistry.isRecorded(androidView)) {
+            webViews[androidView] = false
+            // The page is drawn where the WebView is: the node's innermost box, inside any padding.
+            val web = place(ids.of(androidView), Wireframe.TYPE_WEB, parentFrame, node.coordinates, rootX, rootY)
+            web.identifier = identifier
+            return web
+        }
         if (androidView != null) {
             val placeholder = place(ids.of(node), Wireframe.TYPE_PLACEHOLDER, parentFrame, outermost(node, parent), rootX, rootY)
             placeholder.identifier = identifier

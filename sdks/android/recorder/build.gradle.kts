@@ -38,6 +38,8 @@ dependencies {
     // Flow is part of the public API (recordAsFlow). The Android artifact brings the main dispatcher.
     api(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
+    // Records the page inside a web view (feature 004): addDocumentStartJavaScript and addWebMessageListener.
+    implementation(libs.androidx.webkit)
 
     testImplementation(libs.junit)
 

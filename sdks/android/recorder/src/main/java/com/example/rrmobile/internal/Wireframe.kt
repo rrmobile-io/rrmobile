@@ -95,6 +95,8 @@ internal class Wireframe(
         const val TYPE_PROGRESS = "progress"
         const val TYPE_IMAGE = "image"
         const val TYPE_PLACEHOLDER = "placeholder"
+        /** A web view whose page is recorded (feature 004). The page comes in web page events. */
+        const val TYPE_WEB = "web"
 
         /** Mask a text when a pattern matches it. */
         const val MASK_DEFAULT = 0

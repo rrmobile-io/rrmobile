@@ -17,12 +17,13 @@ The whole recorder API of [`specs/api/`](../../specs/api/recorder.md):
 
 - `RRMobile.record` and `recordAsFlow`, the stop handle, `takeFullSnapshot`, `setScreenName`, `addCustomEvent` and `addAnnotation`.
 - A meta event and a full snapshot of every window, then UI change, scroll, input, touch, touch move and viewport resize events, and the lifecycle and keyboard plugin events.
-- Every wireframe type: `view`, `text`, `input`, `checkbox`, `radio`, `switch`, `slider`, `progress`, `image` and `placeholder`.
+- Every wireframe type: `view`, `text`, `input`, `checkbox`, `radio`, `switch`, `slider`, `progress`, `image`, `web` and `placeholder`.
 - Style: background color, linear and radial gradients, border, corner radius, clip, opacity, elevation, rotation and scale. A clip drawn as a rounded rectangle path, such as the mask of a Material carousel item, keeps its corners and the part of the box it leaves.
 - Vector drawings, such as icons, as their paths, colors and tint ([feature 001](../../specs/features/001-vector-drawings.md)), also when they sit among the letters of a text.
 - What a view draws in code, such as a divider, a chart or the track of a slider, as paths ([feature 003](../../specs/features/003-drawings-made-in-code.md)).
 - Controls as they look: a checkbox, switch, slider or other control keeps its state and holds what it shows ([feature 002](../../specs/features/002-controls-as-they-look.md)).
 - Text: color, size, weight, italic, generic font family, alignment, line height, letter spacing, decoration, shadow, gradient fill, line breaks, spans and links. A text that is sized to fit its box has the size it was drawn at, and a text that was cut short is recorded as the screen showed it, ellipsis included. The meta event names the font the device draws each family with.
+- Web views ([feature 004](../../specs/features/004-web-views.md)): `RRMobile.recordWebView`, `RRWebView` and the `RecordedWebView` composable record the page with rrweb, which the SDK's script loads into each page of a listed origin. The page needs JavaScript. Any other WebView is a `web` placeholder.
 - Privacy: the `rrBlock`, `rrIgnore`, `rrMask` and `rrUnmask` modifiers, selectors, keywords, patterns, password inputs, the mask functions and `rrImageUrl` with `transformImageUrlFn`.
 - Every option: checkouts, sampling, record plugins, `errorHandler`, `emitExecutor` and `includePii`.
 
