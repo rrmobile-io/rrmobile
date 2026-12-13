@@ -76,3 +76,65 @@
 .replay-host .rr-player__frame {
   background: #ffffff;
 }
+
+/*
+ * The demo section's platform switch: the old panel slides out on one side as the new one slides in
+ * from the other, both on the same curve so they move as one strip. Demo.tsx holds the same length.
+ * With reduced motion they only fade.
+ */
+@keyframes demo-in-from-right {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+@keyframes demo-in-from-left {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+@keyframes demo-out-to-left {
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+@keyframes demo-out-to-right {
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+@keyframes demo-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes demo-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+.demo-slide-enter-next {
+  animation: demo-in-from-right 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.demo-slide-enter-previous {
+  animation: demo-in-from-left 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.demo-slide-exit-next {
+  animation: demo-out-to-left 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.demo-slide-exit-previous {
+  animation: demo-out-to-right 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-slide-enter-next,
+  .demo-slide-enter-previous {
+    animation: demo-fade-in 200ms ease-out both;
+  }
+  .demo-slide-exit-next,
+  .demo-slide-exit-previous {
+    animation: demo-fade-out 200ms ease-in both;
+  }
+}

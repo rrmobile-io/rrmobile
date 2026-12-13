@@ -1,19 +1,23 @@
-// The live demo. The visitor presses Start,
+// The demo section: a platform switch, and each platform's demo. Android has the live
+// demo; the platforms that do not record yet say so. The visitor presses Start,
 // the page makes a token and opens the Android app in Appetize with it, and the
 // collector's demo stream for that token plays the visitor's session live. After
 // the demo length the page closes the window and plays the whole recording.
 
-import { CirclePlay, ExternalLink, LoaderCircle, RotateCcw, ShieldCheck, Smartphone, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowRight, CirclePlay, ExternalLink, LoaderCircle, RotateCcw, ShieldCheck, Smartphone, X } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { WINDOW_NAME, appetizeEmbedUrl, appetizeWindowUrl, besideReplay, loadAppetizeSdk, openPhoneWindow, startParams } from '../lib/appetize.ts'
 import type { AppetizeClient, AppetizeSession } from '../lib/appetize.ts'
 import { makeToken } from '../lib/token.ts'
 import { wakeCollector } from '../lib/wake.ts'
-import { appetize, collectorUrl, demo, demoIsOn } from '../site.config.ts'
+import { appetize, collectorUrl, demo, demoIsOn, platforms } from '../site.config.ts'
+import type { PlatformSlug } from '../site.config.ts'
 import { LivePlayer } from './LivePlayer.tsx'
 import { PhoneFrame, usePhoneSize } from './PhoneFrame.tsx'
+import { PlatformMark } from './PlatformMark.tsx'
 import { CONTROLLER_HEIGHT, ReplayPlayer } from './ReplayPlayer.tsx'
 import type { ReplayEvent } from './ReplayPlayer.tsx'
 
@@ -53,11 +57,214 @@ function useSeconds(until: number | null): number {
   return until === null ? 0 : Math.max(0, Math.ceil((until - now) / 1000))
 }
 
-export function Demo() {
+/**
+ * The longest the panel that slides out stays, in milliseconds: it goes when its slide ends, and
+ * this is for a slide that never ends, as in a tab in the background. styles.css holds the slide's length.
+ */
+const SLIDE_LIMIT_MS = 1500
+
+type Motion = 'enter-next' | 'enter-previous' | 'exit-next' | 'exit-previous'
+type Slide = { slug: PlatformSlug; motion: Motion | null }
+
+const order = (slug: PlatformSlug) => platforms.findIndex((platform) => platform.slug === slug)
+
+/**
+ * The demo section. With `switchable`, tabs above it switch between the platforms, and the panels
+ * slide sideways in the tabs' order: the old one leaves on one side as the new one comes in from
+ * the other. The tabs do not switch while a demo is starting or recording.
+ */
+export function Demo({ switchable = false }: { switchable?: boolean }) {
+  const root = useRef<HTMLDivElement | null>(null)
+  const [shown, setShown] = useState<Slide>({ slug: 'android', motion: null })
+  const [leaving, setLeaving] = useState<Slide | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  // When the visitor scrolls to the demo, the collector is woken, so it is up by the time of Start.
+  // The demo has to reach the top half of the window: on the landing page its top edge already
+  // shows under the hero, and that alone does not mean the visitor came for it.
+  useEffect(() => {
+    const element = root.current
+    if (!demoIsOn || !element) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        wakeCollector()
+        observer.disconnect()
+      },
+      { rootMargin: '0px 0px -50% 0px' },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  // The panel that slides out goes when its slide ends, or after the limit.
+  useEffect(() => {
+    if (!leaving) return
+    const timer = window.setTimeout(() => setLeaving(null), SLIDE_LIMIT_MS)
+    return () => window.clearTimeout(timer)
+  }, [leaving])
+
+  const choose = useCallback(
+    (slug: PlatformSlug) => {
+      if (slug === shown.slug || busy) return
+      const forward = order(slug) > order(shown.slug)
+      setLeaving({ slug: shown.slug, motion: forward ? 'exit-next' : 'exit-previous' })
+      setShown({ slug, motion: forward ? 'enter-next' : 'enter-previous' })
+    },
+    [shown.slug, busy],
+  )
+
+  // Keyed by platform, so the panel that leaves is the same one that was shown, with its state.
+  const slides = leaving ? [leaving, shown] : [shown]
+
+  return (
+    <div id="demo" ref={root} className="card relative scroll-mt-24 overflow-hidden p-5 sm:p-8 lg:p-10">
+      <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-brand-300/30 blur-3xl dark:bg-brand-500/15" aria-hidden />
+      {switchable ? <PlatformTabs current={shown.slug} busy={busy} onChoose={choose} /> : null}
+      <div className="relative">
+        {slides.map((slide) => {
+          const gone = slide === leaving
+          return (
+            <div
+              key={slide.slug}
+              id={switchable ? `demo-panel-${slide.slug}` : undefined}
+              role={switchable ? 'tabpanel' : undefined}
+              aria-labelledby={switchable ? `demo-tab-${slide.slug}` : undefined}
+              aria-hidden={gone || undefined}
+              inert={gone || undefined}
+              onAnimationEnd={(event) => {
+                if (gone && event.target === event.currentTarget) setLeaving(null)
+              }}
+              className={`${gone ? 'pointer-events-none absolute inset-x-0 top-0' : 'relative'} ${slide.motion ? `demo-slide-${slide.motion}` : ''}`}
+            >
+              {slide.slug === 'android' ? <AndroidDemo onBusy={setBusy} /> : <PlannedDemo slug={slide.slug} onTryAndroid={() => choose('android')} />}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/** The tabs of the platform switch, with a pill that slides to the chosen one. */
+function PlatformTabs({ current, busy, onChoose }: { current: PlatformSlug; busy: boolean; onChoose: (slug: PlatformSlug) => void }) {
+  const list = useRef<HTMLDivElement | null>(null)
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null)
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const tab = tabs.current[order(current)]
+      if (tab) setPill({ left: tab.offsetLeft, width: tab.offsetWidth })
+    }
+    measure()
+    // Tab widths change when the font arrives and when the window narrows.
+    const observer = new ResizeObserver(measure)
+    if (list.current) observer.observe(list.current)
+    return () => observer.disconnect()
+  }, [current])
+
+  const move = (from: number, step: number) => {
+    if (busy) return
+    const next = (from + step + platforms.length) % platforms.length
+    const platform = platforms[next]
+    if (!platform) return
+    onChoose(platform.slug)
+    tabs.current[next]?.focus()
+  }
+
+  return (
+    <div
+      ref={list}
+      role="tablist"
+      aria-label="Platform"
+      className="relative mb-8 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-slate-100 p-1 ring-1 ring-slate-200 dark:bg-slate-800/70 dark:ring-slate-700"
+    >
+      {pill ? (
+        <span
+          className="absolute top-1 bottom-1 rounded-full bg-white shadow-sm ring-1 ring-slate-200 transition-[left,width] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:bg-slate-950 dark:ring-slate-700"
+          style={{ left: pill.left, width: pill.width }}
+          aria-hidden
+        />
+      ) : null}
+      {platforms.map((platform, index) => {
+        const selected = platform.slug === current
+        const locked = busy && !selected
+        return (
+          <button
+            key={platform.slug}
+            ref={(element) => {
+              tabs.current[index] = element
+            }}
+            type="button"
+            role="tab"
+            id={`demo-tab-${platform.slug}`}
+            aria-selected={selected}
+            aria-controls={selected ? `demo-panel-${platform.slug}` : undefined}
+            tabIndex={selected ? 0 : -1}
+            disabled={locked}
+            title={locked ? 'Finish or cancel the demo first' : undefined}
+            onClick={() => onChoose(platform.slug)}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                event.preventDefault()
+                move(index, event.key === 'ArrowRight' ? 1 : -1)
+              }
+            }}
+            className={`relative flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+              selected ? 'text-slate-900 dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+            } ${selected && !pill ? 'bg-white shadow-sm dark:bg-slate-950' : ''}`}
+          >
+            <PlatformMark slug={platform.slug} className="size-5 rounded-md text-[0.55rem]" />
+            {/* On a narrow screen only the chosen tab shows its name; the others keep it for screen readers. */}
+            <span className={selected ? undefined : 'max-sm:sr-only'}>{platform.name}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** A platform that does not record yet: what it will record, and a phone that waits for it. */
+function PlannedDemo({ slug, onTryAndroid }: { slug: PlatformSlug; onTryAndroid: () => void }) {
+  const platform = platforms[order(slug)]
+  const phone = usePhoneSize()
+  if (!platform) return null
+  return (
+    <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+      <div className="max-w-md">
+        <p className="eyebrow">{platform.statusLabel}</p>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">The {platform.name} demo is on its way.</h2>
+        <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
+          {platform.summary} Once it records, its example app runs here, replayed as you use it, as the Android one does today.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button type="button" className="button-primary" onClick={onTryAndroid}>
+            <CirclePlay className="size-4" aria-hidden />
+            Try the Android demo
+          </button>
+          <Link to="/$platform" params={{ platform: slug }} className="button-secondary">
+            {platform.name} plans
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+      </div>
+      <PhoneFrame width={phone.width} height={phone.height} label={`The ${platform.name} example app, once its SDK records`}>
+        <div className="flex size-full flex-col items-center justify-center gap-4 bg-slate-50 px-8 text-center">
+          <PlatformMark slug={slug} className="size-16 rounded-2xl text-xl" />
+          <p className="text-base font-semibold text-slate-800">{platform.name}</p>
+          <p className="rounded-full bg-slate-200/70 px-3 py-1 text-xs font-medium text-slate-600">{platform.statusLabel}</p>
+        </div>
+      </PhoneFrame>
+    </div>
+  )
+}
+
+/** The Android example app's live demo. It tells the section when a demo is starting or recording. */
+function AndroidDemo({ onBusy }: { onBusy: (busy: boolean) => void }) {
   const [state, setState] = useState<State>(() => (demoIsOn ? { kind: 'ready' } : { kind: 'unavailable', reason: 'off' }))
   const sample = useSampleReplay()
   const phone = usePhoneSize()
-  const root = useRef<HTMLDivElement | null>(null)
   const replay = useRef<HTMLDivElement | null>(null)
   const popup = useRef<Window | null>(null)
   const client = useRef<AppetizeClient | null>(null)
@@ -165,23 +372,11 @@ export function Demo() {
     return () => window.clearInterval(timer)
   }, [state.kind])
 
-  // When the visitor scrolls to the demo, the collector is woken, so it is up by the time of Start.
-  // The demo has to reach the top half of the window: on the landing page its top edge already
-  // shows under the hero, and that alone does not mean the visitor came for it.
+  const busy = state.kind === 'starting' || state.kind === 'live'
   useEffect(() => {
-    const element = root.current
-    if (!demoIsOn || !element) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return
-        wakeCollector()
-        observer.disconnect()
-      },
-      { rootMargin: '0px 0px -50% 0px' },
-    )
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
+    onBusy(busy)
+    return () => onBusy(false)
+  }, [busy, onBusy])
 
   // When the visitor leaves the page, the phone goes too.
   useEffect(() => {
@@ -208,26 +403,23 @@ export function Demo() {
   }
 
   return (
-    <div id="demo" ref={root} className="card relative scroll-mt-24 overflow-hidden p-5 sm:p-8 lg:p-10">
-      <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-brand-300/30 blur-3xl dark:bg-brand-500/15" aria-hidden />
-      <div className={`relative grid items-center gap-10 ${embed ? 'lg:grid-cols-[1fr_auto_auto]' : 'lg:grid-cols-[1fr_auto]'}`}>
-        <div className="max-w-md">
-          <Story state={state} onStart={start} onCancel={cancel} onReopen={reopen} onFocus={() => popup.current?.focus()} />
-        </div>
-        {embed ? (
-          <PhoneFrame width={phone.width} height={phone.height} label="The Android app, running in Appetize">
-            <iframe
-              id={IFRAME_ID}
-              title="The Android demo app in Appetize"
-              src={appetizeEmbedUrl(appetize.publicKey ?? '')}
-              className="size-full border-0"
-              allow="clipboard-write"
-            />
-          </PhoneFrame>
-        ) : null}
-        <div ref={replay}>
-          <Screen state={state} sample={sample} phone={phone} callbacks={callbacks} />
-        </div>
+    <div className={`relative grid items-center gap-10 ${embed ? 'lg:grid-cols-[1fr_auto_auto]' : 'lg:grid-cols-[1fr_auto]'}`}>
+      <div className="max-w-md">
+        <Story state={state} onStart={start} onCancel={cancel} onReopen={reopen} onFocus={() => popup.current?.focus()} />
+      </div>
+      {embed ? (
+        <PhoneFrame width={phone.width} height={phone.height} label="The Android app, running in Appetize">
+          <iframe
+            id={IFRAME_ID}
+            title="The Android demo app in Appetize"
+            src={appetizeEmbedUrl(appetize.publicKey ?? '')}
+            className="size-full border-0"
+            allow="clipboard-write"
+          />
+        </PhoneFrame>
+      ) : null}
+      <div ref={replay}>
+        <Screen state={state} sample={sample} phone={phone} callbacks={callbacks} />
       </div>
     </div>
   )

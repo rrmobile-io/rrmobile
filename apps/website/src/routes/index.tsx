@@ -70,7 +70,7 @@ function Hero() {
         <p className="mt-5 text-sm text-slate-500 dark:text-slate-400">Free and open source. No screenshots, ever. What users type is masked by default.</p>
       </div>
       <div className="section pb-20">
-        <Demo />
+        <Demo switchable />
       </div>
     </section>
   )
