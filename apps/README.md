@@ -7,10 +7,9 @@ Example apps for trying and testing the SDKs. Each app is a small, real app on o
 | App            | Platform and toolkit                                      | SDK under test      | Notes                                                                                             |
 | -------------- | --------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------- |
 | `android`      | Android, Jetpack Compose, and Views (XML layouts) to come | `sdks/android`      | A catalog of every Compose element plus a realistic shop flow. Its release build is shrunk by R8. |
+| `ios-swiftui`  | iOS, SwiftUI                                              | `sdks/ios`          | The same shop and catalog as `android`. Records nothing until the iOS SDK exists.                 |
 | `react-native` | React Native                                              | `sdks/react-native` | Depends on Android Views and UIKit support in the native SDKs.                                    |
 | `flutter`      | Flutter                                                   | `sdks/flutter`      |                                                                                                   |
-
-There is no iOS app yet. SwiftUI is a v1 toolkit, so `ios-swiftui` is the obvious next one.
 
 ## Services
 
