@@ -35,7 +35,7 @@ import com.example.rrmobile.compose.databinding.PlcBindingCardBinding
  * Catalog section PLC: content with no structure. Rows PLC-01 to PLC-09.
  *
  * Everything here draws itself where Compose cannot see: classic Views, a web page, a map, video,
- * the camera, and two libraries. Decision 0006 makes each a placeholder, and decision 0008 keeps
+ * the camera, and two libraries. Decision 0016 makes each a placeholder, and decision 0008 keeps
  * Android Views out of the first version, so a View inside Compose is a placeholder too. Two
  * libraries draw on a Compose Canvas instead. Lottie (PLC-07) draws paths there, which are recorded
  * as a drawing made in code (feature 003). Vico (PLC-08) paints its bars into a bitmap first, which
