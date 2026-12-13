@@ -17,6 +17,8 @@ struct RootView: View {
                                 CatalogScreen()
                             case .section(let code):
                                 CatalogSections.screen(for: code)
+                            case .demo(let id):
+                                CatalogDemos.screen(for: id)
                             }
                         }
                 }

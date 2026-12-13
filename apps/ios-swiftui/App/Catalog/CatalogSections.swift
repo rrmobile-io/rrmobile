@@ -16,10 +16,10 @@ struct CatalogSection: Identifiable, Hashable {
 enum CatalogSections {
     static let all: [CatalogSection] = [
         CatalogSection(code: "TXT", title: "Text", elements: 17, batch: 0, built: true),
-        CatalogSection(code: "INP", title: "Text input", elements: 15, batch: 3),
-        CatalogSection(code: "BTN", title: "Buttons", elements: 11, batch: 3),
-        CatalogSection(code: "SEL", title: "Selection controls", elements: 8, batch: 3),
-        CatalogSection(code: "SRF", title: "Surfaces and containers", elements: 14, batch: 3),
+        CatalogSection(code: "INP", title: "Text input", elements: 15, batch: 3, built: true),
+        CatalogSection(code: "BTN", title: "Buttons", elements: 11, batch: 3, built: true),
+        CatalogSection(code: "SEL", title: "Selection controls", elements: 8, batch: 3, built: true),
+        CatalogSection(code: "SRF", title: "Surfaces and containers", elements: 14, batch: 3, built: true),
         CatalogSection(code: "LAY", title: "Layout", elements: 12, batch: 4),
         CatalogSection(code: "SCR", title: "Lists and scrolling", elements: 19, batch: 4),
         CatalogSection(code: "NAV", title: "Navigation and bars", elements: 13, batch: 4),
@@ -42,6 +42,32 @@ enum CatalogSections {
     static func screen(for code: String) -> some View {
         switch code {
         case "TXT": TextSectionScreen()
+        case "INP": TextInputSectionScreen()
+        case "BTN": ButtonsSectionScreen()
+        case "SEL": SelectionSectionScreen()
+        case "SRF": SurfacesSectionScreen()
+        default: ContentUnavailableView("Not built yet", systemImage: "hammer")
+        }
+    }
+}
+
+/// The screens that single catalog rows open. A row gets a screen of its own when it shows
+/// something that belongs to a whole screen: a search field in the navigation bar, a toolbar.
+enum CatalogDemos {
+    static let ids: Set<String> = [
+        "INP-12-always", "INP-12-scroll", "INP-13-suggestions", "INP-13-tokens", "INP-13-presented",
+        "SRF-10-frame",
+    ]
+
+    @ViewBuilder
+    static func screen(for id: String) -> some View {
+        switch id {
+        case "INP-12-always": SearchAlwaysShownDemo()
+        case "INP-12-scroll": SearchHiddenWhileScrollingDemo()
+        case "INP-13-suggestions": SearchSuggestionsDemo()
+        case "INP-13-tokens": SearchTokensDemo()
+        case "INP-13-presented": SearchPresentedDemo()
+        case "SRF-10-frame": ScreenFrameDemo()
         default: ContentUnavailableView("Not built yet", systemImage: "hammer")
         }
     }

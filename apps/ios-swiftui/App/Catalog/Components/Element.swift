@@ -16,11 +16,25 @@ struct Element<Content: View>: View {
     }
 
     var body: some View {
+        OfferedWidth {
+            row
+        }
+        .padding(.vertical, 16)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(id)
+        .id(id)
+        .overlay(alignment: .bottom) {
+            Divider()
+        }
+    }
+
+    private var row: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 CodeChip(code: id)
                 Text(title)
                     .appFont(.titleMedium)
+                    .foregroundStyle(Theme.onSurface)
             }
             if let note {
                 Text(note)
@@ -34,12 +48,6 @@ struct Element<Content: View>: View {
             .padding(.top, 12)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 16)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(id)
-        .overlay(alignment: .bottom) {
-            Divider()
-        }
     }
 }
 
@@ -82,5 +90,44 @@ struct NeedsNewerSystem: View {
         Label("Needs iOS \(version) or newer. This phone runs iOS \(UIDevice.current.systemVersion).", systemImage: "exclamationmark.triangle")
             .appFont(.bodySmall)
             .foregroundStyle(Theme.onSurfaceVariant)
+    }
+}
+
+/// A line under a sample that reports what the sample did: a value, a count, the last action.
+struct Readout: View {
+    let text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.system(.footnote, design: .monospaced))
+            .foregroundStyle(Theme.onSurfaceVariant)
+            .padding(.top, 2)
+    }
+}
+
+/// Takes the width it is offered, whatever its content asks for.
+///
+/// A sample that cannot shrink, such as a row of symbols at the largest text size, is wider
+/// than the column. In a plain stack that one sample would make the column, and with it every
+/// row of the section, as wide as itself. Here the sample runs past its own row's edge and the
+/// other rows keep the width of the screen.
+struct OfferedWidth: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let content = subviews.first else { return .zero }
+        let width = proposal.width ?? content.sizeThatFits(.unspecified).width
+        let height = content.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(
+            at: bounds.origin,
+            anchor: .topLeading,
+            proposal: ProposedViewSize(width: bounds.width, height: nil)
+        )
     }
 }

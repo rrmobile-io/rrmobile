@@ -121,21 +121,23 @@ struct ShopTextButtonStyle: ButtonStyle {
 }
 
 /// A checkbox. SwiftUI has no checkbox on iOS, so this is a `ToggleStyle` (catalog row SEL-01).
+/// A toggle for several values that do not agree is "mixed" and shows a dash (SEL-54).
 struct CheckboxToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
+        let filled = configuration.isOn || configuration.isMixed
         Button {
             configuration.isOn.toggle()
         } label: {
             HStack(spacing: 12) {
                 RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .fill(configuration.isOn ? Theme.primary : Color.clear)
+                    .fill(filled ? Theme.primary : Color.clear)
                     .overlay {
                         RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .strokeBorder(configuration.isOn ? Theme.primary : Theme.outline, lineWidth: 2)
+                            .strokeBorder(filled ? Theme.primary : Theme.outline, lineWidth: 2)
                     }
                     .overlay {
-                        if configuration.isOn {
-                            Image(systemName: "checkmark")
+                        if filled {
+                            Image(systemName: configuration.isMixed ? "minus" : "checkmark")
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(Theme.onPrimary)
                         }

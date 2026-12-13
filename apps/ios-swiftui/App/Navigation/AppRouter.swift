@@ -11,6 +11,8 @@ enum AppArea: Hashable {
 enum AppRoute: Hashable {
     case catalog
     case section(String)
+    /// A screen of its own that a catalog row opens, such as a search field in a navigation bar.
+    case demo(String)
 }
 
 /// Where the app is. One object for the whole app, so any screen can open the settings
@@ -20,6 +22,8 @@ final class AppRouter {
     var area: AppArea = .main
     var path: [AppRoute] = []
     var settingsShown = false
+    /// The catalog row a section scrolls to when it opens, from "-startRoute catalog/INP/INP-09".
+    var scrollTarget: String?
     /// The screen the shop opens on, from a "-startRoute shop/…" launch argument. Empty for the login.
     var shopStart: [String] = []
 
@@ -41,7 +45,9 @@ final class AppRouter {
         path = []
     }
 
-    /// Opens a screen by name: "home", "shop", "shop/details/7", "catalog", "catalog/TXT" or "settings".
+    /// Opens a screen by name: "home", "shop", "shop/details/7", "catalog", "catalog/TXT",
+    /// "catalog/INP/INP-09" (the section, scrolled to that row), "catalog/INP/INP-12-always"
+    /// (a row's own screen) or "settings".
     func open(_ route: String) {
         let parts = route.split(separator: "/").map(String.init)
         switch parts.first {
@@ -52,6 +58,13 @@ final class AppRouter {
             area = .main
             if parts.count > 1, CatalogSections.all.contains(where: { $0.code == parts[1] && $0.built }) {
                 path = [.catalog, .section(parts[1])]
+                if parts.count > 2 {
+                    if CatalogDemos.ids.contains(parts[2]) {
+                        path.append(.demo(parts[2]))
+                    } else {
+                        scrollTarget = parts[2]
+                    }
+                }
             } else {
                 path = [.catalog]
             }
