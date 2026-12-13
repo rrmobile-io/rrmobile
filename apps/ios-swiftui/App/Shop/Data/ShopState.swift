@@ -115,8 +115,8 @@ final class ShopState {
         }
     }
 
-    func clearRecentSearches() {
-        recentSearches.removeAll()
+    func forgetSearch(_ query: String) {
+        recentSearches.removeAll { $0 == query }
     }
 
     /// Turns the bag into an order with today's date, then empties the bag.

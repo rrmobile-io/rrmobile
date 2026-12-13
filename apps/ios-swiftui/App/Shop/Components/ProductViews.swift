@@ -337,3 +337,42 @@ struct PasswordEyeButton: View {
         .accessibilityIdentifier(tag)
     }
 }
+
+/// A minus, a number and a plus, for a row of the bag. The number rolls as it changes
+/// (catalog row ANI-02). `tag` starts the identifiers of its three parts.
+struct QuantityStepper: View {
+    let quantity: Int
+    let tag: String
+    var max = ShopState.maxQuantity
+    let onChange: (Int) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            button("minus", label: "One less", enabled: quantity > 1) { onChange(quantity - 1) }
+                .accessibilityIdentifier("\(tag)-minus")
+            Text("\(quantity)")
+                .appFont(.titleMedium)
+                .monospacedDigit()
+                .contentTransition(.numericText(value: Double(quantity)))
+                .animation(.snappy, value: quantity)
+                .frame(minWidth: 28)
+                .accessibilityIdentifier("\(tag)-value")
+            button("plus", label: "One more", enabled: quantity < max) { onChange(quantity + 1) }
+                .accessibilityIdentifier("\(tag)-plus")
+        }
+    }
+
+    private func button(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .semibold))
+                .frame(width: 40, height: 40)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(Theme.onSurface)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.35)
+        .accessibilityLabel(label)
+    }
+}

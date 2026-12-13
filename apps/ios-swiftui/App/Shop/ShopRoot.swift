@@ -14,6 +14,10 @@ enum ShopRoute: Hashable {
     /// `from` names the photo the user tapped, such as "home-grid". The photo grows from there
     /// into the details screen, and each place a product appears needs its own name.
     case details(Int, from: String)
+    case photoSearch
+    case checkout
+    /// `choosing` is true when the checkout asks for a pick-up store.
+    case storeLocator(choosing: Bool)
 }
 
 /// Where the shop is: before or after the login, the tab, and each tab's stack.
@@ -27,6 +31,8 @@ final class ShopNavigator {
     var searchPath: [ShopRoute] = []
     var bagPath: [ShopRoute] = []
     var profilePath: [ShopRoute] = []
+    /// Set by the home screen's search button: the search tab then opens its field.
+    var searchExpand = false
 
     /// `start` is the rest of a "-startRoute shop/…" launch argument, such as ["details", "7"].
     init(start: [String] = []) {
@@ -43,6 +49,27 @@ final class ShopNavigator {
         case "details":
             entered = true
             homePath = [.details(start.count > 1 ? Int(start[1]) ?? 1 : 1, from: "home-grid")]
+        case "search":
+            entered = true
+            tab = .search
+        case "photo-search":
+            entered = true
+            tab = .search
+            searchPath = [.photoSearch]
+        case "bag":
+            entered = true
+            tab = .bag
+        case "checkout":
+            entered = true
+            tab = .bag
+            bagPath = [.checkout]
+        case "profile":
+            entered = true
+            tab = .profile
+        case "stores":
+            entered = true
+            tab = .profile
+            profilePath = [.storeLocator(choosing: false)]
         default:
             break
         }
@@ -61,20 +88,45 @@ final class ShopNavigator {
         homePath = []
         tab = .home
     }
+
+    /// Shows a tab at its first screen.
+    func show(_ tab: ShopTab) {
+        switch tab {
+        case .home: homePath = []
+        case .search: searchPath = []
+        case .bag: bagPath = []
+        case .profile: profilePath = []
+        }
+        self.tab = tab
+    }
+
+    /// Back to the login screens, with every tab as it was at the start.
+    func leave() {
+        entered = false
+        tab = .home
+        homePath = []
+        searchPath = []
+        bagPath = []
+        profilePath = []
+    }
 }
 
 /// The shop: a flow of its own. It starts at the login screens; behind them is a `TabView`
 /// with a navigation stack in each tab (catalog rows NAV-01 and NAV-06).
 ///
-/// Batch 1 has the home tab with the product listing and details. Search, the bag and the
-/// profile arrive in batch 2; until then their tabs say so.
 struct ShopRoot: View {
     @Environment(AppRouter.self) private var router
-    @State private var shop = ShopState()
+    @State private var shop: ShopState
     @State private var navigator: ShopNavigator
 
     init(start: [String] = []) {
-        _navigator = State(initialValue: ShopNavigator(start: start))
+        let navigator = ShopNavigator(start: start)
+        let shop = ShopState()
+        // Launch argument for checks: "-signedIn YES" starts past the login as the customer,
+        // not as a guest. It only counts with a start route that skips the login.
+        shop.signedIn = navigator.entered && UserDefaults.standard.bool(forKey: "signedIn")
+        _shop = State(initialValue: shop)
+        _navigator = State(initialValue: navigator)
     }
 
     var body: some View {
@@ -89,20 +141,20 @@ struct ShopRoot: View {
                     .tag(ShopTab.home)
 
                     ShopStack(path: $navigator.searchPath) {
-                        ShopComingSoon(title: "Search", systemImage: "magnifyingglass", screen: "shop/search")
+                        SearchScreen()
                     }
                     .tabItem { Label("Search", systemImage: "magnifyingglass") }
                     .tag(ShopTab.search)
 
                     ShopStack(path: $navigator.bagPath) {
-                        ShopComingSoon(title: "Bag", systemImage: "bag", screen: "shop/bag")
+                        BagScreen()
                     }
                     .tabItem { Label("Bag", systemImage: "bag") }
                     .badge(shop.bagCount)
                     .tag(ShopTab.bag)
 
                     ShopStack(path: $navigator.profilePath) {
-                        ShopComingSoon(title: "Profile", systemImage: "person", screen: "shop/profile")
+                        ProfileScreen()
                     }
                     .tabItem { Label("Profile", systemImage: "person") }
                     .tag(ShopTab.profile)
@@ -159,31 +211,16 @@ private struct ShopStack<Root: View>: View {
                     case .details(let number, let from):
                         ProductDetailsScreen(product: ShopData.product(number))
                             .productPhotoDestination(number, from: from)
+                    case .photoSearch:
+                        PhotoSearchScreen()
+                    case .checkout:
+                        CheckoutScreen()
+                    case .storeLocator(let choosing):
+                        StoreLocatorScreen(choosing: choosing)
                     }
                 }
         }
         .environment(\.shopZoomNamespace, zoom)
-    }
-}
-
-/// What a tab shows until its batch is built.
-private struct ShopComingSoon: View {
-    let title: String
-    let systemImage: String
-    let screen: String
-
-    var body: some View {
-        ContentUnavailableView {
-            Label(title, systemImage: systemImage)
-        } description: {
-            Text("This part of the shop arrives in batch 2.")
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.background)
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar { SettingsToolbarButton() }
-        .screenName(screen)
     }
 }
 

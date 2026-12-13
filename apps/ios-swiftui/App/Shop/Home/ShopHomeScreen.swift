@@ -84,6 +84,7 @@ struct ShopHomeScreen: View {
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
+                    navigator.searchExpand = true
                     navigator.tab = .search
                 } label: {
                     Image(systemName: "magnifyingglass")
