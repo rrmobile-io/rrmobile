@@ -45,6 +45,7 @@ So that the same things can be compared across platforms, each app should grow t
 - a long scrolling list;
 - navigation between screens;
 - a button that sends a custom event;
-- content that becomes a placeholder, such as a map, a video or a web view.
+- content that becomes a placeholder, such as a map or a video;
+- a web view showing a page that is recorded, with an input and a frame.
 
 These match the first [conformance scenarios](../specs/conformance/index.md).

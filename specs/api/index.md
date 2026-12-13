@@ -30,6 +30,7 @@ Every SDK exposes the same capabilities, written in the way that is natural for 
 6. Events have rrweb's envelope and numbers ([0011](/architecture/decisions/0011-rrweb-event-envelope), draft).
 7. An uploader is a separate module that wraps the recorder. It owns the recording ID, and the recorder has none ([0012](/architecture/decisions/0012-uploader-wraps-recorder), draft).
 8. The uploader sends over a WebSocket and falls back to POST, from a queue in memory ([0015](/architecture/decisions/0015-uploader-transport-and-queue), draft).
+9. An SDK records the page inside a web view that the app passes to it, with rrweb's recorder in the page, and only for origins the app lists ([0019](/architecture/decisions/0019-web-pages-recorded-with-rrweb)).
 
 ## How this section is organized
 

@@ -31,10 +31,11 @@ for (const event of wireframeEvents)
 
 ## What works so far
 
-Everything on the [rrweb mapping](../../specs/format/rrweb-mapping.md) page: every event, every wireframe type and every style property, taps, and the first finger of a touch.
+Everything on the [rrweb mapping](../../specs/format/rrweb-mapping.md) page except web views: every other event, every other wireframe type and every style property, taps, and the first finger of a touch.
 
 Not done:
 
+- Web views ([feature 004](../../specs/features/004-web-views.md)). A `web` wireframe is drawn as a placeholder with no label, as for any type the converter does not know, and `rrmobile/web@1` events pass through.
 - The look of placeholders, empty images and controls that hold nothing is the converter's own choice. The format has not designed it yet. A control that holds what the device showed is drawn as the device drew it, and a round progress indicator that shows no amount turns.
 - `rrmobile/keyboard@1` and `rrmobile/lifecycle@1` pass through and draw nothing.
 
