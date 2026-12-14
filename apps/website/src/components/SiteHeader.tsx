@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronDown, GitBranch, Menu, X } from 'lucide-react'
+import { ChevronDown, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 
+import { GitHubMark } from './GitHubMark.tsx'
 import { PlatformMark } from './PlatformMark.tsx'
 import { Logo } from './Logo.tsx'
 import { ThemeSwitch } from './ThemeSwitch.tsx'
@@ -49,16 +50,20 @@ export function SiteHeader() {
           <a href={docs.home} className={navLink}>
             Docs
           </a>
-          {site.repoUrl ? (
-            <a href={site.repoUrl} className={`${navLink} flex items-center gap-1.5`}>
-              <GitBranch className="size-4" aria-hidden />
-              GitHub
-            </a>
-          ) : null}
         </div>
 
         <div className="ml-auto flex items-center gap-1.5">
           <ThemeSwitch />
+          {site.repoUrl ? (
+            <a
+              href={site.repoUrl}
+              className="flex size-9 items-center justify-center gap-2 rounded-full text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:w-auto sm:border sm:border-slate-200 sm:px-3.5 sm:text-sm sm:font-semibold sm:text-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white sm:dark:border-slate-700 sm:dark:text-slate-200"
+            >
+              <GitHubMark className="size-[1.1rem] sm:size-4" />
+              <span className="max-sm:sr-only">Star us</span>
+              <span className="sr-only"> on GitHub</span>
+            </a>
+          ) : null}
           <a href="/#demo" className="button-primary hidden px-4 py-2 sm:inline-flex">
             Try the demo
           </a>

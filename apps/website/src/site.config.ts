@@ -19,7 +19,7 @@ export const site = {
   url: 'https://www.rrmobile.io',
   tagline: 'Session replay for mobile apps',
   /** The GitHub repo. Links to it are left out while this is null. */
-  repoUrl: null as string | null,
+  repoUrl: 'https://github.com/rrmobile-io/rrmobile' as string | null,
 }
 
 /**

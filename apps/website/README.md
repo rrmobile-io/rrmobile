@@ -1,6 +1,6 @@
 # website
 
-The public site at www.rrmobile.io: a landing page in the spirit of rrweb.com, one page per platform, the spec site under `/docs` and a live demo of the Android example app. Built with TanStack Start and prerendered to static files for GitHub Pages.
+The public site at www.rrmobile.io: a landing page in the spirit of rrweb.com, one page per platform, the spec site under `/docs` and a live demo of the example apps. Built with TanStack Start and prerendered to static files for GitHub Pages.
 
 ## Run it
 

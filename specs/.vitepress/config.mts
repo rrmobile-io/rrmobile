@@ -30,6 +30,7 @@ export default defineConfig({
     sidebar: buildSidebar(pages, isBuild),
     outline: [2, 3],
     search: { provider: 'local' },
+    socialLinks: [{ icon: 'github', link: 'https://github.com/rrmobile-io/rrmobile' }],
   },
   vite: {
     // Writes llms.txt, llms-full.txt and a Markdown copy of each page.
