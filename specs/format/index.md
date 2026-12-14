@@ -19,7 +19,7 @@ The wireframe format is the central contract of rrmobile. Every SDK emits it, an
 
 ## Fixed by decisions
 
-1. The format MUST describe UI as structure and MUST NOT carry pixels ([0016](/architecture/decisions/0016-vector-drawings-by-their-paths)). The one exception is a small one-color picture on iOS ([0022](/architecture/decisions/0022-small-one-color-pictures-on-ios)).
+1. The format MUST describe UI as structure and MUST NOT carry pixels ([0016](/architecture/decisions/0016-vector-drawings-by-their-paths)). The one exception is a small one-color picture on iOS ([0023](/architecture/decisions/0023-small-one-color-pictures-on-ios)).
 2. The format MUST be convertible to rrweb events ([0003](/architecture/decisions/0003-wireframe-format-and-converter)).
 3. The format MUST be the same on every platform ([0002](/architecture/decisions/0002-no-shared-code)).
 4. The format needs at least these kinds of wireframe:

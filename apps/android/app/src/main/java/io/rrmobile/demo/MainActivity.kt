@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.fragment.app.FragmentActivity
+import io.rrmobile.demo.sdk.DemoMode
 import io.rrmobile.demo.sdk.Recording
 
 // A FragmentActivity, so catalog row PLC-02 can show a fragment with AndroidFragment. It is a
@@ -12,8 +13,10 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // The website's live demo starts the app with a token in its launch intent.
+        val demo = DemoMode.begin(intent)
         setContent {
-            RrmobileApp()
+            RrmobileApp(openShop = demo)
         }
     }
 

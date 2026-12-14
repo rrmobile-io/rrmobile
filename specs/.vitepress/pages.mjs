@@ -8,14 +8,19 @@ import path from 'node:path'
 // Sidebar groups, in display order: [directory relative to specs/, label].
 const GROUPS = [
   ['', 'Overview'],
+  ['guide', 'Getting started'],
+  ['features', 'Features'],
   ['architecture', 'Architecture'],
   ['architecture/decisions', 'Decisions'],
   ['format', 'Wireframe format'],
   ['api', 'SDK API'],
   ['platforms', 'Platforms'],
-  ['features', 'Features'],
   ['conformance', 'Conformance'],
 ]
+
+// Directories whose pages are internal: in the repo and the local preview, never published,
+// whatever their status (decision 0022).
+const INTERNAL = ['architecture/decisions']
 
 /** Reads top-level `key: value` pairs from a page's frontmatter. */
 export function readFrontmatter(file) {
@@ -45,14 +50,16 @@ export function scanPages(srcDir) {
         const isIndex = entry.name === 'index.md'
         // A page with no status counts as a draft, so nothing is published by accident.
         const status = (fm.status || 'draft').split(/\s/)[0]
+        const dir = path.posix.dirname(rel) === '.' ? '' : path.posix.dirname(rel)
         pages.push({
           rel,
-          dir: path.posix.dirname(rel) === '.' ? '' : path.posix.dirname(rel),
+          dir,
           title: fm.title || rel,
           status,
           order: isIndex ? 0 : Number(fm.order) || 100,
           isTemplate: entry.name.startsWith('_'),
           isDraft: status === 'draft',
+          isInternal: INTERNAL.some((internal) => dir === internal || dir.startsWith(internal + '/')),
         })
       }
     }
@@ -61,9 +68,9 @@ export function scanPages(srcDir) {
   return pages.sort((a, b) => a.order - b.order || a.rel.localeCompare(b.rel))
 }
 
-/** Pages left out of the site: templates always, drafts only in a build. */
+/** Pages left out of the site: templates always, drafts and internal pages only in a build. */
 export function hiddenPages(pages, isBuild) {
-  return pages.filter((p) => p.isTemplate || (isBuild && p.isDraft)).map((p) => p.rel)
+  return pages.filter((p) => p.isTemplate || (isBuild && (p.isDraft || p.isInternal))).map((p) => p.rel)
 }
 
 function linkFor(rel) {
@@ -81,7 +88,7 @@ export function buildSidebar(pages, isBuild) {
     .map((dir) => [dir, dir])
   return [...GROUPS, ...extra]
     .map(([dir, text]) => ({
-      text,
+      text: INTERNAL.includes(dir) ? `${text} (internal)` : text,
       items: visible
         .filter((p) => p.dir === dir)
         .map((p) => ({

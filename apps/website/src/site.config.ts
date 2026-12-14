@@ -29,7 +29,10 @@ export const site = {
 export const collectorUrl: string = (import.meta.env?.VITE_COLLECTOR_URL as string | undefined) ?? 'https://collector.rrmobile.io'
 
 export const appetize = {
-  /** The Appetize app's public key. The demo is off while this is null. `VITE_APPETIZE_PUBLIC_KEY` sets it in a build. */
+  /**
+   * The Appetize app's public key. The demo is off while this is null. `VITE_APPETIZE_PUBLIC_KEY` sets it in a
+   * build; the website workflow takes it from the repository variable `APPETIZE_PUBLIC_KEY_ANDROID`.
+   */
   publicKey: ((import.meta.env?.VITE_APPETIZE_PUBLIC_KEY as string | undefined) || null) as string | null,
   device: 'pixel7',
   /** `window` for Appetize's Free plan; `embed` once a plan that allows embedding is bought. */
@@ -39,7 +42,7 @@ export const appetize = {
 export const demo = {
   enabled: true,
   /** How long a demo records. The app stops at the same length. */
-  seconds: 60,
+  seconds: 30,
   /** How long the page waits for the first events before it gives up. */
   giveUpSeconds: 120,
   /** When the page says the visitor may be in Appetize's queue. */
@@ -85,15 +88,19 @@ export function platformBySlug(slug: string): Platform | undefined {
   return platforms.find((platform) => platform.slug === slug)
 }
 
-/** Pages of the spec site, which is published under /docs. Only accepted pages are published. */
+/**
+ * Pages of the spec site, which is published under /docs. Only accepted pages are published,
+ * and never the decisions, which are internal (decision 0022).
+ */
 export const docs = {
   home: '/docs/',
-  masking: '/docs/architecture/decisions/0007-default-masking',
-  structure: '/docs/architecture/decisions/0016-vector-drawings-by-their-paths',
-  format: '/docs/architecture/decisions/0003-wireframe-format-and-converter',
-  delivery: '/docs/architecture/decisions/0005-callback-and-uploader-plugins',
+  start: '/docs/guide/',
+  install: '/docs/guide/install',
+  masking: '/docs/guide/android#privacy',
+  structure: '/docs/guide/#how-it-works',
+  format: '/docs/guide/replay',
+  delivery: '/docs/guide/android#start-recording',
   webViews: '/docs/features/004-web-views',
   controls: '/docs/features/002-controls-as-they-look',
   vectors: '/docs/features/001-vector-drawings',
-  decisions: '/docs/architecture/decisions/',
 }

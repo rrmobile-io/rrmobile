@@ -25,7 +25,7 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 - Each SDK builds with its platform's own tool: Gradle, Swift Package Manager, Flutter, pnpm. Do not add Turborepo, Nx, Bazel or wrapper `package.json` files around native projects.
 - The iOS `Package.swift` lives at the repo root. Plain version tags such as `1.2.0` are iOS releases; every other component uses a prefixed tag such as `android-v1.2.0`. Never create or push a tag unless asked.
 - Example apps live in `apps/` and follow `apps/README.md`. An app uses its SDK from `sdks/` by local path and never contains SDK logic.
-- `apps/website` is the public site at www.rrmobile.io, not an example app. It links only to accepted spec pages.
+- `apps/website` is the public site at www.rrmobile.io, not an example app. It links only to published spec pages: accepted, and not decisions.
 - `apps/collector-service` is an internal tool, not an example app. It receives recordings, runs the converter from `sdks/converter` and shows them in an admin UI. No SDK may depend on the service.
 - Plans, task lists, research and notes are not kept in this repo. Never add them, in `specs/` or in a folder of their own; ask the project owner where they go.
 - Only the project owner changes a spec's `status` from `draft` to `accepted`.
@@ -47,9 +47,10 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 
 ```
 specs/          source of truth, and the source of the docs site (VitePress)
+  guide/                    getting started, platforms, install and integration, for people who use rrmobile
   principles.md             rules that never bend
   open-questions.md         undecided things; check before building
-  architecture/             overview and decision records
+  architecture/             overview and decision records; the decisions are internal and never published
   format/                   the wireframe format every SDK emits
   api/                      public SDK API contract
   platforms/                per-platform rules and scope
@@ -67,7 +68,7 @@ apps/           example apps for testing the SDKs, one folder per platform or <p
 - This repo uses pnpm. Do not use npm or yarn, and do not commit a `package-lock.json` or `yarn.lock`. pnpm installs no version published less than a day ago (`minimumReleaseAge` in `pnpm-workspace.yaml`); wait a day for a new release rather than lowering it.
 - In a fresh clone, or right after `git init`, turn the git hooks on before your first commit: `git config core.hooksPath .githooks`. `pnpm install` also does this. Git does not do it by itself, and until it is done no commit is checked.
 - `pnpm install` once, then `pnpm docs:dev` to preview the spec site with drafts included.
-- `pnpm docs:build` builds the publishable site. Pages with `status: draft` are left out.
+- `pnpm docs:build` builds the publishable site. Pages with `status: draft` and the decisions in `specs/architecture/decisions/` are left out.
 - `pnpm format` formats all Markdown files with Prettier; `pnpm format:check` only reports them.
 - `pnpm rrweb:check` compares `specs/api/rrweb-parity.md` with rrweb's recording interface and reports a newer rrweb release. It needs network access.
 - Android SDK, from `sdks/android`, with Android Studio's JDK as `JAVA_HOME`: `./gradlew :recorder:assembleDebug` builds it, `./gradlew :recorder:testDebugUnitTest` runs the unit tests, and `./gradlew :recorder:connectedDebugAndroidTest` runs the instrumented tests on every connected device or emulator. The uploader is the module `:uploader`, with the same three tasks.

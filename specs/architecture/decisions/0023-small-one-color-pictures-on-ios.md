@@ -1,11 +1,11 @@
 ---
-title: "0022: On iOS, a small one-color picture is recorded with its pixels"
+title: "0023: On iOS, a small one-color picture is recorded with its pixels"
 description: The iOS SDK records a picture that its toolkit draws in one color, and that is no larger than 24 by 24 points, as a PNG in a data URL, because SwiftUI keeps no path for most icons; every other picture stays without pixels.
 status: accepted
 date: 2026-12-14
 ---
 
-# 0022: On iOS, a small one-color picture is recorded with its pixels
+# 0023: On iOS, a small one-color picture is recorded with its pixels
 
 This record narrows rules 1 and 5 of [decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths) for the iOS SDK. The rest of 0016 stands.
 

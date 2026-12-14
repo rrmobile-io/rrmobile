@@ -9,7 +9,7 @@ platforms: [ios]
 
 ## Purpose
 
-SwiftUI draws most icons from a decoded picture in one color, and keeps no path for them, so a replay of an iOS app shows an empty box wherever the app showed an icon. [Decision 0022](/architecture/decisions/0022-small-one-color-pictures-on-ios) lets the iOS SDK record such a picture with its pixels when it is small. Every other picture stays without pixels.
+SwiftUI draws most icons from a decoded picture in one color, and keeps no path for them, so a replay of an iOS app shows an empty box wherever the app showed an icon. [Decision 0023](/architecture/decisions/0023-small-one-color-pictures-on-ios) lets the iOS SDK record such a picture with its pixels when it is small. Every other picture stays without pixels.
 
 ## Behavior
 

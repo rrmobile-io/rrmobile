@@ -83,14 +83,15 @@ object Routes {
  * to it as the screen name. The shop names its own screens (see ShopFlow).
  */
 @Composable
-fun AppNavHost() {
+fun AppNavHost(openShop: Boolean = false) {
     val navController = rememberNavController()
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val openSettings = { showSettings = true }
     val goBack: () -> Unit = { navController.popBackStack() }
 
 
-    NavHost(navController = navController, startDestination = Routes.Home) {
+    // The website's demo starts on the shop, so its replay never shows home first.
+    NavHost(navController = navController, startDestination = if (openShop) Routes.Shop else Routes.Home) {
         composable(Routes.Home) {
             HomeScreen(
                 onOpenShop = { navController.navigate(Routes.Shop) },
@@ -100,7 +101,14 @@ fun AppNavHost() {
         }
         composable(Routes.Shop) {
             ShopFlow(
-                onExit = goBack,
+                // When the shop is the first screen, as in the website's demo, leaving it opens home.
+                onExit = {
+                    if (navController.previousBackStackEntry != null) {
+                        navController.popBackStack()
+                    } else {
+                        navController.navigate(Routes.Home) { popUpTo(Routes.Shop) { inclusive = true } }
+                    }
+                },
                 onOpenSettings = openSettings,
             )
         }

@@ -17,6 +17,7 @@ The Android example app, for testing `sdks/android`. Its application ID is `io.r
 | Settings sheet | Light, dark and system theme; the expressive theme; dynamic color; right-to-left layout; font scale                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | SDK panel      | The state of the recording, with the pause, resume, stop and start buttons of SDK-01, a custom event button, and a button that opens the SDK controls section                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Recording      | The app records itself from the moment it starts and sends the recording to the collector service. See [Recording](#recording)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Demo mode      | Started by the website's live demo with a token: the app opens the shop, tags its recording with the token and stops after 30 seconds. See [Demo mode](#demo-mode)                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 Log-in is pretend: any email with an @ and a password of 6 or more characters works, and the shop then shows the same fake customer. The bag starts with two items, so checkout can be tried at once. At payment, "Use the test card" fills the well-known test number 4242 4242 4242 4242. No order is sent anywhere.
 
@@ -122,11 +123,29 @@ All of it goes through one object, `sdk/Recording.kt`, or is a marker on a view,
 | Unmasked input       | The promo code field of the bag carries `rrUnmask` (decision 16). Every other input is masked, which is the SDK's default                                                                                                                                                                                                                                                                     |
 | Masked text          | The address and the card on the review step of the checkout carry `rrMask`. The profile's personal details carry no marker on purpose: only keyword and pattern masking can hide them                                                                                                                                                                                                         |
 | Blocked views        | The live event log (SDK-05) and the rates of the stress test (SDK-07) carry `rrBlock`. They change because of events, so recording them would add events without end                                                                                                                                                                                                                          |
+| Demo token           | In demo mode, `Recording.joinDemo` adds `demo` with the website's token to the recording's metadata ([Demo mode](#demo-mode))                                                                                                                                                                                                                                                                 |
 | Custom events        | `add-to-bag` from the product page and `order-placed` from the checkout, and `demo-event` from the SDK controls                                                                                                                                                                                                                                                                               |
 | Web view             | The web view of PLC-03 is a `RecordedWebView` with `Recording.webViewOptions`, which lists the two origins of the bundled pages. The page and the frame inside it are recorded with rrweb. PLC-10 shows https://example.com with `Recording.websiteOptions`, which lists that origin only, so iana.org, where its link goes, is not recorded. The shop's size guide stays a `web` placeholder |
 | Errors               | `errorHandler` writes the SDK's errors to the log under `rrmobile-app` and shows the last one in the SDK panel                                                                                                                                                                                                                                                                                |
 
 The API key the app sends, `public_key_android_compose`, is made up. The collector service stores it and does not check it.
+
+### Demo mode
+
+The live demo of www.rrmobile.io runs this app in Appetize, an emulator in the browser. The website passes the app a one-time token as the launch parameter `rrmobileDemo`, which Appetize hands to the app as a string extra on its launch intent. `sdk/DemoMode.kt` reads it in `MainActivity`:
+
+1. A token is 32 lowercase hex characters. Any other value is ignored, and without the extra the app is unchanged.
+2. With a token, the app opens the shop and puts the token in the recording's metadata as `demo`, through the uploader's `addMeta`. The website finds the visitor's own replay by it, and only the page that holds the token can.
+3. After 30 seconds the app stops recording and says "Time's up. Your replay is on www.rrmobile.io." The visitor can go on using the app; nothing more is recorded. The website's config holds the same length, so a change to one changes both.
+4. When the app starts again with the same token, as when the emulator restarts it, it records a new recording with that token.
+
+To try it without the website, start the app with a token of your own:
+
+```bash
+adb shell am start -n io.rrmobile.demo/.MainActivity --es rrmobileDemo 0123456789abcdef0123456789abcdef
+```
+
+The demo build is the release build, made with `COLLECTOR_URL=https://collector.rrmobile.io`.
 
 ### Exporting a session
 
