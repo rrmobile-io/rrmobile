@@ -29,7 +29,19 @@ internal class WebOrigins private constructor(private val rules: List<Rule>) {
         }
     }
 
+    /**
+     * Whether [origins], as a frame's script sent them, is a list of origins that are all listed:
+     * the origins of the pages around the frame. A frame with no such list is not recorded.
+     */
+    fun matchesAll(origins: Any?): Boolean {
+        val list = origins as? List<*> ?: return false
+        return list.isNotEmpty() && list.size <= MAX_AROUND && list.all { it is String && matches(it) }
+    }
+
     companion object {
+        /** More pages around a frame than any page has. */
+        private const val MAX_AROUND = 16
+
         /** The rules, or the reason the list cannot be used (specs/api/web-views.md#options). */
         fun parse(origins: Set<String>): Result<WebOrigins> {
             if (origins.isEmpty()) return Result.failure(IllegalArgumentException("allowedOrigins must not be empty"))

@@ -208,7 +208,8 @@ internal object WebViewRegistry {
         }
         val message = Json.read(data) as? Map<*, *> ?: return
         when (message["t"]) {
-            "hello" -> if (isMainFrame) hello(entry, proxy) else frame(entry, proxy)
+            // A frame with a page of another origin around it is not recorded (feature 004, rule 4).
+            "hello" -> if (isMainFrame) hello(entry, proxy) else if (entry.origins.matchesAll(message["a"])) frame(entry, proxy)
             "error" -> {
                 val text = message["m"] as? String ?: "A recorded page reported an error"
                 if (entry.reported.add(text)) report(IllegalStateException(text))
