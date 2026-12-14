@@ -91,11 +91,11 @@ In rrweb each of these is a CSS selector. A mobile UI has no CSS, so in rrmobile
 
 ## Metadata
 
-| Option       | Type    | Default | Meaning                                                                                 |
-| ------------ | ------- | ------- | --------------------------------------------------------------------------------------- |
-| `includePii` | boolean | `false` | Put the device model and the user's language in every [meta event](/format/events#meta) |
+| Option       | Type    | Default | Meaning                                                         |
+| ------------ | ------- | ------- | --------------------------------------------------------------- |
+| `includePii` | boolean | `false` | Put the device model in every [meta event](/format/events#meta) |
 
-`includePii` is rrmobile's own as a recorder option. The name comes from `@rrweb/browser-client`, which uses it for the same kind of data. Without it, neither value reaches `emit`.
+`includePii` is rrmobile's own as a recorder option. The name comes from `@rrweb/browser-client`, which uses it for the same kind of data. Without it, the device model does not reach `emit`. The user's language is in every meta event, with and without it.
 
 ## Sampling
 

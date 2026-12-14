@@ -9,4 +9,12 @@
 
 GOOGLE_MAPS_API_KEY =
 
+// Where recordings are sent: the collector service of this repo, which a simulator reaches at
+// localhost. A phone needs the development machine's address on the local network; set it in
+// Secrets.xcconfig too. Two slashes start a comment in this file, so they are written as /$()/:
+//
+//     COLLECTOR_URL = http:/$()/192.168.1.20:4100
+
+COLLECTOR_URL = http:/$()/localhost:4100
+
 #include? "Secrets.xcconfig"

@@ -98,7 +98,7 @@ The fields of `rrmobile`:
 | `locale`          | string | no       | The user's language, as a BCP 47 tag such as `en-US`                 |
 | `fonts`           | object | no       | The font the device draws each font family with. See [Fonts](#fonts) |
 
-1. `deviceModel` and `locale` are personal data. An SDK MUST leave them out unless the `includePii` [option](/api/options#metadata) is on.
+1. `deviceModel` is personal data. An SDK MUST leave it out unless the `includePii` [option](/api/options#metadata) is on. `locale` is sent with and without it.
 2. The meta event carries nothing that identifies the user. A user ID is the uploader's business ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)).
 3. A platform MAY add fields of its own to `rrmobile`. Its [platform page](/platforms/android) lists them.
 

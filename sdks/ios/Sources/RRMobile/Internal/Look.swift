@@ -1,0 +1,218 @@
+import UIKit
+
+/// A cheap look at the UI that says whether anything may have changed since the last one
+/// (specs/platforms/ios.md#how-the-ui-is-observed). It reads no display list: for a hosting view it
+/// takes the time the view last drew, and for a UIKit view what the reading would read from it.
+/// Main thread only.
+enum Look {
+    /// Where a hosting view keeps the time it last drew, on the releases the list paths were tested on.
+    static let drawTimePaths: [[String]] = [
+        ["_base", "lastRenderTime", "seconds"],
+        ["lastRenderTime", "seconds"],
+    ]
+
+    /// A number that differs from the last one when something on the screen may have changed.
+    static func signature(of windows: [UIWindow], key: UIWindow) -> Int {
+        var hasher = Hasher()
+        hasher.combine(key.traitCollection.userInterfaceStyle.rawValue)
+        hasher.combine(key.effectiveUserInterfaceLayoutDirection.rawValue)
+        for window in windows {
+            add(window.frame.origin, to: &hasher)
+            add(window, to: &hasher)
+        }
+        return hasher.finalize()
+    }
+
+    /// Takes from a view all that `TreeReader.view` reads from it, so that a reading that would differ
+    /// has a look that differs. `LookTests` holds the two together.
+    private static func add(_ view: UIView, to hasher: inout Hasher) {
+        hasher.combine(ObjectIdentifier(view))
+        // The reading leaves out a view that is hidden, with everything in it.
+        guard !view.isHidden, view.alpha > 0.01 else { return }
+        let layer = view.layer
+        let bounds = view.bounds
+        add(view.center, to: &hasher)
+        add(bounds.origin, to: &hasher)
+        hasher.combine(bounds.width)
+        hasher.combine(bounds.height)
+        add(layer.anchorPoint, to: &hasher)
+        hasher.combine(view.alpha)
+        let transform = view.transform
+        if !transform.isIdentity {
+            hasher.combine(transform.a)
+            hasher.combine(transform.b)
+            hasher.combine(transform.c)
+            hasher.combine(transform.d)
+            hasher.combine(transform.tx)
+            hasher.combine(transform.ty)
+        }
+        // Colors are read as they are in the view's own appearance, light or dark.
+        hasher.combine(view.traitCollection.userInterfaceStyle.rawValue)
+        if let color = layer.backgroundColor { hasher.combine(color) }
+        if let color = layer.borderColor { hasher.combine(color) }
+        hasher.combine(layer.borderWidth)
+        hasher.combine(layer.cornerRadius)
+        if layer.cornerRadius > 0 {
+            hasher.combine(layer.maskedCorners.rawValue)
+        } else if #available(iOS 26.0, *) {
+            for corner in [UIRectCorner.topLeft, .topRight, .bottomRight, .bottomLeft] {
+                hasher.combine(view.effectiveRadius(corner: corner))
+            }
+        }
+        hasher.combine(layer.masksToBounds)
+        hasher.combine(layer.shadowOpacity)
+        if layer.shadowOpacity > 0 {
+            if let color = layer.shadowColor { hasher.combine(color) }
+            hasher.combine(layer.shadowOffset.width)
+            hasher.combine(layer.shadowOffset.height)
+            hasher.combine(layer.shadowRadius)
+        }
+        hasher.combine(layer.compositingFilter != nil)
+        // A layer for video or for the camera makes the view a placeholder.
+        hasher.combine(layer.sublayers?.count ?? 0)
+        if let identifier = view.accessibilityIdentifier { hasher.combine(identifier) }
+
+        if TreeReader.isHostingView(view) {
+            hasher.combine(drawTime(of: view))
+        } else if let label = view as? UILabel {
+            hasher.combine(label.attributedText)
+            hasher.combine(label.text)
+            hasher.combine(label.font)
+            hasher.combine(label.textColor)
+            hasher.combine(label.numberOfLines)
+            hasher.combine(label.textAlignment.rawValue)
+        } else if let field = view as? UITextField {
+            hasher.combine(field.text)
+            hasher.combine(field.placeholder)
+            hasher.combine(field.attributedPlaceholder)
+            hasher.combine(field.isFirstResponder)
+            hasher.combine(field.isSecureTextEntry)
+            hasher.combine(field.textContentType)
+            hasher.combine(field.keyboardType.rawValue)
+            hasher.combine(field.returnKeyType.rawValue)
+            hasher.combine(field.font)
+            hasher.combine(field.textColor)
+            hasher.combine(field.textAlignment.rawValue)
+        } else if let text = view as? UITextView {
+            hasher.combine(text.isEditable)
+            if text.isEditable {
+                hasher.combine(text.text)
+            } else {
+                hasher.combine(text.attributedText)
+                hasher.combine(text.textContainer.maximumNumberOfLines)
+            }
+            hasher.combine(text.isFirstResponder)
+            hasher.combine(text.isSecureTextEntry)
+            hasher.combine(text.textContentType)
+            hasher.combine(text.keyboardType.rawValue)
+            hasher.combine(text.returnKeyType.rawValue)
+            hasher.combine(text.font)
+            hasher.combine(text.textColor)
+        } else if let image = view as? UIImageView {
+            hasher.combine(image.image)
+            hasher.combine(image.contentMode.rawValue)
+            hasher.combine(image.isHighlighted)
+        } else if let toggle = view as? UISwitch {
+            hasher.combine(toggle.isOn)
+        } else if let slider = view as? UISlider {
+            hasher.combine(slider.value)
+            hasher.combine(slider.minimumValue)
+            hasher.combine(slider.maximumValue)
+        } else if let progress = view as? UIProgressView {
+            hasher.combine(progress.progress)
+        } else if let spinner = view as? UIActivityIndicatorView {
+            hasher.combine(spinner.isAnimating)
+            hasher.combine(spinner.hidesWhenStopped)
+        }
+        if let scroll = view as? UIScrollView {
+            let inset = scroll.adjustedContentInset
+            hasher.combine(inset.left)
+            hasher.combine(inset.top)
+        }
+        if let control = view as? UIControl { hasher.combine(control.state.rawValue) }
+        hasher.combine(view.tintColor)
+
+        for sub in view.subviews { add(sub, to: &hasher) }
+    }
+
+    /// The time a hosting view last drew. It stands still on a screen that does not change.
+    static func drawTime(of host: UIView) -> Double {
+        for path in drawTimePaths {
+            if case .value(let seconds) = Reflect.path(host, path), let seconds = seconds as? Double { return seconds }
+        }
+        // Not found: the view counts as drawn every time, so nothing it shows is missed.
+        return Date().timeIntervalSinceReferenceDate
+    }
+
+    private static func add(_ point: CGPoint, to hasher: inout Hasher) {
+        hasher.combine(point.x)
+        hasher.combine(point.y)
+    }
+}
+
+/// Calls `tick` at most once per `interval` while the main thread has work, and not at all while it
+/// has none: a screen nobody touches and nothing draws on costs nothing. Main thread only.
+final class Watcher {
+    private let interval: TimeInterval
+    /// Looks at the UI. True when it found something, which keeps the ticks coming.
+    private let tick: () -> Bool
+    private var observer: CFRunLoopObserver?
+    private var timer: Timer?
+    /// True while the main thread is awake for the watcher's own timer and for nothing else.
+    private var ownPass = false
+    private var quietTicks = 0
+    /// How many ticks in a row may find nothing before the timer stops. They cover what the queue still
+    /// holds back: a slider that has to stand still, the last position of a scroll.
+    private let patience: Int
+
+    init(interval: TimeInterval, tick: @escaping () -> Bool) {
+        self.interval = max(interval, 0.016)
+        self.tick = tick
+        patience = max(3, Int((0.6 / self.interval).rounded(.up)))
+    }
+
+    func start() {
+        guard observer == nil else { return }
+        // The main thread is about to sleep, so it has just done something: a touch, a timer, a frame.
+        let observer = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, true, .max) { [weak self] _, _ in
+            guard let self else { return }
+            if self.ownPass {
+                self.ownPass = false
+            } else {
+                self.poke()
+            }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+        self.observer = observer
+        poke()
+    }
+
+    func stop() {
+        if let observer { CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes) }
+        observer = nil
+        timer?.invalidate()
+        timer = nil
+    }
+
+    /// Something happened: look again soon.
+    func poke() {
+        quietTicks = 0
+        arm()
+    }
+
+    private func arm() {
+        guard timer == nil, observer != nil else { return }
+        let timer = Timer(timeInterval: interval, repeats: false) { [weak self] _ in self?.fired() }
+        timer.tolerance = interval / 10
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    private func fired() {
+        timer = nil
+        guard observer != nil else { return }
+        ownPass = true
+        quietTicks = tick() ? 0 : quietTicks + 1
+        if quietTicks < patience { arm() }
+    }
+}

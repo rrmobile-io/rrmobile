@@ -21,7 +21,9 @@ internal interface RecorderPort {
 internal class Platform(
     /** The application ID. */
     val appId: String,
-    /** `visitor`, `timezone`, `language`, `screenWidth`, `screenHeight` and `devicePixelRatio`. Read only with `includePii`. */
+    /** The app's first locale, such as `en-US`. */
+    val language: () -> String?,
+    /** `visitor`, `timezone`, `screenWidth`, `screenHeight` and `devicePixelRatio`. Read only with `includePii`. */
     val personal: () -> Map<String, Any>,
 )
 
@@ -57,6 +59,8 @@ internal class Uploader(
     private var run: Run? = null
     /** Custom events and annotations added before the recorder's first full snapshot. */
     private val waiting = ArrayList<Event>()
+    /** True from the app's `stop` until the next `start`. A call made then is not kept. */
+    private var stopped = false
 
     fun start(options: UploaderOptions, platform: Platform) {
         problem(options)?.let {
@@ -71,6 +75,7 @@ internal class Uploader(
                 return
             }
             this.run = run
+            stopped = false
         }
         val stopRecorder = recorder.record(options.record) { event, isCheckout -> emitted(run, event, isCheckout) }
         val stale = synchronized(lock) {
@@ -81,7 +86,17 @@ internal class Uploader(
         if (stale) stopRecorder()
     }
 
-    fun stop(resetRecordingId: Boolean) = stop(resetRecordingId, keepWaiting = false)
+    fun stop(resetRecordingId: Boolean) {
+        stop(resetRecordingId, keepWaiting = false)
+        synchronized(lock) { stopped = true }
+    }
+
+    /** Keeps a call made before the recording is ready. Called with the lock held. */
+    private fun keep(event: Event) {
+        if (stopped) return
+        while (waiting.size >= MOST_WAITING) waiting.removeAt(0)
+        waiting += event
+    }
 
     private fun stop(resetRecordingId: Boolean, keepWaiting: Boolean) {
         val run = synchronized(lock) {
@@ -104,7 +119,7 @@ internal class Uploader(
     fun addCustomEvent(tag: String, payload: Any?) {
         synchronized(lock) {
             if (run?.ready != true) {
-                waiting += custom(tag, copy(payload), now())
+                keep(custom(tag, copy(payload), now()))
                 return
             }
         }
@@ -119,7 +134,7 @@ internal class Uploader(
                     // A timeline marker with no text is ignored, as the recorder ignores it.
                     is Annotation.TimelineMarker -> if (annotation.text.isEmpty()) return else linkedMapOf<String, Any?>("type" to "timelineMarker", "text" to annotation.text)
                 }
-                waiting += Event(EVENT_ANNOTATION, data, now())
+                keep(Event(EVENT_ANNOTATION, data, now()))
                 return
             }
         }
@@ -183,7 +198,7 @@ internal class Uploader(
         val id = recordingId()
         val addresses = Addresses.of(options.serverUrl, id, options.publicApiKey) ?: return false
         run.transport = Transport(
-            client(), addresses, options.publicApiKey, options.maxQueueBytes, timing, timer, log,
+            client(), options.allowedRedirects, addresses, options.publicApiKey, options.maxQueueBytes, timing, timer, log,
             onLoss = { report(options, IllegalStateException("The upload queue holds ${options.maxQueueBytes} bytes. Events are dropped until it has been sent.")) },
             onRoom = {
                 try {
@@ -197,7 +212,11 @@ internal class Uploader(
 
         val payload = linkedMapOf<String, Any?>("domain" to run.platform.appId, "includePii" to options.record.includePii)
         if (!addresses.idInAddress) payload["recordingId"] = id
-        if (options.record.includePii) payload.putAll(run.platform.personal())
+        // In the order of the spec's table: the language comes after the time zone.
+        val personal = if (options.record.includePii) run.platform.personal() else emptyMap()
+        for (name in listOf("visitor", "timezone")) personal[name]?.let { payload[name] = it }
+        run.platform.language()?.let { payload["language"] = it }
+        for ((name, value) in personal) if (name !in payload) payload[name] = value
         payload.putAll(options.meta)
         payload["recordVersion"] = VERSION
         run.recordingMeta = custom("recording-meta", payload, timestamp)
@@ -233,6 +252,9 @@ internal class Uploader(
     companion object {
         /** One version number for the recorder and the uploader (decision 0014). The recorder's is in Recorder.kt. */
         const val VERSION = "0.1.0"
+
+        /** The most calls that are kept before the recording is ready. The oldest goes first. */
+        const val MOST_WAITING = 1000
 
         private const val EVENT_FULL_SNAPSHOT = 2
         private const val EVENT_META = 4

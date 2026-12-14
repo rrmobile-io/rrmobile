@@ -1,0 +1,105 @@
+import Foundation
+
+/// Masks what was read, on the SDK's queue, before anything reaches `emit` (specs/api/privacy.md).
+/// Blocking is decided while the UI is read, so that nothing of a blocked view is read at all.
+struct Privacy {
+    let options: RecordOptions
+    private let keywords: Set<String>
+
+    init(options: RecordOptions) {
+        self.options = options
+        keywords = Set(options.maskTextKeywords.map { $0.lowercased() })
+    }
+
+    func apply(to node: Node) {
+        switch node.type {
+        case .text: maskText(node)
+        case .input: maskInput(node)
+        default: break
+        }
+        for child in node.children { apply(to: child) }
+    }
+
+    private func maskText(_ node: Node) {
+        guard let text = node.text, !text.isEmpty else { return }
+        let masks = node.maskDecision ?? (matchesKeyword(node.identifier) || matchesPattern(text))
+        guard masks else { return }
+        let info = ViewInfo(kind: .text, inputKind: nil, isPassword: false, identifier: node.identifier)
+        let masked = options.maskTextFn?(text, info) ?? Privacy.maskText(text)
+        guard masked != text else { return }
+        if masked.utf16.count != text.utf16.count {
+            node.lineBreaks = nil
+            node.spans = nil
+        }
+        node.text = masked
+        node.masked = true
+    }
+
+    private func maskInput(_ node: Node) {
+        guard let value = node.value, !value.isEmpty else { return }
+        let kind = node.inputKind ?? .text
+        let masks = node.isPassword
+            || (node.maskDecision ?? (options.maskAllInputs || options.maskInputOptions[kind] == true))
+        guard masks else { return }
+        let info = ViewInfo(kind: .input, inputKind: node.isPassword ? nil : kind, isPassword: node.isPassword, identifier: node.identifier)
+        let masked = options.maskInputFn?(value, info) ?? Privacy.maskInput(value)
+        guard masked != value else { return }
+        node.value = masked
+        node.masked = true
+    }
+
+    func matchesKeyword(_ identifier: String?) -> Bool {
+        guard let identifier, !keywords.isEmpty else { return false }
+        return Privacy.words(of: identifier).contains { keywords.contains($0) }
+    }
+
+    func matchesPattern(_ text: String) -> Bool {
+        let range = NSRange(text.startIndex..., in: text)
+        return options.maskTextPatterns.contains { $0.firstMatch(in: text, range: range) != nil }
+    }
+
+    /// `*` for every character that is not white space. The length in UTF-16 units stays the same,
+    /// so line breaks and spans still fit.
+    static func maskText(_ text: String) -> String {
+        var out = ""
+        for character in text {
+            if character.isWhitespace || character == "\u{FFFC}" {
+                out.append(character)
+            } else {
+                out += String(repeating: "*", count: character.utf16.count)
+            }
+        }
+        return out
+    }
+
+    /// One `*` per character.
+    static func maskInput(_ value: String) -> String {
+        String(repeating: "*", count: value.count)
+    }
+
+    /// The words of an identifier, in lower case: a run of letters or a run of digits, and inside a run
+    /// of letters a capital after a small letter starts a new word (specs/api/privacy.md#words-of-an-identifier).
+    static func words(of identifier: String) -> [String] {
+        var words: [String] = []
+        var current = ""
+        var previous: Character?
+        func end() {
+            if !current.isEmpty { words.append(current.lowercased()) }
+            current = ""
+        }
+        for character in identifier {
+            if character.isLetter {
+                if let previous, previous.isNumber || (previous.isLowercase && character.isUppercase) { end() }
+                current.append(character)
+            } else if character.isNumber {
+                if let previous, previous.isLetter { end() }
+                current.append(character)
+            } else {
+                end()
+            }
+            previous = character
+        }
+        end()
+        return words
+    }
+}

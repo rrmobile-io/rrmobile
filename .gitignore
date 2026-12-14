@@ -3,3 +3,6 @@ node_modules/
 specs/.vitepress/dist/
 specs/.vitepress/cache/
 .DS_Store
+# Swift Package Manager and Xcode, for the package at the repo root
+.swiftpm/
+.build/

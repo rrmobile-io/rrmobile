@@ -14,7 +14,7 @@ A replay shows an empty box wherever the app showed an icon, and apps show many 
 ## Behavior
 
 1. An SDK MUST record a vector drawing that its toolkit draws in an image as that image's [`vector`](/format/wireframes#drawings): its paths, their colors and outlines, and the groups that move, turn, scale or cut them.
-2. An SDK MUST NOT record pixels for any image. A picture that is not a vector drawing, such as a PNG or WebP file or a bitmap the app draws, stays an image with no `vector` and no `src`.
+2. An SDK MUST NOT record pixels for any image, except a small one-color picture on iOS ([feature 005](/features/005-small-one-color-pictures)). A picture that is not a vector drawing, such as a PNG or WebP file or a bitmap the app draws, stays an image with no `vector` and no `src`.
 3. An SDK MUST record the color an icon is tinted with as the drawing's `tint`, when the toolkit draws every path in that one color.
 4. An SDK MUST leave out `vector` when the drawing's path data is longer than 10,000 characters in all. The image is then an empty box, as before.
 5. An SDK SHOULD round the numbers in path data to two decimal places.

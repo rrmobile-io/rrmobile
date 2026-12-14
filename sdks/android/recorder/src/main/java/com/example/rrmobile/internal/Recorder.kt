@@ -448,10 +448,8 @@ internal class Recorder(
         map["density"] = application.resources.displayMetrics.density
         map["layoutDirection"] = if (configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) "rtl" else "ltr"
         DeviceFonts.get().takeIf { it.isNotEmpty() }?.let { map["fonts"] = it }
-        if (options.includePii) {
-            map["deviceModel"] = Build.MODEL.orEmpty()
-            map["locale"] = configuration.locales[0].toLanguageTag()
-        }
+        if (options.includePii) map["deviceModel"] = Build.MODEL.orEmpty()
+        map["locale"] = configuration.locales[0].toLanguageTag()
         return map
     }
 

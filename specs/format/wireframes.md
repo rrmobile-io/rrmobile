@@ -231,15 +231,16 @@ A view the user types into, or a picker that shows one chosen value.
 
 | Property | Type                 | Required | Meaning                                                                              |
 | -------- | -------------------- | -------- | ------------------------------------------------------------------------------------ |
-| `src`    | string               | no       | The URL of a network image                                                           |
+| `src`    | string               | no       | The URL of a network image, or a PNG `data:` URL of a small one-color picture        |
 | `fit`    | string               | no       | How the picture fills the box: `contain`, `cover` or `fill`. `contain` when left out |
 | `vector` | [drawing](#drawings) | no       | The paths of a vector drawing or of a drawing made in code                           |
 
 1. An image loaded from the network is recorded with its URL ([decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths)), after `transformImageUrlFn` has seen it ([Privacy](/api/privacy#image-urls)).
 2. A vector drawing, such as most icons, is recorded with `vector` ([decision 0016](/architecture/decisions/0016-vector-drawings-by-their-paths)), and so is what a view draws in code, such as a divider or a chart ([decision 0017](/architecture/decisions/0017-drawings-made-in-code)). See [Drawings](#drawings).
-3. Any other image has neither `src` nor `vector`: a PNG or WebP file bundled in the app, or a picture made at run time. The replay shows an empty image box of the same size and shape.
-4. An SDK MUST NOT put pixels in `src` or `vector`, in any encoding.
-5. An image has `src` or `vector`, never both.
+3. On iOS, a small picture that the toolkit draws in one color, such as most icons, is recorded with its pixels: `src` is `data:image/png;base64,` followed by the PNG file in Base64 ([decision 0022](/architecture/decisions/0022-small-one-color-pictures-on-ios), [feature 005](/features/005-small-one-color-pictures)). No other SDK records one.
+4. Any other image has neither `src` nor `vector`: a PNG or WebP file bundled in the app, or a picture made at run time. The replay shows an empty image box of the same size and shape.
+5. An SDK MUST NOT put pixels in `src` or `vector` in any other case, in any encoding.
+6. An image has `src` or `vector`, never both.
 
 #### Drawings
 

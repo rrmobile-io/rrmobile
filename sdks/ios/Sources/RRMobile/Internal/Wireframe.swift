@@ -1,0 +1,261 @@
+import CoreGraphics
+import Foundation
+
+func r1(_ value: CGFloat) -> Double { (Double(value) * 10).rounded() / 10 }
+func r2(_ value: CGFloat) -> Double { (Double(value) * 100).rounded() / 100 }
+func r3(_ value: Double) -> Double { (value * 1000).rounded() / 1000 }
+
+struct Shadow: Equatable {
+    var color: String
+    var offsetX: CGFloat
+    var offsetY: CGFloat
+    var blur: CGFloat
+
+    var json: JSONValue {
+        var out: [String: JSONValue] = ["color": .string(color), "blur": .number(r1(blur))]
+        if offsetX != 0 { out["offsetX"] = .number(r1(offsetX)) }
+        if offsetY != 0 { out["offsetY"] = .number(r1(offsetY)) }
+        return .object(out)
+    }
+}
+
+struct Gradient: Equatable {
+    var linear: Bool
+    var stops: [GradientStop]
+    var from = CGPoint.zero
+    var to = CGPoint.zero
+    var center = CGPoint.zero
+    var radius: CGFloat = 0
+
+    var json: JSONValue {
+        var out: [String: JSONValue] = [
+            "type": .string(linear ? "linear" : "radial"),
+            "stops": .array(stops.map { ["offset": .number(r2($0.offset)), "color": .string($0.color)] }),
+        ]
+        if linear {
+            out["from"] = [.number(r2(from.x)), .number(r2(from.y))]
+            out["to"] = [.number(r2(to.x)), .number(r2(to.y))]
+        } else {
+            out["center"] = [.number(r2(center.x)), .number(r2(center.y))]
+            out["radius"] = .number(r1(radius))
+        }
+        return .object(out)
+    }
+}
+
+struct GradientStop: Equatable {
+    var offset: CGFloat
+    var color: String
+}
+
+struct Transform: Equatable {
+    var rotation: Double = 0
+    var scaleX: Double = 1
+    var scaleY: Double = 1
+    var originX: Double = 0.5
+    var originY: Double = 0.5
+
+    var isIdentity: Bool { abs(rotation) < 0.01 && abs(scaleX - 1) < 0.001 && abs(scaleY - 1) < 0.001 }
+
+    var json: JSONValue {
+        var out: [String: JSONValue] = [:]
+        if abs(rotation) >= 0.01 { out["rotation"] = .number((rotation * 100).rounded() / 100) }
+        if abs(scaleX - 1) >= 0.001 { out["scaleX"] = .number((scaleX * 1000).rounded() / 1000) }
+        if abs(scaleY - 1) >= 0.001 { out["scaleY"] = .number((scaleY * 1000).rounded() / 1000) }
+        if abs(originX - 0.5) >= 0.001 { out["originX"] = .number((originX * 1000).rounded() / 1000) }
+        if abs(originY - 0.5) >= 0.001 { out["originY"] = .number((originY * 1000).rounded() / 1000) }
+        return .object(out)
+    }
+}
+
+/// The style of a wireframe (specs/format/wireframes.md#style). A property that is nil is left out.
+struct Style: Equatable {
+    var backgroundColor: String?
+    var opacity: Double?
+    var borderWidth: CGFloat?
+    var borderColor: String?
+    /// One number, or four: top left, top right, bottom right, bottom left.
+    var borderRadius: [CGFloat]?
+    var clip = false
+    var backgroundGradient: Gradient?
+    var shadow: Shadow?
+    var transform: Transform?
+
+    var color: String?
+    var fontSize: CGFloat?
+    var fontWeight: Int?
+    var italic: Bool?
+    var fontFamily: String?
+    var textAlign: String?
+    var lineHeight: CGFloat?
+    var letterSpacing: CGFloat?
+    var textDecoration: String?
+    var textShadow: Shadow?
+
+    var isEmpty: Bool { self == Style() }
+
+    /// - Parameter whole: the style of a whole wireframe, where a value equal to the format's default is left out.
+    ///   A span names every property it changes.
+    func json(whole: Bool = true) -> JSONValue? {
+        var out: [String: JSONValue] = [:]
+        if let backgroundColor { out["backgroundColor"] = .string(backgroundColor) }
+        if let opacity, opacity < 1 { out["opacity"] = .number((opacity * 100).rounded() / 100) }
+        if let borderWidth, borderWidth > 0 {
+            out["borderWidth"] = .number(r1(borderWidth))
+            if let borderColor { out["borderColor"] = .string(borderColor) }
+        }
+        if let borderRadius, borderRadius.contains(where: { $0 > 0 }) {
+            out["borderRadius"] = borderRadius.count == 4
+                ? .array(borderRadius.map { .number(r1($0)) })
+                : .number(r1(borderRadius[0]))
+        }
+        if clip { out["clip"] = true }
+        if let backgroundGradient { out["backgroundGradient"] = backgroundGradient.json }
+        if let shadow { out["shadow"] = shadow.json }
+        if let transform, !transform.isIdentity { out["transform"] = transform.json }
+
+        if let color, !(whole && color == "#000000") { out["color"] = .string(color) }
+        if let fontSize, !(whole && fontSize == 14) { out["fontSize"] = .number(r1(fontSize)) }
+        if let fontWeight, !(whole && fontWeight == 400) { out["fontWeight"] = .number(Double(fontWeight)) }
+        if italic == true { out["fontStyle"] = "italic" }
+        if let fontFamily, !(whole && fontFamily == "sans-serif") { out["fontFamily"] = .string(fontFamily) }
+        if let textAlign, !(whole && textAlign == "left") { out["textAlign"] = .string(textAlign) }
+        if let lineHeight, lineHeight > 0 { out["lineHeight"] = .number(r1(lineHeight)) }
+        if let letterSpacing, letterSpacing != 0 { out["letterSpacing"] = .number(r2(letterSpacing)) }
+        if let textDecoration { out["textDecoration"] = .string(textDecoration) }
+        if let textShadow { out["textShadow"] = textShadow.json }
+        return out.isEmpty ? nil : .object(out)
+    }
+}
+
+struct Span: Equatable {
+    var start: Int
+    var end: Int
+    var style: Style
+    var link = false
+
+    var json: JSONValue {
+        var out: [String: JSONValue] = ["start": .number(Double(start)), "end": .number(Double(end))]
+        if let style = style.json(whole: false) { out["style"] = style }
+        if link { out["link"] = true }
+        return .object(out)
+    }
+}
+
+enum NodeType: String {
+    case root, view, text, input, slider, progress, image, web, placeholder
+    case switchControl = "switch"
+}
+
+/// One wireframe as it was read, before masking (specs/format/wireframes.md). It is built on the main
+/// thread, handed to the SDK's queue and not touched on the main thread again.
+final class Node: @unchecked Sendable {
+    var id: Int
+    var type: NodeType
+    /// The position in the parent and the size.
+    var frame: CGRect
+    var identifier: String?
+    var style = Style()
+    var disabled = false
+    var children: [Node] = []
+    /// How far a scrolling wireframe's content has moved. Nil for a wireframe that does not scroll.
+    var scroll: CGPoint?
+
+    var text: String?
+    var lineBreaks: [Int]?
+    var spans: [Span]?
+    var masked = false
+
+    var inputKind: InputKind?
+    var isPassword = false
+    var value: String?
+    /// True for the input the keyboard types into. It is not part of the wireframe; a change is a focus or blur event.
+    var focused = false
+
+    var checked: Bool?
+    var number: Double?
+    var minimum: Double?
+    var maximum: Double?
+    var shape: String?
+
+    var src: String?
+    var fit: String?
+    var vector: JSONValue?
+    var label: String?
+
+    /// What the nearest marker, selector or sensitivity mark around the view says: true masks, false unmasks.
+    var maskDecision: Bool?
+
+    init(id: Int, type: NodeType, frame: CGRect) {
+        self.id = id
+        self.type = type
+        self.frame = frame
+    }
+
+    var json: JSONValue {
+        var out = properties
+        if !children.isEmpty { out["children"] = .array(children.map(\.json)) }
+        return .object(out)
+    }
+
+    /// Everything the wireframe says about itself, without its children.
+    var properties: [String: JSONValue] {
+        var out: [String: JSONValue] = [
+            "id": .number(Double(id)),
+            "type": .string(type.rawValue),
+            "width": .number(r1(frame.width)),
+            "height": .number(r1(frame.height)),
+        ]
+        if type != .root {
+            out["x"] = .number(r1(frame.minX))
+            out["y"] = .number(r1(frame.minY))
+        }
+        if let identifier { out["identifier"] = .string(identifier) }
+        if let style = style.json() { out["style"] = style }
+        if disabled { out["disabled"] = true }
+        if let scroll {
+            out["scrollX"] = .number(r1(scroll.x))
+            out["scrollY"] = .number(r1(scroll.y))
+        }
+        switch type {
+        case .text:
+            out["text"] = .string(text ?? "")
+            if let lineBreaks, !lineBreaks.isEmpty { out["lineBreaks"] = .array(lineBreaks.map { .number(Double($0)) }) }
+            if let spans, !spans.isEmpty { out["spans"] = .array(spans.map(\.json)) }
+        case .input:
+            out["inputType"] = .string(isPassword ? "password" : (inputKind ?? .text).rawValue)
+            out["value"] = .string(value ?? "")
+        case .switchControl:
+            out["checked"] = .bool(checked ?? false)
+        case .slider:
+            out["value"] = .number(r3(number ?? 0))
+            out["min"] = .number(r3(minimum ?? 0))
+            out["max"] = .number(r3(maximum ?? 1))
+        case .progress:
+            if let number { out["value"] = .number(r3(number)) }
+            out["shape"] = .string(shape ?? "linear")
+        case .image:
+            if let src { out["src"] = .string(src) } else if let vector { out["vector"] = vector }
+            if let fit { out["fit"] = .string(fit) }
+        case .placeholder:
+            if let label { out["label"] = .string(label) }
+        case .root, .view, .web:
+            break
+        }
+        if masked { out["masked"] = true }
+        return out
+    }
+
+    /// True when the other wireframe says the same about itself. Children are not compared.
+    func hasSameProperties(as other: Node) -> Bool {
+        id == other.id && type == other.type && frame == other.frame && identifier == other.identifier && style == other.style
+            && disabled == other.disabled && scroll == other.scroll && text == other.text && lineBreaks == other.lineBreaks
+            && spans == other.spans && masked == other.masked && inputKind == other.inputKind && isPassword == other.isPassword
+            && value == other.value && checked == other.checked && number == other.number && minimum == other.minimum
+            && maximum == other.maximum && shape == other.shape && src == other.src && fit == other.fit && vector == other.vector
+            && label == other.label
+    }
+
+    /// How many wireframes this one and everything in it are.
+    var count: Int { children.reduce(1) { $0 + $1.count } }
+}

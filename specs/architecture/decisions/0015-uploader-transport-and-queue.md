@@ -1,7 +1,7 @@
 ---
 title: "0015: The uploader sends by WebSocket, then POST, from a queue in memory"
 description: The uploader streams events over a WebSocket and falls back to HTTP POST like @rrweb/browser-client, keeps unsent events in memory only, sends them uncompressed and uses any network.
-status: draft
+status: accepted
 date: 2026-12-12
 ---
 

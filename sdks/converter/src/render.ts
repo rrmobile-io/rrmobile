@@ -340,7 +340,7 @@ export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: 
       }
       case 'image': {
         classes.push('rrm-image')
-        const src = typeof wireframe.src === 'string' && /^https?:\/\//i.test(wireframe.src) ? wireframe.src : null
+        const src = typeof wireframe.src === 'string' && isDrawableSrc(wireframe.src) ? wireframe.src : null
         if (src) {
           tagName = 'img'
           attributes.src = src
@@ -385,4 +385,14 @@ export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: 
   attributes.class = classes.join(' ')
   attributes.style = css(box)
   return { tagName, attributes, inner, hasControl }
+}
+
+/**
+ * True for a `src` the replay draws: an http or https address, or a PNG
+ * `data:` URL made of Base64 letters only, which is how a small one-color
+ * picture is recorded (specs/features/005-small-one-color-pictures.md).
+ * Any other `data:` URL, and any other scheme, is not drawn.
+ */
+function isDrawableSrc(src: string): boolean {
+  return /^https?:\/\//i.test(src) || /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(src)
 }

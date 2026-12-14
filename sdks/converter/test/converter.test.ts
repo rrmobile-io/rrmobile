@@ -462,8 +462,18 @@ describe('wireframe types', () => {
     expect(withUrl).toMatchObject({ tagName: 'img', attributes: { src: 'https://example.com/a.png' } })
     expect(style(withUrl)).toContain('object-fit: cover')
     expect(one({ id: 2, type: 'image', ...box })).toMatchObject({ tagName: 'div', attributes: { class: 'rrm rrm-image rrm-image-empty' } })
-    // Pixels never travel in src.
-    expect(one({ id: 2, type: 'image', ...box, src: 'data:image/png;base64,AAAA' }).tagName).toBe('div')
+    // An address of any other kind is not drawn.
+    expect(one({ id: 2, type: 'image', ...box, src: 'file:///a.png' }).tagName).toBe('div')
+  })
+
+  it('image: a PNG data URL of Base64 letters is drawn, any other data URL is not', () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo+/AAA=='
+    expect(one({ id: 2, type: 'image', ...box, src: png, fit: 'fill' })).toMatchObject({ tagName: 'img', attributes: { src: png } })
+    expect(one({ id: 2, type: 'image', ...box, src: 'data:image/svg+xml;base64,AAAA' }).tagName).toBe('div')
+    expect(one({ id: 2, type: 'image', ...box, src: 'data:text/html;base64,AAAA' }).tagName).toBe('div')
+    expect(one({ id: 2, type: 'image', ...box, src: 'data:image/png;base64,AAAA" onerror="x' }).tagName).toBe('div')
+    expect(one({ id: 2, type: 'image', ...box, src: 'data:image/png;base64,AA\nAA' }).tagName).toBe('div')
+    expect(one({ id: 2, type: 'image', ...box, src: 'data:image/png,AAAA' }).tagName).toBe('div')
   })
 
   it('image: a vector drawing becomes an SVG that fills the box', () => {

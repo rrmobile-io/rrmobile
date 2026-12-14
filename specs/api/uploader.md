@@ -1,7 +1,7 @@
 ---
 title: Uploader
 description: The uploader's calls and options, the recording ID, the events it adds, and how it sends events to a backend with the rrweb Cloud protocol.
-status: draft
+status: accepted
 order: 6
 ---
 
@@ -35,7 +35,7 @@ The model is `@rrweb/browser-client` at the rrweb release that [rrweb parity](/a
 1. `stop` MUST stop the recorder, send a [close event](#events-the-uploader-adds) and then send what is still in the [queue](#sending), once.
 2. `stop(true)` forgets the recording ID. The next `start` begins a new recording, numbered from 0.
 3. `stop(false)` keeps the recording ID and the numbering. The next `start` in the same process carries on with the same recording.
-4. `stop` discards custom events and annotations that are still [waiting for the recording to start](#before-the-recording-starts).
+4. `stop` discards custom events and annotations that are still [waiting for the recording to start](#before-the-recording-starts). A call made after `stop` and before the next `start` is not kept either.
 5. `stop` without a started uploader does nothing, except that `stop(true)` still forgets the recording ID.
 
 ### addCustomEvent and addAnnotation
@@ -53,18 +53,19 @@ The model is `@rrweb/browser-client` at the rrweb release that [rrweb parity](/a
 
 `start` takes the uploader's own options and every [record option](/api/options).
 
-| Option           | Type                                     | Default    | What it does                                                                                                 |
-| ---------------- | ---------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------ |
-| `serverUrl`      | string                                   | required   | Where events are sent. See [Addresses](#addresses)                                                           |
-| `publicApiKey`   | string                                   | required   | The backend's public, write-only key. Sent with every request                                                |
-| `meta`           | names with values                        | empty      | Added to the [recording's metadata](#recording-metadata) when the recording starts                           |
-| `includePii`     | boolean                                  | `false`    | The recorder's [`includePii`](/api/options#metadata). It also decides what the uploader puts in the metadata |
-| `emit`           | `(event, isCheckout: boolean) → nothing` | none       | Also receives every event of the recorder, after the uploader has numbered it                                |
-| `sessionTimeout` | number of milliseconds                   | `1800000`  | Time in the background after which the app's return starts a new recording                                   |
-| `maxQueueBytes`  | number of bytes                          | `10000000` | The most the [queue](#queue-limit) may hold                                                                  |
+| Option             | Type                                     | Default    | What it does                                                                                                 |
+| ------------------ | ---------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------ |
+| `serverUrl`        | string                                   | required   | Where events are sent. See [Addresses](#addresses)                                                           |
+| `publicApiKey`     | string                                   | required   | The backend's public, write-only key. Sent with every request                                                |
+| `meta`             | names with values                        | empty      | Added to the [recording's metadata](#recording-metadata) when the recording starts                           |
+| `includePii`       | boolean                                  | `false`    | The recorder's [`includePii`](/api/options#metadata). It also decides what the uploader puts in the metadata |
+| `emit`             | `(event, isCheckout: boolean) → nothing` | none       | Also receives every event of the recorder, after the uploader has numbered it                                |
+| `sessionTimeout`   | number of milliseconds                   | `1800000`  | Time in the background after which the app's return starts a new recording                                   |
+| `maxQueueBytes`    | number of bytes                          | `10000000` | The most the [queue](#queue-limit) may hold                                                                  |
+| `allowedRedirects` | `any`, `sameHost` or `none`              | `any`      | Which redirects the uploader follows. See [Redirects and cookies](#redirects-and-cookies)                    |
 
 1. `emit` is optional here, because the uploader supplies the recorder's `emit` itself.
-2. `sessionTimeout` and `maxQueueBytes` are rrmobile's own.
+2. `sessionTimeout`, `maxQueueBytes` and `allowedRedirects` are rrmobile's own.
 3. Every other record option is passed to the recorder unchanged. Uploader errors go to the record option `errorHandler`.
 
 ## Recording ID
@@ -111,7 +112,7 @@ The payload of the first `recording-meta` event, in this order. A later entry re
 | `recordingId`      | The recording ID                                                   | When `serverUrl` has no `{recordingId}` |
 | `visitor`          | A random UUID that the uploader keeps in the app's private storage | With `includePii`                       |
 | `timezone`         | The device's time zone, such as `Europe/Berlin`                    | With `includePii`                       |
-| `language`         | The user's first language, such as `en-US`                         | With `includePii`                       |
+| `language`         | The user's first language, such as `en-US`                         | Always                                  |
 | `screenWidth`      | The screen's width in [points](/glossary)                          | With `includePii`                       |
 | `screenHeight`     | The screen's height in points                                      | With `includePii`                       |
 | `devicePixelRatio` | Pixels per point                                                   | With `includePii`                       |
@@ -126,6 +127,8 @@ The payload of the first `recording-meta` event, in this order. A later entry re
 1. `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta` MAY be called before `start`, and after `start` while the recorder has not emitted its first full snapshot.
 2. The uploader MUST keep each such call with the time of the call, and a copy of its payload as it was then.
 3. Right after the recorder's first full snapshot the uploader MUST emit the kept events in the order of the calls, with their own timestamps. They are numbered and reach the `emit` option like any other event, but do not pass through record plugins.
+4. The uploader keeps at most 1,000 calls. When one more is made, the oldest is dropped. An app that never starts the uploader therefore holds no more than that.
+5. A call made after `stop` and before the next `start` MUST NOT be kept. An app stops the uploader when its user does not want to be recorded, and nothing from that time may be sent later.
 
 ## Sending
 
@@ -160,6 +163,14 @@ Authorization: Bearer <publicApiKey>
 2. One request carries events from the front of the queue, in order, up to 65,000 bytes. An event that is larger than that goes in a request of its own. Requests follow each other until the queue is empty; an event that enters the queue meanwhile goes out with them.
 3. Any `2xx` answer means the events were accepted. Anything else, an error or no answer within 30 seconds means they were not: they go back to the front of the queue and the wait before the next look doubles, up to 60 seconds. A request that succeeds sets the wait back to 5 seconds.
 4. The numbers 5 seconds, 60 seconds, 30 seconds and 65,000 bytes are rrweb's. They are kept so that a backend sees the same requests from an app as from a web page.
+
+### Redirects and cookies
+
+1. `allowedRedirects` says what the uploader does when the backend answers a request, or the opening of the WebSocket, with a redirect. With `any`, the default, it follows the redirect, as rrweb's client does in a browser.
+2. With `sameHost` it follows a redirect only to the same scheme, host and port as the address it asked. With `none` it follows no redirect.
+3. A redirect that is not followed is an answer that is not `2xx`: the events were not accepted ([POST](#post), rule 3).
+4. The uploader MUST NOT store a cookie and MUST NOT send one. The backend knows the recording by its ID and the sender by `publicApiKey`.
+5. The uploader does not set the headers its platform adds to every request, such as `User-Agent` and `Accept-Language`. They are not covered by `includePii`.
 
 ### Queue limit
 

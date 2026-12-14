@@ -2,9 +2,8 @@ import SwiftUI
 
 /// Catalog section SDK: the controls of the SDK under test. Rows SDK-01 to SDK-07.
 ///
-/// There is no iOS SDK yet. Every control is on screen, and every call goes to Recording.swift,
-/// which does nothing: the rows say that nothing is recording. Only the stress test of SDK-07
-/// does something by itself.
+/// Every call goes to Recording.swift, the one file that talks to the SDK. The SDK has no markers
+/// yet, so the rows SDK-02 and SDK-03 mark nothing.
 struct SDKSectionScreen: View {
     var body: some View {
         SectionPage(title: "SDK controls", code: "SDK") {
@@ -26,7 +25,7 @@ struct SDKSectionScreen: View {
     }
 }
 
-/// The line every row shows while there is no SDK.
+/// The state of the recording, in one line.
 private struct NoSDKLine: View {
     var body: some View {
         Label(Recording.statusText, systemImage: "record.circle")
@@ -66,8 +65,11 @@ private struct SessionControl: View {
             .disabled(!Recording.available)
             .padding(.top, 4)
             Caption("Recordings are sent to")
-            Readout(Recording.serverURL ?? "nowhere yet")
+            Readout(Recording.serverURL)
                 .accessibilityIdentifier("SDK-01-server")
+            Caption("Recording ID")
+            Readout(Recording.recordingID ?? "none yet")
+                .accessibilityIdentifier("SDK-01-recording-id")
         }
     }
 }
@@ -107,7 +109,7 @@ private struct MarkerOnOneView: View {
             .recordingMarker(marker)
             .accessibilityIdentifier("SDK-02-view")
             Readout("marker on the box: \(marker.rawValue)")
-            Text("The iOS SDK's markers are not defined yet. The choice goes to Recording.swift, which marks nothing.")
+            Text("The SDK has no markers yet. The choice goes to Recording.swift, which marks nothing.")
                 .appFont(.bodySmall)
                 .foregroundStyle(Theme.onSurfaceVariant)
         }
@@ -180,6 +182,13 @@ private struct NestedMarkers: View {
 // MARK: - SDK-04
 
 private struct CustomEvents: View {
+    @State private var result = "Nothing sent yet"
+
+    private func send(_ name: String, _ action: () -> Void) {
+        action()
+        result = Recording.isRecording ? "Sent: \(name)" : "Nothing sent: there is no recording to send it to."
+    }
+
     var body: some View {
         Element(
             id: "SDK-04",
@@ -188,18 +197,18 @@ private struct CustomEvents: View {
                 + "which a player shows on its timeline. A full snapshot can be asked for at any time."
         ) {
             FlowLayout(spacing: 8) {
-                Button("Custom event", action: Recording.sendDemoEvent)
+                Button("Custom event") { send("custom event demo-event", Recording.sendDemoEvent) }
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("SDK-04-custom-event")
-                Button("Timeline marker", action: Recording.addTimelineMarker)
+                Button("Timeline marker") { send("timeline marker", Recording.addTimelineMarker) }
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("SDK-04-marker")
-                Button("Full snapshot", action: Recording.takeFullSnapshot)
+                Button("Full snapshot") { send("request for a full snapshot", Recording.takeFullSnapshot) }
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("SDK-04-snapshot")
             }
             .disabled(!Recording.available)
-            Readout("Nothing sent: there is no recording to send it to.")
+            Readout(result)
                 .accessibilityIdentifier("SDK-04-result")
         }
     }
@@ -221,7 +230,7 @@ private struct LiveEventLog: View {
                     .appFont(.labelLarge)
                     .foregroundStyle(Theme.onSurface)
                     .accessibilityIdentifier("SDK-05-total")
-                Text("No events. Nothing is recording.")
+                Text(Recording.recentEvents.isEmpty ? "No events yet." : Recording.recentEvents.joined(separator: "\n"))
                     .font(.system(.footnote, design: .monospaced))
                     .foregroundStyle(Theme.onSurfaceVariant)
             }
@@ -238,6 +247,7 @@ private struct LiveEventLog: View {
 
 private struct ExportSession: View {
     @State private var result = "Not exported yet"
+    @State private var file: URL?
 
     var body: some View {
         Element(
@@ -246,13 +256,22 @@ private struct ExportSession: View {
             note: "Writes the events of the current recording to a file, one wireframe-format event per line. "
                 + "That is what the converter reads."
         ) {
-            Button("Export") {
-                result = Recording.export()?.path ?? "Nothing to export"
+            FlowLayout(spacing: 8) {
+                Button("Export") {
+                    file = Recording.export()
+                    result = file?.path ?? "Nothing to export"
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(!Recording.available)
+                .accessibilityIdentifier("SDK-06-export")
+                if let file {
+                    // The way to get the file off a phone: AirDrop, Files or Mail.
+                    ShareLink("Share the file", item: file)
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("SDK-06-share")
+                }
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(!Recording.available)
-            .accessibilityIdentifier("SDK-06-export")
-            Readout(Recording.available ? result : "Nothing to export: there is no recording.")
+            Readout(result)
                 .textSelection(.enabled)
                 .accessibilityIdentifier("SDK-06-result")
         }
@@ -271,11 +290,7 @@ struct StressTestDemo: View {
                 Toggle("Move everything", isOn: $running)
                     .appFont(.bodyLarge)
                     .accessibilityIdentifier("SDK-07-run")
-                Text(
-                    Recording.available
-                        ? "\(Recording.eventCount) events, \(Recording.byteCount) B"
-                        : "Not recording, so there are no events to count. With the SDK, this box shows the events and the bytes of each second."
-                )
+                Text("\(Recording.eventCount) events, \(Recording.byteCount) B")
                 .appFont(.bodySmall)
                 .foregroundStyle(Theme.onSurfaceVariant)
                 .padding(12)

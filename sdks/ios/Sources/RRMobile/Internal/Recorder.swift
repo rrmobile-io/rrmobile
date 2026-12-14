@@ -1,0 +1,430 @@
+import UIKit
+
+/// The one recorder of the process (specs/api/recorder.md). It reads the UI on the main thread, does
+/// everything else on one queue of its own, and calls `emit` one event at a time and in order.
+final class Recorder: @unchecked Sendable {
+    static let shared = Recorder()
+
+    /// One recording, from `record` to `stop`.
+    final class Session: @unchecked Sendable {
+        let token: Int
+        let options: RecordOptions
+        let emit: @Sendable (Event, Bool) -> Void
+        // Used on the main thread only.
+        let ids = IDStore()
+        let pictures = Pictures()
+        lazy var reader = TreeReader(options: options, ids: ids, pictures: pictures)
+        var failures = 0
+        var waitingForUI = false
+        /// The screen name of the last full snapshot. Nil until the first one was read.
+        var emittedName: String?
+        /// The size of the app's window in the last full snapshot.
+        var size = CGSize.zero
+        /// What the last look at the UI gave. The UI is read again when a look gives something else.
+        var signature: Int?
+        var watcher: Watcher?
+        var touches: TouchRecorder?
+        /// How much of the app's window the keyboard covered when it was last reported.
+        var keyboardHeight: CGFloat = 0
+        /// True from the app going to the background until it returns. The UI is not read meanwhile.
+        var inBackground = false
+        /// True from the app's return until the checkout that follows it was read.
+        var returned = false
+        var observers: [NSObjectProtocol] = []
+        // Guarded by `delivery`.
+        var stopped = false
+        // Used on the recorder's queue only.
+        var lastTimestamp: Int64 = 0
+        var pipeline: Pipeline?
+
+        init(token: Int, options: RecordOptions, emit: @escaping @Sendable (Event, Bool) -> Void) {
+            self.token = token
+            self.options = options
+            self.emit = emit
+        }
+    }
+
+    private let state = NSLock()
+    /// Held while `emit` runs, so that `stop` returns only when no call of `emit` is under way.
+    /// It can be taken again on the same thread, so `stop` can be called from inside `emit`.
+    private let delivery = NSRecursiveLock()
+    private let queue = DispatchQueue(label: "rrmobile.recorder")
+    private var session: Session?
+    private var nextToken = 1
+    /// The name set with `setScreenName`. It is kept while no recording is active.
+    private var screenName: String?
+    /// True from a call of `setScreenName` until the name is next worked out.
+    private var nameWasSet = false
+    // Used on the main thread only.
+    /// The view controller of the app's own that was in front when the name was set.
+    private var controllerWhenSet: String?
+    /// The last name a screen had, for a screen that has none of its own.
+    private var lastName: String?
+
+    private var current: Session? {
+        state.lock()
+        defer { state.unlock() }
+        return session
+    }
+
+    // MARK: Starting and stopping
+
+    func start(options: RecordOptions, emit: @escaping @Sendable (Event, Bool) -> Void) -> StopHandle {
+        guard Thread.isMainThread else {
+            options.errorHandler?(RRMobileError.notOnMainThread)
+            return StopHandle(token: 0)
+        }
+        state.lock()
+        if session != nil {
+            state.unlock()
+            options.errorHandler?(RRMobileError.alreadyRecording)
+            return StopHandle(token: 0)
+        }
+        let (options, invalid) = Recorder.valid(options)
+        let started = Session(token: nextToken, options: options, emit: emit)
+        nextToken += 1
+        session = started
+        state.unlock()
+
+        started.pipeline = Pipeline(options: options) { [weak self, weak started] event, isCheckout in
+            guard let self, let started else { return }
+            self.deliver(event, isCheckout: isCheckout, in: started)
+        }
+        for text in invalid { report(RRMobileError.invalidOption(text), in: started) }
+        started.inBackground = UIApplication.shared.applicationState == .background
+        observeLifecycle(of: started)
+        observeKeyboard(of: started)
+        started.touches = TouchRecorder(sampling: options.sampling, output: touchOutput(of: started))
+        let watcher = Watcher(interval: TimeInterval(options.sampling.mutation) / 1000) { [weak self, weak started] in
+            guard let self, let started else { return false }
+            return self.tick(started)
+        }
+        started.watcher = watcher
+        snapshot(started, isCheckout: false)
+        watcher.start()
+        return StopHandle(token: started.token)
+    }
+
+    /// An option with a value it cannot have is replaced by its default, and named (specs/api/recorder.md#errors).
+    static func valid(_ given: RecordOptions) -> (RecordOptions, invalid: [String]) {
+        var options = given
+        var invalid: [String] = []
+        let defaults = RecordOptions()
+        if options.inlineIconSize < 0 {
+            invalid.append("inlineIconSize is \(options.inlineIconSize)")
+            options.inlineIconSize = defaults.inlineIconSize
+        }
+        if let nth = options.checkoutEveryNth, nth <= 0 {
+            invalid.append("checkoutEveryNth is \(nth)")
+            options.checkoutEveryNth = nil
+        }
+        if let nms = options.checkoutEveryNms, nms <= 0 {
+            invalid.append("checkoutEveryNms is \(nms)")
+            options.checkoutEveryNms = nil
+        }
+        if let move = options.sampling.touchMove, move < 0 {
+            invalid.append("sampling.touchMove is \(move)")
+            options.sampling.touchMove = defaults.sampling.touchMove
+        }
+        func check(_ name: String, _ key: WritableKeyPath<Sampling, Int>) {
+            guard options.sampling[keyPath: key] < 0 else { return }
+            invalid.append("sampling.\(name) is \(options.sampling[keyPath: key])")
+            options.sampling[keyPath: key] = defaults.sampling[keyPath: key]
+        }
+        check("touchMoveCallback", \.touchMoveCallback)
+        check("scroll", \.scroll)
+        check("mutation", \.mutation)
+        return (options, invalid)
+    }
+
+    /// Reports the keyboard when it opens, closes or changes height (specs/format/events.md#plugin).
+    /// Main thread only.
+    private func observeKeyboard(of recording: Session) {
+        let center = NotificationCenter.default
+        let changed: (Notification) -> Void = { [weak self, weak recording] notification in
+            guard let self, let recording, self.isActive(recording), !recording.inBackground else { return }
+            var height: CGFloat = 0
+            if notification.name != UIResponder.keyboardWillHideNotification,
+               let frame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
+               let window = TreeReader.windows()?.key {
+                // The keyboard's frame is given on the screen. The height is what it covers of the app's window.
+                let inWindow = window.convert(frame, from: window.screen.coordinateSpace)
+                height = max(0, inWindow.intersection(window.bounds).height)
+                if !height.isFinite { height = 0 }
+            }
+            guard abs(height - recording.keyboardHeight) >= 0.5 else { return }
+            recording.keyboardHeight = height
+            self.addPlugin("rrmobile/keyboard@1", ["visible": .bool(height > 0), "height": .number(r1(height))], to: recording)
+        }
+        for name in [UIResponder.keyboardWillShowNotification, UIResponder.keyboardWillChangeFrameNotification, UIResponder.keyboardWillHideNotification] {
+            recording.observers.append(center.addObserver(forName: name, object: nil, queue: .main, using: changed))
+        }
+    }
+
+    private func touchOutput(of recording: Session) -> TouchRecorder.Output {
+        TouchRecorder.Output(
+            touch: { [weak self, weak recording] interaction, point, pointerType, finger, timestamp in
+                guard let self, let recording, self.isActive(recording) else { return }
+                self.queue.async { recording.pipeline?.touch(interaction, at: point, pointerType: pointerType, finger: finger, timestamp: timestamp) }
+            },
+            moves: { [weak self, weak recording] positions, timestamp in
+                guard let self, let recording, self.isActive(recording) else { return }
+                self.queue.async { recording.pipeline?.moves(positions, timestamp: timestamp) }
+            },
+            activity: { [weak recording] in recording?.watcher?.poke() }
+        )
+    }
+
+    /// Emits a lifecycle event when the app goes to the background and when it returns, and takes a
+    /// checkout after it returns (specs/api/recorder.md#app-lifecycle). Main thread only.
+    private func observeLifecycle(of recording: Session) {
+        let center = NotificationCenter.default
+        recording.observers += [
+            center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self, weak recording] _ in
+                guard let self, let recording, self.isActive(recording), !recording.inBackground else { return }
+                recording.inBackground = true
+                self.addLifecycle("background", to: recording)
+            },
+            center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self, weak recording] _ in
+                guard let self, let recording, self.isActive(recording), recording.inBackground else { return }
+                recording.inBackground = false
+                self.addLifecycle("foreground", to: recording)
+                // The checkout is read at the next look, when SwiftUI has drawn again. Until then its list
+                // holds what it drew last in the background, for the pictures iOS takes of the app there,
+                // which can be the screen in the other appearance.
+                recording.returned = true
+                recording.watcher?.poke()
+            },
+        ]
+    }
+
+    private func addLifecycle(_ state: String, to recording: Session) {
+        addPlugin("rrmobile/lifecycle@1", ["state": .string(state)], to: recording)
+    }
+
+    private func addPlugin(_ plugin: String, _ payload: JSONValue, to recording: Session) {
+        let data: JSONValue = ["plugin": .string(plugin), "payload": payload]
+        let timestamp = Recorder.now()
+        queue.async { recording.pipeline?.extra(Event(type: 6, data: data, timestamp: timestamp)) }
+    }
+
+    func stop(token: Int) {
+        state.lock()
+        guard let stopping = session, stopping.token == token else {
+            state.unlock()
+            return
+        }
+        session = nil
+        state.unlock()
+        delivery.lock()
+        stopping.stopped = true
+        delivery.unlock()
+        onMain {
+            stopping.observers.forEach(NotificationCenter.default.removeObserver)
+            stopping.observers = []
+            stopping.watcher?.stop()
+            stopping.touches?.detachAll()
+        }
+    }
+
+    // MARK: While recording
+
+    func setScreenName(_ name: String) {
+        state.lock()
+        let changed = screenName != name
+        screenName = name
+        nameWasSet = true
+        let recording = session
+        state.unlock()
+        // The next look at the UI finds the new name and takes the snapshot. Of several names set in
+        // a row, only the last one is found.
+        guard changed, let recording else { return }
+        onMain { recording.watcher?.poke() }
+    }
+
+    func requestSnapshot(isCheckout: Bool) {
+        guard let recording = current else { return }
+        onMain { [self] in snapshot(recording, isCheckout: isCheckout) }
+    }
+
+    /// Adds an event that is not read from the UI: a custom event or an annotation.
+    func add(type: Int, data: JSONValue) {
+        guard let recording = current else { return }
+        let timestamp = Recorder.now()
+        queue.async { recording.pipeline?.extra(Event(type: type, data: data, timestamp: timestamp)) }
+    }
+
+    // MARK: Reading
+
+    /// Reads the UI and emits a meta event and a full snapshot. Main thread only.
+    private func snapshot(_ recording: Session, isCheckout: Bool) {
+        guard isActive(recording) else { return }
+        // In the background the UI is not read. The checkout the app's return takes shows what changed.
+        guard !recording.inBackground else { return }
+        guard let (key, windows) = TreeReader.windows() else {
+            // No UI to read yet: the first two events are emitted when one appears.
+            guard !recording.waitingForUI else { return }
+            recording.waitingForUI = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [self] in
+                recording.waitingForUI = false
+                snapshot(recording, isCheckout: isCheckout)
+            }
+            return
+        }
+        recording.touches?.attach(to: windows, key: key)
+        let signature = Look.signature(of: windows, key: key)
+        guard let root = read(recording, key: key, windows: windows) else {
+            if isActive(recording) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [self] in snapshot(recording, isCheckout: isCheckout) }
+            }
+            return
+        }
+
+        let name = name(of: key)
+        recording.returned = false
+        recording.emittedName = name
+        recording.size = key.bounds.size
+        recording.signature = signature
+        let meta = Meta.data(screenName: name, size: key.bounds.size, window: key, includePii: recording.options.includePii)
+        let timestamp = Recorder.now()
+        queue.async { recording.pipeline?.snapshot(root, meta: meta, timestamp: timestamp, isCheckout: isCheckout) }
+        recording.watcher?.poke()
+    }
+
+    /// Looks at the UI and, when something may have changed, reads it and emits the difference
+    /// (specs/platforms/ios.md#how-the-ui-is-observed). Main thread only.
+    /// - Returns: true when something was found, or is still on its way.
+    private func tick(_ recording: Session) -> Bool {
+        guard isActive(recording), !recording.inBackground else { return false }
+        recording.touches?.tick()
+        let waiting = recording.touches?.isCollecting ?? false
+        // Until the first full snapshot there is nothing to compare with.
+        guard let emittedName = recording.emittedName, let (key, windows) = TreeReader.windows() else { return waiting }
+        recording.touches?.attach(to: windows, key: key)
+
+        if recording.returned {
+            snapshot(recording, isCheckout: true)
+            return true
+        }
+        let size = key.bounds.size
+        if size != recording.size {
+            let timestamp = Recorder.now()
+            queue.async { recording.pipeline?.resize(size, timestamp: timestamp) }
+            snapshot(recording, isCheckout: true)
+            return true
+        }
+        if name(of: key) != emittedName {
+            snapshot(recording, isCheckout: true)
+            return true
+        }
+
+        let signature = Look.signature(of: windows, key: key)
+        let timestamp = Recorder.now()
+        if signature == recording.signature {
+            // Nothing drew. The queue may still hold back a scroll position or a slider's value.
+            queue.async { recording.pipeline?.tick(timestamp: timestamp) }
+            return waiting
+        }
+        guard let root = read(recording, key: key, windows: windows) else { return true }
+        recording.signature = signature
+        queue.async { recording.pipeline?.update(root, timestamp: timestamp) }
+        return true
+    }
+
+    /// Reads the UI. A reading that fails is reported, and stops the recording when it cannot get better.
+    private func read(_ recording: Session, key: UIWindow, windows: [UIWindow]) -> Node? {
+        let failure: ReadFailure
+        do {
+            let root = try recording.reader.read(key: key, windows: windows)
+            recording.failures = 0
+            return root
+        } catch let thrown as ReadFailure {
+            failure = thrown
+        } catch {
+            failure = ReadFailure(unreadable: false, text: "\(error)")
+        }
+        recording.failures += 1
+        if failure.unreadable {
+            report(RRMobileError.unreadableSystem(failure.text), in: recording)
+            stop(token: recording.token)
+        } else {
+            report(RRMobileError.readFailed(failure.text), in: recording)
+            if recording.failures >= 5 { stop(token: recording.token) }
+        }
+        return nil
+    }
+
+    /// The name of the screen in front (specs/platforms/ios.md#screen-names). Main thread only.
+    private func name(of window: UIWindow) -> String {
+        let controller = Recorder.ownControllerName(in: window)
+        state.lock()
+        if nameWasSet {
+            nameWasSet = false
+            controllerWhenSet = controller
+        } else if let controller, controller != controllerWhenSet {
+            // A view controller of the app's own came to the front after the name was set: its name holds now.
+            screenName = nil
+        }
+        let set = screenName
+        state.unlock()
+        let name = set ?? controller ?? lastName ?? Meta.appName()
+        lastName = name
+        return name
+    }
+
+    /// The class name of the view controller in front, when that class is the app's own.
+    static func ownControllerName(in window: UIWindow) -> String? {
+        var front = window.rootViewController
+        while let current = front {
+            if let presented = current.presentedViewController, !presented.isBeingDismissed {
+                front = presented
+            } else if let navigation = current as? UINavigationController, let top = navigation.topViewController {
+                front = top
+            } else if let tabs = current as? UITabBarController, let selected = tabs.selectedViewController {
+                front = selected
+            } else {
+                break
+            }
+        }
+        guard let front, Bundle(for: type(of: front)) == Bundle.main else { return nil }
+        return String(describing: type(of: front))
+    }
+
+    // MARK: Delivery
+
+    private func isActive(_ recording: Session) -> Bool {
+        current === recording
+    }
+
+    /// Hands one event to `emit`. Runs on the recorder's queue.
+    private func deliver(_ event: Event, isCheckout: Bool, in recording: Session) {
+        // An event's timestamp is never lower than the one before it.
+        let timestamp = max(event.timestamp, recording.lastTimestamp)
+        recording.lastTimestamp = timestamp
+        let ordered = timestamp == event.timestamp ? event : Event(type: event.type, data: event.data, timestamp: timestamp)
+        let call = { [delivery] in
+            delivery.lock()
+            defer { delivery.unlock() }
+            guard !recording.stopped else { return }
+            recording.emit(ordered, isCheckout)
+        }
+        if let emitQueue = recording.options.emitQueue {
+            emitQueue.sync(execute: call)
+        } else {
+            call()
+        }
+    }
+
+    private func report(_ error: RRMobileError, in recording: Session) {
+        guard let handler = recording.options.errorHandler else { return }
+        queue.async { handler(error) }
+    }
+
+    private func onMain(_ work: @escaping () -> Void) {
+        if Thread.isMainThread { work() } else { DispatchQueue.main.async(execute: work) }
+    }
+
+    static func now() -> Int64 {
+        Int64((Date().timeIntervalSince1970 * 1000).rounded())
+    }
+}

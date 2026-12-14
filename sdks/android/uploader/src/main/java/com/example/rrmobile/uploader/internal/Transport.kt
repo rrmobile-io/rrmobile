@@ -1,5 +1,6 @@
 package com.example.rrmobile.uploader.internal
 
+import com.example.rrmobile.uploader.AllowedRedirects
 import java.io.IOException
 import java.util.ArrayDeque
 import java.util.concurrent.ScheduledExecutorService
@@ -8,6 +9,8 @@ import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.HttpUrl
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -16,6 +19,45 @@ import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import org.json.JSONObject
+
+/**
+ * Lets OkHttp follow a redirect only to the scheme, host and port that were asked. For any other it
+ * takes the `Location` header away, so the redirect itself is the answer, which is not a success.
+ */
+internal object SameHostRedirects : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        val response = chain.proceed(request)
+        if (!response.isRedirect) return response
+        val target = response.header("Location")?.let { request.url.resolve(it) }
+        return if (same(request.url, target)) response else response.newBuilder().removeHeader("Location").build()
+    }
+
+    fun same(asked: HttpUrl, target: HttpUrl?): Boolean =
+        target != null && target.scheme == asked.scheme && target.host == asked.host && target.port == asked.port
+}
+
+/**
+ * The same rule for the opening of a WebSocket. OkHttp runs no network interceptor there, so this
+ * one follows a redirect to the same host itself, on a client that follows none.
+ */
+internal object SameHostSocketRedirects : Interceptor {
+    private const val MOST = 20
+
+    override fun intercept(chain: Interceptor.Chain): Response {
+        var request = chain.request()
+        var response = chain.proceed(request)
+        var followed = 0
+        while (response.isRedirect && followed++ < MOST) {
+            val target = response.header("Location")?.let { request.url.resolve(it) }
+            if (target == null || !SameHostRedirects.same(request.url, target)) break
+            response.close()
+            request = request.newBuilder().url(target).build()
+            response = chain.proceed(request)
+        }
+        return response
+    }
+}
 
 /** The numbers of specs/api/uploader.md, "Sending". They are rrweb's; tests use shorter times. */
 internal class Timing(
@@ -75,6 +117,7 @@ internal class Outgoing(
  */
 internal class Transport(
     client: OkHttpClient,
+    redirects: AllowedRedirects,
     private val addresses: Addresses,
     private val publicApiKey: String,
     private val maxQueueBytes: Long,
@@ -86,8 +129,19 @@ internal class Transport(
     /** The queue has been sent after a loss. Called on the timer's thread. */
     private val onRoom: () -> Unit,
 ) {
-    private val socketClient = client
-    private val postClient = client.newBuilder().callTimeout(timing.postTimeout, TimeUnit.MILLISECONDS).build()
+    private val socketClient = when (redirects) {
+        AllowedRedirects.ANY -> client
+        AllowedRedirects.NONE -> client.newBuilder().followRedirects(false).followSslRedirects(false).build()
+        AllowedRedirects.SAME_HOST ->
+            client.newBuilder().followRedirects(false).followSslRedirects(false).addInterceptor(SameHostSocketRedirects).build()
+    }
+    private val postClient = client.newBuilder().callTimeout(timing.postTimeout, TimeUnit.MILLISECONDS).apply {
+        when (redirects) {
+            AllowedRedirects.ANY -> Unit
+            AllowedRedirects.NONE -> followRedirects(false).followSslRedirects(false)
+            AllowedRedirects.SAME_HOST -> addNetworkInterceptor(SameHostRedirects)
+        }
+    }.build()
 
     private val lock = Any()
     private val queue = ArrayDeque<Outgoing>()

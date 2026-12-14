@@ -11,6 +11,8 @@
 		5A0000000000000000000083 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000085 /* Lottie */; };
 		5A0000000000000000000086 /* DGCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000088 /* DGCharts */; };
 		5A0000000000000000000089 /* GoogleMaps in Frameworks */ = {isa = PBXBuildFile; productRef = 5A000000000000000000008B /* GoogleMaps */; };
+		5A000000000000000000008C /* RRMobile in Frameworks */ = {isa = PBXBuildFile; productRef = 5A000000000000000000008E /* RRMobile */; };
+		5A000000000000000000008F /* RRMobileUploader in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000090 /* RRMobileUploader */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +38,8 @@
 				5A0000000000000000000083 /* Lottie in Frameworks */,
 				5A0000000000000000000086 /* DGCharts in Frameworks */,
 				5A0000000000000000000089 /* GoogleMaps in Frameworks */,
+				5A000000000000000000008C /* RRMobile in Frameworks */,
+				5A000000000000000000008F /* RRMobileUploader in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -84,6 +88,8 @@
 				5A0000000000000000000085 /* Lottie */,
 				5A0000000000000000000088 /* DGCharts */,
 				5A000000000000000000008B /* GoogleMaps */,
+				5A000000000000000000008E /* RRMobile */,
+				5A0000000000000000000090 /* RRMobileUploader */,
 			);
 			productName = RRMobileSwiftUI;
 			productReference = 5A0000000000000000000010 /* RRMobileSwiftUI.app */;
@@ -120,6 +126,7 @@
 				5A0000000000000000000084 /* XCRemoteSwiftPackageReference "lottie-spm" */,
 				5A0000000000000000000087 /* XCRemoteSwiftPackageReference "Charts" */,
 				5A000000000000000000008A /* XCRemoteSwiftPackageReference "ios-maps-sdk" */,
+				5A000000000000000000008D /* XCLocalSwiftPackageReference "../.." */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5A0000000000000000000002 /* Products */;
@@ -336,6 +343,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		5A000000000000000000008D /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		5A0000000000000000000081 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -391,6 +405,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5A000000000000000000008A /* XCRemoteSwiftPackageReference "ios-maps-sdk" */;
 			productName = GoogleMaps;
+		};
+		5A000000000000000000008E /* RRMobile */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A000000000000000000008D /* XCLocalSwiftPackageReference "../.." */;
+			productName = RRMobile;
+		};
+		5A0000000000000000000090 /* RRMobileUploader */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A000000000000000000008D /* XCLocalSwiftPackageReference "../.." */;
+			productName = RRMobileUploader;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
