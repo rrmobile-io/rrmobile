@@ -10,6 +10,8 @@ final class Recorder: @unchecked Sendable {
         let token: Int
         let options: RecordOptions
         let emit: @Sendable (Event, Bool) -> Void
+        /// Called once when the recording has stopped, whoever stopped it.
+        let onStop: (@Sendable () -> Void)?
         // Used on the main thread only.
         let ids = IDStore()
         let pictures = Pictures()
@@ -36,11 +38,14 @@ final class Recorder: @unchecked Sendable {
         // Used on the recorder's queue only.
         var lastTimestamp: Int64 = 0
         var pipeline: Pipeline?
+        /// What stops each plugin's observer.
+        var pluginStops: [RecordPlugin.Stop] = []
 
-        init(token: Int, options: RecordOptions, emit: @escaping @Sendable (Event, Bool) -> Void) {
+        init(token: Int, options: RecordOptions, emit: @escaping @Sendable (Event, Bool) -> Void, onStop: (@Sendable () -> Void)?) {
             self.token = token
             self.options = options
             self.emit = emit
+            self.onStop = onStop
         }
     }
 
@@ -69,7 +74,7 @@ final class Recorder: @unchecked Sendable {
 
     // MARK: Starting and stopping
 
-    func start(options: RecordOptions, emit: @escaping @Sendable (Event, Bool) -> Void) -> StopHandle {
+    func start(options: RecordOptions, emit: @escaping @Sendable (Event, Bool) -> Void, onStop: (@Sendable () -> Void)? = nil) -> StopHandle {
         guard Thread.isMainThread else {
             options.errorHandler?(RRMobileError.notOnMainThread)
             return StopHandle(token: 0)
@@ -80,8 +85,12 @@ final class Recorder: @unchecked Sendable {
             options.errorHandler?(RRMobileError.alreadyRecording)
             return StopHandle(token: 0)
         }
-        let (options, invalid) = Recorder.valid(options)
-        let started = Session(token: nextToken, options: options, emit: emit)
+        let (checked, invalid) = Recorder.valid(options)
+        var options = checked
+        // A name that starts with rrmobile/ is the recorder's own (specs/api/plugins.md#names).
+        let reserved = options.plugins.map(\.name).filter(Recorder.isReserved)
+        options.plugins.removeAll { Recorder.isReserved($0.name) }
+        let started = Session(token: nextToken, options: options, emit: emit, onStop: onStop)
         nextToken += 1
         session = started
         state.unlock()
@@ -91,6 +100,8 @@ final class Recorder: @unchecked Sendable {
             self.deliver(event, isCheckout: isCheckout, in: started)
         }
         for text in invalid { report(RRMobileError.invalidOption(text), in: started) }
+        for name in reserved { report(RRMobileError.reservedPluginName(name), in: started) }
+        observe(with: options.plugins, in: started, application: UIApplication.shared)
         started.inBackground = UIApplication.shared.applicationState == .background
         observeLifecycle(of: started)
         observeKeyboard(of: started)
@@ -103,6 +114,30 @@ final class Recorder: @unchecked Sendable {
         snapshot(started, isCheckout: false)
         watcher.start()
         return StopHandle(token: started.token)
+    }
+
+    static func isReserved(_ name: String) -> Bool {
+        name.hasPrefix("rrmobile/")
+    }
+
+    /// Calls each plugin's observer once, on the recorder's queue (specs/api/plugins.md#observer).
+    private func observe(with plugins: [RecordPlugin], in recording: Session, application: UIApplication) {
+        guard plugins.contains(where: { $0.observer != nil }) else { return }
+        queue.async { [weak self] in
+            for plugin in plugins {
+                guard let observer = plugin.observer else { continue }
+                let name = plugin.name
+                let callback: RecordPlugin.Callback = { [weak self, weak recording] payload in
+                    guard let self, let recording, self.isActive(recording) else { return }
+                    self.addPlugin(name, payload, to: recording)
+                }
+                do {
+                    recording.pluginStops.append(try observer(callback, application, plugin.options))
+                } catch {
+                    recording.options.errorHandler?(error)
+                }
+            }
+        }
     }
 
     /// An option with a value it cannot have is replaced by its default, and named (specs/api/recorder.md#errors).
@@ -219,6 +254,13 @@ final class Recorder: @unchecked Sendable {
         delivery.lock()
         stopping.stopped = true
         delivery.unlock()
+        queue.async {
+            // After the observers were started: the queue runs one thing at a time, in order.
+            let stops = stopping.pluginStops
+            stopping.pluginStops = []
+            stops.forEach { $0() }
+        }
+        stopping.onStop?()
         onMain {
             stopping.observers.forEach(NotificationCenter.default.removeObserver)
             stopping.observers = []
@@ -415,7 +457,7 @@ final class Recorder: @unchecked Sendable {
         }
     }
 
-    private func report(_ error: RRMobileError, in recording: Session) {
+    private func report(_ error: any Error, in recording: Session) {
         guard let handler = recording.options.errorHandler else { return }
         queue.async { handler(error) }
     }

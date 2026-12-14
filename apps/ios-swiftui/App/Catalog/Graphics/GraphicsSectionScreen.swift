@@ -172,6 +172,7 @@ private struct ClippedImages: View {
             .resizable()
             .scaledToFill()
             .frame(width: 68, height: 68)
+            .recordingImageURL(photo)
             .background(Theme.surfaceContainerHigh)
     }
 }
@@ -218,6 +219,7 @@ private struct NetworkImages: View {
                             }
                         }
                         .frame(width: 100, height: 64)
+                        .recordingImageURL(source.2)
                         .background(Theme.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
                         .accessibilityIdentifier("GFX-03-async-\(source.1)")
                     }
@@ -239,6 +241,7 @@ private struct NetworkImages: View {
                             .resizable()
                             .scaledToFit()
                             .frame(width: 100, height: 64)
+                            .recordingImageURL(source.2)
                             .background(Theme.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
                             .accessibilityIdentifier("GFX-03-kf-\(source.1)")
                     }

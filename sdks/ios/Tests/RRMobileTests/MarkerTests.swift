@@ -256,6 +256,122 @@ final class MarkerTests: XCTestCase {
         XCTAssertTrue(texts(in: root).contains("Second password"))
     }
 
+    /// A picture in full color, as one loaded from the network is.
+    private func photo() -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 40, height: 30)).image { context in
+            UIColor.orange.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 40, height: 30))
+            UIColor.blue.setFill()
+            context.fill(CGRect(x: 10, y: 10, width: 10, height: 10))
+        }
+    }
+
+    func testAPictureWithTheImageURLMarkerIsRecordedByItsURL() throws {
+        let picture = photo()
+        let root = try read(VStack(alignment: .leading, spacing: 4) {
+            Image(uiImage: picture).rrImageUrl("https://images.example.com/a.png?token=abc")
+            Image(uiImage: picture).resizable().frame(width: 80, height: 40).clipped()
+                .rrImageUrl(URL(string: "https://images.example.com/b.png"))
+            Image(uiImage: picture)
+            // No network address: pixels in a URL, a file, nothing.
+            Image(uiImage: picture).rrImageUrl("data:image/png;base64,AAAA")
+            Image(uiImage: picture).rrImageUrl("file:///tmp/a.png")
+            Image(uiImage: picture).rrImageUrl(nil as URL?)
+            // Two pictures: the marker does not say which one.
+            HStack {
+                Image(uiImage: picture)
+                Image(uiImage: picture)
+            }
+            .rrImageUrl("https://images.example.com/two.png")
+            // No picture yet, as while one loads.
+            Text("Loading").rrImageUrl("https://images.example.com/none.png")
+            // An icon is no network picture: an app shows one while a picture loads, or when it failed.
+            Image(systemName: "star.fill").font(.system(size: 16)).rrImageUrl("https://images.example.com/star.png")
+            VStack {
+                Image(systemName: "photo").font(.system(size: 30))
+                Circle().trim(from: 0, to: 0.5).fill(Color.red).frame(width: 20, height: 20)
+                Image(uiImage: picture)
+            }
+            .rrImageUrl("https://images.example.com/with-icon.png")
+        })
+        let images = all(in: root).filter { $0.type == .image }
+        XCTAssertEqual(images.filter { !$0.isOneColor && $0.vector == nil }.count, 9)
+        XCTAssertEqual(images.filter(\.hasNetworkSrc).compactMap(\.src), [
+            "https://images.example.com/a.png?token=abc", "https://images.example.com/b.png", "https://images.example.com/with-icon.png",
+        ])
+        // Nothing else has an address.
+        let addresses = all(in: root).compactMap(\.src).joined(separator: " ")
+        for part in ["two.png", "none.png", "star.png"] { XCTAssertFalse(addresses.contains(part), part) }
+        XCTAssertTrue(images.filter(\.hasNetworkSrc).allSatisfy { !$0.isOneColor && $0.vector == nil })
+        XCTAssertEqual(try text("Loading", in: root).type, .text)
+
+        // The app's function sees every network address, and only those.
+        var options = RecordOptions()
+        let seen = Seen()
+        options.transformImageUrlFn = { url, info in
+            seen.add("\(info.kind.rawValue) \(url)")
+            if url.contains("b.png") { return nil }
+            return String(url.prefix { $0 != "?" })
+        }
+        Privacy(options: options).apply(to: root)
+        XCTAssertEqual(seen.all, [
+            "image https://images.example.com/a.png?token=abc", "image https://images.example.com/b.png", "image https://images.example.com/with-icon.png",
+        ])
+        XCTAssertEqual(all(in: root).filter(\.hasNetworkSrc).compactMap(\.src), ["https://images.example.com/a.png", "https://images.example.com/with-icon.png"])
+        let kept = all(in: root).filter { $0.type == .placeholder && $0.label == "image" }
+        XCTAssertEqual(kept.count, 1)
+        XCTAssertNil(kept.first?.src)
+    }
+
+    func testAPictureInAMaskedViewHasNoURL() throws {
+        let picture = photo()
+        for use in [false, true] {
+            let seen = Seen()
+            var options = RecordOptions()
+            if use { options.transformImageUrlFn = { url, _ in seen.add(url); return url } }
+            let copy = try read(VStack(alignment: .leading, spacing: 4) {
+                VStack {
+                    Image(uiImage: picture).rrImageUrl("https://images.example.com/masked.png")
+                    Image(uiImage: picture).rrImageUrl("https://images.example.com/unmasked.png").rrUnmask()
+                }
+                .rrMask()
+                Image(uiImage: picture).rrMask().rrImageUrl("https://images.example.com/masked-inside.png")
+                Image(uiImage: picture).rrImageUrl("https://images.example.com/sensitive.png").privacySensitive()
+                Image(uiImage: picture).rrImageUrl("https://images.example.com/plain.png")
+            })
+            Privacy(options: options).apply(to: copy)
+            let images = all(in: copy).filter { $0.type == .image }
+            XCTAssertEqual(images.count, 5)
+            XCTAssertEqual(images.compactMap(\.src), ["https://images.example.com/unmasked.png", "https://images.example.com/plain.png"])
+            // The function is not asked about a picture that is masked.
+            if use { XCTAssertEqual(seen.all, ["https://images.example.com/unmasked.png", "https://images.example.com/plain.png"]) }
+        }
+    }
+
+    func testWhatTheURLFunctionReturnsIsANetworkAddressOrNothing() throws {
+        let picture = photo()
+        for (returned, recorded) in [
+            ("https://cdn.example.com/a.png", "https://cdn.example.com/a.png"), ("data:image/png;base64,AAAA", nil),
+            ("file:///tmp/a.png", nil), ("", nil), ("a.png", nil),
+        ] as [(String, String?)] {
+            let root = try read(Image(uiImage: picture).rrImageUrl("https://images.example.com/a.png?token=abc"))
+            var options = RecordOptions()
+            options.transformImageUrlFn = { _, _ in returned }
+            Privacy(options: options).apply(to: root)
+            XCTAssertEqual(all(in: root).compactMap(\.src), recorded.map { [$0] } ?? [], returned)
+            XCTAssertEqual(all(in: root).filter { $0.type == .placeholder && $0.label == "image" }.count, recorded == nil ? 1 : 0, returned)
+            XCTAssertFalse(root.json.json().contains("token"), returned)
+        }
+    }
+
+    func testOnlyAnHTTPAddressIsANetworkAddress() {
+        XCTAssertEqual(TreeReader.networkAddress("https://images.example.com/a.png"), "https://images.example.com/a.png")
+        XCTAssertEqual(TreeReader.networkAddress("HTTP://images.example.com/a.png"), "HTTP://images.example.com/a.png")
+        for other in ["", "data:image/png;base64,AAAA", "file:///tmp/a.png", "images.example.com/a.png", "https:///a.png", "javascript:alert(1)", "asset://a"] {
+            XCTAssertNil(TreeReader.networkAddress(other), other)
+        }
+    }
+
     func testChangesToAnIgnoredInputAreNotRecorded() {
         func tree(value: String, on: Bool, level: Double, ignored: Bool) -> Node {
             let root = Node(id: 1, type: .root, frame: CGRect(x: 0, y: 0, width: 100, height: 100))
@@ -291,13 +407,22 @@ final class MarkerTests: XCTestCase {
         marker.kind = .block
         XCTAssertNotEqual(Look.signature(of: [window], key: window), before)
     }
+}
 
-    func testNoMarkerViewIsCountedOnceItIsGone() {
-        let before = MarkerView.live
-        autoreleasepool {
-            let views = (0..<3).map { _ in MarkerView(frame: .zero) }
-            XCTAssertEqual(MarkerView.live, before + views.count)
-        }
-        XCTAssertEqual(MarkerView.live, before)
+/// What a function of the app's was called with, from any thread.
+private final class Seen: @unchecked Sendable {
+    private let lock = NSLock()
+    private var items: [String] = []
+
+    func add(_ item: String) {
+        lock.lock()
+        items.append(item)
+        lock.unlock()
+    }
+
+    var all: [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        return items
     }
 }

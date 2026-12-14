@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// The kinds of input that `maskInputOptions` can name (specs/api/options.md#input-kinds).
 public enum InputKind: String, Sendable, CaseIterable {
@@ -54,6 +55,8 @@ public enum RRMobileError: Error, Sendable, Equatable, CustomStringConvertible {
     case readFailed(String)
     /// This release of iOS keeps its UI in a form the SDK cannot read. The recording stopped.
     case unreadableSystem(String)
+    /// A plugin's name starts with `rrmobile/`, which is the recorder's own. The plugin was left out.
+    case reservedPluginName(String)
 
     public var description: String {
         switch self {
@@ -62,6 +65,7 @@ public enum RRMobileError: Error, Sendable, Equatable, CustomStringConvertible {
         case .invalidOption(let text): return "rrmobile: invalid option: \(text)"
         case .readFailed(let text): return "rrmobile: the UI could not be read: \(text)"
         case .unreadableSystem(let text): return "rrmobile: this iOS release cannot be read: \(text)"
+        case .reservedPluginName(let name): return "rrmobile: plugin names that start with rrmobile/ are reserved: \(name)"
         }
     }
 }
@@ -110,17 +114,60 @@ public struct Sampling: Sendable {
     /// Emit at most one UI change event per this many milliseconds. The UI is not read more often than this.
     public var mutation = 100
 
-    public init() {}
+    public init(
+        touchMove: Int? = 50,
+        touchMoveCallback: Int = 500,
+        touchInteraction: Bool = true,
+        touchInteractions: [TouchInteraction: Bool] = [:],
+        scroll: Int = 100,
+        input: InputSampling = .all,
+        mutation: Int = 100
+    ) {
+        self.touchMove = touchMove
+        self.touchMoveCallback = touchMoveCallback
+        self.touchInteraction = touchInteraction
+        self.touchInteractions = touchInteractions
+        self.scroll = scroll
+        self.input = input
+        self.mutation = mutation
+    }
 
     func allows(_ interaction: TouchInteraction) -> Bool {
         touchInteraction && touchInteractions[interaction] != false
     }
 }
 
+/// A record plugin (specs/api/plugins.md). It adds events to a recording, changes events before they
+/// reach `emit`, or both.
+public struct RecordPlugin: @unchecked Sendable {
+    /// Adds a plugin event with this payload to the recording. It may be called from any thread.
+    public typealias Callback = @Sendable (JSONValue) -> Void
+    /// Stops what an observer started.
+    public typealias Stop = @Sendable () -> Void
+    /// Starts watching something. It is called once, when the recording starts, on the SDK's queue.
+    public typealias Observer = @Sendable (_ callback: @escaping Callback, _ context: UIApplication, _ options: Any?) throws -> Stop
+    /// Returns the event to deliver. It is called on the SDK's queue, with an event that is already masked.
+    public typealias EventProcessor = @Sendable (Event) throws -> Event
+
+    /// Appears in every event the plugin adds. It must not start with `rrmobile/`.
+    public let name: String
+    /// Passed to `observer` unchanged.
+    public let options: Any?
+    public let observer: Observer?
+    public let eventProcessor: EventProcessor?
+
+    public init(name: String, options: Any? = nil, observer: Observer? = nil, eventProcessor: EventProcessor? = nil) {
+        self.name = name
+        self.options = options
+        self.observer = observer
+        self.eventProcessor = eventProcessor
+    }
+}
+
 /// The options of `RRMobile.record` (specs/api/options.md). Every property has a default.
-///
-/// `plugins` and `transformImageUrlFn` come with the parts that use them.
 public struct RecordOptions: @unchecked Sendable {
+    /// Plugins that add events to the recording or change events before `emit`.
+    public var plugins: [RecordPlugin] = []
     /// Called when something inside the recorder fails.
     public var errorHandler: (@Sendable (any Error) -> Void)?
 
@@ -150,6 +197,10 @@ public struct RecordOptions: @unchecked Sendable {
     /// Mask every view whose identifier matches.
     public var maskTextSelector: [IdentifierMatcher] = []
 
+    /// Changes the URL recorded for a network picture, which can carry a token. Returning `nil` records a
+    /// placeholder and no URL. Not set: the full URL is recorded.
+    public var transformImageUrlFn: (@Sendable (String, ViewInfo) -> String?)?
+
     /// Put the device model in every meta event. The user's language is there with and without it.
     public var includePii = false
 
@@ -161,7 +212,45 @@ public struct RecordOptions: @unchecked Sendable {
     /// iOS's own. The queue `emit` is called on. The default is the SDK's own queue.
     public var emitQueue: DispatchQueue?
 
-    public init() {}
+    public init(
+        checkoutEveryNth: Int? = nil,
+        checkoutEveryNms: Int? = nil,
+        sampling: Sampling = Sampling(),
+        maskAllInputs: Bool = true,
+        maskInputOptions: [InputKind: Bool] = [:],
+        maskInputFn: (@Sendable (String, ViewInfo) -> String)? = nil,
+        maskTextFn: (@Sendable (String, ViewInfo) -> String)? = nil,
+        maskTextKeywords: [String] = RecordOptions.builtInKeywords,
+        maskTextPatterns: [NSRegularExpression] = RecordOptions.builtInPatterns,
+        blockSelector: [IdentifierMatcher] = [],
+        ignoreSelector: [IdentifierMatcher] = [],
+        maskTextSelector: [IdentifierMatcher] = [],
+        transformImageUrlFn: (@Sendable (String, ViewInfo) -> String?)? = nil,
+        includePii: Bool = false,
+        inlineIconSize: Int = 24,
+        plugins: [RecordPlugin] = [],
+        emitQueue: DispatchQueue? = nil,
+        errorHandler: (@Sendable (any Error) -> Void)? = nil
+    ) {
+        self.checkoutEveryNth = checkoutEveryNth
+        self.checkoutEveryNms = checkoutEveryNms
+        self.sampling = sampling
+        self.maskAllInputs = maskAllInputs
+        self.maskInputOptions = maskInputOptions
+        self.maskInputFn = maskInputFn
+        self.maskTextFn = maskTextFn
+        self.maskTextKeywords = maskTextKeywords
+        self.maskTextPatterns = maskTextPatterns
+        self.blockSelector = blockSelector
+        self.ignoreSelector = ignoreSelector
+        self.maskTextSelector = maskTextSelector
+        self.transformImageUrlFn = transformImageUrlFn
+        self.includePii = includePii
+        self.inlineIconSize = inlineIconSize
+        self.plugins = plugins
+        self.emitQueue = emitQueue
+        self.errorHandler = errorHandler
+    }
 
     public static let builtInKeywords = [
         "password", "passwd", "pwd", "passcode", "pin", "secret", "token", "otp", "cvv", "cvc", "card", "iban",

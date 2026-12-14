@@ -120,7 +120,7 @@ final class TreeReader {
 
         if hosting {
             if let list = try displayList(of: view) {
-                node.children = try items(of: list, host: id, parent: id, context: context)
+                node.children = try items(of: list, host: id, parent: id, context: context).filter { $0.edge == nil }
             }
         } else if let label = view as? UILabel {
             let string = label.attributedText ?? NSAttributedString(string: label.text ?? "")
@@ -190,6 +190,8 @@ final class TreeReader {
             default: break
             }
             let template = image.renderingMode == .alwaysTemplate || (image.renderingMode == .automatic && image.isSymbolImage)
+            node.isOneColor = template
+            node.maskDecision = context.mask
             if template, context.mask != true, let mask = image.cgImage, let tint = Colors.hex(imageView.tintColor, in: view.traitCollection) {
                 node.src = picture(mask: mask, tint: imageView.tintColor.resolvedColor(with: view.traitCollection).cgColor, tintHex: tint, box: size)
             }
@@ -481,11 +483,18 @@ final class TreeReader {
     private func items(of list: Any, host: Int, parent: Int, context: Context) throws -> [Node] {
         guard let items = Reflect.child(list, SwiftUINames.items) else { return [] }
         let all = Mirror(reflecting: items).children.map(\.value)
-        // While no marker is on the screen, no item is looked at for one.
-        let edges: [Edge?] = MarkerView.live > 0 ? all.map { edge(in: $0) } : Array(repeating: nil, count: all.count)
         var unnamed = 0
+        if all.count == 1 {
+            // One item marks nothing. A marker's view that is alone in a list, as in an effect SwiftUI
+            // put around it, is handed to the list around that.
+            guard let node = try item(all[0], host: host, parent: parent, unnamed: &unnamed, context: context) else { return [] }
+            if node.edge != nil { return [node] }
+            var nodes: [Node] = []
+            TreeReader.append(node, to: &nodes)
+            return nodes
+        }
         var at = 0
-        return try read(Run(items: all, edges: edges), &at, to: all.count, host: host, parent: parent, unnamed: &unnamed, context: context)
+        return try read(Run(all), &at, to: all.count, host: host, parent: parent, unnamed: &unnamed, context: context)
     }
 
     // MARK: Markers
@@ -497,28 +506,47 @@ final class TreeReader {
         let frame: CGRect
     }
 
-    /// The items of one display list, and which of them are views of markers.
-    private struct Run {
+    /// The items of one display list, and what is known of each: not looked at yet, no view of a
+    /// marker, or one. A marker's view is found when its item is read, so a list without markers
+    /// costs nothing more. Only what a marker marks is looked at ahead, to find the marker's end.
+    private final class Run {
         let items: [Any]
-        let edges: [Edge?]
+        var edges: [Edge??]
 
-        /// Where the marker that starts before `at` ends, when its second view is in this list.
-        func end(of pair: MarkerPair?, from at: Int) -> Int? {
-            guard let pair else { return nil }
-            return (at..<items.count).first { edges[$0].map { !$0.view.isStart && $0.view.pair === pair } ?? false }
-        }
-
-        /// True when what lies from `at` to `end` is one view: one item, or all that one marker marks.
-        /// A marker around it is then on that view itself, not around it.
-        func isOneView(from at: Int, to end: Int) -> Bool {
-            guard at < end else { return false }
-            guard let edge = edges[at] else { return at + 1 == end }
-            guard edge.view.isStart, let inner = self.end(of: edge.view.pair, from: at + 1) else { return false }
-            return inner + 1 == end
+        init(_ items: [Any]) {
+            self.items = items
+            edges = Array(repeating: nil, count: items.count)
         }
     }
 
-    /// The marker view an item is, or holds as its only item. An item that is none costs one look.
+    private func edge(_ run: Run, _ index: Int) -> Edge? {
+        if let known = run.edges[index] { return known }
+        let found = edge(in: run.items[index])
+        run.edges[index] = .some(found)
+        return found
+    }
+
+    /// Where the marker that starts before `at` ends, when its second view is in the list before `limit`.
+    private func end(of pair: MarkerPair?, in run: Run, from at: Int, before limit: Int) -> Int? {
+        guard let pair, at < limit else { return nil }
+        // A marker around all of a stack ends with the list. Looking there first saves a look at every item.
+        if let last = edge(run, limit - 1), !last.view.isStart, last.view.pair === pair { return limit - 1 }
+        return (at..<limit).first { index in
+            guard let edge = edge(run, index) else { return false }
+            return !edge.view.isStart && edge.view.pair === pair
+        }
+    }
+
+    /// True when what lies from `at` to `end` is one view: one item, or all that one marker marks.
+    /// A marker around it is then on that view itself, not around it.
+    private func isOneView(_ run: Run, from at: Int, to end: Int) -> Bool {
+        guard at < end else { return false }
+        guard let edge = edge(run, at) else { return at + 1 == end }
+        guard edge.view.isStart, let inner = self.end(of: edge.view.pair, in: run, from: at + 1, before: end) else { return false }
+        return inner + 1 == end
+    }
+
+    /// The marker view an item is, or holds as its only item, found without reading the item.
     private func edge(in item: Any, depth: Int = 0) -> Edge? {
         guard let frame = Reflect.child(item, SwiftUINames.frame) as? CGRect, let value = Reflect.child(item, SwiftUINames.value) else { return nil }
         let (caseName, payload) = Reflect.enumCase(value)
@@ -549,15 +577,21 @@ final class TreeReader {
     ) throws -> [Node] {
         var nodes: [Node] = []
         while at < end {
-            let item = run.items[at]
-            guard let edge = run.edges[at] else {
-                at += 1
-                if let node = try self.item(item, host: host, parent: parent, unnamed: &unnamed, context: context) {
+            let index = at
+            at += 1
+            var edge: Edge?
+            if let known = run.edges[index], let found = known {
+                // Seen while looking ahead for the end of a marker.
+                edge = found
+            } else if let node = try self.item(run.items[index], host: host, parent: parent, unnamed: &unnamed, context: context) {
+                if let view = node.edge {
+                    edge = Edge(view: view, frame: node.frame)
+                    run.edges[index] = .some(edge)
+                } else {
                     TreeReader.append(node, to: &nodes)
                 }
-                continue
             }
-            at += 1
+            guard let edge else { continue }
             if edge.view.isStart {
                 try marked(by: edge, run, &at, to: end, host: host, parent: parent, unnamed: &unnamed, context: context, into: &nodes)
             } else {
@@ -575,9 +609,9 @@ final class TreeReader {
     ) throws {
         // A marker whose second view is not in this list, or lies after the end of a marker around it,
         // reaches to that end when it hides something, and marks nothing when it does not.
-        let found = run.end(of: edge.view.pair, from: at).flatMap { $0 < limit ? $0 : nil }
+        let found = self.end(of: edge.view.pair, in: run, from: at, before: limit)
         let end = found ?? limit
-        let oneView = found != nil && run.isOneView(from: at, to: end)
+        let oneView = found != nil && isOneView(run, from: at, to: end)
 
         var inner = context
         // A marker is not a view: a marker around this one is on the same view when this one holds one.
@@ -596,6 +630,8 @@ final class TreeReader {
             guard found != nil else { return }
             inner.mask = false
             inner.unmaskedItself = oneView
+        case .imageUrl:
+            guard found != nil else { return }
         case .identifier(let given):
             guard !given.isEmpty else { break }
             if found != nil { identifier = given }
@@ -617,6 +653,10 @@ final class TreeReader {
 
         let inside = try read(run, &at, to: end, host: host, parent: parent, unnamed: &unnamed, context: inner)
         if found != nil { at = end + 1 }
+        if case .imageUrl(let url) = edge.view.kind, let address = TreeReader.networkAddress(url), let picture = TreeReader.picture(in: inside) {
+            picture.src = address
+            picture.hasNetworkSrc = true
+        }
         if edge.view.kind == .unmask, inside.count == 1 {
             // The marker is on an input itself when the input is all it marks.
             let input = inside[0].type == .input ? inside[0] : inside[0].ownInput
@@ -646,6 +686,27 @@ final class TreeReader {
         nodes.append(node)
     }
 
+    /// The address of a network picture as it is recorded, or nil for anything that is none: only an
+    /// `http` or `https` URL with a host. A `data:` URL would put pixels into the recording.
+    static func networkAddress(_ text: String) -> String? {
+        guard let parts = URLComponents(string: text), let scheme = parts.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = parts.host, !host.isEmpty else { return nil }
+        return text
+    }
+
+    /// The picture an image URL marker is on: the one picture in full color among what it marks. A
+    /// shape and a picture drawn in one color, as an icon is, are none: an app shows them in place of a
+    /// network picture while it loads or when it failed. Nil when there is no such picture, or more than one.
+    static func picture(in nodes: [Node]) -> Node? {
+        var found: [Node] = []
+        func collect(_ node: Node) {
+            if node.type == .image, !node.isOneColor, node.vector == nil, node.src == nil { found.append(node) }
+            for child in node.children { collect(child) }
+        }
+        nodes.forEach(collect)
+        return found.count == 1 ? found[0] : nil
+    }
+
     /// What was read before the second view of a marker whose first view is not in the list. A marker
     /// that hides something is taken to reach back to the start of what was read, so that nothing gets
     /// out that it was meant to hide.
@@ -661,7 +722,7 @@ final class TreeReader {
         case .block: blocks = true
         case .mask: masks = true
         case .ignore: ignores = true
-        case .unmask: break
+        case .unmask, .imageUrl: break
         case .identifier(let given):
             blocks = options.blockSelector.contains { $0.matches(given) }
             masks = options.maskTextSelector.contains { $0.matches(given) }
@@ -743,15 +804,24 @@ final class TreeReader {
             guard frame.width > 0, frame.height > 0 else { return nil }
             let node = Node(id: id(), type: .image, frame: frame)
             node.fit = "fill"
-            if context.mask != true,
-               let contents = Reflect.child(inner, "contents"), let mask = TreeReader.cgImage(Reflect.enumCase(contents).payload),
-               let tint = Colors.resolved(Reflect.child(inner, "maskColor")) {
+            let tint = Colors.resolved(Reflect.child(inner, "maskColor"))
+            node.isOneColor = tint != nil
+            node.maskDecision = context.mask
+            if context.mask != true, let tint,
+               let contents = Reflect.child(inner, "contents"), let mask = TreeReader.cgImage(Reflect.enumCase(contents).payload) {
                 let color = CGColor(srgbRed: CGFloat(tint.red), green: CGFloat(tint.green), blue: CGFloat(tint.blue), alpha: CGFloat(tint.opacity))
                 node.src = picture(mask: mask, tint: color, tintHex: Colors.hex(tint), box: frame.size)
             }
             return node
         case "platformView":
             guard let view = Reflect.child(inner, "platformView") as? UIView else { return nil }
+            if let marker = (view as? MarkerView) ?? view.subviews.lazy.compactMap({ $0 as? MarkerView }).first {
+                // One of a marker's two views. It is no wireframe: the list that holds it reads it as the
+                // start or the end of what the marker marks.
+                let node = Node(id: 0, type: .view, frame: frame)
+                node.edge = marker
+                return node
+            }
             return try self.view(view, at: frame.origin, context: context)
         case "drawing":
             guard frame.width > 0, frame.height > 0 else { return nil }
@@ -888,6 +958,13 @@ final class TreeReader {
         }
 
         if let list { node.children = try items(of: list, host: host, parent: id, context: context) }
+        if node.children.count == 1, node.children[0].edge != nil {
+            // An effect SwiftUI put around a marker's view. The view belongs to the list this effect is in.
+            let only = node.children[0]
+            only.frame.origin.x += node.frame.minX + shift.x
+            only.frame.origin.y += node.frame.minY + shift.y
+            return only
+        }
         for child in node.children {
             if shift != .zero {
                 child.frame.origin.x += shift.x

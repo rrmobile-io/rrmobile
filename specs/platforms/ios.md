@@ -20,7 +20,7 @@ order: 2
 
 The iOS SDK records SwiftUI and UIKit in one SDK ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)). The rules below are for SwiftUI, and for the UIKit views that SwiftUI itself puts on the screen. The rules for an app's own UIKit screens are not written yet.
 
-This page is what the SDK is built to. Reading a screen into a full snapshot, recording what happens after it (UI changes, touches, scrolling, typing, the keyboard), the lifecycle events, the markers and identifiers for SwiftUI views, and the uploader are built; the rest is not built yet. The parts that no prototype has shown say so.
+This page is what the SDK is built to. Reading a screen into a full snapshot, recording what happens after it (UI changes, touches, scrolling, typing, the keyboard), the lifecycle events, the markers and identifiers for SwiftUI views, the image URL marker, record plugins, the events as an async sequence, and the uploader are built; the rest is not built yet. The parts that no prototype has shown say so.
 
 ## Rules
 
@@ -76,7 +76,7 @@ stop()
 
 1. `record` takes no argument that stands for the app. It finds the app's windows itself.
 2. `emit` is the last argument of `record`, so it can be written as a trailing closure. It is not a property of `RecordOptions`. Leaving it out does not compile.
-3. `RecordOptions` is a struct with one property per [option](/api/options) other than `emit`. Every property has a default. It is a value, so a copy can be changed without touching the original.
+3. `RecordOptions` is a struct with one property per [option](/api/options) other than `emit`. Every property has a default. It is a value, so a copy can be changed without touching the original. Its initializer takes every option as a labelled argument, each with its default, so an app names only the ones it sets. `Sampling` has the same kind of initializer.
 4. `record` returns a `StopHandle`. Calling it stops the recording.
 5. `record` is bound to the main actor, so calling it from another thread does not compile. Code that gets past the compiler and calls it on another thread reports an error to `errorHandler` and starts nothing.
 6. `stop`, `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot` MAY be called from any thread. `stop` can therefore be called from inside `emit`.
@@ -145,6 +145,29 @@ Where an [option](/api/options) has a type that Swift writes differently:
 
 `ViewInfo` is what the three functions receive where rrweb passes the DOM element ([Privacy](/api/privacy)). It has `kind` (input, text or image), `inputKind`, `isPassword` and `identifier`. It gives no access to the view.
 
+### Record plugins
+
+A [record plugin](/api/plugins) in Swift.
+
+```swift
+let taps = RecordPlugin(
+    name: "example/taps@1",
+    observer: { callback, application, options in
+        let counter = TapCounter { count in callback(["count": .number(Double(count))]) }
+        return { counter.stop() }
+    },
+    eventProcessor: { event in event }
+)
+
+let options = RecordOptions(plugins: [taps])
+```
+
+1. `observer` is `(callback, context, options) throws -> stop`. `callback` takes the payload as a `JSONValue`, `context` is the `UIApplication` ([Plugin context](#plugin-context)), and `options` is the plugin's `options`, an `Any?`, as it was given. `stop` is a function with no argument.
+2. `eventProcessor` is `(Event) throws -> Event`. An `Event` has `type`, `data` and `timestamp` and no place for another field, so a processor adds what it adds inside `data`.
+3. Both MAY throw. What they throw is reported to `errorHandler` as it is ([Plugins](/api/plugins#errors)).
+4. A plugin with a reserved name is reported as `RRMobileError.reservedPluginName`.
+5. `callback` does nothing once the recording has stopped.
+
 ### Events as an async sequence
 
 The SDK also offers the events as an async sequence, next to the callback.
@@ -155,11 +178,13 @@ for await recorded in RRMobile.recordedEvents(options) {
 }
 ```
 
-Each element is a `RecordedEvent`, which holds the `event` and `isCheckout`.
+`recordedEvents` returns a `RecordedEvents`, an `AsyncSequence`. Each element is a `RecordedEvent`, which holds the `event` and `isCheckout`.
 
 1. Asking the sequence for its first element starts the recording. Leaving the loop, or cancelling the task it runs in, stops it.
 2. The sequence delivers the same events, in the same order, as `emit` would. It MUST NOT drop an event because the loop is slow.
 3. The rule of one recording per process holds. A sequence that is started while a recording is active reports an error to `errorHandler` and ends at once.
+4. Events the loop has not taken yet wait in memory, with no limit. A loop that never catches up uses more and more memory.
+5. When the recording stops by itself ([Recorder](/api/recorder#errors)), the sequence gives the events that still wait and then ends.
 
 ### Threads
 
@@ -264,7 +289,7 @@ The names follow rrweb's class names `rr-block`, `rr-ignore` and `rr-mask`.
 6. A marker is on a view itself, and not around it, when that view is all that lies between the marker's two views: one item of the display list, or all that one other marker marks. That is the view that "carries" the marker in [Which control wins](/api/privacy#which-control-wins). `rrUnmask()` on a view itself decides before `maskTextSelector` and `privacySensitive()` on the same view do.
 7. A password input carries `rrUnmask()` itself when the input is the only wireframe the marker marks. A stack that holds nothing but the input counts as the input, and so does a stack that holds nothing but one sensitive text in rule 6: the display list does not tell the two apart.
 8. SwiftUI could put the two views of a marker into different lists. No prototype and no test has seen it. A marker that hides something then holds for more, never for less: with only its first view in a list it holds to the end of that list, or to the end of the marker around it, and with only its second view it holds for everything in the list before that view. `rrUnmask()` marks nothing then, and an identifier is not set.
-9. While an app has no marker on the screen, the SDK looks for none. With one, it looks at each item of every display list once more.
+9. A marker's view is found when its item of the display list is read, so a screen pays nothing for markers where it has none. A marker costs the reading of its two views and one more look at each item it marks, to find where it ends; a marker around all of a stack ends with the list, and that is looked at first. On a simulator, a screen of 300 texts was read in the same time with one marker as with none, and 30 markers on it added about one seventh.
 10. `rrIgnore()` holds for every input and control in the marked view ([Ignore](/api/privacy#ignore), rule 4). The display list does not tell an input from a view around it, and a `Toggle` with a label is two items: its text and its switch. `ignoreSelector` holds the same way for the view its identifier is on, in SwiftUI and in UIKit.
 
 ### Identifiers
@@ -411,6 +436,14 @@ AsyncImage(url: product.imageUrl)
 
 1. `rrImageUrl(_:)` is the image URL marker. It works with any image library, and with SwiftUI's own `AsyncImage`, whose URL the display list does not hold.
 2. Modules that read the URL from an image library by themselves MAY follow. None exists.
+3. The marker takes a `URL?` or a `String?`. `nil` marks nothing.
+4. The marker is made as the [privacy markers](#markers) are, with two views, and is on everything the image library draws. The URL goes to the one picture in full color among what the marker marks. A shape, and a picture drawn in one color as an icon is, are not that picture: an app shows them while a picture loads, and when it failed.
+5. With no picture in full color among what it marks, or with more than one, the marker records no URL. The same holds when the display list has only one of the marker's two views ([Markers](#markers), rule 8).
+6. Only an address that starts with `http://` or `https://` and has a host is recorded. Any other, such as a `data:` URL or the address of a file, is left out, and the picture is recorded as if it had no marker. A URL never carries pixels into a recording ([Images](/format/wireframes#image), rule 5).
+7. A picture for which `transformImageUrlFn` returns `nil` is a placeholder labelled `image`, with the picture's box ([Privacy](/api/privacy#image-urls), rule 3).
+8. A small one-color picture is recorded with its pixels, not by a URL, also inside the marker ([Images](#images), rule 3).
+9. A picture in a masked view is recorded without its URL, as an empty image box, and `transformImageUrlFn` is not called for it. A view is masked by `rrMask()`, by `maskTextSelector` or by `privacySensitive()`, on the picture or around it. `rrUnmask()` on the picture records the URL again.
+10. What `transformImageUrlFn` returns is held to rule 6 as well. A value that is no `http` or `https` address is taken as `nil`, so the picture is a placeholder (rule 7).
 
 ### Sensitive data
 
@@ -490,6 +523,7 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 - Whether iOS 17 and 18 ever keep an item of a lazy stack in the display list to use it again ([How a screen is read](#how-a-screen-is-read), rule 9). The mark found on iOS 26.5 is a bit that does not fit the 8 bits those releases keep. The example app's shop was scrolled down and back on simulators of both, and no such item was recorded.
 - How much a change of screen sends. The snapshot for the new name is read while both screens are on the screen ([Screen names](#screen-names), rule 7): about 80,000 characters for a push from the example shop's home, whose own snapshot is 36,000. The new screen is no longer sent a second time after it ([UIKit views](#uikit-views), rule 2). A view of UIKit's that is given a look of its own while a screen moves, such as an opacity, would still change the parent of what it holds; no check has seen one.
 - Whether a marker can cost less than two views ([Markers](#markers), rule 1), and whether SwiftUI ever puts the two into different lists (rule 8).
+- A picture in full color that an app shows in place of a network picture, while it loads or when it failed. It is recorded with the marker's URL ([Image URLs](#image-urls), rule 4), so the replay shows the network picture there.
 - Whether a text laid out again breaks its lines where the screen did ([Text](#text), rule 5).
 - How a blur radius of SwiftUI and of a layer converts to the format's `blur`.
 - The web view bridge, which no prototype has run, and SwiftUI's own `WebView` of iOS 26.

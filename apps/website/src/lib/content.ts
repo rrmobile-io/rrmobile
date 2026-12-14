@@ -46,10 +46,11 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'Text with its font, size, weight, color and line breaks.',
       'Text fields, switches, sliders and progress indicators as inputs and controls.',
       'A small picture drawn in one color, such as most icons, with its pixels: SwiftUI keeps no path for it.',
+      'A picture from the network by its URL, when you mark the view with it. You can change the URL, or keep it out, before it is recorded.',
       'Taps, scrolling, input values (masked by default), the keyboard, screen names and your own custom events.',
     ],
     doesNot: [
-      'Screenshots or video of the screen, or any picture that is not a small one-color one. Other pictures are empty boxes of their size.',
+      'Screenshots or video of the screen, or the pixels of any picture that is not a small one-color one. A picture with no URL is an empty box of its size.',
       'Web pages inside a web view, and what an app draws in a Canvas, until the SDK records them. They are labelled placeholders.',
       'What a user types, unless you unmask it.',
     ],

@@ -58,6 +58,8 @@ nonisolated enum Recording {
         state.problem = nil
 
         var record = RecordOptions()
+        // An address can carry a token, as the signed picture of GFX-04 does. Nothing after the "?" is recorded.
+        record.transformImageUrlFn = { url, _ in String(url.prefix { $0 != "?" }) }
         record.errorHandler = { error in
             let text = "\(error)"
             Task { @MainActor in RecordingState.shared.problem = text }
@@ -251,6 +253,17 @@ nonisolated enum RecordingMarker: String, CaseIterable, Sendable {
 }
 
 extension View {
+    /// Gives the view an identifier that the recording carries, and that UI tests find it by.
+    /// `accessibilityIdentifier(_:)` alone names a SwiftUI view for UI tests only.
+    func recordingIdentifier(_ identifier: String) -> some View {
+        rrIdentifier(identifier)
+    }
+
+    /// Tells the recorder the address a network picture was loaded from. The recorder never reads pixels.
+    func recordingImageURL(_ url: URL?) -> some View {
+        rrImageUrl(url)
+    }
+
     /// Puts the SDK's marker on the view.
     @ViewBuilder
     func recordingMarker(_ marker: RecordingMarker) -> some View {

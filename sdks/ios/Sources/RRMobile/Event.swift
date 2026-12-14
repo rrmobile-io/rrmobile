@@ -131,3 +131,15 @@ public struct Event: Sendable, Equatable, Encodable {
         return out
     }
 }
+
+/// One element of `RRMobile.recordedEvents`: what `emit` receives.
+public struct RecordedEvent: Sendable, Equatable {
+    public let event: Event
+    /// True for the meta event and the full snapshot of a checkout.
+    public let isCheckout: Bool
+
+    public init(event: Event, isCheckout: Bool) {
+        self.event = event
+        self.isCheckout = isCheckout
+    }
+}

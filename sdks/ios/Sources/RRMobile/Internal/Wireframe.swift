@@ -194,6 +194,16 @@ final class Node: @unchecked Sendable {
     /// For the box around an input that draws a border or holds pictures: the input in it.
     var ownInput: Node?
 
+    /// True for a picture that the toolkit draws in one color, as it draws an icon.
+    var isOneColor = false
+    /// True for a picture whose `src` is the address the image URL marker gave. `transformImageUrlFn`
+    /// sees it before it is recorded.
+    var hasNetworkSrc = false
+
+    /// For one of a marker's two views while the UI is read. It is no wireframe, and is gone before
+    /// the reading is handed on.
+    var edge: MarkerView?
+
     /// True for a UIKit view that draws nothing itself. It is no wireframe: what it holds is recorded in
     /// the view around it. Set while the UI is read, and gone before the reading is handed on.
     var passes = false

@@ -2,7 +2,7 @@
 
 The recorder for iOS apps and its uploader, written in Swift. Spec: [`specs/platforms/ios.md`](../../specs/platforms/ios.md) and [`specs/api/uploader.md`](../../specs/api/uploader.md).
 
-**Status: three batches of the recorder, and the uploader.** The recorder reads a screen into a meta event and a full snapshot, and records what happens after it: UI changes, touches, scrolling, typing and the keyboard. An app blocks, masks, unmasks and ignores its SwiftUI views with markers. Plugins and web views are not built yet. The uploader sends what the recorder emits to a backend. iOS 17 and newer.
+**Status: four batches of the recorder, and the uploader.** The recorder reads a screen into a meta event and a full snapshot, and records what happens after it: UI changes, touches, scrolling, typing and the keyboard. An app blocks, masks, unmasks and ignores its SwiftUI views with markers, and gives a network picture its address with one. Record plugins add events and change them. Web views are not built yet. The uploader sends what the recorder emits to a backend. iOS 17 and newer.
 
 The Swift package has two library products, as the Android SDK has two modules:
 
@@ -15,30 +15,31 @@ Both have one version number and are released together.
 
 ## What is built
 
-| Part                    | What it does today                                                                                                                                                                                                                                                                                                                                               |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RRMobile.record`       | Starts the one recording of the process and returns the handle that stops it. Emits a meta event and a full snapshot once the app shows a window                                                                                                                                                                                                                 |
-| Full snapshots          | Also emitted when the screen's name changes, when the window changes size, by `checkoutEveryNth` and `checkoutEveryNms`, and when the app calls `takeFullSnapshot`                                                                                                                                                                                               |
-| UI changes              | The SDK looks at the UI at most once per `sampling.mutation`, and only while the main thread has work. It reads the UI when a look found a change, and emits the difference from the reading before: wireframes added, removed and moved, new texts, new properties                                                                                              |
-| Touches                 | Touch start, end and cancel with the wireframe under the finger, and touch moves in batches, from a gesture recognizer on each window that takes no touch from the app                                                                                                                                                                                           |
-| Scrolling and typing    | Scroll events for every `UIScrollView`, input events for text inputs, switches and sliders, focus and blur, with `sampling.scroll` and `sampling.input`                                                                                                                                                                                                          |
-| Keyboard                | A keyboard event when the on-screen keyboard opens, closes or changes height                                                                                                                                                                                                                                                                                     |
-| Reading a screen        | The UIKit views of the app's windows, and SwiftUI's display list inside each hosting view: texts with their style, spans and line breaks, shapes, gradients, shadows, transforms, clips, scrolling views, pictures                                                                                                                                               |
-| Inputs and controls     | `UITextField` and `UITextView` as inputs, `UISwitch`, `UISlider`, `UIProgressView` and `UIActivityIndicatorView` as controls                                                                                                                                                                                                                                     |
-| Pictures                | A small one-color picture is recorded as a PNG (`inlineIconSize`, 24 points unless set, 0 turns it off). Every other picture is an empty image box                                                                                                                                                                                                               |
-| Privacy                 | Inputs masked unless turned off, passwords unless `rrUnmask()` is on the field itself, keywords and patterns, the markers `rrBlock`, `rrMask`, `rrUnmask` and `rrIgnore` on SwiftUI views, `rrIdentifier`, `blockSelector`, `ignoreSelector` and `maskTextSelector` on identifiers, SwiftUI's `privacySensitive()`, `maskInputFn` and `maskTextFn`               |
-| Other calls             | `setScreenName` and the `rrScreenName` modifier, `addCustomEvent`, `addAnnotation`                                                                                                                                                                                                                                                                               |
-| App lifecycle           | A lifecycle event when the app goes to the background and when it returns, and a checkout after the return. The UI is not read in the background                                                                                                                                                                                                                 |
-| `RRMobileUploader`      | Every call and option of the [uploader spec](../../specs/api/uploader.md): the recording ID, numbered events, the recording's metadata, a WebSocket with POST behind it, the queue and its limit, a new recording after a long time in the background, and `allowedRedirects`. It stores and sends no cookie. It asks iOS for background time to send what waits |
-| Options                 | `errorHandler`, `includePii`, `emitQueue`, `checkoutEveryNth`, `checkoutEveryNms`, `sampling`, and the privacy options above                                                                                                                                                                                                                                     |
-| `PrivacyInfo.xcprivacy` | A privacy manifest in each product                                                                                                                                                                                                                                                                                                                               |
+| Part                      | What it does today                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RRMobile.record`         | Starts the one recording of the process and returns the handle that stops it. Emits a meta event and a full snapshot once the app shows a window                                                                                                                                                                                                                 |
+| Full snapshots            | Also emitted when the screen's name changes, when the window changes size, by `checkoutEveryNth` and `checkoutEveryNms`, and when the app calls `takeFullSnapshot`                                                                                                                                                                                               |
+| UI changes                | The SDK looks at the UI at most once per `sampling.mutation`, and only while the main thread has work. It reads the UI when a look found a change, and emits the difference from the reading before: wireframes added, removed and moved, new texts, new properties                                                                                              |
+| Touches                   | Touch start, end and cancel with the wireframe under the finger, and touch moves in batches, from a gesture recognizer on each window that takes no touch from the app                                                                                                                                                                                           |
+| Scrolling and typing      | Scroll events for every `UIScrollView`, input events for text inputs, switches and sliders, focus and blur, with `sampling.scroll` and `sampling.input`                                                                                                                                                                                                          |
+| Keyboard                  | A keyboard event when the on-screen keyboard opens, closes or changes height                                                                                                                                                                                                                                                                                     |
+| Reading a screen          | The UIKit views of the app's windows, and SwiftUI's display list inside each hosting view: texts with their style, spans and line breaks, shapes, gradients, shadows, transforms, clips, scrolling views, pictures                                                                                                                                               |
+| Inputs and controls       | `UITextField` and `UITextView` as inputs, `UISwitch`, `UISlider`, `UIProgressView` and `UIActivityIndicatorView` as controls                                                                                                                                                                                                                                     |
+| Pictures                  | A small one-color picture is recorded as a PNG (`inlineIconSize`, 24 points unless set, 0 turns it off). A picture with `rrImageUrl` is recorded by its address, after `transformImageUrlFn` has seen it. Every other picture is an empty image box                                                                                                              |
+| Privacy                   | Inputs masked unless turned off, passwords unless `rrUnmask()` is on the field itself, keywords and patterns, the markers `rrBlock`, `rrMask`, `rrUnmask` and `rrIgnore` on SwiftUI views, `rrIdentifier`, `blockSelector`, `ignoreSelector` and `maskTextSelector` on identifiers, SwiftUI's `privacySensitive()`, `maskInputFn` and `maskTextFn`               |
+| Other calls               | `setScreenName` and the `rrScreenName` modifier, `addCustomEvent`, `addAnnotation`                                                                                                                                                                                                                                                                               |
+| App lifecycle             | A lifecycle event when the app goes to the background and when it returns, and a checkout after the return. The UI is not read in the background                                                                                                                                                                                                                 |
+| `RRMobileUploader`        | Every call and option of the [uploader spec](../../specs/api/uploader.md): the recording ID, numbered events, the recording's metadata, a WebSocket with POST behind it, the queue and its limit, a new recording after a long time in the background, and `allowedRedirects`. It stores and sends no cookie. It asks iOS for background time to send what waits |
+| Record plugins            | A plugin's `observer` adds plugin events to the recording, and its `eventProcessor` sees every event before `emit`, after masking. A name that starts with `rrmobile/` is refused                                                                                                                                                                                |
+| `RRMobile.recordedEvents` | The events as an async sequence, next to `record`. Asking for the first event starts the recording, and leaving the loop or cancelling its task stops it. No event is dropped for a slow loop                                                                                                                                                                    |
+| Options                   | `errorHandler`, `includePii`, `emitQueue`, `checkoutEveryNth`, `checkoutEveryNms`, `sampling`, `plugins`, and the privacy options above. `RecordOptions` and `Sampling` take each as a labelled argument                                                                                                                                                         |
+| `PrivacyInfo.xcprivacy`   | A privacy manifest in each product                                                                                                                                                                                                                                                                                                                               |
 
 ## Not built yet
 
-- Plugins.
-- `rrImageUrl` and `transformImageUrlFn`.
 - Markers for an app's own UIKit views. A UIKit view is blocked, masked and ignored by its `accessibilityIdentifier` and a selector.
-- Events as an async sequence, web views, and the labelled initializer of `RecordOptions`: today the options are set as properties.
+- Web views.
+- A module that reads a picture's address from an image library by itself. Today a network picture needs `rrImageUrl`.
 - What the uploader spec leaves for later: a queue on disk, compression, and sending only on an unmetered network.
 
 What is left open is in the spec's [To be decided](../../specs/platforms/ios.md#to-be-decided): the time a reading takes on the main thread while a list scrolls, and how much the snapshot at a change of screen holds.
@@ -58,6 +59,31 @@ RRMobile.setScreenName("Checkout")
 RRMobile.addCustomEvent("checkout-started", payload: ["cartSize": 3])
 
 stop()
+```
+
+The options are the first argument, each one a labelled argument with a default:
+
+```swift
+let options = RecordOptions(
+    sampling: Sampling(scroll: 150, input: .last),
+    transformImageUrlFn: { url, _ in String(url.prefix { $0 != "?" }) },
+    errorHandler: { error in print(error) }
+)
+```
+
+The same events as an async sequence. Leaving the loop stops the recording:
+
+```swift
+for await recorded in RRMobile.recordedEvents(options) {
+    store(recorded.event.json())
+}
+```
+
+A network picture is recorded by its address when the view says what it is:
+
+```swift
+AsyncImage(url: product.imageUrl)
+    .rrImageUrl(product.imageUrl)
 ```
 
 With the uploader, the app does not call `record` itself:
@@ -99,8 +125,9 @@ The tests run in a simulator, because the recorder's read real UIKit views and S
 
 ```text
 Sources/RRMobile/
-  RRMobile.swift          the public calls
-  RecordOptions.swift     the options, and the small types they use
+  RRMobile.swift          the public calls, and the events as an async sequence
+  RecordOptions.swift     the options, a record plugin, and the small types they use
+  Markers.swift           the markers: block, mask, unmask, ignore, identifier, image URL
   Event.swift             an event and its JSON
   PrivacyInfo.xcprivacy   the privacy manifest
   Internal/
@@ -108,12 +135,12 @@ Sources/RRMobile/
     Look.swift            the cheap look that says whether the UI may have changed, and when to look
     TreeReader.swift      reads the UIKit views and SwiftUI's display list
     Differ.swift          what changed between two readings, and the wireframe under a point
-    Pipeline.swift        turns readings and touches into events, with sampling and checkouts
+    Pipeline.swift        turns readings and touches into events, with sampling, checkouts and event processors
     TouchRecorder.swift   the gesture recognizer that sees touches, finger numbers, touch moves
     Reflection.swift      reading by name, and the names SwiftUI is read by, in one place
     TextReader.swift      a text's style, spans and line breaks
     Pictures.swift        the PNG of a small one-color picture, and path data
-    Privacy.swift         masking
+    Privacy.swift         masking, and the URL of a network picture
     Wireframe.swift       a wireframe and how it is written
     Colors.swift, IDStore.swift, Meta.swift
 Sources/RRMobileUploader/
