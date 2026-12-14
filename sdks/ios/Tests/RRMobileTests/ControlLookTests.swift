@@ -721,6 +721,105 @@ final class ControlLookTests: XCTestCase {
         XCTAssertEqual(try read(still).type, .progress)
     }
 
+    // MARK: The tab bar
+
+    private func tabBar(selected: Int, dark: Bool = false) -> UITabBarController {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+        window.overrideUserInterfaceStyle = dark ? .dark : .light
+        let tabs = UITabBarController()
+        let pages = [("Shop", "bag"), ("Saved", "heart"), ("Orders", "shippingbox"), ("Stores", "mappin.and.ellipse"), ("Account", "person")]
+        tabs.viewControllers = pages.map { page in
+            let controller = UIViewController()
+            controller.tabBarItem = UITabBarItem(title: page.0, image: UIImage(systemName: page.1), selectedImage: UIImage(systemName: page.1 + ".fill"))
+            return controller
+        }
+        tabs.viewControllers?[1].tabBarItem.badgeValue = "3"
+        tabs.selectedIndex = selected
+        window.rootViewController = tabs
+        window.isHidden = false
+        window.layoutIfNeeded()
+        windows.append(window)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        return tabs
+    }
+
+    func testATabBarHoldsEachItemOnceWithItsPicture() throws {
+        let tabs = tabBar(selected: 0)
+        let found = all(in: try read(tabs.tabBar))
+
+        // Every title once, whole, in the size the bar draws it.
+        let titles = found.filter { $0.node.type == .text && $0.node.text != "3" }
+        XCTAssertEqual(titles.map { $0.node.text ?? "" }.sorted(), ["Account", "Orders", "Saved", "Shop", "Stores"])
+        XCTAssertEqual(Set(titles.map { $0.node.style.fontSize }), [10])
+        // The chosen item is in the tint color, and the others are not.
+        let tint = try XCTUnwrap(Colors.hex(tabs.tabBar.tintColor, in: tabs.tabBar.traitCollection))
+        XCTAssertEqual(titles.filter { $0.node.style.color == tint }.map { $0.node.text }, ["Shop"])
+
+        // Every picture once, with its pixels: UIKit draws them larger than 24 points.
+        let pictures = found.filter { $0.node.type == .image }
+        XCTAssertEqual(pictures.count, 5)
+        XCTAssertTrue(pictures.allSatisfy { $0.node.src?.hasPrefix("data:image/png;base64,") == true })
+        XCTAssertTrue(pictures.contains { max($0.node.frame.width, $0.node.frame.height) > 24 })
+
+        // The badge once, in the size the bar draws it.
+        let badges = found.filter { $0.node.text == "3" }
+        XCTAssertEqual(badges.count, 1)
+        XCTAssertNotNil(badges.first?.node.style.fontSize)
+    }
+
+    func testTheChosenItemOfATabBarFollowsTheChoice() throws {
+        let tabs = tabBar(selected: 3)
+        let found = all(in: try read(tabs.tabBar))
+        let tint = try XCTUnwrap(Colors.hex(tabs.tabBar.tintColor, in: tabs.tabBar.traitCollection))
+        let titles = found.filter { $0.node.type == .text && $0.node.text != "3" }
+        XCTAssertEqual(titles.count, 5)
+        XCTAssertEqual(titles.filter { $0.node.style.color == tint }.map { $0.node.text }, ["Stores"])
+    }
+
+    func testTheChosenItemOfATabBarIsInTheBarsOwnTint() throws {
+        // The window has one tint and the bar another, as in an app that tints its content.
+        let tabs = tabBar(selected: 0)
+        tabs.view.window?.tintColor = .black
+        tabs.tabBar.tintColor = .systemPurple
+        tabs.view.window?.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+        let found = all(in: try read(tabs.tabBar))
+        let purple = try XCTUnwrap(Colors.hex(.systemPurple, in: tabs.tabBar.traitCollection))
+        XCTAssertEqual(found.filter { $0.node.type == .text && $0.node.style.color == purple }.map { $0.node.text }, ["Shop"])
+    }
+
+    func testAPictureOfATabBarThatIsDrawnThroughAnEffectIsInTheColorOfItsTitle() throws {
+        if #available(iOS 26.0, *) { throw XCTSkip("The tab bar draws its pictures through a vibrancy effect before iOS 26.") }
+        let tabs = tabBar(selected: 0)
+        var pictures: [UIImageView] = []
+        func walk(_ view: UIView) {
+            if let picture = view as? UIImageView, picture.image?.isSymbolImage == true { pictures.append(picture) }
+            view.subviews.forEach(walk)
+        }
+        walk(tabs.tabBar)
+        XCTAssertEqual(pictures.count, 5)
+        // The chosen item's picture is in its tint. The others are tinted white, and shown gray, as their titles are.
+        let colors = pictures.map { TreeReader.vibrantColor(of: $0).flatMap { Colors.hex($0, in: tabs.tabBar.traitCollection) } }
+        XCTAssertEqual(colors.filter { $0 == nil }.count, 1)
+        XCTAssertEqual(Set(colors.compactMap { $0 }), ["#929292"])
+        // A picture that is drawn through no effect keeps its tint.
+        XCTAssertNil(TreeReader.vibrantColor(of: UIImageView(image: UIImage(systemName: "star"))))
+    }
+
+    func testTheLensOnTheChosenItemOfATabBarIsACapsule() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("The tab bar has a lens from iOS 26.") }
+        for (dark, color) in [(false, "#00000012"), (true, "#ffffff26")] {
+            let tabs = tabBar(selected: 0, dark: dark)
+            let found = all(in: try read(tabs.tabBar))
+            let lens = try XCTUnwrap(found.first { $0.node.style.backgroundColor == color })
+            XCTAssertEqual(lens.node.style.borderRadius, [lens.node.frame.height / 2])
+            // It lies on the chosen item, and on no other.
+            let titles = found.filter { $0.node.type == .text && $0.node.text != "3" }
+            let inside = titles.filter { lens.frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }
+            XCTAssertEqual(inside.map { $0.node.text }, ["Shop"])
+        }
+    }
+
     func testAColorWellIsItsColorInARing() throws {
         let well = UIColorWell(frame: CGRect(x: 20, y: 100, width: 28, height: 28))
         well.selectedColor = .red

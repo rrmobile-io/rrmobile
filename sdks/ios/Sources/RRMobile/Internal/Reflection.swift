@@ -200,5 +200,12 @@ enum UIKitNames {
     static let appleButton = "ASAuthorizationAppleIDButton"
     static let appleButtonStyle = "_style"
     /// The glass behind the buttons of a navigation bar, and behind a tab bar.
-    static let glass: Set<String> = ["_UINavigationBarPlatterGlassView", "_UITabBarPlatterView"]
+    static let glass: Set<String> = ["_UINavigationBarPlatterGlassView", tabBarGlass]
+    /// The glass of a tab bar, and inside it: the lens that lies on the chosen item, the view that holds
+    /// the items as they look when chosen, and the view that holds them as they look otherwise. The last
+    /// two are classes inside another class, so their names end with these.
+    static let tabBarGlass = "_UITabBarPlatterView"
+    static let tabBarLens = "_UILiquidLensView"
+    static let tabBarChosenItems = "SelectedContentView"
+    static let tabBarItems = "ContentView"
 }

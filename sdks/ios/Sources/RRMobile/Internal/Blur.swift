@@ -36,6 +36,9 @@ enum Blur {
     static func materialTint(dark: Bool) -> String { dark ? "#282828bf" : "#ffffffbf" }
     /// The color that stands in for what glass does to the colors behind it.
     static func glassTint(dark: Bool) -> String { dark ? "#33333399" : "#ffffff99" }
+    /// The color that stands in for the lens on the chosen item of a tab bar. The SDK's own numbers,
+    /// compared with the screen of iOS 26.5.
+    static func lensTint(dark: Bool) -> String { dark ? "#ffffff26" : "#00000012" }
 
     // MARK: SwiftUI
 

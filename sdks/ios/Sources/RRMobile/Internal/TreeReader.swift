@@ -177,16 +177,22 @@ final class TreeReader {
             if string.length > 0 {
                 node.type = .text
                 node.maskDecision = context.mask
-                // Some labels of UIKit's own, such as a segment's title, keep their color beside the string.
-                if let color = label.textColor {
+                // Some labels of UIKit's own keep beside the string what it is drawn with: a segment's
+                // title its color, and from iOS 26 a tab's title and a badge their font as well.
+                // A color that stands for the tint, as a chosen tab's title has, is the label's own tint:
+                // inside a bar the colors are read in the window's appearance, which has another tint.
+                let color = label.textColor.map { $0.isEqual(UIColor.tintColor) ? label.tintColor ?? $0 : $0 }
+                let beside: [(NSAttributedString.Key, Any?)] = [(.foregroundColor, color), (.font, label.font)]
+                for (key, value) in beside {
+                    guard let value else { continue }
                     var bare: [NSRange] = []
-                    string.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: string.length)) { value, range, _ in
-                        if value == nil { bare.append(range) }
+                    string.enumerateAttribute(key, in: NSRange(location: 0, length: string.length)) { found, range, _ in
+                        if found == nil { bare.append(range) }
                     }
                     if !bare.isEmpty {
-                        let colored = NSMutableAttributedString(attributedString: string)
-                        for range in bare { colored.addAttribute(.foregroundColor, value: color, range: range) }
-                        string = colored
+                        let whole = NSMutableAttributedString(attributedString: string)
+                        for range in bare { whole.addAttribute(key, value: value, range: range) }
+                        string = whole
                     }
                 }
                 var fit = TextReader.Fit(truncation: label.lineBreakMode)
@@ -304,8 +310,9 @@ final class TreeReader {
             node.isOneColor = template
             node.maskDecision = context.mask
             let traits = context.appearance ?? view.traitCollection
-            if template, context.mask != true, let mask = image.cgImage, let tint = Colors.hex(imageView.tintColor, in: traits) {
-                node.src = picture(mask: mask, tint: imageView.tintColor.resolvedColor(with: traits).cgColor, tintHex: tint, box: size)
+            let color = TreeReader.vibrantColor(of: imageView) ?? imageView.tintColor ?? .label
+            if template, context.mask != true, let mask = image.cgImage, let tint = Colors.hex(color, in: traits) {
+                node.src = picture(mask: mask, tint: color.resolvedColor(with: traits).cgColor, tintHex: tint, box: size)
             }
             return node
         } else if let scroll = view as? UIScrollView, context.wheel == nil {
@@ -321,6 +328,8 @@ final class TreeReader {
             }
             let over = staying(in: node) + bars
             if !over.isEmpty { return TreeReader.held(node, with: over) }
+        } else if let items = try tabBarItems(of: view, node: node, context: context) {
+            node.children = items
         } else {
             node.children = try children(of: view, context: context)
         }
@@ -585,6 +594,66 @@ final class TreeReader {
             let line = part("line", of: box, frame: CGRect(x: between.midX - 0.5, y: (element.bounds.height - height) / 2, width: 1, height: height))
             line.style.backgroundColor = Colors.hex(.systemFill, in: traits)
             box.children.insert(line, at: 0)
+        }
+        return nodes
+    }
+
+    /// The color of a one-color picture that UIKit draws through a vibrancy effect, as the tab bar of
+    /// iOS 17 and 18 draws the picture of an item that is not chosen (specs/platforms/ios.md#controls,
+    /// rule 15). Its tint is white, and the effect turns it into a color UIKit does not say. The SDK
+    /// records it in the color of the title beside it, and in a gray of its own where there is none.
+    /// Nil for any other picture.
+    static func vibrantColor(of imageView: UIImageView) -> UIColor? {
+        guard imageView.layer.filters?.isEmpty == false, let holder = imageView.superview,
+              let effectView = holder.superview as? UIVisualEffectView, effectView.contentView === holder,
+              effectView.effect is UIVibrancyEffect else { return nil }
+        for case let title as UILabel in holder.subviews {
+            if let color = title.textColor { return color }
+        }
+        return vibrantGray
+    }
+
+    /// The SDK's own number, compared with the screen of iOS 17.5 and 18.5 in the light and the dark appearance.
+    static let vibrantGray = UIColor(white: 146.0 / 255, alpha: 1)
+
+    /// What the tab bar of iOS 26 shows (specs/platforms/ios.md#controls, rule 14). UIKit keeps every item
+    /// twice, as it looks and as it looks when it is chosen, and shows the second copy only through the
+    /// lens that lies on the chosen item. The SDK records the lens as a capsule, and every item once:
+    /// the chosen copy of an item whose middle is in the lens, and the other copy of every other item.
+    /// Nil for any other view, and for a tab bar that is not built this way, which is read as it is.
+    private func tabBarItems(of view: UIView, node: Node, context: Context) throws -> [Node]? {
+        guard UIKitNames.name(of: type(of: view)) == UIKitNames.tabBarGlass else { return nil }
+        var lens: UIView?, chosen: UIView?, plain: UIView?
+        for sub in view.subviews {
+            let name = NSStringFromClass(type(of: sub))
+            if name == UIKitNames.tabBarLens {
+                lens = sub
+            } else if name.hasSuffix(UIKitNames.tabBarChosenItems) {
+                chosen = sub
+            } else if name.hasSuffix(UIKitNames.tabBarItems) {
+                plain = sub
+            }
+        }
+        guard let lens, let chosen, let plain else { return nil }
+        let shown = { (part: UIView) in !part.isHidden && part.alpha > 0.01 }
+        let hole = shown(lens) && shown(chosen) ? lens.frame : .null
+        var nodes: [Node] = []
+        if !hole.isNull, hole.width > 0, hole.height > 0 {
+            let pill = part("lens", of: node, frame: hole)
+            pill.style.backgroundColor = Blur.lensTint(dark: view.window?.traitCollection.userInterfaceStyle == .dark)
+            pill.style.borderRadius = [min(hole.width, hole.height) / 2]
+            nodes.append(pill)
+        }
+        for sub in view.subviews where sub !== lens {
+            guard sub === chosen || sub === plain else {
+                if let other = try self.view(sub, at: sub.frame.origin, context: context) { TreeReader.append(other, to: &nodes) }
+                continue
+            }
+            guard shown(sub) else { continue }
+            for item in sub.subviews where hole.contains(sub.convert(item.center, to: view)) == (sub === chosen) {
+                let origin = sub.convert(item.frame.origin, to: view)
+                if let read = try self.view(item, at: origin, context: context) { TreeReader.append(read, to: &nodes) }
+            }
         }
         return nodes
     }

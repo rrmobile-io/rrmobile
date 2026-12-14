@@ -207,7 +207,7 @@ public struct RecordOptions: @unchecked Sendable {
     /// iOS's own. A picture that is drawn in one color and is no larger than this many points on either
     /// side is recorded with its pixels, as most icons are (specs/features/005-small-one-color-pictures.md).
     /// `0` records no picture with its pixels.
-    public var inlineIconSize = 24
+    public var inlineIconSize = 36
 
     /// iOS's own. The queue `emit` is called on. The default is the SDK's own queue.
     public var emitQueue: DispatchQueue?
@@ -227,7 +227,7 @@ public struct RecordOptions: @unchecked Sendable {
         maskTextSelector: [IdentifierMatcher] = [],
         transformImageUrlFn: (@Sendable (String, ViewInfo) -> String?)? = nil,
         includePii: Bool = false,
-        inlineIconSize: Int = 24,
+        inlineIconSize: Int = 36,
         plugins: [RecordPlugin] = [],
         emitQueue: DispatchQueue? = nil,
         errorHandler: (@Sendable (any Error) -> Void)? = nil
