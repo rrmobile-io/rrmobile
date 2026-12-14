@@ -31,6 +31,7 @@ private struct MixedRow: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 44, height: 44)
+                        .recordingImageURL(DemoImages.product((number / 4) % 24 + 1))
                         .background(Theme.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: Radius.extraSmall))
                     Text("Row \(number): a photo")
                 }

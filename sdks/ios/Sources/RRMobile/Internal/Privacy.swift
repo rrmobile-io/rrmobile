@@ -15,14 +15,18 @@ struct Privacy {
         switch node.type {
         case .text: maskText(node)
         case .input: maskInput(node)
+        case .image: transformImage(node)
         default: break
         }
         for child in node.children { apply(to: child) }
     }
 
     private func maskText(_ node: Node) {
+        // A text the screen cut short is matched in full. The whole text is not kept after that.
+        let whole = node.wholeText
+        node.wholeText = nil
         guard let text = node.text, !text.isEmpty else { return }
-        let masks = node.maskDecision ?? (matchesKeyword(node.identifier) || matchesPattern(text))
+        let masks = node.maskDecision ?? (matchesKeyword(node.identifier) || matchesPattern(whole ?? text))
         guard masks else { return }
         let info = ViewInfo(kind: .text, inputKind: nil, isPassword: false, identifier: node.identifier)
         let masked = options.maskTextFn?(text, info) ?? Privacy.maskText(text)
@@ -33,6 +37,29 @@ struct Privacy {
         }
         node.text = masked
         node.masked = true
+    }
+
+    /// A network picture's URL can carry a token. The app's function sees it before it is recorded
+    /// (specs/api/privacy.md#image-urls).
+    private func transformImage(_ node: Node) {
+        guard node.hasNetworkSrc, let src = node.src else { return }
+        if node.maskDecision == true {
+            // In a masked view a picture is an empty image box, as an icon is there. The function is not asked.
+            node.src = nil
+            return
+        }
+        guard let transform = options.transformImageUrlFn else { return }
+        let info = ViewInfo(kind: .image, inputKind: nil, isPassword: false, identifier: node.identifier)
+        // What the function returns is held to the same rule as the marker's URL: a network address, never pixels.
+        if let url = transform(src, info), TreeReader.networkAddress(url) != nil {
+            node.src = url
+        } else {
+            // The function kept the address back: a placeholder, and nothing about the picture.
+            node.type = .placeholder
+            node.label = "image"
+            node.src = nil
+            node.fit = nil
+        }
     }
 
     private func maskInput(_ node: Node) {

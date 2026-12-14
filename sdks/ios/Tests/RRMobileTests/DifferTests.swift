@@ -197,6 +197,15 @@ final class DifferTests: XCTestCase {
         XCTAssertTrue(changes.texts.isEmpty)
     }
 
+    func testATextThatGoesBackToOneLineGetsAnEmptyListOfLineBreaks() throws {
+        let old = label(2, "two lines")
+        old.lineBreaks = [4]
+        let new = label(2, "two lines")
+        new.lineBreaks = []
+        let changes = try check(box(1, .root, [old]), box(1, .root, [new]))
+        XCTAssertEqual(changes.attributes.map { $0.json() }, [#"{"attributes":{"lineBreaks":[]},"id":2}"#])
+    }
+
     func testStyleIsSentOneKeyAtATime() throws {
         let old = box(2)
         old.style.backgroundColor = "#ffffff"

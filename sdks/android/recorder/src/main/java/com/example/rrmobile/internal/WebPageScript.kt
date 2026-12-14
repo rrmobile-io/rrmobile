@@ -7,8 +7,9 @@ package com.example.rrmobile.internal
  * the recording's privacy rules.
  *
  * Messages, as JSON text:
- * - page to SDK: `{"t":"hello"}` when the document starts, `{"t":"event","e":…}` for each rrweb
- *   event of the top frame, and `{"t":"error","m":…,"left":true|false}` when something fails.
+ * - page to SDK: `{"t":"hello","a":…}` when the document starts, with the origins of the pages
+ *   around a frame, `{"t":"event","e":…}` for each rrweb event of the top frame, and
+ *   `{"t":"error","m":…,"left":true|false}` when something fails.
  * - SDK to page: `{"t":"start","o":…}` with the options of [WebPageOptions], and `{"t":"stop"}`.
  *
  * A frame of the same origin as the page around it is recorded by that page's rrweb, so it does
@@ -51,6 +52,15 @@ internal object WebPageScript {
   if (has.call(window, KEY)) return;
 
   var isTop = window.top === window;
+  // A frame is recorded only when every page around it is of a listed origin (feature 004, rule 4):
+  // its rrweb hands its events to the page around it. The browser names those origins, and the SDK
+  // compares them with the list.
+  var around = [];
+  if (!isTop) {
+    var ancestors = window.location.ancestorOrigins;
+    if (!ancestors || !ancestors.length) return;
+    for (var a = 0; a < ancestors.length; a++) around.push(String(ancestors[a]));
+  }
   var parentController = null;
   if (!isTop) {
     try { parentController = window.parent[KEY] || null; } catch (e) { parentController = null; }
@@ -423,7 +433,7 @@ internal object WebPageScript {
       stop();
     }
   });
-  post({ t: 'hello' });
+  post({ t: 'hello', a: around });
 })();
 """
 }

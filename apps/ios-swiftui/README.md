@@ -101,6 +101,8 @@ For checking one screen or one condition without tapping through the app. Pass t
 - The uploader also hands every event to the app, which writes it to `tmp/rrmobile-recording.ndjson` in the app's own folder, one wireframe-format event per line. Export (SDK-06) shows where the file is and offers to share it.
 - The screens tell the SDK their names (`home`, `shop/login`, `catalog/TXT`), and each new name gives a meta event and a full snapshot. The shop sends the `add-to-bag` and `order-placed` custom events.
 - `recordingMarker(_:)` puts the SDK's marker on a view: `rrMask()`, `rrUnmask()` or `rrBlock()`. The rows SDK-02 and SDK-03 use the app's own names, Mask, Unmask and Block, and pass the choice to it. The live event log (SDK-05) and the stress test's counter (SDK-07) are blocked.
+- `Recording.recordPages(of:origin:)` has the recorder record the pages of a web view with rrweb, inside the page (`RRMobile.recordWebView`). The `WKWebView` of PLC-03 is given the made-up origin `Recording.pageOrigin` as the base URL of its bundled page, so the page and the frame inside it are recorded. PLC-10 lists https://example.com only, so iana.org, where its link goes, is not recorded. SwiftUI's own `WebView` of PLC-03 and the shop's size guide stay `web` placeholders.
+- Every network picture carries `recordingImageURL(_:)`, which gives the SDK the address the picture was loaded from (`rrImageUrl`). The recorder reads no pixels of it. `transformImageUrlFn` cuts the query string off every address, so the made-up token of GFX-04 is not recorded.
 
 To see a recording:
 
@@ -190,7 +192,7 @@ App/
 - The four network pictures of GFX-03 and GFX-04 are slots in `DemoImages.swift`: `catalog-photo-01`, `catalog-slow-01` (held back for 3 seconds by `delay=3000` in its address, and loaded from a new address on every "Load again"), `catalog-missing-01` and `catalog-token-01`, as in the Android app. The server answers the missing slot with status 404 and a picture of its own, which `AsyncImage` draws and Kingfisher refuses. A fifth slot, `catalog-notimage-01`, answers 404 with JSON, so both loaders show their error view.
 - A sample that takes touches of its own in the gestures section sits in a `GesturePad`, a box with an outline. A drag that starts in it belongs to the sample, not to the page.
 - Content the app does not draw view by view (a UIKit view, a web view, a map, a player, a game view) gets its size and outline from `.contentFrame(height:)`. A `ContentNotice` stands in its place when it cannot be shown: no camera, no map key.
-- A view that is to carry an SDK marker calls `.recordingMarker(…)`, which is in `Recording.swift` with the rest of the SDK calls.
+- A view that is to carry an SDK marker calls `.recordingMarker(…)`, which is in `Recording.swift` with the rest of the SDK calls. A view whose identifier the recording is to carry calls `.recordingIdentifier(…)` there, in place of `.accessibilityIdentifier(…)`: the marked views of SDK-02, SDK-03 and SDK-05 do.
 - Colors come from `Theme`, text styles from `.appFont(…)`. Both follow the theme and the text size.
 - A field's text is never changed while the user types in it: no refused keys, no spaces or capitals put in. On iOS 26 the keys that follow such a change can be lost. A field takes what is typed and is checked when the user goes on ("Use 5 digits"); the card's picture, not the field, shows the number in groups of four.
 - Fake data only. Email addresses use `example.com`, and the checkout's card is a test number that payment providers publish.

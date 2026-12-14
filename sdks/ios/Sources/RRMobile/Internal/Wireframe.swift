@@ -80,6 +80,10 @@ struct Style: Equatable {
     var backgroundGradient: Gradient?
     var shadow: Shadow?
     var transform: Transform?
+    /// What lies behind the box is blurred. Twice the standard deviation, in points.
+    var backdropBlur: CGFloat?
+    /// The wireframe and what it holds are blurred. Twice the standard deviation, in points.
+    var blur: CGFloat?
 
     var color: String?
     var fontSize: CGFloat?
@@ -113,6 +117,8 @@ struct Style: Equatable {
         if let backgroundGradient { out["backgroundGradient"] = backgroundGradient.json }
         if let shadow { out["shadow"] = shadow.json }
         if let transform, !transform.isIdentity { out["transform"] = transform.json }
+        if let backdropBlur, backdropBlur > 0 { out["backdropBlur"] = .number(r1(backdropBlur)) }
+        if let blur, blur > 0 { out["blur"] = .number(r1(blur)) }
 
         if let color, !(whole && color == "#000000") { out["color"] = .string(color) }
         if let fontSize, !(whole && fontSize == 14) { out["fontSize"] = .number(r1(fontSize)) }
@@ -186,6 +192,10 @@ final class Node: @unchecked Sendable {
     /// What the nearest marker, selector or sensitivity mark around the view says: true masks, false unmasks.
     var maskDecision: Bool?
 
+    /// The whole text of a text the screen cut short. It is not part of the wireframe: the patterns that
+    /// mask a text are matched against it, and it is dropped once that is decided (specs/api/privacy.md#keywords-and-patterns).
+    var wholeText: String?
+
     /// True for an input or a control inside an ignore marker, or one that `ignoreSelector` matches.
     /// Changes to its value are not recorded.
     var ignored = false
@@ -194,9 +204,24 @@ final class Node: @unchecked Sendable {
     /// For the box around an input that draws a border or holds pictures: the input in it.
     var ownInput: Node?
 
+    /// True for a picture that the toolkit draws in one color, as it draws an icon.
+    var isOneColor = false
+    /// True for a picture whose `src` is the address the image URL marker gave. `transformImageUrlFn`
+    /// sees it before it is recorded.
+    var hasNetworkSrc = false
+
+    /// For one of a marker's two views while the UI is read. It is no wireframe, and is gone before
+    /// the reading is handed on.
+    var edge: MarkerView?
+    /// For a `web` wireframe: the web view it stands for.
+    var webKey: ObjectIdentifier?
+
     /// True for a UIKit view that draws nothing itself. It is no wireframe: what it holds is recorded in
     /// the view around it. Set while the UI is read, and gone before the reading is handed on.
     var passes = false
+    /// True for what lies over a scrolling view and does not scroll with it. It is recorded after that
+    /// view, and a view that holds the two and nothing else is no wireframe either.
+    var floats = false
 
     init(id: Int, type: NodeType, frame: CGRect) {
         self.id = id
@@ -232,7 +257,8 @@ final class Node: @unchecked Sendable {
         switch type {
         case .text:
             out["text"] = .string(text ?? "")
-            if let lineBreaks, !lineBreaks.isEmpty { out["lineBreaks"] = .array(lineBreaks.map { .number(Double($0)) }) }
+            // An empty list says the text was on one line; no list says the lines are not known.
+            if let lineBreaks { out["lineBreaks"] = .array(lineBreaks.map { .number(Double($0)) }) }
             if let spans, !spans.isEmpty { out["spans"] = .array(spans.map(\.json)) }
         case .input:
             out["inputType"] = .string(isPassword ? "password" : (inputKind ?? .text).rawValue)

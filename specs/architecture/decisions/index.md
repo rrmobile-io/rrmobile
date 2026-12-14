@@ -33,3 +33,4 @@ Each record states one decision, the reason for it and what follows from it. Rec
 | [0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)             | Android Views and UIKit are recorded in v1, and the Android SDK stays one SDK                                              |
 | [0022](/architecture/decisions/0022-decisions-internal-docs-open-with-a-guide) | Decisions are internal, and the docs open with a guide                                                                     |
 | [0023](/architecture/decisions/0023-small-one-color-pictures-on-ios)           | On iOS, a small one-color picture is recorded with its pixels                                                              |
+| [0024](/architecture/decisions/0024-one-color-pictures-up-to-36-points)        | On iOS, a one-color picture is recorded with its pixels up to 36 points; changes the limit of 0023                         |

@@ -141,7 +141,7 @@ A view that scrolls is recorded in one of two ways, depending on how the toolkit
 | ------------ | -------------------- | -------- | --------------------------------------------------------------------------------- |
 | `text`       | string               | yes      | The text shown. The masked text when `masked` is set                              |
 | `masked`     | `true`               | no       | The text was masked. Left out when it was not                                     |
-| `lineBreaks` | list of numbers      | no       | Where each line after the first begins                                            |
+| `lineBreaks` | list of numbers      | no       | Where each line after the first begins. Empty for a text on one line              |
 | `spans`      | list of spans        | no       | Parts of the text that look different from the rest                               |
 | `inline`     | list of inline boxes | no       | Boxes among the letters that hold other wireframes, such as an icon in a sentence |
 
@@ -155,9 +155,11 @@ A view that scrolls is recorded in one of two ways, depending on how the toolkit
 
 #### Line breaks
 
-1. `lineBreaks` holds the offset of the first character of every line after the first, in order. A text on one line has no `lineBreaks`.
-2. An SDK SHOULD record `lineBreaks` for every text that takes more than one line, so the replay breaks lines where the device did.
-3. A line break that is already in `text` as a newline character is listed as well.
+1. `lineBreaks` holds the offset of the first character of every line after the first, in order.
+2. A text that the device showed on one line has an empty list. The list says that the SDK read the lines, so the replay keeps the text on one line whatever the height of its box.
+3. A text with no `lineBreaks` is a text whose lines the SDK did not read. The replay [breaks its lines itself](/format/rrweb-mapping#text).
+4. An SDK SHOULD record `lineBreaks` for every text whose lines it can read, so the replay breaks lines where the device did and nowhere else.
+5. A line break that is already in `text` as a newline character is listed as well.
 
 #### Spans
 
@@ -312,18 +314,20 @@ Every style property is optional. A property that is left out has the value in t
 
 ### For every wireframe
 
-| Property             | Type                             | Meaning                                                                                                    | When left out |
-| -------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------- |
-| `backgroundColor`    | color                            | Fills the box                                                                                              | Transparent   |
-| `opacity`            | number from 0 to 1               | Applies to the wireframe and everything inside it                                                          | 1             |
-| `borderWidth`        | number                           | Width of a line drawn inside the edge of the box                                                           | 0             |
-| `borderColor`        | color                            | Color of that line                                                                                         | Black         |
-| `borderRadius`       | number, or four numbers          | Corner radius. Four numbers are top left, top right, bottom right, bottom left                             | 0             |
-| `clip`               | `true`                           | Children, and the letters of a text, are cut off at the edges of the box, rounded corners included         | Not cut off   |
-| `backgroundGradient` | [gradient](#gradients)           | Fills the box with colors that change from one to the next                                                 | None          |
-| `shadow`             | [shadow](#shadows)               | A shadow behind the box                                                                                    | None          |
-| `elevation`          | number                           | How far the view is raised above what is behind it, when the platform knows that and not the shadow itself | 0             |
-| `transform`          | [transform](#rotation-and-scale) | Turns or resizes the wireframe and everything inside it                                                    | None          |
+| Property             | Type                             | Meaning                                                                                                       | When left out |
+| -------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------- |
+| `backgroundColor`    | color                            | Fills the box                                                                                                 | Transparent   |
+| `opacity`            | number from 0 to 1               | Applies to the wireframe and everything inside it                                                             | 1             |
+| `borderWidth`        | number                           | Width of a line drawn inside the edge of the box                                                              | 0             |
+| `borderColor`        | color                            | Color of that line                                                                                            | Black         |
+| `borderRadius`       | number, or four numbers          | Corner radius. Four numbers are top left, top right, bottom right, bottom left                                | 0             |
+| `clip`               | `true`                           | Children, and the letters of a text, are cut off at the edges of the box, rounded corners included            | Not cut off   |
+| `backgroundGradient` | [gradient](#gradients)           | Fills the box with colors that change from one to the next                                                    | None          |
+| `shadow`             | [shadow](#shadows)               | A shadow behind the box                                                                                       | None          |
+| `elevation`          | number                           | How far the view is raised above what is behind it, when the platform knows that and not the shadow itself    | 0             |
+| `transform`          | [transform](#rotation-and-scale) | Turns or resizes the wireframe and everything inside it                                                       | None          |
+| `backdropBlur`       | number                           | What lies behind the box is drawn blurred inside the box, under the wireframe's background. See [Blur](#blur) | Not blurred   |
+| `blur`               | number                           | The wireframe and everything inside it are drawn blurred. See [Blur](#blur)                                   | Not blurred   |
 
 A shape that is not a rectangle with rounded corners is recorded by the rounded rectangle closest to it. A circle is a square box with a radius of half its width.
 
@@ -367,6 +371,15 @@ A shape that is not a rectangle with rounded corners is recorded by the rounded 
 2. A move that a platform expresses as a transform is recorded in `x` and `y`, not here.
 3. Turning in three dimensions is not recorded.
 
+#### Blur
+
+1. `backdropBlur` blurs what lies behind the wireframe's box, inside the box. The wireframe's background, its border and what it holds are drawn over that, and are not blurred. It follows the box and its `borderRadius`, as a background does.
+2. `blur` blurs the wireframe and everything inside it.
+3. Both numbers have the unit of a shadow's `blur`: twice the standard deviation of the blur, in points. An SDK converts the number its platform uses. 0 is no blur.
+4. An SDK records a blur only from what the toolkit says about the view. It MUST NOT read the screen, or the pixels of a view, to find one ([feature 006](/features/006-blur)).
+5. A material, as iOS calls a background that blurs what is behind it, also makes that lighter or darker. An SDK records this as the wireframe's `backgroundColor`, a color that is partly transparent and is drawn over the blurred backdrop.
+6. A blur is how a view looks, and is no privacy control. A text inside a blurred view is recorded as a text, and is masked by the same rules as any other text ([Privacy](/api/privacy)).
+
 ### For text and inputs
 
 | Property         | Type                                                      | Meaning                                                                                                                                                                           | When left out  |
@@ -387,7 +400,7 @@ A shape that is not a rectangle with rounded corners is recorded by the rounded 
 
 - Gradients other than linear and radial ones.
 - Turning in three dimensions.
-- Blur and other drawing effects.
+- A blend mode and other drawing effects. A [blur](#blur) is recorded.
 
 ## Masking in wireframes
 

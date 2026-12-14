@@ -5,8 +5,8 @@ import SwiftUI
 /// transparent backgrounds, so they sit on a soft backdrop that also shows while the image
 /// loads or when it fails. It fills the space it is given; the caller sets the size.
 ///
-/// The recorder never reads pixels. When the iOS SDK exists, this is where an image tells it
-/// the address the picture came from, as the Android app does.
+/// The recorder never reads pixels. The image tells it the address the picture came from, as the
+/// Android app does.
 struct ShopImage: View {
     let url: URL
     var padding: CGFloat = 12
@@ -18,6 +18,7 @@ struct ShopImage: View {
                     .fade(duration: 0.2)
                     .resizable()
                     .scaledToFit()
+                    .recordingImageURL(url)
                     .padding(padding)
             }
             .clipped()
@@ -35,6 +36,7 @@ struct ShopAvatar: View {
             .resizable()
             .scaledToFill()
             .frame(width: size, height: size)
+            .recordingImageURL(url)
             .background(Theme.surfaceContainerHighest)
             .clipShape(Circle())
             .accessibilityHidden(true)

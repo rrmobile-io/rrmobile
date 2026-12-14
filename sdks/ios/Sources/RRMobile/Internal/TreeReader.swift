@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WebKit
 
 struct ReadFailure: Error {
     /// True when the UI is kept in a form the SDK does not know, which reading again cannot change.
@@ -21,14 +22,30 @@ final class TreeReader {
         /// True while the one view an unmask marker is on is read: the marker decides before a selector
         /// or SwiftUI's own mark on that view does. Not true for the views inside it.
         var unmaskedItself = false
+        /// Inside glass of a bar: the appearance its glyphs are drawn in, which is the window's and not the view's.
+        var appearance: UITraitCollection?
+        /// Inside a control of UIKit's own that draws parts of itself with pictures: those are left out,
+        /// and the control's reader records what they show.
+        var leavesPicturesOut = false
+        /// Inside a wheel: its rows are read where they are on the screen, and fade as the wheel fades them.
+        var wheel: UIPickerView?
+        /// Inside effects of SwiftUI's that change the color of what is drawn in them, from the outside in.
+        var filters: [DrawnText.Filter] = []
     }
 
     let options: RecordOptions
     let ids: IDStore
     let pictures: Pictures
+    private let texts = TextReader.Cache()
+    /// The text of each drawing that was read, kept while SwiftUI keeps the drawing.
+    private let drawings = NSMapTable<AnyObject, DrawnRead>.weakToStrongObjects()
+    /// The drawings that are too long to be a text, by the ID of their wireframe.
+    private var longDrawings: Set<Int> = []
     private var listPath: [String]?
     private var rightToLeft = false
     private var screenScale: CGFloat = 3
+    /// Whether the hosting view that is being read is in the dark appearance.
+    private var dark = false
 
     init(options: RecordOptions, ids: IDStore, pictures: Pictures) {
         self.options = options
@@ -64,7 +81,13 @@ final class TreeReader {
         rightToLeft = key.effectiveUserInterfaceLayoutDirection == .rightToLeft
         screenScale = key.screen.scale
         let root = Node(id: IDStore.root, type: .root, frame: CGRect(origin: .zero, size: key.bounds.size))
-        defer { ids.endReading() }
+        reading += 1
+        webViews.removeAll(keepingCapacity: true)
+        defer {
+            ids.endReading()
+            // What was not read this time is gone from its scrolling view.
+            kept = kept.filter { $0.value.reading == reading }
+        }
         for window in windows {
             let origin = CGPoint(x: window.frame.minX - key.frame.minX, y: window.frame.minY - key.frame.minY)
             if let node = try view(window, at: origin, context: Context(), collapse: false) {
@@ -102,6 +125,7 @@ final class TreeReader {
             if options.blockSelector.contains(where: { $0.matches(identifier) }) {
                 node.type = .placeholder
                 node.label = "blocked"
+                blockWebViews(in: view)
                 return node
             }
             if !unmaskedItself, options.maskTextSelector.contains(where: { $0.matches(identifier) }) { context.mask = true }
@@ -109,6 +133,14 @@ final class TreeReader {
             node.identifier = identifier
         }
 
+        if let webView = view as? WKWebView, WebViewRegistry.shared.isRecorded(webView) {
+            // Its pages are recorded (feature 004). The page is drawn where the web view is.
+            let key = ObjectIdentifier(webView)
+            if webViews[key] == nil { webViews[key] = false }
+            node.type = .web
+            node.webKey = key
+            return node
+        }
         if let label = TreeReader.placeholderLabel(for: view) {
             node.type = .placeholder
             node.label = label
@@ -116,21 +148,80 @@ final class TreeReader {
         }
 
         layerStyle(of: view, into: node)
+        if let wheel = context.wheel, view is UITableViewCell {
+            let middle = view.convert(CGPoint(x: view.bounds.midX, y: view.bounds.midY), to: wheel)
+            let shown = Double(TreeReader.wheelFade(of: wheel, at: middle.y))
+            if shown < 0.999 {
+                let opacity = (node.style.opacity ?? 1) * shown
+                guard opacity > 0.01 else { return nil }
+                node.style.opacity = opacity
+            }
+        }
         if let control = view as? UIControl, !control.isEnabled { node.disabled = true }
+        if let backdrop = Blur.backdrop(of: view) {
+            if let part = backdrop.part {
+                let blurred = Node(id: ids.id(for: part), type: .view, frame: backdrop.partFrame)
+                blurred.style.backdropBlur = backdrop.blur
+                node.children = [blurred]
+            } else if backdrop.blur > 0 {
+                node.style.backdropBlur = backdrop.blur
+            }
+            if let fade = backdrop.fade {
+                node.style.backgroundGradient = fade
+            } else if node.style.backgroundColor == nil {
+                node.style.backgroundColor = backdrop.tint
+            }
+            if backdrop.leaf { return collapse ? TreeReader.passing(node) : node }
+            if backdrop.bar {
+                if node.style.borderRadius == nil { node.style.borderRadius = [min(size.width, size.height) / 2] }
+                context.appearance = view.window?.traitCollection
+            }
+        }
 
         if hosting {
             if let list = try displayList(of: view) {
-                node.children = try items(of: list, host: id, parent: id, context: context)
+                dark = view.traitCollection.userInterfaceStyle == .dark
+                node.children = try items(of: list, host: id, parent: id, context: context).filter { $0.edge == nil }
             }
         } else if let label = view as? UILabel {
-            let string = label.attributedText ?? NSAttributedString(string: label.text ?? "")
+            var string = label.attributedText ?? NSAttributedString(string: label.text ?? "")
             if string.length > 0 {
                 node.type = .text
                 node.maskDecision = context.mask
-                TextReader.fill(
-                    node, from: string, lineLimit: label.numberOfLines == 0 ? nil : label.numberOfLines,
-                    rightToLeft: rightToLeft, alignment: label.textAlignment == .natural ? nil : label.textAlignment
-                )
+                // Some labels of UIKit's own keep beside the string what it is drawn with: a segment's
+                // title its color, and from iOS 26 a tab's title and a badge their font as well.
+                // A color that stands for the tint, as a chosen tab's title has, is the label's own tint:
+                // inside a bar the colors are read in the window's appearance, which has another tint.
+                let color = label.textColor.map { $0.isEqual(UIColor.tintColor) ? label.tintColor ?? $0 : $0 }
+                let beside: [(NSAttributedString.Key, Any?)] = [(.foregroundColor, color), (.font, label.font)]
+                for (key, value) in beside {
+                    guard let value else { continue }
+                    var bare: [NSRange] = []
+                    string.enumerateAttribute(key, in: NSRange(location: 0, length: string.length)) { found, range, _ in
+                        if found == nil { bare.append(range) }
+                    }
+                    if !bare.isEmpty {
+                        let whole = NSMutableAttributedString(attributedString: string)
+                        for range in bare { whole.addAttribute(key, value: value, range: range) }
+                        string = whole
+                    }
+                }
+                var fit = TextReader.Fit(truncation: label.lineBreakMode)
+                // A label that shrinks its one line to fit draws it as wide as itself. A text that fits by
+                // shrinking is shown whole; one that stops at its smallest scale may still be cut.
+                if label.adjustsFontSizeToFitWidth, label.numberOfLines == 1,
+                   let scale = TextReader.fittingScale(string, width: size.width, least: label.minimumScaleFactor) {
+                    string = TextReader.scaled(string, by: scale)
+                    if scale > label.minimumScaleFactor + 0.001 { fit.cut = false }
+                }
+                // A color with a light and a dark value is read as it is in the label's own appearance.
+                (context.appearance ?? view.traitCollection).performAsCurrent {
+                    TextReader.fill(
+                        node, from: string, lineLimit: label.numberOfLines == 0 ? nil : label.numberOfLines,
+                        rightToLeft: rightToLeft, alignment: label.textAlignment == .natural ? nil : label.textAlignment,
+                        fit: fit, cache: texts
+                    )
+                }
                 return node
             }
         } else if let field = view as? UITextField {
@@ -153,7 +244,11 @@ final class TreeReader {
                 node.type = .text
                 node.maskDecision = context.mask
                 let limit = textView.textContainer.maximumNumberOfLines
-                TextReader.fill(node, from: string, lineLimit: limit == 0 ? nil : limit, rightToLeft: rightToLeft)
+                // A text view scrolls what does not fit its height. It cuts the text only at a number of lines.
+                let fit = TextReader.Fit(truncation: textView.textContainer.lineBreakMode, cutsAtHeight: false)
+                (context.appearance ?? view.traitCollection).performAsCurrent {
+                    TextReader.fill(node, from: string, lineLimit: limit == 0 ? nil : limit, rightToLeft: rightToLeft, fit: fit, cache: texts)
+                }
                 return node
             }
         } else if let toggle = view as? UISwitch {
@@ -161,6 +256,7 @@ final class TreeReader {
             node.checked = toggle.isOn
             node.ignored = context.ignore
             node.style = Style()
+            node.children = try switchParts(of: toggle, node: node, context: context)
             return node
         } else if let slider = view as? UISlider {
             node.type = .slider
@@ -169,19 +265,50 @@ final class TreeReader {
             node.maximum = Double(slider.maximumValue)
             node.ignored = context.ignore
             node.style = Style()
+            node.children = try sliderParts(of: slider, node: node, context: context)
             return node
         } else if let progress = view as? UIProgressView {
             node.type = .progress
             node.shape = "linear"
             node.number = Double(progress.progress)
-            node.style = Style()
+            node.children = try progressParts(of: progress, node: node, context: context)
+            // A bar that holds nothing is drawn by the replay, which has no use for the bar's own style.
+            if node.children.isEmpty { node.style = Style() }
             return node
         } else if let spinner = view as? UIActivityIndicatorView {
             guard spinner.isAnimating || !spinner.hidesWhenStopped else { return nil }
-            node.type = .progress
-            node.shape = "circular"
-            node.style = Style()
+            node.children = spinnerParts(of: spinner, node: node, context: context)
+            // A replay turns a round progress that shows no amount. A spinner that stands still is
+            // recorded as the picture it shows.
+            if spinner.isAnimating || node.children.isEmpty {
+                node.type = .progress
+                node.shape = "circular"
+            }
+            if node.children.isEmpty { node.style = Style() }
             return node
+        } else if let segmented = view as? UISegmentedControl, let parts = try segments(of: segmented, node: node, context: context) {
+            node.children = parts
+            return node
+        } else if view is UIControl, UIKitNames.inherits(view, from: UIKitNames.appleButton) {
+            appleButton(view, node: node, context: context)
+            return node
+        } else if let stepper = view as? UIStepper {
+            node.children = try stepperParts(of: stepper, context: context)
+            return node
+        } else if let well = view as? UIColorWell {
+            // The ring around the chosen color is a picture. A ring in the same colors stands for it.
+            var inner = context
+            inner.leavesPicturesOut = true
+            node.children = try children(of: well, context: inner)
+            if !TreeReader.ownPictures(in: well).isEmpty {
+                node.style.backgroundGradient = TreeReader.colorWellRing
+                node.style.borderRadius = [min(size.width, size.height) / 2]
+            }
+            return node
+        } else if let wheel = view as? UIPickerView {
+            var inner = context
+            inner.wheel = wheel
+            node.children = try children(of: wheel, context: inner)
         } else if let imageView = view as? UIImageView, let image = imageView.image {
             node.type = .image
             switch imageView.contentMode {
@@ -190,14 +317,30 @@ final class TreeReader {
             default: break
             }
             let template = image.renderingMode == .alwaysTemplate || (image.renderingMode == .automatic && image.isSymbolImage)
-            if template, context.mask != true, let mask = image.cgImage, let tint = Colors.hex(imageView.tintColor, in: view.traitCollection) {
-                node.src = picture(mask: mask, tint: imageView.tintColor.resolvedColor(with: view.traitCollection).cgColor, tintHex: tint, box: size)
+            if context.leavesPicturesOut, !template { return nil }
+            node.isOneColor = template
+            node.maskDecision = context.mask
+            let traits = context.appearance ?? view.traitCollection
+            let color = TreeReader.vibrantColor(of: imageView) ?? imageView.tintColor ?? .label
+            if template, context.mask != true, let mask = image.cgImage, let tint = Colors.hex(color, in: traits) {
+                node.src = picture(mask: mask, tint: color.resolvedColor(with: traits).cgColor, tintHex: tint, box: size)
             }
             return node
-        } else if let scroll = view as? UIScrollView {
+        } else if let scroll = view as? UIScrollView, context.wheel == nil {
             let inset = scroll.adjustedContentInset
-            node.scroll = CGPoint(x: max(0, scroll.contentOffset.x + inset.left), y: max(0, scroll.contentOffset.y + inset.top))
-            node.children = try children(of: view, context: context, content: CGPoint(x: inset.left, y: inset.top))
+            let position = CGPoint(x: max(0, scroll.contentOffset.x + inset.left), y: max(0, scroll.contentOffset.y + inset.top))
+            node.scroll = position
+            // The bars that show how far the view has scrolled lie over its content.
+            var bars: [Node] = []
+            node.children = try children(of: view, context: context, content: CGPoint(x: inset.left, y: inset.top), bars: &bars)
+            for bar in bars {
+                bar.frame.origin.x -= position.x
+                bar.frame.origin.y -= position.y
+            }
+            let over = staying(in: node) + bars
+            if !over.isEmpty { return TreeReader.held(node, with: over) }
+        } else if let items = try tabBarItems(of: view, node: node, context: context) {
+            node.children = items
         } else {
             node.children = try children(of: view, context: context)
         }
@@ -205,6 +348,13 @@ final class TreeReader {
     }
 
     private func children(of view: UIView, context: Context, content: CGPoint? = nil) throws -> [Node] {
+        var bars: [Node] = []
+        let nodes = try children(of: view, context: context, content: content, bars: &bars)
+        return nodes + bars
+    }
+
+    /// The same, with the scroll bars of a scrolling view apart.
+    private func children(of view: UIView, context: Context, content: CGPoint?, bars: inout [Node]) throws -> [Node] {
         var nodes: [Node] = []
         let bounds = view.bounds.origin
         for sub in view.subviews {
@@ -218,9 +368,501 @@ final class TreeReader {
                 origin.x -= bounds.x
                 origin.y -= bounds.y
             }
-            if let node = try self.view(sub, at: origin, context: context) { TreeReader.append(node, to: &nodes) }
+            guard let node = try self.view(sub, at: origin, context: context) else { continue }
+            if content != nil, UIKitNames.inherits(sub, from: UIKitNames.scrollBar) {
+                TreeReader.append(node, to: &bars)
+            } else {
+                TreeReader.append(node, to: &nodes)
+            }
         }
         return nodes
+    }
+
+    // MARK: What does not scroll with a scrolling view
+
+    /// Where a child of a scrolling view was when it was last read, how far the view had scrolled then,
+    /// and whether the child stays in place on the screen.
+    private struct Kept {
+        var place: CGPoint
+        var scroll: CGPoint
+        var stays: Bool
+        var reading: Int
+    }
+
+    private var kept: [Int: Kept] = [:]
+    private var reading = 0
+    /// The recorded web views the last reading found, and whether each one is in a blocked view. A web
+    /// view's `id` is the one its `web` wireframe has, and its page's events carry.
+    private(set) var webViews: [ObjectIdentifier: Bool] = [:]
+
+    /// How far a place may be off, in points, and still count as the same place. A scrolling view moves
+    /// by a pixel at least, which is a third of a point on most iPhones.
+    static let samePlace: CGFloat = 0.1
+
+    /// Takes out of a scrolling view's children those that kept their place on the screen while the view
+    /// scrolled, such as a pinned section header (specs/platforms/ios.md#scrolling, rule 3), and gives
+    /// them back at their places in the view's box. A child is known by two readings: between them the
+    /// view scrolled, and the child moved in the content by as much. A child that kept its place in the
+    /// content scrolls with it. One that did neither stays what it was.
+    private func staying(in node: Node) -> [Node] {
+        guard let scroll = node.scroll else { return [] }
+        let near = TreeReader.samePlace
+        var content: [Node] = []
+        var over: [Node] = []
+        for child in node.children {
+            let place = child.frame.origin
+            var stays = false
+            if let was = kept[child.id] {
+                let scrolled = CGPoint(x: scroll.x - was.scroll.x, y: scroll.y - was.scroll.y)
+                let moved = CGPoint(x: place.x - was.place.x, y: place.y - was.place.y)
+                if abs(scrolled.x) < 2 * near, abs(scrolled.y) < 2 * near {
+                    stays = was.stays
+                } else if abs(moved.x - scrolled.x) < near, abs(moved.y - scrolled.y) < near {
+                    stays = true
+                } else if abs(moved.x) < near, abs(moved.y) < near {
+                    stays = false
+                } else {
+                    stays = was.stays
+                }
+            }
+            kept[child.id] = Kept(place: place, scroll: scroll, stays: stays, reading: reading)
+            if stays {
+                child.frame.origin.x -= scroll.x
+                child.frame.origin.y -= scroll.y
+                over.append(child)
+            } else {
+                content.append(child)
+            }
+        }
+        node.children = content
+        return over
+    }
+
+    /// A scrolling view and what lies over it. The view that holds them is no wireframe: the scrolling
+    /// view keeps its parent whether or not something lies over it.
+    static func held(_ scrolling: Node, with over: [Node]) -> Node {
+        let holder = Node(id: scrolling.id, type: .view, frame: scrolling.frame)
+        scrolling.frame.origin = .zero
+        over.forEach { $0.floats = true }
+        holder.children = [scrolling] + over
+        holder.passes = true
+        return holder
+    }
+
+    /// A segmented control as it says it looks (specs/platforms/ios.md#controls, rule 5). UIKit draws
+    /// its track, its lines and its selected segment with stretched pictures, which are left out. Nil
+    /// when the app gave the control a background picture of its own, or when its segments are not
+    /// where the SDK knows them: the control is then read as any other view.
+    private func segments(of control: UISegmentedControl, node: Node, context: Context) throws -> [Node]? {
+        guard control.backgroundImage(for: .normal, barMetrics: .default) == nil else { return nil }
+        var found: [(view: UIView, frame: CGRect)] = []
+        func find(in view: UIView, depth: Int) {
+            for sub in view.subviews {
+                if UIKitNames.name(of: type(of: sub)) == UIKitNames.segment {
+                    found.append((sub, sub.convert(sub.bounds, to: control)))
+                } else if depth < 3 {
+                    find(in: sub, depth: depth + 1)
+                }
+            }
+        }
+        find(in: control, depth: 0)
+        guard !found.isEmpty, found.count == control.numberOfSegments else { return nil }
+        // From left to right. `selectedSegmentIndex` counts from the side the reading starts on.
+        found.sort { $0.frame.minX < $1.frame.minX }
+        var selected: Int?
+        if found.indices.contains(control.selectedSegmentIndex) {
+            let fromRight = control.effectiveUserInterfaceLayoutDirection == .rightToLeft
+            selected = fromRight ? found.count - 1 - control.selectedSegmentIndex : control.selectedSegmentIndex
+        }
+
+        let traits = context.appearance ?? control.traitCollection
+        if node.style.backgroundColor == nil { node.style.backgroundColor = Colors.hex(.tertiarySystemFill, in: traits) }
+        var nodes: [Node] = []
+        if TreeReader.keepsLines(control) {
+            let height = control.bounds.height * TreeReader.segmentLineHeight
+            for place in found.indices.dropFirst() where place != selected && place - 1 != selected {
+                let middle = (found[place - 1].frame.maxX + found[place].frame.minX) / 2
+                let key = ItemKey(host: node.id, identity: 0, parent: node.id, index: place, kind: "line")
+                let line = Node(
+                    id: ids.id(for: key), type: .view,
+                    frame: CGRect(x: middle - 0.5, y: (control.bounds.height - height) / 2, width: 1, height: height)
+                )
+                line.style.backgroundColor = Colors.hex(.systemFill, in: traits)
+                nodes.append(line)
+            }
+        }
+        if let selected {
+            let inset = TreeReader.segmentSelectionInset
+            let frame = found[selected].frame.insetBy(dx: inset, dy: inset)
+            if frame.width > 0, frame.height > 0 {
+                let key = ItemKey(host: node.id, identity: 0, parent: node.id, index: 0, kind: "selection")
+                let selection = Node(id: ids.id(for: key), type: .view, frame: frame)
+                let standard: UIColor = traits.userInterfaceStyle == .dark ? .systemGray2 : .white
+                selection.style.backgroundColor = Colors.hex(control.selectedSegmentTintColor ?? standard, in: traits)
+                let radius = min((node.style.borderRadius?.max() ?? 0) - inset, min(frame.width, frame.height) / 2)
+                if radius > 0 { selection.style.borderRadius = [radius] }
+                nodes.append(selection)
+            }
+        }
+        for segment in found {
+            if let inside = try view(segment.view, at: segment.frame.origin, context: context) { TreeReader.append(inside, to: &nodes) }
+        }
+        return nodes
+    }
+
+    // MARK: Controls that hold what they show
+
+    /// UIKit's own pictures in a control: the visible image views whose picture is no symbol and has no
+    /// one color, with their boxes in the control.
+    static func ownPictures(in control: UIView) -> [CGRect] {
+        var found: [CGRect] = []
+        func look(_ view: UIView) {
+            for sub in view.subviews where !sub.isHidden && sub.alpha > 0.01 {
+                if let picture = sub as? UIImageView, let image = picture.image, sub.bounds.width > 0, sub.bounds.height > 0,
+                   !(image.renderingMode == .alwaysTemplate || (image.renderingMode == .automatic && image.isSymbolImage)) {
+                    found.append(sub.convert(sub.bounds, to: control))
+                }
+                look(sub)
+            }
+        }
+        look(control)
+        return found
+    }
+
+    /// The parts of a control that the SDK adds for a picture of UIKit's.
+    private func part(_ kind: String, _ index: Int = 0, of node: Node, frame: CGRect) -> Node {
+        Node(id: ids.id(for: ItemKey(host: node.id, identity: 0, parent: node.id, index: index, kind: kind)), type: .view, frame: frame)
+    }
+
+    /// What a switch shows (specs/platforms/ios.md#controls, rule 7): its track is views with colors,
+    /// which are read as they are. Its thumb is a view from iOS 26 and a picture before, which a white
+    /// circle stands for.
+    private func switchParts(of toggle: UISwitch, node: Node, context: Context) throws -> [Node] {
+        var inner = context
+        inner.leavesPicturesOut = true
+        var nodes = try children(of: toggle, context: inner)
+        // The picture of the thumb is larger than the switch: it holds the thumb's shadow.
+        let height = toggle.bounds.height
+        guard let picture = TreeReader.ownPictures(in: toggle).filter({ $0.height >= height }).max(by: { $0.width < $1.width }) else { return nodes }
+        let side = height - 2 * TreeReader.thumbInset
+        guard side > 0 else { return nodes }
+        let thumb = part("thumb", of: node, frame: CGRect(x: picture.midX - side / 2, y: TreeReader.thumbInset, width: side, height: side))
+        thumb.style.backgroundColor = Colors.hex(toggle.thumbTintColor ?? .white, in: context.appearance ?? toggle.traitCollection)
+        thumb.style.borderRadius = [side / 2]
+        thumb.style.shadow = TreeReader.thumbShadow
+        if let element = toggle.subviews.first, element.alpha < 1 { thumb.style.opacity = Double(element.alpha) }
+        nodes.append(thumb)
+        return nodes
+    }
+
+    /// What a slider shows (specs/platforms/ios.md#controls, rule 8). From iOS 26 it is views with
+    /// colors, which are read as they are. Before, its track and its thumb are pictures, and the SDK
+    /// records what the slider says of them: where its track and its thumb are, and its colors.
+    private func sliderParts(of slider: UISlider, node: Node, context: Context) throws -> [Node] {
+        guard !TreeReader.ownPictures(in: slider).isEmpty else { return try children(of: slider, context: context) }
+        let traits = context.appearance ?? slider.traitCollection
+        let bounds = slider.bounds
+        let trackBox = slider.trackRect(forBounds: bounds)
+        let thumbBox = slider.thumbRect(forBounds: bounds, trackRect: trackBox, value: slider.value)
+        guard trackBox.width > 0, trackBox.height > 0, thumbBox.width > 0, thumbBox.height > 0 else { return [] }
+        // UIKit dims a slider that is not enabled.
+        let opacity: Double? = slider.subviews.first.flatMap { $0.alpha < 1 ? Double($0.alpha) : nil }
+
+        let track = part("track", of: node, frame: trackBox)
+        track.style.backgroundColor = Colors.hex(slider.maximumTrackTintColor ?? .systemFill, in: traits)
+        track.style.borderRadius = [trackBox.height / 2]
+        let fromRight = slider.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let filledBox = fromRight
+            ? CGRect(x: thumbBox.midX, y: trackBox.minY, width: max(0, trackBox.maxX - thumbBox.midX), height: trackBox.height)
+            : CGRect(x: trackBox.minX, y: trackBox.minY, width: max(0, thumbBox.midX - trackBox.minX), height: trackBox.height)
+        let filled = part("filled", of: node, frame: filledBox)
+        filled.style.backgroundColor = Colors.hex(slider.minimumTrackTintColor ?? slider.tintColor, in: traits)
+        filled.style.borderRadius = [trackBox.height / 2]
+        let side = min(thumbBox.width, thumbBox.height) - 2 * TreeReader.sliderThumbInset
+        let thumb = part("thumb", of: node, frame: CGRect(x: thumbBox.midX - side / 2, y: thumbBox.midY - side / 2, width: side, height: side))
+        thumb.style.backgroundColor = Colors.hex(slider.thumbTintColor ?? .white, in: traits)
+        thumb.style.borderRadius = [side / 2]
+        thumb.style.shadow = TreeReader.thumbShadow
+        var nodes = [track]
+        if filledBox.width > 0 { nodes.append(filled) }
+        if side > 0 { nodes.append(thumb) }
+        if let opacity { nodes.forEach { $0.style.opacity = opacity } }
+        return nodes
+    }
+
+    /// What a stepper shows (specs/platforms/ios.md#controls, rule 9). From iOS 26 UIKit draws it with
+    /// SwiftUI, which is read as any display list. Before, its background and the line between its two
+    /// buttons are stretched pictures, and the SDK records them as it does for a segmented control.
+    private func stepperParts(of stepper: UIStepper, context: Context) throws -> [Node] {
+        let pictures = TreeReader.ownPictures(in: stepper)
+        var inner = context
+        inner.leavesPicturesOut = true
+        let nodes = try children(of: stepper, context: inner)
+        guard !pictures.isEmpty, let element = stepper.subviews.first,
+              let box = nodes.first(where: { $0.id == ids.id(for: element) }) else { return nodes }
+        let traits = context.appearance ?? stepper.traitCollection
+        box.style.backgroundColor = Colors.hex(.tertiarySystemFill, in: traits)
+        // The line is the one picture that is one point wide.
+        if let between = pictures.first(where: { $0.width <= 1.5 && $0.minX > 0 && $0.maxX < stepper.bounds.width }) {
+            let height = element.bounds.height * TreeReader.segmentLineHeight
+            let line = part("line", of: box, frame: CGRect(x: between.midX - 0.5, y: (element.bounds.height - height) / 2, width: 1, height: height))
+            line.style.backgroundColor = Colors.hex(.systemFill, in: traits)
+            box.children.insert(line, at: 0)
+        }
+        return nodes
+    }
+
+    /// The color of a one-color picture that UIKit draws through a vibrancy effect, as the tab bar of
+    /// iOS 17 and 18 draws the picture of an item that is not chosen (specs/platforms/ios.md#controls,
+    /// rule 15). Its tint is white, and the effect turns it into a color UIKit does not say. The SDK
+    /// records it in the color of the title beside it, and in a gray of its own where there is none.
+    /// Nil for any other picture.
+    static func vibrantColor(of imageView: UIImageView) -> UIColor? {
+        guard imageView.layer.filters?.isEmpty == false, let holder = imageView.superview,
+              let effectView = holder.superview as? UIVisualEffectView, effectView.contentView === holder,
+              effectView.effect is UIVibrancyEffect else { return nil }
+        for case let title as UILabel in holder.subviews {
+            if let color = title.textColor { return color }
+        }
+        return vibrantGray
+    }
+
+    /// The SDK's own number, compared with the screen of iOS 17.5 and 18.5 in the light and the dark appearance.
+    static let vibrantGray = UIColor(white: 146.0 / 255, alpha: 1)
+
+    /// What the tab bar of iOS 26 shows (specs/platforms/ios.md#controls, rule 14). UIKit keeps every item
+    /// twice, as it looks and as it looks when it is chosen, and shows the second copy only through the
+    /// lens that lies on the chosen item. The SDK records the lens as a capsule, and every item once:
+    /// the chosen copy of an item whose middle is in the lens, and the other copy of every other item.
+    /// Nil for any other view, and for a tab bar that is not built this way, which is read as it is.
+    private func tabBarItems(of view: UIView, node: Node, context: Context) throws -> [Node]? {
+        guard UIKitNames.name(of: type(of: view)) == UIKitNames.tabBarGlass else { return nil }
+        var lens: UIView?, chosen: UIView?, plain: UIView?
+        for sub in view.subviews {
+            let name = NSStringFromClass(type(of: sub))
+            if name == UIKitNames.tabBarLens {
+                lens = sub
+            } else if name.hasSuffix(UIKitNames.tabBarChosenItems) {
+                chosen = sub
+            } else if name.hasSuffix(UIKitNames.tabBarItems) {
+                plain = sub
+            }
+        }
+        guard let lens, let chosen, let plain else { return nil }
+        let shown = { (part: UIView) in !part.isHidden && part.alpha > 0.01 }
+        let hole = shown(lens) && shown(chosen) ? lens.frame : .null
+        var nodes: [Node] = []
+        if !hole.isNull, hole.width > 0, hole.height > 0 {
+            let pill = part("lens", of: node, frame: hole)
+            pill.style.backgroundColor = Blur.lensTint(dark: view.window?.traitCollection.userInterfaceStyle == .dark)
+            pill.style.borderRadius = [min(hole.width, hole.height) / 2]
+            nodes.append(pill)
+        }
+        for sub in view.subviews where sub !== lens {
+            guard sub === chosen || sub === plain else {
+                if let other = try self.view(sub, at: sub.frame.origin, context: context) { TreeReader.append(other, to: &nodes) }
+                continue
+            }
+            guard shown(sub) else { continue }
+            for item in sub.subviews where hole.contains(sub.convert(item.center, to: view)) == (sub === chosen) {
+                let origin = sub.convert(item.frame.origin, to: view)
+                if let read = try self.view(item, at: origin, context: context) { TreeReader.append(read, to: &nodes) }
+            }
+        }
+        return nodes
+    }
+
+    /// What a progress bar shows (specs/platforms/ios.md#controls, rule 12). Its track and the part of it
+    /// that is filled are stretched pictures. The SDK leaves them out, and records a view where each one
+    /// is, in the colors the bar says. Empty for a bar with a picture of the app's own: the replay draws it.
+    private func progressParts(of progress: UIProgressView, node: Node, context: Context) throws -> [Node] {
+        guard progress.trackImage == nil, progress.progressImage == nil else { return [] }
+        // The track comes first. The filled part is not shown while there is no progress.
+        let pictures = TreeReader.ownPictures(in: progress)
+        guard let trackBox = pictures.first, trackBox.width > 0, trackBox.height > 0 else {
+            var inner = context
+            inner.leavesPicturesOut = true
+            return try children(of: progress, context: inner)
+        }
+        let traits = context.appearance ?? progress.traitCollection
+        // The bar style has square ends.
+        let round = progress.progressViewStyle != .bar
+        let track = part("track", of: node, frame: trackBox)
+        track.style.backgroundColor = Colors.hex(progress.trackTintColor ?? .systemFill, in: traits)
+        if round { track.style.borderRadius = [trackBox.height / 2] }
+        var nodes = [track]
+        if pictures.count > 1, pictures[1].width > 0, pictures[1].height > 0 {
+            let filled = part("filled", of: node, frame: pictures[1])
+            filled.style.backgroundColor = Colors.hex(progress.progressTintColor ?? progress.tintColor, in: traits)
+            if round { filled.style.borderRadius = [min(pictures[1].width, pictures[1].height) / 2] }
+            nodes.append(filled)
+        }
+        return nodes
+    }
+
+    /// What a spinner shows (specs/platforms/ios.md#controls, rule 13). It is sixteen pictures that UIKit
+    /// shows one after the other. The SDK reads none of them, and records one drawing in their place:
+    /// eight spokes in the spinner's color, the first one strong and the ones behind it fading. Empty
+    /// when the spinner keeps no picture: the replay then draws a spinner of its own.
+    private func spinnerParts(of spinner: UIActivityIndicatorView, node: Node, context: Context) -> [Node] {
+        guard let box = TreeReader.ownPictures(in: spinner).first, box.width > 0, box.height > 0,
+              let color = spinner.color else { return [] }
+        let traits = context.appearance ?? spinner.traitCollection
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        guard color.resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return [] }
+        let shape = TreeReader.spokes(side: min(box.width, box.height))
+        let middle = CGPoint(x: box.width / 2, y: box.height / 2)
+        func number(_ value: CGFloat) -> String {
+            let rounded = r2(value)
+            return rounded == rounded.rounded() ? String(Int(rounded)) : String(rounded)
+        }
+        var paths: [JSONValue] = []
+        for (index, strength) in TreeReader.spokeStrengths.enumerated() {
+            // From the top, clockwise. A spoke is a line with round ends.
+            let angle = CGFloat(index) * 2 * .pi / CGFloat(TreeReader.spokeStrengths.count)
+            let from = shape.from + shape.width / 2, to = shape.to - shape.width / 2
+            let data = "M" + number(middle.x + from * sin(angle)) + " " + number(middle.y - from * cos(angle))
+                + "L" + number(middle.x + to * sin(angle)) + " " + number(middle.y - to * cos(angle))
+            paths.append([
+                "type": "path", "d": .string(data),
+                "stroke": .string(Colors.hex(red: red, green: green, blue: blue, alpha: alpha * strength)),
+                "strokeWidth": .number(r2(shape.width)), "lineCap": "round",
+            ])
+        }
+        let key = ItemKey(host: node.id, identity: 0, parent: node.id, index: 0, kind: "spokes")
+        let picture = Node(id: ids.id(for: key), type: .image, frame: box)
+        picture.fit = "fill"
+        picture.vector = ["width": .number(r2(box.width)), "height": .number(r2(box.height)), "children": .array(paths)]
+        return [picture]
+    }
+
+    /// How strong each of a spinner's eight spokes is, from the top and clockwise: the one at the top is
+    /// the strongest, and the three behind it fade. As UIKit's own pictures have them.
+    static let spokeStrengths: [CGFloat] = [0.85, 0.27, 0.27, 0.27, 0.27, 0.42, 0.56, 0.71]
+
+    /// Where a spinner's spokes begin and end, counted from its middle, and how wide they are. UIKit
+    /// has three sizes of spinner, 14, 20 and 37 points, and each has numbers of its own. The SDK's own
+    /// numbers, compared with the screen.
+    static func spokes(side: CGFloat) -> (from: CGFloat, to: CGFloat, width: CGFloat) {
+        let known: (side: CGFloat, from: CGFloat, to: CGFloat, width: CGFloat)
+        switch side {
+        case ..<17: known = (14, 2.9, 7, 2)
+        case ..<28.5: known = (20, 3.3, 9.95, 2.65)
+        default: known = (37, 5.5, 17.1, 4.1)
+        }
+        let scale = side / known.side
+        return (known.from * scale, known.to * scale, known.width * scale)
+    }
+
+    /// How far inside a switch its thumb is, and how far inside the box a slider gives its thumb.
+    /// The shadow under a thumb. The SDK's own numbers, compared with the screen.
+    static let thumbInset: CGFloat = 2
+    static let sliderThumbInset: CGFloat = 1.5
+    static let thumbShadow = Shadow(color: "#00000026", offsetX: 0, offsetY: 3, blur: 8)
+
+    /// The ring of a color well. The well's own ring goes around through all colors, and the format has
+    /// no gradient that goes around: this one runs from the left to the right through the colors of
+    /// the ring's upper half, as the screen showed them.
+    static let colorWellRing = Gradient(
+        linear: true,
+        stops: [
+            GradientStop(offset: 0, color: "#4de889"), GradientStop(offset: 0.25, color: "#aae449"),
+            GradientStop(offset: 0.5, color: "#e3e349"), GradientStop(offset: 0.75, color: "#e8bd4a"),
+            GradientStop(offset: 1, color: "#e84f49"),
+        ],
+        from: CGPoint(x: 0, y: 0.5), to: CGPoint(x: 1, y: 0.5)
+    )
+
+    /// How much of a row a wheel shows at a height: the wheel lays a layer over its rows that keeps
+    /// of them only as much as the layer is opaque, less towards the top and the bottom.
+    static func wheelFade(of wheel: UIPickerView, at y: CGFloat) -> CGFloat {
+        guard let fade = fadeLayer(in: wheel.layer, depth: 0), let colors = fade.colors, colors.count >= 2 else { return 1 }
+        let box = fade.convert(fade.bounds, to: wheel.layer)
+        guard box.height > 0 else { return 1 }
+        let alphas = colors.map { color -> CGFloat in
+            // A layer's colors are typed as anything. The cast is checked by the line before it.
+            guard CFGetTypeID(color as CFTypeRef) == CGColor.typeID else { return 1 }
+            return (color as! CGColor).alpha
+        }
+        let places = fade.locations?.map { CGFloat(truncating: $0) } ?? alphas.indices.map { CGFloat($0) / CGFloat(alphas.count - 1) }
+        guard places.count == alphas.count else { return 1 }
+        let at = min(max((y - box.minY) / box.height, 0), 1)
+        guard let next = places.firstIndex(where: { $0 >= at }) else { return alphas[alphas.count - 1] }
+        guard next > 0, places[next] > places[next - 1] else { return alphas[next] }
+        let part = (at - places[next - 1]) / (places[next] - places[next - 1])
+        return alphas[next - 1] + (alphas[next] - alphas[next - 1]) * part
+    }
+
+    /// The layer a wheel fades its rows with: a gradient that is laid over them with a filter.
+    private static func fadeLayer(in layer: CALayer, depth: Int) -> CAGradientLayer? {
+        for sub in layer.sublayers ?? [] {
+            if let gradient = sub as? CAGradientLayer, gradient.compositingFilter != nil { return gradient }
+            if depth < 2, let found = fadeLayer(in: sub, depth: depth + 1) { return found }
+        }
+        return nil
+    }
+
+    /// How far inside its segment the selected segment is drawn, and how much of the control's height
+    /// a line between two segments covers. The SDK's own numbers, compared with the screen.
+    static let segmentSelectionInset: CGFloat = 2
+    static let segmentLineHeight: CGFloat = 0.54
+
+    /// Whether UIKit keeps pictures for the lines between the segments, which it does before iOS 26:
+    /// each picture of the track then holds a picture one point wide.
+    static func keepsLines(_ control: UISegmentedControl) -> Bool {
+        control.subviews.contains { track in
+            track is UIImageView && UIKitNames.name(of: type(of: track)) != UIKitNames.segment
+                && track.subviews.contains { $0 is UIImageView && $0.bounds.width > 0 }
+        }
+    }
+
+    /// The Sign in with Apple button as it says it looks (specs/platforms/ios.md#controls, rule 6). It is
+    /// one picture, which is not read: its color comes from its style, its title from its accessibility label.
+    private func appleButton(_ button: UIView, node: Node, context: Context) {
+        let traits = context.appearance ?? button.traitCollection
+        let style = Reflect.integer(UIKitNames.appleButtonStyle, of: button)
+        let black: Bool
+        switch style {
+        case 2: black = true
+        case 0, 1: black = false
+        default: black = traits.userInterfaceStyle != .dark
+        }
+        let size = node.frame.size
+        node.style.backgroundColor = black ? "#000000" : "#ffffff"
+        if style == 1 {
+            node.style.borderWidth = 1
+            node.style.borderColor = "#000000"
+        }
+        let radius = min(TreeReader.appleButtonRadius(button), min(size.width, size.height) / 2)
+        if radius > 0 { node.style.borderRadius = [radius] }
+
+        guard let title = button.accessibilityLabel, !title.isEmpty else { return }
+        let font = UIFont.systemFont(ofSize: (size.height * TreeReader.appleButtonTitleSize * 2).rounded() / 2, weight: .semibold)
+        let string = NSAttributedString(string: title, attributes: [.font: font, .foregroundColor: black ? UIColor.white : UIColor.black])
+        let measured = string.size()
+        let width = min(measured.width.rounded(.up), size.width), height = min(measured.height.rounded(.up), size.height)
+        let key = ItemKey(host: node.id, identity: 0, parent: node.id, index: 0, kind: "title")
+        let text = Node(
+            id: ids.id(for: key), type: .text,
+            frame: CGRect(x: ((size.width - width) / 2).rounded(), y: ((size.height - height) / 2).rounded(), width: width, height: height)
+        )
+        text.maskDecision = context.mask
+        TextReader.fill(
+            text, from: string, lineLimit: 1, rightToLeft: rightToLeft, alignment: .center,
+            fit: TextReader.Fit(truncation: .byTruncatingTail), cache: texts
+        )
+        node.children = [text]
+    }
+
+    /// The size of the button's title, as a part of the button's height. The SDK's own number, compared with the screen.
+    static let appleButtonTitleSize: CGFloat = 0.36
+
+    /// The button's `cornerRadius`, which is public. The SDK does not link AuthenticationServices, so it asks by name.
+    static func appleButtonRadius(_ button: UIView) -> CGFloat {
+        guard button.responds(to: NSSelectorFromString("cornerRadius")),
+              let radius = button.value(forKey: "cornerRadius") as? NSNumber else { return 0 }
+        let value = CGFloat(radius.doubleValue)
+        return value.isFinite && value > 0 ? value : 0
     }
 
     /// Reads a text field into `node`. A field that draws a border or a background, or that holds
@@ -282,7 +924,10 @@ final class TreeReader {
         let key = ItemKey(host: node.id, identity: 0, parent: node.id, index: 0, kind: "placeholder")
         let text = Node(id: ids.id(for: key), type: .text, frame: box)
         text.maskDecision = context.mask
-        TextReader.fill(text, from: placeholder, lineLimit: 1, rightToLeft: rightToLeft, alignment: field.textAlignment == .natural ? nil : field.textAlignment)
+        TextReader.fill(
+            text, from: placeholder, lineLimit: 1, rightToLeft: rightToLeft, alignment: field.textAlignment == .natural ? nil : field.textAlignment,
+            fit: TextReader.Fit(truncation: .byTruncatingTail), cache: texts
+        )
         input.children.append(text)
     }
 
@@ -351,6 +996,10 @@ final class TreeReader {
             }
             if radii.contains(where: { $0 > 0 }) {
                 node.style.borderRadius = Set(radii).count == 1 ? [radii[0]] : radii
+            } else if layer.cornerRadius.isNaN, largest > 0 {
+                // UIKit gives a view of its own that is rounded as far as it goes, such as the thumb of a
+                // switch, a radius that is no number.
+                node.style.borderRadius = [largest]
             }
         }
         if layer.borderWidth > 0, let border = layer.borderColor, let hex = Colors.hex(border), Colors.alpha(of: hex) > 0 {
@@ -367,8 +1016,10 @@ final class TreeReader {
         if node.style.borderRadius != nil, node.style.backgroundColor == nil, node.style.borderWidth == nil, !node.style.clip {
             node.style.borderRadius = nil
         }
-        let transform = view.transform
-        if !transform.isIdentity {
+        // A view that is turned in three dimensions, such as a row of a wheel, is recorded flat: with what
+        // its transform does in the plane of the screen.
+        let transform = TreeReader.flat(layer) ?? view.transform
+        if !transform.isIdentity, [transform.a, transform.b, transform.c, transform.d, transform.tx, transform.ty].allSatisfy(\.isFinite) {
             // UIKit turns and scales a view around its anchor point, and its move is a move of the box.
             node.frame.origin.x += transform.tx
             node.frame.origin.y += transform.ty
@@ -377,6 +1028,38 @@ final class TreeReader {
             turned.originY = Double(layer.anchorPoint.y)
             if !turned.isIdentity { node.style.transform = turned }
         }
+    }
+
+    /// What a layer's transform does in the plane of the screen, when the layer is turned in three
+    /// dimensions or the layer around it moves its sublayers, as each column of a wheel does. Nil for a
+    /// layer with neither: its view's own transform says it all.
+    ///
+    /// The layer is taken where its anchor point lands, as large as it is drawn there: a layer that
+    /// stands further back is drawn smaller, and nearer the point the layer around it looks from.
+    static func flat(_ layer: CALayer) -> CGAffineTransform? {
+        let own = layer.transform
+        guard let around = layer.superlayer, !CATransform3DIsIdentity(around.sublayerTransform) else {
+            if CATransform3DIsAffine(own) { return nil }
+            return CGAffineTransform(a: own.m11, b: own.m12, c: own.m21, d: own.m22, tx: own.m41, ty: own.m42)
+        }
+        let sub = around.sublayerTransform
+        // The layer around it moves its sublayers about its own anchor point.
+        let anchor = CGPoint(
+            x: around.bounds.minX + around.bounds.width * around.anchorPoint.x,
+            y: around.bounds.minY + around.bounds.height * around.anchorPoint.y
+        )
+        let x = layer.position.x - anchor.x + own.m41
+        let y = layer.position.y - anchor.y + own.m42
+        let z = own.m43
+        let depth = x * sub.m14 + y * sub.m24 + z * sub.m34 + sub.m44
+        guard depth.isFinite, depth > 0.01 else { return nil }
+        let both = CATransform3DConcat(own, sub)
+        let landsX = (x * sub.m11 + y * sub.m21 + z * sub.m31 + sub.m41) / depth
+        let landsY = (x * sub.m12 + y * sub.m22 + z * sub.m32 + sub.m42) / depth
+        return CGAffineTransform(
+            a: both.m11 / depth, b: both.m12 / depth, c: both.m21 / depth, d: both.m22 / depth,
+            tx: anchor.x + landsX - layer.position.x, ty: anchor.y + landsY - layer.position.y
+        )
     }
 
     /// A UIKit view that draws nothing itself is no wireframe, whatever it holds: what it holds is
@@ -405,6 +1088,12 @@ final class TreeReader {
     static func simplify(_ node: Node) -> Node? {
         guard node.type == .view, node.scroll == nil, node.identifier == nil, !node.disabled, node.style.isEmpty else { return node }
         if node.children.isEmpty { return nil }
+        if node.children.count > 1, node.children.filter({ !$0.floats }).count == 1 {
+            // A scrolling view and what lies over it. They are handed to the view around this one, so that
+            // the scrolling view has the same parent with and without them.
+            node.passes = true
+            return node
+        }
         guard node.children.count == 1 else { return node }
         let child = node.children[0]
         child.frame.origin.x += node.frame.minX
@@ -445,7 +1134,8 @@ final class TreeReader {
     /// True for the name of a class of SwiftUI's whose own name, without what it is generic over and
     /// without what it is nested in, holds the word.
     static func isHostingViewName(_ name: String) -> Bool {
-        guard name.hasPrefix("SwiftUI.") else { return false }
+        // UIKit draws some controls of its own with SwiftUI, in a hosting view of UIKit's.
+        guard name.hasPrefix("SwiftUI.") || name.hasPrefix("UIKit.") else { return false }
         var own = ""
         var depth = 0
         for character in name {
@@ -475,17 +1165,27 @@ final class TreeReader {
             }
         }
         if notDrawnYet { return nil }
+        // A hosting view of UIKit's own is part of one control. Where its list is not found, the control
+        // is missing from the recording and the screen is still read.
+        if String(reflecting: type(of: host)).hasPrefix("UIKit.") { return nil }
         throw ReadFailure(unreadable: true, text: "no list of what was drawn in \(String(describing: type(of: host)).prefix(60))")
     }
 
     private func items(of list: Any, host: Int, parent: Int, context: Context) throws -> [Node] {
         guard let items = Reflect.child(list, SwiftUINames.items) else { return [] }
         let all = Mirror(reflecting: items).children.map(\.value)
-        // While no marker is on the screen, no item is looked at for one.
-        let edges: [Edge?] = MarkerView.live > 0 ? all.map { edge(in: $0) } : Array(repeating: nil, count: all.count)
         var unnamed = 0
+        if all.count == 1 {
+            // One item marks nothing. A marker's view that is alone in a list, as in an effect SwiftUI
+            // put around it, is handed to the list around that.
+            guard let node = try item(all[0], host: host, parent: parent, unnamed: &unnamed, context: context) else { return [] }
+            if node.edge != nil { return [node] }
+            var nodes: [Node] = []
+            TreeReader.append(node, to: &nodes)
+            return nodes
+        }
         var at = 0
-        return try read(Run(items: all, edges: edges), &at, to: all.count, host: host, parent: parent, unnamed: &unnamed, context: context)
+        return try read(Run(all), &at, to: all.count, host: host, parent: parent, unnamed: &unnamed, context: context)
     }
 
     // MARK: Markers
@@ -497,28 +1197,47 @@ final class TreeReader {
         let frame: CGRect
     }
 
-    /// The items of one display list, and which of them are views of markers.
-    private struct Run {
+    /// The items of one display list, and what is known of each: not looked at yet, no view of a
+    /// marker, or one. A marker's view is found when its item is read, so a list without markers
+    /// costs nothing more. Only what a marker marks is looked at ahead, to find the marker's end.
+    private final class Run {
         let items: [Any]
-        let edges: [Edge?]
+        var edges: [Edge??]
 
-        /// Where the marker that starts before `at` ends, when its second view is in this list.
-        func end(of pair: MarkerPair?, from at: Int) -> Int? {
-            guard let pair else { return nil }
-            return (at..<items.count).first { edges[$0].map { !$0.view.isStart && $0.view.pair === pair } ?? false }
-        }
-
-        /// True when what lies from `at` to `end` is one view: one item, or all that one marker marks.
-        /// A marker around it is then on that view itself, not around it.
-        func isOneView(from at: Int, to end: Int) -> Bool {
-            guard at < end else { return false }
-            guard let edge = edges[at] else { return at + 1 == end }
-            guard edge.view.isStart, let inner = self.end(of: edge.view.pair, from: at + 1) else { return false }
-            return inner + 1 == end
+        init(_ items: [Any]) {
+            self.items = items
+            edges = Array(repeating: nil, count: items.count)
         }
     }
 
-    /// The marker view an item is, or holds as its only item. An item that is none costs one look.
+    private func edge(_ run: Run, _ index: Int) -> Edge? {
+        if let known = run.edges[index] { return known }
+        let found = edge(in: run.items[index])
+        run.edges[index] = .some(found)
+        return found
+    }
+
+    /// Where the marker that starts before `at` ends, when its second view is in the list before `limit`.
+    private func end(of pair: MarkerPair?, in run: Run, from at: Int, before limit: Int) -> Int? {
+        guard let pair, at < limit else { return nil }
+        // A marker around all of a stack ends with the list. Looking there first saves a look at every item.
+        if let last = edge(run, limit - 1), !last.view.isStart, last.view.pair === pair { return limit - 1 }
+        return (at..<limit).first { index in
+            guard let edge = edge(run, index) else { return false }
+            return !edge.view.isStart && edge.view.pair === pair
+        }
+    }
+
+    /// True when what lies from `at` to `end` is one view: one item, or all that one marker marks.
+    /// A marker around it is then on that view itself, not around it.
+    private func isOneView(_ run: Run, from at: Int, to end: Int) -> Bool {
+        guard at < end else { return false }
+        guard let edge = edge(run, at) else { return at + 1 == end }
+        guard edge.view.isStart, let inner = self.end(of: edge.view.pair, in: run, from: at + 1, before: end) else { return false }
+        return inner + 1 == end
+    }
+
+    /// The marker view an item is, or holds as its only item, found without reading the item.
     private func edge(in item: Any, depth: Int = 0) -> Edge? {
         guard let frame = Reflect.child(item, SwiftUINames.frame) as? CGRect, let value = Reflect.child(item, SwiftUINames.value) else { return nil }
         let (caseName, payload) = Reflect.enumCase(value)
@@ -549,15 +1268,21 @@ final class TreeReader {
     ) throws -> [Node] {
         var nodes: [Node] = []
         while at < end {
-            let item = run.items[at]
-            guard let edge = run.edges[at] else {
-                at += 1
-                if let node = try self.item(item, host: host, parent: parent, unnamed: &unnamed, context: context) {
+            let index = at
+            at += 1
+            var edge: Edge?
+            if let known = run.edges[index], let found = known {
+                // Seen while looking ahead for the end of a marker.
+                edge = found
+            } else if let node = try self.item(run.items[index], host: host, parent: parent, unnamed: &unnamed, context: context) {
+                if let view = node.edge {
+                    edge = Edge(view: view, frame: node.frame)
+                    run.edges[index] = .some(edge)
+                } else {
                     TreeReader.append(node, to: &nodes)
                 }
-                continue
             }
-            at += 1
+            guard let edge else { continue }
             if edge.view.isStart {
                 try marked(by: edge, run, &at, to: end, host: host, parent: parent, unnamed: &unnamed, context: context, into: &nodes)
             } else {
@@ -575,9 +1300,9 @@ final class TreeReader {
     ) throws {
         // A marker whose second view is not in this list, or lies after the end of a marker around it,
         // reaches to that end when it hides something, and marks nothing when it does not.
-        let found = run.end(of: edge.view.pair, from: at).flatMap { $0 < limit ? $0 : nil }
+        let found = self.end(of: edge.view.pair, in: run, from: at, before: limit)
         let end = found ?? limit
-        let oneView = found != nil && run.isOneView(from: at, to: end)
+        let oneView = found != nil && isOneView(run, from: at, to: end)
 
         var inner = context
         // A marker is not a view: a marker around this one is on the same view when this one holds one.
@@ -596,6 +1321,8 @@ final class TreeReader {
             guard found != nil else { return }
             inner.mask = false
             inner.unmaskedItself = oneView
+        case .imageUrl:
+            guard found != nil else { return }
         case .identifier(let given):
             guard !given.isEmpty else { break }
             if found != nil { identifier = given }
@@ -606,8 +1333,10 @@ final class TreeReader {
         }
 
         if blocks {
-            // Nothing of a blocked view is read.
-            at = found.map { $0 + 1 } ?? limit
+            // Nothing of a blocked view is read. The pages of recorded web views in it are not recorded either.
+            let skipped = found.map { $0 + 1 } ?? limit
+            if at < skipped { blockWebViews(in: run.items[at..<skipped]) }
+            at = skipped
             guard edge.frame.width > 0, edge.frame.height > 0 else { return }
             let node = Node(id: ids.id(for: edge.view), type: .placeholder, frame: edge.frame)
             node.label = "blocked"
@@ -617,9 +1346,15 @@ final class TreeReader {
 
         let inside = try read(run, &at, to: end, host: host, parent: parent, unnamed: &unnamed, context: inner)
         if found != nil { at = end + 1 }
-        if edge.view.kind == .unmask, inside.count == 1 {
+        if case .imageUrl(let url) = edge.view.kind, let address = TreeReader.networkAddress(url), let picture = TreeReader.picture(in: inside) {
+            picture.src = address
+            picture.hasNetworkSrc = true
+        }
+        // What lies over a scrolling view comes with it and does not count.
+        let own = inside.filter { !$0.floats }
+        if edge.view.kind == .unmask, own.count == 1 {
             // The marker is on an input itself when the input is all it marks.
-            let input = inside[0].type == .input ? inside[0] : inside[0].ownInput
+            let input = own[0].type == .input ? own[0] : own[0].ownInput
             input?.unmaskedItself = true
         }
         guard let identifier else {
@@ -627,11 +1362,11 @@ final class TreeReader {
             return
         }
         // One wireframe takes the identifier itself. More than one are put into a view that has it.
-        if inside.count == 1 {
-            let target = inside[0].ownInput ?? inside[0]
+        if own.count == 1 {
+            let target = own[0].ownInput ?? own[0]
             if target.identifier == nil { target.identifier = identifier }
             if target.identifier == identifier {
-                nodes.append(inside[0])
+                nodes.append(contentsOf: inside)
                 return
             }
         }
@@ -644,6 +1379,27 @@ final class TreeReader {
         }
         node.children = inside
         nodes.append(node)
+    }
+
+    /// The address of a network picture as it is recorded, or nil for anything that is none: only an
+    /// `http` or `https` URL with a host. A `data:` URL would put pixels into the recording.
+    static func networkAddress(_ text: String) -> String? {
+        guard let parts = URLComponents(string: text), let scheme = parts.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = parts.host, !host.isEmpty else { return nil }
+        return text
+    }
+
+    /// The picture an image URL marker is on: the one picture in full color among what it marks. A
+    /// shape and a picture drawn in one color, as an icon is, are none: an app shows them in place of a
+    /// network picture while it loads or when it failed. Nil when there is no such picture, or more than one.
+    static func picture(in nodes: [Node]) -> Node? {
+        var found: [Node] = []
+        func collect(_ node: Node) {
+            if node.type == .image, !node.isOneColor, node.vector == nil, node.src == nil { found.append(node) }
+            for child in node.children { collect(child) }
+        }
+        nodes.forEach(collect)
+        return found.count == 1 ? found[0] : nil
     }
 
     /// What was read before the second view of a marker whose first view is not in the list. A marker
@@ -661,13 +1417,14 @@ final class TreeReader {
         case .block: blocks = true
         case .mask: masks = true
         case .ignore: ignores = true
-        case .unmask: break
+        case .unmask, .imageUrl: break
         case .identifier(let given):
             blocks = options.blockSelector.contains { $0.matches(given) }
             masks = options.maskTextSelector.contains { $0.matches(given) }
             ignores = options.ignoreSelector.contains { $0.matches(given) }
         }
         if blocks {
+            for node in nodes { each(node) { if let key = $0.webKey { webViews[key] = true } } }
             guard edge.frame.width > 0, edge.frame.height > 0 else { return [] }
             let node = Node(id: ids.id(for: edge.view), type: .placeholder, frame: edge.frame)
             node.label = "blocked"
@@ -684,6 +1441,36 @@ final class TreeReader {
             }
         }
         return nodes
+    }
+
+    // MARK: Web views
+
+    /// Notes every recorded web view in a blocked view as blocked: its pages are not recorded (feature 004).
+    private func blockWebViews(in view: UIView) {
+        for webView in WebViewRegistry.shared.recorded where webView.isDescendant(of: view) {
+            webViews[ObjectIdentifier(webView)] = true
+        }
+    }
+
+    /// The same for the items of a display list that a block marker hides, which are not read.
+    private func blockWebViews(in items: ArraySlice<Any>, depth: Int = 0) {
+        guard depth < 32, !WebViewRegistry.shared.recorded.isEmpty else { return }
+        for item in items {
+            guard let value = Reflect.child(item, SwiftUINames.value) else { continue }
+            let (caseName, payload) = Reflect.enumCase(value)
+            guard let payload else { continue }
+            switch caseName {
+            case SwiftUINames.content:
+                guard let contentValue = Reflect.child(payload, SwiftUINames.value) else { continue }
+                let (kind, inner) = Reflect.enumCase(contentValue)
+                if kind == "platformView", let inner, let view = Reflect.child(inner, "platformView") as? UIView { blockWebViews(in: view) }
+            case SwiftUINames.effect:
+                guard let list = Reflect.child(payload, ".1"), let inner = Reflect.child(list, SwiftUINames.items) else { continue }
+                blockWebViews(in: Mirror(reflecting: inner).children.map(\.value)[...], depth: depth + 1)
+            default:
+                continue
+            }
+        }
     }
 
     // MARK: Items
@@ -732,36 +1519,179 @@ final class TreeReader {
             for path in SwiftUINames.textString where string == nil {
                 if case .value(let found) = Reflect.path(inner, path) { string = found as? NSAttributedString }
             }
-            guard let string, string.length > 0 else { return nil }
+            guard var string, string.length > 0 else { return nil }
             var lineLimit: Int?
             if case .value(let limit) = Reflect.path(inner, SwiftUINames.textLineLimit) { lineLimit = limit as? Int }
+            // A text that shrinks to fit its box keeps its font as the app set it. SwiftUI draws it smaller.
+            var whole: Bool?
+            if let shrink = TreeReader.textShrink(inner, size: frame.size) {
+                string = TextReader.scaled(string, by: shrink.scale)
+                // A text that fits by shrinking is shown whole. One that stops at its smallest scale may still be cut.
+                if shrink.scale > shrink.least + 0.001 { whole = true }
+            }
             let node = Node(id: id(), type: .text, frame: frame)
             node.maskDecision = context.mask
-            TextReader.fill(node, from: string, lineLimit: lineLimit, rightToLeft: rightToLeft)
+            // SwiftUI gives a text the box it drew it in, and from iOS 26 says whether it cut the text short.
+            var fit = TextReader.Fit(measured: true, cut: TreeReader.textMeasure(inner, size: frame.size)?.cut)
+            if fit.cut == nil, whole == true { fit.cut = false }
+            fit.tightens = (string.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)?.allowsDefaultTighteningForTruncation ?? false
+            TextReader.fill(node, from: string, lineLimit: lineLimit, rightToLeft: rightToLeft, fit: fit, cache: texts)
             return node
         case "image":
             guard frame.width > 0, frame.height > 0 else { return nil }
             let node = Node(id: id(), type: .image, frame: frame)
             node.fit = "fill"
-            if context.mask != true,
-               let contents = Reflect.child(inner, "contents"), let mask = TreeReader.cgImage(Reflect.enumCase(contents).payload),
-               let tint = Colors.resolved(Reflect.child(inner, "maskColor")) {
-                let color = CGColor(srgbRed: CGFloat(tint.red), green: CGFloat(tint.green), blue: CGFloat(tint.blue), alpha: CGFloat(tint.opacity))
-                node.src = picture(mask: mask, tint: color, tintHex: Colors.hex(tint), box: frame.size)
+            // The color it is drawn in, as the effects around it change it.
+            let tint = Colors.resolved(Reflect.child(inner, "maskColor")).map {
+                DrawnText.tinted(
+                    DrawnText.Tone(red: CGFloat($0.red), green: CGFloat($0.green), blue: CGFloat($0.blue), alpha: CGFloat($0.opacity)),
+                    by: context.filters, dark: dark
+                )
+            }
+            node.isOneColor = tint != nil
+            node.maskDecision = context.mask
+            if context.mask != true, let tint,
+               let contents = Reflect.child(inner, "contents"), let mask = TreeReader.cgImage(Reflect.enumCase(contents).payload) {
+                let color = CGColor(srgbRed: tint.red, green: tint.green, blue: tint.blue, alpha: tint.alpha)
+                node.src = picture(mask: mask, tint: color, tintHex: tint.hex, box: frame.size)
             }
             return node
         case "platformView":
             guard let view = Reflect.child(inner, "platformView") as? UIView else { return nil }
+            if let marker = (view as? MarkerView) ?? view.subviews.lazy.compactMap({ $0 as? MarkerView }).first {
+                // One of a marker's two views. It is no wireframe: the list that holds it reads it as the
+                // start or the end of what the marker marks.
+                let node = Node(id: 0, type: .view, frame: frame)
+                node.edge = marker
+                return node
+            }
             return try self.view(view, at: frame.origin, context: context)
         case "drawing":
             guard frame.width > 0, frame.height > 0 else { return nil }
-            let node = Node(id: id(), type: .placeholder, frame: frame)
+            let id = id()
+            // A text in a style that takes its color from what is behind it is handed over as a drawing.
+            if let text = drawnText(inner, frame: frame, id: id, context: context) { return text }
+            let node = Node(id: id, type: .placeholder, frame: frame)
             node.label = "drawing"
+            return node
+        case SwiftUINames.backdrop:
+            // A material. The effect around it gives it its shape.
+            guard frame.width > 0, frame.height > 0 else { return nil }
+            let material = Blur.material(inner)
+            let node = Node(id: id(), type: .view, frame: frame)
+            node.style.backdropBlur = material.blur
+            node.style.backgroundColor = material.tint
             return node
         default:
             // A kind the SDK does not know is left out.
             return nil
         }
+    }
+
+    /// What was read from a drawing, and what it was read with.
+    final class DrawnRead {
+        let filters: [DrawnText.Filter]
+        let dark: Bool
+        let read: DrawnText.Read?
+
+        init(filters: [DrawnText.Filter], dark: Bool, read: DrawnText.Read?) {
+            self.filters = filters
+            self.dark = dark
+            self.read = read
+        }
+    }
+
+    /// The text a drawing draws, when it draws a text and nothing else that the SDK does not know
+    /// (specs/platforms/ios.md#text, rules 10 to 15). The drawing is asked for its description once.
+    private func drawnText(_ inner: Any, frame: CGRect, id: Int, context: Context) -> Node? {
+        guard !longDrawings.contains(id), let object = Reflect.child(inner, ".0") as? NSObject,
+              NSStringFromClass(type(of: object)).contains(SwiftUINames.drawingContents) else { return nil }
+        // The drawing's box is the part of the text's box that has ink in it. The glyphs are placed in the
+        // text's box, which begins this much before.
+        let moved = Reflect.child(inner, ".1") as? CGPoint ?? .zero
+        guard abs(moved.x) < 4096, abs(moved.y) < 4096 else { return nil }
+        let box = CGRect(x: frame.minX - moved.x, y: frame.minY - moved.y, width: frame.width + moved.x, height: frame.height + moved.y)
+        guard box.width > 0, box.height > 0 else { return nil }
+        var kept = drawings.object(forKey: object)
+        if kept == nil || kept?.filters != context.filters || kept?.dark != dark {
+            let description = object.debugDescription
+            if description.utf8.count > DrawnText.longest {
+                // Something large, such as a canvas. It is not asked again: its description costs time.
+                if longDrawings.count > 4096 { longDrawings.removeAll() }
+                longDrawings.insert(id)
+                return nil
+            }
+            let filters = context.filters
+            let dark = dark
+            let read = DrawnText.read(description) { DrawnText.tinted($0, by: filters, dark: dark) }
+            let fresh = DrawnRead(filters: filters, dark: dark, read: read)
+            drawings.setObject(fresh, forKey: object)
+            kept = fresh
+        }
+        guard let read = kept?.read else { return nil }
+        let node = Node(id: id, type: .text, frame: box)
+        node.maskDecision = context.mask
+        TextReader.fill(node, shown: read.string, lineBreaks: read.lineBreaks, side: read.side, rightToLeft: rightToLeft)
+        return node
+    }
+
+    /// The twenty numbers of a color matrix of SwiftUI's, row by row.
+    static func colorMatrix(_ value: Any) -> [CGFloat]? {
+        let matrix = Reflect.child(value, SwiftUINames.vibrantMatrix) ?? value
+        var out: [CGFloat] = []
+        for row in 1...4 {
+            for column in 1...5 {
+                guard let number = Reflect.child(matrix, "m\(row)\(column)") as? Float else { return nil }
+                out.append(CGFloat(number))
+            }
+        }
+        return out
+    }
+
+    /// What SwiftUI keeps about a text it laid out in a box: the scale it drew the text at, and from
+    /// iOS 26 whether it cut the text short. Nil when SwiftUI keeps nothing for a box of this size.
+    static func textMeasure(_ text: Any, size: CGSize) -> (scale: CGFloat, cut: Bool?)? {
+        guard case .value(let kept) = Reflect.path(text, SwiftUINames.textMeasurements) else { return nil }
+        var found: [(size: CGSize, scale: CGFloat, cut: Bool?)] = []
+        func look(_ value: Any, depth: Int) {
+            guard depth < 5, found.count < 8, let value = Reflect.unwrap(value) else { return }
+            if let size = Reflect.child(value, SwiftUINames.textMeasuredSize) as? CGSize,
+               let scale = Reflect.child(value, SwiftUINames.textMeasuredScale) as? CGFloat {
+                found.append((size, scale, Reflect.child(value, SwiftUINames.textMeasuredCut) as? Bool))
+                return
+            }
+            for child in Mirror(reflecting: value).children.prefix(8) { look(child.value, depth: depth + 1) }
+        }
+        look(kept, depth: 0)
+        // The measurement of the box the text was drawn in, or what every measurement agrees on.
+        if let drawn = found.first(where: { abs($0.size.width - size.width) < 0.5 && abs($0.size.height - size.height) < 0.5 }) {
+            return (drawn.scale, drawn.cut)
+        }
+        guard let first = found.first, found.allSatisfy({ $0.scale == first.scale }) else { return nil }
+        return (first.scale, found.allSatisfy { $0.cut == first.cut } ? first.cut : nil)
+    }
+
+    /// The scale SwiftUI drew a text at that may shrink to fit its box, and nil for a text drawn as its font says.
+    static func textScale(_ text: Any, size: CGSize) -> CGFloat? {
+        textShrink(text, size: size)?.scale
+    }
+
+    /// The scale SwiftUI drew a text at that may shrink to fit its box, with the smallest scale it may take.
+    static func textShrink(_ text: Any, size: CGSize) -> (scale: CGFloat, least: CGFloat)? {
+        guard case .value(let least) = Reflect.path(text, SwiftUINames.textMinimumScale), let least = least as? CGFloat, least < 1,
+              let scale = textMeasure(text, size: size)?.scale, scale.isFinite, scale > 0.01, scale < 0.999 else { return nil }
+        return (max(scale, least), least)
+    }
+
+    /// The corner radius of a path that is a rounded rectangle or an ellipse, and nil for any other path.
+    private static func cornerRadius(of path: Any, in size: CGSize) -> CGFloat? {
+        guard let storage = Reflect.child(path, "storage") else { return nil }
+        let (kind, payload) = Reflect.enumCase(storage)
+        let largest = min(size.width, size.height) / 2
+        if kind == "roundedRect", let payload, let corner = Reflect.child(payload, "cornerSize") as? CGSize {
+            return min(min(corner.width, corner.height), largest)
+        }
+        return kind == "ellipse" ? largest : nil
     }
 
     private static func cgImage(_ value: Any?) -> CGImage? {
@@ -823,6 +1753,9 @@ final class TreeReader {
         context.unmaskedItself = false
         var shadow: Shadow?
         var shift = CGPoint.zero
+        // What lies over a scrolling view and does not scroll with it, and whether the view has any such thing.
+        var over: [Node] = []
+        var held = false
 
         switch name {
         case "opacity":
@@ -832,13 +1765,8 @@ final class TreeReader {
             }
         case "clip":
             node.style.clip = true
-            if let inner, let path = Reflect.child(inner, ".0"), let storage = Reflect.child(path, "storage") {
-                let (kind, payload) = Reflect.enumCase(storage)
-                if kind == "roundedRect", let payload, let corner = Reflect.child(payload, "cornerSize") as? CGSize {
-                    node.style.borderRadius = [min(min(corner.width, corner.height), min(frame.width, frame.height) / 2)]
-                } else if kind == "ellipse" {
-                    node.style.borderRadius = [min(frame.width, frame.height) / 2]
-                }
+            if let inner, let path = Reflect.child(inner, ".0"), let radius = TreeReader.cornerRadius(of: path, in: frame.size) {
+                node.style.borderRadius = [radius]
             }
         case "transform":
             if let inner {
@@ -862,6 +1790,28 @@ final class TreeReader {
                    let radius = Reflect.child(data, "radius") as? CGFloat {
                     let offset = Reflect.child(data, "offset") as? CGSize ?? .zero
                     shadow = Shadow(color: Colors.hex(color), offsetX: offset.width, offsetY: offset.height, blur: radius * 2)
+                } else if kind == SwiftUINames.blurFilter, let data, let radius = Reflect.child(data, SwiftUINames.blurRadius) as? CGFloat,
+                          radius.isFinite, radius > 0 {
+                    node.style.blur = radius * 2
+                } else if kind == SwiftUINames.colorMultiplyFilter, let color = Colors.resolved(data) {
+                    // The color of a text or a symbol in the style of its place, such as on a material.
+                    context.filters.append(.multiply(DrawnText.Tone(
+                        red: CGFloat(color.red), green: CGFloat(color.green), blue: CGFloat(color.blue), alpha: CGFloat(color.opacity)
+                    )))
+                } else if kind == SwiftUINames.vibrantFilter, let data, let matrix = TreeReader.colorMatrix(data) {
+                    context.filters.append(.vibrant(matrix))
+                }
+            }
+        case SwiftUINames.glassShape:
+            // From iOS 26: a shape drawn in a style, which glass is one of.
+            if let inner, Blur.isGlass(Reflect.child(inner, SwiftUINames.shapeStyle)) {
+                node.style.backdropBlur = 2 * Blur.glassRadius
+                node.style.backgroundColor = Blur.glassTint(dark: dark)
+                if case .value(let elements) = Reflect.path(inner, SwiftUINames.glassShapePath),
+                   let first = Mirror(reflecting: elements).children.first?.value,
+                   let path = Reflect.child(first, SwiftUINames.glassShapeElementPath),
+                   let radius = TreeReader.cornerRadius(of: path, in: frame.size) {
+                    node.style.borderRadius = [radius]
                 }
             }
         case "properties":
@@ -881,6 +1831,14 @@ final class TreeReader {
                 node.id = ids.id(for: scroll)
                 node.scroll = CGPoint(x: max(0, scroll.contentOffset.x + inset.left), y: max(0, scroll.contentOffset.y + inset.top))
                 shift = CGPoint(x: inset.left, y: inset.top)
+                for edge in Blur.scrollEdges(in: scroll) {
+                    // An edge that is not shown now is shown once the view scrolls. The view is held from
+                    // the start, so that it does not move in the tree then.
+                    held = true
+                    let place = edge.convert(edge.bounds.origin, to: scroll)
+                    let origin = CGPoint(x: place.x - scroll.bounds.minX, y: place.y - scroll.bounds.minY)
+                    if let read = try view(edge, at: origin, context: context) { over.append(read) }
+                }
             }
         default:
             // An effect that changes nothing the format records, or one the SDK does not know, is a plain view.
@@ -888,6 +1846,20 @@ final class TreeReader {
         }
 
         if let list { node.children = try items(of: list, host: host, parent: id, context: context) }
+        if name == "clip", node.children.count == 1, let material = node.children.first, material.type == .view,
+           material.children.isEmpty, let strength = material.style.backdropBlur, material.frame.origin == .zero, material.frame.size == frame.size {
+            // A material that fills the shape it is cut to is one wireframe: the shape, which blurs what is behind it.
+            node.style.backdropBlur = strength
+            node.style.backgroundColor = material.style.backgroundColor
+            node.children = []
+        }
+        if node.children.count == 1, node.children[0].edge != nil {
+            // An effect SwiftUI put around a marker's view. The view belongs to the list this effect is in.
+            let only = node.children[0]
+            only.frame.origin.x += node.frame.minX + shift.x
+            only.frame.origin.y += node.frame.minY + shift.y
+            return only
+        }
         for child in node.children {
             if shift != .zero {
                 child.frame.origin.x += shift.x
@@ -900,7 +1872,16 @@ final class TreeReader {
                 child.style.shadow = shadow
             }
         }
-        return TreeReader.simplify(node)
+        // A pinned header and whatever else kept its place while the view scrolled lies over it too.
+        let pinned = staying(in: node)
+        guard held else {
+            return pinned.isEmpty ? TreeReader.simplify(node) : TreeReader.held(node, with: pinned)
+        }
+        // The scrolling view and what lies over it are held by one view, so that only the first scrolls.
+        let holder = Node(id: ids.id(for: ItemKey(host: host, identity: 0, parent: id, index: 0, kind: "over")), type: .view, frame: node.frame)
+        node.frame.origin = .zero
+        holder.children = [node] + pinned + over
+        return holder
     }
 }
 

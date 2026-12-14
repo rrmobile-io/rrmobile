@@ -183,6 +183,7 @@ private struct HeroCarousel: View {
                     .fade(duration: 0.2)
                     .resizable()
                     .scaledToFit()
+                    .recordingImageURL(DemoImages.url(hero.slot))
                     .padding(.top, 8)
                     .padding(.bottom, 56)
             }

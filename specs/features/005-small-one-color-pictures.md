@@ -1,6 +1,6 @@
 ---
 title: Small one-color pictures
-description: On iOS, a picture that the toolkit draws in one color and no larger than 24 by 24 points, such as most icons, is recorded as a PNG in a data URL and drawn in the replay.
+description: On iOS, a picture that the toolkit draws in one color and no larger than 36 by 36 points, such as most icons, is recorded as a PNG in a data URL and drawn in the replay.
 status: accepted
 platforms: [ios]
 ---

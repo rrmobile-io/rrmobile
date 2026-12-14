@@ -1,4 +1,5 @@
 import AVFoundation
+import AuthenticationServices
 import UIKit
 import XCTest
 @testable import RRMobile
@@ -26,6 +27,9 @@ final class LookTests: XCTestCase {
         let stopped = UIActivityIndicatorView(frame: CGRect(x: 40, y: 400, width: 20, height: 20))
         let scroll = UIScrollView(frame: CGRect(x: 10, y: 430, width: 300, height: 100))
         let button = UIButton(frame: CGRect(x: 10, y: 540, width: 100, height: 40))
+        let effect = UIVisualEffectView(effect: nil)
+        let segmented = UISegmentedControl(items: ["One", "Two", "Three"])
+        let apple = ASAuthorizationAppleIDButton(type: .signIn, style: .black)
 
         init() {
             let root = UIView(frame: window.bounds)
@@ -53,7 +57,11 @@ final class LookTests: XCTestCase {
             inside.text = "Inside"
             scroll.addSubview(inside)
             button.backgroundColor = .black
-            for view in [box, shadowed, themed, label, long, field, editor, note, image, toggle, slider, progress, spinner, stopped, scroll, button] {
+            effect.frame = CGRect(x: 120, y: 540, width: 100, height: 40)
+            segmented.frame = CGRect(x: 10, y: 700, width: 300, height: 32)
+            segmented.selectedSegmentIndex = 0
+            apple.frame = CGRect(x: 10, y: 740, width: 300, height: 44)
+            for view in [box, shadowed, themed, label, long, field, editor, note, image, toggle, slider, progress, spinner, stopped, scroll, button, effect, segmented, apple] {
                 root.addSubview(view)
             }
             let controller = UIViewController()
@@ -121,12 +129,31 @@ final class LookTests: XCTestCase {
         ("switch", { $0.toggle.isOn = true }),
         ("slider value", { $0.slider.value = 0.6 }),
         ("slider range", { $0.slider.maximumValue = 4 }),
+        ("slider color", { $0.slider.tintColor = .red }),
+        ("slider's filled color", { $0.slider.minimumTrackTintColor = .red }),
+        ("slider's track color", { $0.slider.maximumTrackTintColor = .red }),
+        ("slider's thumb color", { $0.slider.thumbTintColor = .red }),
+        ("switch's thumb color", { $0.toggle.thumbTintColor = .red }),
+        ("turned in three dimensions", { $0.box.layer.transform = CATransform3DMakeRotation(.pi / 3, 1, 0, 0) }),
+        ("a view that moves what it holds", { $0.box.superview?.layer.sublayerTransform = CATransform3DMakeTranslation(7, 0, 0) }),
         ("progress", { $0.progress.progress = 0.8 }),
+        ("progress color", { $0.progress.progressTintColor = .red }),
+        ("progress track color", { $0.progress.trackTintColor = .red }),
+        ("progress style", { $0.progress.progressViewStyle = .bar }),
+        ("progress picture", { $0.progress.progressImage = UIImage(systemName: "star.fill") }),
+        ("spinner color", { $0.spinner.color = .red }),
         ("spinner stops", { $0.spinner.stopAnimating() }),
         ("stopped spinner stays", { $0.stopped.hidesWhenStopped = false }),
         ("scroll position", { $0.scroll.contentOffset.y = 120 }),
         ("scroll inset", { $0.scroll.contentInset.top = 30 }),
         ("disabled", { $0.button.isEnabled = false }),
+        ("blur effect", { $0.effect.effect = UIBlurEffect(style: .systemMaterial) }),
+        ("segment selected", { $0.segmented.selectedSegmentIndex = 2 }),
+        ("no segment selected", { $0.segmented.selectedSegmentIndex = UISegmentedControl.noSegment }),
+        ("segment color", { $0.segmented.selectedSegmentTintColor = .red }),
+        ("segment title", { $0.segmented.setTitle("Other", forSegmentAt: 1) }),
+        ("segments' own background", { $0.segmented.setBackgroundImage(UIImage(systemName: "star.fill"), for: .normal, barMetrics: .default) }),
+        ("Apple button's corners", { $0.apple.cornerRadius = 20 }),
         ("right to left", { $0.window.semanticContentAttribute = .forceRightToLeft }),
     ]
 

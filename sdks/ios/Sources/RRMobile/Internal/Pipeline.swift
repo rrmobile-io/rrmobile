@@ -18,7 +18,8 @@ final class Pipeline {
     private let options: RecordOptions
     private let sampling: Sampling
     private let privacy: Privacy
-    private let send: (Event, Bool) -> Void
+    private let processors: [RecordPlugin.EventProcessor]
+    private let deliver: (Event, Bool) -> Void
 
     private var tree: Node?
     private var ids: Set<Int> = []
@@ -51,7 +52,23 @@ final class Pipeline {
         self.options = options
         sampling = options.sampling
         privacy = Privacy(options: options)
-        self.send = send
+        processors = options.plugins.compactMap(\.eventProcessor)
+        deliver = send
+    }
+
+    /// Every event passes each plugin's event processor, in the order the plugins were given, and then
+    /// goes to `emit` (specs/api/plugins.md#event-processor). It is masked by then.
+    private func send(_ event: Event, _ isCheckout: Bool) {
+        var processed = event
+        for processor in processors {
+            do {
+                processed = try processor(processed)
+            } catch {
+                // A failed event processor is skipped for this event.
+                options.errorHandler?(error)
+            }
+        }
+        deliver(processed, isCheckout)
     }
 
     /// Emits a meta event and a full snapshot of `root`.

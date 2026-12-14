@@ -169,8 +169,9 @@ Authorization: Bearer <publicApiKey>
 1. `allowedRedirects` says what the uploader does when the backend answers a request, or the opening of the WebSocket, with a redirect. With `any`, the default, it follows the redirect, as rrweb's client does in a browser.
 2. With `sameHost` it follows a redirect only to the same scheme, host and port as the address it asked. With `none` it follows no redirect.
 3. A redirect that is not followed is an answer that is not `2xx`: the events were not accepted ([POST](#post), rule 3).
-4. The uploader MUST NOT store a cookie and MUST NOT send one. The backend knows the recording by its ID and the sender by `publicApiKey`.
-5. The uploader does not set the headers its platform adds to every request, such as `User-Agent` and `Accept-Language`. They are not covered by `includePii`.
+4. A request that follows a redirect carries `publicApiKey` only to the same scheme, host and port as the address the uploader asked. To any other it goes without the key, as a browser sends it for rrweb's client. A backend that redirects to another host cannot tell the sender there by the key.
+5. The uploader MUST NOT store a cookie and MUST NOT send one. The backend knows the recording by its ID and the sender by `publicApiKey`.
+6. The uploader does not set the headers its platform adds to every request, such as `User-Agent` and `Accept-Language`. They are not covered by `includePii`.
 
 ### Queue limit
 

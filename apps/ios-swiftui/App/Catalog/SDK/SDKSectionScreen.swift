@@ -98,16 +98,16 @@ private struct MarkerOnOneView: View {
                 Text("Order 1042 is on its way.")
                     .appFont(.bodyLarge)
                     .foregroundStyle(Theme.onSurface)
-                    .accessibilityIdentifier("SDK-02-text")
+                    .recordingIdentifier("SDK-02-text")
                 TextField("Note for the driver", text: $note)
                     .textFieldStyle(.roundedBorder)
-                    .accessibilityIdentifier("SDK-02-note")
+                    .recordingIdentifier("SDK-02-note")
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .outlined()
             .recordingMarker(marker)
-            .accessibilityIdentifier("SDK-02-view")
+            .recordingIdentifier("SDK-02-view")
             Readout("marker on the box: \(marker.rawValue)")
         }
     }
@@ -132,38 +132,38 @@ private struct NestedMarkers: View {
                     line("Unmasked inside: this line is to be recorded as it is.")
                     TextField("Unmasked input", text: $inMasked)
                         .textFieldStyle(.roundedBorder)
-                        .accessibilityIdentifier("SDK-03-unmasked-input")
+                        .recordingIdentifier("SDK-03-unmasked-input")
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .outlined()
                 .recordingMarker(.unmask)
-                .accessibilityIdentifier("SDK-03-masked-unmasked")
+                .recordingIdentifier("SDK-03-masked-unmasked")
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .outlined()
             .recordingMarker(.mask)
-            .accessibilityIdentifier("SDK-03-masked")
+            .recordingIdentifier("SDK-03-masked")
 
             Caption("Unmask outside, Mask inside")
             VStack(alignment: .leading, spacing: 8) {
                 line("Unmasked: this line is to be recorded as it is.")
                 TextField("Unmasked input", text: $inUnmasked)
                     .textFieldStyle(.roundedBorder)
-                    .accessibilityIdentifier("SDK-03-outer-input")
+                    .recordingIdentifier("SDK-03-outer-input")
                 line("Masked inside: this line is to be hidden.")
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .outlined()
                     .recordingMarker(.mask)
-                    .accessibilityIdentifier("SDK-03-unmasked-masked")
+                    .recordingIdentifier("SDK-03-unmasked-masked")
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .outlined()
             .recordingMarker(.unmask)
-            .accessibilityIdentifier("SDK-03-unmasked")
+            .recordingIdentifier("SDK-03-unmasked")
             NoSDKLine()
                 .padding(.top, 8)
         }
@@ -235,7 +235,7 @@ private struct LiveEventLog: View {
             .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
             .background(Theme.surfaceContainerLow, in: RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
             .recordingMarker(.block)
-            .accessibilityIdentifier("SDK-05-log")
+            .recordingIdentifier("SDK-05-log")
         }
     }
 }

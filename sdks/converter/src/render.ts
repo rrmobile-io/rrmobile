@@ -128,7 +128,7 @@ const DEFAULT_FONT_SIZE = 14
 const OWN_LINE_HEIGHT = 1.2
 
 /**
- * Whether a text with no line breaks was on one line on the device: its box is
+ * Whether a text whose lines the SDK did not record was on one line on the device: its box is
  * too low to hold a second line. Such a text must not wrap in the replay. The
  * replay's font is rarely the device's, and where it is wider the last word
  * would drop to a second line, on top of whatever is below the text.
@@ -146,9 +146,9 @@ function isOneLine(wireframe: Wireframe): boolean {
  * every span edge and each piece gets the style of all spans over it, later
  * spans winning. That way the elements always nest.
  */
-function textInner(wireframe: Wireframe, fonts: FontTable): { inner: InnerSpec[]; hasBreaks: boolean } {
+function textInner(wireframe: Wireframe, fonts: FontTable): { inner: InnerSpec[]; linesKnown: boolean } {
   const text = typeof wireframe.text === 'string' ? wireframe.text : ''
-  if (!text) return { inner: [], hasBreaks: false }
+  if (!text) return { inner: [], linesKnown: false }
   const breaks = validBreaks(wireframe.lineBreaks, text.length)
   const spans = validSpans(wireframe.spans, text.length)
   const boxes = validInline(wireframe.inline, text)
@@ -192,7 +192,8 @@ function textInner(wireframe: Wireframe, fonts: FontTable): { inner: InnerSpec[]
     if (declarations) attributes.style = declarations
     inner.push({ kind: 'element', tagName: 'span', attributes, children: [{ kind: 'text', text: piece }] })
   }
-  return { inner, hasBreaks: breaks.length > 0 }
+  // A list, even an empty one, says the SDK read the lines: the text breaks at its offsets and nowhere else.
+  return { inner, linesKnown: Array.isArray(wireframe.lineBreaks) }
 }
 
 // ------------------------------------------------------------ controls -----
@@ -308,8 +309,8 @@ export function render(wireframe: Wireframe, parentBorderWidth: number, isRoot: 
         classes.push('rrm-text')
         const built = textInner(wireframe, fonts)
         inner = built.inner
-        // The lines are known: the device's line breaks, or a single line.
-        if (built.hasBreaks || isOneLine(wireframe)) classes.push('rrm-lines')
+        // The lines are known: the SDK recorded them, or the box has room for one line only.
+        if (built.linesKnown || isOneLine(wireframe)) classes.push('rrm-lines')
         if (wireframe.masked === true) classes.push('rrm-masked')
         // Letters filled with a gradient take the box's background, so a box with a background of its own keeps its first color.
         const style = wireframe.style

@@ -208,7 +208,8 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
             newlineBreaks(whole, input.maxLines)
         }.let { all -> if (cut == null) all else all.filter { it <= cut.from } }
             .let { all -> if (objects == null) all else all.map(objects::start).distinct() }
-        if (breaks.isNotEmpty()) wireframe.lineBreaks = breaks
+        // An empty list says the text was on one line (specs/format/wireframes.md#line-breaks).
+        wireframe.lineBreaks = breaks
 
         val text = input.text
         val spans = ArrayList<Pair<Int, MutableMap<String, Any?>>>()

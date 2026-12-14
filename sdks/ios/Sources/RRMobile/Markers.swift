@@ -22,11 +22,19 @@ public extension View {
     func rrIdentifier(_ identifier: String) -> some View {
         accessibilityIdentifier(identifier).modifier(MarkerModifier(kind: .identifier(identifier)))
     }
+
+    /// Tells the recorder the address this view's picture was loaded from, so that the picture is
+    /// recorded by its URL. It works with any image library. `nil` marks nothing.
+    func rrImageUrl(_ url: URL?) -> some View { modifier(MarkerModifier(kind: .imageUrl(url?.absoluteString ?? ""))) }
+
+    /// Tells the recorder the address this view's picture was loaded from. `nil` marks nothing.
+    func rrImageUrl(_ url: String?) -> some View { modifier(MarkerModifier(kind: .imageUrl(url ?? ""))) }
 }
 
 enum MarkerKind: Hashable {
     case block, ignore, mask, unmask
     case identifier(String)
+    case imageUrl(String)
 }
 
 /// What the two views of one marker share, so that the reader knows which end belongs to which start.
@@ -68,24 +76,9 @@ struct MarkerEdge: UIViewRepresentable {
 
 /// One of a marker's two views. It draws nothing and takes no touch.
 final class MarkerView: UIView {
-    /// How many marker views there are. While there are none, the reader does not look for any. Main thread only.
-    static var live = 0
-
     var kind = MarkerKind.mask
     var isStart = true
     var pair: MarkerPair?
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        MarkerView.live += 1
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        MarkerView.live += 1
-    }
-
-    deinit { MarkerView.live -= 1 }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? { nil }
 }

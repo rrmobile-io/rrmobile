@@ -33,7 +33,7 @@ import org.junit.Test
 /** The uploader against a backend on this machine, with a made-up recorder. Runs on the plain JVM. */
 class UploaderTest {
     /** One request to the POST address. */
-    private class Post(val path: String, val authorization: String?, val contentType: String?, val body: String) {
+    private class Post(val path: String, val authorization: String?, val contentType: String?, val body: String, val cookie: String? = null) {
         val lines: List<JSONObject> get() = body.split("\n").map(::JSONObject)
     }
 
@@ -116,8 +116,12 @@ class UploaderTest {
                 redirectPostsTo?.let { target ->
                     if (request.url.encodedPath != "/moved") return MockResponse.Builder().code(307).addHeader("Location", target).build()
                 }
-                posts += Post(request.url.encodedPath, request.headers["Authorization"], request.headers["Content-Type"], request.body?.utf8().orEmpty())
-                return MockResponse.Builder().code(postCode).body("{\"ok\":true}").build()
+                posts += Post(
+                    request.url.encodedPath, request.headers["Authorization"], request.headers["Content-Type"], request.body?.utf8().orEmpty(),
+                    request.headers["Cookie"],
+                )
+                // Every answer sets a cookie. The uploader keeps none.
+                return MockResponse.Builder().code(postCode).addHeader("Set-Cookie", "sid=abc123; Path=/").body("{\"ok\":true}").build()
             }
         }
         server.start()
@@ -485,6 +489,22 @@ class UploaderTest {
     }
 
     @Test
+    fun noCookieIsStoredOrSent() {
+        val uploader = uploader()
+        uploader.start(options(), platform)
+        recorder.send(meta(1_000))
+        recorder.send(snapshot(1_001))
+        assertNull(posts.poll(5, TimeUnit.SECONDS)!!.cookie)
+
+        // The backend's answer set a cookie. The requests after it do not carry it.
+        recorder.send(change(1_100))
+        assertNull(posts.poll(5, TimeUnit.SECONDS)!!.cookie)
+        recorder.send(change(1_500))
+        assertNull(posts.poll(5, TimeUnit.SECONDS)!!.cookie)
+        uploader.stop(true)
+    }
+
+    @Test
     fun aRedirectIsFollowedUnlessTheAppSaysOtherwise() {
         MockWebServer().use { other ->
             other.enqueue(MockResponse.Builder().code(200).build())
@@ -496,6 +516,8 @@ class UploaderTest {
             val request = other.takeRequest(5, TimeUnit.SECONDS)
             assertNotNull("the redirect to another host was not followed", request)
             assertTrue(request!!.body!!.utf8().contains("recording-meta"))
+            // The key does not go to a host the app did not give.
+            assertNull(request.headers["Authorization"])
             uploader.stop(true)
         }
     }
@@ -515,7 +537,10 @@ class UploaderTest {
 
             // The same host under another path is followed, and the events arrive there.
             redirectPostsTo = "/moved"
-            assertEquals("/moved", posted(2).first().first)
+            val moved = posts.poll(5, TimeUnit.SECONDS)!!
+            assertEquals("/moved", moved.path)
+            // The key goes along to the same host.
+            assertEquals("Bearer key_1", moved.authorization)
             uploader.stop(true)
         }
     }

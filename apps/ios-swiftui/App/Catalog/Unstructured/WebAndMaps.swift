@@ -29,6 +29,8 @@ enum WebLoadState: Equatable {
 /// A WKWebView. The page is loaded again only when the content changes.
 struct KitWebView: UIViewRepresentable {
     let content: WebContent
+    /// The origin whose pages the recorder records, with rrweb inside the page. Nil records none.
+    var recordedOrigin: String?
     var state: Binding<WebLoadState>?
 
     func makeCoordinator() -> Coordinator {
@@ -40,6 +42,7 @@ struct KitWebView: UIViewRepresentable {
         view.navigationDelegate = context.coordinator
         view.isOpaque = false
         view.backgroundColor = .clear
+        if let recordedOrigin { Recording.recordPages(of: view, origin: recordedOrigin) }
         return view
     }
 
@@ -48,7 +51,8 @@ struct KitWebView: UIViewRepresentable {
         guard context.coordinator.shown != content else { return }
         context.coordinator.shown = content
         switch content {
-        case .html(let page): view.loadHTMLString(page, baseURL: nil)
+        // A page from a string has no origin of its own. A recorded one is given the origin the recorder lists.
+        case .html(let page): view.loadHTMLString(page, baseURL: recordedOrigin.flatMap(URL.init(string:)))
         case .url(let url): view.load(URLRequest(url: url))
         }
     }
@@ -96,10 +100,12 @@ struct WebViewRow: View {
             id: "PLC-03",
             title: "Web view",
             note: "A page bundled with the app: a heading, a list, two text fields, a part that opens and a frame. "
-                + "The web view draws all of it and scrolls it. The same page is shown twice."
+                + "The web view draws all of it and scrolls it. The same page is shown twice. The recorder records the first "
+                + "with rrweb, inside the page: the page has no script of its own, and the recorder's script loads rrweb "
+                + "from rrweb's CDN."
         ) {
             Caption("WKWebView, a UIKit view")
-            KitWebView(content: .html(page))
+            KitWebView(content: .html(page), recordedOrigin: Recording.pageOrigin)
                 .contentFrame(height: 340)
                 .accessibilityIdentifier("PLC-03-wkwebview")
 
@@ -138,10 +144,11 @@ struct WebsiteRow: View {
         Element(
             id: "PLC-10",
             title: "A real website",
-            note: "https://example.com, loaded from the network. The page is not the app's: it comes from another server, "
-                + "with whatever that server sends."
+            note: "https://example.com, loaded from the network and recorded with rrweb like PLC-03. The page is not the "
+                + "app's: it comes from another server, with whatever that server sends. Its link opens iana.org, which the "
+                + "app does not list, so from there the recording shows the web placeholder."
         ) {
-            KitWebView(content: .url(Website.url), state: $state)
+            KitWebView(content: .url(Website.url), recordedOrigin: Recording.website, state: $state)
                 .contentFrame(height: 280)
                 .accessibilityIdentifier("PLC-10-inline")
             Readout("page: \(state.text)")
@@ -151,7 +158,7 @@ struct WebsiteRow: View {
 }
 
 private enum Website {
-    static let url = URL(string: "https://example.com")!
+    static let url = URL(string: Recording.website)!
 }
 
 struct WebsiteDemo: View {
@@ -159,7 +166,7 @@ struct WebsiteDemo: View {
 
     var body: some View {
         DemoPage(title: "example.com", id: "PLC-10-site") {
-            KitWebView(content: .url(Website.url), state: $state)
+            KitWebView(content: .url(Website.url), recordedOrigin: Recording.website, state: $state)
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .bottom) {
                     if state != .loaded {

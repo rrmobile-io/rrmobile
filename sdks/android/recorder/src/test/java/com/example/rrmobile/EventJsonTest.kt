@@ -21,7 +21,7 @@ class EventJsonTest {
 
     @Test
     fun writesListsBooleansAndNull() {
-        val event = Event(3, linkedMapOf("list" to listOf(1, 2.5, true), "gone" to null), 0)
-        assertEquals("""{"type":3,"data":{"list":[1,2.5,true],"gone":null},"timestamp":0}""", event.toJson())
+        val event = Event(3, linkedMapOf("list" to listOf(1, 2.5, true), "gone" to null, "lineBreaks" to emptyList<Int>()), 0)
+        assertEquals("""{"type":3,"data":{"list":[1,2.5,true],"gone":null,"lineBreaks":[]},"timestamp":0}""", event.toJson())
     }
 }

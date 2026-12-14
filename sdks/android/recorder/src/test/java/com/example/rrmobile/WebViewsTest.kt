@@ -51,6 +51,22 @@ class WebViewsTest {
     // WebOrigins: allowedOrigins.
 
     @Test
+    fun aFrameIsRecordedOnlyWhenEveryPageAroundItIsListed() {
+        val origins = WebOrigins.parse(setOf("https://shop.example.com", "https://*.pay.example.com")).getOrThrow()
+        assertTrue(origins.matchesAll(listOf("https://shop.example.com")))
+        assertTrue(origins.matchesAll(listOf("https://card.pay.example.com", "https://shop.example.com")))
+        // A page of another origin around the frame, at any depth, or an origin the browser does not name.
+        assertFalse(origins.matchesAll(listOf("https://other.example.com", "https://shop.example.com")))
+        assertFalse(origins.matchesAll(listOf("https://shop.example.com", "null")))
+        assertFalse(origins.matchesAll(listOf("https://shop.example.com", 7L)))
+        // A frame that names no page around it, or more than any page has.
+        assertFalse(origins.matchesAll(emptyList<String>()))
+        assertFalse(origins.matchesAll(null))
+        assertFalse(origins.matchesAll("https://shop.example.com"))
+        assertFalse(origins.matchesAll(List(17) { "https://shop.example.com" }))
+    }
+
+    @Test
     fun refusesListsThatCannotBeUsed() {
         assertTrue(WebOrigins.parse(emptySet()).isFailure)
         assertTrue(WebOrigins.parse(setOf("*")).isFailure)

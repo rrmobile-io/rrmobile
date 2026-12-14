@@ -361,7 +361,8 @@ class StyleTest {
         for (id in listOf("end", "unwrapped")) {
             val shown = text(id)
             assertTrue("$id: $shown", shown.endsWith(dots) && shown.length in 20..60 && long.startsWith(shown.dropLast(1)))
-            assertNull(id, all.tagged(id)["lineBreaks"])
+            // One line, and the SDK read it: an empty list.
+            assertEquals(id, emptyList<Int>(), all.tagged(id)["lineBreaks"])
             assertNull(id, all.tagged(id).style()["clip"])
         }
         val start = text("start")
@@ -563,7 +564,8 @@ class StyleTest {
         // Every line after the first begins at the start of a word.
         for (offset in breaks) assertEquals(' ', text[(offset as Int) - 1])
 
-        assertEquals(null, all.tagged("unwrapped")["lineBreaks"])
+        // A text that does not wrap is on one line, which an empty list says.
+        assertEquals(emptyList<Int>(), all.tagged("unwrapped")["lineBreaks"])
         assertEquals(listOf(24), all.tagged("newline")["lineBreaks"])
 
         val spans = all.tagged("spans")["spans"] as List<*>

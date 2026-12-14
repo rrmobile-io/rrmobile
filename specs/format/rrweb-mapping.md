@@ -88,15 +88,16 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 
 ## Text
 
-1. A text with no `lineBreaks` whose box is too low for a second line stays on one line. The device showed it on one line, and the replay's font is rarely the device's. Where the replay's font is wider, the text runs past the end of its box; it does not drop its last word onto whatever is below. A box is too low when its height is less than one and a half lines. A line is the `lineHeight`, or 1.2 times the `fontSize` when the style has no `lineHeight`.
-2. A text with no `lineBreaks` and a taller box wraps inside its box. This is the text of an SDK that could not read the line breaks.
-3. A text with `lineBreaks` does not wrap by itself. The converter breaks it at each offset and nowhere else. A space directly before a break is left out, so a centered line stays centered.
-4. Each span becomes a `<span>` around its part of the text, with the span's style. Where spans overlap, the converter splits them so the elements nest properly.
-5. A span with `link` is drawn as a link and does not lead anywhere.
-6. The converter does not fit a line to the width it had on the device. A line in a wider font is wider in the replay. A text the device ended with an ellipsis is shown as it was recorded, ellipsis included; the converter adds none. A text with `clip` is cut off at the edges of its box.
-7. An [inline box](/format/wireframes#inline-content) becomes a `<span>` in place of its character, with `display: inline-block`, the box's width and height, and `position: relative`. Its children are placed in it as in a view.
-8. `verticalAlign` becomes `vertical-align`: `baseline`, `top` and `bottom` as they are, `textTop` as `text-top`, `textBottom` as `text-bottom`, and `center` and `textCenter` as `middle`.
-9. When `inline` changes, the converter writes the text's content again.
+1. A text with `lineBreaks` does not wrap by itself. The converter breaks it at each offset and nowhere else. A space directly before a break is left out, so a centered line stays centered.
+2. A text with an empty `lineBreaks` therefore stays on one line, whatever the height of its box. The device showed it on one line, and the replay's font is rarely the device's. Where the replay's font is wider, the text runs past the end of its box; it does not drop its last word to a second line.
+3. A text with no `lineBreaks` is a text whose lines the SDK did not read. In a box that is too low for a second line it stays on one line, for the same reason. A box is too low when its height is less than one and a half lines. A line is the `lineHeight`, or 1.2 times the `fontSize` when the style has no `lineHeight`.
+4. A text with no `lineBreaks` and a taller box wraps inside its box.
+5. Each span becomes a `<span>` around its part of the text, with the span's style. Where spans overlap, the converter splits them so the elements nest properly.
+6. A span with `link` is drawn as a link and does not lead anywhere.
+7. The converter does not fit a line to the width it had on the device. A line in a wider font is wider in the replay. A text the device ended with an ellipsis is shown as it was recorded, ellipsis included; the converter adds none. A text with `clip` is cut off at the edges of its box.
+8. An [inline box](/format/wireframes#inline-content) becomes a `<span>` in place of its character, with `display: inline-block`, the box's width and height, and `position: relative`. Its children are placed in it as in a view.
+9. `verticalAlign` becomes `vertical-align`: `baseline`, `top` and `bottom` as they are, `textTop` as `text-top`, `textBottom` as `text-bottom`, and `center` and `textCenter` as `middle`.
+10. When `inline` changes, the converter writes the text's content again.
 
 ## Drawings
 
@@ -142,6 +143,8 @@ A recorded web page arrives in rrweb's own events ([Web pages](/format/events#we
 | `shadow`                     | `box-shadow`                                                                                                                                                                                                                      |
 | `elevation`                  | A `box-shadow` the converter chooses for that height                                                                                                                                                                              |
 | `transform`                  | `transform` and `transform-origin`                                                                                                                                                                                                |
+| `backdropBlur`               | `backdrop-filter: blur()` and `-webkit-backdrop-filter: blur()`, with half the number in pixels: CSS takes the standard deviation                                                                                                 |
+| `blur`                       | `filter: blur()`, with half the number in pixels                                                                                                                                                                                  |
 | `color`                      | `color`                                                                                                                                                                                                                           |
 | `fontSize`                   | `font-size` in pixels                                                                                                                                                                                                             |
 | `fontWeight`                 | `font-weight`                                                                                                                                                                                                                     |
@@ -156,6 +159,7 @@ A recorded web page arrives in rrweb's own events ([Web pages](/format/events#we
 
 ## What the replay cannot match
 
+- A blur is replayed with the browser's blur and one color over it. What a platform's material does besides, to saturation and to each luminance, is not replayed, and glass does not bend what is behind it.
 - The player's fonts differ from the device's. Lines break where the device broke them, but a line can be a little wider or narrower than it was.
 - The browser adds `letterSpacing` after every letter and none before the first. A platform that adds space at the edges of a line draws the line a little further right.
 - A lazily created list scrolls in steps, because its scrolling arrives as new positions and not as scroll events.

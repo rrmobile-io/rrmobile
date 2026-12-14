@@ -26,7 +26,7 @@ final class TreeReaderTests: XCTestCase {
         let node = try read(label)
         XCTAssertEqual(node.json, [
             "id": 2, "type": "text", "x": 10, "y": 20, "width": 200, "height": 24, "identifier": "title", "text": "Hello",
-            "style": ["color": "#ff0000", "fontSize": 18, "fontWeight": 700, "textAlign": "center"],
+            "lineBreaks": [], "style": ["color": "#ff0000", "fontSize": 18, "fontWeight": 700, "textAlign": "center"],
         ])
     }
 
@@ -132,7 +132,8 @@ final class TreeReaderTests: XCTestCase {
         XCTAssertEqual(on.type, .switchControl)
         XCTAssertEqual(on.checked, true)
         XCTAssertTrue(on.disabled)
-        XCTAssertTrue(on.children.isEmpty)
+        // A switch holds what it shows (ControlLookTests).
+        XCTAssertFalse(on.children.isEmpty)
 
         let slider = UISlider(frame: CGRect(x: 0, y: 0, width: 200, height: 30))
         slider.minimumValue = 0
@@ -146,10 +147,10 @@ final class TreeReaderTests: XCTestCase {
         let bar = try self.read(progress)
         XCTAssertEqual(bar.shape, "linear")
         XCTAssertEqual(bar.number, 0.5)
+        // What a bar and a spinner hold is in ControlLookTests.
 
         let spinner = UIActivityIndicatorView(style: .medium)
-        spinner.hidesWhenStopped = false
-        spinner.isHidden = false
+        spinner.startAnimating()
         let circle = try self.read(spinner)
         XCTAssertEqual(circle.shape, "circular")
         XCTAssertNil(circle.number)
@@ -270,6 +271,16 @@ final class TreeReaderTests: XCTestCase {
         let node = try read(large)
         XCTAssertEqual(node.type, .image)
         XCTAssertNil(node.src)
+
+        // An icon of a tab bar, which UIKit draws 25 to 33 points wide, is inside the limit of 36 points.
+        let tab = UIImageView(frame: CGRect(x: 0, y: 0, width: 33, height: 31))
+        tab.image = symbol
+        XCTAssertEqual(RecordOptions().inlineIconSize, 36)
+        XCTAssertEqual(try read(tab).src?.hasPrefix("data:image/png;base64,"), true)
+        XCTAssertNil(try read(tab, with: reader { $0.inlineIconSize = 24 }).src)
+        let over = UIImageView(frame: CGRect(x: 0, y: 0, width: 37, height: 31))
+        over.image = symbol
+        XCTAssertNil(try read(over).src)
 
         // With the option set to 0 no picture is recorded with its pixels.
         XCTAssertNil(try read(small, with: reader { $0.inlineIconSize = 0 }).src)

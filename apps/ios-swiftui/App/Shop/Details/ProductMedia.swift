@@ -65,6 +65,7 @@ private struct ZoomablePhoto: View {
                     .fade(duration: 0.2)
                     .resizable()
                     .scaledToFit()
+                    .recordingImageURL(url)
                     .padding(24)
                     .scaleEffect(scale)
                     .rotationEffect(angle)

@@ -65,6 +65,17 @@ final class URLSessionNetwork: NSObject, Network, URLSessionWebSocketDelegate, @
         }
     }
 
+    /// The request a redirect is followed with, or nil when it is not followed. `URLSession` takes the
+    /// key out of every request that follows a redirect. It goes along to the scheme, host and port
+    /// that were asked, and to no other (specs/api/uploader.md#redirects-and-cookies).
+    static func redirected(_ request: URLRequest, from original: URLRequest?, allowed: AllowedRedirects) -> URLRequest? {
+        guard follows(allowed, from: original?.url, to: request.url) else { return nil }
+        var request = request
+        let sameHost = follows(.sameHost, from: original?.url, to: request.url)
+        request.setValue(sameHost ? original?.value(forHTTPHeaderField: "Authorization") : nil, forHTTPHeaderField: "Authorization")
+        return request
+    }
+
     /// Scheme, host and port, with a WebSocket's scheme as the HTTP one it is opened with.
     private static func origin(of url: URL) -> String? {
         guard var scheme = url.scheme?.lowercased(), let host = url.host?.lowercased() else { return nil }
@@ -82,8 +93,7 @@ final class URLSessionNetwork: NSObject, Network, URLSessionWebSocketDelegate, @
         let redirects = self.redirects
         lock.unlock()
         // Handing back nothing makes the redirect itself the answer, which is not a success.
-        let follows = URLSessionNetwork.follows(redirects, from: task.originalRequest?.url, to: request.url)
-        completionHandler(follows ? request : nil)
+        completionHandler(URLSessionNetwork.redirected(request, from: task.originalRequest, allowed: redirects))
     }
 
     func openSocket(_ url: URL, events: SocketEvents) -> Socket {

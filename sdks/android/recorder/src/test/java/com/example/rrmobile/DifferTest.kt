@@ -80,6 +80,18 @@ class DifferTest {
     }
 
     @Test
+    fun aTextThatGoesBackToOneLineGetsAnEmptyListOfLineBreaks() {
+        val old = root(node(3, "text", "text" to "Two lines", "lineBreaks" to listOf(4)))
+        val new = root(node(3, "text", "text" to "Two lines", "lineBreaks" to emptyList<Int>()))
+        val changes = Differ.diff(old, new)
+        assertEquals(listOf(mapOf("id" to 3, "attributes" to mapOf("lineBreaks" to emptyList<Int>()))), changes.attributes)
+        // An empty list and no list are not the same: the second says the lines are not known.
+        val unknown = Differ.diff(new, root(node(3, "text", "text" to "Two lines")))
+        assertEquals(listOf(mapOf("id" to 3, "attributes" to mapOf("lineBreaks" to null))), unknown.attributes)
+        assertTrue(Differ.diff(new, root(node(3, "text", "text" to "Two lines", "lineBreaks" to emptyList<Int>()))).attributes.isEmpty())
+    }
+
+    @Test
     fun inputsControlsAndScrolling() {
         val old = root(
             node(2, "input", "value" to "**"),

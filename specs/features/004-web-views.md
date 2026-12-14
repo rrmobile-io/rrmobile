@@ -50,7 +50,7 @@ Apps show checkout, help and account pages in web views, and a replay shows a la
 
 22. The converter replays the page inside the web view's box ([rrweb mapping](/format/rrweb-mapping#web-views)). After every full snapshot of the app it shows the page again, from the page's last full snapshot and its changes since.
 
-Each platform page says how its SDK runs the script and passes the events. Android: [Web views](/platforms/android#web-views).
+Each platform page says how its SDK runs the script and passes the events. Android: [Web views](/platforms/android#web-views). iOS: [Web views](/platforms/ios#web-views).
 
 ## Format and API
 
