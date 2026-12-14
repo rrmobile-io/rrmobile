@@ -16,6 +16,11 @@ final class TreeReader {
         var mask: Bool?
         /// Inside a text input, where no text is read: the input's value must not come out as a text.
         var insideInput = false
+        /// Inside an ignore marker, or a view that `ignoreSelector` matches.
+        var ignore = false
+        /// True while the one view an unmask marker is on is read: the marker decides before a selector
+        /// or SwiftUI's own mark on that view does. Not true for the views inside it.
+        var unmaskedItself = false
     }
 
     let options: RecordOptions
@@ -83,6 +88,8 @@ final class TreeReader {
         if context.insideInput, hosting || view is UILabel || view is UITextView || view is UITextField { return nil }
 
         var context = context
+        let unmaskedItself = context.unmaskedItself
+        context.unmaskedItself = false
         let id = ids.id(for: view)
         let node = Node(id: id, type: .view, frame: CGRect(origin: origin, size: size))
 
@@ -97,7 +104,8 @@ final class TreeReader {
                 node.label = "blocked"
                 return node
             }
-            if options.maskTextSelector.contains(where: { $0.matches(identifier) }) { context.mask = true }
+            if !unmaskedItself, options.maskTextSelector.contains(where: { $0.matches(identifier) }) { context.mask = true }
+            if options.ignoreSelector.contains(where: { $0.matches(identifier) }) { context.ignore = true }
             node.identifier = identifier
         }
 
@@ -136,6 +144,7 @@ final class TreeReader {
                 node.isPassword = TreeReader.isPassword(secure: textView.isSecureTextEntry, content: textView.textContentType)
                 node.inputKind = TreeReader.inputKind(keyboard: textView.keyboardType, returnKey: textView.returnKeyType, search: false, multiline: true)
                 node.maskDecision = context.mask
+                node.ignored = context.ignore
                 if let font = textView.font { TextReader.apply(font, to: &node.style) }
                 if let color = textView.textColor { node.style.color = Colors.hex(color, in: view.traitCollection) }
                 return node
@@ -150,6 +159,7 @@ final class TreeReader {
         } else if let toggle = view as? UISwitch {
             node.type = .switchControl
             node.checked = toggle.isOn
+            node.ignored = context.ignore
             node.style = Style()
             return node
         } else if let slider = view as? UISlider {
@@ -157,6 +167,7 @@ final class TreeReader {
             node.number = Double(slider.value)
             node.minimum = Double(slider.minimumValue)
             node.maximum = Double(slider.maximumValue)
+            node.ignored = context.ignore
             node.style = Style()
             return node
         } else if let progress = view as? UIProgressView {
@@ -190,7 +201,7 @@ final class TreeReader {
         } else {
             node.children = try children(of: view, context: context)
         }
-        return collapse ? TreeReader.simplify(node) : node
+        return collapse ? TreeReader.passing(node) : node
     }
 
     private func children(of view: UIView, context: Context, content: CGPoint? = nil) throws -> [Node] {
@@ -207,7 +218,7 @@ final class TreeReader {
                 origin.x -= bounds.x
                 origin.y -= bounds.y
             }
-            if let node = try self.view(sub, at: origin, context: context) { nodes.append(node) }
+            if let node = try self.view(sub, at: origin, context: context) { TreeReader.append(node, to: &nodes) }
         }
         return nodes
     }
@@ -236,6 +247,7 @@ final class TreeReader {
             node.identifier = nil
             node.disabled = false
             node.children = decorations + [input]
+            node.ownInput = input
         }
 
         let value = field.text ?? ""
@@ -247,6 +259,7 @@ final class TreeReader {
             keyboard: field.keyboardType, returnKey: field.returnKeyType, search: field is UISearchTextField, multiline: false
         )
         input.maskDecision = context.mask
+        input.ignored = context.ignore
         if let font = field.font { TextReader.apply(font, to: &input.style) }
         if let color = field.textColor { input.style.color = Colors.hex(color, in: field.traitCollection) }
         input.style.textAlign = TextReader.side(field.textAlignment, rightToLeft: rightToLeft)
@@ -366,8 +379,29 @@ final class TreeReader {
         }
     }
 
-    /// A view that draws nothing itself is left out when it holds nothing, and gives its place to its
-    /// child when it holds one (specs/format/wireframes.md#what-is-recorded).
+    /// A UIKit view that draws nothing itself is no wireframe, whatever it holds: what it holds is
+    /// recorded in the view around it. UIKit moves a screen between such views while it comes and goes,
+    /// and holds one or two screens in one. A screen whose wireframe changed its parent each time would
+    /// be removed and added again.
+    static func passing(_ node: Node) -> Node? {
+        guard node.type == .view, node.scroll == nil, node.identifier == nil, !node.disabled, node.style.isEmpty else { return node }
+        if node.children.isEmpty { return nil }
+        node.passes = true
+        return node
+    }
+
+    /// Adds a wireframe to the children of the one around it, or what it holds when it is none itself.
+    static func append(_ node: Node, to nodes: inout [Node]) {
+        guard node.passes else { return nodes.append(node) }
+        for child in node.children {
+            child.frame.origin.x += node.frame.minX
+            child.frame.origin.y += node.frame.minY
+            nodes.append(child)
+        }
+    }
+
+    /// An effect of SwiftUI's that changes nothing is left out when it holds nothing, and gives its place
+    /// to its child when it holds one (specs/format/wireframes.md#what-is-recorded).
     static func simplify(_ node: Node) -> Node? {
         guard node.type == .view, node.scroll == nil, node.identifier == nil, !node.disabled, node.style.isEmpty else { return node }
         if node.children.isEmpty { return nil }
@@ -446,15 +480,213 @@ final class TreeReader {
 
     private func items(of list: Any, host: Int, parent: Int, context: Context) throws -> [Node] {
         guard let items = Reflect.child(list, SwiftUINames.items) else { return [] }
-        var nodes: [Node] = []
+        let all = Mirror(reflecting: items).children.map(\.value)
+        // While no marker is on the screen, no item is looked at for one.
+        let edges: [Edge?] = MarkerView.live > 0 ? all.map { edge(in: $0) } : Array(repeating: nil, count: all.count)
         var unnamed = 0
-        for child in Mirror(reflecting: items).children {
-            if let node = try item(child.value, host: host, parent: parent, unnamed: &unnamed, context: context) {
-                nodes.append(node)
+        var at = 0
+        return try read(Run(items: all, edges: edges), &at, to: all.count, host: host, parent: parent, unnamed: &unnamed, context: context)
+    }
+
+    // MARK: Markers
+
+    /// One of the two views of a marker, as an item of a display list.
+    private struct Edge {
+        let view: MarkerView
+        /// The box of the marked view, in the list that holds the item.
+        let frame: CGRect
+    }
+
+    /// The items of one display list, and which of them are views of markers.
+    private struct Run {
+        let items: [Any]
+        let edges: [Edge?]
+
+        /// Where the marker that starts before `at` ends, when its second view is in this list.
+        func end(of pair: MarkerPair?, from at: Int) -> Int? {
+            guard let pair else { return nil }
+            return (at..<items.count).first { edges[$0].map { !$0.view.isStart && $0.view.pair === pair } ?? false }
+        }
+
+        /// True when what lies from `at` to `end` is one view: one item, or all that one marker marks.
+        /// A marker around it is then on that view itself, not around it.
+        func isOneView(from at: Int, to end: Int) -> Bool {
+            guard at < end else { return false }
+            guard let edge = edges[at] else { return at + 1 == end }
+            guard edge.view.isStart, let inner = self.end(of: edge.view.pair, from: at + 1) else { return false }
+            return inner + 1 == end
+        }
+    }
+
+    /// The marker view an item is, or holds as its only item. An item that is none costs one look.
+    private func edge(in item: Any, depth: Int = 0) -> Edge? {
+        guard let frame = Reflect.child(item, SwiftUINames.frame) as? CGRect, let value = Reflect.child(item, SwiftUINames.value) else { return nil }
+        let (caseName, payload) = Reflect.enumCase(value)
+        guard let payload else { return nil }
+        switch caseName {
+        case SwiftUINames.content:
+            guard let contentValue = Reflect.child(payload, SwiftUINames.value) else { return nil }
+            let (kind, inner) = Reflect.enumCase(contentValue)
+            guard kind == "platformView", let inner, let view = Reflect.child(inner, "platformView") as? UIView else { return nil }
+            guard let marker = (view as? MarkerView) ?? view.subviews.lazy.compactMap({ $0 as? MarkerView }).first else { return nil }
+            return Edge(view: marker, frame: frame)
+        case SwiftUINames.effect:
+            // SwiftUI can put the view into an effect of its own, such as the one that takes no touches.
+            guard depth < 4, let list = Reflect.child(payload, ".1"), let items = Reflect.child(list, SwiftUINames.items) else { return nil }
+            let children = Mirror(reflecting: items).children
+            guard children.count == 1, let only = children.first, let inner = edge(in: only.value, depth: depth + 1) else { return nil }
+            return Edge(view: inner.view, frame: inner.frame.offsetBy(dx: frame.minX, dy: frame.minY))
+        default:
+            return nil
+        }
+    }
+
+    /// Reads the items of a list from `at` on: to the end of the list, or to the end of the marker that
+    /// was opened last. What lies between the two views of a marker is the marked view
+    /// (specs/platforms/ios.md#markers).
+    private func read(
+        _ run: Run, _ at: inout Int, to end: Int, host: Int, parent: Int, unnamed: inout Int, context: Context
+    ) throws -> [Node] {
+        var nodes: [Node] = []
+        while at < end {
+            let item = run.items[at]
+            guard let edge = run.edges[at] else {
+                at += 1
+                if let node = try self.item(item, host: host, parent: parent, unnamed: &unnamed, context: context) {
+                    TreeReader.append(node, to: &nodes)
+                }
+                continue
+            }
+            at += 1
+            if edge.view.isStart {
+                try marked(by: edge, run, &at, to: end, host: host, parent: parent, unnamed: &unnamed, context: context, into: &nodes)
+            } else {
+                // The second view of a marker whose first view is not in this list.
+                nodes = closed(nodes, by: edge)
             }
         }
         return nodes
     }
+
+    /// Reads what a marker marks, from the item after its first view on, and adds it to `nodes`.
+    private func marked(
+        by edge: Edge, _ run: Run, _ at: inout Int, to limit: Int, host: Int, parent: Int, unnamed: inout Int,
+        context: Context, into nodes: inout [Node]
+    ) throws {
+        // A marker whose second view is not in this list, or lies after the end of a marker around it,
+        // reaches to that end when it hides something, and marks nothing when it does not.
+        let found = run.end(of: edge.view.pair, from: at).flatMap { $0 < limit ? $0 : nil }
+        let end = found ?? limit
+        let oneView = found != nil && run.isOneView(from: at, to: end)
+
+        var inner = context
+        // A marker is not a view: a marker around this one is on the same view when this one holds one.
+        inner.unmaskedItself = context.unmaskedItself && oneView
+        var blocks = false
+        var identifier: String?
+        switch edge.view.kind {
+        case .block:
+            blocks = true
+        case .ignore:
+            inner.ignore = true
+        case .mask:
+            inner.mask = true
+            inner.unmaskedItself = false
+        case .unmask:
+            guard found != nil else { return }
+            inner.mask = false
+            inner.unmaskedItself = oneView
+        case .identifier(let given):
+            guard !given.isEmpty else { break }
+            if found != nil { identifier = given }
+            if options.blockSelector.contains(where: { $0.matches(given) }) { blocks = true }
+            // An unmask marker on the same view decides before a selector does.
+            if !context.unmaskedItself, options.maskTextSelector.contains(where: { $0.matches(given) }) { inner.mask = true }
+            if options.ignoreSelector.contains(where: { $0.matches(given) }) { inner.ignore = true }
+        }
+
+        if blocks {
+            // Nothing of a blocked view is read.
+            at = found.map { $0 + 1 } ?? limit
+            guard edge.frame.width > 0, edge.frame.height > 0 else { return }
+            let node = Node(id: ids.id(for: edge.view), type: .placeholder, frame: edge.frame)
+            node.label = "blocked"
+            nodes.append(node)
+            return
+        }
+
+        let inside = try read(run, &at, to: end, host: host, parent: parent, unnamed: &unnamed, context: inner)
+        if found != nil { at = end + 1 }
+        if edge.view.kind == .unmask, inside.count == 1 {
+            // The marker is on an input itself when the input is all it marks.
+            let input = inside[0].type == .input ? inside[0] : inside[0].ownInput
+            input?.unmaskedItself = true
+        }
+        guard let identifier else {
+            nodes.append(contentsOf: inside)
+            return
+        }
+        // One wireframe takes the identifier itself. More than one are put into a view that has it.
+        if inside.count == 1 {
+            let target = inside[0].ownInput ?? inside[0]
+            if target.identifier == nil { target.identifier = identifier }
+            if target.identifier == identifier {
+                nodes.append(inside[0])
+                return
+            }
+        }
+        guard !inside.isEmpty else { return }
+        let node = Node(id: ids.id(for: edge.view), type: .view, frame: edge.frame)
+        node.identifier = identifier
+        for child in inside {
+            child.frame.origin.x -= edge.frame.minX
+            child.frame.origin.y -= edge.frame.minY
+        }
+        node.children = inside
+        nodes.append(node)
+    }
+
+    /// What was read before the second view of a marker whose first view is not in the list. A marker
+    /// that hides something is taken to reach back to the start of what was read, so that nothing gets
+    /// out that it was meant to hide.
+    private func closed(_ nodes: [Node], by edge: Edge) -> [Node] {
+        func each(_ node: Node, _ change: (Node) -> Void) {
+            change(node)
+            for child in node.children { each(child, change) }
+        }
+        var blocks = false
+        var masks = false
+        var ignores = false
+        switch edge.view.kind {
+        case .block: blocks = true
+        case .mask: masks = true
+        case .ignore: ignores = true
+        case .unmask: break
+        case .identifier(let given):
+            blocks = options.blockSelector.contains { $0.matches(given) }
+            masks = options.maskTextSelector.contains { $0.matches(given) }
+            ignores = options.ignoreSelector.contains { $0.matches(given) }
+        }
+        if blocks {
+            guard edge.frame.width > 0, edge.frame.height > 0 else { return [] }
+            let node = Node(id: ids.id(for: edge.view), type: .placeholder, frame: edge.frame)
+            node.label = "blocked"
+            return [node]
+        }
+        for node in nodes {
+            each(node) {
+                if masks {
+                    $0.maskDecision = true
+                    $0.unmaskedItself = false
+                    if $0.type == .image { $0.src = nil }
+                }
+                if ignores { $0.ignored = true }
+            }
+        }
+        return nodes
+    }
+
+    // MARK: Items
 
     private func item(_ item: Any, host: Int, parent: Int, unnamed: inout Int, context: Context) throws -> Node? {
         guard let frame = Reflect.child(item, SwiftUINames.frame) as? CGRect,
@@ -587,6 +819,8 @@ final class TreeReader {
     private func effect(_ name: String, _ inner: Any?, list: Any?, frame: CGRect, id: Int, host: Int, context: Context) throws -> Node? {
         let node = Node(id: id, type: .view, frame: frame)
         var context = context
+        let unmaskedItself = context.unmaskedItself
+        context.unmaskedItself = false
         var shadow: Shadow?
         var shift = CGPoint.zero
 
@@ -636,7 +870,8 @@ final class TreeReader {
                 // A lazy stack or grid keeps an item that scrolled away to use it again. It stays in the
                 // list, at a place where it is not, and is not drawn.
                 if raw & SwiftUINames.hiddenForReuseBit != 0 { return nil }
-                if raw & SwiftUINames.privacySensitiveBit != 0 { context.mask = true }
+                // `rrUnmask()` on the same view wins.
+                if raw & SwiftUINames.privacySensitiveBit != 0, !unmaskedItself { context.mask = true }
             }
         case "platformGroup":
             // The view SwiftUI draws a group of items in. A scrolling view's items are placed in its content.

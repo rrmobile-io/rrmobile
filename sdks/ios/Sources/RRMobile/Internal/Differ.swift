@@ -162,6 +162,9 @@ enum Differ {
             switch (key, node.type) {
             case ("text", .text):
                 changes.texts.append(["id": .number(Double(node.id)), "value": value])
+            // Changes to the value of an ignored input are not recorded.
+            case ("value", .input) where node.ignored, ("value", .slider) where node.ignored, ("checked", _) where node.ignored:
+                break
             case ("value", .input):
                 changes.inputs.append(InputChange(id: node.id, text: node.value ?? "", isChecked: false, isText: true, isSlider: false))
             case ("value", .slider):

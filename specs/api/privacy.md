@@ -42,6 +42,7 @@ Text outside inputs can also be masked by keyword and by pattern. See [Keywords 
 1. Ignore applies to inputs. On any other view it has no effect.
 2. Changes to the value of an ignored input MUST NOT be recorded.
 3. The input itself is recorded like any other. The value it holds when a snapshot is taken follows the masking rules below.
+4. Where a toolkit cannot tell an input from a view around it, a platform page MAY let ignore on a view hold for every input inside it ([iOS](/platforms/ios#markers)). It still has no effect on a view that is no input.
 
 ## Mask and unmask
 

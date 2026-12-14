@@ -38,8 +38,10 @@ struct Privacy {
     private func maskInput(_ node: Node) {
         guard let value = node.value, !value.isEmpty else { return }
         let kind = node.inputKind ?? .text
+        // A password input is masked whatever is around it. Only an unmask marker on the input itself unmasks it.
         let masks = node.isPassword
-            || (node.maskDecision ?? (options.maskAllInputs || options.maskInputOptions[kind] == true))
+            ? !node.unmaskedItself
+            : (node.maskDecision ?? (options.maskAllInputs || options.maskInputOptions[kind] == true))
         guard masks else { return }
         let info = ViewInfo(kind: .input, inputKind: node.isPassword ? nil : kind, isPassword: node.isPassword, identifier: node.identifier)
         let masked = options.maskInputFn?(value, info) ?? Privacy.maskInput(value)

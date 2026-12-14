@@ -27,6 +27,11 @@ enum Look {
     /// has a look that differs. `LookTests` holds the two together.
     private static func add(_ view: UIView, to hasher: inout Hasher) {
         hasher.combine(ObjectIdentifier(view))
+        // A marker's view is read whatever it looks like.
+        if let marker = view as? MarkerView {
+            hasher.combine(marker.kind)
+            hasher.combine(marker.isStart)
+        }
         // The reading leaves out a view that is hidden, with everything in it.
         guard !view.isHidden, view.alpha > 0.01 else { return }
         let layer = view.layer

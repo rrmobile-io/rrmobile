@@ -79,7 +79,7 @@ Every wireframe has these.
 
 1. An SDK records the views that are laid out and drawn, including views inside a scrolling wireframe that are scrolled out of sight. A lazily created list has only the items it has created.
 2. A view that takes no space, or that is fully transparent, SHOULD be left out together with everything inside it.
-3. A view that draws nothing itself and has one child MAY be left out, with the child taking its place. Positions are adjusted so nothing moves.
+3. A view that draws nothing itself, clips nothing, does not scroll and has no identifier MAY be left out. Its children take its place in the view around it, in the same order. Positions are adjusted so nothing moves.
 
 ## Types
 
