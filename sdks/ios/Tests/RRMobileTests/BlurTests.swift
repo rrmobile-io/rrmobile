@@ -156,13 +156,13 @@ final class BlurTests: XCTestCase {
         let effect = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
         effect.frame = CGRect(x: 10, y: 20, width: 106, height: 36)
         let label = UILabel(frame: CGRect(x: 4, y: 4, width: 80, height: 20))
-        label.text = "over the blur"
+        label.text = "over it"
         effect.contentView.addSubview(label)
         let root = try read(effect)
         let node = try box(106, 36, in: root)
         XCTAssertEqual(node.style.backdropBlur, 2 * Blur.regularRadius)
         XCTAssertEqual(node.style.backgroundColor, Blur.materialTint(dark: false))
-        XCTAssertTrue(all(in: node).contains { $0.text == "over the blur" }, "what the effect view holds is read")
+        XCTAssertTrue(all(in: node).contains { $0.text == "over it" }, "what the effect view holds is read")
     }
 
     func testAnEffectViewIsDarkInTheDarkAppearance() throws {

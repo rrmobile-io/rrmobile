@@ -104,6 +104,18 @@ class PrivacyRulesTest {
     }
 
     @Test
+    fun aTextOnOneLineSaysSoWithAnEmptyListOfLineBreaks() {
+        val masker = Masker(RecordOptions(maskTextFn = { text, _ -> if (text == "secret") "[6]" else "*".repeat(text.length) })) { errors += it }
+        // The lines were read and there is one.
+        assertEquals(emptyList<Int>(), masker.node(text("One line.").apply { mask = Wireframe.MASK_NEVER; lineBreaks = emptyList() }).props["lineBreaks"])
+        assertEquals(emptyList<Int>(), masker.node(text("One line.").apply { mask = Wireframe.MASK_ALWAYS; lineBreaks = emptyList() }).props["lineBreaks"])
+        // The lines were not read: nothing is written.
+        assertFalse(masker.node(text("One line.").apply { mask = Wireframe.MASK_NEVER }).props.containsKey("lineBreaks"))
+        // A mask that changes the length of the text leaves the list out.
+        assertFalse(masker.node(text("secret").apply { mask = Wireframe.MASK_ALWAYS; lineBreaks = emptyList() }).props.containsKey("lineBreaks"))
+    }
+
+    @Test
     fun theAppsFunctionsMaskAndAFailingOneStillMasks() {
         val seen = ArrayList<ViewInfo>()
         val masker = Masker(

@@ -192,6 +192,10 @@ final class Node: @unchecked Sendable {
     /// What the nearest marker, selector or sensitivity mark around the view says: true masks, false unmasks.
     var maskDecision: Bool?
 
+    /// The whole text of a text the screen cut short. It is not part of the wireframe: the patterns that
+    /// mask a text are matched against it, and it is dropped once that is decided (specs/api/privacy.md#keywords-and-patterns).
+    var wholeText: String?
+
     /// True for an input or a control inside an ignore marker, or one that `ignoreSelector` matches.
     /// Changes to its value are not recorded.
     var ignored = false
@@ -248,7 +252,8 @@ final class Node: @unchecked Sendable {
         switch type {
         case .text:
             out["text"] = .string(text ?? "")
-            if let lineBreaks, !lineBreaks.isEmpty { out["lineBreaks"] = .array(lineBreaks.map { .number(Double($0)) }) }
+            // An empty list says the text was on one line; no list says the lines are not known.
+            if let lineBreaks { out["lineBreaks"] = .array(lineBreaks.map { .number(Double($0)) }) }
             if let spans, !spans.isEmpty { out["spans"] = .array(spans.map(\.json)) }
         case .input:
             out["inputType"] = .string(isPassword ? "password" : (inputKind ?? .text).rawValue)

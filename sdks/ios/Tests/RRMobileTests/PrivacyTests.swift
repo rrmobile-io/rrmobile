@@ -85,6 +85,32 @@ final class PrivacyTests: XCTestCase {
         XCTAssertFalse(plain.masked)
     }
 
+    func testATextThatWasCutShortIsMatchedInFull() {
+        // The screen showed the start of an address only. The pattern still finds the address.
+        let label = Node(id: 2, type: .text, frame: CGRect(x: 0, y: 0, width: 150, height: 21))
+        let address = "someone.with.a.long.name@example.com"
+        TextReader.fill(label, from: NSAttributedString(string: address, attributes: [.font: UIFont.systemFont(ofSize: 17)]), lineLimit: 1, rightToLeft: false, fit: TextReader.Fit(truncation: .byTruncatingTail))
+        let shown = label.text ?? ""
+        XCTAssertTrue(shown.hasSuffix("\u{2026}") && shown.count < address.count, "the text was cut: \(shown)")
+        XCTAssertFalse(Privacy(options: RecordOptions()).matchesPattern(shown), "what was shown is no address by itself")
+        XCTAssertEqual(label.wholeText, address)
+        Privacy(options: RecordOptions()).apply(to: label)
+        XCTAssertTrue(label.masked)
+        XCTAssertEqual(label.text, Privacy.maskText(shown))
+        XCTAssertNil(label.wholeText, "the whole text is not kept")
+
+        // A text that was shown whole keeps no second copy, and an unmask mark still decides.
+        let whole = Node(id: 3, type: .text, frame: CGRect(x: 0, y: 0, width: 400, height: 21))
+        TextReader.fill(whole, from: NSAttributedString(string: "Plain words", attributes: [.font: UIFont.systemFont(ofSize: 17)]), lineLimit: 1, rightToLeft: false)
+        XCTAssertNil(whole.wholeText)
+        let unmasked = Node(id: 4, type: .text, frame: CGRect(x: 0, y: 0, width: 150, height: 21))
+        TextReader.fill(unmasked, from: NSAttributedString(string: address, attributes: [.font: UIFont.systemFont(ofSize: 17)]), lineLimit: 1, rightToLeft: false, fit: TextReader.Fit(truncation: .byTruncatingTail))
+        unmasked.maskDecision = false
+        Privacy(options: RecordOptions()).apply(to: unmasked)
+        XCTAssertFalse(unmasked.masked)
+        XCTAssertNil(unmasked.wholeText)
+    }
+
     func testAMarkAroundTheTextDecides() {
         let masked = text("Plain words")
         masked.maskDecision = true

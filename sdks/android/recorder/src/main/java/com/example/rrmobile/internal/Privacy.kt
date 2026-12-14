@@ -122,7 +122,8 @@ internal class Masker(private val options: RecordOptions, private val report: (T
             if (masked) props["masked"] = true
             // Offsets into the text only mean something while the masked text has the same length.
             if (shown.length == text.length) {
-                wireframe.lineBreaks?.takeIf { it.isNotEmpty() }?.let { props["lineBreaks"] = it }
+                // An empty list is written too: it says the text was on one line.
+                wireframe.lineBreaks?.let { props["lineBreaks"] = it }
                 wireframe.spans?.takeIf { it.isNotEmpty() }?.let { props["spans"] = it }
                 // Each inline box stands on a U+FFFC character, which the built-in mask leaves in place.
                 wireframe.inline?.takeIf { boxes -> boxes.isNotEmpty() && boxes.all { shown.getOrNull(it.offset) == InlineText.OBJECT } }?.let { boxes ->

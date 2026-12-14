@@ -26,7 +26,7 @@ final class TreeReaderTests: XCTestCase {
         let node = try read(label)
         XCTAssertEqual(node.json, [
             "id": 2, "type": "text", "x": 10, "y": 20, "width": 200, "height": 24, "identifier": "title", "text": "Hello",
-            "style": ["color": "#ff0000", "fontSize": 18, "fontWeight": 700, "textAlign": "center"],
+            "lineBreaks": [], "style": ["color": "#ff0000", "fontSize": 18, "fontWeight": 700, "textAlign": "center"],
         ])
     }
 

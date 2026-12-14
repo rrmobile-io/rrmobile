@@ -22,8 +22,11 @@ struct Privacy {
     }
 
     private func maskText(_ node: Node) {
+        // A text the screen cut short is matched in full. The whole text is not kept after that.
+        let whole = node.wholeText
+        node.wholeText = nil
         guard let text = node.text, !text.isEmpty else { return }
-        let masks = node.maskDecision ?? (matchesKeyword(node.identifier) || matchesPattern(text))
+        let masks = node.maskDecision ?? (matchesKeyword(node.identifier) || matchesPattern(whole ?? text))
         guard masks else { return }
         let info = ViewInfo(kind: .text, inputKind: nil, isPassword: false, identifier: node.identifier)
         let masked = options.maskTextFn?(text, info) ?? Privacy.maskText(text)

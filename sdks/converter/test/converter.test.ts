@@ -265,6 +265,26 @@ describe('wireframe types', () => {
     expect(plain.attributes.class).toBe('rrm rrm-text')
   })
 
+  it('text: with an empty list of line breaks, a text stays on one line in a box of any height', () => {
+    // The SDK read the lines and found one. A wider font in the replay must not wrap it.
+    const single = one({ id: 2, type: 'text', x: 0, y: 0, width: 67, height: 64.3, style: { fontSize: 17 }, text: 'One line.', lineBreaks: [] })
+    expect(single.attributes.class).toBe('rrm rrm-text rrm-lines')
+    expect(single.childNodes[0]).toMatchObject({ textContent: 'One line.' })
+  })
+
+  it('text: a text that gets an empty list of line breaks in a UI change stops wrapping, and wraps again without it', () => {
+    const converter = new Converter()
+    converter.convertAll([
+      { type: 4, timestamp: 1, data: { href: 'a', width: 400, height: 800, rrmobile: { version: 1, platform: 'ios', toolkit: 'swiftui', sdk: 't' } } },
+      { type: 2, timestamp: 1, data: { node: { id: 1, type: 'view', x: 0, y: 0, width: 400, height: 800, children: [{ id: 2, type: 'text', x: 0, y: 0, width: 100, height: 60, text: 'Two lines', lineBreaks: [4] }] }, initialOffset: { top: 0, left: 0 } } },
+    ])
+    const change = (attributes: Record<string, unknown>, timestamp: number) =>
+      JSON.stringify(converter.convert({ type: 3, timestamp, data: { source: 0, removes: [], adds: [], texts: [], attributes: [{ id: 2, attributes }] } }))
+    expect(change({ text: 'One', lineBreaks: [] }, 2)).not.toContain('"class"')
+    expect(change({ text: 'Unknown lines', lineBreaks: null }, 3)).toContain('"class":"rrm rrm-text"')
+    expect(change({ lineBreaks: [] }, 4)).toContain('"class":"rrm rrm-text rrm-lines"')
+  })
+
   it('text: when its box grows past one line, a text with no line breaks wraps again', () => {
     const converter = new Converter()
     converter.convertAll([

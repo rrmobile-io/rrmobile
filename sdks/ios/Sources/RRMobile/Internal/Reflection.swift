@@ -104,6 +104,15 @@ enum SwiftUINames {
     // Where a text keeps its attributed string, and its line limit.
     static let textString: [[String]] = [[".0", "text", "storage"], [".0", "text", "cache", "string"]]
     static let textLineLimit = [".0", "text", "cache", "lineLimit"]
+    // A text that may shrink to fit its box: the smallest scale it may take, and the measurements SwiftUI
+    // keeps for each box it laid the text out in, each with the scale it used. iOS 26.5 keeps them in a
+    // list, and iOS 17.5 and 18.5 in a value that holds one, two or more.
+    static let textMinimumScale = [".0", "text", "cache", "minScaleFactor"]
+    static let textMeasurements = [".0", "text", "cache", "entries"]
+    static let textMeasuredSize = "size"
+    static let textMeasuredScale = "scale"
+    /// Whether the text was cut short in that box. iOS 26.5 only.
+    static let textMeasuredCut = "hasTruncatedRanges"
 
     /// The bit of an item's properties that `privacySensitive()` sets.
     static let privacySensitiveBit: UInt64 = 4

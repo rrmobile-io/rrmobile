@@ -30,4 +30,13 @@ final class EventTests: XCTestCase {
         XCTAssertEqual(parsed["width"] as? Double, 30)
         XCTAssertEqual(parsed["lineBreaks"] as? [Int], [11])
     }
+
+    func testATextOnOneLineWritesAnEmptyListOfLineBreaks() throws {
+        let node = Node(id: 7, type: .text, frame: CGRect(x: 0, y: 0, width: 67, height: 64))
+        node.text = "One line."
+        // No list: the lines are not known, and nothing is written.
+        XCTAssertFalse(node.json.json().contains("lineBreaks"))
+        node.lineBreaks = []
+        XCTAssertTrue(node.json.json().contains(#""lineBreaks":[]"#))
+    }
 }

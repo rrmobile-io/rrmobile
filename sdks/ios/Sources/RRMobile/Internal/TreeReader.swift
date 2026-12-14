@@ -28,6 +28,7 @@ final class TreeReader {
     let options: RecordOptions
     let ids: IDStore
     let pictures: Pictures
+    private let texts = TextReader.Cache()
     private var listPath: [String]?
     private var rightToLeft = false
     private var screenScale: CGFloat = 3
@@ -147,13 +148,22 @@ final class TreeReader {
                 node.children = try items(of: list, host: id, parent: id, context: context).filter { $0.edge == nil }
             }
         } else if let label = view as? UILabel {
-            let string = label.attributedText ?? NSAttributedString(string: label.text ?? "")
+            var string = label.attributedText ?? NSAttributedString(string: label.text ?? "")
             if string.length > 0 {
                 node.type = .text
                 node.maskDecision = context.mask
+                var fit = TextReader.Fit(truncation: label.lineBreakMode)
+                // A label that shrinks its one line to fit draws it as wide as itself. A text that fits by
+                // shrinking is shown whole; one that stops at its smallest scale may still be cut.
+                if label.adjustsFontSizeToFitWidth, label.numberOfLines == 1,
+                   let scale = TextReader.fittingScale(string, width: size.width, least: label.minimumScaleFactor) {
+                    string = TextReader.scaled(string, by: scale)
+                    if scale > label.minimumScaleFactor + 0.001 { fit.cut = false }
+                }
                 TextReader.fill(
                     node, from: string, lineLimit: label.numberOfLines == 0 ? nil : label.numberOfLines,
-                    rightToLeft: rightToLeft, alignment: label.textAlignment == .natural ? nil : label.textAlignment
+                    rightToLeft: rightToLeft, alignment: label.textAlignment == .natural ? nil : label.textAlignment,
+                    fit: fit, cache: texts
                 )
                 return node
             }
@@ -177,7 +187,9 @@ final class TreeReader {
                 node.type = .text
                 node.maskDecision = context.mask
                 let limit = textView.textContainer.maximumNumberOfLines
-                TextReader.fill(node, from: string, lineLimit: limit == 0 ? nil : limit, rightToLeft: rightToLeft)
+                // A text view scrolls what does not fit its height. It cuts the text only at a number of lines.
+                let fit = TextReader.Fit(truncation: textView.textContainer.lineBreakMode, cutsAtHeight: false)
+                TextReader.fill(node, from: string, lineLimit: limit == 0 ? nil : limit, rightToLeft: rightToLeft, fit: fit, cache: texts)
                 return node
             }
         } else if let toggle = view as? UISwitch {
@@ -309,7 +321,10 @@ final class TreeReader {
         let key = ItemKey(host: node.id, identity: 0, parent: node.id, index: 0, kind: "placeholder")
         let text = Node(id: ids.id(for: key), type: .text, frame: box)
         text.maskDecision = context.mask
-        TextReader.fill(text, from: placeholder, lineLimit: 1, rightToLeft: rightToLeft, alignment: field.textAlignment == .natural ? nil : field.textAlignment)
+        TextReader.fill(
+            text, from: placeholder, lineLimit: 1, rightToLeft: rightToLeft, alignment: field.textAlignment == .natural ? nil : field.textAlignment,
+            fit: TextReader.Fit(truncation: .byTruncatingTail), cache: texts
+        )
         input.children.append(text)
     }
 
@@ -818,12 +833,23 @@ final class TreeReader {
             for path in SwiftUINames.textString where string == nil {
                 if case .value(let found) = Reflect.path(inner, path) { string = found as? NSAttributedString }
             }
-            guard let string, string.length > 0 else { return nil }
+            guard var string, string.length > 0 else { return nil }
             var lineLimit: Int?
             if case .value(let limit) = Reflect.path(inner, SwiftUINames.textLineLimit) { lineLimit = limit as? Int }
+            // A text that shrinks to fit its box keeps its font as the app set it. SwiftUI draws it smaller.
+            var whole: Bool?
+            if let shrink = TreeReader.textShrink(inner, size: frame.size) {
+                string = TextReader.scaled(string, by: shrink.scale)
+                // A text that fits by shrinking is shown whole. One that stops at its smallest scale may still be cut.
+                if shrink.scale > shrink.least + 0.001 { whole = true }
+            }
             let node = Node(id: id(), type: .text, frame: frame)
             node.maskDecision = context.mask
-            TextReader.fill(node, from: string, lineLimit: lineLimit, rightToLeft: rightToLeft)
+            // SwiftUI gives a text the box it drew it in, and from iOS 26 says whether it cut the text short.
+            var fit = TextReader.Fit(measured: true, cut: TreeReader.textMeasure(inner, size: frame.size)?.cut)
+            if fit.cut == nil, whole == true { fit.cut = false }
+            fit.tightens = (string.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)?.allowsDefaultTighteningForTruncation ?? false
+            TextReader.fill(node, from: string, lineLimit: lineLimit, rightToLeft: rightToLeft, fit: fit, cache: texts)
             return node
         case "image":
             guard frame.width > 0, frame.height > 0 else { return nil }
@@ -865,6 +891,41 @@ final class TreeReader {
             // A kind the SDK does not know is left out.
             return nil
         }
+    }
+
+    /// What SwiftUI keeps about a text it laid out in a box: the scale it drew the text at, and from
+    /// iOS 26 whether it cut the text short. Nil when SwiftUI keeps nothing for a box of this size.
+    static func textMeasure(_ text: Any, size: CGSize) -> (scale: CGFloat, cut: Bool?)? {
+        guard case .value(let kept) = Reflect.path(text, SwiftUINames.textMeasurements) else { return nil }
+        var found: [(size: CGSize, scale: CGFloat, cut: Bool?)] = []
+        func look(_ value: Any, depth: Int) {
+            guard depth < 5, found.count < 8, let value = Reflect.unwrap(value) else { return }
+            if let size = Reflect.child(value, SwiftUINames.textMeasuredSize) as? CGSize,
+               let scale = Reflect.child(value, SwiftUINames.textMeasuredScale) as? CGFloat {
+                found.append((size, scale, Reflect.child(value, SwiftUINames.textMeasuredCut) as? Bool))
+                return
+            }
+            for child in Mirror(reflecting: value).children.prefix(8) { look(child.value, depth: depth + 1) }
+        }
+        look(kept, depth: 0)
+        // The measurement of the box the text was drawn in, or what every measurement agrees on.
+        if let drawn = found.first(where: { abs($0.size.width - size.width) < 0.5 && abs($0.size.height - size.height) < 0.5 }) {
+            return (drawn.scale, drawn.cut)
+        }
+        guard let first = found.first, found.allSatisfy({ $0.scale == first.scale }) else { return nil }
+        return (first.scale, found.allSatisfy { $0.cut == first.cut } ? first.cut : nil)
+    }
+
+    /// The scale SwiftUI drew a text at that may shrink to fit its box, and nil for a text drawn as its font says.
+    static func textScale(_ text: Any, size: CGSize) -> CGFloat? {
+        textShrink(text, size: size)?.scale
+    }
+
+    /// The scale SwiftUI drew a text at that may shrink to fit its box, with the smallest scale it may take.
+    static func textShrink(_ text: Any, size: CGSize) -> (scale: CGFloat, least: CGFloat)? {
+        guard case .value(let least) = Reflect.path(text, SwiftUINames.textMinimumScale), let least = least as? CGFloat, least < 1,
+              let scale = textMeasure(text, size: size)?.scale, scale.isFinite, scale > 0.01, scale < 0.999 else { return nil }
+        return (max(scale, least), least)
     }
 
     /// The corner radius of a path that is a rounded rectangle or an ellipse, and nil for any other path.

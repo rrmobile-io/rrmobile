@@ -141,7 +141,7 @@ A view that scrolls is recorded in one of two ways, depending on how the toolkit
 | ------------ | -------------------- | -------- | --------------------------------------------------------------------------------- |
 | `text`       | string               | yes      | The text shown. The masked text when `masked` is set                              |
 | `masked`     | `true`               | no       | The text was masked. Left out when it was not                                     |
-| `lineBreaks` | list of numbers      | no       | Where each line after the first begins                                            |
+| `lineBreaks` | list of numbers      | no       | Where each line after the first begins. Empty for a text on one line              |
 | `spans`      | list of spans        | no       | Parts of the text that look different from the rest                               |
 | `inline`     | list of inline boxes | no       | Boxes among the letters that hold other wireframes, such as an icon in a sentence |
 
@@ -155,9 +155,11 @@ A view that scrolls is recorded in one of two ways, depending on how the toolkit
 
 #### Line breaks
 
-1. `lineBreaks` holds the offset of the first character of every line after the first, in order. A text on one line has no `lineBreaks`.
-2. An SDK SHOULD record `lineBreaks` for every text that takes more than one line, so the replay breaks lines where the device did.
-3. A line break that is already in `text` as a newline character is listed as well.
+1. `lineBreaks` holds the offset of the first character of every line after the first, in order.
+2. A text that the device showed on one line has an empty list. The list says that the SDK read the lines, so the replay keeps the text on one line whatever the height of its box.
+3. A text with no `lineBreaks` is a text whose lines the SDK did not read. The replay [breaks its lines itself](/format/rrweb-mapping#text).
+4. An SDK SHOULD record `lineBreaks` for every text whose lines it can read, so the replay breaks lines where the device did and nowhere else.
+5. A line break that is already in `text` as a newline character is listed as well.
 
 #### Spans
 
