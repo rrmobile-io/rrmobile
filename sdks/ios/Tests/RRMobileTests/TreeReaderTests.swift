@@ -132,7 +132,8 @@ final class TreeReaderTests: XCTestCase {
         XCTAssertEqual(on.type, .switchControl)
         XCTAssertEqual(on.checked, true)
         XCTAssertTrue(on.disabled)
-        XCTAssertTrue(on.children.isEmpty)
+        // A switch holds what it shows (ControlLookTests).
+        XCTAssertFalse(on.children.isEmpty)
 
         let slider = UISlider(frame: CGRect(x: 0, y: 0, width: 200, height: 30))
         slider.minimumValue = 0
@@ -146,6 +147,8 @@ final class TreeReaderTests: XCTestCase {
         let bar = try self.read(progress)
         XCTAssertEqual(bar.shape, "linear")
         XCTAssertEqual(bar.number, 0.5)
+        // A progress has no children yet: the replay draws one of its own.
+        XCTAssertTrue(bar.children.isEmpty)
 
         let spinner = UIActivityIndicatorView(style: .medium)
         spinner.hidesWhenStopped = false

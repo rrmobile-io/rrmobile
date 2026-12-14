@@ -36,6 +36,25 @@ enum TextReader {
         // A pattern is matched against the whole text, so a text does not get past it because its end was cut.
         node.wholeText = string.string == full.string ? nil : full.string
 
+        guard let paragraphAlignment = style(node, by: string) else { return }
+        node.style.textAlign = side(alignment ?? paragraphAlignment ?? .natural, rightToLeft: rightToLeft)
+        node.lineBreaks = shown.lineBreaks
+        if shown.clipped { node.style.clip = true }
+    }
+
+    /// Fills in a text that was read as the screen showed it, with its lines
+    /// (specs/platforms/ios.md#text, rule 11).
+    /// - Parameter side: the side its lines sit on, or nil where they do not say.
+    static func fill(_ node: Node, shown string: NSAttributedString, lineBreaks: [Int], side: String?, rightToLeft: Bool) {
+        node.text = string.string
+        guard string.length > 0, style(node, by: string) != nil else { return }
+        node.style.textAlign = side ?? TextReader.side(.natural, rightToLeft: rightToLeft)
+        node.lineBreaks = lineBreaks
+    }
+
+    /// Gives a text wireframe the style of the whole text and its spans. Returns the side the string
+    /// itself says its lines sit on, if it says one, and nil for a string with nothing in it.
+    private static func style(_ node: Node, by string: NSAttributedString) -> NSTextAlignment?? {
         var runs: [(range: NSRange, style: Style, link: Bool)] = []
         var paragraphAlignment: NSTextAlignment?
         string.enumerateAttributes(in: NSRange(location: 0, length: string.length)) { attributes, range, _ in
@@ -45,7 +64,7 @@ enum TextReader {
             }
         }
         // The style of the whole text is that of its longest run; every other run that differs is a span.
-        guard let base = runs.max(by: { $0.range.length < $1.range.length })?.style else { return }
+        guard let base = runs.max(by: { $0.range.length < $1.range.length })?.style else { return nil }
         let background = node.style
         node.style = base
         node.style.backgroundColor = background.backgroundColor
@@ -56,7 +75,6 @@ enum TextReader {
         node.style.clip = background.clip
         node.style.shadow = background.shadow
         node.style.transform = background.transform
-        node.style.textAlign = side(alignment ?? paragraphAlignment ?? .natural, rightToLeft: rightToLeft)
 
         var spans: [Span] = []
         for run in runs {
@@ -66,8 +84,7 @@ enum TextReader {
             }
         }
         node.spans = spans.isEmpty ? nil : spans
-        node.lineBreaks = shown.lineBreaks
-        if shown.clipped { node.style.clip = true }
+        return .some(paragraphAlignment)
     }
 
     /// The string as it is drawn at a scale: every font, letter spacing and line height times the scale.

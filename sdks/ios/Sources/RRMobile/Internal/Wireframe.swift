@@ -217,6 +217,9 @@ final class Node: @unchecked Sendable {
     /// True for a UIKit view that draws nothing itself. It is no wireframe: what it holds is recorded in
     /// the view around it. Set while the UI is read, and gone before the reading is handed on.
     var passes = false
+    /// True for what lies over a scrolling view and does not scroll with it. It is recorded after that
+    /// view, and a view that holds the two and nothing else is no wireframe either.
+    var floats = false
 
     init(id: Int, type: NodeType, frame: CGRect) {
         self.id = id

@@ -51,6 +51,16 @@ enum Look {
             hasher.combine(transform.tx)
             hasher.combine(transform.ty)
         }
+        // A view that is turned in three dimensions is read flat.
+        let solid = layer.transform
+        if !CATransform3DIsAffine(solid) {
+            for part in [solid.m11, solid.m12, solid.m21, solid.m22, solid.m41, solid.m42, solid.m43] { hasher.combine(part) }
+        }
+        // So is what the layer does to its sublayers, as each column of a wheel moves its rows.
+        let sub = layer.sublayerTransform
+        if !CATransform3DIsIdentity(sub) {
+            for part in [sub.m11, sub.m12, sub.m14, sub.m21, sub.m22, sub.m24, sub.m31, sub.m32, sub.m34, sub.m41, sub.m42, sub.m44] { hasher.combine(part) }
+        }
         // Colors are read as they are in the view's own appearance, light or dark.
         hasher.combine(view.traitCollection.userInterfaceStyle.rawValue)
         if let color = layer.backgroundColor { hasher.combine(color) }
@@ -119,15 +129,29 @@ enum Look {
             hasher.combine(image.isHighlighted)
         } else if let toggle = view as? UISwitch {
             hasher.combine(toggle.isOn)
+            hasher.combine(toggle.thumbTintColor)
         } else if let slider = view as? UISlider {
             hasher.combine(slider.value)
             hasher.combine(slider.minimumValue)
             hasher.combine(slider.maximumValue)
+            hasher.combine(slider.minimumTrackTintColor)
+            hasher.combine(slider.maximumTrackTintColor)
+            hasher.combine(slider.thumbTintColor)
         } else if let progress = view as? UIProgressView {
             hasher.combine(progress.progress)
         } else if let spinner = view as? UIActivityIndicatorView {
             hasher.combine(spinner.isAnimating)
             hasher.combine(spinner.hidesWhenStopped)
+        } else if let segmented = view as? UISegmentedControl {
+            // Where the segments are is in the subviews, which are taken as any other.
+            hasher.combine(segmented.selectedSegmentIndex)
+            hasher.combine(segmented.numberOfSegments)
+            hasher.combine(segmented.selectedSegmentTintColor)
+            hasher.combine(segmented.backgroundImage(for: .normal, barMetrics: .default) != nil)
+        } else if view is UIControl, UIKitNames.inherits(view, from: UIKitNames.appleButton) {
+            hasher.combine(Reflect.integer(UIKitNames.appleButtonStyle, of: view))
+            hasher.combine(TreeReader.appleButtonRadius(view))
+            hasher.combine(view.accessibilityLabel)
         }
         // Whether the view blurs what is behind it. What an edge or glass of UIKit's own shows is in its
         // subviews and in the window's appearance, which are taken as any other.

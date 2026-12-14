@@ -1,4 +1,6 @@
 import Foundation
+import ObjectiveC
+import UIKit
 
 /// What reading one stored property by name gave.
 enum Field {
@@ -17,6 +19,14 @@ enum Reflect {
         guard mirror.displayStyle == .optional else { return value }
         guard let some = mirror.children.first?.value else { return nil }
         return unwrap(some)
+    }
+
+    /// A whole number an Objective-C object keeps in a stored field, read by the field's name. Nil when
+    /// the object has no such field or the field is not a 64-bit whole number.
+    static func integer(_ name: String, of object: AnyObject) -> Int? {
+        guard let field = class_getInstanceVariable(type(of: object), name),
+              let encoding = ivar_getTypeEncoding(field), ["q", "Q"].contains(String(cString: encoding)) else { return nil }
+        return Unmanaged.passUnretained(object).toOpaque().load(fromByteOffset: ivar_getOffset(field), as: Int.self)
     }
 
     static func field(_ value: Any, _ label: String) -> Field {
@@ -120,6 +130,15 @@ enum SwiftUINames {
     /// The bit of an item's properties that marks an item kept to be used again, which is not drawn.
     static let hiddenForReuseBit: UInt64 = 256
 
+    // A text in a style that takes its color from what is behind it, such as a text over a material, is
+    // an item of the kind `drawing`. It holds an object of the renderer's, whose class has this in its
+    // name, and the effects around it change its color. The same on iOS 17.5, 18.5 and 26.5, but for the
+    // matrix, which iOS 17.5 and 18.5 keep one value higher.
+    static let drawingContents = "DisplayListContents"
+    static let colorMultiplyFilter = "colorMultiply"
+    static let vibrantFilter = "vibrantColorMatrix"
+    static let vibrantMatrix = "matrix"
+
     // A material: an item of its own kind, with the filters it draws what is behind it through.
     // The same on iOS 17.5, 18.5 and 26.5.
     static let backdrop = "backdrop"
@@ -151,6 +170,16 @@ enum UIKitNames {
         return String(name[name.index(after: dot)...])
     }
 
+    /// Whether a view's class, or one above it, has this name.
+    static func inherits(_ view: UIView, from name: String) -> Bool {
+        var current: AnyClass? = type(of: view)
+        while let known = current, known != UIView.self {
+            if NSStringFromClass(known) == name { return true }
+            current = known.superclass()
+        }
+        return false
+    }
+
     /// The layer an effect view draws its backdrop in. iOS 17.5 and 18.5: `UICABackdropLayer`.
     static let backdropLayerSuffix = "BackdropLayer"
 
@@ -162,6 +191,14 @@ enum UIKitNames {
     static let scrollEdgeBlur = "PocketBlur"
     static let scrollEdgeLuminance = "LuminanceAdjustment"
     static let scrollEdgeLighten = "BackdropView"
+    /// One segment of a segmented control: the view that holds its title or its picture. iOS 17.5, 18.5 and 26.5.
+    static let segment = "UISegment"
+    /// The bar that shows how far a scrolling view has scrolled.
+    static let scrollBar = "_UIScrollViewScrollIndicator"
+    /// The Sign in with Apple button, and the field it keeps its style in: 0 white, 1 white with an
+    /// outline, 2 black, the numbers of `ASAuthorizationAppleIDButton.Style`. iOS 17.5, 18.5 and 26.5.
+    static let appleButton = "ASAuthorizationAppleIDButton"
+    static let appleButtonStyle = "_style"
     /// The glass behind the buttons of a navigation bar, and behind a tab bar.
     static let glass: Set<String> = ["_UINavigationBarPlatterGlassView", "_UITabBarPlatterView"]
 }

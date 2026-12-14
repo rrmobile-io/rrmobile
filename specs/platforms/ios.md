@@ -35,8 +35,8 @@ SwiftUI has no public tree of views. The SDK reads two things.
 
 1. **The tree of UIKit views** in each of the app's windows. It is public. Every app has one: SwiftUI builds its bars, lists, scrolling views, text fields and most of its controls from UIKit views.
 2. **SwiftUI's display list**: the list each SwiftUI hosting view keeps of what it last drew. It holds every text, shape, color and picture in draw order, each with its box, and the effects around them: clip, opacity, rotation, scale, shadow and blur.
-3. SwiftUI does not hand its display list out. The SDK reads it with Swift's reflection (`Mirror`), by the names of stored properties. It calls no private function and no private selector.
-4. Each hosting view has a display list of its own: the root of a window, each level of a `NavigationStack`, a sheet, each row of a `List`, each item of a toolbar. The SDK walks the UIKit views. Where it meets a hosting view it reads that view's display list, and where the display list holds a UIKit view it carries on with that view. A hosting view is known by its class: SwiftUI's hosting view, or a class that comes from it.
+3. SwiftUI does not hand its display list out. The SDK reads it with Swift's reflection (`Mirror`), by the names of stored properties. It calls no private function and no private selector. One kind of item, a drawing, it also asks for its `debugDescription`, which every object has ([Text](#text), rule 10).
+4. Each hosting view has a display list of its own: the root of a window, each level of a `NavigationStack`, a sheet, each row of a `List`, each item of a toolbar. The SDK walks the UIKit views. Where it meets a hosting view it reads that view's display list, and where the display list holds a UIKit view it carries on with that view. A hosting view is known by its class: SwiftUI's hosting view, or a class that comes from it. From iOS 26 UIKit draws some controls of its own with SwiftUI, such as the stepper, in a hosting view of UIKit's. It is read the same way. It is part of one control: where its display list is not found, the control is missing from the recording, and the recording goes on.
 5. The display list holds decoded pictures. The SDK reads a picture's size and tint. It reads the pixels of a small one-color picture only ([Images](#images)), and MUST NOT read those of any other.
 6. The SDK MUST check that a display list has the form it expects before it reads it, and MUST NOT crash when it does not. A release of iOS whose display list the SDK cannot read stops the recording ([Recorder](/api/recorder#errors)).
 7. The names the SDK reads by are kept in one place in its code, for each iOS release they were tested on. They differ between releases: a hosting view of iOS 17 holds its renderer itself, and a hosting view of iOS 18 or iOS 26 holds it in an object of UIKit's, at a different place in each.
@@ -331,6 +331,7 @@ SwiftUI draws a background as an item of its own, not as a property of a view. T
 | Opacity                                                           | A `view` with `opacity`                                                                            |
 | Rotation and scale                                                | A `view` with `transform`. A move is recorded in `x` and `y`                                       |
 | A shadow                                                          | `shadow` on the shape it holds, or `textShadow` on the text it holds                               |
+| A text SwiftUI hands its renderer as a drawing                    | A `text`, read from what the drawing says about itself. See [Text](#text), rules 10 to 15          |
 | What `Canvas` draws, and anything else SwiftUI hands its renderer | A placeholder labelled `drawing`                                                                   |
 | A material                                                        | A `view` with `backdropBlur` and `backgroundColor`. See [Blur](#blur)                              |
 | A blur, as `blur(radius:)` draws                                  | A `view` with `blur` that holds what is blurred. See [Blur](#blur)                                 |
@@ -354,7 +355,23 @@ SwiftUI draws a background as an item of its own, not as a property of a view. T
 8. What SwiftUI says about a text comes before what the layout finds. SwiftUI's box of a text is as wide as the line it drew, so for a text on one line the cut whose line is as wide as the box is the one recorded. From iOS 26 SwiftUI says whether it cut the text short, and a text it did not cut is never recorded as cut. A text that fits because it shrank (rule 2) is not cut either.
 9. A SwiftUI text whose letters may move closer before it is cut (`allowsTightening`) shows more letters than fit at their own width. SwiftUI does not say the spacing it used. For a text on one line that is cut at its end, the SDK records the letters of the line that is no narrower than the box, and a `letterSpacing` smaller by the difference, spread over the letters of the line.
 
+10. A text in a style that takes its color from what is behind it is not in the display list as a string. That is the style of every text over a material unless the app gives it a color, and the levels `secondary`, `tertiary` and `quaternary` there. SwiftUI hands such a text to its renderer as a drawing: an object of the renderer's, with a box. The SDK asks that object for its `debugDescription`, a property every object has, and for nothing else. The description lists what the drawing draws: for a text, each row of glyphs with its font, its size, the names of its glyphs, and where each glyph stands.
+11. The SDK makes the text from the description:
+    - A glyph is turned back into its character. A name such as `uni0041` or `u1F600` says the character. Any other name is a name of the font's own, such as `eacute` or `Pe.cyrl`, or the number of the glyph, such as `gid208`: Core Text gives the glyph for it, and the character that glyph is drawn for. Where two characters share a glyph, the first is taken, and a character that stands in for another only when nothing else gives the glyph: a space and not a no-break space, the letter mu and not the micro sign.
+    - `fontSize` is the size the glyphs are drawn at. The weight and the design of the system font come from the name the description gives it. Another font is recorded by its family, as in rule 3.
+    - Rows of glyphs on one baseline are one line. [`lineBreaks`](/format/wireframes#line-breaks) are the lines as they were drawn, and a text that was cut short has the ellipsis that was drawn. A line that ends with no space and no hyphen was ended by the text itself, and a line break is put into `text` there.
+    - A level line drawn under a line of text or through it is `underline` or `line-through` for the letters it runs along.
+    - Letters that all stand a point or more further apart, or closer, than the font places them have that distance as `letterSpacing`.
+    - `textAlign` is the side, or the middle, that two lines or more share. A text on one line sits in a box as wide as itself.
+    - The box is the text's own: SwiftUI gives the drawing the part of that box with ink in it, and says how far into the text's box it begins.
+12. The color is the color the glyphs are drawn in, changed by the effects around the drawing as SwiftUI changes it. An effect that multiplies the color multiplies it. An effect that makes the color from what is behind is applied to white in the light appearance and to black in the dark one: the SDK does not read what is behind. A one-color picture inside the same effects, such as the symbol of a `Label`, gets its color the same way.
+13. Only a text whose glyphs are drawn one after the other in the order of the text is read: Latin, Greek, Cyrillic, Armenian and Georgian, signs and symbols, Chinese, Japanese and Korean, and emoji. A script that is written from right to left, or that joins or reorders its letters, is not: the description lists its glyphs as they are drawn, which is not the order of the text.
+14. The SDK MUST NOT guess. A description that is not in the form the SDK knows, a font or a glyph it does not find, a glyph that does not stand on its line, a character outside rule 13, or anything else in the drawing but glyphs and the lines of rule 11, and the drawing is a placeholder labelled `drawing` as before. So is what `Canvas` draws.
+15. Such a text is a text like any other: it is masked by the same rules ([Markers](#markers), [Sensitive data](#sensitive-data)). The SDK asks a drawing for its description once, and keeps what it read for as long as SwiftUI keeps the drawing. A description longer than 64,000 bytes is not a text, and that drawing is not asked again.
+
 The cuts were compared with the screen in the example app, in the simulator on iOS 17.5, 18.5 and 26.5, in the system font: one line cut at its end, at its start and in its middle, two lines cut at the end, and a line whose letters moved closer. The text recorded was the text on the screen, letter for letter. No device has run it.
+
+Rules 10 to 15 were checked in the simulator on iOS 17.5, 18.5 and 26.5, where the description has the same form: texts over the six materials and in the three quieter levels, in the system font at several weights and designs and in a font of the app's, on one line and on several, cut short, underlined, and in Cyrillic, Greek, Chinese, Japanese and Korean. The description is what Apple prints to find faults in its renderer. Its form is no promise, and may change with any release of iOS.
 
 ### Images
 
@@ -374,25 +391,29 @@ A prototype made these PNGs on iOS 17.5, 18.5 and 26.5, from SwiftUI symbols, fr
 
 The UIKit views that SwiftUI puts on the screen, and the views inside them, are read from the tree of views.
 
-| UIKit view                                                             | Recorded as                                                                                                            |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `UILabel`, and a `UITextView` that cannot be edited                    | `text`                                                                                                                 |
-| `UIImageView`                                                          | `image`                                                                                                                |
-| `UITextField`, and a `UITextView` that can be edited                   | `input`. See [Inputs](#inputs)                                                                                         |
-| `UISwitch`, `UISlider`, `UIProgressView`, `UIActivityIndicatorView`    | A control. See [Controls](#controls)                                                                                   |
-| `UIScrollView`                                                         | A scrolling `view`. See [Scrolling](#scrolling)                                                                        |
-| `UIVisualEffectView` that blurs, and the views UIKit itself blurs with | A `view` with `backdropBlur`. See [Blur](#blur)                                                                        |
-| `WKWebView`                                                            | `web` when its pages are recorded, otherwise a placeholder labelled `web`                                              |
-| A hosting view                                                         | Its display list                                                                                                       |
-| Any other view                                                         | A `view`, with what its layer says: background color, corner radius, border, opacity, clip, shadow, rotation and scale |
+| UIKit view                                                                                       | Recorded as                                                                                                            |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `UILabel`, and a `UITextView` that cannot be edited                                              | `text`                                                                                                                 |
+| `UIImageView`                                                                                    | `image`                                                                                                                |
+| `UITextField`, and a `UITextView` that can be edited                                             | `input`. See [Inputs](#inputs)                                                                                         |
+| `UISwitch`, `UISlider`, `UIProgressView`, `UIActivityIndicatorView`                              | A control. See [Controls](#controls)                                                                                   |
+| `UISegmentedControl`, `ASAuthorizationAppleIDButton`, `UIStepper`, `UIPickerView`, `UIColorWell` | A `view` that holds what the control shows. See [Controls](#controls), rules 5, 6 and 9 to 11                          |
+| `UIScrollView`                                                                                   | A scrolling `view`. See [Scrolling](#scrolling)                                                                        |
+| `UIVisualEffectView` that blurs, and the views UIKit itself blurs with                           | A `view` with `backdropBlur`. See [Blur](#blur)                                                                        |
+| `WKWebView`                                                                                      | `web` when its pages are recorded, otherwise a placeholder labelled `web`                                              |
+| A hosting view                                                                                   | Its display list                                                                                                       |
+| Any other view                                                                                   | A `view`, with what its layer says: background color, corner radius, border, opacity, clip, shadow, rotation and scale |
 
 1. A view that is hidden, fully transparent or without size is left out together with everything inside it.
 2. A view that paints nothing and has no children is left out. A view that paints nothing, does not scroll, has no identifier and is not a disabled control is no wireframe, whatever it holds: its children are recorded in the view around it, where they are on the screen ([What is recorded](/format/wireframes#what-is-recorded)). UIKit keeps a screen in such views, and keeps two screens in one while one takes the place of the other. A screen that was the only child of a wireframe at one moment and one of two at the next would change its parent, and be removed and added again.
 3. A UIKit view that shows content with no structure is a placeholder, labelled by its class: `map` for an `MKMapView` or a class named `GMSMapView`, `video` for a view that shows an `AVPlayerLayer`, `camera` for one that shows an `AVCaptureVideoPreviewLayer`, and `drawing` for a `PKCanvasView`.
 4. What a view draws in `draw(_:)`, and the layers an app adds itself, belong to the rules for UIKit, which are not written yet.
 5. A view whose layer is blended into what is under it with a compositing filter, such as the view that cuts a hole in the tab bar of iOS 26, is left out together with everything inside it. It shows nothing of its own.
-6. From iOS 26 a view's corners can be rounded without its layer's corner radius. There the SDK reads each corner with the view's `effectiveRadius(corner:)`.
+6. From iOS 26 a view's corners can be rounded without its layer's corner radius. There the SDK reads each corner with the view's `effectiveRadius(corner:)`. A view of UIKit's own that is rounded as far as it goes, such as the thumb of a switch, has a layer radius that is no number, and gives no radius there either. It is recorded with half its shorter side.
 7. Rounded corners are recorded only on a view that has a background or a border, or that clips.
+8. A color of UIKit's that has a light and a dark value is recorded with the value of the view's own appearance. That holds for the color of a label's text as for a background. A label whose string carries no color has its `textColor`.
+9. A view that is turned in three dimensions, such as a row of a wheel, is recorded flat: with the move, the scale and the rotation its transform has in the plane of the screen. The format has no transform in three dimensions.
+10. A layer can move its sublayers and look at them from a point (`sublayerTransform`), as each column of a wheel does to put its rows beside those of the next column. A view inside such a layer is recorded where its anchor point lands on the screen, and as large as it is drawn there: a view that stands further back is smaller, and nearer the point it is looked at from.
 
 ### Blur
 
@@ -445,14 +466,59 @@ SwiftUI's `Toggle`, `Slider` and `ProgressView` are UIKit views on the screen in
 | `progress` | `UIProgressView` or SwiftUI's own bar, with `shape` `linear`, and `UIActivityIndicatorView` or SwiftUI's own spinner, with `circular` |
 
 1. iOS has no checkbox and no radio button. The SDK emits neither `checkbox` nor `radio`.
-2. A control is recorded with no children for now, so the replay draws a control of its own ([Controls](/format/wireframes#controls)). Recording a control [as it looks](/features/002-controls-as-they-look) comes with the rules for UIKit.
+2. A `switch` and a `slider` hold what they show as their children ([controls as they look](/features/002-controls-as-they-look)), by rules 7 and 8. A `progress` is recorded with no children for now, so the replay draws a control of its own ([Controls](/format/wireframes#controls)).
 3. A control that SwiftUI draws itself, such as a `Toggle` with a style of the app's own, is recorded as what it draws: shapes, pictures and texts. It is not a control wireframe, and a change to it is a UI change, not an input event. SwiftUI says what a view is only to the accessibility tree.
 4. A UIKit control that is not enabled has `disabled: true`.
+5. A `UISegmentedControl`, which is SwiftUI's `Picker` in the segmented style, draws its track, the lines between its segments and, before iOS 26, its selected segment with stretched pictures. The SDK does not read their pixels, and leaves the pictures out. It records what the control says:
+   - The control is a `view` with its rounded corners. Its background is its `backgroundColor`, and when it has none, the system color UIKit fills the track with, `tertiarySystemFill`.
+   - The selected segment is a `view` under the titles, 2 points inside the frame of the segment that `selectedSegmentIndex` names, with corners 2 points smaller than the control's. Its background is `selectedSegmentTintColor`, and when the control has none, white in the light appearance and `systemGray2` in the dark one.
+   - Where UIKit keeps pictures for the lines, which it does before iOS 26, a line 1 point wide stands between two segments that are next to each other and of which neither is selected. It covers the middle 54 percent of the control's height, in `systemFill`.
+   - The title or the picture of each segment is recorded as any label or image view.
+
+   It is no control wireframe: a new selection is a UI change. A segmented control that the app gave a background picture of its own (`setBackgroundImage`) is recorded as any other view.
+
+6. An `ASAuthorizationAppleIDButton`, which is SwiftUI's `SignInWithAppleButton`, is one picture that AuthenticationServices draws, with nothing inside to read. The SDK records what the button says:
+   - The button is a `view` with its `cornerRadius`: black for the black style, white for the two white ones, and with a black border 1 point wide for the outlined one. The style is a stored field of the button, read by its name. Where it cannot be read, the button is black in the light appearance and white in the dark one.
+   - Its title is a `text` in the middle of the button: the button's accessibility label, in the system font at semibold weight and 36 percent of the button's height, white on black and black on white. It is masked like any other text.
+   - The Apple logo beside the title is a picture and is not recorded.
+
+7. A `UISwitch` holds its track and its thumb.
+   - The track is views with a background color and rounded corners: one in the color of a switch that is off, and over it, while the switch is on, one in its color when on, which is green, the control's tint or its `onTintColor`. They are read as any other view.
+   - From iOS 26 the thumb is a view too, and is read as one. Before, it is a picture, which holds the thumb with its shadow and is larger than the switch. The SDK leaves the picture out, and records a circle where the middle of the picture is: 2 points inside the switch at the top and the bottom, in `thumbTintColor`, or white when the switch has none, with a soft shadow under it.
+   - UIKit dims a switch that is not enabled. Its parts are dimmed the same way.
+
+8. A `UISlider` holds its track, the part of it that is filled, and its thumb.
+   - From iOS 26 all three are views with a background color, and are read as any other view. So are the marks of a slider with ticks.
+   - Before, they are pictures. The SDK leaves them out and records what the slider says: a track at `trackRect(forBounds:)` in `maximumTrackTintColor`, or `systemFill` when the slider has none; over it the filled part, from the start of the track to the middle of the thumb, in `minimumTrackTintColor`, or the control's tint; and the thumb, a circle 1.5 points inside `thumbRect(forBounds:trackRect:value:)`, in `thumbTintColor` or white, with a soft shadow under it. The track and the filled part have round ends.
+   - A slider that is not enabled is dimmed as UIKit dims it.
+
+9. A `UIStepper` is a `view` that holds its two buttons. It is no control wireframe and no input: it has no value on the screen.
+   - From iOS 26 UIKit draws it with SwiftUI, and it is read as a display list ([How a screen is read](#how-a-screen-is-read), rule 4): a background with round ends, the line between the buttons, and the minus and the plus as shapes.
+   - Before, its background and the line between its buttons are stretched pictures. The SDK leaves them out, and records the stepper as it records a segmented control (rule 5): a `view` with the stepper's rounded corners in `tertiarySystemFill`, and a line 1 point wide between the buttons, over the middle 54 percent of the height, in `systemFill`. The minus and the plus are symbols, and are recorded as any other small one-color picture.
+
+10. A `UIPickerView`, which is SwiftUI's `Picker` in the wheel style, is a `view` that holds its rows and the band behind the selected one.
+    - The wheel keeps its rows in scrolling views, three times: once for the part above the band, once for the band and once for the part below. Those are read as views that do not scroll, with each row where it is on the screen, and each clipped to its part as UIKit clips it.
+    - A row is turned in three dimensions and is recorded flat (UIKit views, rule 9), which makes it as low as the screen shows it.
+    - A wheel with more than one column, such as a date picker in the wheel style, keeps every column in the middle and moves its rows to the side (UIKit views, rule 10). The rows are recorded where the screen shows them.
+    - The wheel lets its rows fade towards the top and the bottom with a gradient laid over them. A row is recorded with the opacity the gradient has at the middle of the row.
+    - It is no `select` input ([Inputs](#inputs), rule 6), and turning it sends no scroll event: a new place of the rows is a UI change.
+
+11. A `UIColorWell`, which is SwiftUI's `ColorPicker`, is a `view` that holds the circle in the chosen color and the white ring around it, which are views. The ring in all colors around those is a picture. The SDK leaves it out, and gives the well round corners and a `linear` gradient from its left to its right through five colors of the ring. The format has no gradient that goes around a point.
 
 ### Scrolling
 
 1. A `UIScrollView` is a [scrolling wireframe](/format/wireframes#scrolling). `scrollX` and `scrollY` are its content offset, and its children are positioned in its content. SwiftUI's `ScrollView` is one, and so is the scrolling view behind a `List`.
 2. A lazy stack or a list creates its items as they come into view. Its items come and go as UI changes, at their places in the content, and its scrolling is still reported with scroll events: unlike a lazy list on Android, a `UIScrollView` always says how far it has scrolled.
+3. What keeps its place on the screen while a view scrolls is not in the view's content: the pinned section header of a `List` or of a lazy stack, and the edge of a list. It is recorded after the scrolling wireframe, in the view around it, at its place on the screen. Scrolling then changes nothing of it, as the format asks ([Scrolling](/format/wireframes#scrolling), rule 3). A replay moves the content smoothly from one scroll event to the next. A header that was moved in the content with every reading jumped ahead of the content each time and was drawn back.
+4. Neither UIKit nor SwiftUI says which child is pinned. The SDK knows it from two readings:
+   - A child that moved in the content by as much as the view scrolled between them kept its place on the screen. It is recorded over the view from then on.
+   - A child that kept its place in the content while the view scrolled is in the content. A header that the next header pushes away is in the content again.
+   - A child that did neither, and every child while the view did not scroll, stays what it was. A child read for the first time is in the content.
+
+   So a pinned header is in the content at first, and moves over the view once, as one removal and one addition, with the first reading after the view scrolled.
+
+5. The bars that show how far a `UIScrollView` has scrolled are always recorded over it. They are known by the name of their class.
+6. The scrolling wireframe keeps its parent, with and without something over it. A view that holds only the scrolling wireframe and what lies over it is no wireframe.
 
 ### Image URLs
 
@@ -527,7 +593,7 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `UIApplic
 ### Private structure and the App Store
 
 1. The SDK MUST NOT call a private function or a private selector, and MUST NOT link a private framework.
-2. It reads the stored properties of SwiftUI's own objects by name ([How a screen is read](#how-a-screen-is-read)), and knows a few of UIKit's own views by the name of their class ([Blur](#blur), rule 10). Those names can change with any release of iOS. The SDK is tested on each release before it says it supports it.
+2. It reads the stored properties of SwiftUI's own objects by name ([How a screen is read](#how-a-screen-is-read)), knows a few of UIKit's own views by the name of their class ([Blur](#blur), rule 10, [Controls](#controls), rules 5 and 6, and [Scrolling](#scrolling), rule 5), reads the display list of a hosting view of UIKit's ([How a screen is read](#how-a-screen-is-read), rule 4), reads one stored field of the Sign in with Apple button by name, and reads what a drawing of SwiftUI's renderer says about itself in its `debugDescription` ([Text](#text), rule 10). Those names, and the form of that description, can change with any release of iOS. The SDK is tested on each release before it says it supports it.
 3. The package carries a privacy manifest that says what the SDK reads and that it tracks no one.
 
 ## Name and package
@@ -545,7 +611,7 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 - A symbol in a `UIImageView` that was given colors of its own, such as palette colors ([Images](#images), rule 6). UIKit draws it in those colors, and the prototype recorded it in the view's tint color. Nothing public that the prototype tried tells such a symbol from a plain one.
 - How much the pictures add to a recording. A screen with 30 icons adds about 45,000 characters to each full snapshot. Sending each picture once is not planned yet ([feature 005](/features/005-small-one-color-pictures)).
 - The tab bar of iOS 26. UIKit keeps its items twice, once as they look when chosen, and shows each copy through a shape the SDK does not read. Both copies are recorded, one over the other.
-- What SwiftUI hands its renderer as a drawing on iOS 26 where iOS 17 and 18 give a text or a path: in a toolbar, a text with letter spacing and a symbol with more than one layer. Each is a placeholder labelled `drawing` there.
+- What SwiftUI hands its renderer as a drawing on iOS 26 where iOS 17 and 18 give a text or a path: in a toolbar, a text with letter spacing and a symbol with more than one layer. The symbol is a placeholder labelled `drawing` there. The text is read as a drawn text ([Text](#text), rules 10 to 15), which was not compared with the screen.
 - A shape in a toolbar of iOS 26 whose color the display list does not give as it is on the screen: the first build recorded an orange badge as white.
 - Whether 24 points is the right limit for [small one-color pictures](#images). The system draws the icons of a tab bar 25 to 33 points wide, so the default leaves them out.
 - Whether a control an app draws itself can be recorded as a control ([Controls](#controls), rule 3), and which views are `select` inputs.
@@ -557,14 +623,25 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 - Whether a text is cut on a device, and in a font that is not the system's, where the simulator cut it ([Text](#text), rule 6). On iOS 17 and 18 SwiftUI does not say whether it cut a text, so a text the layout here gives a line more than the screen did would be recorded as cut.
 - A text on several lines that is cut at its start or in its middle: the last line is taken to hold the end of the text, and no screen was compared with it.
 - Letters that moved closer in a text cut at its start or in its middle, in a text on several lines, and in a `UILabel` (`allowsDefaultTighteningForTruncation`): the text is recorded as if they had not moved. A `UILabel` on more than one line that shrinks its text is recorded at the size of its font.
+- The look the SDK gives a segmented control and the Sign in with Apple button ([Controls](#controls), rules 5 and 6) is the SDK's own choice of colors and sizes. Those of the segmented control were measured on the screen of the example app, in the simulator on iOS 17.5, 18.5 and 26.5, in the light and the dark appearance. Those of the button were measured on iOS 26.5 in the light appearance, at a height of 44 points. Not compared: the soft shadow around the selected segment, a segment while it is pressed, a segmented control with colors of its own or of another height than 32 points, and a button of another height. The title of the button is in the middle, where the screen shows the logo and the title together, so it sits about 8 points to the left of its place on the screen.
+- The look the SDK gives a switch, a slider and a stepper before iOS 26, and a color well ([Controls](#controls), rules 7 to 9 and 11), is the SDK's own choice of colors and sizes. They were measured on the screen of the example app in the simulator on iOS 18.5 in the light appearance. Not compared: the shadow under a thumb, a control with colors or pictures of its own (`setThumbImage`, `setMinimumTrackImage`, `setBackgroundImage`), a stepper button while it is pressed, a slider with a picture at each end (`minimumValueImage`), which is not recorded before iOS 26, and a slider that goes from the top to the bottom. The ring of a color well goes around on the screen and from the left to the right in the replay.
+- A symbol in a `UIImageView` ([Images](#images), rule 6) is recorded over the whole box of the view. UIKit draws it at its own size inside that box, so the replay shows it larger than the screen did: the minus of a stepper before iOS 26, which is 13 points wide in a box of 18, is recorded wider and thicker.
+- The wheel ([Controls](#controls), rule 10). Each row is recorded three times, once in each part of the wheel, and the parts clip them. A row is as low and as faint as the screen shows it, but its letters are not bent, and its fade is one opacity for the whole row. A date picker in the wheel style, with three columns, was compared with the screen on iOS 26.5 in the example app. A row away from the band is a little narrower on the screen than recorded, because its far edge is drawn smaller than its near one.
+- A hosting view of UIKit's own ([How a screen is read](#how-a-screen-is-read), rule 4) was found in the stepper of iOS 26.5 only. Where else UIKit uses one was not looked for.
+- What keeps its place in a scrolling view ([Scrolling](#scrolling), rules 3 and 4). Only a child of the scrolling view itself is looked at: a pinned header inside a group of SwiftUI's that has an effect of its own, such as an opacity, stays in the content. A child that moves at another speed than the content, such as a picture that scrolls half as fast, is moved with every reading as before. In the reading in which a header starts or stops being pinned it has moved part of the way, and is recorded once at a place between. Checked with the example app's two lists of 1,000 rows on iOS 26.5, scrolling down. A view that scrolls sideways was not checked.
 - How a blur radius of SwiftUI and of a layer converts to the format's `blur`. The SDK takes the radius as the standard deviation, for a shadow and for a [blur](#blur).
 - The numbers the SDK chooses for a blur that UIKit does not describe ([Blur](#blur), rule 14). They were compared with the screen by eye on simulators, with the example app's screens only.
 - Glass that UIKit turns dark over dark content, in a light window. It is recorded light ([Blur](#blur), rule 9). The title of a bar, which UIKit turns white there, was still recorded dark.
-- A text over a material or on glass. SwiftUI hands it to its renderer as a drawing, so it is a placeholder labelled `drawing`.
+- A text that SwiftUI hands its renderer as a drawing ([Text](#text), rules 10 to 15):
+  - A text in a script the SDK does not read, such as Arabic, Hebrew, Thai or Hindi, is still a placeholder labelled `drawing`. So is a text with a letter the font draws as two glyphs, or one whose glyphs are moved off their line.
+  - An emoji in such a text is in the text, and SwiftUI also draws it as a picture of its own, which is a placeholder labelled `drawing` behind it.
+  - The color of the quieter levels is made from white or black, not from what is behind the text. Over a picture or a color the screen shows another color. A view that an app sets to the other appearance than its window gets the color of the window's.
+  - The description is asked for on the main thread, once for each drawing. What it costs on a screen with many such texts, or with a `Canvas` that redraws, was not measured.
+  - Whether App Review accepts reading a `debugDescription` of an object of Apple's was not asked.
 - The edge of a scrolling view over a page that is not white or black ([Blur](#blur), rule 11), and an edge at the side of a scrolling view, as on an iPad.
 - The web view bridge, which no prototype has run, and SwiftUI's own `WebView` of iOS 26.
 - An app with more than one scene, as on an iPad: which one is recorded.
 - Whether the API has an Objective-C form. Today it is Swift only.
-- The rules for an app's own UIKit screens: markers, what a view draws in `draw(_:)`, controls as they look.
+- The rules for an app's own UIKit screens: markers, what a view draws in `draw(_:)`, and a `progress` as it looks.
 - The performance budget ([open question 5](/open-questions)). Reading by reflection costs time on the main thread: about 20 to 25 microseconds for each item on a simulator, and 6 to 15 ms for a whole screen of the example app's shop, ten times a second while it scrolls. Reading only the hosting views that drew is not built.
 - The final package name and where the SDK is published: Swift Package Manager only, or other ways too.
