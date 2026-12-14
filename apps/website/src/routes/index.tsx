@@ -54,8 +54,8 @@ function Hero() {
           Replay every tap in your <span className="text-brand-600 dark:text-brand-400">mobile app</span>.
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-slate-600 dark:text-slate-300">
-          {site.name} records what people see and do in your app as its structure, never as pixels, and replays it in rrweb's player. Android today; iOS,
-          Flutter and React Native next.
+          {site.name} records what people see and do in your app as its structure, never as screenshots, and replays it in rrweb's player. Android today, iOS in
+          simulators; Flutter and React Native next.
         </p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <a href="#demo" className="button-primary px-6 py-3 text-[0.95rem]">
@@ -210,8 +210,8 @@ function RecordAndReplay() {
             <p className="eyebrow">In the app</p>
             <h3 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Open-source SDKs</h3>
             <ul className="mt-7 space-y-6">
-              <Point icon={Layers} title="Structure, not pixels" href={docs.structure}>
-                Views, text, positions and styles, read from the UI tree. Nothing on the screen is ever filmed.
+              <Point icon={Layers} title="Structure, not screenshots" href={docs.structure}>
+                Views, text, positions and styles, read from the UI tree. The screen is never captured or filmed.
               </Point>
               <Point icon={Lock} title="Private by default" href={docs.masking}>
                 What people type is masked unless you unmask it, and you can mask any text or view yourself.

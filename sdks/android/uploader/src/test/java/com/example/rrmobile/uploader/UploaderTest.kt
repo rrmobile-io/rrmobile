@@ -44,6 +44,10 @@ class UploaderTest {
     private val closedSockets = LinkedBlockingQueue<Int>()
     @Volatile private var acceptSocket = false
     @Volatile private var postCode = 200
+    /** Where a POST is sent on, with a 307, unless it already came to `/moved`. */
+    @Volatile private var redirectPostsTo: String? = null
+    /** Where the opening of a WebSocket is sent on, with a 307, unless it already came to `/moved`. */
+    @Volatile private var redirectSocketsTo: String? = null
     @Volatile private var serverSocket: WebSocket? = null
 
     private val errors = CopyOnWriteArrayList<Throwable>()
@@ -80,8 +84,8 @@ class UploaderTest {
         fun send(event: Event, isCheckout: Boolean = false) = emit!!.invoke(event, isCheckout)
     }
 
-    private val platform = Platform("com.example.app") {
-        linkedMapOf("visitor" to "visitor-1", "timezone" to "Europe/Berlin", "language" to "en-US", "screenWidth" to 412, "screenHeight" to 915, "devicePixelRatio" to 2.625)
+    private val platform = Platform("com.example.app", { "en-US" }) {
+        linkedMapOf("visitor" to "visitor-1", "timezone" to "Europe/Berlin", "screenWidth" to 412, "screenHeight" to 915, "devicePixelRatio" to 2.625)
     }
 
     @Before
@@ -90,6 +94,9 @@ class UploaderTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 if (request.method == "GET") {
                     upgrades += request.target
+                    redirectSocketsTo?.let { target ->
+                        if (!request.target.startsWith("/moved")) return MockResponse.Builder().code(307).addHeader("Location", target).build()
+                    }
                     if (!acceptSocket) return MockResponse.Builder().code(404).build()
                     return MockResponse.Builder().webSocketUpgrade(object : WebSocketListener() {
                         override fun onOpen(webSocket: WebSocket, response: Response) {
@@ -105,6 +112,9 @@ class UploaderTest {
                             webSocket.close(1000, null)
                         }
                     }).build()
+                }
+                redirectPostsTo?.let { target ->
+                    if (request.url.encodedPath != "/moved") return MockResponse.Builder().code(307).addHeader("Location", target).build()
                 }
                 posts += Post(request.url.encodedPath, request.headers["Authorization"], request.headers["Content-Type"], request.body?.utf8().orEmpty())
                 return MockResponse.Builder().code(postCode).body("{\"ok\":true}").build()
@@ -130,7 +140,9 @@ class UploaderTest {
         sessionTimeout: Long = 30 * 60 * 1000L,
         maxQueueBytes: Long = 10_000_000,
         includePii: Boolean = false,
+        allowedRedirects: AllowedRedirects = AllowedRedirects.ANY,
     ) = UploaderOptions(
+        allowedRedirects = allowedRedirects,
         serverUrl = serverUrl,
         publicApiKey = "key_1",
         meta = meta,
@@ -185,6 +197,9 @@ class UploaderTest {
         assertEquals(Uploader.VERSION, payload.getString("recordVersion"))
         assertFalse(payload.has("visitor"))
         assertFalse(payload.has("recordingId"))
+        // The language is sent with and without includePii.
+        assertEquals("en-US", payload.getString("language"))
+        assertFalse(payload.has("timezone"))
 
         assertEquals(listOf(4, 2, 3), lines.drop(1).map { it.second.getInt("type") })
         assertEquals(listOf(0L, 1L, 2L), lines.drop(1).map { it.second.sequenceId() })
@@ -432,6 +447,113 @@ class UploaderTest {
         uploader.addAnnotation(Annotation.Caption("A caption"))
         assertEquals(listOf("late", "annotation"), recorder.added.toList())
         assertEquals(4L, posted(1).single().second.sequenceId())
+    }
+
+    @Test
+    fun aCallAfterStopIsNotKept() {
+        val uploader = uploader()
+        uploader.start(options(), platform)
+        recorder.send(meta(1_000))
+        recorder.send(snapshot(1_001))
+        posted(3)
+        uploader.stop(false)
+        posted(1)
+        // The app stopped the recording, for example because its user said no to it.
+        uploader.addCustomEvent("after-stop", null)
+        uploader.addAnnotation(Annotation.TimelineMarker("after stop"))
+        uploader.start(options(), platform)
+        uploader.addCustomEvent("after-start", null)
+        recorder.send(meta(2_000))
+        recorder.send(snapshot(2_001))
+        val tags = posted(4).map { it.second.tag() ?: it.second.getInt("type").toString() }
+        assertEquals(listOf("recording-meta", "4", "2", "after-start"), tags)
+        assertNull(posts.poll(400, TimeUnit.MILLISECONDS))
+    }
+
+    @Test
+    fun atMostAThousandCallsAreKeptAndTheOldestGoFirst() {
+        val uploader = uploader()
+        for (index in 0 until 1_005) uploader.addCustomEvent("early", mapOf("index" to index))
+        uploader.start(options(), platform)
+        recorder.send(meta(1_000))
+        recorder.send(snapshot(1_001))
+        val kept = posted(1_003).map { it.second }.filter { it.tag() == "early" }
+        assertEquals(1_000, kept.size)
+        assertEquals(5, kept.first().getJSONObject("data").getJSONObject("payload").getInt("index"))
+        assertEquals(1_004, kept.last().getJSONObject("data").getJSONObject("payload").getInt("index"))
+        assertNull(posts.poll(400, TimeUnit.MILLISECONDS))
+    }
+
+    @Test
+    fun aRedirectIsFollowedUnlessTheAppSaysOtherwise() {
+        MockWebServer().use { other ->
+            other.enqueue(MockResponse.Builder().code(200).build())
+            other.start()
+            redirectPostsTo = other.url("/elsewhere").toString()
+            val uploader = uploader()
+            uploader.start(options(), platform)
+            recorder.send(meta(1_000))
+            val request = other.takeRequest(5, TimeUnit.SECONDS)
+            assertNotNull("the redirect to another host was not followed", request)
+            assertTrue(request!!.body!!.utf8().contains("recording-meta"))
+            uploader.stop(true)
+        }
+    }
+
+    @Test
+    fun sameHostFollowsARedirectOnlyToTheSameHost() {
+        MockWebServer().use { other ->
+            other.start()
+            redirectPostsTo = other.url("/elsewhere").toString()
+            val uploader = uploader()
+            uploader.start(options(allowedRedirects = AllowedRedirects.SAME_HOST), platform)
+            recorder.send(meta(1_000))
+            // The events are tried again and again, and never leave the host that was asked.
+            assertNull(other.takeRequest(700, TimeUnit.MILLISECONDS))
+            assertEquals(0, other.requestCount)
+            assertNull(posts.poll(100, TimeUnit.MILLISECONDS))
+
+            // The same host under another path is followed, and the events arrive there.
+            redirectPostsTo = "/moved"
+            assertEquals("/moved", posted(2).first().first)
+            uploader.stop(true)
+        }
+    }
+
+    @Test
+    fun theOpeningOfTheSocketFollowsTheSameRule() {
+        acceptSocket = true
+        redirectSocketsTo = "/moved/ws"
+        val uploader = uploader()
+        uploader.start(options(allowedRedirects = AllowedRedirects.SAME_HOST), platform)
+        recorder.send(meta(1_000))
+        // The same host: the socket opens at the new address and carries the events.
+        assertEquals("recording-meta", message().tag())
+        assertEquals(4, message().getInt("type"))
+        assertTrue(upgrades.any { it.startsWith("/moved/ws") })
+        uploader.stop(true)
+        message()
+        upgrades.clear()
+
+        // No redirect is followed: the socket does not open, and the events go by POST.
+        uploader.start(options(allowedRedirects = AllowedRedirects.NONE), platform)
+        recorder.send(meta(2_000))
+        assertEquals("recording-meta", posted(2).first().second.tag())
+        assertTrue(upgrades.none { it.startsWith("/moved") })
+        uploader.stop(true)
+    }
+
+    @Test
+    fun noneFollowsNoRedirect() {
+        redirectPostsTo = "/moved"
+        val uploader = uploader()
+        uploader.start(options(allowedRedirects = AllowedRedirects.NONE), platform)
+        recorder.send(meta(1_000))
+        assertNull(posts.poll(700, TimeUnit.MILLISECONDS))
+        // Once the backend answers without a redirect, what waited is sent.
+        redirectPostsTo = null
+        assertEquals("recording-meta", posted(2).first().second.tag())
+        uploader.stop(true)
     }
 
     @Test

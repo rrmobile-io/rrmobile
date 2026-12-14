@@ -3,6 +3,18 @@ package com.example.rrmobile.uploader
 import com.example.rrmobile.Event
 import com.example.rrmobile.RecordOptions
 
+/** Which redirects the uploader follows when the backend answers with one (specs/api/uploader.md, "Redirects and cookies"). */
+enum class AllowedRedirects {
+    /** Every redirect is followed. */
+    ANY,
+
+    /** A redirect of a request is followed only to the same scheme, host and port. Any other fails the send. */
+    SAME_HOST,
+
+    /** No redirect is followed: each fails the send. */
+    NONE,
+}
+
 /**
  * Options for [RRMobileUploader.start]. They are defined in specs/api/uploader.md.
  *
@@ -30,4 +42,6 @@ class UploaderOptions @JvmOverloads constructor(
      * `sequenceId` is the event's place in the recording; a `recording-meta` event has none.
      */
     val emit: ((event: Event, isCheckout: Boolean, sequenceId: Long?) -> Unit)? = null,
+    /** Which redirects are followed. */
+    val allowedRedirects: AllowedRedirects = AllowedRedirects.ANY,
 )

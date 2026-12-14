@@ -11,13 +11,13 @@ If a task depends on one of these, stop and ask the project owner. When a questi
 
 ## Blocking
 
-1. **How does the iOS SDK read a SwiftUI screen?** SwiftUI has no public view tree to walk. This needs a prototype before the iOS platform spec can be accepted.
+1. **Does the iOS SDK's way of reading SwiftUI hold on a device?** SwiftUI has no public view tree to walk. The SDK reads the list SwiftUI keeps of what it last drew, by reflection, together with the UIKit view tree ([iOS](/platforms/ios#how-a-screen-is-read)). A prototype showed this on the simulators of iOS 17.5, 18.5 and 26.5. It has to be shown on a device before the iOS SDK is released. Whether App Review accepts an app that reads SwiftUI's private structure this way is not known either.
 2. **Can a toolkit supply what the format asks for?** The [wireframe format](/format/) is drafted without an SDK behind it. A prototype on Jetpack Compose has to show that the SDK can reach every view on the screen, in draw order, and read what the format records: above all backgrounds, gradients, borders, shapes, shadows, rotation and scale, line breaks and text spans.
 
 ## Scope and order
 
 3. In what order do iOS, Flutter and React Native follow Android? The project owner decides this once the Android SDK and the converter work. [Decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1) puts Android Views and UIKit before React Native.
-4. Minimum versions: Compose, iOS, Flutter and React Native. Each is chosen with that platform's prototype, when work on its SDK starts.
+4. Minimum versions: Compose, Flutter and React Native. Each is chosen with that platform's prototype, when work on its SDK starts. iOS is chosen: iOS 17 ([iOS](/platforms/ios)).
 5. Performance budget: how much CPU, memory and data may recording use? The Compose prototype measures the example app first; the project owner sets the limits from those numbers.
 
 ## Project

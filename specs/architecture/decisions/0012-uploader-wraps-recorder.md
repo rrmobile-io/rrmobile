@@ -1,7 +1,7 @@
 ---
 title: "0012: Uploaders wrap the recorder and speak the rrweb Cloud protocol"
 description: An uploader is a separate module that wraps the recorder as @rrweb/browser-client wraps record; it owns the recording ID and sends events with the rrweb Cloud protocol.
-status: draft
+status: accepted
 date: 2026-12-11
 ---
 

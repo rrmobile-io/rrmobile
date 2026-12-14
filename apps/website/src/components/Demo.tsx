@@ -1,5 +1,5 @@
 // The demo section: a platform switch, and each platform's demo. Android has the live
-// demo; the platforms that do not record yet say so. The visitor presses Start,
+// demo; the platforms with no demo yet say so. The visitor presses Start,
 // the page makes a token and opens the Android app in Appetize with it, and the
 // collector's demo stream for that token plays the visitor's session live. After
 // the demo length the page closes the window and plays the whole recording.
@@ -225,7 +225,7 @@ function PlatformTabs({ current, busy, onChoose }: { current: PlatformSlug; busy
   )
 }
 
-/** A platform that does not record yet: what it will record, and a phone that waits for it. */
+/** A platform with no demo yet: what its SDK records or will record, and a phone that waits for it. */
 function PlannedDemo({ slug, onTryAndroid }: { slug: PlatformSlug; onTryAndroid: () => void }) {
   const platform = platforms[order(slug)]
   const phone = usePhoneSize()
@@ -236,7 +236,8 @@ function PlannedDemo({ slug, onTryAndroid }: { slug: PlatformSlug; onTryAndroid:
         <p className="eyebrow">{platform.statusLabel}</p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">The {platform.name} demo is on its way.</h2>
         <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
-          {platform.summary} Once it records, its example app runs here, replayed as you use it, as the Android one does today.
+          {platform.summary} {platform.status === 'recording' ? 'Its example app will run here' : 'Once it records, its example app runs here'}, replayed as you
+          use it, as the Android one does today.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <button type="button" className="button-primary" onClick={onTryAndroid}>
@@ -244,12 +245,12 @@ function PlannedDemo({ slug, onTryAndroid }: { slug: PlatformSlug; onTryAndroid:
             Try the Android demo
           </button>
           <Link to="/$platform" params={{ platform: slug }} className="button-secondary">
-            {platform.name} plans
+            {platform.status === 'recording' ? `More about ${platform.name}` : `${platform.name} plans`}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
       </div>
-      <PhoneFrame width={phone.width} height={phone.height} label={`The ${platform.name} example app, once its SDK records`}>
+      <PhoneFrame width={phone.width} height={phone.height} label={`The ${platform.name} example app, once its demo is here`}>
         <div className="flex size-full flex-col items-center justify-center gap-4 bg-slate-50 px-8 text-center">
           <PlatformMark slug={slug} className="size-16 rounded-2xl text-xl" />
           <p className="text-base font-semibold text-slate-800">{platform.name}</p>

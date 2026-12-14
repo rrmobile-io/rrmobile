@@ -116,7 +116,8 @@ class FullSnapshotTest {
         assertEquals("android", about["platform"])
         assertEquals("compose", about["toolkit"])
         assertNull(about["deviceModel"])
-        assertNull(about["locale"])
+        // The language is in every meta event, with and without includePii.
+        assertTrue((about["locale"] as String).isNotEmpty())
 
         val root = snapshot.data["node"] as Map<*, *>
         assertEquals(1, root["id"])

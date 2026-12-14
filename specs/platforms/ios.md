@@ -1,7 +1,7 @@
 ---
 title: iOS
-description: Scope and rules for the iOS SDK. Records SwiftUI and UIKit in v1.
-status: draft
+description: Scope and rules for the iOS SDK. Records SwiftUI and UIKit in v1, and reads SwiftUI from the list of what it last drew.
+status: accepted
 order: 2
 ---
 
@@ -9,25 +9,483 @@ order: 2
 
 ## Scope
 
-|             |                                           |
-| ----------- | ----------------------------------------- |
-| Code        | `sdks/ios`                                |
-| Language    | Swift                                     |
-| v1 toolkits | SwiftUI and UIKit                         |
-| Build order | After Android; exact position not decided |
+|                     |                                                                        |
+| ------------------- | ---------------------------------------------------------------------- |
+| Code                | `sdks/ios`                                                             |
+| Language            | Swift                                                                  |
+| Minimum iOS version | iOS 17                                                                 |
+| iOS releases tested | 17.5, 18.5 and 26.5, on the simulator, with a prototype of the reading |
+| v1 toolkits         | SwiftUI and UIKit                                                      |
+| Build order         | After Android; exact position not decided                              |
+
+The iOS SDK records SwiftUI and UIKit in one SDK ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)). The rules below are for SwiftUI, and for the UIKit views that SwiftUI itself puts on the screen. The rules for an app's own UIKit screens are not written yet.
+
+This page is what the SDK is built to. Reading a screen into a full snapshot, recording what happens after it (UI changes, touches, scrolling, typing, the keyboard), the lifecycle events and the uploader are built; the rest is not built yet. The parts that no prototype has shown say so.
 
 ## Rules
 
 1. The SDK MUST NOT share code with any other SDK.
-2. The SDK MUST NOT capture screenshots or bitmaps.
+2. The SDK MUST NOT capture screenshots or bitmaps of the screen or of a view. The one picture it records with its pixels is a small one-color picture ([Images](#images)).
 3. The public API SHOULD follow Swift conventions: `async`/`await` for async work.
 4. `Package.swift` MUST live at the repo root and point into `sdks/ios`. Plain version tags such as `1.2.0` are iOS releases ([decision 0009](/architecture/decisions/0009-repo-tooling-and-releases)).
 
+## How a screen is read
+
+SwiftUI has no public tree of views. The SDK reads two things.
+
+1. **The tree of UIKit views** in each of the app's windows. It is public. Every app has one: SwiftUI builds its bars, lists, scrolling views, text fields and most of its controls from UIKit views.
+2. **SwiftUI's display list**: the list each SwiftUI hosting view keeps of what it last drew. It holds every text, shape, color and picture in draw order, each with its box, and the effects around them: clip, opacity, rotation, scale and shadow.
+3. SwiftUI does not hand its display list out. The SDK reads it with Swift's reflection (`Mirror`), by the names of stored properties. It calls no private function and no private selector.
+4. Each hosting view has a display list of its own: the root of a window, each level of a `NavigationStack`, a sheet, each row of a `List`, each item of a toolbar. The SDK walks the UIKit views. Where it meets a hosting view it reads that view's display list, and where the display list holds a UIKit view it carries on with that view. A hosting view is known by its class: SwiftUI's hosting view, or a class that comes from it.
+5. The display list holds decoded pictures. The SDK reads a picture's size and tint. It reads the pixels of a small one-color picture only ([Images](#images)), and MUST NOT read those of any other.
+6. The SDK MUST check that a display list has the form it expects before it reads it, and MUST NOT crash when it does not. A release of iOS whose display list the SDK cannot read stops the recording ([Recorder](/api/recorder#errors)).
+7. The names the SDK reads by are kept in one place in its code, for each iOS release they were tested on. They differ between releases: a hosting view of iOS 17 holds its renderer itself, and a hosting view of iOS 18 or iOS 26 holds it in an object of UIKit's, at a different place in each.
+8. The SDK does not read the accessibility tree. iOS builds it only while an assistive technology or a UI test is running, and turning it on from inside an app needs a private function.
+9. A lazy stack or grid keeps an item that scrolled away so that it can use it again. Such an item stays in the display list, at a place where it is not, and is not drawn. The SDK MUST leave it out. On iOS 26.5 it is marked by a bit of the item's properties, the same set of bits that holds `privacySensitive()`.
+10. The SDK reads those bits whatever their width. iOS 17 and 18 keep them in 8 bits, and iOS 26 in 32.
+
+A prototype read the example app this way on iOS 26.5, and a test screen on iOS 17.5, 18.5 and 26.5. It found every text with its font and color, every shape, and the UIKit views among them, and the three releases gave the same list for the same screen. A screen of 82 items was read in 1.5 to 2 ms on a simulator.
+
+The SDK reads the example app's screens this way, and was run in it on the simulators of the same three releases. Its full snapshots were replayed and compared with the screen by eye: the text, input, selection and picture sections of the catalog, and the shop's home screen.
+
+## Swift API
+
+This is how the [SDK API](/api/) looks in Swift. Every name is a working name until the package name is decided.
+
+### Recording
+
+```swift
+let options = RecordOptions(
+    checkoutEveryNms: 5 * 60_000,
+    sampling: Sampling(scroll: 150, input: .last),
+    maskTextSelector: ["account_number", .regex(paymentPattern)],
+    errorHandler: { error in logger.warning("\(error)") }
+)
+
+let stop = RRMobile.record(options) { event, isCheckout in
+    queue.add(event)
+}
+
+RRMobile.setScreenName("Checkout")
+RRMobile.addCustomEvent("checkout-started", payload: ["cartSize": 3])
+RRMobile.addAnnotation(.timelineMarker("Checkout started"))
+RRMobile.takeFullSnapshot()
+
+stop()
+```
+
+1. `record` takes no argument that stands for the app. It finds the app's windows itself.
+2. `emit` is the last argument of `record`, so it can be written as a trailing closure. It is not a property of `RecordOptions`. Leaving it out does not compile.
+3. `RecordOptions` is a struct with one property per [option](/api/options) other than `emit`. Every property has a default. It is a value, so a copy can be changed without touching the original.
+4. `record` returns a `StopHandle`. Calling it stops the recording.
+5. `record` is bound to the main actor, so calling it from another thread does not compile. Code that gets past the compiler and calls it on another thread reports an error to `errorHandler` and starts nothing.
+6. `stop`, `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot` MAY be called from any thread. `stop` can therefore be called from inside `emit`.
+7. An event is an `Event` value with `type`, `data` and `timestamp`. `data` is a `JSONValue`: a string, a number, a boolean, a list, a map or null. `json()` returns the event as one JSON object, and `Event` is `Encodable`.
+8. An annotation is `.caption(text)` or `.timelineMarker(text)`. A caption's `text` may be `nil`.
+9. `Event`, `RecordOptions` and every other value the API hands out or takes is `Sendable`. Every function an option takes is `@Sendable`.
+
+### Uploader
+
+The [uploader](/api/uploader) in Swift. It is its own library product, and brings the recorder with it.
+
+```swift
+RRMobileUploader.start(
+    UploaderOptions(
+        serverUrl: "https://replay.example.com/recordings/{recordingId}/events/ws",
+        publicApiKey: "public_key_...",
+        meta: ["environment": "production"],
+        record: RecordOptions(includePii: true)
+    )
+)
+
+RRMobileUploader.addMeta(["plan": "pro"])
+RRMobileUploader.addAnnotation(.timelineMarker("Checkout started"))
+let id = RRMobileUploader.getRecordingId()
+
+RRMobileUploader.stop(resetRecordingId: false)
+```
+
+1. `start` is bound to the main actor, like `record`.
+2. `UploaderOptions` holds the uploader's own options. The record options are a `RecordOptions` in its `record` property, so `includePii` and `errorHandler` are set there.
+3. The `emit` option has a third parameter, `sequenceId: Int64?`, because an `Event` has no place for another field. It is `nil` for a `recording-meta` event.
+4. `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta` MAY be called from any thread.
+5. `setScreenName` and `takeFullSnapshot` stay calls of `RRMobile`.
+6. The uploader uses `URLSession` for its WebSocket and its requests. Neither the recorder nor the uploader depends on a library that is not Apple's.
+7. Whether plain `http` is allowed is the app's own setting, in its `Info.plist`.
+8. `domain` in the [recording's metadata](/api/uploader#recording-metadata) is the bundle ID. `visitor` is kept in the app's user defaults under the name `rrmobile-uploader.visitor`. `screenWidth` and `screenHeight` are the screen's size in points, and `devicePixelRatio` is its scale.
+9. A request that failed is written to the unified log with the subsystem `rrmobile`.
+10. `allowedRedirects` is `.any`, `.sameHost` or `.none`, of the type `AllowedRedirects`.
+11. The uploader runs its timers on one queue of its own and its network work on `URLSession`'s. On the main thread it does only what `start` does, and it asks iOS for background time there.
+12. When the app goes to the background the uploader asks iOS for background time, sends what the queue holds, and gives the time back when the queue is empty, when a request fails or when iOS takes it away. What is not sent by then waits in the queue until the app returns. It is lost if iOS ends the process first ([Uploader](/api/uploader#what-can-be-lost)).
+13. An app adds the product `RRMobileUploader`, and the recorder comes with it. It imports `RRMobileUploader` for the uploader's calls, and `RRMobile` for the recorder's own: `RecordOptions`, `Annotation`, `setScreenName` and `takeFullSnapshot`.
+14. `meta`, `addMeta` and `addPageviewMeta` take `[String: MetaValue]`. A `MetaValue` is a string, a number or a boolean, and can be written as a literal. A number that is not finite is a wrong option.
+15. What the uploader reports to `errorHandler` is an `RRMobileUploaderError`: `.notOnMainThread`, `.invalidOption` or `.queueFull`. Without an `errorHandler` it is written to the unified log.
+16. The personal details of the [recording's metadata](/api/uploader#recording-metadata) are read once, in `start`.
+17. The uploader has a privacy manifest of its own. It says that the uploader keeps the visitor ID in user defaults, and that it tracks no one.
+
+### Options in Swift
+
+Where an [option](/api/options) has a type that Swift writes differently:
+
+| Option                                                | In Swift                                                                                                  |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| A number of milliseconds                              | `Int`                                                                                                     |
+| `maskInputOptions`                                    | `[InputKind: Bool]`. `InputKind` has one case for each [input kind](/api/options#input-kinds)             |
+| `maskInputFn`, `maskTextFn`                           | `(String, ViewInfo) -> String`                                                                            |
+| `transformImageUrlFn`                                 | `(String, ViewInfo) -> String?`. `nil` records a placeholder                                              |
+| `blockSelector`, `ignoreSelector`, `maskTextSelector` | `[IdentifierMatcher]`. A matcher is written as a string, or as `.regex(_:)` with an `NSRegularExpression` |
+| `maskTextKeywords`                                    | `[String]`                                                                                                |
+| `maskTextPatterns`                                    | `[NSRegularExpression]`                                                                                   |
+| `sampling`                                            | A `Sampling` struct with one property for each key                                                        |
+| `sampling.touchMove`                                  | `Int?`. `nil` records no touch movement, where the option table says `false`                              |
+| `sampling.touchInteraction`                           | Two properties: `touchInteraction: Bool`, and `touchInteractions: [TouchInteraction: Bool]` for the map   |
+| `sampling.input`                                      | `.all` or `.last`, of the type `InputSampling`                                                            |
+| `plugins`                                             | `[RecordPlugin]`. A plugin is made with `RecordPlugin(name:options:observer:eventProcessor:)`             |
+| `errorHandler`                                        | `(any Error) -> Void`                                                                                     |
+
+`ViewInfo` is what the three functions receive where rrweb passes the DOM element ([Privacy](/api/privacy)). It has `kind` (input, text or image), `inputKind`, `isPassword` and `identifier`. It gives no access to the view.
+
+### Events as an async sequence
+
+The SDK also offers the events as an async sequence, next to the callback.
+
+```swift
+for await recorded in RRMobile.recordedEvents(options) {
+    queue.add(recorded.event)
+}
+```
+
+Each element is a `RecordedEvent`, which holds the `event` and `isCheckout`.
+
+1. Asking the sequence for its first element starts the recording. Leaving the loop, or cancelling the task it runs in, stops it.
+2. The sequence delivers the same events, in the same order, as `emit` would. It MUST NOT drop an event because the loop is slow.
+3. The rule of one recording per process holds. A sequence that is started while a recording is active reports an error to `errorHandler` and ends at once.
+
+### Threads
+
+1. The SDK reads the UI on the main thread and does everything else on one serial queue of its own.
+2. `emit` is called on the queue given in `RecordOptions.emitQueue`. This option is iOS's own. Its default is the SDK's queue.
+3. Whatever the queue, events reach `emit` one at a time and in order.
+4. `maskInputFn`, `maskTextFn`, `transformImageUrlFn`, a plugin's `observer` and `eventProcessor`, and `errorHandler` are called on the SDK's queue.
+5. The two errors of the `record` call itself, a wrong thread and a recording that is already active, are the exception: they are reported before `record` returns, on the thread that called it.
+6. The `callback` a plugin's `observer` receives MAY be called from any thread.
+
+### How the UI is observed
+
+SwiftUI does not tell the SDK what changed. The SDK looks.
+
+1. The SDK looks at the UI at most once per `sampling.mutation`, on the main thread. A look reads no display list. It takes, for each hosting view, the time the view last drew, and for each UIKit view its place, its size, whether it shows, and what a reading would read from it: a label's text, an input's value and focus, a switch's and a slider's value, its colors.
+2. The UI is read only when a look gives something else than the look before it. A screen that does not change is not read, and nothing is emitted for it.
+3. A look takes every property of a UIKit view that a reading reads. A change it does not take is found only when something else changes. What a view draws itself in `draw(_:)` is not read, so the look does not watch it.
+4. The SDK looks only while the main thread has work. It watches the main run loop: when the thread goes to sleep after doing something, a look is due. When the looks have found nothing for a short time, they stop until the thread works again. An app nobody touches and nothing draws on is not looked at.
+5. Each hosting view keeps the time it last drew. On all three releases the prototype saw it stand still on a screen that did not change, and move on every frame while a view was animated. A hosting view whose time the SDK cannot find counts as drawn at every look.
+6. The SDK's queue compares each reading with the one before it and emits the difference as [UI change](/format/events#ui-change), [scroll](/format/events#scroll) and [input](/format/events#input) events, and as focus and blur.
+7. Scroll positions, input values and focus are found by the same reading. They are therefore never recorded more often than `sampling.mutation` allows, whatever `sampling.scroll` says ([open question 7](/open-questions#api)).
+8. With `sampling.input` set to `all`, an input that changes twice between two readings produces one input event, with the later value.
+9. With `sampling.input` set to `last`, the value of a text input is emitted when the input loses focus, just before the blur. A switch is emitted at once. A slider is emitted when its value has not changed for 300 ms.
+10. A [checkout](/api/recorder#checkout) made by `checkoutEveryNth` or `checkoutEveryNms` is written from the last reading and has the timestamp of the event that caused it. It comes after all the events of one reading, never between them.
+11. A reading that fails is reported to `errorHandler` and tried again at the next look. After five failures in a row, or a failure that cannot go away, the recording stops ([Recorder](/api/recorder#errors)).
+12. A view that moves by an animation of UIKit's, such as a screen that slides in, is recorded where the animation ends. UIKit gives a view its last place when the animation starts, and the SDK does not read where the view is drawn on the way.
+13. A custom, annotation or plugin event added before the first full snapshot is emitted right after it, so that the first two events are always the meta event and the full snapshot.
+
+On a simulator with iOS 26.5 and a debug build, a look at the example app's shop took about 1 ms, and a reading of its 210 to 290 wireframes 6 to 15 ms. While a list scrolls, every look finds a change, so the UI is read ten times a second ([To be decided](#to-be-decided)).
+
+### Wireframe IDs
+
+1. A UIKit view keeps its `id` for as long as the view object lives.
+2. Most items of a display list carry an identity that SwiftUI gives them. The prototype saw every identity stay the same across readings, and no identity used twice in one display list. An item keeps its `id` for as long as its hosting view shows an item with that identity.
+3. An item with no identity of its own, such as the text inside a view, is known by the item around it and its place in it.
+
+### Screen names
+
+1. By default the name of a screen is the class name of the view controller in front, such as `CheckoutViewController`, when that class is the app's own.
+2. A SwiftUI screen has no class of the app's own: its view controller is SwiftUI's. Such a screen has the name of the last screen that had one, or the app's name when none had.
+3. `RRMobile.setScreenName(name)` replaces the name until the next call or until a view controller of the app's own comes to the front.
+4. `rrScreenName(_:)` is a SwiftUI modifier that calls `setScreenName` each time its view appears, which is also when the user comes back to it.
+
+```swift
+CheckoutView()
+    .rrScreenName("Checkout")
+```
+
+5. The view controller in front is found from the window's root: what is presented over it, the top of a navigation controller, the chosen tab.
+6. The name is worked out at every look. A new name gives the meta event and the full snapshot at that look, so of several names set one after the other in less than `sampling.mutation`, only the last one is recorded.
+7. The snapshot for a new name is read as the screen is at that moment, which can be before the new screen has come in. What comes in after it is recorded as UI changes.
+
+### Window size
+
+1. The root wireframe has the size of the app's key window. Every other window of the app in the same scene is placed in it.
+2. Windows that iOS puts up itself, such as the keyboard's and the status bar's, are not recorded. The SDK knows them by the class of the window.
+3. When that size changes, for example when the device is turned, the SDK emits a [viewport resize](/format/events#viewport-resize) and then a checkout. The size is compared at every look.
+4. Before a release of iOS is listed as supported, the SDK MUST be run on it with the on-screen keyboard up. A recording made while typing on it holds no touch on a key and no key's text. iOS 17.5, 18.5 and 26.5 were checked this way on simulators.
+
+### Lifecycle and keyboard
+
+1. The app is in the background from `UIApplication.didEnterBackgroundNotification` to `UIApplication.willEnterForegroundNotification`. An app that is only inactive, for example under the app switcher or a permission alert, is not in the background.
+2. In the background the SDK does not read the UI. A change made there is recorded after the app returns.
+3. The checkout after the app's return is read at the first look after it, not in the notification. SwiftUI draws again only once the app is back. Until then its display list holds what it drew last in the background, for the pictures iOS takes of the app there, and that can be the screen in the other appearance, light or dark.
+4. The [keyboard event](/format/events#plugin) comes from the keyboard notifications of `UIResponder`. `height` is how much of the app's window the keyboard's frame covers, and `visible` is `false` when that is nothing. The event is emitted when the height changes.
+
+### Touches
+
+1. The SDK adds a gesture recognizer of its own to each of the app's windows. It never recognizes a gesture, cancels and delays no touch, and runs alongside every other recognizer. It is taken out when the recording stops.
+2. A touch that lands outside the app's windows is not seen: on the keyboard, on a system alert, or in a screen that another process draws, such as the photo picker.
+3. `pointerId` is the lowest number that no finger on the screen has, so the first finger is `0`. A pencil has `pointerType` 1, and a pointer moved by a mouse or a trackpad 0.
+4. The wireframe under a finger is looked up in the last reading of the UI: the topmost wireframe whose box holds the point, looked for in a scrolling view's content at its scroll position, and never in what a view clips away.
+5. A touch in another window of the app is measured from the top left corner of the key window, as the wireframes are.
+6. A touch is given its timestamp on the main thread, when it happens. Touch positions are collected there and emitted as the [touch move](/format/events#touch-move) rules say; those still waiting when a finger leaves are emitted just before its touch end.
+7. Focus and blur are not touches on iOS: the SDK finds them in the reading, as the input that is the first responder.
+
+### Markers
+
+The [privacy](/api/privacy) markers are SwiftUI modifiers.
+
+```swift
+AccountMap().rrBlock()
+Text(cardNumber).rrMask()
+TextField("City", text: $city).rrUnmask()
+TextField("Search", text: $query).rrIgnore()
+```
+
+| Modifier     | Control |
+| ------------ | ------- |
+| `rrBlock()`  | Block   |
+| `rrIgnore()` | Ignore  |
+| `rrMask()`   | Mask    |
+| `rrUnmask()` | Unmask  |
+
+The names follow rrweb's class names `rr-block`, `rr-ignore` and `rr-mask`.
+
+1. A marker puts two empty views of the SDK's own on the screen: one behind the marked view and one in front of it. The display list keeps draw order, so what it lists between the two is the marked view and everything inside it. The prototype found both, with the marked view's box and its content between them.
+2. A marker draws nothing, takes no touch and does not change the layout.
+3. The markers for an app's own UIKit views come with the rules for UIKit.
+
+### Identifiers
+
+The identifier that [selectors](/api/privacy#selectors) and [keywords](/api/privacy#keywords-and-patterns) are matched against:
+
+1. On a UIKit view it is the view's `accessibilityIdentifier`.
+2. On a SwiftUI view it is set with `rrIdentifier(_:)`. SwiftUI keeps an identifier set with `accessibilityIdentifier(_:)` for the accessibility tree only, where the SDK cannot read it ([How a screen is read](#how-a-screen-is-read), rule 8).
+3. `rrIdentifier(_:)` also sets the accessibility identifier, so one call serves an app's UI tests and its recordings.
+4. A SwiftUI view with no `rrIdentifier` has no identifier. No selector matches it, and no [keyword](/api/privacy#keywords-and-patterns) masks its text. [Patterns](/api/privacy#keywords-and-patterns) still do, because they are matched against the text itself.
+5. An accessibility identifier that the system set is not an identifier: the name of a symbol, which UIKit gives the view that shows it, and the name of a class of SwiftUI's own, which SwiftUI gives some of its UIKit views.
+
+```swift
+Text(account.number)
+    .rrIdentifier("account_number")
+```
+
+### The tree that is recorded
+
+SwiftUI draws a background as an item of its own, not as a property of a view. The recorded tree follows the display list.
+
+1. An item that draws is a wireframe with no children. An effect that holds items is a `view` with those items as its children.
+2. A background is therefore a wireframe beside what is drawn on it, not around it.
+3. An effect that changes nothing and holds one item is left out, and the item takes its place ([What is recorded](/format/wireframes#what-is-recorded)).
+4. An item that is a UIKit view is recorded as that view ([UIKit views](#uikit-views)), at the item's place in the draw order.
+
+| In the display list                                               | Recorded as                                                                                        |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| A color                                                           | A `view` with `backgroundColor`                                                                    |
+| A rectangle, rounded rectangle or circle with a color             | A `view` with `backgroundColor` and `borderRadius`                                                 |
+| The same with a linear or radial gradient                         | A `view` with `backgroundGradient`                                                                 |
+| Any other shape                                                   | An `image` whose [`vector`](/format/wireframes#drawings) holds the shape's path                    |
+| A text                                                            | A `text`. See [Text](#text)                                                                        |
+| A picture                                                         | An `image`. See [Images](#images)                                                                  |
+| A clip to a rectangle or a rounded rectangle                      | A `view` with `clip`, and `borderRadius` for the corners                                           |
+| A clip to any other shape                                         | A `view` with `clip`, cut at its box ([open question 9](/open-questions#format))                   |
+| Opacity                                                           | A `view` with `opacity`                                                                            |
+| Rotation and scale                                                | A `view` with `transform`. A move is recorded in `x` and `y`                                       |
+| A shadow                                                          | `shadow` on the shape it holds, or `textShadow` on the text it holds                               |
+| What `Canvas` draws, and anything else SwiftUI hands its renderer | A placeholder labelled `drawing`                                                                   |
+| Blur, a blend mode, turning in three dimensions                   | Not recorded ([Not recorded in v1](/format/wireframes#not-recorded-in-v1)). What it holds still is |
+
+5. SwiftUI says what shadow it draws, so the SDK records `shadow` and never `elevation`.
+6. A shape's path is read from SwiftUI's `Path` value with its public API.
+7. What `Canvas` draws reaches the display list in a form of SwiftUI's renderer that the SDK cannot read. [Drawings made in code](/features/003-drawings-made-in-code) are therefore placeholders on iOS for now.
+8. An item of a kind the SDK does not know is left out. An effect it does not know is recorded as a plain `view`.
+
+### Text
+
+1. The display list holds a text as an attributed string, with the box it was laid out in. `text` is that string. The style of the whole text and its [spans](/format/wireframes#spans) come from the string's attributes: font, color, underline, strikethrough, letter spacing, background color and link.
+2. `fontSize` is the size of the font in the string, which is the size the text was drawn at, after the user's text size.
+3. `fontFamily` is `sans-serif` for the system font, `serif` for its serif design and `monospace` for its monospaced design. Any other font is recorded by its family name.
+4. `textAlign` is the side the lines sit on: the text's alignment, turned around in a right-to-left layout.
+5. The display list does not hold the lines. The SDK lays the text out again in the same box with the system's own text layout, and takes [`lineBreaks`](/format/wireframes#line-breaks) and the text that was shown, when it was cut short, from that. No prototype has shown yet that this matches the screen in every case. Where it cannot be done, the text is recorded in full and without `lineBreaks`.
+
+### Images
+
+1. A picture in the display list is an `image` with the box it was drawn in. Its `fit` is `fill`: the box is already the place the picture was drawn at.
+2. SwiftUI draws an SF Symbol in one of two ways. A symbol that is large, bold or scaled is drawn as a path, and is recorded with `vector`. A symbol at its usual size and weight, which is how most icons are shown, is drawn from a decoded picture in one color: SwiftUI uses the picture's transparency and fills it with a tint. The prototype saw the same on all three releases: a symbol of 24 points was a path, and one of 17 points a picture. Nothing the SDK can read says which symbol a picture is, and iOS gives a symbol's outline to no public call.
+3. A picture that is drawn in one color, and is no larger than `inlineIconSize` points on either side, is recorded with its pixels: its `src` is a PNG in a `data:` URL ([decision 0023](/architecture/decisions/0023-small-one-color-pictures-on-ios), [feature 005](/features/005-small-one-color-pictures)). The display list says of each picture whether it is filled with one color, and with which. A picture in full color has no such color and is never recorded. The size is that of the box the picture was drawn in, not of the picture itself.
+4. The SDK makes the PNG from the picture the display list holds: it fills the picture's transparency with the tint in a bitmap of its own. The PNG has the picture's own pixels, three for each point on most iPhones. The SDK captures nothing from the screen or from a view.
+5. `RecordOptions.inlineIconSize` is an `Int` of points. Its default is `24`, and `0` records no picture with its pixels. This option is iOS's own.
+6. A `UIImageView` follows the same rule when UIKit draws its image as a template, in the view's tint color, as it does a symbol. The SDK makes the PNG from the view's `image` and `tintColor`, which are public.
+7. Every other picture has no `src`, unless it carries the [image URL marker](#image-urls), and no `vector`. The replay shows an empty image box. The SDK MUST NOT read its pixels.
+8. A symbol that SwiftUI draws in layers or in several colors is not one color. SwiftUI draws some of these in a form the SDK cannot read, and they are placeholders labelled `drawing`.
+9. An opacity, a rotation or a shadow around a picture is recorded as it is around any other item ([The tree that is recorded](#the-tree-that-is-recorded)). The PNG holds none of them.
+
+A prototype made these PNGs on iOS 17.5, 18.5 and 26.5, from SwiftUI symbols, from an app's own template picture and from `UIImageView`s, and each matched what the screen showed. A symbol of 17 points was 42 to 59 pixels on a side. Its PNG was 0.5 to 1.4 KB, and its `data:` URL 750 to 1,850 characters; the largest, a gear in a `UIImageView`, was 4,150 characters. Making one took about 0.1 ms on a simulator.
+
+### UIKit views
+
+The UIKit views that SwiftUI puts on the screen, and the views inside them, are read from the tree of views.
+
+| UIKit view                                                          | Recorded as                                                                                                            |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `UILabel`, and a `UITextView` that cannot be edited                 | `text`                                                                                                                 |
+| `UIImageView`                                                       | `image`                                                                                                                |
+| `UITextField`, and a `UITextView` that can be edited                | `input`. See [Inputs](#inputs)                                                                                         |
+| `UISwitch`, `UISlider`, `UIProgressView`, `UIActivityIndicatorView` | A control. See [Controls](#controls)                                                                                   |
+| `UIScrollView`                                                      | A scrolling `view`. See [Scrolling](#scrolling)                                                                        |
+| `WKWebView`                                                         | `web` when its pages are recorded, otherwise a placeholder labelled `web`                                              |
+| A hosting view                                                      | Its display list                                                                                                       |
+| Any other view                                                      | A `view`, with what its layer says: background color, corner radius, border, opacity, clip, shadow, rotation and scale |
+
+1. A view that is hidden, fully transparent or without size is left out together with everything inside it.
+2. A view that paints nothing and has no children is left out. A view that paints nothing and has one child is left out, and the child takes its place.
+3. A UIKit view that shows content with no structure is a placeholder, labelled by its class: `map` for an `MKMapView` or a class named `GMSMapView`, `video` for a view that shows an `AVPlayerLayer`, `camera` for one that shows an `AVCaptureVideoPreviewLayer`, and `drawing` for a `PKCanvasView`.
+4. What a view draws in `draw(_:)`, and the layers an app adds itself, belong to the rules for UIKit, which are not written yet.
+5. A view whose layer is blended into what is under it with a compositing filter, such as the view that cuts a hole in the tab bar of iOS 26, is left out together with everything inside it. It shows nothing of its own.
+6. From iOS 26 a view's corners can be rounded without its layer's corner radius. There the SDK reads each corner with the view's `effectiveRadius(corner:)`.
+7. Rounded corners are recorded only on a view that has a background or a border, or that clips.
+
+### Inputs
+
+SwiftUI's text inputs are UIKit views on the screen. The prototype saw a `UITextField` for `TextField` and for `SecureField`; `TextEditor` is expected to be a `UITextView`. The SDK reads the value, the placeholder and the keyboard from the UIKit view.
+
+| Input kind | A text input with                                                         |
+| ---------- | ------------------------------------------------------------------------- |
+| `email`    | The keyboard type `.emailAddress`                                         |
+| `number`   | The keyboard type `.numberPad`, `.decimalPad` or `.numbersAndPunctuation` |
+| `tel`      | The keyboard type `.phonePad` or `.namePhonePad`                          |
+| `url`      | The keyboard type `.URL` or `.webSearch`                                  |
+| `search`   | The return key `.search`, or the class `UISearchTextField`                |
+| `textarea` | None of the above, and a `UITextView`                                     |
+| `text`     | None of the above, and a `UITextField`                                    |
+
+1. The first row that fits, from the top, is the kind.
+2. A text input with `isSecureTextEntry`, or with the content type `.password` or `.newPassword`, is a [password input](/api/privacy#password-inputs), whatever the table says. Its `inputType` is `password`.
+3. The value read is what was typed, not the dots a password field shows. It is masked before it leaves the recorder ([Privacy](/api/privacy)).
+4. A placeholder that is shown is a `text` inside the input.
+5. A text field that draws a border or a background of its own, or that holds a view beside its text, is a `view` that holds what it draws and the `input`. The input's box is where the field puts its text, so the value is replayed where it was. The identifier is on the input.
+6. Which views are `select` inputs is not decided: a `Picker` shows a menu button, a wheel or a list of rows, by its style.
+
+### Controls
+
+SwiftUI's `Toggle`, `Slider` and `ProgressView` are UIKit views on the screen in their standard styles. The prototype saw a `UISwitch`, a `UISlider` and, for the two shapes of `ProgressView`, two views of SwiftUI's own.
+
+| Wireframe  | A UIKit view of the class                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `switch`   | `UISwitch`. `checked` is `isOn`                                                                                                       |
+| `slider`   | `UISlider`, with its `value`, `minimumValue` and `maximumValue`                                                                       |
+| `progress` | `UIProgressView` or SwiftUI's own bar, with `shape` `linear`, and `UIActivityIndicatorView` or SwiftUI's own spinner, with `circular` |
+
+1. iOS has no checkbox and no radio button. The SDK emits neither `checkbox` nor `radio`.
+2. A control is recorded with no children for now, so the replay draws a control of its own ([Controls](/format/wireframes#controls)). Recording a control [as it looks](/features/002-controls-as-they-look) comes with the rules for UIKit.
+3. A control that SwiftUI draws itself, such as a `Toggle` with a style of the app's own, is recorded as what it draws: shapes, pictures and texts. It is not a control wireframe, and a change to it is a UI change, not an input event. SwiftUI says what a view is only to the accessibility tree.
+4. A UIKit control that is not enabled has `disabled: true`.
+
+### Scrolling
+
+1. A `UIScrollView` is a [scrolling wireframe](/format/wireframes#scrolling). `scrollX` and `scrollY` are its content offset, and its children are positioned in its content. SwiftUI's `ScrollView` is one, and so is the scrolling view behind a `List`.
+2. A lazy stack or a list creates its items as they come into view. Its items come and go as UI changes, at their places in the content, and its scrolling is still reported with scroll events: unlike a lazy list on Android, a `UIScrollView` always says how far it has scrolled.
+
+### Image URLs
+
+The recorder learns a network image's URL from the image URL marker ([Privacy](/api/privacy#where-the-url-comes-from)).
+
+```swift
+AsyncImage(url: product.imageUrl)
+    .rrImageUrl(product.imageUrl)
+```
+
+1. `rrImageUrl(_:)` is the image URL marker. It works with any image library, and with SwiftUI's own `AsyncImage`, whose URL the display list does not hold.
+2. Modules that read the URL from an image library by themselves MAY follow. None exists.
+
+### Sensitive data
+
+A view that carries SwiftUI's `privacySensitive()` is masked as if it carried `rrMask()` ([Privacy](/api/privacy#how-a-control-is-applied)). `rrUnmask()` on the same view wins. The prototype found the mark in the display list, around what it marks.
+
+### Web views
+
+[Web views](/api/web-views) in Swift. [Feature 004](/features/004-web-views) has the rules. No prototype has run this part yet.
+
+```swift
+let handle = RRMobile.recordWebView(
+    webView,
+    options: WebViewOptions(allowedOrigins: ["https://shop.example.com"])
+)
+
+handle.stop()
+```
+
+1. `recordWebView` takes a `WKWebView` and is bound to the main actor. It is called before the web view loads the page to record. A page that was already loaded is recorded from the next one.
+2. The SDK adds a `WKUserScript` that runs at the start of each document, in every frame. `WKWebView` cannot limit a script to some origins, so the script first compares its document's origin with `allowedOrigins` and does nothing in any other document.
+3. The bridge is a `WKScriptMessageHandler`. WebKit tells the SDK the origin of the frame each message comes from, which a page cannot forge. The SDK drops every message from an origin that is not listed, and accepts events only from the top frame.
+4. Neither replaces the app's navigation delegate or UI delegate.
+5. When the SDK reads the UI, it reads the URL of each recorded web view. A URL whose origin is not listed means the page left.
+6. `RRWebView` is a `WKWebView` that records its own pages, and `RecordedWebView` is a SwiftUI view that shows one.
+7. A page loaded from a string with no base URL, or from a file, has no origin that can be listed. An app gives such a page a base URL of a listed origin.
+
+### Meta event
+
+In the [meta event](/format/events#meta):
+
+| Field             | Value on iOS                                                    |
+| ----------------- | --------------------------------------------------------------- |
+| `platform`        | `ios`                                                           |
+| `toolkit`         | `swiftui`                                                       |
+| `appVersion`      | The app's `CFBundleShortVersionString`                          |
+| `appBuild`        | The app's `CFBundleVersion`                                     |
+| `osVersion`       | The system version, such as `26.5`                              |
+| `density`         | The screen's scale, such as `3`                                 |
+| `layoutDirection` | The layout direction of the key window                          |
+| `fonts`           | See [Fonts](#fonts). Also without `includePii`                  |
+| `deviceModel`     | The hardware name, such as `iPhone17,1`. Only with `includePii` |
+| `locale`          | The user's first preferred language. Also without `includePii`  |
+
+### Fonts
+
+The meta event's [`fonts`](/format/events#fonts) names the font the device draws each family with. iOS draws its system font under private names, so the SDK records the names Apple publishes: `SF Pro` for `sans-serif`, `New York` for `serif` and `SF Mono` for `monospace`. iOS has no system font for `cursive`, which is left out.
+
+### Plugin context
+
+The `context` a [record plugin](/api/plugins#observer) receives is the `UIApplication`.
+
+### Private structure and the App Store
+
+1. The SDK MUST NOT call a private function or a private selector, and MUST NOT link a private framework.
+2. It reads the stored properties of SwiftUI's own objects by name ([How a screen is read](#how-a-screen-is-read)). Those names can change with any release of iOS. The SDK is tested on each release before it says it supports it.
+3. The package carries a privacy manifest that says what the SDK reads and that it tracks no one.
+
+## Name and package
+
+The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)). Its package names are not chosen yet ([Open questions](/open-questions)).
+
+1. Until they are, the Swift package has two library products with the working names `RRMobile`, the recorder, and `RRMobileUploader`, the uploader.
+2. Nothing is published under the working names. The example app uses the SDK by local path.
+3. The recorder and the uploader have one version number and are released together.
+
 ## To be decided
 
-- **How the SDK reads a SwiftUI screen.** SwiftUI has no public view tree to walk. This needs a prototype before this page can be accepted.
-- Minimum iOS version.
-- How the SDK detects screen changes.
-- How image URLs are obtained from image libraries.
-- How the SDK runs its script in a `WKWebView` and receives the page's events ([feature 004](/features/004-web-views)).
-- Package name and distribution.
+- **Whether the reading works on a device as it does on the simulator.** The prototype ran on simulators only ([open question 1](/open-questions)).
+- Whether App Review accepts an app whose SDK reads SwiftUI's private structure by reflection. It is no private API call, but it is not public API either. It is not known until an app with the SDK has been reviewed.
+- A symbol in a `UIImageView` that was given colors of its own, such as palette colors ([Images](#images), rule 6). UIKit draws it in those colors, and the prototype recorded it in the view's tint color. Nothing public that the prototype tried tells such a symbol from a plain one.
+- How much the pictures add to a recording. A screen with 30 icons adds about 45,000 characters to each full snapshot. Sending each picture once is not planned yet ([feature 005](/features/005-small-one-color-pictures)).
+- The tab bar of iOS 26. UIKit keeps its items twice, once as they look when chosen, and shows each copy through a shape the SDK does not read. Both copies are recorded, one over the other.
+- What SwiftUI hands its renderer as a drawing on iOS 26 where iOS 17 and 18 give a text or a path: in a toolbar, a text with letter spacing and a symbol with more than one layer. Each is a placeholder labelled `drawing` there.
+- A shape in a toolbar of iOS 26 whose color the display list does not give as it is on the screen: the first build recorded an orange badge as white.
+- Whether 24 points is the right limit for [small one-color pictures](#images). The system draws the icons of a tab bar 25 to 33 points wide, so the default leaves them out.
+- Whether a control an app draws itself can be recorded as a control ([Controls](#controls), rule 3), and which views are `select` inputs.
+- Whether iOS 17 and 18 ever keep an item of a lazy stack in the display list to use it again ([How a screen is read](#how-a-screen-is-read), rule 9). The mark found on iOS 26.5 is a bit that does not fit the 8 bits those releases keep. The example app's shop was scrolled down and back on simulators of both, and no such item was recorded.
+- How much a change of screen sends. UIKit puts both screens into views of its own while one slides in, and takes them out again when it is done. A wireframe that changes its parent is removed and added, so the new screen is sent twice: about 130,000 characters for the shop's home.
+- Whether a marker can cost less than two views ([Markers](#markers), rule 1).
+- Whether a text laid out again breaks its lines where the screen did ([Text](#text), rule 5).
+- How a blur radius of SwiftUI and of a layer converts to the format's `blur`.
+- The web view bridge, which no prototype has run, and SwiftUI's own `WebView` of iOS 26.
+- An app with more than one scene, as on an iPad: which one is recorded.
+- Whether the API has an Objective-C form. Today it is Swift only.
+- The rules for an app's own UIKit screens: markers, what a view draws in `draw(_:)`, controls as they look.
+- The performance budget ([open question 5](/open-questions)). Reading by reflection costs time on the main thread: about 20 to 25 microseconds for each item on a simulator, and 6 to 15 ms for a whole screen of the example app's shop, ten times a second while it scrolls. Reading only the hosting views that drew is not built.
+- The final package name and where the SDK is published: Swift Package Manager only, or other ways too.

@@ -14,7 +14,7 @@ Nothing is published yet. The package names, where each package is published and
 | Part         | Added with            | Status                                      |
 | ------------ | --------------------- | ------------------------------------------- |
 | Android SDK  | Gradle                | Pending. Can be used from source, see below |
-| iOS SDK      | Swift Package Manager | Pending: planned                            |
+| iOS SDK      | Swift Package Manager | Pending. Can be used from source, see below |
 | Flutter SDK  | pub                   | Pending: planned                            |
 | React Native | npm                   | Pending: planned                            |
 | Converter    | npm                   | Pending. Can be used from source            |
@@ -69,7 +69,31 @@ dependencies {
 
 ## iOS
 
-Pending: the iOS SDK is planned. See [Platforms](/guide/platforms#ios).
+The SDK is one Swift package with two library products and one version, released together:
+
+| Product            | What it is                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| `RRMobile`         | Records the UI and hands its events to the app                                      |
+| `RRMobileUploader` | Starts the recorder and sends its events to a backend. It brings `RRMobile` with it |
+
+Once it is published, an app adds the package in Xcode, or in its own `Package.swift`:
+
+```swift
+dependencies: [
+    // Pending: the address and the version are chosen before the first release.
+    .package(url: "<pending>", from: "<pending>"),
+]
+```
+
+- The app needs iOS 17 or later. The SDK is tested on simulators of iOS 17.5, 18.5 and 26.5, and not on a device yet.
+- An app that sends its events itself needs only `RRMobile`.
+- The SDK depends on no library that is not Apple's, and each product carries a privacy manifest.
+
+### Until it is published
+
+The SDK can be used from a copy of the repo, as the example app in `apps/ios-swiftui` does. In Xcode, choose File, Add Package Dependencies, Add Local, and pick the repo's root folder, which holds the `Package.swift`. Then add `RRMobile` and `RRMobileUploader` to the app's target.
+
+`RRMobile` and `RRMobileUploader` are working names. They change with the package's name before the first release.
 
 ## Flutter
 

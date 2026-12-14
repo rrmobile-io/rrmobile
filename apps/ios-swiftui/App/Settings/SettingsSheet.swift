@@ -64,11 +64,18 @@ struct SettingsSheet: View {
                             .foregroundStyle(Theme.onSurfaceVariant)
                         HStack(spacing: 8) {
                             ForEach(["Start", "Pause", "Resume", "Stop"], id: \.self) { title in
-                                Button(title) {}
-                                    .buttonStyle(.bordered)
-                                    .controlSize(.small)
-                                    .disabled(!Recording.available)
-                                    .accessibilityIdentifier("SDK-01-\(title.lowercased())")
+                                Button(title) {
+                                    switch title {
+                                    case "Start": Recording.start()
+                                    case "Pause": Recording.pause()
+                                    case "Resume": Recording.resume()
+                                    default: Recording.stop()
+                                    }
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+                                .disabled(!Recording.available)
+                                .accessibilityIdentifier("SDK-01-\(title.lowercased())")
                             }
                         }
                     }

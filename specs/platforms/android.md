@@ -93,6 +93,7 @@ RRMobileUploader.stop(resetRecordingId = false)
 8. `domain` in the [recording's metadata](/api/uploader#recording-metadata) is the application ID. `visitor` is kept in the app's shared preferences under the name `rrmobile-uploader`. `screenWidth` and `screenHeight` are the display's size in dp, and `devicePixelRatio` is its density.
 9. A request that failed is written to logcat as a warning with the tag `rrmobile`.
 10. The uploader runs its timers on one thread of its own and its network work on OkHttp's threads. It does no work on the main thread.
+11. `allowedRedirects` is `AllowedRedirects.ANY`, `AllowedRedirects.SAME_HOST` or `AllowedRedirects.NONE`.
 
 ### Options in Kotlin
 
@@ -347,7 +348,7 @@ In the [meta event](/format/events#meta):
 | `apiLevel`    | Android's own field: `Build.VERSION.SDK_INT`, such as `37` |
 | `fonts`       | See [Fonts](#fonts). Also without `includePii`             |
 | `deviceModel` | `Build.MODEL`. Only with `includePii`                      |
-| `locale`      | The app's first locale. Only with `includePii`             |
+| `locale`      | The app's first locale. Also without `includePii`          |
 
 ### Fonts
 

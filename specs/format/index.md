@@ -19,7 +19,7 @@ The wireframe format is the central contract of rrmobile. Every SDK emits it, an
 
 ## Fixed by decisions
 
-1. The format MUST describe UI as structure and MUST NOT carry pixels ([0016](/architecture/decisions/0016-vector-drawings-by-their-paths)).
+1. The format MUST describe UI as structure and MUST NOT carry pixels ([0016](/architecture/decisions/0016-vector-drawings-by-their-paths)). The one exception is a small one-color picture on iOS ([0023](/architecture/decisions/0023-small-one-color-pictures-on-ios)).
 2. The format MUST be convertible to rrweb events ([0003](/architecture/decisions/0003-wireframe-format-and-converter)).
 3. The format MUST be the same on every platform ([0002](/architecture/decisions/0002-no-shared-code)).
 4. The format needs at least these kinds of wireframe:
@@ -55,7 +55,7 @@ Answers from 2026-12-11. They are written into the pages and are not yet accepte
 - Every finger is recorded, with a `pointerId`.
 - Checkboxes, radio buttons, switches, sliders and progress indicators have their own wireframe types. On 2026-12-12 the owner chose to record what they draw, and what any view draws in code, as paths ([decision 0017](/architecture/decisions/0017-drawings-made-in-code)). On 2026-12-13 the owner chose that a progress indicator that moves on its own holds a still frame, and that the replay turns the round ones ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)).
 - The [style properties](/format/wireframes#style) include linear and radial gradients, shadows and elevation, and rotation and scale.
-- The meta event carries the app's version and build, the OS version, the screen density and the layout direction, and with `includePii` the device model and the user's language.
+- The meta event carries the app's version and build, the OS version, the screen density, the layout direction and the user's language, and with `includePii` the device model.
 - The converter is a TypeScript library whose output plays in the unmodified rrweb player ([decision 0013](/architecture/decisions/0013-converter-typescript-library)).
 - On 2026-12-13 the owner chose to record the page inside a web view that the app picks with rrweb's recorder, carry the page's rrweb events in [web page events](/format/events#web-pages) and replay the page in a [`web`](/format/wireframes#web) wireframe ([decision 0019](/architecture/decisions/0019-web-pages-recorded-with-rrweb)).
 

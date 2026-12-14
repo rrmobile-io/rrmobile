@@ -29,7 +29,7 @@ const ROOT_ALLOWED = new Set([
 ])
 
 // Local files that are not part of the repo and are not checked.
-const ROOT_IGNORED = new Set(['node_modules', '.idea', '.vscode', '.claude', '.DS_Store'])
+const ROOT_IGNORED = new Set(['node_modules', '.idea', '.vscode', '.claude', '.DS_Store', '.swiftpm', '.build'])
 
 const ROOT_FORBIDDEN = {
   'package-lock.json': 'This repo uses pnpm. Delete package-lock.json.',

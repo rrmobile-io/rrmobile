@@ -36,9 +36,10 @@ The WebSocket it tries first is here too: `ws://localhost:4100/recordings/{recor
 | --------------------------- | ------------------------ |
 | The same machine            | `http://localhost:4100`  |
 | An Android emulator         | `http://10.0.2.2:4100`   |
+| An iOS simulator            | `http://localhost:4100`  |
 | A phone on the same network | `http://<this Mac>:4100` |
 
-An Android app needs cleartext traffic allowed for the address, because the service has no HTTPS.
+An Android app needs cleartext traffic allowed for the address, because the service has no HTTPS. An iOS app needs `NSAllowsLocalNetworking` in its `Info.plist` for the same reason.
 
 ## Read events
 

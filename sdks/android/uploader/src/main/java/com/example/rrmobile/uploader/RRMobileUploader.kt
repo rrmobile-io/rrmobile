@@ -67,7 +67,8 @@ object RRMobileUploader {
         }
         guard(options) {
             recorder.application = application
-            uploader.start(options, Platform(application.packageName) { personal(application) })
+            val language = { application.resources.configuration.locales[0].toLanguageTag() }
+            uploader.start(options, Platform(application.packageName, language) { personal(application) })
         }
     }
 
@@ -124,7 +125,6 @@ object RRMobileUploader {
         return linkedMapOf(
             "visitor" to visitor,
             "timezone" to TimeZone.getDefault().id,
-            "language" to resources.configuration.locales[0].toLanguageTag(),
             "screenWidth" to (metrics.widthPixels / metrics.density).roundToInt(),
             "screenHeight" to (metrics.heightPixels / metrics.density).roundToInt(),
             "devicePixelRatio" to metrics.density,

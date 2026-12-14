@@ -2,7 +2,7 @@
 
 Session replay for mobile apps that records UI structure, not pixels.
 
-**Status: early development.** The Android SDK records Jetpack Compose screens, and the converter turns its recordings into rrweb events. The iOS, Flutter and React Native SDKs are not started. Nothing is published yet, and the API and the wireframe format can still change.
+**Status: early development.** The Android SDK records Jetpack Compose screens, and the converter turns its recordings into rrweb events. The iOS SDK records SwiftUI screens and uploads the recording: full snapshots, UI changes, touches, scrolling and typing; its markers and plugins are not built yet. The Flutter and React Native SDKs are not started. Nothing is published yet, and the API and the wireframe format can still change.
 
 - **Specs** live in [`specs/`](specs/index.md) and are the source of truth. Start with [`specs/index.md`](specs/index.md).
 - **SDK code** lives in `sdks/`, one folder per platform. The rrweb converter lives beside them in [`sdks/converter`](sdks/converter/README.md).

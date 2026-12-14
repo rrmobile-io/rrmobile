@@ -113,7 +113,7 @@ By default:
 - What people type is masked in every input.
 - Text outside inputs is masked when it looks private: an email address, a card number or a phone number, or a view whose test tag holds a word such as `password`, `card`, `email`, `phone` or `address`.
 - A view that Compose marks as sensitive data is masked.
-- The device's model and language are left out. `includePii = true` puts them in.
+- The device's model is left out. `includePii = true` puts it in. The user's language is recorded with and without it.
 
 Masking happens before an event leaves the recorder, so nothing that is masked reaches the app or the backend.
 

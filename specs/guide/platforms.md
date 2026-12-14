@@ -9,14 +9,14 @@ order: 1
 
 Each platform has an SDK of its own, written in the platform's language. Every SDK emits the same wireframe format, so one converter and one player replay them all.
 
-| Platform     | Records                                                | Language   | Status                                 |
-| ------------ | ------------------------------------------------------ | ---------- | -------------------------------------- |
-| Android      | Jetpack Compose, then Android Views                    | Kotlin     | Records today. Not published yet       |
-| iOS          | SwiftUI and UIKit                                      | Swift      | Planned                                |
-| Flutter      | Flutter's own widget tree                              | Dart       | Planned                                |
-| React Native | The Android Views and UIKit views React Native renders | TypeScript | Planned, after Android Views and UIKit |
+| Platform     | Records                                                | Language   | Status                                           |
+| ------------ | ------------------------------------------------------ | ---------- | ------------------------------------------------ |
+| Android      | Jetpack Compose, then Android Views                    | Kotlin     | Records today. Not published yet                 |
+| iOS          | SwiftUI and UIKit                                      | Swift      | Records SwiftUI in simulators. Not published yet |
+| Flutter      | Flutter's own widget tree                              | Dart       | Planned                                          |
+| React Native | The Android Views and UIKit views React Native renders | TypeScript | Planned, after Android Views and UIKit           |
 
-Android comes first. The order of the others is chosen once the Android SDK and the converter work.
+Android came first, and iOS is being built after it. The order of the others is chosen once the Android SDK and the converter work.
 
 ## Android
 
@@ -32,7 +32,17 @@ Until Android Views are built, a View inside a Compose screen is recorded as a p
 
 ## iOS
 
-Planned: an SDK in Swift that records SwiftUI and UIKit. How the SDK reads a SwiftUI screen, which has no public view tree, is worked out with a prototype first. Install and integration: pending.
+| Requires  | iOS 17 and later                                                                             |
+| --------- | -------------------------------------------------------------------------------------------- |
+| SwiftUI   | Tested on simulators of iOS 17.5, 18.5 and 26.5. Not checked on a device yet                 |
+| UIKit     | The UIKit views SwiftUI puts on the screen are recorded. An app's own UIKit screens: pending |
+| Web pages | Not built yet. A web view is recorded as a placeholder of its size                           |
+
+SwiftUI has no public tree of views. The SDK reads what each SwiftUI screen last drew, and the UIKit views among it ([iOS](/platforms/ios#how-a-screen-is-read)). It records the screen, what changes on it, touches, scrolling, typing and the keyboard, and its uploader sends the events to a backend. The modifiers that block or mask a view are not built yet.
+
+A small picture drawn in one color, such as most icons, is recorded with its pixels, because SwiftUI keeps no path for it ([Small one-color pictures](/features/005-small-one-color-pictures)). No other picture is, and the screen is never captured.
+
+[Install](/guide/install#ios). A page on recording with it is pending; until then the Swift API is on the [iOS](/platforms/ios#swift-api) page.
 
 ## Flutter
 

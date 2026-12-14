@@ -44,7 +44,7 @@ struct HomeScreen: View {
                 }
                 .padding(.top, 16)
 
-                Text("The shop is complete: all eleven screens, from the login to the store locator. The catalog is complete too: all 16 sections. Nothing is recorded yet: the iOS SDK is not built. Everything uses fake data.")
+                Text("The shop is complete: all eleven screens, from the login to the store locator. The catalog is complete too: all 16 sections. The app records itself with the iOS SDK. Everything uses fake data.")
                     .appFont(.bodySmall)
                     .foregroundStyle(Theme.onSurfaceVariant)
                     .padding(.top, 24)

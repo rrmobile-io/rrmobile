@@ -4,5 +4,14 @@
 <dict>
 	<key>GoogleMapsAPIKey</key>
 	<string>$(GOOGLE_MAPS_API_KEY)</string>
+	<key>CollectorURL</key>
+	<string>$(COLLECTOR_URL)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>The app sends its recordings to the collector service on your development machine.</string>
 </dict>
 </plist>
