@@ -512,6 +512,215 @@ final class ControlLookTests: XCTestCase {
         XCTAssertEqual(back.frame.midX, 100 - 50 * scale, accuracy: 0.01)
     }
 
+    // MARK: Progress bar and spinner
+
+    private func bar(_ value: Float, style: UIProgressView.Style = .default) -> UIProgressView {
+        let bar = UIProgressView(progressViewStyle: style)
+        bar.frame = CGRect(x: 20, y: 100, width: 300, height: 4)
+        bar.progress = value
+        return bar
+    }
+
+    func testAProgressBarHoldsItsTrackAndItsFilledPart() throws {
+        let bar = bar(0.4)
+        show(bar)
+        let reader = TreeReader(options: RecordOptions(), ids: IDStore(), pictures: Pictures())
+        let node = try read(bar, with: reader)
+        XCTAssertEqual(node.type, .progress)
+        XCTAssertEqual(node.shape, "linear")
+        XCTAssertEqual(try XCTUnwrap(node.number), 0.4, accuracy: 0.001)
+        // No picture of UIKit's is recorded, with or without pixels.
+        XCTAssertFalse(all(in: node).contains { $0.node.type == .image })
+        XCTAssertEqual(node.children.count, 2)
+        let track = node.children[0], filled = node.children[1]
+        XCTAssertEqual(track.frame, CGRect(x: 0, y: 0, width: 300, height: bar.bounds.height))
+        XCTAssertEqual(track.style.backgroundColor, "#78788033")
+        XCTAssertEqual(track.style.borderRadius, [bar.bounds.height / 2])
+        XCTAssertEqual(filled.frame.minX, 0, accuracy: 0.5)
+        XCTAssertEqual(filled.frame.width, 120, accuracy: 0.5)
+        XCTAssertEqual(filled.frame.height, bar.bounds.height)
+        XCTAssertEqual(filled.style.backgroundColor, Colors.hex(bar.tintColor, in: bar.traitCollection))
+        XCTAssertEqual(filled.style.borderRadius, [bar.bounds.height / 2])
+
+        // More progress makes the same wireframe wider.
+        bar.setProgress(0.8, animated: false)
+        let more = try read(bar, with: reader)
+        XCTAssertEqual(try XCTUnwrap(more.number), 0.8, accuracy: 0.001)
+        XCTAssertEqual(more.children.map(\.id), [track.id, filled.id])
+        XCTAssertEqual(more.children[1].frame.width, 240, accuracy: 0.5)
+    }
+
+    func testAProgressBarWithNoProgressIsItsTrack() throws {
+        let bar = bar(0)
+        show(bar)
+        let node = try read(bar)
+        XCTAssertEqual(node.number, 0)
+        XCTAssertEqual(node.children.count, 1)
+        XCTAssertEqual(node.children[0].frame.width, 300)
+    }
+
+    func testAProgressBarsOwnColorsAndItsBarStyle() throws {
+        let bar = bar(0.5, style: .bar)
+        bar.progressTintColor = UIColor(red: 1, green: 0, blue: 0, alpha: 1)
+        bar.trackTintColor = UIColor(red: 0, green: 1, blue: 0, alpha: 1)
+        show(bar)
+        let node = try read(bar)
+        XCTAssertEqual(node.children.map(\.style.backgroundColor), ["#00ff00", "#ff0000"])
+        // The bar style has square ends.
+        XCTAssertEqual(node.children.map(\.style.borderRadius), [nil, nil])
+    }
+
+    func testAProgressBarInTheDarkAppearanceAndFromRightToLeft() throws {
+        let dark = bar(0.4)
+        show(dark, dark: true)
+        let track = try XCTUnwrap(try read(dark).children.first)
+        XCTAssertEqual(track.style.backgroundColor, Colors.hex(.systemFill, in: UITraitCollection(userInterfaceStyle: .dark)))
+        XCTAssertNotEqual(track.style.backgroundColor, "#78788033")
+
+        // From iOS 26 the bar's parts are laid out by a view inside it, which goes by its own direction.
+        let turned = bar(0)
+        func fromTheRight(_ view: UIView) {
+            view.semanticContentAttribute = .forceRightToLeft
+            view.subviews.forEach(fromTheRight)
+        }
+        fromTheRight(turned)
+        show(turned, rightToLeft: true)
+        turned.setProgress(0.25, animated: false)
+        let node = try read(turned)
+        XCTAssertEqual(node.children.count, 2)
+        // The filled part is where the bar shows it: it begins at the right.
+        XCTAssertEqual(node.children[1].frame.width, 75, accuracy: 0.5)
+        XCTAssertEqual(node.children[1].frame.maxX, 300, accuracy: 0.5)
+    }
+
+    func testAProgressBarKeepsItsOwnStyle() throws {
+        // An app makes a bar thicker by scaling it.
+        let bar = bar(0.4)
+        bar.transform = CGAffineTransform(scaleX: 1, y: 3)
+        bar.alpha = 0.5
+        show(bar)
+        let node = try read(bar)
+        XCTAssertEqual(try XCTUnwrap(node.style.transform).scaleY, 3, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(node.style.opacity), 0.5, accuracy: 0.001)
+        XCTAssertEqual(node.children.count, 2)
+    }
+
+    func testAProgressBarWithAPictureOfTheAppsHoldsNothing() throws {
+        let bar = bar(0.4)
+        bar.progressImage = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { context in
+            UIColor.green.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }
+        show(bar)
+        let node = try read(bar)
+        // The replay draws a bar of its own, with the amount.
+        XCTAssertEqual(node.type, .progress)
+        XCTAssertEqual(try XCTUnwrap(node.number), 0.4, accuracy: 0.001)
+        XCTAssertTrue(node.children.isEmpty)
+    }
+
+    private func spinner(_ style: UIActivityIndicatorView.Style, animating: Bool = true) -> UIActivityIndicatorView {
+        let spinner = UIActivityIndicatorView(style: style)
+        spinner.frame.origin = CGPoint(x: 20, y: 100)
+        if animating { spinner.startAnimating() }
+        return spinner
+    }
+
+    /// The spokes of a spinner's drawing: where each begins and ends, its color and its width.
+    private func spokes(in picture: Node) throws -> [(from: CGPoint, to: CGPoint, color: String, width: Double)] {
+        guard case .object(let drawing)? = picture.vector, case .array(let paths)? = drawing["children"] else {
+            XCTFail("no drawing")
+            return []
+        }
+        return try paths.map { path in
+            guard case .object(let parts) = path, case .string(let data)? = parts["d"], case .string(let color)? = parts["stroke"],
+                  case .number(let width)? = parts["strokeWidth"] else { throw XCTSkip("not a line") }
+            XCTAssertEqual(parts["type"], "path")
+            XCTAssertEqual(parts["lineCap"], "round")
+            XCTAssertNil(parts["fill"])
+            let numbers = data.dropFirst().replacingOccurrences(of: "L", with: " ").split(separator: " ").compactMap { Double($0) }
+            XCTAssertEqual(numbers.count, 4)
+            return (CGPoint(x: numbers[0], y: numbers[1]), CGPoint(x: numbers[2], y: numbers[3]), color, width)
+        }
+    }
+
+    func testASpinnerHoldsADrawingOfItsSpokes() throws {
+        let spinner = spinner(.medium)
+        spinner.color = UIColor(red: 1, green: 0, blue: 0, alpha: 1)
+        show(spinner)
+        let reader = TreeReader(options: RecordOptions(), ids: IDStore(), pictures: Pictures())
+        let node = try read(spinner, with: reader)
+        XCTAssertEqual(node.type, .progress)
+        XCTAssertEqual(node.shape, "circular")
+        XCTAssertNil(node.number)
+        XCTAssertEqual(node.children.count, 1)
+        let picture = node.children[0]
+        XCTAssertEqual(picture.type, .image)
+        XCTAssertEqual(picture.frame, CGRect(x: 0, y: 0, width: 20, height: 20))
+        // Paths and no pixels.
+        XCTAssertNil(picture.src)
+        XCTAssertEqual(picture.fit, "fill")
+
+        let spokes = try spokes(in: picture)
+        XCTAssertEqual(spokes.count, 8)
+        // The one at the top is the strongest, the three behind it fade, and the rest are faint.
+        XCTAssertEqual(spokes.map(\.color), ["#ff0000d9", "#ff000045", "#ff000045", "#ff000045", "#ff000045", "#ff00006b", "#ff00008f", "#ff0000b5"])
+        XCTAssertEqual(spokes[0].from.x, 10, accuracy: 0.01)
+        XCTAssertEqual(spokes[0].to.x, 10, accuracy: 0.01)
+        XCTAssertLessThan(spokes[0].to.y, spokes[0].from.y)
+        for spoke in spokes {
+            // Around the middle of the box, and inside it with its round ends.
+            let near = hypot(spoke.from.x - 10, spoke.from.y - 10), far = hypot(spoke.to.x - 10, spoke.to.y - 10)
+            XCTAssertEqual(near, 3.3 + spoke.width / 2, accuracy: 0.02)
+            XCTAssertEqual(far, 9.95 - spoke.width / 2, accuracy: 0.02)
+            XCTAssertEqual(spoke.width, 2.65, accuracy: 0.01)
+        }
+
+        // While it turns, nothing about it changes.
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        let later = try read(spinner, with: reader)
+        XCTAssertEqual(later.children.first?.id, picture.id)
+        XCTAssertEqual(later.children.first?.vector, picture.vector)
+    }
+
+    func testASpinnersSizeItsStandardColorAndItsPlace() throws {
+        let large = spinner(.large)
+        show(large)
+        let picture = try XCTUnwrap(try read(large).children.first)
+        XCTAssertEqual(picture.frame, CGRect(x: 0, y: 0, width: 37, height: 37))
+        let spokes = try spokes(in: picture)
+        XCTAssertEqual(try XCTUnwrap(spokes.first).width, 4.1, accuracy: 0.01)
+        // The standard color lets what is behind it through, and so does each spoke.
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        XCTAssertTrue(large.color.resolvedColor(with: large.traitCollection).getRed(&red, green: &green, blue: &blue, alpha: &alpha))
+        XCTAssertEqual(spokes.first?.color, Colors.hex(red: red, green: green, blue: blue, alpha: alpha * 0.85))
+
+        // A spinner in a larger box is drawn in the middle of it.
+        let roomy = spinner(.medium)
+        roomy.frame = CGRect(x: 20, y: 200, width: 60, height: 60)
+        show(roomy)
+        XCTAssertEqual(try XCTUnwrap(try read(roomy).children.first).frame, CGRect(x: 20, y: 20, width: 20, height: 20))
+    }
+
+    func testASpinnerThatStandsStill() throws {
+        // It is hidden, as it is unless the app says otherwise.
+        let hidden = spinner(.medium, animating: false)
+        show(hidden)
+        let reader = TreeReader(options: RecordOptions(), ids: IDStore(), pictures: Pictures())
+        XCTAssertNil(try reader.view(hidden, at: hidden.frame.origin, context: .init(), collapse: false))
+
+        // One that stays on the screen is the picture it shows, and no progress: a replay turns a round progress.
+        let still = spinner(.medium, animating: false)
+        still.hidesWhenStopped = false
+        show(still)
+        let node = try read(still)
+        XCTAssertEqual(node.type, .view)
+        XCTAssertEqual(node.children.first?.type, .image)
+        XCTAssertEqual(try spokes(in: try XCTUnwrap(node.children.first)).count, 8)
+        still.startAnimating()
+        XCTAssertEqual(try read(still).type, .progress)
+    }
+
     func testAColorWellIsItsColorInARing() throws {
         let well = UIColorWell(frame: CGRect(x: 20, y: 100, width: 28, height: 28))
         well.selectedColor = .red

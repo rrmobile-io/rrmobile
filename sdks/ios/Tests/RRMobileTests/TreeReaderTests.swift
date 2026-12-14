@@ -147,12 +147,10 @@ final class TreeReaderTests: XCTestCase {
         let bar = try self.read(progress)
         XCTAssertEqual(bar.shape, "linear")
         XCTAssertEqual(bar.number, 0.5)
-        // A progress has no children yet: the replay draws one of its own.
-        XCTAssertTrue(bar.children.isEmpty)
+        // What a bar and a spinner hold is in ControlLookTests.
 
         let spinner = UIActivityIndicatorView(style: .medium)
-        spinner.hidesWhenStopped = false
-        spinner.isHidden = false
+        spinner.startAnimating()
         let circle = try self.read(spinner)
         XCTAssertEqual(circle.shape, "circular")
         XCTAssertNil(circle.number)

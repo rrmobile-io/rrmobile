@@ -139,9 +139,15 @@ enum Look {
             hasher.combine(slider.thumbTintColor)
         } else if let progress = view as? UIProgressView {
             hasher.combine(progress.progress)
+            hasher.combine(progress.progressViewStyle.rawValue)
+            hasher.combine(progress.progressTintColor)
+            hasher.combine(progress.trackTintColor)
+            hasher.combine(progress.progressImage)
+            hasher.combine(progress.trackImage)
         } else if let spinner = view as? UIActivityIndicatorView {
             hasher.combine(spinner.isAnimating)
             hasher.combine(spinner.hidesWhenStopped)
+            hasher.combine(spinner.color)
         } else if let segmented = view as? UISegmentedControl {
             // Where the segments are is in the subviews, which are taken as any other.
             hasher.combine(segmented.selectedSegmentIndex)

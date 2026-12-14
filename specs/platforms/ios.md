@@ -459,14 +459,14 @@ SwiftUI's text inputs are UIKit views on the screen. The prototype saw a `UIText
 
 SwiftUI's `Toggle`, `Slider` and `ProgressView` are UIKit views on the screen in their standard styles. The prototype saw a `UISwitch`, a `UISlider` and, for the two shapes of `ProgressView`, two views of SwiftUI's own.
 
-| Wireframe  | A UIKit view of the class                                                                                                             |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `switch`   | `UISwitch`. `checked` is `isOn`                                                                                                       |
-| `slider`   | `UISlider`, with its `value`, `minimumValue` and `maximumValue`                                                                       |
-| `progress` | `UIProgressView` or SwiftUI's own bar, with `shape` `linear`, and `UIActivityIndicatorView` or SwiftUI's own spinner, with `circular` |
+| Wireframe  | A UIKit view of the class                                                                                                                             |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `switch`   | `UISwitch`. `checked` is `isOn`                                                                                                                       |
+| `slider`   | `UISlider`, with its `value`, `minimumValue` and `maximumValue`                                                                                       |
+| `progress` | `UIProgressView` or SwiftUI's own bar, with `shape` `linear`, and `UIActivityIndicatorView` or SwiftUI's own spinner, while it turns, with `circular` |
 
 1. iOS has no checkbox and no radio button. The SDK emits neither `checkbox` nor `radio`.
-2. A `switch` and a `slider` hold what they show as their children ([controls as they look](/features/002-controls-as-they-look)), by rules 7 and 8. A `progress` is recorded with no children for now, so the replay draws a control of its own ([Controls](/format/wireframes#controls)).
+2. A `switch`, a `slider` and a `progress` hold what they show as their children ([controls as they look](/features/002-controls-as-they-look)), by rules 7, 8, 12 and 13.
 3. A control that SwiftUI draws itself, such as a `Toggle` with a style of the app's own, is recorded as what it draws: shapes, pictures and texts. It is not a control wireframe, and a change to it is a UI change, not an input event. SwiftUI says what a view is only to the accessibility tree.
 4. A UIKit control that is not enabled has `disabled: true`.
 5. A `UISegmentedControl`, which is SwiftUI's `Picker` in the segmented style, draws its track, the lines between its segments and, before iOS 26, its selected segment with stretched pictures. The SDK does not read their pixels, and leaves the pictures out. It records what the control says:
@@ -504,6 +504,20 @@ SwiftUI's `Toggle`, `Slider` and `ProgressView` are UIKit views on the screen in
     - It is no `select` input ([Inputs](#inputs), rule 6), and turning it sends no scroll event: a new place of the rows is a UI change.
 
 11. A `UIColorWell`, which is SwiftUI's `ColorPicker`, is a `view` that holds the circle in the chosen color and the white ring around it, which are views. The ring in all colors around those is a picture. The SDK leaves it out, and gives the well round corners and a `linear` gradient from its left to its right through five colors of the ring. The format has no gradient that goes around a point.
+
+12. A `UIProgressView`, which is SwiftUI's `ProgressView` in the linear style, holds its track and the part of it that is filled.
+    - Both are stretched pictures. The SDK leaves them out and records a view where each one is: the track in `trackTintColor`, or `systemFill` when the bar has none, and over it the filled part in `progressTintColor`, or the bar's tint. Both have round ends in the default style and square ends in the bar style.
+    - The filled part is where the bar shows it, also in a layout from right to left. A bar with no progress shows only its track, and holds only that.
+    - The bar keeps its own style: a bar that the app scaled to make it thicker is recorded with that transform.
+    - A bar with no value in SwiftUI is a `UIProgressView` with no progress. It is recorded with `value` 0, and stands still as on the screen.
+    - A bar that the app gave a picture of its own (`trackImage` or `progressImage`) holds nothing, so the replay draws a bar of its own with the amount.
+
+13. A `UIActivityIndicatorView`, which is SwiftUI's `ProgressView` in the circular style, is sixteen pictures that UIKit shows one after the other. The SDK reads none of them. While the spinner turns it holds one [drawing](/format/wireframes#drawings) in their place, where the pictures are:
+    - Eight spokes around the middle, each a line with round ends, in the spinner's `color`. The one at the top has 85 percent of the color's opacity, the three behind it 71, 56 and 42 percent, and the other four 27 percent, as in UIKit's pictures.
+    - UIKit has three sizes of spinner, 14, 20 and 37 points wide. Their spokes run from 2.9 to 7, from 3.3 to 9.95 and from 5.5 to 17.1 points from the middle, and are 2, 2.65 and 4.1 points wide. A spinner of another size gets the numbers of the nearest of the three, scaled to it.
+    - The drawing is the same for as long as the spinner turns. A reading one second later finds no change ([controls as they look](/features/002-controls-as-they-look), rule 4), and the spinner sends none while it turns. The replay turns it ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)).
+    - A spinner that stands still and stays on the screen (`hidesWhenStopped` is false) is a `view` that holds the same drawing, and no `progress`: a replay would turn it. A spinner that stands still and is hidden is not recorded.
+    - SwiftUI shows a spinner for the circular style also when the `ProgressView` has a value. It is recorded as the spinner it is, with no `value`.
 
 ### Scrolling
 
@@ -642,6 +656,12 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 - The web view bridge, which no prototype has run, and SwiftUI's own `WebView` of iOS 26.
 - An app with more than one scene, as on an iPad: which one is recorded.
 - Whether the API has an Objective-C form. Today it is Swift only.
-- The rules for an app's own UIKit screens: markers, what a view draws in `draw(_:)`, and a `progress` as it looks.
+- The rules for an app's own UIKit screens: markers, and what a view draws in `draw(_:)`.
+- Progress ([Controls](#controls), rules 12 and 13). The bar and the spinner were compared with the screen in the example app on iOS 18.5 and 26.5, and are covered by tests on iOS 17.5.
+  - The numbers of a spinner's spokes are the SDK's own, measured on UIKit's pictures once. A release of iOS that draws another spinner needs new ones.
+  - UIKit turns a spinner in eight steps a second, and the replay turns it smoothly, once every 1.5 seconds.
+  - The filled part of a bar is a little lighter at its top than at its bottom on the screen. It is recorded in one color.
+  - A bar that the app made taller than UIKit's own was not compared with the screen.
+  - A bar that the app animates to a new value is recorded at that value at once. A `UIProgressView` that follows a `Progress` object was not checked.
 - The performance budget ([open question 5](/open-questions)). Reading by reflection costs time on the main thread: about 20 to 25 microseconds for each item on a simulator, and 6 to 15 ms for a whole screen of the example app's shop, ten times a second while it scrolls. Reading only the hosting views that drew is not built.
 - The final package name and where the SDK is published: Swift Package Manager only, or other ways too.
