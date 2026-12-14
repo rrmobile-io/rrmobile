@@ -2,7 +2,7 @@
 
 The recorder for iOS apps and its uploader, written in Swift. Spec: [`specs/platforms/ios.md`](../../specs/platforms/ios.md) and [`specs/api/uploader.md`](../../specs/api/uploader.md).
 
-**Status: four batches of the recorder, and the uploader.** The recorder reads a screen into a meta event and a full snapshot, and records what happens after it: UI changes, touches, scrolling, typing and the keyboard. An app blocks, masks, unmasks and ignores its SwiftUI views with markers, and gives a network picture its address with one. Record plugins add events and change them. Web views are not built yet. The uploader sends what the recorder emits to a backend. iOS 17 and newer.
+**Status: four batches of the recorder, and the uploader.** The recorder reads a screen into a meta event and a full snapshot, and records what happens after it: UI changes, touches, scrolling, typing and the keyboard. An app blocks, masks, unmasks and ignores its SwiftUI views with markers, and gives a network picture its address with one. Record plugins add events and change them. A web view's pages are recorded with rrweb, inside the page. The uploader sends what the recorder emits to a backend. iOS 17 and newer.
 
 The Swift package has two library products, as the Android SDK has two modules:
 
@@ -31,6 +31,7 @@ Both have one version number and are released together.
 | App lifecycle             | A lifecycle event when the app goes to the background and when it returns, and a checkout after the return. The UI is not read in the background                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `RRMobileUploader`        | Every call and option of the [uploader spec](../../specs/api/uploader.md): the recording ID, numbered events, the recording's metadata, a WebSocket with POST behind it, the queue and its limit, a new recording after a long time in the background, and `allowedRedirects`. It stores and sends no cookie. It asks iOS for background time to send what waits                                                                                                                                                                                                                                              |
 | Record plugins            | A plugin's `observer` adds plugin events to the recording, and its `eventProcessor` sees every event before `emit`, after masking. A name that starts with `rrmobile/` is refused                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Web views                 | `RRMobile.recordWebView` records the pages a `WKWebView` shows, for the origins the app lists: the SDK's script loads rrweb in the page, with the recording's privacy rules, and the page's events are carried in the recording. `RRWebView` and the SwiftUI view `RecordedWebView` call it for themselves. A web view on any other page, and one inside a blocked view, is a placeholder                                                                                                                                                                                                                     |
 | `RRMobile.recordedEvents` | The events as an async sequence, next to `record`. Asking for the first event starts the recording, and leaving the loop or cancelling its task stops it. No event is dropped for a slow loop                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Options                   | `errorHandler`, `includePii`, `emitQueue`, `checkoutEveryNth`, `checkoutEveryNms`, `sampling`, `plugins`, and the privacy options above. `RecordOptions` and `Sampling` take each as a labelled argument                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `PrivacyInfo.xcprivacy`   | A privacy manifest in each product                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -38,7 +39,7 @@ Both have one version number and are released together.
 ## Not built yet
 
 - Markers for an app's own UIKit views. A UIKit view is blocked, masked and ignored by its `accessibilityIdentifier` and a selector.
-- Web views.
+- SwiftUI's own `WebView` of iOS 26. A `WKWebView` is recorded.
 - A module that reads a picture's address from an image library by itself. Today a network picture needs `rrImageUrl`.
 - What the uploader spec leaves for later: a queue on disk, compression, and sending only on an unmetered network.
 
@@ -60,6 +61,18 @@ RRMobile.addCustomEvent("checkout-started", payload: ["cartSize": 3])
 
 stop()
 ```
+
+A web view's pages are recorded when the app lists their origins, before the web view loads the first one:
+
+```swift
+import WebKit
+
+let webView = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+RRMobile.recordWebView(webView, options: WebViewOptions(allowedOrigins: ["https://shop.example.com"]))
+webView.load(URLRequest(url: URL(string: "https://shop.example.com/cart")!))
+```
+
+The page loads rrweb's record build from rrweb's CDN unless `scriptUrl` and `scriptIntegrity` name another place ([Web views](../../specs/api/web-views.md)).
 
 The options are the first argument, each one a labelled argument with a default:
 
@@ -128,6 +141,7 @@ Sources/RRMobile/
   RRMobile.swift          the public calls, and the events as an async sequence
   RecordOptions.swift     the options, a record plugin, and the small types they use
   Markers.swift           the markers: block, mask, unmask, ignore, identifier, image URL
+  WebViews.swift          recordWebView, its options and handle, RRWebView and RecordedWebView
   Event.swift             an event and its JSON
   PrivacyInfo.xcprivacy   the privacy manifest
   Internal/
@@ -143,6 +157,10 @@ Sources/RRMobile/
     Blur.swift            a material, glass and the views UIKit blurs with: the strength of the blur and its color
     Pictures.swift        the PNG of a small one-color picture, and path data
     Privacy.swift         masking, and the URL of a network picture
+    WebViewRegistry.swift the recorded web views, and the bridge to their pages
+    WebPageScript.swift   the script that runs in a recorded page and starts rrweb there
+    WebPages.swift        the options a page takes, and the image addresses in a page's events
+    WebOrigins.swift      the list of origins a web view records
     Wireframe.swift       a wireframe and how it is written
     Colors.swift, IDStore.swift, Meta.swift
 Sources/RRMobileUploader/

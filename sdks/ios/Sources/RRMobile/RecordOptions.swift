@@ -57,6 +57,8 @@ public enum RRMobileError: Error, Sendable, Equatable, CustomStringConvertible {
     case unreadableSystem(String)
     /// A plugin's name starts with `rrmobile/`, which is the recorder's own. The plugin was left out.
     case reservedPluginName(String)
+    /// A web view cannot be recorded as asked, or a recorded page reported that something failed.
+    case webView(String)
 
     public var description: String {
         switch self {
@@ -66,6 +68,7 @@ public enum RRMobileError: Error, Sendable, Equatable, CustomStringConvertible {
         case .readFailed(let text): return "rrmobile: the UI could not be read: \(text)"
         case .unreadableSystem(let text): return "rrmobile: this iOS release cannot be read: \(text)"
         case .reservedPluginName(let name): return "rrmobile: plugin names that start with rrmobile/ are reserved: \(name)"
+        case .webView(let text): return "rrmobile: web view: \(text)"
         }
     }
 }

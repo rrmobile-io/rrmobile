@@ -36,7 +36,7 @@ Until Android Views are built, a View inside a Compose screen is recorded as a p
 | --------- | -------------------------------------------------------------------------------------------- |
 | SwiftUI   | Tested on simulators of iOS 17.5, 18.5 and 26.5. Not checked on a device yet                 |
 | UIKit     | The UIKit views SwiftUI puts on the screen are recorded. An app's own UIKit screens: pending |
-| Web pages | Not built yet. A web view is recorded as a placeholder of its size                           |
+| Web pages | Pages inside a `WKWebView` are recorded with rrweb ([Web views](/features/004-web-views))    |
 
 SwiftUI has no public tree of views. The SDK reads what each SwiftUI screen last drew, and the UIKit views among it ([iOS](/platforms/ios#how-a-screen-is-read)). It records the screen, what changes on it, touches, scrolling, typing and the keyboard, and its uploader sends the events to a backend. A SwiftUI view is blocked, masked, unmasked or ignored with a modifier ([Markers](/platforms/ios#markers)).
 

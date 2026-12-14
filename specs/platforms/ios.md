@@ -566,7 +566,7 @@ A view that carries SwiftUI's `privacySensitive()` is masked as if it carried `r
 
 ### Web views
 
-[Web views](/api/web-views) in Swift. [Feature 004](/features/004-web-views) has the rules. No prototype has run this part yet.
+[Web views](/api/web-views) in Swift. [Feature 004](/features/004-web-views) has the rules.
 
 ```swift
 let handle = RRMobile.recordWebView(
@@ -578,12 +578,24 @@ handle.stop()
 ```
 
 1. `recordWebView` takes a `WKWebView` and is bound to the main actor. It is called before the web view loads the page to record. A page that was already loaded is recorded from the next one.
-2. The SDK adds a `WKUserScript` that runs at the start of each document, in every frame. `WKWebView` cannot limit a script to some origins, so the script first compares its document's origin with `allowedOrigins` and does nothing in any other document.
-3. The bridge is a `WKScriptMessageHandler`. WebKit tells the SDK the origin of the frame each message comes from, which a page cannot forge. The SDK drops every message from an origin that is not listed, and accepts events only from the top frame.
-4. Neither replaces the app's navigation delegate or UI delegate.
-5. When the SDK reads the UI, it reads the URL of each recorded web view. A URL whose origin is not listed means the page left.
-6. `RRWebView` is a `WKWebView` that records its own pages, and `RecordedWebView` is a SwiftUI view that shows one.
-7. A page loaded from a string with no base URL, or from a file, has no origin that can be listed. An app gives such a page a base URL of a listed origin.
+2. The SDK adds a `WKUserScript` that runs at the start of each document, in every frame, in the page's own content world: rrweb is loaded by a `<script>` element of the page and runs there. `WKWebView` cannot limit a script to some origins, so the script first compares its document's origin with `allowedOrigins` and does nothing in any other document.
+3. The bridge is two script message handlers that the SDK adds to the web view's `WKUserContentController`, named `rrmobileBridge` and `rrmobileEvents`. WebKit tells the SDK the origin of the frame each message comes from, which a page cannot forge. The SDK drops every message from an origin that is not listed, and accepts events only from the top frame.
+4. The page sends its events and errors to `rrmobileEvents`, which answers nothing. The SDK never evaluates JavaScript in a page. To tell a page that a recording started or stopped, it answers a message: the script asks `rrmobileBridge` what to do when its document starts and after each answer, and the SDK answers when it has something to say. That handler is a `WKScriptMessageHandlerWithReply`.
+5. The SDK answers a frame of another listed origin with the options only while the top frame's page is recorded, and only when every page around the frame is of a listed origin: a frame's rrweb hands its events to the page around it. The script reads those origins from `location.ancestorOrigins`, which WebKit fills in, and does nothing in a frame that has a page of another origin around it. A frame of the page's own origin sends no message: it follows the script of the page around it, whose rrweb records it.
+6. Neither the script nor the handlers replace the app's navigation delegate or UI delegate.
+7. Web views that share a `WKWebViewConfiguration` share its content controller. The SDK adds its handlers to a content controller once, and one script that lists the origins of all its recorded web views. Each web view's messages are still held to its own list, so a web view records only the origins it lists.
+8. WebKit takes all user scripts off a content controller or none. When the SDK stops recording a web view, it takes all of them off and adds the app's own again, in their order. It takes its handlers off when no web view of that content controller is recorded any more. An app that takes all scripts or all message handlers off a content controller takes the SDK's off too.
+9. Each time the SDK looks at the UI, it reads the URL of each recorded web view. A URL whose origin is not listed means the page left. From then until a page of a listed origin starts in the web view, or its URL has a listed origin again, the SDK takes no event from it, so a page that is still on the screen while the next one loads does not come back into the recording.
+10. A web view that is let go of left, as one that is destroyed does on Android. The SDK holds a recorded web view weakly.
+11. A recorded web view inside a blocked view is not recorded: it is inside the placeholder, and the SDK drops its page's events. The block is `rrBlock()` around it in SwiftUI, or a `blockSelector` that matches the identifier of a view around it. The events of a web view wait until a reading of the UI has said whether it is blocked, at most 2,000 of them.
+12. `RRWebView` is a `WKWebView` that records its own pages. Its initializer takes a `WebViewOptions`, and it is `open`, so an app can extend it. One that comes from a storyboard has no options and records nothing. `RecordedWebView` is a SwiftUI view that shows a `WKWebView` and records it. It takes `options`, and four closures: `factory` creates the web view, `onCreated` is called once its pages are recorded, where the app loads the first page, `update` is called when SwiftUI updates the view, and `onRelease` when SwiftUI lets go of it, after the recording of its pages stopped.
+13. A page loaded from a string with no base URL, or from a file, has no origin that can be listed. An app gives such a page a base URL of a listed origin.
+14. An error of a web view is reported as `RRMobileError.webView`: a call that cannot be followed, and what a page's script reports, such as a script that did not load. A page reports the same error once in a recording.
+15. A regular expression reaches the page as its pattern and flags. The options of an `NSRegularExpression` that JavaScript has become flags: case insensitive `i`, anchors that match lines `m`, a dot that matches line separators `s`. Flags written at the very start of the pattern, such as `(?i)`, become flags too. Any other pattern that JavaScript cannot read masks the page ([Privacy in a page](/api/web-views#privacy-in-a-page), rule 5).
+16. A `web` wireframe has the box of the `WKWebView`, and the SDK reads nothing inside it.
+17. SwiftUI's own `WebView` of iOS 26 is not a `WKWebView` the app holds. It is not recorded, and stays a placeholder labelled `web`.
+
+The example app's pages were replayed from simulators with iOS 17.5, 18.5 and 26.5, with rrweb loaded from its CDN: a page loaded from a string with a frame of its own origin, and https://example.com.
 
 ### Meta event
 
@@ -662,7 +674,13 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
   - The description is asked for on the main thread, once for each drawing. What it costs on a screen with many such texts, or with a `Canvas` that redraws, was not measured.
   - Whether App Review accepts reading a `debugDescription` of an object of Apple's was not asked.
 - The edge of a scrolling view over a page that is not white or black ([Blur](#blur), rule 11), and an edge at the side of a scrolling view, as on an iPad.
-- The web view bridge, which no prototype has run, and SwiftUI's own `WebView` of iOS 26.
+- Web views ([Web views](#web-views)):
+  - SwiftUI's own `WebView` of iOS 26 is not recorded (rule 17).
+  - A frame of another listed origin (rule 5) was not run on iOS. The tests have a frame of the page's own origin and a frame of no listed origin.
+  - A page that is zoomed, by two fingers or by iOS when an input with small text gets the focus, is replayed at its own size. rrweb records no zoom, and the SDK does not read the web view's.
+  - A web view that lies under a bar or the home indicator lays its page out in the part that is not covered. The `web` wireframe has the whole box (rule 16), so a page that sizes itself by the height of its viewport is replayed a few points off.
+  - A web view that is no longer blocked, or whose URL is listed again after a link that did not load, has no snapshot in the recording to build on: the SDK asks a page for none ([feature 004](/features/004-web-views), rule 10). Its page is replayed from its next snapshot, which is its next checkout or its next page.
+  - An app that has a message handler named `rrmobileBridge` or `rrmobileEvents` of its own cannot record that web view. WebKit does not say which names are taken, and stops the app when a name is added twice.
 - An app with more than one scene, as on an iPad: which one is recorded.
 - Whether the API has an Objective-C form. Today it is Swift only.
 - The rules for an app's own UIKit screens: markers, and what a view draws in `draw(_:)`.

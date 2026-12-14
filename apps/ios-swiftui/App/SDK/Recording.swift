@@ -1,6 +1,7 @@
 import RRMobile
 import RRMobileUploader
 import SwiftUI
+import WebKit
 
 /// The only file that talks to the iOS SDK in `sdks/ios`: the recorder and the uploader.
 ///
@@ -23,6 +24,19 @@ nonisolated enum Recording {
 
     /// Made up. The collector service stores which key a recording used and does not check it.
     private static let publicAPIKey = "public_key_ios_swiftui"
+
+    /// The origin the bundled page of PLC-03 is given as its base URL, so that the recorder can list it.
+    /// The name is made up, and nothing is loaded from it.
+    static let pageOrigin = "https://catalog.rrmobile.example"
+
+    /// The real website of PLC-10, loaded from the network.
+    static let website = "https://example.com"
+
+    /// Records the pages a web view shows, with rrweb inside the page, when they are of this origin.
+    /// A page of any other origin is not recorded. Call it before the web view loads its first page.
+    @MainActor static func recordPages(of webView: WKWebView, origin: String) {
+        RRMobile.recordWebView(webView, options: WebViewOptions(allowedOrigins: [origin]))
+    }
 
     @MainActor static var statusText: String {
         let state = RecordingState.shared

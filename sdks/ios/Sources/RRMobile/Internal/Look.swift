@@ -1,4 +1,5 @@
 import UIKit
+import WebKit
 
 /// A cheap look at the UI that says whether anything may have changed since the last one
 /// (specs/platforms/ios.md#how-the-ui-is-observed). It reads no display list: for a hosting view it
@@ -170,6 +171,8 @@ enum Look {
         if let control = view as? UIControl { hasher.combine(control.state.rawValue) }
         hasher.combine(view.tintColor)
 
+        // Nothing inside a web view is read: it is a placeholder, or its page records itself.
+        if view is WKWebView { return }
         for sub in view.subviews { add(sub, to: &hasher) }
     }
 

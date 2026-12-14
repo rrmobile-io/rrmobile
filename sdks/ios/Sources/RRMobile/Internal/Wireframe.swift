@@ -213,6 +213,8 @@ final class Node: @unchecked Sendable {
     /// For one of a marker's two views while the UI is read. It is no wireframe, and is gone before
     /// the reading is handed on.
     var edge: MarkerView?
+    /// For a `web` wireframe: the web view it stands for.
+    var webKey: ObjectIdentifier?
 
     /// True for a UIKit view that draws nothing itself. It is no wireframe: what it holds is recorded in
     /// the view around it. Set while the UI is read, and gone before the reading is handed on.

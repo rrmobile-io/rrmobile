@@ -40,6 +40,11 @@ final class Recorder: @unchecked Sendable {
         var pipeline: Pipeline?
         /// What stops each plugin's observer.
         var pluginStops: [RecordPlugin.Stop] = []
+        /// The pages of the recorded web views (feature 004).
+        lazy var webPages = WebPages(transform: options.transformImageUrlFn)
+        // Used on the main thread only.
+        /// The recording's options as a recorded page takes them.
+        lazy var pageOptions = WebPageOptions.options(options)
 
         init(token: Int, options: RecordOptions, emit: @escaping @Sendable (Event, Bool) -> Void, onStop: (@Sendable () -> Void)?) {
             self.token = token
@@ -111,6 +116,7 @@ final class Recorder: @unchecked Sendable {
             return self.tick(started)
         }
         started.watcher = watcher
+        WebViewRegistry.shared.recordingStarted(started)
         snapshot(started, isCheckout: false)
         watcher.start()
         return StopHandle(token: started.token)
@@ -266,6 +272,7 @@ final class Recorder: @unchecked Sendable {
             stopping.observers = []
             stopping.watcher?.stop()
             stopping.touches?.detachAll()
+            WebViewRegistry.shared.recordingStopped(stopping)
         }
     }
 
@@ -330,6 +337,8 @@ final class Recorder: @unchecked Sendable {
         let meta = Meta.data(screenName: name, size: key.bounds.size, window: key, includePii: recording.options.includePii)
         let timestamp = Recorder.now()
         queue.async { recording.pipeline?.snapshot(root, meta: meta, timestamp: timestamp, isCheckout: isCheckout) }
+        // After the UI it read, so a web view's events follow its wireframe.
+        WebViewRegistry.shared.afterRead(recording, found: recording.reader.webViews)
         recording.watcher?.poke()
     }
 
@@ -365,11 +374,13 @@ final class Recorder: @unchecked Sendable {
         if signature == recording.signature {
             // Nothing drew. The queue may still hold back a scroll position or a slider's value.
             queue.async { recording.pipeline?.tick(timestamp: timestamp) }
+            WebViewRegistry.shared.afterLook(recording)
             return waiting
         }
         guard let root = read(recording, key: key, windows: windows) else { return true }
         recording.signature = signature
         queue.async { recording.pipeline?.update(root, timestamp: timestamp) }
+        WebViewRegistry.shared.afterRead(recording, found: recording.reader.webViews)
         return true
     }
 
@@ -432,6 +443,35 @@ final class Recorder: @unchecked Sendable {
         return String(describing: type(of: front))
     }
 
+    // MARK: Web views
+
+    /// Main thread. An event of the page of the web view whose wireframe has this `id`, as the message
+    /// the page sent (feature 004).
+    func webEvent(_ recording: Session, id: Int, message: String, timestamp: Int64) {
+        queue.async {
+            guard let payload = recording.webPages.event(id: id, message: message) else { return }
+            recording.pipeline?.extra(Recorder.web(payload, timestamp))
+        }
+    }
+
+    /// Main thread. The page of the web view whose wireframe has this `id` is no longer recorded.
+    func webLeft(_ recording: Session, id: Int) {
+        let timestamp = Recorder.now()
+        queue.async { recording.pipeline?.extra(Recorder.web(recording.webPages.left(id: id), timestamp)) }
+    }
+
+    /// A web page event: a plugin event, which does not count towards a checkout (specs/format/events.md#web-pages).
+    private static func web(_ payload: JSONValue, _ timestamp: Int64) -> Event {
+        Event(type: 6, data: ["plugin": .string(WebPages.plugin), "payload": payload], timestamp: timestamp)
+    }
+
+    /// Main thread. A web view became recorded or stopped being, so its wireframe changed: the UI is read again.
+    func webViewsChanged(_ recording: Session) {
+        guard isActive(recording) else { return }
+        recording.signature = nil
+        recording.watcher?.poke()
+    }
+
     // MARK: Delivery
 
     private func isActive(_ recording: Session) -> Bool {
@@ -457,7 +497,7 @@ final class Recorder: @unchecked Sendable {
         }
     }
 
-    private func report(_ error: any Error, in recording: Session) {
+    func report(_ error: any Error, in recording: Session) {
         guard let handler = recording.options.errorHandler else { return }
         queue.async { handler(error) }
     }

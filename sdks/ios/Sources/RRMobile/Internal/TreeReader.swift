@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WebKit
 
 struct ReadFailure: Error {
     /// True when the UI is kept in a form the SDK does not know, which reading again cannot change.
@@ -81,6 +82,7 @@ final class TreeReader {
         screenScale = key.screen.scale
         let root = Node(id: IDStore.root, type: .root, frame: CGRect(origin: .zero, size: key.bounds.size))
         reading += 1
+        webViews.removeAll(keepingCapacity: true)
         defer {
             ids.endReading()
             // What was not read this time is gone from its scrolling view.
@@ -123,6 +125,7 @@ final class TreeReader {
             if options.blockSelector.contains(where: { $0.matches(identifier) }) {
                 node.type = .placeholder
                 node.label = "blocked"
+                blockWebViews(in: view)
                 return node
             }
             if !unmaskedItself, options.maskTextSelector.contains(where: { $0.matches(identifier) }) { context.mask = true }
@@ -130,6 +133,14 @@ final class TreeReader {
             node.identifier = identifier
         }
 
+        if let webView = view as? WKWebView, WebViewRegistry.shared.isRecorded(webView) {
+            // Its pages are recorded (feature 004). The page is drawn where the web view is.
+            let key = ObjectIdentifier(webView)
+            if webViews[key] == nil { webViews[key] = false }
+            node.type = .web
+            node.webKey = key
+            return node
+        }
         if let label = TreeReader.placeholderLabel(for: view) {
             node.type = .placeholder
             node.label = label
@@ -380,6 +391,9 @@ final class TreeReader {
 
     private var kept: [Int: Kept] = [:]
     private var reading = 0
+    /// The recorded web views the last reading found, and whether each one is in a blocked view. A web
+    /// view's `id` is the one its `web` wireframe has, and its page's events carry.
+    private(set) var webViews: [ObjectIdentifier: Bool] = [:]
 
     /// How far a place may be off, in points, and still count as the same place. A scrolling view moves
     /// by a pixel at least, which is a third of a point on most iPhones.
@@ -1319,8 +1333,10 @@ final class TreeReader {
         }
 
         if blocks {
-            // Nothing of a blocked view is read.
-            at = found.map { $0 + 1 } ?? limit
+            // Nothing of a blocked view is read. The pages of recorded web views in it are not recorded either.
+            let skipped = found.map { $0 + 1 } ?? limit
+            if at < skipped { blockWebViews(in: run.items[at..<skipped]) }
+            at = skipped
             guard edge.frame.width > 0, edge.frame.height > 0 else { return }
             let node = Node(id: ids.id(for: edge.view), type: .placeholder, frame: edge.frame)
             node.label = "blocked"
@@ -1408,6 +1424,7 @@ final class TreeReader {
             ignores = options.ignoreSelector.contains { $0.matches(given) }
         }
         if blocks {
+            for node in nodes { each(node) { if let key = $0.webKey { webViews[key] = true } } }
             guard edge.frame.width > 0, edge.frame.height > 0 else { return [] }
             let node = Node(id: ids.id(for: edge.view), type: .placeholder, frame: edge.frame)
             node.label = "blocked"
@@ -1424,6 +1441,36 @@ final class TreeReader {
             }
         }
         return nodes
+    }
+
+    // MARK: Web views
+
+    /// Notes every recorded web view in a blocked view as blocked: its pages are not recorded (feature 004).
+    private func blockWebViews(in view: UIView) {
+        for webView in WebViewRegistry.shared.recorded where webView.isDescendant(of: view) {
+            webViews[ObjectIdentifier(webView)] = true
+        }
+    }
+
+    /// The same for the items of a display list that a block marker hides, which are not read.
+    private func blockWebViews(in items: ArraySlice<Any>, depth: Int = 0) {
+        guard depth < 32, !WebViewRegistry.shared.recorded.isEmpty else { return }
+        for item in items {
+            guard let value = Reflect.child(item, SwiftUINames.value) else { continue }
+            let (caseName, payload) = Reflect.enumCase(value)
+            guard let payload else { continue }
+            switch caseName {
+            case SwiftUINames.content:
+                guard let contentValue = Reflect.child(payload, SwiftUINames.value) else { continue }
+                let (kind, inner) = Reflect.enumCase(contentValue)
+                if kind == "platformView", let inner, let view = Reflect.child(inner, "platformView") as? UIView { blockWebViews(in: view) }
+            case SwiftUINames.effect:
+                guard let list = Reflect.child(payload, ".1"), let inner = Reflect.child(list, SwiftUINames.items) else { continue }
+                blockWebViews(in: Mirror(reflecting: inner).children.map(\.value)[...], depth: depth + 1)
+            default:
+                continue
+            }
+        }
     }
 
     // MARK: Items

@@ -48,10 +48,11 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'A small picture drawn in one color, such as most icons, with its pixels: SwiftUI keeps no path for it.',
       'A picture from the network by its URL, when you mark the view with it. You can change the URL, or keep it out, before it is recorded.',
       'Taps, scrolling, input values (masked by default), the keyboard, screen names and your own custom events.',
+      'Web pages inside the web views you choose, recorded with rrweb in the page, for the origins you list.',
     ],
     doesNot: [
       'Screenshots or video of the screen, or the pixels of any picture that is not a small one-color one. A picture with no URL is an empty box of its size.',
-      'Web pages inside a web view, and what an app draws in a Canvas, until the SDK records them. They are labelled placeholders.',
+      'What an app draws in a Canvas, until the SDK records it. It is a labelled placeholder.',
       'What a user types, unless you unmask it.',
     ],
     note: 'The SDK is being built, and its example app records with it in simulators. It has not been checked on a device, and nothing is published yet.',
