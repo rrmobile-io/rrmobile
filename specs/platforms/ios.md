@@ -20,7 +20,7 @@ order: 2
 
 The iOS SDK records SwiftUI and UIKit in one SDK ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)). The rules below are for SwiftUI, and for the UIKit views that SwiftUI itself puts on the screen. The rules for an app's own UIKit screens are not written yet.
 
-This page is what the SDK is built to. Reading a screen into a full snapshot, recording what happens after it (UI changes, touches, scrolling, typing, the keyboard), the lifecycle events, the markers and identifiers for SwiftUI views, the image URL marker, record plugins, the events as an async sequence, and the uploader are built; the rest is not built yet. The parts that no prototype has shown say so.
+This page is what the SDK is built to. Reading a screen into a full snapshot, recording what happens after it (UI changes, touches, scrolling, typing, the keyboard), the lifecycle events, the markers and identifiers for SwiftUI views, the image URL marker, record plugins, the events as an async sequence, blur, and the uploader are built; the rest is not built yet. The parts that no prototype has shown say so.
 
 ## Rules
 
@@ -34,7 +34,7 @@ This page is what the SDK is built to. Reading a screen into a full snapshot, re
 SwiftUI has no public tree of views. The SDK reads two things.
 
 1. **The tree of UIKit views** in each of the app's windows. It is public. Every app has one: SwiftUI builds its bars, lists, scrolling views, text fields and most of its controls from UIKit views.
-2. **SwiftUI's display list**: the list each SwiftUI hosting view keeps of what it last drew. It holds every text, shape, color and picture in draw order, each with its box, and the effects around them: clip, opacity, rotation, scale and shadow.
+2. **SwiftUI's display list**: the list each SwiftUI hosting view keeps of what it last drew. It holds every text, shape, color and picture in draw order, each with its box, and the effects around them: clip, opacity, rotation, scale, shadow and blur.
 3. SwiftUI does not hand its display list out. The SDK reads it with Swift's reflection (`Mirror`), by the names of stored properties. It calls no private function and no private selector.
 4. Each hosting view has a display list of its own: the root of a window, each level of a `NavigationStack`, a sheet, each row of a `List`, each item of a toolbar. The SDK walks the UIKit views. Where it meets a hosting view it reads that view's display list, and where the display list holds a UIKit view it carries on with that view. A hosting view is known by its class: SwiftUI's hosting view, or a class that comes from it.
 5. The display list holds decoded pictures. The SDK reads a picture's size and tint. It reads the pixels of a small one-color picture only ([Images](#images)), and MUST NOT read those of any other.
@@ -332,7 +332,10 @@ SwiftUI draws a background as an item of its own, not as a property of a view. T
 | Rotation and scale                                                | A `view` with `transform`. A move is recorded in `x` and `y`                                       |
 | A shadow                                                          | `shadow` on the shape it holds, or `textShadow` on the text it holds                               |
 | What `Canvas` draws, and anything else SwiftUI hands its renderer | A placeholder labelled `drawing`                                                                   |
-| Blur, a blend mode, turning in three dimensions                   | Not recorded ([Not recorded in v1](/format/wireframes#not-recorded-in-v1)). What it holds still is |
+| A material                                                        | A `view` with `backdropBlur` and `backgroundColor`. See [Blur](#blur)                              |
+| A blur, as `blur(radius:)` draws                                  | A `view` with `blur` that holds what is blurred. See [Blur](#blur)                                 |
+| A shape drawn as glass, from iOS 26                               | A `view` with `backdropBlur`, `backgroundColor` and `borderRadius`. See [Blur](#blur)              |
+| A blend mode, turning in three dimensions                         | Not recorded ([Not recorded in v1](/format/wireframes#not-recorded-in-v1)). What it holds still is |
 
 5. SwiftUI says what shadow it draws, so the SDK records `shadow` and never `elevation`.
 6. A shape's path is read from SwiftUI's `Path` value with its public API.
@@ -365,16 +368,17 @@ A prototype made these PNGs on iOS 17.5, 18.5 and 26.5, from SwiftUI symbols, fr
 
 The UIKit views that SwiftUI puts on the screen, and the views inside them, are read from the tree of views.
 
-| UIKit view                                                          | Recorded as                                                                                                            |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `UILabel`, and a `UITextView` that cannot be edited                 | `text`                                                                                                                 |
-| `UIImageView`                                                       | `image`                                                                                                                |
-| `UITextField`, and a `UITextView` that can be edited                | `input`. See [Inputs](#inputs)                                                                                         |
-| `UISwitch`, `UISlider`, `UIProgressView`, `UIActivityIndicatorView` | A control. See [Controls](#controls)                                                                                   |
-| `UIScrollView`                                                      | A scrolling `view`. See [Scrolling](#scrolling)                                                                        |
-| `WKWebView`                                                         | `web` when its pages are recorded, otherwise a placeholder labelled `web`                                              |
-| A hosting view                                                      | Its display list                                                                                                       |
-| Any other view                                                      | A `view`, with what its layer says: background color, corner radius, border, opacity, clip, shadow, rotation and scale |
+| UIKit view                                                             | Recorded as                                                                                                            |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `UILabel`, and a `UITextView` that cannot be edited                    | `text`                                                                                                                 |
+| `UIImageView`                                                          | `image`                                                                                                                |
+| `UITextField`, and a `UITextView` that can be edited                   | `input`. See [Inputs](#inputs)                                                                                         |
+| `UISwitch`, `UISlider`, `UIProgressView`, `UIActivityIndicatorView`    | A control. See [Controls](#controls)                                                                                   |
+| `UIScrollView`                                                         | A scrolling `view`. See [Scrolling](#scrolling)                                                                        |
+| `UIVisualEffectView` that blurs, and the views UIKit itself blurs with | A `view` with `backdropBlur`. See [Blur](#blur)                                                                        |
+| `WKWebView`                                                            | `web` when its pages are recorded, otherwise a placeholder labelled `web`                                              |
+| A hosting view                                                         | Its display list                                                                                                       |
+| Any other view                                                         | A `view`, with what its layer says: background color, corner radius, border, opacity, clip, shadow, rotation and scale |
 
 1. A view that is hidden, fully transparent or without size is left out together with everything inside it.
 2. A view that paints nothing and has no children is left out. A view that paints nothing, does not scroll, has no identifier and is not a disabled control is no wireframe, whatever it holds: its children are recorded in the view around it, where they are on the screen ([What is recorded](/format/wireframes#what-is-recorded)). UIKit keeps a screen in such views, and keeps two screens in one while one takes the place of the other. A screen that was the only child of a wireframe at one moment and one of two at the next would change its parent, and be removed and added again.
@@ -383,6 +387,25 @@ The UIKit views that SwiftUI puts on the screen, and the views inside them, are 
 5. A view whose layer is blended into what is under it with a compositing filter, such as the view that cuts a hole in the tab bar of iOS 26, is left out together with everything inside it. It shows nothing of its own.
 6. From iOS 26 a view's corners can be rounded without its layer's corner radius. There the SDK reads each corner with the view's `effectiveRadius(corner:)`.
 7. Rounded corners are recorded only on a view that has a background or a border, or that clips.
+
+### Blur
+
+A view that blurs is recorded with the strength of its blur ([feature 006](/features/006-blur)). The SDK reads what SwiftUI and UIKit say about the view, and no pixel of it or of the screen.
+
+1. SwiftUI's display list holds a material as an item of its own, with the filters it draws what is behind it through. The SDK records `backdropBlur` as twice the radius of the blur among them. A material that fills the shape it is clipped to is one wireframe, with the shape's `borderRadius`.
+2. A material also changes the luminance of what is behind it: a curve moves every luminance towards its own values by an amount, and a brightness is added. The SDK records that as one `backgroundColor` drawn over the blur: a gray of the mean of the curve's values plus the brightness divided by the amount, as opaque as the amount. For the regular material this gives white at 75% in the light appearance, `#ffffffbf`, and `#282828bf` in the dark one.
+3. A material whose blur the SDK cannot read is recorded with the radius of the regular material, 29.5 points. One whose curve it cannot read has no `backgroundColor`.
+4. A view with `blur(radius:)` is a `view` with `blur`, twice the radius, that holds what is blurred. A radius of 0 is no blur.
+5. A `UIVisualEffectView` whose `effect` is a `UIBlurEffect` is recorded with `backdropBlur` 59, twice the radius of SwiftUI's regular material, and the `backgroundColor` of rule 2 for its light or dark appearance. UIKit does not say which material the effect is, or how strong.
+6. The navigation bar and the tab bar of iOS 17 and 18 draw their background in a `UIVisualEffectView` with no `effect`. It is recorded as in rule 5 while it holds a view whose layer has filters and a class name that ends in `BackdropLayer`.
+7. An effect view with no effect and no such layer, and one whose effect only makes its content vibrant, does not blur and gets no `backdropBlur`.
+8. Glass, from iOS 26, is recorded with `backdropBlur` 12 and the `backgroundColor` `#ffffff99` in the light appearance and `#33333399` in the dark one. It is a `UIVisualEffectView` whose `effect` is a `UIGlassEffect`, a shape that SwiftUI's display list holds in a glass style, as `glassEffect()` draws, with the `borderRadius` of that shape, or one of UIKit's own views of rule 10.
+9. UIKit gives the views of a bar a dark appearance while dark content is under the bar, and draws the bar's glass and the glyphs on it as the window is. The SDK records the glass of a bar, and the pictures on it, in the window's appearance. The glass of a bar is a capsule where its view gives no corners.
+10. From iOS 26 UIKit blurs with views of its own that have no public description. The SDK knows them by the name of their class: `_UINavigationBarPlatterGlassView`, the glass behind the buttons of a navigation bar, `_UITabBarPlatterView`, the glass of a tab bar, and `ScrollEdgeEffectView`, the edge of a scrolling view under a bar. The names are kept in one place in its code, with the iOS release they were tested on, 26.5. A release that names them differently records them as plain views, with no blur, and reports nothing.
+11. The edge of a scrolling view is a `view` with a `backgroundGradient`: a color that is whole over the first 55% of the edge, counted from the bar, and gone at 80%. Where UIKit lightens the edge it draws the page's own background there, which the SDK cannot know: the color is white in the light appearance and black in the dark one, as opaque as UIKit draws it. Where UIKit darkens the edge, the color and its opacity are those of the view it darkens with. When the edge blurs, it holds one `view` with `backdropBlur` 12 over the 68% of the edge nearest the bar. Nothing else inside the edge is read. An edge that shows nothing is not recorded.
+12. The edges of a SwiftUI scrolling view lie over what scrolls and do not scroll with it. A scrolling view that has an edge, shown or not, is held together with its edges in one `view`, so that it keeps its place in the tree when an edge appears.
+13. A material inside a blocked view is not recorded. A masked view keeps its blur.
+14. The numbers of rules 5, 8 and 11 that UIKit does not give were chosen by comparing replays with the screen by eye, in the example app on simulators of iOS 17.5, 18.5 and 26.5.
 
 ### Inputs
 
@@ -498,7 +521,7 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `UIApplic
 ### Private structure and the App Store
 
 1. The SDK MUST NOT call a private function or a private selector, and MUST NOT link a private framework.
-2. It reads the stored properties of SwiftUI's own objects by name ([How a screen is read](#how-a-screen-is-read)). Those names can change with any release of iOS. The SDK is tested on each release before it says it supports it.
+2. It reads the stored properties of SwiftUI's own objects by name ([How a screen is read](#how-a-screen-is-read)), and knows a few of UIKit's own views by the name of their class ([Blur](#blur), rule 10). Those names can change with any release of iOS. The SDK is tested on each release before it says it supports it.
 3. The package carries a privacy manifest that says what the SDK reads and that it tracks no one.
 
 ## Name and package
@@ -525,7 +548,11 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 - Whether a marker can cost less than two views ([Markers](#markers), rule 1), and whether SwiftUI ever puts the two into different lists (rule 8).
 - A picture in full color that an app shows in place of a network picture, while it loads or when it failed. It is recorded with the marker's URL ([Image URLs](#image-urls), rule 4), so the replay shows the network picture there.
 - Whether a text laid out again breaks its lines where the screen did ([Text](#text), rule 5).
-- How a blur radius of SwiftUI and of a layer converts to the format's `blur`.
+- How a blur radius of SwiftUI and of a layer converts to the format's `blur`. The SDK takes the radius as the standard deviation, for a shadow and for a [blur](#blur).
+- The numbers the SDK chooses for a blur that UIKit does not describe ([Blur](#blur), rule 14). They were compared with the screen by eye on simulators, with the example app's screens only.
+- Glass that UIKit turns dark over dark content, in a light window. It is recorded light ([Blur](#blur), rule 9). The title of a bar, which UIKit turns white there, was still recorded dark.
+- A text over a material or on glass. SwiftUI hands it to its renderer as a drawing, so it is a placeholder labelled `drawing`.
+- The edge of a scrolling view over a page that is not white or black ([Blur](#blur), rule 11), and an edge at the side of a scrolling view, as on an iPad.
 - The web view bridge, which no prototype has run, and SwiftUI's own `WebView` of iOS 26.
 - An app with more than one scene, as on an iPad: which one is recorded.
 - Whether the API has an Objective-C form. Today it is Swift only.

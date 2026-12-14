@@ -110,4 +110,49 @@ enum SwiftUINames {
 
     /// The bit of an item's properties that marks an item kept to be used again, which is not drawn.
     static let hiddenForReuseBit: UInt64 = 256
+
+    // A material: an item of its own kind, with the filters it draws what is behind it through.
+    // The same on iOS 17.5, 18.5 and 26.5.
+    static let backdrop = "backdrop"
+    static let backdropFilters = "filters"
+    static let blurFilter = "blur"
+    static let blurRadius = "radius"
+    static let luminanceCurveFilter = "luminanceCurve"
+    static let luminanceCurveValues = ["curve", "values"]
+    static let luminanceCurveAmount = "amount"
+    static let brightnessFilter = "brightness"
+
+    // Glass: an effect that draws a shape in a style. iOS 26.5 only.
+    static let glassShape = "sdfShape"
+    static let glassShapePath = ["path", "elements"]
+    static let glassShapeElementPath = "path"
+    static let shapeStyle = "style"
+    static let shapeStyleGroup = "group"
+    static let shapeStyleGroupLayers = "elements"
+    static let glassStylePrefix = "glass"
+}
+
+/// The names the SDK knows views of UIKit's own by, which UIKit blurs with and does not describe
+/// (specs/platforms/ios.md#blur). They are the names the Objective-C runtime gives the classes.
+enum UIKitNames {
+    /// The name of a class without its module: `UIKit.ScrollEdgeEffectView` is `ScrollEdgeEffectView`.
+    static func name(of viewClass: AnyClass) -> String {
+        let name = NSStringFromClass(viewClass)
+        guard let dot = name.lastIndex(of: ".") else { return name }
+        return String(name[name.index(after: dot)...])
+    }
+
+    /// The layer an effect view draws its backdrop in. iOS 17.5 and 18.5: `UICABackdropLayer`.
+    static let backdropLayerSuffix = "BackdropLayer"
+
+    // iOS 26.5.
+    /// The edge of a scrolling view under a bar.
+    static let scrollEdge: Set<String> = ["ScrollEdgeEffectView"]
+    /// Inside it: the view that blurs, the view that holds what lightens or darkens, and the one that lightens.
+    /// Each is a class inside the edge's class, so its name ends with these.
+    static let scrollEdgeBlur = "PocketBlur"
+    static let scrollEdgeLuminance = "LuminanceAdjustment"
+    static let scrollEdgeLighten = "BackdropView"
+    /// The glass behind the buttons of a navigation bar, and behind a tab bar.
+    static let glass: Set<String> = ["_UINavigationBarPlatterGlassView", "_UITabBarPlatterView"]
 }

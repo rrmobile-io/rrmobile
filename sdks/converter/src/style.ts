@@ -215,6 +215,12 @@ export function surfaceDeclarations(wireframe: Wireframe, scrolls: boolean): str
   if (style.clip === true || scrolls) out.push('overflow: hidden')
   const shadow = boxShadow(style)
   if (shadow) out.push(`box-shadow: ${shadow}`)
+  // The format's number is twice the standard deviation, as a shadow's is. CSS `blur()` takes the standard deviation.
+  if (isNumber(style.backdropBlur) && style.backdropBlur > 0) {
+    const blur = `blur(${px(style.backdropBlur / 2)})`
+    out.push(`-webkit-backdrop-filter: ${blur}`, `backdrop-filter: ${blur}`)
+  }
+  if (isNumber(style.blur) && style.blur > 0) out.push(`filter: blur(${px(style.blur / 2)})`)
   transform(style, out)
   return out
 }

@@ -129,6 +129,9 @@ enum Look {
             hasher.combine(spinner.isAnimating)
             hasher.combine(spinner.hidesWhenStopped)
         }
+        // Whether the view blurs what is behind it. What an edge or glass of UIKit's own shows is in its
+        // subviews and in the window's appearance, which are taken as any other.
+        if let effect = view as? UIVisualEffectView { hasher.combine(Blur.backdrop(of: effect)?.tint) }
         if let scroll = view as? UIScrollView {
             let inset = scroll.adjustedContentInset
             hasher.combine(inset.left)

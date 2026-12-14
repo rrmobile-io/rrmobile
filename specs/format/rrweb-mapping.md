@@ -142,6 +142,8 @@ A recorded web page arrives in rrweb's own events ([Web pages](/format/events#we
 | `shadow`                     | `box-shadow`                                                                                                                                                                                                                      |
 | `elevation`                  | A `box-shadow` the converter chooses for that height                                                                                                                                                                              |
 | `transform`                  | `transform` and `transform-origin`                                                                                                                                                                                                |
+| `backdropBlur`               | `backdrop-filter: blur()` and `-webkit-backdrop-filter: blur()`, with half the number in pixels: CSS takes the standard deviation                                                                                                 |
+| `blur`                       | `filter: blur()`, with half the number in pixels                                                                                                                                                                                  |
 | `color`                      | `color`                                                                                                                                                                                                                           |
 | `fontSize`                   | `font-size` in pixels                                                                                                                                                                                                             |
 | `fontWeight`                 | `font-weight`                                                                                                                                                                                                                     |
@@ -156,6 +158,7 @@ A recorded web page arrives in rrweb's own events ([Web pages](/format/events#we
 
 ## What the replay cannot match
 
+- A blur is replayed with the browser's blur and one color over it. What a platform's material does besides, to saturation and to each luminance, is not replayed, and glass does not bend what is behind it.
 - The player's fonts differ from the device's. Lines break where the device broke them, but a line can be a little wider or narrower than it was.
 - The browser adds `letterSpacing` after every letter and none before the first. A platform that adds space at the edges of a line draws the line a little further right.
 - A lazily created list scrolls in steps, because its scrolling arrives as new positions and not as scroll events.

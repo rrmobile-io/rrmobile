@@ -26,6 +26,7 @@ final class LookTests: XCTestCase {
         let stopped = UIActivityIndicatorView(frame: CGRect(x: 40, y: 400, width: 20, height: 20))
         let scroll = UIScrollView(frame: CGRect(x: 10, y: 430, width: 300, height: 100))
         let button = UIButton(frame: CGRect(x: 10, y: 540, width: 100, height: 40))
+        let effect = UIVisualEffectView(effect: nil)
 
         init() {
             let root = UIView(frame: window.bounds)
@@ -53,7 +54,8 @@ final class LookTests: XCTestCase {
             inside.text = "Inside"
             scroll.addSubview(inside)
             button.backgroundColor = .black
-            for view in [box, shadowed, themed, label, long, field, editor, note, image, toggle, slider, progress, spinner, stopped, scroll, button] {
+            effect.frame = CGRect(x: 120, y: 540, width: 100, height: 40)
+            for view in [box, shadowed, themed, label, long, field, editor, note, image, toggle, slider, progress, spinner, stopped, scroll, button, effect] {
                 root.addSubview(view)
             }
             let controller = UIViewController()
@@ -127,6 +129,7 @@ final class LookTests: XCTestCase {
         ("scroll position", { $0.scroll.contentOffset.y = 120 }),
         ("scroll inset", { $0.scroll.contentInset.top = 30 }),
         ("disabled", { $0.button.isEnabled = false }),
+        ("blur effect", { $0.effect.effect = UIBlurEffect(style: .systemMaterial) }),
         ("right to left", { $0.window.semanticContentAttribute = .forceRightToLeft }),
     ]
 

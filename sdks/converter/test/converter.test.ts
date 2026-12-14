@@ -624,6 +624,20 @@ describe('style', () => {
     expect(css).toContain('transform-origin: 0% 0%')
   })
 
+  it('a blur behind the box and a blur of the box, each with half the number', () => {
+    const backdrop = styled({ backdropBlur: 40, backgroundColor: '#ffffffb3', borderRadius: 22 })
+    expect(backdrop).toContain('backdrop-filter: blur(20px)')
+    expect(backdrop).toContain('-webkit-backdrop-filter: blur(20px)')
+    expect(backdrop).toContain('background-color: #ffffffb3')
+    expect(backdrop).not.toMatch(/(^|[^-])filter: blur/)
+    const own = styled({ blur: 12 })
+    expect(own).toContain('filter: blur(6px)')
+    expect(own).not.toContain('backdrop-filter')
+    for (const none of [{ backdropBlur: 0, blur: 0 }, { backdropBlur: -3, blur: -1 }, { backdropBlur: 'x', blur: null }]) {
+      expect(styled(none as never)).not.toContain('blur(')
+    }
+  })
+
   it('elevation gets a shadow the converter chooses', () => {
     expect(styled({ elevation: 4 })).toContain('box-shadow: 0 2px 6px')
   })

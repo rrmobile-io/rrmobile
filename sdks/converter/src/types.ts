@@ -84,6 +84,8 @@ export interface WireframeStyle {
   shadow?: Shadow
   elevation?: number
   transform?: Transform
+  backdropBlur?: number
+  blur?: number
   color?: string
   fontSize?: number
   fontWeight?: number

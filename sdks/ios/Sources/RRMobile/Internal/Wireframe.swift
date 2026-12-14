@@ -80,6 +80,10 @@ struct Style: Equatable {
     var backgroundGradient: Gradient?
     var shadow: Shadow?
     var transform: Transform?
+    /// What lies behind the box is blurred. Twice the standard deviation, in points.
+    var backdropBlur: CGFloat?
+    /// The wireframe and what it holds are blurred. Twice the standard deviation, in points.
+    var blur: CGFloat?
 
     var color: String?
     var fontSize: CGFloat?
@@ -113,6 +117,8 @@ struct Style: Equatable {
         if let backgroundGradient { out["backgroundGradient"] = backgroundGradient.json }
         if let shadow { out["shadow"] = shadow.json }
         if let transform, !transform.isIdentity { out["transform"] = transform.json }
+        if let backdropBlur, backdropBlur > 0 { out["backdropBlur"] = .number(r1(backdropBlur)) }
+        if let blur, blur > 0 { out["blur"] = .number(r1(blur)) }
 
         if let color, !(whole && color == "#000000") { out["color"] = .string(color) }
         if let fontSize, !(whole && fontSize == 14) { out["fontSize"] = .number(r1(fontSize)) }

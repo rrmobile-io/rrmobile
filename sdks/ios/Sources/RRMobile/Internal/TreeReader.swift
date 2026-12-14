@@ -21,6 +21,8 @@ final class TreeReader {
         /// True while the one view an unmask marker is on is read: the marker decides before a selector
         /// or SwiftUI's own mark on that view does. Not true for the views inside it.
         var unmaskedItself = false
+        /// Inside glass of a bar: the appearance its glyphs are drawn in, which is the window's and not the view's.
+        var appearance: UITraitCollection?
     }
 
     let options: RecordOptions
@@ -29,6 +31,8 @@ final class TreeReader {
     private var listPath: [String]?
     private var rightToLeft = false
     private var screenScale: CGFloat = 3
+    /// Whether the hosting view that is being read is in the dark appearance.
+    private var dark = false
 
     init(options: RecordOptions, ids: IDStore, pictures: Pictures) {
         self.options = options
@@ -117,9 +121,29 @@ final class TreeReader {
 
         layerStyle(of: view, into: node)
         if let control = view as? UIControl, !control.isEnabled { node.disabled = true }
+        if let backdrop = Blur.backdrop(of: view) {
+            if let part = backdrop.part {
+                let blurred = Node(id: ids.id(for: part), type: .view, frame: backdrop.partFrame)
+                blurred.style.backdropBlur = backdrop.blur
+                node.children = [blurred]
+            } else if backdrop.blur > 0 {
+                node.style.backdropBlur = backdrop.blur
+            }
+            if let fade = backdrop.fade {
+                node.style.backgroundGradient = fade
+            } else if node.style.backgroundColor == nil {
+                node.style.backgroundColor = backdrop.tint
+            }
+            if backdrop.leaf { return collapse ? TreeReader.passing(node) : node }
+            if backdrop.bar {
+                if node.style.borderRadius == nil { node.style.borderRadius = [min(size.width, size.height) / 2] }
+                context.appearance = view.window?.traitCollection
+            }
+        }
 
         if hosting {
             if let list = try displayList(of: view) {
+                dark = view.traitCollection.userInterfaceStyle == .dark
                 node.children = try items(of: list, host: id, parent: id, context: context).filter { $0.edge == nil }
             }
         } else if let label = view as? UILabel {
@@ -192,8 +216,9 @@ final class TreeReader {
             let template = image.renderingMode == .alwaysTemplate || (image.renderingMode == .automatic && image.isSymbolImage)
             node.isOneColor = template
             node.maskDecision = context.mask
-            if template, context.mask != true, let mask = image.cgImage, let tint = Colors.hex(imageView.tintColor, in: view.traitCollection) {
-                node.src = picture(mask: mask, tint: imageView.tintColor.resolvedColor(with: view.traitCollection).cgColor, tintHex: tint, box: size)
+            let traits = context.appearance ?? view.traitCollection
+            if template, context.mask != true, let mask = image.cgImage, let tint = Colors.hex(imageView.tintColor, in: traits) {
+                node.src = picture(mask: mask, tint: imageView.tintColor.resolvedColor(with: traits).cgColor, tintHex: tint, box: size)
             }
             return node
         } else if let scroll = view as? UIScrollView {
@@ -828,10 +853,29 @@ final class TreeReader {
             let node = Node(id: id(), type: .placeholder, frame: frame)
             node.label = "drawing"
             return node
+        case SwiftUINames.backdrop:
+            // A material. The effect around it gives it its shape.
+            guard frame.width > 0, frame.height > 0 else { return nil }
+            let material = Blur.material(inner)
+            let node = Node(id: id(), type: .view, frame: frame)
+            node.style.backdropBlur = material.blur
+            node.style.backgroundColor = material.tint
+            return node
         default:
             // A kind the SDK does not know is left out.
             return nil
         }
+    }
+
+    /// The corner radius of a path that is a rounded rectangle or an ellipse, and nil for any other path.
+    private static func cornerRadius(of path: Any, in size: CGSize) -> CGFloat? {
+        guard let storage = Reflect.child(path, "storage") else { return nil }
+        let (kind, payload) = Reflect.enumCase(storage)
+        let largest = min(size.width, size.height) / 2
+        if kind == "roundedRect", let payload, let corner = Reflect.child(payload, "cornerSize") as? CGSize {
+            return min(min(corner.width, corner.height), largest)
+        }
+        return kind == "ellipse" ? largest : nil
     }
 
     private static func cgImage(_ value: Any?) -> CGImage? {
@@ -893,6 +937,9 @@ final class TreeReader {
         context.unmaskedItself = false
         var shadow: Shadow?
         var shift = CGPoint.zero
+        // What lies over a scrolling view and does not scroll with it, and whether the view has any such thing.
+        var over: [Node] = []
+        var held = false
 
         switch name {
         case "opacity":
@@ -902,13 +949,8 @@ final class TreeReader {
             }
         case "clip":
             node.style.clip = true
-            if let inner, let path = Reflect.child(inner, ".0"), let storage = Reflect.child(path, "storage") {
-                let (kind, payload) = Reflect.enumCase(storage)
-                if kind == "roundedRect", let payload, let corner = Reflect.child(payload, "cornerSize") as? CGSize {
-                    node.style.borderRadius = [min(min(corner.width, corner.height), min(frame.width, frame.height) / 2)]
-                } else if kind == "ellipse" {
-                    node.style.borderRadius = [min(frame.width, frame.height) / 2]
-                }
+            if let inner, let path = Reflect.child(inner, ".0"), let radius = TreeReader.cornerRadius(of: path, in: frame.size) {
+                node.style.borderRadius = [radius]
             }
         case "transform":
             if let inner {
@@ -932,6 +974,21 @@ final class TreeReader {
                    let radius = Reflect.child(data, "radius") as? CGFloat {
                     let offset = Reflect.child(data, "offset") as? CGSize ?? .zero
                     shadow = Shadow(color: Colors.hex(color), offsetX: offset.width, offsetY: offset.height, blur: radius * 2)
+                } else if kind == SwiftUINames.blurFilter, let data, let radius = Reflect.child(data, SwiftUINames.blurRadius) as? CGFloat,
+                          radius.isFinite, radius > 0 {
+                    node.style.blur = radius * 2
+                }
+            }
+        case SwiftUINames.glassShape:
+            // From iOS 26: a shape drawn in a style, which glass is one of.
+            if let inner, Blur.isGlass(Reflect.child(inner, SwiftUINames.shapeStyle)) {
+                node.style.backdropBlur = 2 * Blur.glassRadius
+                node.style.backgroundColor = Blur.glassTint(dark: dark)
+                if case .value(let elements) = Reflect.path(inner, SwiftUINames.glassShapePath),
+                   let first = Mirror(reflecting: elements).children.first?.value,
+                   let path = Reflect.child(first, SwiftUINames.glassShapeElementPath),
+                   let radius = TreeReader.cornerRadius(of: path, in: frame.size) {
+                    node.style.borderRadius = [radius]
                 }
             }
         case "properties":
@@ -951,6 +1008,14 @@ final class TreeReader {
                 node.id = ids.id(for: scroll)
                 node.scroll = CGPoint(x: max(0, scroll.contentOffset.x + inset.left), y: max(0, scroll.contentOffset.y + inset.top))
                 shift = CGPoint(x: inset.left, y: inset.top)
+                for edge in Blur.scrollEdges(in: scroll) {
+                    // An edge that is not shown now is shown once the view scrolls. The view is held from
+                    // the start, so that it does not move in the tree then.
+                    held = true
+                    let place = edge.convert(edge.bounds.origin, to: scroll)
+                    let origin = CGPoint(x: place.x - scroll.bounds.minX, y: place.y - scroll.bounds.minY)
+                    if let read = try view(edge, at: origin, context: context) { over.append(read) }
+                }
             }
         default:
             // An effect that changes nothing the format records, or one the SDK does not know, is a plain view.
@@ -958,6 +1023,13 @@ final class TreeReader {
         }
 
         if let list { node.children = try items(of: list, host: host, parent: id, context: context) }
+        if name == "clip", node.children.count == 1, let material = node.children.first, material.type == .view,
+           material.children.isEmpty, let strength = material.style.backdropBlur, material.frame.origin == .zero, material.frame.size == frame.size {
+            // A material that fills the shape it is cut to is one wireframe: the shape, which blurs what is behind it.
+            node.style.backdropBlur = strength
+            node.style.backgroundColor = material.style.backgroundColor
+            node.children = []
+        }
         if node.children.count == 1, node.children[0].edge != nil {
             // An effect SwiftUI put around a marker's view. The view belongs to the list this effect is in.
             let only = node.children[0]
@@ -977,7 +1049,12 @@ final class TreeReader {
                 child.style.shadow = shadow
             }
         }
-        return TreeReader.simplify(node)
+        guard held else { return TreeReader.simplify(node) }
+        // The scrolling view and what lies over it are held by one view, so that only the first scrolls.
+        let holder = Node(id: ids.id(for: ItemKey(host: host, identity: 0, parent: id, index: 0, kind: "over")), type: .view, frame: node.frame)
+        node.frame.origin = .zero
+        holder.children = [node] + over
+        return holder
     }
 }
 
