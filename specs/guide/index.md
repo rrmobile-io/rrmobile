@@ -14,7 +14,7 @@ No SDK is published yet. These pages show how each one is installed and used. Wh
 
 ## How it works
 
-1. **The SDK records structure, not pixels.** It walks the app's UI and records each view: its position, size, style and text. It never takes a screenshot. An image from the network is recorded by its URL, and an icon by the paths it is drawn with.
+1. **The SDK records structure, not screenshots.** It walks the app's UI and records each view: its position, size, style and text. It never takes a screenshot. An image from the network is recorded by its URL, and an icon by the paths it is drawn with. On iOS, where SwiftUI keeps no path for an icon, a small picture drawn in one color is recorded with its pixels, and no other picture is ([Platforms](/guide/platforms#ios)).
 2. **The events go where you send them.** The recorder hands every event to a function in your app. The uploader, a separate module, sends them to a backend for you.
 3. **The converter turns them into rrweb events.** Every SDK emits the same wireframe format. The converter turns it into rrweb events, and rrweb's own player replays the session in a browser.
 
