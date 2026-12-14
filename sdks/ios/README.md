@@ -2,7 +2,7 @@
 
 The recorder for iOS apps and its uploader, written in Swift. Spec: [`specs/platforms/ios.md`](../../specs/platforms/ios.md) and [`specs/api/uploader.md`](../../specs/api/uploader.md).
 
-**Status: two batches of the recorder, and the uploader.** The recorder reads a screen into a meta event and a full snapshot, and records what happens after it: UI changes, touches, scrolling, typing and the keyboard. The markers, plugins and web views are not built yet. The uploader sends what the recorder emits to a backend. iOS 17 and newer.
+**Status: three batches of the recorder, and the uploader.** The recorder reads a screen into a meta event and a full snapshot, and records what happens after it: UI changes, touches, scrolling, typing and the keyboard. An app blocks, masks, unmasks and ignores its SwiftUI views with markers. Plugins and web views are not built yet. The uploader sends what the recorder emits to a backend. iOS 17 and newer.
 
 The Swift package has two library products, as the Android SDK has two modules:
 
@@ -26,7 +26,7 @@ Both have one version number and are released together.
 | Reading a screen        | The UIKit views of the app's windows, and SwiftUI's display list inside each hosting view: texts with their style, spans and line breaks, shapes, gradients, shadows, transforms, clips, scrolling views, pictures                                                                                                                                               |
 | Inputs and controls     | `UITextField` and `UITextView` as inputs, `UISwitch`, `UISlider`, `UIProgressView` and `UIActivityIndicatorView` as controls                                                                                                                                                                                                                                     |
 | Pictures                | A small one-color picture is recorded as a PNG (`inlineIconSize`, 24 points unless set, 0 turns it off). Every other picture is an empty image box                                                                                                                                                                                                               |
-| Privacy                 | Inputs masked unless turned off, passwords always, keywords and patterns, `blockSelector` and `maskTextSelector` on UIKit identifiers, SwiftUI's `privacySensitive()`, `maskInputFn` and `maskTextFn`                                                                                                                                                            |
+| Privacy                 | Inputs masked unless turned off, passwords unless `rrUnmask()` is on the field itself, keywords and patterns, the markers `rrBlock`, `rrMask`, `rrUnmask` and `rrIgnore` on SwiftUI views, `rrIdentifier`, `blockSelector`, `ignoreSelector` and `maskTextSelector` on identifiers, SwiftUI's `privacySensitive()`, `maskInputFn` and `maskTextFn`               |
 | Other calls             | `setScreenName` and the `rrScreenName` modifier, `addCustomEvent`, `addAnnotation`                                                                                                                                                                                                                                                                               |
 | App lifecycle           | A lifecycle event when the app goes to the background and when it returns, and a checkout after the return. The UI is not read in the background                                                                                                                                                                                                                 |
 | `RRMobileUploader`      | Every call and option of the [uploader spec](../../specs/api/uploader.md): the recording ID, numbered events, the recording's metadata, a WebSocket with POST behind it, the queue and its limit, a new recording after a long time in the background, and `allowedRedirects`. It stores and sends no cookie. It asks iOS for background time to send what waits |
@@ -36,11 +36,12 @@ Both have one version number and are released together.
 ## Not built yet
 
 - Plugins.
-- The markers (`rrBlock`, `rrMask`, `rrUnmask`, `rrIgnore`), `rrIdentifier`, `ignoreSelector`, `rrImageUrl` and `transformImageUrlFn`.
+- `rrImageUrl` and `transformImageUrlFn`.
+- Markers for an app's own UIKit views. A UIKit view is blocked, masked and ignored by its `accessibilityIdentifier` and a selector.
 - Events as an async sequence, web views, and the labelled initializer of `RecordOptions`: today the options are set as properties.
 - What the uploader spec leaves for later: a queue on disk, compression, and sending only on an unmetered network.
 
-What the second batch left open is in the spec's [To be decided](../../specs/platforms/ios.md#to-be-decided): the time a reading takes on the main thread while a list scrolls, and how much a change of screen sends.
+What is left open is in the spec's [To be decided](../../specs/platforms/ios.md#to-be-decided): the time a reading takes on the main thread while a list scrolls, and how much the snapshot at a change of screen holds.
 
 ## Use it
 

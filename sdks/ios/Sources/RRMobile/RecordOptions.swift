@@ -119,7 +119,7 @@ public struct Sampling: Sendable {
 
 /// The options of `RRMobile.record` (specs/api/options.md). Every property has a default.
 ///
-/// `plugins`, `ignoreSelector` and `transformImageUrlFn` come with the parts that use them.
+/// `plugins` and `transformImageUrlFn` come with the parts that use them.
 public struct RecordOptions: @unchecked Sendable {
     /// Called when something inside the recorder fails.
     public var errorHandler: (@Sendable (any Error) -> Void)?
@@ -145,6 +145,8 @@ public struct RecordOptions: @unchecked Sendable {
 
     /// Block every view whose identifier matches.
     public var blockSelector: [IdentifierMatcher] = []
+    /// Ignore every input whose identifier matches, and every input in a view whose identifier matches.
+    public var ignoreSelector: [IdentifierMatcher] = []
     /// Mask every view whose identifier matches.
     public var maskTextSelector: [IdentifierMatcher] = []
 

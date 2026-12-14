@@ -186,6 +186,18 @@ final class Node: @unchecked Sendable {
     /// What the nearest marker, selector or sensitivity mark around the view says: true masks, false unmasks.
     var maskDecision: Bool?
 
+    /// True for an input or a control inside an ignore marker, or one that `ignoreSelector` matches.
+    /// Changes to its value are not recorded.
+    var ignored = false
+    /// True for a password input that carries an unmask marker itself.
+    var unmaskedItself = false
+    /// For the box around an input that draws a border or holds pictures: the input in it.
+    var ownInput: Node?
+
+    /// True for a UIKit view that draws nothing itself. It is no wireframe: what it holds is recorded in
+    /// the view around it. Set while the UI is read, and gone before the reading is handed on.
+    var passes = false
+
     init(id: Int, type: NodeType, frame: CGRect) {
         self.id = id
         self.type = type

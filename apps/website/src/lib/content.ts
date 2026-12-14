@@ -53,7 +53,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'Web pages inside a web view, and what an app draws in a Canvas, until the SDK records them. They are labelled placeholders.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'The SDK is being built, and its example app records with it in simulators. It has not been checked on a device, the modifiers that block or mask a view are not built, and nothing is published yet.',
+    note: 'The SDK is being built, and its example app records with it in simulators. It has not been checked on a device, and nothing is published yet.',
   },
   flutter: {
     facts: [

@@ -192,6 +192,53 @@ final class TreeReaderTests: XCTestCase {
         XCTAssertEqual(texts(in: node), ["**** *****"])
     }
 
+    func testAViewThatDrawsNothingIsNoWireframeWhateverItHolds() throws {
+        let screen = UIView(frame: CGRect(x: 0, y: 0, width: 300, height: 400))
+        screen.backgroundColor = .white
+        let wrapper = UIView(frame: CGRect(x: 10, y: 20, width: 280, height: 300))
+        screen.addSubview(wrapper)
+        let inner = UIView(frame: CGRect(x: 5, y: 5, width: 200, height: 200))
+        wrapper.addSubview(inner)
+        let first = UILabel(frame: CGRect(x: 1, y: 2, width: 100, height: 20))
+        first.text = "First"
+        inner.addSubview(first)
+
+        // One view inside: it is recorded in the view around the ones that draw nothing, where it is on the screen.
+        let reader = self.reader()
+        let one = try read(screen, with: reader)
+        XCTAssertEqual(one.children.map(\.text), ["First"])
+        XCTAssertEqual(one.children[0].frame, CGRect(x: 16, y: 27, width: 100, height: 20))
+
+        // Two views inside, as while one screen takes the place of another: the first keeps its parent and its place.
+        let second = UILabel(frame: CGRect(x: 1, y: 30, width: 100, height: 20))
+        second.text = "Second"
+        inner.addSubview(second)
+        let two = try read(screen, with: reader)
+        XCTAssertEqual(two.children.map(\.text), ["First", "Second"])
+        XCTAssertEqual(two.children[0].id, one.children[0].id)
+        XCTAssertEqual(two.children[0].frame, one.children[0].frame)
+        XCTAssertEqual(two.children[1].frame, CGRect(x: 16, y: 55, width: 100, height: 20))
+        let changes = Differ.diff(old: one, new: two)
+        XCTAssertTrue(changes.removes.isEmpty)
+        XCTAssertEqual(changes.adds.count, 1)
+
+        // A view that draws something, or that the developer named, is a wireframe.
+        wrapper.accessibilityIdentifier = "panel"
+        inner.backgroundColor = .red
+        let named = try read(screen, with: reader)
+        XCTAssertEqual(named.children.map(\.identifier), ["panel"])
+        XCTAssertEqual(named.children[0].children.count, 1)
+        XCTAssertEqual(named.children[0].children[0].children.map(\.text), ["First", "Second"])
+
+        // A view that draws nothing and holds nothing is left out.
+        XCTAssertTrue(try read({
+            let empty = UIView(frame: CGRect(x: 0, y: 0, width: 50, height: 50))
+            empty.backgroundColor = .white
+            empty.addSubview(UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 10)))
+            return empty
+        }()).children.isEmpty)
+    }
+
     func testAHiddenViewIsNotRead() throws {
         let view = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
         view.backgroundColor = .red

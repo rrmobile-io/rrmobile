@@ -242,7 +242,7 @@ private nonisolated final class EventFile: @unchecked Sendable {
 }
 
 /// What the recorder is asked to do with a view and everything in it (SDK-02 and SDK-03).
-/// The SDK has no markers yet: these names are the app's.
+/// The names are the app's; `recordingMarker(_:)` turns each into the SDK's marker.
 nonisolated enum RecordingMarker: String, CaseIterable, Sendable {
     case none = "No marker"
     case mask = "Mask"
@@ -251,8 +251,14 @@ nonisolated enum RecordingMarker: String, CaseIterable, Sendable {
 }
 
 extension View {
-    /// Puts a marker on the view. It marks nothing until the SDK has markers.
+    /// Puts the SDK's marker on the view.
+    @ViewBuilder
     func recordingMarker(_ marker: RecordingMarker) -> some View {
-        self
+        switch marker {
+        case .none: self
+        case .mask: rrMask()
+        case .unmask: rrUnmask()
+        case .block: rrBlock()
+        }
     }
 }

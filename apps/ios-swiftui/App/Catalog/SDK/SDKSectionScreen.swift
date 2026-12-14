@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Catalog section SDK: the controls of the SDK under test. Rows SDK-01 to SDK-07.
 ///
-/// Every call goes to Recording.swift, the one file that talks to the SDK. The SDK has no markers
-/// yet, so the rows SDK-02 and SDK-03 mark nothing.
+/// Every call goes to Recording.swift, the one file that talks to the SDK, the markers of the rows
+/// SDK-02 and SDK-03 included.
 struct SDKSectionScreen: View {
     var body: some View {
         SectionPage(title: "SDK controls", code: "SDK") {
@@ -109,9 +109,6 @@ private struct MarkerOnOneView: View {
             .recordingMarker(marker)
             .accessibilityIdentifier("SDK-02-view")
             Readout("marker on the box: \(marker.rawValue)")
-            Text("The SDK has no markers yet. The choice goes to Recording.swift, which marks nothing.")
-                .appFont(.bodySmall)
-                .foregroundStyle(Theme.onSurfaceVariant)
         }
     }
 }

@@ -99,7 +99,7 @@ For checking one screen or one condition without tapping through the app. Pass t
 - Pause stops the uploader and keeps the recording's ID, and Resume carries on under the same recording, which begins again with a meta event and a full snapshot. Stop ends the recording, and the next Start begins a new one.
 - The uploader also hands every event to the app, which writes it to `tmp/rrmobile-recording.ndjson` in the app's own folder, one wireframe-format event per line. Export (SDK-06) shows where the file is and offers to share it.
 - The screens tell the SDK their names (`home`, `shop/login`, `catalog/TXT`), and each new name gives a meta event and a full snapshot. The shop sends the `add-to-bag` and `order-placed` custom events.
-- The SDK has no markers yet, so `recordingMarker(_:)` marks nothing. The rows SDK-02 and SDK-03 use the app's own names, Mask, Unmask and Block, and pass the choice to it.
+- `recordingMarker(_:)` puts the SDK's marker on a view: `rrMask()`, `rrUnmask()` or `rrBlock()`. The rows SDK-02 and SDK-03 use the app's own names, Mask, Unmask and Block, and pass the choice to it. The live event log (SDK-05) and the stress test's counter (SDK-07) are blocked.
 
 To see a recording:
 

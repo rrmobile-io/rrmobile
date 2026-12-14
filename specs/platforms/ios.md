@@ -20,7 +20,7 @@ order: 2
 
 The iOS SDK records SwiftUI and UIKit in one SDK ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)). The rules below are for SwiftUI, and for the UIKit views that SwiftUI itself puts on the screen. The rules for an app's own UIKit screens are not written yet.
 
-This page is what the SDK is built to. Reading a screen into a full snapshot, recording what happens after it (UI changes, touches, scrolling, typing, the keyboard), the lifecycle events and the uploader are built; the rest is not built yet. The parts that no prototype has shown say so.
+This page is what the SDK is built to. Reading a screen into a full snapshot, recording what happens after it (UI changes, touches, scrolling, typing, the keyboard), the lifecycle events, the markers and identifiers for SwiftUI views, and the uploader are built; the rest is not built yet. The parts that no prototype has shown say so.
 
 ## Rules
 
@@ -259,6 +259,13 @@ The names follow rrweb's class names `rr-block`, `rr-ignore` and `rr-mask`.
 1. A marker puts two empty views of the SDK's own on the screen: one behind the marked view and one in front of it. The display list keeps draw order, so what it lists between the two is the marked view and everything inside it. The prototype found both, with the marked view's box and its content between them.
 2. A marker draws nothing, takes no touch and does not change the layout.
 3. The markers for an app's own UIKit views come with the rules for UIKit.
+4. The two views of one marker know each other, so a marker inside another one is told from it. Neither view is a wireframe.
+5. A blocked view is a placeholder labelled `blocked` with the box of the marked view. Nothing the display list holds between the marker's two views is read.
+6. A marker is on a view itself, and not around it, when that view is all that lies between the marker's two views: one item of the display list, or all that one other marker marks. That is the view that "carries" the marker in [Which control wins](/api/privacy#which-control-wins). `rrUnmask()` on a view itself decides before `maskTextSelector` and `privacySensitive()` on the same view do.
+7. A password input carries `rrUnmask()` itself when the input is the only wireframe the marker marks. A stack that holds nothing but the input counts as the input, and so does a stack that holds nothing but one sensitive text in rule 6: the display list does not tell the two apart.
+8. SwiftUI could put the two views of a marker into different lists. No prototype and no test has seen it. A marker that hides something then holds for more, never for less: with only its first view in a list it holds to the end of that list, or to the end of the marker around it, and with only its second view it holds for everything in the list before that view. `rrUnmask()` marks nothing then, and an identifier is not set.
+9. While an app has no marker on the screen, the SDK looks for none. With one, it looks at each item of every display list once more.
+10. `rrIgnore()` holds for every input and control in the marked view ([Ignore](/api/privacy#ignore), rule 4). The display list does not tell an input from a view around it, and a `Toggle` with a label is two items: its text and its switch. `ignoreSelector` holds the same way for the view its identifier is on, in SwiftUI and in UIKit.
 
 ### Identifiers
 
@@ -269,6 +276,8 @@ The identifier that [selectors](/api/privacy#selectors) and [keywords](/api/priv
 3. `rrIdentifier(_:)` also sets the accessibility identifier, so one call serves an app's UI tests and its recordings.
 4. A SwiftUI view with no `rrIdentifier` has no identifier. No selector matches it, and no [keyword](/api/privacy#keywords-and-patterns) masks its text. [Patterns](/api/privacy#keywords-and-patterns) still do, because they are matched against the text itself.
 5. An accessibility identifier that the system set is not an identifier: the name of a symbol, which UIKit gives the view that shows it, and the name of a class of SwiftUI's own, which SwiftUI gives some of its UIKit views.
+6. `rrIdentifier(_:)` finds its view as a [marker](#markers) does. When the view is one wireframe, that wireframe has the identifier; for a text field that is a `view` holding the `input`, the input has it. When the view is more than one wireframe, or one that has an identifier of its own, they are recorded inside a `view` with the marked view's box, and that `view` has the identifier.
+7. A keyword masks a text when the identifier is on the text itself, not on a `view` around it. A selector holds for everything inside the view it matches.
 
 ```swift
 Text(account.number)
@@ -343,7 +352,7 @@ The UIKit views that SwiftUI puts on the screen, and the views inside them, are 
 | Any other view                                                      | A `view`, with what its layer says: background color, corner radius, border, opacity, clip, shadow, rotation and scale |
 
 1. A view that is hidden, fully transparent or without size is left out together with everything inside it.
-2. A view that paints nothing and has no children is left out. A view that paints nothing and has one child is left out, and the child takes its place.
+2. A view that paints nothing and has no children is left out. A view that paints nothing, does not scroll, has no identifier and is not a disabled control is no wireframe, whatever it holds: its children are recorded in the view around it, where they are on the screen ([What is recorded](/format/wireframes#what-is-recorded)). UIKit keeps a screen in such views, and keeps two screens in one while one takes the place of the other. A screen that was the only child of a wireframe at one moment and one of two at the next would change its parent, and be removed and added again.
 3. A UIKit view that shows content with no structure is a placeholder, labelled by its class: `map` for an `MKMapView` or a class named `GMSMapView`, `video` for a view that shows an `AVPlayerLayer`, `camera` for one that shows an `AVCaptureVideoPreviewLayer`, and `drawing` for a `PKCanvasView`.
 4. What a view draws in `draw(_:)`, and the layers an app adds itself, belong to the rules for UIKit, which are not written yet.
 5. A view whose layer is blended into what is under it with a compositing filter, such as the view that cuts a hole in the tab bar of iOS 26, is left out together with everything inside it. It shows nothing of its own.
@@ -479,8 +488,8 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 - Whether 24 points is the right limit for [small one-color pictures](#images). The system draws the icons of a tab bar 25 to 33 points wide, so the default leaves them out.
 - Whether a control an app draws itself can be recorded as a control ([Controls](#controls), rule 3), and which views are `select` inputs.
 - Whether iOS 17 and 18 ever keep an item of a lazy stack in the display list to use it again ([How a screen is read](#how-a-screen-is-read), rule 9). The mark found on iOS 26.5 is a bit that does not fit the 8 bits those releases keep. The example app's shop was scrolled down and back on simulators of both, and no such item was recorded.
-- How much a change of screen sends. UIKit puts both screens into views of its own while one slides in, and takes them out again when it is done. A wireframe that changes its parent is removed and added, so the new screen is sent twice: about 130,000 characters for the shop's home.
-- Whether a marker can cost less than two views ([Markers](#markers), rule 1).
+- How much a change of screen sends. The snapshot for the new name is read while both screens are on the screen ([Screen names](#screen-names), rule 7): about 80,000 characters for a push from the example shop's home, whose own snapshot is 36,000. The new screen is no longer sent a second time after it ([UIKit views](#uikit-views), rule 2). A view of UIKit's that is given a look of its own while a screen moves, such as an opacity, would still change the parent of what it holds; no check has seen one.
+- Whether a marker can cost less than two views ([Markers](#markers), rule 1), and whether SwiftUI ever puts the two into different lists (rule 8).
 - Whether a text laid out again breaks its lines where the screen did ([Text](#text), rule 5).
 - How a blur radius of SwiftUI and of a layer converts to the format's `blur`.
 - The web view bridge, which no prototype has run, and SwiftUI's own `WebView` of iOS 26.
