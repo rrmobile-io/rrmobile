@@ -40,7 +40,7 @@ Both have one version number and are released together.
 - Events as an async sequence, web views, and the labelled initializer of `RecordOptions`: today the options are set as properties.
 - What the uploader spec leaves for later: a queue on disk, compression, and sending only on an unmetered network.
 
-What the second batch left open is in the spec's [To be decided](../../specs/platforms/ios.md#to-be-decided): the time a reading takes on the main thread while a list scrolls, how much a change of screen sends, and what a look at UIKit views can miss.
+What the second batch left open is in the spec's [To be decided](../../specs/platforms/ios.md#to-be-decided): the time a reading takes on the main thread while a list scrolls, and how much a change of screen sends.
 
 ## Use it
 

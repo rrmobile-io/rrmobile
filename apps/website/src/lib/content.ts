@@ -37,15 +37,23 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
   ios: {
     facts: [
       { label: 'Language', value: 'Swift' },
-      { label: 'Will record', value: 'SwiftUI and UIKit' },
-      { label: 'Build order', value: 'After Android' },
+      { label: 'Records', value: 'SwiftUI, with the UIKit views in it' },
+      { label: 'Runs on', value: 'iOS 17 and up' },
+      { label: 'Tested on', value: 'Simulators of iOS 17.5, 18.5 and 26.5' },
     ],
     records: [
-      'SwiftUI and UIKit screens, in the same wireframe format as every other SDK, so the same converter and player replay them.',
-      'The same privacy rules: typed input masked by default, never a screenshot.',
+      'Every text, shape, color and effect a SwiftUI screen draws, in draw order, and the UIKit views among them.',
+      'Text with its font, size, weight, color and line breaks.',
+      'Text fields, switches, sliders and progress indicators as inputs and controls.',
+      'A small picture drawn in one color, such as most icons, with its pixels: SwiftUI keeps no path for it.',
+      'Taps, scrolling, input values (masked by default), the keyboard, screen names and your own custom events.',
     ],
-    doesNot: ['Screenshots, bitmaps or video of the screen.'],
-    note: 'Planned. SwiftUI has no public view tree to walk, so how the SDK reads a screen is being worked out first.',
+    doesNot: [
+      'Screenshots or video of the screen, or any picture that is not a small one-color one. Other pictures are empty boxes of their size.',
+      'Web pages inside a web view, and what an app draws in a Canvas, until the SDK records them. They are labelled placeholders.',
+      'What a user types, unless you unmask it.',
+    ],
+    note: 'The SDK is being built, and its example app records with it in simulators. It has not been checked on a device, the modifiers that block or mask a view are not built, and nothing is published yet.',
   },
   flutter: {
     facts: [
