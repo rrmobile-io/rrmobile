@@ -210,7 +210,7 @@ private struct CameraButtonStyle: ButtonStyle {
 /// The session is started and stopped off the main thread, as AVFoundation asks.
 private nonisolated final class CameraFeed: @unchecked Sendable {
     let session = AVCaptureSession()
-    private let queue = DispatchQueue(label: "com.example.rrmobile.swiftui.camera")
+    private let queue = DispatchQueue(label: "io.rrmobile.demo.camera")
     private var configured = false
 
     /// Adds the camera. Returns false when the device has none.

@@ -28,9 +28,12 @@ final class AppRouter {
     var shopStart: [String] = []
 
     init() {
+        // The website's demo starts on the shop, so its replay never shows home first.
+        if DemoMode.shared.token != nil {
+            open("shop")
         // "-startRoute catalog/TXT" on the command line opens the app on that screen,
         // so a check does not have to tap its way there.
-        if let start = UserDefaults.standard.string(forKey: "startRoute") {
+        } else if let start = UserDefaults.standard.string(forKey: "startRoute") {
             open(start)
         }
     }

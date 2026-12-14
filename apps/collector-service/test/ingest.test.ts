@@ -162,4 +162,13 @@ describe('the WebSocket route', () => {
     expect(socketRefusal('rec', 'other')?.status).toBe(401)
     expect(socketRefusal('rec', 'secret')).toBeNull()
   })
+
+  it('takes every key of a list separated by commas, and no other', () => {
+    process.env.COLLECTOR_API_KEY = 'key_android, key_ios,'
+    expect(socketRefusal('rec', 'key_android')).toBeNull()
+    expect(socketRefusal('rec', 'key_ios')).toBeNull()
+    expect(socketRefusal('rec', 'key_android, key_ios')?.status).toBe(401)
+    expect(socketRefusal('rec', '')?.status).toBe(401)
+    expect(socketRefusal('rec', null)?.status).toBe(401)
+  })
 })

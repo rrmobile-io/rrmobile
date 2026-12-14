@@ -16,6 +16,7 @@ An iOS example app built with SwiftUI, for testing `sdks/ios`. It has two parts:
 | Catalog        | All 16 sections: Text (TXT, 17 rows), Text input (INP, 15), Buttons (BTN, 11), Selection controls (SEL, 8), Surfaces and containers (SRF, 14), Layout (LAY, 12), Lists and scrolling (SCR, 19), Navigation and bars (NAV, 13), Overlays (OVL, 16), Progress and loading (PRG, 5), Images and graphics (GFX, 16), Animation (ANI, 10), Gestures and input (GES, 13), Content with no structure (PLC, 13), Theme and conditions (THM, 9) and SDK controls (SDK, 7). A row that needs a navigation bar of its own, such as a search field or a list of 1,000 rows, opens a screen; a row that needs the whole window, such as a tab bar or a split view, opens a full screen cover |
 | Settings sheet | Light, dark and system theme; right-to-left layout; text size. Opens from the button at the top of every screen                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | SDK panel      | In the settings sheet: the state of the recording, the start, pause, resume and stop buttons, and a custom event button. The catalog's SDK section has the rest: where recordings are sent and the recording's ID, the event log, the export and the stress test work, and the marker rows mark nothing yet                                                                                                                                                                                                                                                                                                                                                                     |
+| Demo mode      | Started by the website's live demo with a token: the app opens the shop, tags its recording with the token and stops after 30 seconds. See [Demo mode](#demo-mode)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 ## Open and run
 
@@ -66,7 +67,7 @@ The Metal view of GFX-13 does not need the tool: its two shaders are a string in
 | Deployment target | iOS 17.0                                                                                                                                                                  |
 | Swift             | Language mode 6, main actor by default                                                                                                                                    |
 | Devices           | iPhone and iPad                                                                                                                                                           |
-| Bundle identifier | `com.example.rrmobile.swiftui`                                                                                                                                            |
+| Bundle identifier | `io.rrmobile.demo`                                                                                                                                                        |
 | Packages          | Kingfisher 8.17.1, Lottie 4.6.1, DGCharts 5.1.0 and the Google Maps SDK 11.4.0, with Swift Package Manager, and both products of the iOS SDK from this repo by local path |
 
 ## Building from the command line
@@ -127,9 +128,26 @@ curl -X POST http://localhost:4100/recordings/my-recording/events \
   --data-binary @rrmobile-recording.ndjson
 ```
 
-From a simulator, the file is under the folder that `xcrun simctl get_app_container booted com.example.rrmobile.swiftui data` prints.
+From a simulator, the file is under the folder that `xcrun simctl get_app_container booted io.rrmobile.demo data` prints.
 
 Three places in the shop are where the app will mark content for the SDK, and a comment in the code says so at each: the promo code field in the bag (safe to record), and the address and the card on the checkout's review step (to mask).
+
+### Demo mode
+
+The live demo of www.rrmobile.io runs this app in Appetize, a simulator in the browser. The website passes the app a one-time token as the launch parameter `rrmobileDemo`, which Appetize puts in the app's standard user defaults. `App/SDK/DemoMode.swift` reads it when the app starts:
+
+1. A token is 32 lowercase hex characters. Any other value is ignored, and without the token the app is unchanged.
+2. With a token, the app opens the shop and puts the token in the recording's metadata as `demo`, through the uploader's `addMeta`. The website finds the visitor's own replay by it, and only the page that holds the token can.
+3. After 30 seconds the app stops recording and says "Time's up. Your replay is on www.rrmobile.io." The visitor can go on using the app; nothing more is recorded. The website's config holds the same length, so a change to one changes both.
+4. When the app starts again with the same token, as when the simulator restarts it, it records a new recording with that token.
+
+To try it without the website, start the app with a token of your own:
+
+```bash
+xcrun simctl launch booted io.rrmobile.demo -rrmobileDemo 0123456789abcdef0123456789abcdef
+```
+
+The demo build is the Release build for the simulator, made with `COLLECTOR_URL=https://collector.rrmobile.io` and no Google Maps key.
 
 ## Layout of the code
 
@@ -145,7 +163,7 @@ App/
   Components/               views the shop and the catalog share
   Catalog/                  the section list, one folder per section, and Components/
   Settings/                 the settings and the settings sheet
-  SDK/                      Recording.swift, the only file that talks to the SDK
+  SDK/                      Recording.swift, the only file that talks to the SDK, and DemoMode.swift, the website's live demo
   Theme/                    colors, corner sizes and text styles
   Assets.xcassets           the app icon, the accent color, one custom symbol (SRF-08), and the two images and the color of the catalog's graphics rows (GFX-01, GFX-53)
   Localizable.xcstrings     the strings of the localized-text row (TXT-56)

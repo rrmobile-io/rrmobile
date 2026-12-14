@@ -7,6 +7,8 @@ struct RRMobileApp: App {
 
     init() {
         Recording.startAtLaunch()
+        // The website's live demo starts the app with a token.
+        DemoMode.shared.begin()
     }
 
     var body: some Scene {

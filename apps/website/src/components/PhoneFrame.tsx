@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 
-/** The demo app's screen, in the recording's own units (a Pixel phone). */
-const SCREEN_RATIO = 914.3 / 411.4
+/** A phone's screen in the recording's own units, when no app says otherwise: the Android app's Pixel. */
+const DEFAULT_SCREEN = { width: 411.4, height: 914.3 }
 
 /**
- * The size of the phone's screen on this page: smaller on a narrow phone.
- * It changes only between two sizes, so a player is rarely built again.
+ * The size of the phone's screen on this page, in the shape of `screen`, an app's screen in
+ * the recording's own units: smaller on a narrow phone. It changes only between two sizes, so
+ * a player is rarely built again.
  */
-export function usePhoneSize(): { width: number; height: number } {
+export function usePhoneSize(screen: { width: number; height: number } = DEFAULT_SCREEN): { width: number; height: number } {
+  const ratio = screen.height / screen.width
   const [width, setWidth] = useState(296)
   useEffect(() => {
     const pick = () => setWidth(window.innerWidth < 420 ? 248 : 296)
@@ -16,7 +18,7 @@ export function usePhoneSize(): { width: number; height: number } {
     window.addEventListener('resize', pick)
     return () => window.removeEventListener('resize', pick)
   }, [])
-  return useMemo(() => ({ width, height: Math.round(width * SCREEN_RATIO) }), [width])
+  return useMemo(() => ({ width, height: Math.round(width * ratio) }), [width, ratio])
 }
 
 /** A phone around a replay. `extra` is room under the screen, for the player's controls. */

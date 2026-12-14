@@ -18,6 +18,18 @@ const refuse = (status: number, error: string) => answer(status, { ok: false, er
 
 export const ingestPreflight = () => new Response(null, { status: 204, headers: CORS })
 
+/**
+ * Whether the ingest route takes this key. `COLLECTOR_API_KEY`, when set, lists the keys it
+ * takes, separated by commas, such as one for each example app; unset, it takes any key.
+ */
+function keyAccepted(apiKey: string | null): boolean {
+  const accepted = (process.env.COLLECTOR_API_KEY ?? '')
+    .split(',')
+    .map((key) => key.trim())
+    .filter(Boolean)
+  return accepted.length === 0 || (apiKey !== null && accepted.includes(apiKey))
+}
+
 /** The key of the request: the Bearer token, or the `token` the WebSocket URL would carry. */
 function apiKeyOf(request: Request): string | null {
   const header = request.headers.get('authorization') ?? ''
@@ -68,8 +80,7 @@ export async function ingest(request: Request, recordingId: string): Promise<Res
     return refuse(400, 'The recording ID may hold letters, digits, "-" and "_", up to 128 characters.')
   }
   const apiKey = apiKeyOf(request)
-  const required = process.env.COLLECTOR_API_KEY
-  if (required && apiKey !== required) return refuse(401, 'This API key is not accepted.')
+  if (!keyAccepted(apiKey)) return refuse(401, 'This API key is not accepted.')
 
   if (Number(request.headers.get('content-length')) > MAX_BODY_BYTES) return refuse(413, 'The request is larger than 32 MB.')
   const body = await request.text()
@@ -96,8 +107,7 @@ export function socketRefusal(recordingId: string, apiKey: string | null): { sta
   if (!isRecordingId(recordingId)) {
     return { status: 400, error: 'The recording ID may hold letters, digits, "-" and "_", up to 128 characters.' }
   }
-  const required = process.env.COLLECTOR_API_KEY
-  if (required && apiKey !== required) return { status: 401, error: 'This API key is not accepted.' }
+  if (!keyAccepted(apiKey)) return { status: 401, error: 'This API key is not accepted.' }
   return null
 }
 

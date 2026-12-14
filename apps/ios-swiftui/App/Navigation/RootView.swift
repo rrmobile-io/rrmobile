@@ -33,7 +33,20 @@ struct RootView: View {
             SettingsSheet()
                 .appEnvironment()
         }
+        .demoTimeUpAlert()
         .appEnvironment()
+    }
+}
+
+extension View {
+    /// Says that the website's demo is over and where its replay is (`DemoMode`).
+    func demoTimeUpAlert() -> some View {
+        @Bindable var demo = DemoMode.shared
+        return alert("Time's up", isPresented: $demo.timeUp) {
+            Button("OK") {}
+        } message: {
+            Text("Your replay is on www.rrmobile.io.")
+        }
     }
 }
 

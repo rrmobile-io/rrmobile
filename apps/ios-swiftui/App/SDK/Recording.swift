@@ -80,6 +80,13 @@ nonisolated enum Recording {
         state.phase = .recording
     }
 
+    /// Joins the recording to the website's live demo (`DemoMode`): starts recording if it is not,
+    /// and puts the demo's token in the recording's metadata as `demo`.
+    @MainActor static func joinDemo(_ token: String) {
+        if RecordingState.shared.phase != .recording { start() }
+        RRMobileUploader.addMeta(["demo": .string(token)])
+    }
+
     /// Stops recording for now. Resume carries on with the same recording.
     @MainActor static func pause() {
         guard RecordingState.shared.phase == .recording else { return }

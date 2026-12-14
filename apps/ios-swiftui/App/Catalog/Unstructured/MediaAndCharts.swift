@@ -168,7 +168,7 @@ struct CameraRow: View {
 /// The session is started and stopped off the main thread, as AVFoundation asks.
 private nonisolated final class CatalogCameraFeed: @unchecked Sendable {
     let session = AVCaptureSession()
-    private let queue = DispatchQueue(label: "com.example.rrmobile.swiftui.catalog-camera")
+    private let queue = DispatchQueue(label: "io.rrmobile.demo.catalog-camera")
     private var configured = false
 
     static var camera: AVCaptureDevice? {

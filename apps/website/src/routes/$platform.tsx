@@ -4,7 +4,7 @@ import { ArrowLeft, Check, Minus } from 'lucide-react'
 import { Demo } from '../components/Demo.tsx'
 import { PlatformMark } from '../components/PlatformMark.tsx'
 import { platformDetails } from '../lib/content.ts'
-import { platformBySlug, platforms, site } from '../site.config.ts'
+import { hasPhoneDemo, platformBySlug, platforms, site } from '../site.config.ts'
 import type { PlatformSlug } from '../site.config.ts'
 
 export const Route = createFileRoute('/$platform')({
@@ -114,9 +114,9 @@ function PlatformPage() {
         ) : null}
       </section>
 
-      {slug === 'android' ? (
+      {hasPhoneDemo(slug) ? (
         <section className="section pb-20">
-          <Demo />
+          <Demo initial={slug} />
         </section>
       ) : null}
 

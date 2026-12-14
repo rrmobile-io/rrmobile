@@ -54,11 +54,11 @@ An Android app needs cleartext traffic allowed for the address, because the serv
 
 ## Settings
 
-| Variable             | Default  | Meaning                                         |
-| -------------------- | -------- | ----------------------------------------------- |
-| `PORT`               | `4100`   | The port the service listens on                 |
-| `COLLECTOR_DATA_DIR` | `./data` | Where recordings are stored                     |
-| `COLLECTOR_API_KEY`  | not set  | When set, the only key the ingest route accepts |
+| Variable             | Default  | Meaning                                                          |
+| -------------------- | -------- | ---------------------------------------------------------------- |
+| `PORT`               | `4100`   | The port the service listens on                                  |
+| `COLLECTOR_DATA_DIR` | `./data` | Where recordings are stored                                      |
+| `COLLECTOR_API_KEY`  | not set  | When set, the keys the ingest route accepts, separated by commas |
 
 Recordings are kept in `data/`, which git ignores: one folder per recording, with `events.ndjson` and `meta.json`. Delete a folder to delete a recording.
 

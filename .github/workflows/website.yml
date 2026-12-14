@@ -7,9 +7,10 @@
 # Actions. A fork or a copy of the repo does not have the variable, so it never
 # deploys the site.
 #
-# The live demo needs the repository variable APPETIZE_PUBLIC_KEY_ANDROID, the
-# public key of the Android app on Appetize. Without it the demo stays off and
-# the sample replay plays.
+# Each platform's live demo needs a repository variable with the public key of its
+# example app on Appetize: APPETIZE_PUBLIC_KEY_ANDROID and APPETIZE_PUBLIC_KEY_IOS.
+# Without the Android key its demo stays off and its sample replay plays; without
+# the iOS key the iOS demo says it is on its way.
 name: website
 
 on:
@@ -49,7 +50,8 @@ jobs:
       # The docs with base /docs/, the website, the docs copied in, and the link check.
       - run: pnpm --filter website build:pages
         env:
-          VITE_APPETIZE_PUBLIC_KEY: ${{ vars.APPETIZE_PUBLIC_KEY_ANDROID }}
+          VITE_APPETIZE_PUBLIC_KEY_ANDROID: ${{ vars.APPETIZE_PUBLIC_KEY_ANDROID }}
+          VITE_APPETIZE_PUBLIC_KEY_IOS: ${{ vars.APPETIZE_PUBLIC_KEY_IOS }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/website/dist/client

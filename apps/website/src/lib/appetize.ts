@@ -1,15 +1,16 @@
-// Appetize, the emulator the demo runs the Android app in. The page passes the
-// demo token as a launch parameter, which reaches the app as the intent extra
-// `rrmobileDemo`.
+// Appetize, which runs the demo's example apps: the Android app in an emulator and
+// the iOS app in a simulator. The page passes the demo token as the launch parameter
+// `rrmobileDemo`, which reaches the Android app as an intent extra and the iOS app
+// as a user default, both of that name.
 
-import { appetize } from '../site.config.ts'
+import type { PhoneApp } from '../site.config.ts'
 
 /** The window the Free plan's demo opens in. A fixed name, so a second Start reuses it. */
 export const WINDOW_NAME = 'rrmobile-demo'
 
 /**
  * The window is the size of the replay's screen on this page, and Appetize shows the phone's
- * screen alone in it, so the phone and its replay look the same size. The Pixel's screen and
+ * screen alone in it, so the phone and its replay look the same size. The phone's screen and
  * the recording have the same shape.
  */
 function windowFeatures(screen: { width: number; height: number }, spot: { left: number; top: number } | null): string {
@@ -78,9 +79,8 @@ function launchParams(token: string): string {
  * app page would show Appetize's settings and menus around the phone. The Free plan does not
  * allow the embed page in another site's frame, but it runs as a window.
  */
-export function appetizeWindowUrl(publicKey: string, token: string): string {
-  const url = new URL(`https://appetize.io/embed/${encodeURIComponent(publicKey)}`)
-  url.searchParams.set('device', appetize.device)
+export function appetizeWindowUrl(app: PhoneApp & { publicKey: string }, token: string): string {
+  const url = phoneUrl(app, app.publicKey)
   url.searchParams.set('screenOnly', 'true')
   url.searchParams.set('scale', 'auto')
   url.searchParams.set('centered', 'both')
@@ -90,12 +90,19 @@ export function appetizeWindowUrl(publicKey: string, token: string): string {
 }
 
 /** The emulator in an <iframe>, for embed mode. The session is started through the JavaScript SDK. */
-export function appetizeEmbedUrl(publicKey: string): string {
-  const url = new URL(`https://appetize.io/embed/${encodeURIComponent(publicKey)}`)
-  url.searchParams.set('device', appetize.device)
+export function appetizeEmbedUrl(app: PhoneApp, publicKey: string): string {
+  const url = phoneUrl(app, publicKey)
   url.searchParams.set('scale', 'auto')
   url.searchParams.set('centered', 'both')
   return url.href
+}
+
+/** Appetize's embed page for the app, on its phone and OS version. */
+function phoneUrl(app: PhoneApp, publicKey: string): URL {
+  const url = new URL(`https://appetize.io/embed/${encodeURIComponent(publicKey)}`)
+  url.searchParams.set('device', app.device)
+  if (app.osVersion) url.searchParams.set('osVersion', app.osVersion)
+  return url
 }
 
 export interface AppetizeSession {
