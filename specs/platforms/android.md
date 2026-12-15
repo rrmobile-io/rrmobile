@@ -18,7 +18,7 @@ order: 1
 | v1 toolkits             | Jetpack Compose and Android Views |
 | Build order             | First                             |
 
-The Android SDK is built first. It proves the [wireframe format](/format/) and the converter before the other SDKs follow ([decision 0008](/architecture/decisions/0008-v1-scope-and-order)). It records Android Views too, in the same SDK, and Views are built before the React Native SDK, which records through them ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)). The rules for Views are not written yet, so the rules below are for Compose.
+The Android SDK is built first. It proves the [wireframe format](/format/) and the converter before the other SDKs follow ([decision 0008](/architecture/decisions/0008-v1-scope-and-order)). It records Android Views too, in the same SDK, and Views are built before the React Native SDK, which records through them ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)). [Android Views](/features/007-android-views) proposes the rules for classic widgets and mixed trees. The toolkit-specific rules below describe Compose.
 
 ## Rules
 
@@ -205,7 +205,7 @@ Compose does not tell the SDK what changed. The SDK looks.
 
 ### Markers
 
-The [privacy](/api/privacy) markers are Compose modifiers.
+The Compose [privacy](/api/privacy) markers are modifiers. [Feature 007](/features/007-android-views#markers-and-privacy) proposes keyed tags for Android Views.
 
 ```kotlin
 Box(Modifier.rrBlock()) { AccountMap() }
@@ -265,7 +265,7 @@ A control is found by what Compose says about a view for accessibility, so a con
 
 1. A view that paints a picture (`Image`, `Icon`, `Modifier.paint`), carries the [image URL marker](#image-urls) or has the `Image` role is an `image`. When it has children, it is a `view` with the image as its first child.
 2. `ContentScale.Crop`, `FillWidth` and `FillHeight` are recorded as `fit: "cover"`, `FillBounds` as `"fill"`. Everything else is the default, `contain`.
-3. An Android view inside Compose is a placeholder, labelled by its class: `web` for a `WebView` whose pages are not recorded (a recorded one is a [`web`](/format/wireframes#web) wireframe; see [Web views](#web-views)), `camera` for CameraX's `PreviewView`, `map` for a class named `MapView`, `video` for a `SurfaceView`, `TextureView`, `VideoView` or a class named `PlayerView`, and `view` for anything else.
+3. An Android view inside Compose is a placeholder, labelled by its class: `web` for a `WebView` whose pages are not recorded (a recorded one is a [`web`](/format/wireframes#web) wireframe; see [Web views](#web-views)), `camera` for CameraX's `PreviewView`, `map` for a class named `MapView`, `video` for a `SurfaceView`, `TextureView`, `VideoView` or a class named `PlayerView`, and `view` for anything else. [Feature 007](/features/007-android-views) proposes handing the hosted View to the View reader.
 4. What a view draws with `Canvas`, `drawBehind`, `drawWithContent` or `drawWithCache` is recorded as a [drawing made in code](/features/003-drawings-made-in-code), whether Material or the app wrote the code. The SDK runs the modifier's drawing code into a canvas of its own that writes down each call and draws nothing. For `drawWithCache` it builds the drawing again from the modifier's code and runs it; a build that asks for a graphics layer fails, and that drawing is left out.
 5. What `drawWithContent` draws before it calls `drawContent` is behind the view's children, and what it draws after is over them.
 6. Compose's text fields draw their letters, cursor and selection in code, in a view that has a child. The input records its value instead, so inside an input only views with no children are recorded with their drawing. Material draws the container and the indicator line of a `TextField` that way.

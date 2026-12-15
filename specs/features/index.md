@@ -16,6 +16,7 @@ Every feature gets a spec before it is built.
 | [004](/features/004-web-views)                | Web pages in web views: recorded with rrweb in the page, replayed in the app's screen            |
 | [005](/features/005-small-one-color-pictures) | Small one-color pictures: on iOS, most icons recorded as a PNG in a data URL                     |
 | [006](/features/006-blur)                     | Blur: a bar's blurred background and a blurred view recorded with the strength of the blur       |
+| [007](/features/007-android-views)            | Android Views: classic widgets and Compose in one tree                                           |
 
 ## Writing a feature spec
 
