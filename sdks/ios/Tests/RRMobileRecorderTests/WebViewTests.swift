@@ -40,6 +40,21 @@ final class WebViewTests: XCTestCase {
     private var webViews: [WKWebView] = []
     private var windows: [UIWindow] = []
 
+    /// Whether WebKit has shown a page in this test run.
+    private static var webKitStarted = false
+
+    /// WebKit starts its processes for the first web view of a run. In a simulator that has just booted on
+    /// a slow machine, such as a CI runner, that takes longer than a test waits for a page, so the first
+    /// test waits here for a blank page first, up to three minutes.
+    override func setUp() {
+        super.setUp()
+        guard !WebViewTests.webKitStarted else { return }
+        WebViewTests.webKitStarted = true
+        let blank = WKWebView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+        blank.loadHTMLString("<p>start</p>", baseURL: URL(string: "https://start.example.com/"))
+        wait(180) { evaluate(blank, "return document.readyState") == "complete" }
+    }
+
     override func tearDown() {
         if let session { WebViewRegistry.shared.recordingStopped(session) }
         webViews.forEach { WebViewRegistry.shared.stop($0) }
