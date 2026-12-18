@@ -2,7 +2,7 @@
 
 Records Jetpack Compose screens as wireframe events. Android Views follow in the same SDK ([decision 0021](../../specs/architecture/decisions/0021-android-views-and-uikit-in-v1.md)). Spec: [`specs/platforms/android.md`](../../specs/platforms/android.md).
 
-The package `com.example.rrmobile` is a placeholder until the package names are chosen. Nothing here is published.
+The artifacts are `io.rrmobile.android:recorder` and `io.rrmobile.android:uploader`, for Maven Central ([decision 0025](../../specs/architecture/decisions/0025-android-names-and-maven-central.md)). The first version, 0.1.0, is not released yet.
 
 ## Modules
 
@@ -57,9 +57,28 @@ adb reverse tcp:4100 tcp:4100
 
 `MeasureTest` writes what recording costs on a busy screen to logcat under the tag `rrmobile-measure`.
 
+## Release
+
+A release is published to Maven Central by [`android-release.yml`](../../.github/workflows/android-release.yml) when a tag `android-v<version>` is pushed. The version is `VERSION_NAME` in `gradle.properties`: change it there first, then tag a commit on `main`. The workflow stops when the tag names another version or a commit that is not on `main`. It runs the unit tests, then signs the artifacts and uploads them to the Central Portal, where the upload is published by hand under Deployments. Maven Central never replaces a published version.
+
+The workflow runs in the GitHub environment `maven-central`, which holds its secrets:
+
+| Secret                   | What it is                                       |
+| ------------------------ | ------------------------------------------------ |
+| `MAVEN_CENTRAL_USERNAME` | The name of a user token from the Central Portal |
+| `MAVEN_CENTRAL_PASSWORD` | That token's password                            |
+| `SIGNING_KEY`            | The GPG private key, ASCII-armored               |
+| `SIGNING_KEY_PASSWORD`   | The key's passphrase                             |
+
+To see what a release holds, publish into a folder of your own, unsigned:
+
+```sh
+./gradlew publishToMavenLocal -PsignAllPublications=false -Dmaven.repo.local=/tmp/rrmobile-maven
+```
+
 ## Compose internals
 
-Compose's public API reaches only the views that have semantics. The recorder reads every layout node through Compose's internal `LayoutNode`, from one file: `recorder/src/main/java/com/example/rrmobile/internal/ComposeInternals.java`. It is checked against Compose UI 1.13.1.
+Compose's public API reaches only the views that have semantics. The recorder reads every layout node through Compose's internal `LayoutNode`, from one file: `recorder/src/main/java/io/rrmobile/android/internal/ComposeInternals.java`. It is checked against Compose UI 1.13.1.
 
 Style is not in any public API either. `background`, `border`, `graphicsLayer` and `shadow` keep their values in private fields of internal classes, which `StyleReader.kt` reads by class name and field name. The scrolling box, a painter, a drawing modifier, a text field's keyboard type, the graphics layer a layout modifier places its content in, and the list of a view's modifier nodes, where a progress indicator's own drawing node is found, are read the same way. `recorder/consumer-rules.pro` keeps those names when an app is shrunk with R8.
 

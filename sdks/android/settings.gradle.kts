@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-// "rrmobile" is a working name (decision 0014). Nothing here is published.
+// Builds io.rrmobile.android:recorder and :uploader, which are released to Maven Central (decision 0025).
 rootProject.name = "rrmobile-android"
 include(":recorder")
 include(":uploader")

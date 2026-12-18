@@ -28,7 +28,7 @@ The Android SDK is built first. It proves the [wireframe format](/format/) and t
 
 ## Kotlin API
 
-This is how the [SDK API](/api/) looks in Kotlin. It is a draft, and every name is a working name until the package name is decided.
+This is how the [SDK API](/api/) looks in Kotlin. It is a draft. The recorder's types are in the package `io.rrmobile.android`, and the uploader's in `io.rrmobile.android.uploader` ([Name and package](#name-and-package)).
 
 ### Recording
 
@@ -370,18 +370,22 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 
 ## Name and package
 
-The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)). Its package names are not chosen yet ([Open questions](/open-questions)).
+The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)). The Android SDK's names are chosen in [decision 0025](/architecture/decisions/0025-android-names-and-maven-central):
 
-1. Until they are, the SDK's package is the placeholder `com.example.rrmobile`.
-2. Nothing is published under the placeholder. The example app uses the SDK by local path.
-3. The recorder and the uploader are separate artifacts with one version number, released together.
+| Artifact | Maven coordinates              | Kotlin package                 |
+| -------- | ------------------------------ | ------------------------------ |
+| Recorder | `io.rrmobile.android:recorder` | `io.rrmobile.android`          |
+| Uploader | `io.rrmobile.android:uploader` | `io.rrmobile.android.uploader` |
+
+1. The SDK is published to Maven Central. Its first version is `0.1.0`, released with the tag `android-v0.1.0`. It is not released yet.
+2. The recorder and the uploader are separate artifacts with one version number, released together.
+3. The example app uses the SDK by local path, never a published version.
 
 ## To be decided
 
-- Minimum Compose version. The SDK is built against Compose 1.13, and its tests pass with 1.10 and 1.12. It does not compile against 1.9 or older without changes. The project owner chooses the minimum.
+- Minimum Compose version. The SDK is built against Compose 1.13, and its tests pass with 1.10 and 1.12. It does not compile against 1.9 or older without changes. The published artifacts depend on the Compose BOM the SDK is built with, so as built they move an app to Compose 1.13 ([decision 0025](/architecture/decisions/0025-android-names-and-maven-central)). The project owner chooses the minimum.
 - The performance budget ([open question 5](/open-questions)).
 - Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 7](/open-questions).
 - How the Coil module reads the URL from `AsyncImage`.
 - Whether the format can cut a view to any shape, so a clip that is not a rounded rectangle is no longer recorded as a rectangle ([open question 9](/open-questions#format)).
 - Whether `rrMask` and `rrUnmask` around a recorded WebView reach into its page ([open question 8](/open-questions#api)).
-- The final package name and where the SDK is published.

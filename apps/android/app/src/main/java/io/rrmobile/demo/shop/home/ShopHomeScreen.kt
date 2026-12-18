@@ -65,7 +65,7 @@ import io.rrmobile.demo.shop.components.ShopWordmark
 import io.rrmobile.demo.shop.data.DemoImages
 import io.rrmobile.demo.shop.data.ShopAccount
 import io.rrmobile.demo.shop.data.ShopData
-import com.example.rrmobile.rrImageUrl
+import io.rrmobile.android.rrImageUrl
 
 private data class Hero(val slot: String, val kicker: String, val title: String, val categoryId: String)
 

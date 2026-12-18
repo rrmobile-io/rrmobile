@@ -56,7 +56,7 @@ import io.rrmobile.demo.R
 import io.rrmobile.demo.catalog.components.Caption
 import io.rrmobile.demo.catalog.components.Element
 import io.rrmobile.demo.shop.data.DemoImages
-import com.example.rrmobile.rrImageUrl
+import io.rrmobile.android.rrImageUrl
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 

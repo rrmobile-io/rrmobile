@@ -77,7 +77,7 @@ import io.rrmobile.demo.shop.data.Address
 import io.rrmobile.demo.shop.data.DeliveryOption
 import io.rrmobile.demo.shop.data.ShopAccount
 import io.rrmobile.demo.shop.data.formatPrice
-import com.example.rrmobile.rrMask
+import io.rrmobile.android.rrMask
 import kotlinx.coroutines.delay
 
 private enum class Step(val title: String, val next: String) {

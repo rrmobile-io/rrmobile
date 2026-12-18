@@ -60,7 +60,7 @@ sdks/           android/  ios/  flutter/  react-native/  and converter/ (wirefra
 apps/           example apps for testing the SDKs, one folder per platform or <platform>-<variant>, plus collector-service/ and website/
 .agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/security-review checks every commit, skills/rrweb-sync follows rrweb releases
 .githooks/      local git hooks that format Markdown and run the repo check: pre-commit, post-commit, pre-push
-.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, the rrweb check once a week, and deploys the website
+.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, the rrweb check once a week, deploys the website, and publishes the Android SDK on an android-v tag
 ```
 
 ## Commands
@@ -71,7 +71,7 @@ apps/           example apps for testing the SDKs, one folder per platform or <p
 - `pnpm docs:build` builds the publishable site. Pages with `status: draft` and the decisions in `specs/architecture/decisions/` are left out.
 - `pnpm format` formats all Markdown files with Prettier; `pnpm format:check` only reports them.
 - `pnpm rrweb:check` compares `specs/api/rrweb-parity.md` with rrweb's recording interface and reports a newer rrweb release. It needs network access.
-- Android SDK, from `sdks/android`, with Android Studio's JDK as `JAVA_HOME`: `./gradlew :recorder:assembleDebug` builds it, `./gradlew :recorder:testDebugUnitTest` runs the unit tests, and `./gradlew :recorder:connectedDebugAndroidTest` runs the instrumented tests on every connected device or emulator. The uploader is the module `:uploader`, with the same three tasks.
+- Android SDK, from `sdks/android`, with Android Studio's JDK as `JAVA_HOME`: `./gradlew :recorder:assembleDebug` builds it, `./gradlew :recorder:testDebugUnitTest` runs the unit tests, and `./gradlew :recorder:connectedDebugAndroidTest` runs the instrumented tests on every connected device or emulator. The uploader is the module `:uploader`, with the same three tasks. `./gradlew publishToMavenLocal -PsignAllPublications=false` builds both artifacts as they would be published; `sdks/android/README.md` says how a release is made.
 - Converter: `pnpm --filter @rrmobile/converter test` runs its tests and `pnpm --filter @rrmobile/converter typecheck` checks its types.
 - Collector service: `pnpm --filter collector-service dev` starts it at `http://localhost:4100`, and `pnpm --filter collector-service sample` sends it a made-up recording. `apps/collector-service/README.md` has the rest.
 - Website: `pnpm --filter website dev` starts it at `http://localhost:4200`, `pnpm --filter website build:pages` builds what GitHub Pages serves, the spec site under `/docs` included, and checks its links, and `pnpm --filter website preview` serves that build at `http://localhost:4300`. `apps/website/README.md` has the rest.

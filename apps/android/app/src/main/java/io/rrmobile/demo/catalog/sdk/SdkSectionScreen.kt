@@ -35,9 +35,9 @@ import io.rrmobile.demo.catalog.components.SectionPage
 import io.rrmobile.demo.catalog.components.outlined
 import io.rrmobile.demo.sdk.Recording
 import io.rrmobile.demo.sdk.RecordingStatus
-import com.example.rrmobile.rrBlock
-import com.example.rrmobile.rrMask
-import com.example.rrmobile.rrUnmask
+import io.rrmobile.android.rrBlock
+import io.rrmobile.android.rrMask
+import io.rrmobile.android.rrUnmask
 import java.util.Locale
 
 /**

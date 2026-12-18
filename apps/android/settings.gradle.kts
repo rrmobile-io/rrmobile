@@ -32,7 +32,7 @@ include(":app")
 // (apps/README.md). Gradle builds it with the app, so a change in sdks/android shows at once.
 includeBuild("../../sdks/android") {
     dependencySubstitution {
-        substitute(module("com.example.rrmobile:recorder")).using(project(":recorder"))
-        substitute(module("com.example.rrmobile:uploader")).using(project(":uploader"))
+        substitute(module("io.rrmobile.android:recorder")).using(project(":recorder"))
+        substitute(module("io.rrmobile.android:uploader")).using(project(":uploader"))
     }
 }

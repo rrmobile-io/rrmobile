@@ -42,7 +42,7 @@ import io.rrmobile.demo.catalog.components.DemoRow
 import io.rrmobile.demo.catalog.components.DemoScreen
 import io.rrmobile.demo.catalog.components.outlined
 import io.rrmobile.demo.sdk.Recording
-import com.example.rrmobile.rrBlock
+import io.rrmobile.android.rrBlock
 import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive

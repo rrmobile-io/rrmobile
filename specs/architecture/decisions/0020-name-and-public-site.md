@@ -7,6 +7,8 @@ date: 2026-12-13
 
 # 0020: The name rrmobile, and a public site at rrmobile.io
 
+For the Android SDK, point 2 is replaced by [decision 0025](/architecture/decisions/0025-android-names-and-maven-central): its names are chosen, and it is published to Maven Central.
+
 ## Context
 
 [Decision 0014](/architecture/decisions/0014-versions-license-and-working-name) made `rrmobile` a working name (point 7) and kept the spec site on the project owner's machine until someone else needed to read it (point 8).
