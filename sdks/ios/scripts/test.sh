@@ -37,6 +37,20 @@ case $choice in
     *) destination="platform=iOS Simulator,name=$choice" ;;
 esac
 
+# The results, from which the message of each failure is printed: -quiet names a failing test, not why.
+results=$(mktemp -d)
+trap 'rm -rf "$results"' EXIT
+
 echo "Testing on: $destination"
 cd "$root"
-xcodebuild test -scheme rrmobile-Package -destination "$destination" -quiet
+status=0
+xcodebuild test -scheme rrmobile-Package -destination "$destination" -quiet \
+    -resultBundlePath "$results/Tests.xcresult" || status=$?
+if [ "$status" -ne 0 ] && [ -d "$results/Tests.xcresult" ]; then
+    xcrun xcresulttool get test-results summary --path "$results/Tests.xcresult" | python3 -I -c '
+import json, sys
+for failure in json.load(sys.stdin).get("testFailures", []):
+    print("Failed:", failure["testIdentifierString"] + ":", failure["failureText"])
+' || true
+fi
+exit "$status"

@@ -109,8 +109,10 @@ final class WebViewTests: XCTestCase {
         return webView
     }
 
+    /// Waits until `done` is true, and says whether it became true in time. A wait returns as soon as it
+    /// is, so its limit is long: a CI runner can take tens of seconds to start a page.
     @discardableResult
-    private func wait(_ seconds: TimeInterval = 10, until done: () -> Bool) -> Bool {
+    private func wait(_ seconds: TimeInterval = 60, until done: () -> Bool) -> Bool {
         let end = Date().addingTimeInterval(seconds)
         while !done() {
             if Date() > end { return false }
