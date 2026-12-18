@@ -1,6 +1,6 @@
 ---
 title: Install
-description: How each SDK and the converter are added to a project, what is still pending before the first release, and how to use the Android SDK from source until then.
+description: How each SDK and the converter are added to a project, what is still pending before each first release, and how to use the Android SDK from source until it is published.
 status: accepted
 order: 2
 ---
@@ -8,16 +8,16 @@ order: 2
 # Install
 
 ::: warning Pending
-Nothing is published yet. The package names, where each package is published and the first version are chosen before the first release, so this page shows them as `<pending>`.
+Nothing is published yet. The Android SDK's names are chosen, and its first version, 0.1.0, is to be published to Maven Central. For the other parts, the package names, where each is published and the first version are chosen before the first release, so this page shows them as `<pending>`.
 :::
 
-| Part         | Added with            | Status                                      |
-| ------------ | --------------------- | ------------------------------------------- |
-| Android SDK  | Gradle                | Pending. Can be used from source, see below |
-| iOS SDK      | Swift Package Manager | Pending. Can be used from source, see below |
-| Flutter SDK  | pub                   | Pending: planned                            |
-| React Native | npm                   | Pending: planned                            |
-| Converter    | npm                   | Pending. Can be used from source            |
+| Part         | Added with            | Status                                             |
+| ------------ | --------------------- | -------------------------------------------------- |
+| Android SDK  | Gradle                | Pending: 0.1.0. Can be used from source, see below |
+| iOS SDK      | Swift Package Manager | Pending. Can be used from source, see below        |
+| Flutter SDK  | pub                   | Pending: planned                                   |
+| React Native | npm                   | Pending: planned                                   |
+| Converter    | npm                   | Pending. Can be used from source                   |
 
 ## Android
 
@@ -32,12 +32,14 @@ Once they are published, an app adds them in its module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    // Pending: the group, the repository and the version are chosen before the first release.
-    implementation("<pending>:recorder:<pending>")
-    implementation("<pending>:uploader:<pending>")
+    // Pending: 0.1.0 is not published yet.
+    implementation("io.rrmobile.android:recorder:0.1.0")
+    implementation("io.rrmobile.android:uploader:0.1.0")
 }
 ```
 
+- The artifacts come from Maven Central, which a new Android Studio project already lists among its repositories.
+- The recorder's types are imported from `io.rrmobile.android`, and the uploader's from `io.rrmobile.android.uploader`.
 - The app needs Android 7 (API 24) or later and Jetpack Compose. The SDK is tested with Compose 1.10, 1.12 and 1.13; the minimum version is pending.
 - An app that sends its events itself needs only `recorder`. See [Record without the uploader](/guide/android#record-without-the-uploader).
 - An app shrunk with R8 needs no keep rules of its own: the recorder carries them.
@@ -50,8 +52,8 @@ The SDK can be used from the repo as a Gradle composite build, as the example ap
 ```kotlin
 includeBuild("path/to/rrmobile/sdks/android") {
     dependencySubstitution {
-        substitute(module("com.example.rrmobile:recorder")).using(project(":recorder"))
-        substitute(module("com.example.rrmobile:uploader")).using(project(":uploader"))
+        substitute(module("io.rrmobile.android:recorder")).using(project(":recorder"))
+        substitute(module("io.rrmobile.android:uploader")).using(project(":uploader"))
     }
 }
 ```
@@ -60,12 +62,12 @@ And in the module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.example.rrmobile:recorder")
-    implementation("com.example.rrmobile:uploader")
+    implementation("io.rrmobile.android:recorder")
+    implementation("io.rrmobile.android:uploader")
 }
 ```
 
-`com.example.rrmobile` is a placeholder. It is also the package to import from, and it changes before the first release.
+The version is left out: the copy in the repo takes the place of the published artifacts. The imports are the same as for the published SDK.
 
 ## iOS
 

@@ -3,11 +3,14 @@ plugins {
     // The uploader has no composable functions of its own. The plugin is here
     // for the instrumented tests, which record a small Compose screen.
     alias(libs.plugins.compose.compiler)
+    // Publishes the artifact to Maven Central (decision 0025). Group, version and the
+    // rest of the POM are in gradle.properties.
+    alias(libs.plugins.maven.publish)
 }
 
 android {
-    // Placeholder package until the final name is chosen (decision 0014).
-    namespace = "com.example.rrmobile.uploader"
+    // The artifact's Kotlin package (decision 0025).
+    namespace = "io.rrmobile.android.uploader"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -26,6 +29,15 @@ android {
 
     buildFeatures {
         compose = true
+    }
+}
+
+mavenPublishing {
+    // Published as io.rrmobile.android:uploader.
+    coordinates(artifactId = "uploader")
+    pom {
+        name.set("rrmobile Android uploader")
+        description.set("Starts the rrmobile recorder in an Android app and sends its events to a backend with the rrweb Cloud protocol.")
     }
 }
 

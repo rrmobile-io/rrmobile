@@ -69,7 +69,7 @@ import io.rrmobile.demo.shop.components.ShopTabBar
 import io.rrmobile.demo.shop.data.DemoImages
 import io.rrmobile.demo.shop.data.ShopAccount
 import io.rrmobile.demo.shop.data.formatPrice
-import com.example.rrmobile.rrUnmask
+import io.rrmobile.android.rrUnmask
 import kotlinx.coroutines.launch
 
 /**

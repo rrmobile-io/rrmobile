@@ -3,11 +3,14 @@ plugins {
     // The recorder has no composable functions of its own. The plugin is here
     // for the instrumented tests, which build small Compose screens to record.
     alias(libs.plugins.compose.compiler)
+    // Publishes the artifact to Maven Central (decision 0025). Group, version and the
+    // rest of the POM are in gradle.properties.
+    alias(libs.plugins.maven.publish)
 }
 
 android {
-    // Placeholder package until the final name is chosen (decision 0014).
-    namespace = "com.example.rrmobile"
+    // The artifact's Kotlin package (decision 0025).
+    namespace = "io.rrmobile.android"
     // Compose 1.13 (BOM 2026.12.00) needs Android API 37.1 to compile against.
     compileSdk {
         version = release(37) {
@@ -29,6 +32,15 @@ android {
 
     buildFeatures {
         compose = true
+    }
+}
+
+mavenPublishing {
+    // Published as io.rrmobile.android:recorder.
+    coordinates(artifactId = "recorder")
+    pom {
+        name.set("rrmobile Android recorder")
+        description.set("Records the UI of an Android app as structure, never as pixels, in the wireframe format that rrmobile converts to rrweb events for replay.")
     }
 }
 

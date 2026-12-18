@@ -40,7 +40,7 @@ import io.rrmobile.demo.shop.LocalShopState
 import io.rrmobile.demo.shop.data.Product
 import io.rrmobile.demo.shop.data.formatPrice
 import io.rrmobile.demo.shop.sharedPhotoModifier
-import com.example.rrmobile.rrImageUrl
+import io.rrmobile.android.rrImageUrl
 import java.util.Locale
 
 /** A text wordmark with an accent dot. The shop has no real name yet (decision 19). */

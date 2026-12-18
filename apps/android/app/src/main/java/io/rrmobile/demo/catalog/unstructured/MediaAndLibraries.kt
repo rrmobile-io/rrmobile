@@ -72,7 +72,7 @@ import com.airbnb.lottie.compose.rememberLottieAnimatable
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.airbnb.lottie.compose.rememberLottieDynamicProperties
 import com.airbnb.lottie.compose.rememberLottieDynamicProperty
-import com.example.rrmobile.RecordedWebView
+import io.rrmobile.android.RecordedWebView
 import io.rrmobile.demo.BuildConfig
 import io.rrmobile.demo.R
 import io.rrmobile.demo.catalog.components.Caption

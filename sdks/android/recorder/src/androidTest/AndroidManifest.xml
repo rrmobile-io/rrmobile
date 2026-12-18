@@ -2,6 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <!-- The second activity of InteractionTest.screenNameAfterAnotherActivity. -->
-        <activity android:name="com.example.rrmobile.OtherActivity" android:exported="false" />
+        <activity android:name="io.rrmobile.android.OtherActivity" android:exported="false" />
     </application>
 </manifest>

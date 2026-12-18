@@ -1,0 +1,74 @@
+# Publishes the Android SDK to Maven Central when a tag android-v<version> is pushed
+# (decision 0025). The tag must name the version in sdks/android/gradle.properties and
+# point at a commit on main. The job runs the unit tests, then signs the artifacts and
+# uploads them to the Central Portal, where the project owner publishes them by hand
+# under Deployments. Maven Central never replaces a published version.
+#
+# The secrets live in the GitHub environment maven-central, which only this workflow
+# uses: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD, a user token from the
+# Central Portal, and SIGNING_KEY, the ASCII-armored GPG private key, with
+# SIGNING_KEY_PASSWORD, its passphrase. In the repository's settings, limit the
+# environment to tags that match android-v*.
+#
+# Because this job holds those secrets, each action is pinned to the commit of a
+# release, named in the comment beside it, and no Gradle state is restored from
+# an earlier run.
+name: android-release
+
+on:
+  push:
+    tags: ['android-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  # Let a release that has started finish.
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to Maven Central
+    # A copy of the repo has none of the secrets, so it never publishes.
+    if: github.repository == 'rrmobile-io/rrmobile'
+    runs-on: ubuntu-latest
+    environment: maven-central
+    defaults:
+      run:
+        working-directory: sdks/android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, to check that the tagged commit is on main.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the tag
+        # GITHUB_REF_NAME and GITHUB_SHA are read from the environment, never
+        # written into the script with ${{ }}.
+        run: |
+          version="$(sed -n 's/^VERSION_NAME=//p' gradle.properties)"
+          if [ "$GITHUB_REF_NAME" != "android-v$version" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match VERSION_NAME=$version in sdks/android/gradle.properties."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tag $GITHUB_REF_NAME points at a commit that is not on main."
+            exit 1
+          fi
+      # The JDK that gradle/gradle-daemon-jvm.properties asks for.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      # Also checks that the Gradle wrapper is a release of Gradle's.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+      - run: ./gradlew :recorder:testDebugUnitTest :uploader:testDebugUnitTest
+      - run: ./gradlew publishToMavenCentral
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
