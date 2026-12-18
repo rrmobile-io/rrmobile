@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// What keeps its place on the screen while a view scrolls, such as a pinned section header, is
 /// recorded over the scrolling view and not in its content (specs/platforms/ios.md#scrolling, rule 3).

@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// A text that does not fit its box is recorded as the screen showed it: at the size it was drawn at when
 /// it shrinks to fit, and cut short with its ellipsis when it is cut (specs/platforms/ios.md#text).

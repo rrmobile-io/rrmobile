@@ -1,4 +1,4 @@
-import RRMobile
+import RRMobileRecorder
 import XCTest
 @testable import RRMobileUploader
 

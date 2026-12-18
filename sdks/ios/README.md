@@ -8,10 +8,10 @@ The Swift package has two library products, as the Android SDK has two modules:
 
 | Product            | What it is                                                                                                |
 | ------------------ | --------------------------------------------------------------------------------------------------------- |
-| `RRMobile`         | The recorder. An app that sends its events itself, from `emit`, needs only this one                       |
+| `RRMobileRecorder` | The recorder. An app that sends its events itself, from `emit`, needs only this one                       |
 | `RRMobileUploader` | The uploader. It wraps the recorder and brings it along. It has the networking, and the recorder has none |
 
-Both have one version number and are released together.
+Both have one version number and are released together. Apps add the package from this repo with Swift Package Manager, and each release also has the two modules as XCFrameworks ([decision 0026](../../specs/architecture/decisions/0026-ios-names-and-releases.md)). Nothing is released yet: the first version, 0.1.0, waits for the reading to be checked on a device.
 
 ## What is built
 
@@ -50,7 +50,7 @@ What is left open is in the spec's [To be decided](../../specs/platforms/ios.md#
 The package is the `Package.swift` at the repo root. The example app [`apps/ios-swiftui`](../../apps/ios-swiftui/README.md) uses it by local path.
 
 ```swift
-import RRMobile
+import RRMobileRecorder
 
 let stop = RRMobile.record { event, isCheckout in
     store(event.json())
@@ -102,7 +102,7 @@ AsyncImage(url: product.imageUrl)
 With the uploader, the app does not call `record` itself:
 
 ```swift
-import RRMobile
+import RRMobileRecorder
 import RRMobileUploader
 
 RRMobileUploader.start(
@@ -130,14 +130,41 @@ xcodebuild -scheme rrmobile-Package -destination 'platform=iOS Simulator,name=iP
 xcodebuild -scheme rrmobile-Package -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
 ```
 
-`rrmobile-Package` is the scheme Xcode makes for a package with more than one product. It builds both products and runs the tests of both. The schemes `RRMobile` and `RRMobileUploader` build one product each.
+`rrmobile-Package` is the scheme Xcode makes for a package with more than one product. It builds both products and runs the tests of both. The schemes `RRMobileRecorder` and `RRMobileUploader` build one product each.
+
+`scripts/test.sh` runs the same tests on the first iPhone simulator of the newest iOS installed, or on the one it is given by name or ID, as the `ios-tests` workflow does on every pull request and push to `main` that changes the SDK:
+
+```sh
+sdks/ios/scripts/test.sh
+sdks/ios/scripts/test.sh "iPhone 17 Pro"
+```
 
 The tests run in a simulator, because the recorder's read real UIKit views and SwiftUI screens, and watch one change. They pass on simulators with iOS 17.5, 18.5 and 26.5. Use the name of any simulator that is installed. The uploader's tests put a made-up recorder, network and clock behind it, and need no server.
+
+## Release
+
+A release is a plain version tag on `main`, such as `0.1.0` ([decision 0026](../../specs/architecture/decisions/0026-ios-names-and-releases.md)). Swift Package Manager reads the tag as soon as it is pushed, and nothing can take it back, so a release goes in this order:
+
+1. Change the version in both places it is declared: `RRMobile.version` in `Sources/RRMobileRecorder/RRMobile.swift`, and `Uploader.version` in `Sources/RRMobileUploader/Internal/Uploader.swift`, which the uploader sends in each recording's metadata.
+2. Merge the change to `main` and wait for the `ios-tests` workflow to pass. It runs the unit tests and builds the XCFrameworks.
+3. The project owner pushes the tag. A tag is never moved or deleted: a mistake is fixed by the next version.
+
+The `ios-release` workflow then checks that the tag names the version in both places and points at a commit on `main`, runs the tests, builds the XCFrameworks and creates the tag's GitHub release with them, and with each zip's SHA-256 checksum in its notes. It needs no secret but GitHub's own token.
+
+The first release waits for the device check: the reading shown on an iPhone, and the time a reading takes on the main thread measured in a release build there.
+
+To build the XCFrameworks as a release does, with the Xcode the workflows use (26.6):
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer sdks/ios/scripts/build-xcframeworks.sh
+```
+
+They are written to `.build/xcframeworks` at the repo root, which git ignores, with a zip of each and `checksums.txt`. Each framework is built for iOS devices and the simulator, for distribution (library evolution), with its Swift interface, its privacy manifest and its debug symbols. The uploader's framework is built against the recorder's and links to it, so an app embeds both. Their interfaces name modules by aliases, because the module `RRMobileUploader` holds a type of the same name. They are not signed (decision 0026).
 
 ## Layout
 
 ```text
-Sources/RRMobile/
+Sources/RRMobileRecorder/
   RRMobile.swift          the public calls, and the events as an async sequence
   RecordOptions.swift     the options, a record plugin, and the small types they use
   Markers.swift           the markers: block, mask, unmask, ignore, identifier, image URL
@@ -172,6 +199,9 @@ Sources/RRMobileUploader/
     Transport.swift       the queue and its limit, the WebSocket and POST, the waits
     Network.swift         the WebSocket and the requests, with URLSession
     Addresses.swift       the two addresses of a recording
-Tests/RRMobileTests/          the recorder's unit tests
+Tests/RRMobileRecorderTests/  the recorder's unit tests
 Tests/RRMobileUploaderTests/  the uploader's unit tests
+scripts/
+  test.sh                 runs the unit tests on an iPhone simulator, as CI does
+  build-xcframeworks.sh   builds the two XCFrameworks, as a release does
 ```

@@ -117,7 +117,7 @@ RRMobileUploader.stop(resetRecordingId: false)
 10. `allowedRedirects` is `.any`, `.sameHost` or `.none`, of the type `AllowedRedirects`.
 11. The uploader runs its timers on one queue of its own and its network work on `URLSession`'s. On the main thread it does only what `start` does, and it asks iOS for background time there.
 12. When the app goes to the background the uploader asks iOS for background time, sends what the queue holds, and gives the time back when the queue is empty, when a request fails or when iOS takes it away. What is not sent by then waits in the queue until the app returns. It is lost if iOS ends the process first ([Uploader](/api/uploader#what-can-be-lost)).
-13. An app adds the product `RRMobileUploader`, and the recorder comes with it. It imports `RRMobileUploader` for the uploader's calls, and `RRMobile` for the recorder's own: `RecordOptions`, `Annotation`, `setScreenName` and `takeFullSnapshot`.
+13. An app adds the product `RRMobileUploader`, and the recorder comes with it. It imports `RRMobileUploader` for the uploader's calls, and `RRMobileRecorder` for the recorder's own: `RecordOptions`, `Annotation`, `setScreenName` and `takeFullSnapshot`.
 14. `meta`, `addMeta` and `addPageviewMeta` take `[String: MetaValue]`. A `MetaValue` is a string, a number or a boolean, and can be written as a literal. A number that is not finite is a wrong option.
 15. What the uploader reports to `errorHandler` is an `RRMobileUploaderError`: `.notOnMainThread`, `.invalidOption` or `.queueFull`. Without an `errorHandler` it is written to the unified log.
 16. The personal details of the [recording's metadata](/api/uploader#recording-metadata) are read once, in `start`.
@@ -630,11 +630,18 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `UIApplic
 
 ## Name and package
 
-The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)). Its package names are not chosen yet ([Open questions](/open-questions)).
+The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)). The iOS SDK's names, and how it is released, are chosen in [decision 0026](/architecture/decisions/0026-ios-names-and-releases):
 
-1. Until they are, the Swift package has two library products with the working names `RRMobile`, the recorder, and `RRMobileUploader`, the uploader.
-2. Nothing is published under the working names. The example app uses the SDK by local path.
-3. The recorder and the uploader have one version number and are released together.
+| Part     | Product and module | Type               | XCFramework                    |
+| -------- | ------------------ | ------------------ | ------------------------------ |
+| Recorder | `RRMobileRecorder` | `RRMobile`         | `RRMobileRecorder.xcframework` |
+| Uploader | `RRMobileUploader` | `RRMobileUploader` | `RRMobileUploader.xcframework` |
+
+1. The SDK is one Swift package, added from this repo, `https://github.com/rrmobile-io/rrmobile`, with Swift Package Manager. Its identity is `rrmobile`. It is not published to CocoaPods.
+2. A release is a plain version tag on `main`. Each release also has the two XCFrameworks on its GitHub release, built for iOS devices and the simulator, for distribution. They are not signed.
+3. The recorder and the uploader have one version number and are released together. The first version is `0.1.0`. It is not released yet: it waits for the device check ([open question 1](/open-questions)).
+4. An app whose own type has the name of one of the SDK's names the SDK's by its module, such as `RRMobileRecorder.Event`.
+5. The example app uses the SDK by local path, never a published version.
 
 ## To be decided
 
@@ -691,4 +698,3 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
   - A bar that the app made taller than UIKit's own was not compared with the screen.
   - A bar that the app animates to a new value is recorded at that value at once. A `UIProgressView` that follows a `Progress` object was not checked.
 - The performance budget ([open question 5](/open-questions)). Reading by reflection costs time on the main thread: about 20 to 25 microseconds for each item on a simulator, and 6 to 15 ms for a whole screen of the example app's shop, ten times a second while it scrolls. Reading only the hosting views that drew is not built.
-- The final package name and where the SDK is published: Swift Package Manager only, or other ways too.

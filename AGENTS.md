@@ -60,7 +60,7 @@ sdks/           android/  ios/  flutter/  react-native/  and converter/ (wirefra
 apps/           example apps for testing the SDKs, one folder per platform or <platform>-<variant>, plus collector-service/ and website/
 .agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/security-review checks every commit, skills/rrweb-sync follows rrweb releases
 .githooks/      local git hooks that format Markdown and run the repo check: pre-commit, post-commit, pre-push
-.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, the rrweb check once a week, deploys the website, and publishes the Android SDK on an android-v tag
+.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, the rrweb check once a week, deploys the website, publishes the Android SDK on an android-v tag, tests the iOS SDK, and builds its XCFrameworks for a GitHub release on a plain version tag
 ```
 
 ## Commands
@@ -75,5 +75,5 @@ apps/           example apps for testing the SDKs, one folder per platform or <p
 - Converter: `pnpm --filter @rrmobile/converter test` runs its tests and `pnpm --filter @rrmobile/converter typecheck` checks its types.
 - Collector service: `pnpm --filter collector-service dev` starts it at `http://localhost:4100`, and `pnpm --filter collector-service sample` sends it a made-up recording. `apps/collector-service/README.md` has the rest.
 - Website: `pnpm --filter website dev` starts it at `http://localhost:4200`, `pnpm --filter website build:pages` builds what GitHub Pages serves, the spec site under `/docs` included, and checks its links, and `pnpm --filter website preview` serves that build at `http://localhost:4300`. `apps/website/README.md` has the rest.
-- iOS SDK, from the repo root, with Xcode: `xcodebuild -scheme rrmobile-Package -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build` builds it, and the same command with `test` in place of `build` runs the unit tests in that simulator. The uploader is the second product of the same package, `RRMobileUploader`; the scheme builds and tests both. `sdks/ios/README.md` has the rest.
+- iOS SDK, from the repo root, with Xcode: `xcodebuild -scheme rrmobile-Package -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build` builds it, and the same command with `test` in place of `build` runs the unit tests in that simulator. The recorder is the product `RRMobileRecorder` and the uploader the second product of the same package, `RRMobileUploader`; the scheme builds and tests both. `sdks/ios/scripts/test.sh` runs the unit tests on an iPhone simulator, as CI does, and `sdks/ios/scripts/build-xcframeworks.sh` builds the XCFrameworks, as a release does. `sdks/ios/README.md` has the rest, and how a release is made.
 - Build and test commands for the Flutter and React Native SDKs are not defined yet. Add them here when each one exists.

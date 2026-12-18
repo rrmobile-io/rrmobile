@@ -1,7 +1,7 @@
 import AuthenticationServices
 import UIKit
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// UIKit draws parts of its controls with pictures. The SDK reads no pixels of them, and records what
 /// each control shows and says it shows (specs/platforms/ios.md#controls, rules 5 to 11).

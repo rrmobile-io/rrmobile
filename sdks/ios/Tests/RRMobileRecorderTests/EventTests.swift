@@ -1,5 +1,5 @@
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 final class EventTests: XCTestCase {
     func testAnEventIsWrittenAsTheFormatSays() {

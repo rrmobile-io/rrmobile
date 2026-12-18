@@ -1,5 +1,5 @@
 import Foundation
-import RRMobile
+import RRMobileRecorder
 
 /// The recorder, as the uploader uses it. Tests put a made-up recorder behind it.
 protocol RecorderPort: AnyObject {
@@ -174,16 +174,15 @@ final class Uploader: @unchecked Sendable {
     func addAnnotation(_ annotation: Annotation) {
         lock.lock()
         if run?.ready != true {
-            switch annotation {
-            case .caption(let text):
+            // Not a switch: the recorder's XCFramework is built for distribution, where a switch over its
+            // enum needs a case for values it may gain, which a build from source warns is never reached.
+            if case .caption(let text) = annotation {
                 var data: [String: JSONValue] = ["type": "caption"]
                 if let text, !text.isEmpty { data["text"] = .string(text) }
                 keep(Event(type: Uploader.annotation, data: .object(data), timestamp: now()))
-            case .timelineMarker(let text):
+            } else if case .timelineMarker(let text) = annotation, !text.isEmpty {
                 // A timeline marker with no text is ignored, as the recorder ignores it.
-                if !text.isEmpty {
-                    keep(Event(type: Uploader.annotation, data: ["type": "timelineMarker", "text": .string(text)], timestamp: now()))
-                }
+                keep(Event(type: Uploader.annotation, data: ["type": "timelineMarker", "text": .string(text)], timestamp: now()))
             }
             lock.unlock()
             return

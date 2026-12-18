@@ -1,5 +1,5 @@
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// Reads a UI change the way specs/format/events.md#ui-change tells a reader to, on plain JSON.
 enum Reader {

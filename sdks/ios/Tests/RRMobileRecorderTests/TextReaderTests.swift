@@ -1,6 +1,6 @@
 import XCTest
 import UIKit
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 final class TextReaderTests: XCTestCase {
     private func node(width: CGFloat, height: CGFloat) -> Node {

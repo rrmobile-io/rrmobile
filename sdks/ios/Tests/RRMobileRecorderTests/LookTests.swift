@@ -2,7 +2,7 @@ import AVFoundation
 import AuthenticationServices
 import UIKit
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// Holds the look and the reader together (specs/platforms/ios.md#how-the-ui-is-observed, rule 3):
 /// whatever the reader reads from a UIKit view, the look takes too. A property the reader starts to

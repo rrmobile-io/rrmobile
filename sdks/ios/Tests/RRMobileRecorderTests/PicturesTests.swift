@@ -1,6 +1,6 @@
 import XCTest
 import UIKit
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 final class PicturesTests: XCTestCase {
     func testPathData() {

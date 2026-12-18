@@ -1,6 +1,6 @@
 import Foundation
 import os
-import RRMobile
+import RRMobileRecorder
 import UIKit
 
 /// The uploader's entry point. It wraps `RRMobile`: it starts the recorder, gives the recording an ID

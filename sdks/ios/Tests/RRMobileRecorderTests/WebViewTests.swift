@@ -2,7 +2,7 @@ import CryptoKit
 import SwiftUI
 import WebKit
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// Web view recording with a real `WKWebView` (feature 004, specs/platforms/ios.md#web-views). The
 /// pages are given as text, and a script that stands in for rrweb is given as a `data:` URL, so nothing

@@ -1,5 +1,5 @@
 import Foundation
-import RRMobile
+import RRMobileRecorder
 @testable import RRMobileUploader
 
 /// A recorder that emits what a test tells it to.

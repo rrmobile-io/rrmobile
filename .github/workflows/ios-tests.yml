@@ -1,0 +1,42 @@
+# Builds the iOS SDK and runs its unit tests on an iPhone simulator, then builds its XCFrameworks as a
+# release does, for every pull request and every push to main that changes the SDK (decision 0026).
+# A plain version tag is a release as soon as it is pushed, so this is where a mistake is caught.
+name: ios-tests
+
+on:
+  pull_request:
+    paths:
+      - 'Package.swift'
+      - 'sdks/ios/**'
+      - '.github/workflows/ios-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Package.swift'
+      - 'sdks/ios/**'
+      - '.github/workflows/ios-tests.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-tests-${{ github.ref }}
+  # Cancel superseded runs on a pull request; let every run on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The Xcode the release workflow builds with.
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
+jobs:
+  test:
+    name: Unit tests and XCFrameworks
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: xcodebuild -version
+      - run: sdks/ios/scripts/test.sh
+      - run: sdks/ios/scripts/build-xcframeworks.sh
