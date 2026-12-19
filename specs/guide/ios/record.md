@@ -2,7 +2,7 @@
 title: Record on iOS
 sidebarTitle: Record
 description: Start recording in an iOS app, send the recordings to a backend, name screens, add events, keep private data out, and record images and web pages.
-status: draft
+status: accepted
 order: 2
 ---
 
