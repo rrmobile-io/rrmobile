@@ -20,15 +20,15 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 1. The SDK MUST record every window of the app from its root view: each view becomes wireframes by the rules below, and the views inside it become their children.
 2. A Compose tree inside a view MUST be recorded in its place by the Compose rules ([Android](/platforms/android)), and an Android view inside Compose MUST be recorded in its place by these rules. A screen that mixes the two is one tree, and an `id` is unique across both.
 3. A marker or selector on a view MUST hold for a Compose tree inside it, and one on a composable for an Android view inside it, as it holds for any view inside ([Privacy](/api/privacy#which-control-wins)).
-4. Children are listed in the order the view draws them: the order of its children, changed by a drawing order of the view's own and by how far each child is raised.
+4. Children are listed in the order the view draws them: the order of its children, changed by a drawing order of the view's own and by how far each child is raised. Android lets an app read a view's own drawing order from Android 10 on; on older versions the order of the children is used.
 5. A view that is not visible (`INVISIBLE` or `GONE`), that is fully transparent or that takes no space MUST be left out together with everything inside it.
 6. The views that show nothing are left out as in Compose ([Views that show nothing](/platforms/android#views-that-show-nothing)): a view with no identifier and no children that paints nothing is left out, and a view with no identifier, no style and exactly one child gives way to that child. The root of each window, a view with an identifier and every view inside a control are always recorded.
 
 ### The boxes of a view
 
-7. A view's box is its bounds. When a view shows one thing only, that thing is the view's wireframe: a text for a view that shows only letters, an image for a view that shows only a picture, a `view` with a style for a view that shows only a plain background. Otherwise the view is a `view` that holds what it shows, from back to front: its background, what it draws in code, its content and children, and its foreground.
+7. A view's box is its bounds. When a view shows one thing only, and has no style of its own but its opacity, that thing is the view's wireframe, with the view's `id` and identifier: a text for a view that shows only letters, an image for a view that shows only a picture or one drawing that fills it, a `view` with a style for a view that shows only a plain background. Otherwise the view is a `view`, with the view's `id` and identifier, that holds what it shows, from back to front: its background, what it draws in code, its content and children, and its foreground. A marker, a selector or a keyword that fits the view holds for every part of it.
 8. A view that is moved by `translationX` or `translationY` is recorded where it is drawn. Its turn and scale are a [`transform`](/format/wireframes#rotation-and-scale) around its pivot, its `alpha` is `opacity`, and the height it is raised to, `elevation` plus `translationZ`, is `elevation` when the view has an outline that casts a shadow.
-9. A view that cuts off what is inside it has `clip`: one that clips to its outline (`clipToOutline`), with the outline's corner radius as `borderRadius`, and one whose children reach outside its box while its parent clips them (`clipChildren`, the default). A view that clips its children to its padding (`clipToPadding`, the default) while they reach into the padding holds them in a `view` of the padding box that has `clip`.
+9. A view that cuts off what is inside it has `clip`: one that clips to its outline (`clipToOutline`), with the outline's corner radius as `borderRadius`, and one whose children reach outside its box while its parent clips them (`clipChildren`, the default). A view that clips its children to its padding (`clipToPadding`, the default) while they reach into the padding holds them in a `view` of the padding box that has `clip`. A scrolling view or a list with padding that clips to it always has that box, and the box is the scrolling wireframe (rule 31): a scroll event names the box.
 
 ### Backgrounds and drawables
 
@@ -36,20 +36,20 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 11. A drawable that draws one rectangle, rounded rectangle or oval that fills its bounds, with at most one outline along the same edge, is recorded as style: `backgroundColor`, `borderRadius`, `borderWidth` and `borderColor`. A `GradientDrawable` filled with a linear or radial gradient is recorded with `backgroundGradient`.
 12. Any other drawable that draws shapes is recorded as a [drawing made in code](/feature-specs/003-drawings-made-in-code): an image with `vector`, in the bounds of the drawable.
 13. A drawable made of other drawables (a layer list, an inset, a state list, a ripple and the like) is read part by part, each in its own bounds: the state that is showing of a state list, and the layers of a ripple without its mask.
-14. A drawable that is a picture (a bitmap, a nine-patch, a vector drawable, an animated vector drawable) MUST NOT be read for its pixels. Android gives an app no path of a vector drawable. As a view's background or foreground such a picture is left out. Where it is what the view shows (rules 24 and 27) it is an image with no `src` and no `vector`.
+14. A drawable that is a picture (a bitmap, a nine-patch, a vector drawable, an animated vector drawable) MUST NOT be read for its pixels. Android gives an app no path of a vector drawable. As a view's background or foreground such a picture is left out. Where it is what the view shows (an `ImageView`, rule 27), a compound drawable (rule 19) or the drawable of an `ImageSpan` (rule 18) it is an image with no `src` and no `vector`. In a control it is a part that cannot be recorded (rule 25).
 
 ### Text
 
 15. A `TextView` is a text with the box its letters were laid out in, inside the view's padding. `text` is the text as shown: after the view's transformation, such as all caps, and cut as the device cut it ([Wireframes](/format/wireframes#text), rule 2), with the ellipsis among the letters.
 16. `lineBreaks` are where the device began each line. The text's style is the color, size, weight, slant, family, alignment, line height, letter spacing, underline, strike-through and shadow the view draws it with. The family is one of `sans-serif`, `serif`, `monospace` and `cursive` where the view's typeface is the system's font of that family, and is left out for any other font.
 17. Spans are recorded from the text's character styles. The text is cut where the styles change, and each piece that differs from the whole text is one span with what differs: color, background color, size, weight, slant, family, underline, strike-through and letter spacing. A piece under a `ClickableSpan` has `link`.
-18. A span that draws in place of letters (`ReplacementSpan`, such as `ImageSpan`) is an [inline box](/format/wireframes#inline-content) of the size the span takes, and its letters are one U+FFFC character. An `ImageSpan` holds an image of its drawable.
+18. A span that draws in place of letters (`ReplacementSpan`, such as `ImageSpan`) is an [inline box](/format/wireframes#inline-content) of the size the span takes, and its letters are one U+FFFC character. An `ImageSpan` holds its drawable, read by rules 11 to 14.
 19. A text's compound drawables (`drawableStart` and the others) are recorded where the view draws them, each by rules 11 to 14.
-20. A hint that shows because the text is empty is a text with the hint's color.
+20. A hint that shows because the text is empty is a text with the hint's color, in the box the view's text would have. Android does not say where it broke the hint's lines, so `lineBreaks` is left out for a hint of several lines.
 
 ### Inputs
 
-21. A `TextView` that is a text editor (`EditText` and its subclasses) is an `input`. `value` is what was typed, not the dots a password field shows, and is masked before it leaves the recorder ([Privacy](/api/privacy)). The input holds its hint and its compound drawables as children.
+21. A `TextView` that is a text editor (`EditText` and its subclasses) is an `input`, in the box its letters are typed in: inside the view's padding and compound drawables. `value` is what was typed, not the dots a password field shows, and is masked before it leaves the recorder ([Privacy](/api/privacy)). An editor with a background or compound drawables is a `view` that holds them and the input (rule 7); the input holds its hint.
 22. The input kind is the first row that fits:
 
     | Input kind | An editor with                                                                |
@@ -63,7 +63,9 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
     | `textarea` | None of the above, and more than one line                                     |
     | `text`     | None of the above, and a single line                                          |
 
-    An editor with a password input type (text, web, visible or number password) or a password transformation is a [password input](/api/privacy#password-inputs), whatever the table says, also while the user makes it visible.
+    An editor written in XML with no input type takes several lines on Android, so it is a `textarea`.
+
+    An editor with a password input type (text, web, visible or number password) or a password transformation is a [password input](/api/privacy#password-inputs), whatever the table says, also while the user makes it visible. An editor that was a password input once stays one for as long as the view lives.
 
 23. A `Spinner` is an `input` of kind `select` whose `value` is the text of the item it shows. The views of that item are not recorded.
 
@@ -94,22 +96,22 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
 ### Scrolling
 
-31. A view that moves its content by its scroll position (`ScrollView`, `HorizontalScrollView`, `NestedScrollView`, and any view whose `scrollX` or `scrollY` is not 0) is a [scrolling wireframe](/format/wireframes#scrolling) with that position.
+31. A view that moves its content by its scroll position (`ScrollView`, `HorizontalScrollView`, `NestedScrollView`, and any view whose `scrollX` or `scrollY` is not 0) is a [scrolling wireframe](/format/wireframes#scrolling) with that position. A `ScrollView`, a `HorizontalScrollView` and a `NestedScrollView` are one from the start, so their first scroll is a scroll event. Any other view becomes one at its first scroll, which is a UI change; the scrolls after it are scroll events. An editor's own scrolling is not recorded.
 32. A view that makes its items as they come into view (`RecyclerView`, `ListView`, `GridView`, `ViewPager2`) is an ordinary `view` with `clip`. Its items come, move and go as UI changes.
 
 ### Content with no structure
 
-33. A `SurfaceView` or a `TextureView` is a placeholder labelled `video`. A view of a class named `MapView` is one labelled `map`, CameraX's `PreviewView` one labelled `camera`, and a `WebView` whose pages are not recorded one labelled `web`. Nothing inside them is recorded. A recorded `WebView` is a [`web`](/format/wireframes#web) wireframe ([feature spec 004](/feature-specs/004-web-views)).
+33. A `SurfaceView`, a `TextureView` or a `VideoView` is a placeholder labelled `video`. A player view of a library is recorded as the views it is made of, so its surface is such a placeholder and its buttons are views. A view of a class named `MapView` is one labelled `map`, CameraX's `PreviewView` one labelled `camera`, and a `WebView` whose pages are not recorded one labelled `web`. Nothing inside them is recorded. A recorded `WebView` is a [`web`](/format/wireframes#web) wireframe ([feature spec 004](/feature-specs/004-web-views)).
 34. A view whose drawing has nothing recordable left, and that shows nothing else, is a placeholder labelled `drawing` ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 7).
 
 ### Markers and identifiers
 
 35. Each of the four [privacy controls](/api/privacy) has a marker for a view, set in one of three ways that mean the same:
-    - in Kotlin or Java: `view.rrBlock()`, `view.rrIgnore()`, `view.rrMask()`, `view.rrUnmask()`. Each takes `false` to take the marker off again;
+    - in Kotlin or Java: `view.rrBlock()`, `view.rrIgnore()`, `view.rrMask()`, `view.rrUnmask()`. Each takes `false` to take off again what code or a keyed tag set; a word in `android:tag` stays a marker;
     - in XML, as a word of the view's tag: `android:tag="rr-block"`, `rr-ignore`, `rr-mask` or `rr-unmask`. A tag may hold several words, separated by spaces;
     - in XML, as a keyed tag inside the view: `<tag android:id="@id/rr_block" android:value="true" />`, and `rr_ignore`, `rr_mask`, `rr_unmask`. A value of `false` is no marker.
 36. `view.rrImageUrl(url)` is the image URL marker of an `ImageView`. A `null` takes it off.
-37. A view's identifier is the name of its `android:id` in the app's resources, such as `account_number` for `@+id/account_number`. An ID of the platform itself, such as `android:id/content`, and an ID with no name are no identifier.
+37. A view's identifier is the name of its `android:id` in the app's resources, such as `account_number` for `@+id/account_number`. An ID that a library brings into the app's resources is such a name too, such as AppCompat's `search_src_text`. An ID of the platform itself, such as `android:id/content`, and an ID with no name are no identifier.
 38. `view.rrIdentifier(name)`, or the keyed tag `@id/rr_identifier` in XML, gives a view an identifier that wins over its `android:id`.
 39. A view that Android marks as sensitive (`View.setContentSensitivity` with `CONTENT_SENSITIVITY_SENSITIVE`, Android 15 and newer) is masked as if it carried `rrMask()`. `rrUnmask()` on the same view wins.
 
@@ -121,10 +123,12 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
 ## Format and API
 
-- The [wireframe format](/format/wireframes) does not change.
-- [Android](/platforms/android): the markers and the identifier of a view, the tables of inputs and controls, and what Views do not give.
+- The [wireframe format](/format/wireframes) does not change. In the [meta event](/format/events#meta), `toolkit` is `compose`, `views` or `compose+views`, by what the screen that was read is built with.
+- [Android](/platforms/android#android-views): the rules of Views, the markers and the identifier of a view, the tables of inputs and controls, and what Views do not give.
 - [Privacy](/api/privacy): unchanged. Its markers, identifiers and the toolkit's own mark are defined for Views on the Android page.
-- The record options do not change, and neither does [rrweb parity](/api/rrweb-parity): the markers are the ones it already lists.
+- New public API of the Android recorder, in Kotlin and as static methods of `RRViews` in Java: `View.rrBlock()`, `View.rrIgnore()`, `View.rrMask()`, `View.rrUnmask()`, `View.rrImageUrl(url)` and `View.rrIdentifier(name)`, and the resource IDs `rr_block`, `rr_ignore`, `rr_mask`, `rr_unmask`, `rr_identifier` and `rr_image_url`.
+- The record options do not change. [rrweb parity](/api/rrweb-parity) gains the identifier marker; the other markers are the ones it already lists.
+- In an event stream, a `scrollX` or `scrollY` that a wireframe gains or loses is a UI change of that wireframe's attributes; only a position that changes is a scroll event.
 
 ## Errors and edge cases
 
@@ -136,6 +140,8 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 - A `RangeSlider` is recorded as its drawing, not as sliders: moving a thumb is a UI change.
 - A paragraph style, such as a bullet, a quote line or an indent, is not recorded. The text is.
 - A text that scrolls inside its view, such as a long line in a single-line editor, is recorded from its start.
+- The drawable of an `ImageSpan` is read once for each span. A drawable that changes afterwards is not read again.
+- A modifier on an `AndroidView` composable, such as a background or a clip, is a wireframe around the view, as around any composable.
 
 ## Out of scope
 

@@ -150,6 +150,7 @@ Things in the rrmobile API that rrweb does not have.
 | `maskTextKeywords`, `maskTextPatterns` | The keyword masking of [decision 0007](/architecture/decisions/0007-default-masking). [Privacy](/api/privacy#keywords-and-patterns)             |
 | `transformImageUrlFn`                  | An image URL can carry a token. [Privacy](/api/privacy#image-urls)                                                                              |
 | The image URL marker                   | An image library hides the URL from the recorder. [Privacy](/api/privacy#where-the-url-comes-from)                                              |
+| The identifier marker of Android Views | A view's identifier is the name of its `android:id`, which an app may not be free to choose. [Android](/platforms/android#identifier-of-a-view) |
 | `setScreenName(name)`                  | An app has screens, not page addresses. [Recorder](/api/recorder#screens)                                                                       |
 | `recordWebView(webView, options)`      | On the web the recorder already runs in the page. In an app it has to be put in. [Web views](/api/web-views)                                    |
 | The `rrm-unmask` class in a web page   | The unmask marker of [decision 0007](/architecture/decisions/0007-default-masking) in a web page. [Web views](/api/web-views#privacy-in-a-page) |
