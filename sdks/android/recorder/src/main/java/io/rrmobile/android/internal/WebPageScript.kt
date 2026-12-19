@@ -52,7 +52,7 @@ internal object WebPageScript {
   if (has.call(window, KEY)) return;
 
   var isTop = window.top === window;
-  // A frame is recorded only when every page around it is of a listed origin (feature 004, rule 4):
+  // A frame is recorded only when every page around it is of a listed origin (feature spec 004, rule 4):
   // its rrweb hands its events to the page around it. The browser names those origins, and the SDK
   // compares them with the list.
   var around = [];

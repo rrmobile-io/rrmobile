@@ -138,7 +138,7 @@ internal class WebPages(private val transform: ((String, ViewInfo) -> String?)?,
         (node["childNodes"] as? List<*>)?.forEach { node(it, elements) }
     }
 
-    /** Calls the app's function for each image address of the element (feature 004, rule 19). */
+    /** Calls the app's function for each image address of the element (feature spec 004, rule 19). */
     private fun addresses(element: Element, attributes: MutableMap<String, Any?>) {
         val names = IMAGE_ATTRIBUTES[element.tag] ?: return
         for (name in names) {
@@ -172,7 +172,7 @@ internal class WebPages(private val transform: ((String, ViewInfo) -> String?)?,
         const val SOURCE_MUTATION = 0
         const val NODE_ELEMENT = 2
 
-        /** The attributes that hold an image address, by tag (feature 004, rule 19). `image` is SVG's. */
+        /** The attributes that hold an image address, by tag (feature spec 004, rule 19). `image` is SVG's. */
         val IMAGE_ATTRIBUTES = mapOf(
             "img" to listOf("src", "srcset"),
             "source" to listOf("src", "srcset"),

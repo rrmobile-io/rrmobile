@@ -7,62 +7,42 @@ platforms: [ios]
 
 # Small one-color pictures
 
-## Purpose
+On iOS, SwiftUI draws most icons, such as SF Symbols at their usual size and weight, from a picture in one color, and keeps no path for them. rrmobile records such a picture with its pixels when it is small, so the replay shows your icons. Every other picture stays without pixels. This is the one place where rrmobile records pixels, and only on iOS.
 
-SwiftUI draws most icons from a decoded picture in one color, and keeps no path for them, so a replay of an iOS app shows an empty box wherever the app showed an icon. [Decision 0023](/architecture/decisions/0023-small-one-color-pictures-on-ios) lets the iOS SDK record such a picture with its pixels when it is small. Every other picture stays without pixels.
+## How it works
 
-## Behavior
+1. **The SDK picks the picture.** It records a picture with its pixels only when all of these hold:
+   - the toolkit draws it in one color: it fills the picture's transparency with a tint;
+   - as drawn, it is no larger than `inlineIconSize` points on either side, 36 by default;
+   - it is not inside a blocked or masked view, and it does not carry the toolkit's own mark for sensitive data.
+2. **It makes a PNG** of the picture in its tint, with its transparency, from the picture the toolkit holds. Nothing is captured from the screen or from a view. The PNG has at most `inlineIconSize` times the screen's pixels per point on a side, and is never scaled up.
+3. **It sends the PNG as a `data:` URL** in the image's `src`. A PNG is made once and used again while the picture and its tint stay the same. When either changes, the new one is sent.
+4. **The replay draws it as an image.**
 
-1. The iOS SDK MUST record a picture with its pixels only when all of these hold:
-   - the toolkit draws it in one color: it uses only the picture's transparency and fills it with a tint;
-   - its width and its height, as drawn, are each no more than `inlineIconSize` points;
-   - `inlineIconSize` is not 0;
-   - it is not inside a blocked view;
-   - it is not masked: it is not inside a masked view, and it does not carry the toolkit's own mark for sensitive data.
-2. Such a picture MUST be an [`image`](/format/wireframes#image) whose `src` is `data:image/png;base64,` followed by the PNG file in Base64.
-3. The PNG MUST show the picture as the device drew it: in its tint, with its transparency.
-4. The PNG MUST NOT have more pixels on a side than `inlineIconSize` times the screen's pixels per point. A picture that has more is scaled down to that. A picture is never scaled up.
-5. A `data:` URL longer than 10,000 characters MUST be left out. The image is then an empty box.
-6. A picture that the toolkit draws as paths MUST stay a [vector drawing](/features/001-vector-drawings). An image has `src` or `vector`, never both.
-7. `transformImageUrlFn` MUST NOT be called for such a picture. It has no address.
-8. When the picture or its tint changes, the new `src` MUST be sent in a [UI change](/format/events#ui-change).
-9. The SDK MUST NOT read the pixels of any other picture.
-10. The SDK SHOULD make the PNG of a picture once, and use it again for as long as the picture and its tint stay the same.
+A picture that the toolkit draws as paths is not a picture with pixels: it stays a [vector drawing](/features/001-vector-drawings).
 
-## Format and API
+## Set it up
 
-- [`image`](/format/wireframes#image): `src` may be a PNG `data:` URL.
-- [iOS](/platforms/ios#images): the option `inlineIconSize`, and which pictures SwiftUI draws in one color.
-- [rrweb mapping](/format/rrweb-mapping): the converter draws a PNG `data:` URL as an `<img>`, like an image with an address.
+It is on by default. `RecordOptions.inlineIconSize` sets the largest size, in points, of a picture that is recorded with its pixels. `0` records no picture with its pixels. The [iOS API](/guide/ios/api) lists it with the other options.
 
-## Errors and edge cases
+## What a replay shows
 
-- A one-color picture that is drawn larger than the limit is an image with no `src` and no `vector`, as before.
-- A one-color picture inside a masked view is an image with no `src` and no `vector`. Inside a blocked view nothing of it is recorded.
-- A symbol that the toolkit draws in several colors or in layers is not one color. It is recorded as its paths where the toolkit gives them, and as a placeholder labelled `drawing` where it does not.
-- A picture that cannot be made into a PNG is an image with no `src`. Nothing is reported.
-- An opacity, a rotation or a shadow around the picture is recorded as style, as around any other content. The PNG holds none of them.
-- A small picture that is stretched over a box larger than the limit is not recorded with its pixels. The size of the box decides.
-- A reader that does not know this feature draws no `<img>` for a `src` that is not an `http` or `https` address, and shows an empty box.
+- Tab bar icons, toolbar icons and other small icons in one color, in their tint.
+- A larger one-color picture, a photo, a logo or a PNG icon in full color, as an empty image box.
+- A symbol that SwiftUI draws in layers or in several colors, as its paths where SwiftUI gives them, and as a placeholder labelled `drawing` where it does not.
 
-## Out of scope
+## Privacy
 
-- A picture in more than one color, whatever its size: a photo, a logo, a PNG icon in full color.
-- The Android, Flutter and React Native SDKs. They record no pixels.
-- Sending each picture once in a recording. A picture is sent with every wireframe that shows it.
-- Following the outline of a picture and recording it as paths.
-- A choice of file type or quality. The picture is always a PNG.
+- A picture inside a masked view, or marked as sensitive, has no pixels in the recording: the replay shows an empty image box. Inside a blocked view nothing of it is recorded.
+- `transformImageUrlFn` is not called for these pictures: they have no address.
 
-## Acceptance checks
+## Limits
 
-Each check maps to a conformance scenario.
-
-- [ ] Given an SF Symbol at its usual size of 17 points, the SDK emits an image whose `src` is a PNG `data:` URL that shows the symbol in its tint.
-- [ ] Given a one-color picture drawn at 40 by 40 points and the default options, the SDK emits an image with no `src` and no `vector`.
-- [ ] Given `inlineIconSize` set to 48 and the same picture, the SDK emits an image with a PNG `data:` URL.
-- [ ] Given `inlineIconSize` set to 0, no image has a `data:` URL.
-- [ ] Given a photo drawn at 20 by 20 points, the SDK emits an image with no `src`, unless it carries the image URL marker.
-- [ ] Given a small one-color picture inside a masked view, the SDK emits an image with no `src`.
-- [ ] Given a small one-color picture inside a blocked view, the SDK emits only the placeholder of the blocked view.
-- [ ] Given a symbol that the toolkit draws as a path, the SDK emits an image with `vector` and no `src`.
-- [ ] Given an image whose `src` is a PNG `data:` URL, the converter emits an `<img>` with that `src`.
+- A `data:` URL longer than 10,000 characters is left out, and the image is an empty box.
+- A small picture stretched over a box larger than the limit is not recorded with its pixels: the size of the box decides.
+- An opacity, a rotation or a shadow around the picture is recorded as style, as around any other view. The PNG holds none of them.
+- A picture that cannot be made into a PNG is an empty image box. Nothing is reported.
+- A picture is sent with every snapshot that shows it.
+- The picture is always a PNG. There is no choice of file type or quality.
+- A player other than rrmobile's converter may draw only images with an `http` or `https` address, and show an empty box for these.
+- The Android, Flutter and React Native SDKs record no pixels.

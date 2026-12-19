@@ -210,6 +210,29 @@ for (const file of otherDocs) {
   }
 }
 
+// A published page names no decision, by a link or by its number: the decisions
+// are internal, and the published docs leave them out (decisions 0022 and 0029).
+// A page is published unless it is a draft, internal or a template, as in
+// specs/.vitepress/pages.mjs. A draft may name decisions until it is accepted.
+// The folders whose pages are internal, as INTERNAL in specs/.vitepress/pages.mjs.
+const INTERNAL_DIRS = ['specs/architecture/decisions/', 'specs/feature-specs/']
+const DECISION_NAME = /\bdecisions? \d{4}\b/i
+for (const [file, fm] of pages) {
+  const status = (fm.status || 'draft').split(/\s/)[0]
+  const internal = fm.internal === 'true' || INTERNAL_DIRS.some((dir) => file.startsWith(dir))
+  if (status === 'draft' || internal || path.posix.basename(file).startsWith('_')) continue
+  const text = read(file)
+  const linked = linksIn(text).find((target) =>
+    (resolveSpecLink(file, target) || '').startsWith('specs/architecture/decisions/'),
+  )
+  const named = withoutCode(text).match(DECISION_NAME)
+  if (linked || named)
+    error(
+      file,
+      `A published page names no decision, which is internal: take out "${linked || named[0]}", and say what the page needs in its own words.`,
+    )
+}
+
 // ---------------------------------------------------------- 4. decisions ---
 
 const decisionsDir = 'specs/architecture/decisions'
@@ -242,18 +265,38 @@ for (const name of decisionFiles) {
 
 // ----------------------------------------------------------- 5. features ---
 
-const featureNumbers = new Map()
-for (const entry of list('specs/features')) {
-  const name = entry.name
-  if (!name.endsWith('.md') || name === 'index.md' || name.startsWith('_')) continue
-  const file = `specs/features/${name}`
-  const m = name.match(new RegExp(`^(\\d{3})-${KEBAB}\\.md$`))
-  if (!m) {
-    error(file, 'Feature specs are named NNN-short-name.md, in lowercase with hyphens.')
-    continue
+// Each feature has a page for developers in specs/features/ and a spec, internal,
+// in specs/feature-specs/, with the same name (decision 0030).
+const featureNames = {}
+for (const dir of ['specs/features', 'specs/feature-specs']) {
+  const numbers = new Map()
+  featureNames[dir] = new Set()
+  for (const entry of list(dir)) {
+    const name = entry.name
+    if (!name.endsWith('.md') || name === 'index.md' || name.startsWith('_')) continue
+    const file = `${dir}/${name}`
+    const m = name.match(new RegExp(`^(\\d{3})-${KEBAB}\\.md$`))
+    if (!m) {
+      error(file, 'Feature pages and feature specs are named NNN-short-name.md, in lowercase with hyphens.')
+      continue
+    }
+    if (numbers.has(m[1])) error(file, `Feature number ${m[1]} is already used by ${numbers.get(m[1])}.`)
+    numbers.set(m[1], name)
+    featureNames[dir].add(name)
   }
-  if (featureNumbers.has(m[1])) error(file, `Feature number ${m[1]} is already used by ${featureNumbers.get(m[1])}.`)
-  featureNumbers.set(m[1], name)
+}
+for (const name of featureNames['specs/features'])
+  if (!featureNames['specs/feature-specs'].has(name))
+    error(`specs/features/${name}`, `The feature has no spec. Add specs/feature-specs/${name} from its template.`)
+for (const name of featureNames['specs/feature-specs'])
+  if (!featureNames['specs/features'].has(name))
+    error(`specs/feature-specs/${name}`, `The spec has no feature page. Add specs/features/${name} from its template.`)
+
+// A feature page is for developers: its rules, with MUST, SHOULD and MAY, are in its spec.
+for (const name of featureNames['specs/features']) {
+  const file = `specs/features/${name}`
+  const word = withoutCode(read(file)).match(/\b(MUST|SHOULD|MAY)\b/)
+  if (word) error(file, `A feature page has no ${word[1]}: rules go in its spec, specs/feature-specs/${name}.`)
 }
 
 // ------------------------------------------------- 6. platforms and SDKs ---
