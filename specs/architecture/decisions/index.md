@@ -10,7 +10,7 @@ Each record states one decision, the reason for it and what follows from it. Rec
 
 | No.                                                                            | Decision                                                                                                                    |
 | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| [0001](/architecture/decisions/0001-specs-in-the-repo)                         | Specs live in the repo and are published from it                                                                            |
+| [0001](/architecture/decisions/0001-specs-in-the-repo)                         | Specs live in the repo and are published from it (a consequence replaced by 0029)                                           |
 | [0002](/architecture/decisions/0002-no-shared-code)                            | No shared code between SDKs                                                                                                 |
 | [0003](/architecture/decisions/0003-wireframe-format-and-converter)            | Own wireframe format, converted to rrweb for replay                                                                         |
 | [0004](/architecture/decisions/0004-react-native-wraps-native)                 | React Native wraps the native SDKs                                                                                          |
@@ -31,10 +31,11 @@ Each record states one decision, the reason for it and what follows from it. Rec
 | [0019](/architecture/decisions/0019-web-pages-recorded-with-rrweb)             | Web pages in a web view are recorded with rrweb, and replayed in the app's screen                                           |
 | [0020](/architecture/decisions/0020-name-and-public-site)                      | The name rrmobile, and a public site at rrmobile.io (draft; point 2 replaced by 0025 for Android and 0026 for iOS)          |
 | [0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)             | Android Views and UIKit are recorded in v1, and the Android SDK stays one SDK                                               |
-| [0022](/architecture/decisions/0022-decisions-internal-docs-open-with-a-guide) | Decisions are internal, and the docs open with a guide                                                                      |
+| [0022](/architecture/decisions/0022-decisions-internal-docs-open-with-a-guide) | Decisions are internal, and the docs open with a guide (a consequence replaced by 0029)                                     |
 | [0023](/architecture/decisions/0023-small-one-color-pictures-on-ios)           | On iOS, a small one-color picture is recorded with its pixels                                                               |
 | [0024](/architecture/decisions/0024-one-color-pictures-up-to-36-points)        | On iOS, a one-color picture is recorded with its pixels up to 36 points; changes the limit of 0023                          |
 | [0025](/architecture/decisions/0025-android-names-and-maven-central)           | The Android SDK is published to Maven Central as `io.rrmobile.android` (draft)                                              |
 | [0026](/architecture/decisions/0026-ios-names-and-releases)                    | The iOS SDK is published with Swift Package Manager as `RRMobileRecorder` and `RRMobileUploader`, with XCFrameworks (draft) |
-| [0027](/architecture/decisions/0027-a-page-can-be-internal)                    | A page can be internal with `internal: true`; how to read the specs is the first (draft)                                    |
+| [0027](/architecture/decisions/0027-a-page-can-be-internal)                    | A page can be internal with `internal: true`; how to read the specs and the principles are internal (draft)                 |
 | [0028](/architecture/decisions/0028-converter-on-npm)                          | The converter is published to npm as `@rrmobile/converter`; the owner approves each staged release (draft)                  |
+| [0029](/architecture/decisions/0029-unpublished-links-as-text)                 | A published page shows a link to an unpublished page as its text (draft)                                                    |
