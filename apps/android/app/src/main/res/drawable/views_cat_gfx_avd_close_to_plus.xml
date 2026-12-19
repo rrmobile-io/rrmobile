@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-06: avd_plus_to_close the other way around. The cross turns back into a plus. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="48dp"
+            android:height="48dp"
+            android:viewportWidth="48"
+            android:viewportHeight="48">
+            <group
+                android:name="turn"
+                android:pivotX="24"
+                android:pivotY="24"
+                android:rotation="135">
+                <path
+                    android:pathData="M24,10v28M10,24h28"
+                    android:strokeColor="#FF000000"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="4" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="turn">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="400"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="rotation"
+                android:valueFrom="135"
+                android:valueTo="0"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

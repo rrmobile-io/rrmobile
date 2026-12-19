@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-10: a ring filled with a sweep gradient. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="ring"
+    android:innerRadiusRatio="3.2"
+    android:thicknessRatio="8"
+    android:useLevel="false">
+    <gradient
+        android:type="sweep"
+        android:startColor="@color/views_cat_gfx_orange"
+        android:centerColor="@color/views_cat_gfx_blue"
+        android:endColor="@color/views_cat_gfx_orange" />
+</shape>

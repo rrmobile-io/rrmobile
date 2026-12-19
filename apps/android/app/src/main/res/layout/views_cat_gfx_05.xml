@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-05: a picture that exists only in memory. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-05"
+    app:elementNote="A bitmap the app draws in memory while it runs. It has no file and no address. This one looks like a QR code and encodes nothing."
+    app:elementTitle="Runtime image">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/gfx_05_image"
+            android:layout_width="160dp"
+            android:layout_height="160dp"
+            android:contentDescription="A generated pattern that looks like a QR code" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/gfx_05_info"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceBodySmall" />
+
+            <Button
+                android:id="@+id/gfx_05_next"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Make another" />
+        </LinearLayout>
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

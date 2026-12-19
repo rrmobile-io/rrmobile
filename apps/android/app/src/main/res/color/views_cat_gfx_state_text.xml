@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V02: the text color that goes with views_cat_gfx_state_bg. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.38" android:color="?attr/colorOnSurface" android:state_enabled="false" />
+    <item android:color="@android:color/white" android:state_pressed="true" />
+    <item android:color="@android:color/white" android:state_selected="true" />
+    <item android:color="@android:color/white" android:state_activated="true" />
+    <item android:color="?attr/colorOnSurface" />
+</selector>

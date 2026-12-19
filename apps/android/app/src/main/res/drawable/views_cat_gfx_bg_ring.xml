@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-10: a ring. Its inner radius and thickness are parts of the view's width. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="ring"
+    android:innerRadiusRatio="3.2"
+    android:thicknessRatio="8"
+    android:useLevel="false">
+    <solid android:color="@color/views_cat_gfx_orange" />
+</shape>

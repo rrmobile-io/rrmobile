@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V02: a LevelListDrawable. The view's level, 0 to 4, picks the picture. -->
+<level-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:drawable="@drawable/views_cat_gfx_signal_0"
+        android:maxLevel="0" />
+    <item
+        android:drawable="@drawable/views_cat_gfx_signal_1"
+        android:maxLevel="1" />
+    <item
+        android:drawable="@drawable/views_cat_gfx_signal_2"
+        android:maxLevel="2" />
+    <item
+        android:drawable="@drawable/views_cat_gfx_signal_3"
+        android:maxLevel="3" />
+    <item
+        android:drawable="@drawable/views_cat_gfx_signal_4"
+        android:maxLevel="4" />
+</level-list>

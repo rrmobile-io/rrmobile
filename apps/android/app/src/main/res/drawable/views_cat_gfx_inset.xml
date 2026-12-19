@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V01: an InsetDrawable. The gradient is drawn 12 dp inside the view's edge. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/views_cat_gfx_bg_linear_rounded"
+    android:inset="12dp" />

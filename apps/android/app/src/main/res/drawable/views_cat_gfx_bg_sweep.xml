@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-10: a sweep gradient. It ends in the color it starts with, so it has no seam. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:type="sweep"
+        android:startColor="@color/views_cat_gfx_orange"
+        android:centerColor="@color/views_cat_gfx_blue"
+        android:endColor="@color/views_cat_gfx_orange" />
+</shape>

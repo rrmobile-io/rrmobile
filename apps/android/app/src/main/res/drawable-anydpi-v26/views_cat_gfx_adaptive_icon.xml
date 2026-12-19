@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V03: the app's icon as two layers. Android 8 and later cut them to the launcher's shape. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/views_cat_gfx_adaptive_bg" />
+    <foreground android:drawable="@drawable/views_cat_gfx_adaptive_fg" />
+</adaptive-icon>

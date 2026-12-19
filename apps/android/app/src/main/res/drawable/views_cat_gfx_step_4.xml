@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V04: frame 4 of 6 of the frame animation. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="?attr/colorOutline"
+        android:pathData="M24.00,9.00m-3.5,0a3.5,3.5 0,1 1,7.0 0a3.5,3.5 0,1 1,-7.0 0" />
+    <path
+        android:fillColor="?attr/colorOutline"
+        android:pathData="M36.99,16.50m-3.5,0a3.5,3.5 0,1 1,7.0 0a3.5,3.5 0,1 1,-7.0 0" />
+    <path
+        android:fillColor="?attr/colorOutline"
+        android:pathData="M36.99,31.50m-3.5,0a3.5,3.5 0,1 1,7.0 0a3.5,3.5 0,1 1,-7.0 0" />
+    <path
+        android:fillColor="@color/views_cat_gfx_orange"
+        android:pathData="M24.00,39.00m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <path
+        android:fillColor="?attr/colorOutline"
+        android:pathData="M11.01,31.50m-3.5,0a3.5,3.5 0,1 1,7.0 0a3.5,3.5 0,1 1,-7.0 0" />
+    <path
+        android:fillColor="?attr/colorOutline"
+        android:pathData="M11.01,16.50m-3.5,0a3.5,3.5 0,1 1,7.0 0a3.5,3.5 0,1 1,-7.0 0" />
+</vector>

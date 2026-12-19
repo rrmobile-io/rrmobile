@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V03: a BitmapDrawable with the tile mode mirror: the picture is repeated, every other copy turned around. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/views_cat_gfx_tile"
+    android:tileMode="mirror" />

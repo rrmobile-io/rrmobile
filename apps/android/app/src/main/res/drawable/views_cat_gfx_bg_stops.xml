@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-10: three stops. The middle color sits at 0.2 of the way down instead of halfway. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:startColor="@color/views_cat_gfx_navy"
+        android:centerColor="@color/views_cat_gfx_blue"
+        android:endColor="@color/views_cat_gfx_cream"
+        android:centerY="0.2"
+        android:angle="270" />
+</shape>

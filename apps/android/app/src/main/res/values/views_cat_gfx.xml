@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Images and graphics section of the Views catalog (GFX) needs beside the shared styles. -->
+<resources>
+
+    <!-- Fixed colors, so the gradients and pictures look the same in the light and the dark
+         theme. The same four as in the Compose section. -->
+    <color name="views_cat_gfx_orange">#FFFF4B1F</color>
+    <color name="views_cat_gfx_navy">#FF1F2A44</color>
+    <color name="views_cat_gfx_cream">#FFF4E9D8</color>
+    <color name="views_cat_gfx_blue">#FF3D6FB6</color>
+    <color name="views_cat_gfx_navy_60">#991F2A44</color>
+    <color name="views_cat_gfx_tint">#FF6FA8DC</color>
+    <!-- The dark square of the app's icon, the back layer of the adaptive icon in GFX-V03. -->
+    <color name="views_cat_gfx_adaptive_bg">#FF121212</color>
+
+    <!-- Which canvas feature a CanvasFeatureView draws (GFX-V08). -->
+    <declare-styleable name="GfxCanvasFeatureView">
+        <attr name="gfxFeature" format="enum">
+            <enum name="linearGradient" value="0" />
+            <enum name="radialGradient" value="1" />
+            <enum name="sweepGradient" value="2" />
+            <enum name="bitmapShader" value="3" />
+            <enum name="clipPath" value="4" />
+            <enum name="saveLayerAlpha" value="5" />
+            <enum name="xfermode" value="6" />
+            <enum name="bitmapMatrix" value="7" />
+            <enum name="textOnPath" value="8" />
+            <enum name="dashPathEffect" value="9" />
+            <enum name="blurMaskFilter" value="10" />
+            <enum name="shadowLayer" value="11" />
+        </attr>
+    </declare-styleable>
+
+    <!-- A wrapping row of tiles: FlowRow in the Compose section. -->
+    <style name="Widget.Rrmobile.Gfx.Tiles" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="flexWrap">wrap</item>
+        <item name="alignItems">flex_start</item>
+    </style>
+
+    <!-- One sample of a row that compares many variants: the sample, and its name under it. -->
+    <style name="Widget.Rrmobile.Gfx.Tile" parent="">
+        <item name="android:layout_width">96dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center_horizontal</item>
+    </style>
+
+    <!-- A tile for a sample that needs more room, such as a network image. -->
+    <style name="Widget.Rrmobile.Gfx.Tile.Wide">
+        <item name="android:layout_width">160dp</item>
+    </style>
+
+    <!-- The name under a sample. -->
+    <style name="Widget.Rrmobile.Gfx.Label" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelSmall</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- The sample of a tile. Every size takes 96 dp with its margins, so the names line up. -->
+    <style name="Widget.Rrmobile.Gfx.Sample" parent="">
+        <item name="android:layout_width">72dp</item>
+        <item name="android:layout_height">72dp</item>
+        <item name="android:layout_margin">12dp</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Gfx.Sample.Small">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_margin">20dp</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Gfx.Sample.Large">
+        <item name="android:layout_width">88dp</item>
+        <item name="android:layout_height">88dp</item>
+        <item name="android:layout_margin">4dp</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Gfx.Sample.Full">
+        <item name="android:layout_width">96dp</item>
+        <item name="android:layout_height">96dp</item>
+        <item name="android:layout_margin">0dp</item>
+    </style>
+
+    <!-- A sample that is lower than it is wide: 96 by 64 dp. -->
+    <style name="Widget.Rrmobile.Gfx.Sample.Low">
+        <item name="android:layout_width">96dp</item>
+        <item name="android:layout_height">64dp</item>
+        <item name="android:layout_margin">0dp</item>
+    </style>
+
+    <!-- The text beside a switch. -->
+    <style name="Widget.Rrmobile.Gfx.SwitchLabel" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+    </style>
+
+    <!-- The line between two rows of the section. -->
+    <style name="Widget.Rrmobile.Gfx.Divider" parent="Widget.Material3.MaterialDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- The shapes of GFX-02, for ShapeableImageView. -->
+    <style name="ShapeAppearance.Rrmobile.Gfx.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="ShapeAppearance.Rrmobile.Gfx.Rounded" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Rrmobile.Gfx.Cut" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+</resources>

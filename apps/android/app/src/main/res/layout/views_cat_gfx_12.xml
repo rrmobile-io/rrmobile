@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-12: the shapes a view's background can take. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_12"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-12"
+    app:elementNote="Each block is a view with a background in a shape. Only the first four can be described as a rectangle with a corner radius."
+    app:elementTitle="MaterialShapeDrawable, ShapeDrawable">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="MaterialShapeDrawable"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_12_rectangle"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Rectangle" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_12_rounded_16_dp"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Rounded, 16 dp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_12_rounded_50_percent"
+                android:layout_width="88dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="24dp"
+                android:layout_marginTop="24dp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Rounded, 50 percent" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_12_circle"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Circle" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_12_two_corners"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Two corners" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_12_cut_corners"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Cut corners" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_12_mixed_corners"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="One corner of each kind" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile.Wide"
+            android:clipChildren="false">
+
+            <View
+                android:id="@+id/gfx_12_triangle_edge"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="TriangleEdgeTreatment" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile.Wide"
+            android:clipChildren="false">
+
+            <View
+                android:id="@+id/gfx_12_marker_edge"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Small" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="MarkerEdgeTreatment" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ShapeDrawable"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_12_round_rect_shape"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="RoundRectShape, with a hole" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_12_path_shape"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="PathShape: a triangle" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_12_path_shape_tag"
+                android:layout_width="88dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="24dp"
+                android:layout_marginTop="24dp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="PathShape: a tag" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_12_arc_shape"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="ArcShape" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_12_oval_shape"
+                android:layout_width="88dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="24dp"
+                android:layout_marginTop="24dp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="OvalShape" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

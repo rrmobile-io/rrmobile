@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-01: bundled pictures in an ImageView, and how a picture sits in its view. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-01"
+    app:elementNote="Pictures that ship inside the app, in an ImageView. The same PNG is used for almost every sample below, so only the option under test changes."
+    app:elementTitle="Image from resources">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Three kinds of bundled image"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_png"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="Striped pattern with an orange disc and a black square"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="PNG" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_webp"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="Striped pattern with a blue disc and a navy square"
+                android:src="@drawable/catalog_pattern_b" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="WebP" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_vector"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:contentDescription="Dark square with an orange disc"
+                android:src="@drawable/ic_launcher" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Vector drawable" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The class: the short tag is inflated as AppCompatImageView, the full name stays the platform's ImageView"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile"
+            android:layout_width="168dp">
+
+            <ImageView
+                android:id="@+id/gfx_01_appcompat"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Low"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="&lt;ImageView&gt;" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile"
+            android:layout_width="168dp">
+
+            <android.widget.ImageView
+                android:id="@+id/gfx_01_platform"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Low"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="&lt;android.widget.ImageView&gt;" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Every scaleType, in a square frame. The picture is wider than it is tall"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_scale_center"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:scaleType="center"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="center" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_scale_center_crop"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="centerCrop" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_scale_center_inside"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:scaleType="centerInside"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="centerInside" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_scale_fit_center"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:scaleType="fitCenter"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="fitCenter" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_scale_fit_start"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:scaleType="fitStart"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="fitStart" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_scale_fit_end"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:scaleType="fitEnd"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="fitEnd" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_scale_fit_xy"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:scaleType="fitXY"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="fitXY" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_scale_matrix"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:scaleType="matrix"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="matrix" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="centerInside and fitCenter differ only for a picture smaller than its frame: the 48 dp vector"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_small_center_inside"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_launcher" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="centerInside" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_small_fit_center"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_launcher" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="fitCenter" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="adjustViewBounds with a maxHeight of 64 dp: the view takes the shape of its picture. Without it, a view that is 64 dp high keeps the picture's full width"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:layout_marginEnd="12dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/gfx_01_adjust"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:maxHeight="64dp"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="adjustViewBounds" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:layout_marginEnd="12dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/gfx_01_no_adjust"
+                android:layout_width="wrap_content"
+                android:layout_height="64dp"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Without it" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Alpha of the picture: imageAlpha, from 0 to 255"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_alpha_255"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Low"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="imageAlpha = 255" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_alpha_153"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Low"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="imageAlpha = 153" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_alpha_77"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Low"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="imageAlpha = 77" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Tint and color filter"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_tint"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_margin="4dp"
+                android:contentDescription="Bag"
+                android:src="@drawable/ic_shopping_bag"
+                app:tint="?attr/colorTertiary" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Tint on a vector" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_tint_multiply"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Low"
+                android:src="@drawable/catalog_pattern"
+                app:tint="@color/views_cat_gfx_tint"
+                app:tintMode="multiply" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Tint, multiply" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_tint_screen"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Low"
+                android:src="@drawable/catalog_pattern"
+                app:tint="@color/views_cat_gfx_tint"
+                app:tintMode="screen" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Tint, screen" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_tint_add"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Low"
+                android:src="@drawable/catalog_pattern"
+                app:tint="@color/views_cat_gfx_tint"
+                app:tintMode="add" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Tint, add" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_01_gray"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Low"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="ColorMatrix: gray" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile"
+            android:layout_width="128dp">
+
+            <ImageView
+                android:id="@+id/gfx_01_lighting"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Low"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="LightingColorFilter" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-10: a linear gradient of three colors from the top left corner to the bottom right (angle 315). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:startColor="@color/views_cat_gfx_navy"
+        android:centerColor="@color/views_cat_gfx_blue"
+        android:endColor="@color/views_cat_gfx_cream"
+        android:angle="315" />
+</shape>

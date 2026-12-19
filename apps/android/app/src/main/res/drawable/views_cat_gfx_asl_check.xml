@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V02: an AnimatedStateListDrawable. It plays an animated vector when the view goes from unchecked to checked, and another on the way back. -->
+<animated-selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/views_cat_gfx_asl_on"
+        android:drawable="@drawable/views_cat_gfx_check_on"
+        android:state_checked="true" />
+    <item
+        android:id="@+id/views_cat_gfx_asl_off"
+        android:drawable="@drawable/views_cat_gfx_check_off" />
+    <transition
+        android:drawable="@drawable/views_cat_gfx_avd_check_on"
+        android:fromId="@id/views_cat_gfx_asl_off"
+        android:toId="@id/views_cat_gfx_asl_on" />
+    <transition
+        android:drawable="@drawable/views_cat_gfx_avd_check_off"
+        android:fromId="@id/views_cat_gfx_asl_on"
+        android:toId="@id/views_cat_gfx_asl_off" />
+</animated-selector>

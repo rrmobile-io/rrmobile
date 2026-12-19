@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V01: drawables that wrap other drawables. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-V01"
+    app:elementNote="Drawables made of other drawables, each written in XML. The last three draw their child by a level from 0 to 10000, which the slider sets."
+    app:elementTitle="LayerDrawable, InsetDrawable, ClipDrawable, ScaleDrawable, RotateDrawable">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_v01_layers"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_layers" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="LayerDrawable: three layers" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_v01_inset"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_inset"
+                android:foreground="@drawable/views_cat_gfx_frame" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="InsetDrawable: 12 dp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_v01_clip"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_clip"
+                android:foreground="@drawable/views_cat_gfx_frame" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="ClipDrawable" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_v01_scale"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_scale"
+                android:foreground="@drawable/views_cat_gfx_frame" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="ScaleDrawable" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_v01_rotate"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:src="@drawable/views_cat_gfx_rotate" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="RotateDrawable" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/gfx_v01_level_caption"
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Level: 5000 of 10000"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/gfx_v01_level"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Level of the drawables"
+        android:stepSize="100"
+        android:value="5000"
+        android:valueFrom="0"
+        android:valueTo="10000"
+        app:labelBehavior="gone"
+        app:tickVisible="false" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

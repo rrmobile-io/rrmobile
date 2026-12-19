@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-11: the line shape: one dashed line across the middle of the view. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="line">
+    <stroke android:width="2dp" android:color="?attr/colorOnSurface"
+        android:dashGap="4dp"
+        android:dashWidth="6dp" />
+</shape>

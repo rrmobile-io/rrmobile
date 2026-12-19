@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V03: drawables made of pixels. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-V03"
+    app:elementNote="Drawables that hold pixels: tiled, stretched, cut to the launcher's shape, and animated."
+    app:elementTitle="BitmapDrawable, NinePatchDrawable, AdaptiveIconDrawable, AnimatedImageDrawable">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="BitmapDrawable: a picture of 48 by 48 pixels, and the three tile modes"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_v03_tile"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:foreground="@drawable/views_cat_gfx_frame"
+                android:scaleType="center"
+                android:src="@drawable/views_cat_gfx_tile" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="The picture" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_v03_repeat"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:background="@drawable/views_cat_gfx_tile_repeat" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="repeat" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_v03_mirror"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:background="@drawable/views_cat_gfx_tile_mirror" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="mirror" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_v03_clamp"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:background="@drawable/views_cat_gfx_tile_clamp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="clamp" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="NinePatchDrawable: one speech bubble at three sizes. The space around the text comes from the picture"
+        android:textAlignment="viewStart" />
+
+    <TextView
+        android:id="@+id/gfx_v03_bubble_small"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_cat_gfx_bubble"
+        android:text="Hi"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="@android:color/white" />
+
+    <TextView
+        android:id="@+id/gfx_v03_bubble_medium"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/views_cat_gfx_bubble"
+        android:text="Is the linen shirt back in stock?"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="@android:color/white" />
+
+    <TextView
+        android:id="@+id/gfx_v03_bubble_large"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/views_cat_gfx_bubble"
+        android:maxWidth="260dp"
+        android:text="It is, in every size. Orders placed before four in the afternoon ship the same day, and returns are free for thirty days."
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="@android:color/white" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="AdaptiveIconDrawable: the app's icon as a back layer and a front layer"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile.Wide">
+
+            <!-- The icon is dark, so it stands on a light field in both themes. -->
+            <FrameLayout
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:background="@color/views_cat_gfx_cream">
+
+                <ImageView
+                    android:id="@+id/gfx_v03_adaptive"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Dark shape with an orange disc"
+                    android:src="@drawable/views_cat_gfx_adaptive_icon" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/gfx_v03_adaptive_class"
+                style="@style/Widget.Rrmobile.Gfx.Label" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="AnimatedImageDrawable: an animated WebP of eight frames"
+        android:textAlignment="viewStart" />
+
+    <ImageView
+        android:id="@+id/gfx_v03_animated"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:contentDescription="A dark square that goes around a light field"
+        android:src="@drawable/views_cat_gfx_orbit" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Gfx.SwitchLabel"
+            android:text="Play the animated picture" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/gfx_v03_animate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Play the animated picture" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/gfx_v03_animated_note"
+        style="@style/Widget.Rrmobile.Caption"
+        android:text=""
+        android:textAlignment="viewStart"
+        android:visibility="gone" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

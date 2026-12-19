@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V06: drawing in code that is no view. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_v06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-V06"
+    app:elementNote="StripesDrawable is a class of the app that draws diagonal stripes in code. The same class is used in three places."
+    app:elementTitle="A Drawable of the app, PaintDrawable">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_v06_background"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="As a background" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_v06_image"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:contentDescription="Diagonal stripes" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="In an ImageView" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile.Wide">
+
+            <TextView
+                android:id="@+id/gfx_v06_compound"
+                android:layout_width="wrap_content"
+                android:layout_height="72dp"
+                android:layout_margin="12dp"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical"
+                android:text="Stripes"
+                android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="As a compound drawable" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_v06_paint"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="PaintDrawable, radius 16 dp" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

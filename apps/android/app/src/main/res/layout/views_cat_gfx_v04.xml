@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V04: frame by frame animation. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_v04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-V04"
+    app:elementNote="A frame animation: six pictures from an animation-list, shown one after the other."
+    app:elementTitle="AnimationDrawable">
+
+    <ImageView
+        android:id="@+id/gfx_v04_image"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:contentDescription="Six dots in a ring, one of them lit"
+        android:src="@drawable/views_cat_gfx_steps" />
+
+    <Button
+        android:id="@+id/gfx_v04_play_once"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Play once" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Gfx.SwitchLabel"
+            android:text="Loop without end" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/gfx_v04_loop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Loop without end" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/gfx_v04_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Not played yet"
+        android:textAlignment="viewStart" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

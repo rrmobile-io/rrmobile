@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V02: drawables that follow the state of their view. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-V02"
+    app:elementNote="Drawables that show another picture when the view's state or level changes."
+    app:elementTitle="StateListDrawable, LevelListDrawable, TransitionDrawable, AnimatedStateListDrawable">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="StateListDrawable: one background and one text color for four views"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <TextView
+            android:id="@+id/gfx_v02_state_press"
+            android:layout_width="96dp"
+            android:layout_height="56dp"
+            android:layout_marginBottom="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/views_cat_gfx_state_bg"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="Press me"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="@color/views_cat_gfx_state_text" />
+
+        <TextView
+            android:id="@+id/gfx_v02_state_selected"
+            android:layout_width="96dp"
+            android:layout_height="56dp"
+            android:layout_marginBottom="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/views_cat_gfx_state_bg"
+            android:gravity="center"
+            android:text="Selected"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="@color/views_cat_gfx_state_text" />
+
+        <TextView
+            android:id="@+id/gfx_v02_state_activated"
+            android:layout_width="96dp"
+            android:layout_height="56dp"
+            android:layout_marginBottom="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/views_cat_gfx_state_bg"
+            android:gravity="center"
+            android:text="Activated"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="@color/views_cat_gfx_state_text" />
+
+        <TextView
+            android:id="@+id/gfx_v02_state_disabled"
+            android:layout_width="96dp"
+            android:layout_height="56dp"
+            android:layout_marginBottom="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/views_cat_gfx_state_bg"
+            android:enabled="false"
+            android:gravity="center"
+            android:text="Disabled"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="@color/views_cat_gfx_state_text" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/gfx_v02_presses"
+        style="@style/Widget.Rrmobile.Result"
+        android:paddingTop="0dp"
+        android:text="Presses: 0"
+        android:textAlignment="viewStart" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="LevelListDrawable: one drawable in five views, each with a level of its own"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout
+            android:layout_width="56dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:layout_marginEnd="8dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/gfx_v02_signal_0"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Signal, 0 of 4 bars"
+                android:src="@drawable/views_cat_gfx_signal" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="level 0" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="56dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:layout_marginEnd="8dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/gfx_v02_signal_1"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Signal, 1 of 4 bars"
+                android:src="@drawable/views_cat_gfx_signal" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="level 1" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="56dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:layout_marginEnd="8dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/gfx_v02_signal_2"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Signal, 2 of 4 bars"
+                android:src="@drawable/views_cat_gfx_signal" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="level 2" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="56dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:layout_marginEnd="8dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/gfx_v02_signal_3"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Signal, 3 of 4 bars"
+                android:src="@drawable/views_cat_gfx_signal" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="level 3" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="56dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:layout_marginEnd="8dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/gfx_v02_signal_4"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Signal, 4 of 4 bars"
+                android:src="@drawable/views_cat_gfx_signal" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="level 4" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="TransitionDrawable: tap to fade to the other layer"
+        android:textAlignment="viewStart" />
+
+    <View
+        android:id="@+id/gfx_v02_transition"
+        android:layout_width="96dp"
+        android:layout_height="56dp"
+        android:background="@drawable/views_cat_gfx_transition"
+        android:clickable="true"
+        android:contentDescription="Fade to the other layer"
+        android:focusable="true" />
+
+    <TextView
+        android:id="@+id/gfx_v02_transition_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Showing layer 1"
+        android:textAlignment="viewStart" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="AnimatedStateListDrawable: the tick is drawn when the box gets checked"
+        android:textAlignment="viewStart" />
+
+    <android.widget.CheckBox
+        android:id="@+id/gfx_v02_asl"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:button="@drawable/views_cat_gfx_asl_check"
+        android:paddingStart="8dp"
+        android:text="AnimatedStateListDrawable" />
+
+    <androidx.appcompat.widget.AppCompatCheckBox
+        android:id="@+id/gfx_v02_asl_compat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:button="@null"
+        android:paddingStart="8dp"
+        android:text="AnimatedStateListDrawableCompat"
+        app:buttonTint="@null" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="RippleDrawable: a color, a layer that is always drawn, and a mask"
+        android:textAlignment="viewStart" />
+
+    <TextView
+        android:id="@+id/gfx_v02_ripple"
+        android:layout_width="96dp"
+        android:layout_height="56dp"
+        android:background="@drawable/views_cat_gfx_ripple"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:text="Tap me"
+        android:textAppearance="?attr/textAppearanceLabelLarge"
+        android:textColor="@color/views_cat_gfx_navy" />
+
+    <TextView
+        android:id="@+id/gfx_v02_ripple_taps"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Taps: 0"
+        android:textAlignment="viewStart" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

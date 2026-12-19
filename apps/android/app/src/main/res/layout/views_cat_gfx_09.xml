@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-09: a view that is moved, turned, scaled or blended as a whole. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    app:elementId="GFX-09"
+    app:elementNote="The view is drawn into a layer and the layer is transformed. The outline shows where the layout still thinks the view is."
+    app:elementTitle="View transforms">
+
+    <com.google.android.flexbox.FlexboxLayout
+        style="@style/Widget.Rrmobile.Gfx.Tiles"
+        android:clipChildren="false">
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile"
+            android:clipChildren="false">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="20dp"
+                android:background="@drawable/views_bg_outlined">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/gfx_09_translation"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:text="Aa"
+                    android:translationX="14dp"
+                    android:translationY="-10dp"
+                    app:tone="1" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="translation" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile"
+            android:clipChildren="false">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="20dp"
+                android:background="@drawable/views_bg_outlined">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/gfx_09_rotation_z"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:rotation="30"
+                    android:text="Aa"
+                    app:tone="1" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="rotation = 30" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile"
+            android:clipChildren="false">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="20dp"
+                android:background="@drawable/views_bg_outlined">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/gfx_09_rotation_x"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:rotationX="55"
+                    android:text="Aa"
+                    app:tone="1" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="rotationX = 55" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile"
+            android:clipChildren="false">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="20dp"
+                android:background="@drawable/views_bg_outlined">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/gfx_09_rotation_y"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:rotationY="55"
+                    android:text="Aa"
+                    app:tone="1" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="rotationY = 55" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile"
+            android:clipChildren="false">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="20dp"
+                android:background="@drawable/views_bg_outlined">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/gfx_09_scale"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:scaleX="1.5"
+                    android:scaleY="0.6"
+                    android:text="Aa"
+                    android:transformPivotX="0dp"
+                    android:transformPivotY="0dp"
+                    app:tone="1" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="scale, pivot at a corner" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile"
+            android:clipChildren="false">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="20dp"
+                android:background="@drawable/views_bg_outlined">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/gfx_09_alpha"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:alpha="0.4"
+                    android:text="Aa"
+                    app:tone="1" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="alpha = 0.4" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_09_clip"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_solid_oval"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="clipToOutline: an oval" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_09_render_effect"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="RenderEffect: blur" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <FrameLayout style="@style/Widget.Rrmobile.Gfx.Sample">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/catalog_pattern" />
+
+                <View
+                    android:id="@+id/gfx_09_blend_mode"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/views_cat_gfx_white_oval" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Layer blend mode: difference" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/gfx_09_note"
+        style="@style/Widget.Rrmobile.Caption"
+        android:text=""
+        android:textAlignment="viewStart"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/gfx_09_turn_caption"
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Turn the block: rotation = 0 degrees"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/gfx_09_turn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Rotation of the block"
+        android:value="0"
+        android:valueFrom="0"
+        android:valueTo="360"
+        app:labelBehavior="gone" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="104dp"
+        android:clipChildren="false">
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/views_bg_outlined">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:id="@+id/gfx_09_turning"
+                android:layout_width="96dp"
+                android:layout_height="56dp"
+                android:text="Turning"
+                app:tone="1" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/gfx_09_taps"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Taps on the block: 0"
+        android:textAlignment="viewStart" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

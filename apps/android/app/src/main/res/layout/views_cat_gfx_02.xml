@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-02: pictures cut to a shape. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-02"
+    app:elementNote="The picture is cropped to fill a square, then cut to a shape by a ShapeableImageView. A stroke follows the same shape."
+    app:elementTitle="Image clipped">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/gfx_02_circle"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Large"
+                android:contentDescription="Striped pattern with an orange disc and a black square"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Rrmobile.Gfx.Circle" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Circle" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/gfx_02_rounded"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Large"
+                android:contentDescription="Striped pattern with an orange disc and a black square"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Rrmobile.Gfx.Rounded" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Rounded" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/gfx_02_cut"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Large"
+                android:contentDescription="Striped pattern with an orange disc and a black square"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Rrmobile.Gfx.Cut" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Cut corners" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/gfx_02_circle_border"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Large"
+                android:contentDescription="Striped pattern with an orange disc and a black square"
+                android:padding="1.5dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern"
+                app:contentPadding="6dp"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Rrmobile.Gfx.Circle"
+                app:strokeColor="?attr/colorPrimary"
+                app:strokeWidth="3dp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Circle, stroke, contentPadding" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/gfx_02_rounded_border"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Large"
+                android:contentDescription="Striped pattern with an orange disc and a black square"
+                android:padding="1.5dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Rrmobile.Gfx.Rounded"
+                app:strokeColor="?attr/colorPrimary"
+                app:strokeWidth="3dp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Rounded, stroke" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/gfx_02_cut_border"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Large"
+                android:contentDescription="Striped pattern with an orange disc and a black square"
+                android:padding="1.5dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Rrmobile.Gfx.Cut"
+                app:strokeColor="?attr/colorPrimary"
+                app:strokeWidth="3dp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Cut corners, stroke" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile.Wide">
+
+            <ImageView
+                android:id="@+id/gfx_02_rounded_bitmap"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Large"
+                android:contentDescription="Striped pattern with an orange disc and a black square" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="RoundedBitmapDrawable in an ImageView" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>
