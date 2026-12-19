@@ -372,6 +372,9 @@ internal class Recorder(
         dirty = false
         lastReadAt = SystemClock.uptimeMillis()
         val root = walker.walk(current, main)
+        // Which toolkits this reading recorded. It goes into the meta event of the snapshot
+        // that holds this tree, also one the pipeline writes later as a checkout.
+        val toolkit = walker.toolkit
         main.getLocationOnScreen(origin)
         lastTree = root
 
@@ -385,13 +388,13 @@ internal class Recorder(
         force = 0
         started = true
         if (!full) {
-            enqueue { timestamp -> pipeline.update(root, timestamp) }
+            enqueue { timestamp -> pipeline.update(root, timestamp, toolkit) }
         } else {
             val meta = linkedMapOf<String, Any?>(
                 "href" to screen,
                 "width" to root.width,
                 "height" to root.height,
-                "rrmobile" to describeRecording(),
+                "rrmobile" to describeRecording(toolkit),
             )
             enqueue { timestamp ->
                 if (resized) {
@@ -424,13 +427,13 @@ internal class Recorder(
     /** Any thread. An error of a recorded web view, for the app's errorHandler. */
     fun reportError(error: Throwable) = report(error)
 
-    /** The `rrmobile` object of a meta event: where the recording was made. */
-    private fun describeRecording(): Map<String, Any?> {
+    /** The `rrmobile` object of a meta event: where the recording was made, and which toolkits the reading recorded. */
+    private fun describeRecording(toolkit: String): Map<String, Any?> {
         val configuration = application.resources.configuration
         val map = linkedMapOf<String, Any?>(
             "version" to FORMAT_VERSION,
             "platform" to "android",
-            "toolkit" to "compose",
+            "toolkit" to toolkit,
             "sdk" to SDK_VERSION,
         )
         try {

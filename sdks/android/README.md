@@ -43,6 +43,9 @@ What is recorded of a view:
 - A `TextView` as a text: what the screen shows, its box, line breaks, style and spans, the drawables beside it and its hint. A span that draws in place of letters, such as an `ImageSpan`, is an inline box.
 - An `EditText` as an input with its kind and its value, a password input whatever else it says, and a `Spinner` as a `select`.
 - An `ImageView` as an image, in the box the scale type puts the picture in.
+- A control, told by its class, with its state: a `Switch` or `SwitchCompat` (Material's two included) as a switch, a `RadioButton` as a radio button, any other `CompoundButton` such as a `CheckBox`, a `ToggleButton` and a checkable `Chip` as a checkbox, a `SeekBar` and Material's `Slider` as a slider, and a `ProgressBar`, Material's progress indicators and a `RatingBar` that only shows a rating as a progress indicator. A control holds what it shows: its button, track and thumb drawables, or what it draws in code. When one of them cannot be read, such as a thumb that is a vector drawable, it holds nothing and the replay draws a control of its own. A control with a text is a view that holds the text and the control. A progress indicator keeps a still frame, as in Compose, and a view that is not enabled has `disabled`. A `RangeSlider` is recorded as what it draws.
+- What a view draws in its own `onDraw`, as a drawing behind the views inside it. The code runs into the canvas that writes each call down, for a view of the app's own or of a library, such as Material's `Slider` and the dividers of a `RecyclerView`. A text and a picture drawn in code are left out.
+- The label of Material's `TextInputLayout` and the title of its `CollapsingToolbarLayout` as texts, where and as large as the library draws them, with the line under a filled text field and the scrim of the collapsing toolbar.
 - `ScrollView`, `HorizontalScrollView`, `NestedScrollView` and any view that has scrolled as scrolling wireframes. `RecyclerView`, `ListView` and `GridView` as clipped views whose items come and go.
 - `SurfaceView`, `TextureView`, a `MapView`, CameraX's `PreviewView` and a `WebView` whose page is not recorded as placeholders.
 
@@ -68,9 +71,11 @@ A view's identifier, which selectors and keywords are matched against, is the na
 
 Neither artifact brings Compose into an app: the recorder and the uploader depend on neither Compose, AppCompat nor Material Components, and the recorder reads each only in an app that has it. `./gradlew :views-only:connectedDebugAndroidTest` runs both in an APK with none of them.
 
-Not built yet for Views: controls (a `CheckBox` is recorded as the text it is, and a `ProgressBar` as a view with its background), what a view draws in its own drawing code, and the label of Material's `TextInputLayout` and the title of its `CollapsingToolbarLayout`.
+The meta event's `toolkit` says what the reading beside it recorded: `views` when no window holds a Compose tree, `compose` when one does and no view around it shows anything of its own but a background, and `compose+views` when both show something.
 
-How the code is laid out, in `recorder/src/main/java/io/rrmobile/android/internal/`: `TreeWalker.kt` is the walk of views. What a view of some class shows of its own is read by a `Widget` (`Widget.kt`, `Widgets.kt`), and a new class is recorded in its own way by adding a widget to `TreeWalker.widgets`. Everything that reads Compose is behind `ComposeDoor.kt`, in `ComposeWalker.kt`. `DrawableReader.kt` and `RecordingCanvas.kt` read drawables, `ViewTextReader.kt` texts, and `ViewMarks.kt` markers and identifiers.
+Not recorded for Views: the drawing code of Android's own views is not run, so the dividers of a `LinearLayout` are left out; a `CheckedTextView` is the text it is; the gap an outlined `TextInputLayout` leaves in its border for the label is not cut out; and a progress bar or a seek bar in a right-to-left layout, or one with tick marks, holds nothing.
+
+How the code is laid out, in `recorder/src/main/java/io/rrmobile/android/internal/`: `TreeWalker.kt` is the walk of views. What a view of some class shows of its own is read by a `Widget` (`Widget.kt`, `Widgets.kt`, `ControlWidget.kt`, `MaterialLayoutWidget.kt`), and a new class is recorded in its own way by adding a widget to `TreeWalker.widgets`. Everything that reads Compose is behind `ComposeDoor.kt`, in `ComposeWalker.kt`. `DrawableReader.kt` and `RecordingCanvas.kt` read drawables, `ViewDrawingReader.kt` a view's own drawing code, `ViewTextReader.kt` texts, and `ViewMarks.kt` markers and identifiers.
 
 ## Build and test
 
@@ -117,6 +122,14 @@ To see what a release holds, publish into a folder of your own, unsigned:
 ```sh
 ./gradlew publishToMavenLocal -PsignAllPublications=false -Dmaven.repo.local=/tmp/rrmobile-maven
 ```
+
+## AppCompat and Material Components
+
+The recorder is built against both and brings neither into an app. A view of theirs is told by the name of its class, and the few public methods the recorder calls on one are in `recorder/src/main/java/io/rrmobile/android/internal/LibraryViews.kt`, in small objects that load only when such a view is on the screen. It is checked against AppCompat 1.8.0 and Material Components 1.14.0.
+
+Three things have no public API. The helper that draws the label of a `TextInputLayout` and the title of a `CollapsingToolbarLayout`, the two lines under a filled text field, and how much of a collapsing toolbar's scrim shows and whether its title is drawn, are private fields that `MaterialLayoutWidget.kt` reads by name. `recorder/consumer-rules.pro` keeps those names when an app is shrunk with R8. A field that is not there, in another release of the library, leaves that one detail out of the recording.
+
+A view's `onDraw` is a protected method of Android's public API. The recorder calls it by reflection, with its own canvas, and never calls `draw`, which would change when Android draws the view next.
 
 ## Compose internals
 

@@ -58,13 +58,17 @@ internal class Pipeline(
         }
     }
 
-    /** Emits what changed since the last reading. */
-    fun update(root: Wireframe, timestamp: Long) {
+    /**
+     * Emits what changed since the last reading. [toolkit] is which toolkits this reading
+     * recorded: a checkout written from this tree says so in its meta event.
+     */
+    fun update(root: Wireframe, timestamp: Long, toolkit: String) {
         val old = tree ?: return
         val node = masker.node(root)
         val changes = Differ.diff(old, node)
         tree = node
         ids = changes.ids
+        retool(toolkit)
 
         if (changes.hasMutation) incremental(changes.mutation(), timestamp)
         for (scroll in changes.scrolls) {
@@ -92,6 +96,15 @@ internal class Pipeline(
         }
         waiting(timestamp)
         finish(timestamp)
+    }
+
+    /** Keeps the meta event that goes with the tree in step with the toolkits its reading recorded. */
+    private fun retool(toolkit: String) {
+        val about = meta["rrmobile"] as? Map<*, *> ?: return
+        if (about["toolkit"] == toolkit) return
+        val changed = LinkedHashMap<String, Any?>(meta)
+        changed["rrmobile"] = LinkedHashMap<Any?, Any?>(about).also { it["toolkit"] = toolkit }
+        meta = changed
     }
 
     /** Called on every tick, also when nothing changed: emits what sampling held back. */

@@ -2,12 +2,20 @@ package io.rrmobile.android.viewsonly
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.SeekBar
+import android.widget.Switch
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -36,6 +44,15 @@ import org.junit.runner.RunWith
 
 /** The activity the test shows its views in. */
 class PlainActivity : Activity()
+
+/** A view of the app's own that draws a red box in code. */
+class DrawnView(context: Context) : View(context) {
+    private val paint = Paint().apply { color = Color.RED }
+
+    override fun onDraw(canvas: Canvas) {
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+    }
+}
 
 /**
  * The recorder in an app that has no Compose, no AppCompat and no Material Components (feature
@@ -115,6 +132,60 @@ class ViewsOnlyTest {
             // A change to a view is found at the next reading.
             scenario.onActivity { title.text = "Changed" }
             waitFor("the change") { events.drop(mark).any { it.toJson().contains("Changed") } }
+            scenario.onActivity { stop?.invoke() }
+        }
+        assertEquals(emptyList<Throwable>(), errors.toList())
+    }
+
+    /**
+     * Controls and a view's own drawing code (feature spec 007, rules 24 to 29) are read with no
+     * AppCompat and no Material Components in the app: nothing the recorder knows of those two
+     * is loaded, and nothing fails.
+     */
+    @Test
+    fun recordsControlsAndDrawingCodeWithoutTheLibraries() {
+        val application = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application
+        var stop: StopHandle? = null
+        ActivityScenario.launch(PlainActivity::class.java).use { scenario ->
+            lateinit var check: CheckBox
+            scenario.onActivity { activity ->
+                val column = LinearLayout(activity)
+                column.orientation = LinearLayout.VERTICAL
+                check = CheckBox(activity).also {
+                    it.text = "Agree"
+                    it.buttonDrawable = GradientDrawable().apply {
+                        setColor(Color.BLUE)
+                        setSize(40, 40)
+                    }
+                    column.addView(it)
+                }
+                column.addView(Switch(activity))
+                column.addView(SeekBar(activity).also { it.progress = 30 })
+                column.addView(ProgressBar(activity), LinearLayout.LayoutParams(80, 80))
+                column.addView(DrawnView(activity), LinearLayout.LayoutParams(60, 40))
+                activity.setContentView(column)
+            }
+            drawn(scenario, check)
+            scenario.onActivity {
+                stop = RRMobile.record(application, RecordOptions(errorHandler = { errors += it })) { event, _ -> events += event }
+            }
+            waitFor("the first snapshot") { events.size >= 2 }
+            // A screen with no Compose says so.
+            assertTrue(events[0].toJson(), events[0].toJson().contains("\"toolkit\":\"views\""))
+            val json = events[1].toJson()
+            // The check box holds its drawable, beside its text.
+            assertTrue(json, Regex("\"type\":\"checkbox\",[^{}]*\"checked\":false[^{}]*\"children\":\\[\\{[^{}]*\"style\":\\{\"backgroundColor\":\"#0000ff\"").containsMatchIn(json))
+            assertTrue(json, json.contains("\"text\":\"Agree\""))
+            assertTrue(json, json.contains("\"type\":\"switch\""))
+            assertTrue(json, Regex("\"type\":\"slider\",[^{}]*\"value\":30,\"min\":0,\"max\":100").containsMatchIn(json))
+            assertTrue(json, Regex("\"type\":\"progress\",[^{}]*\"shape\":\"circular\"").containsMatchIn(json))
+            // The drawing code of the app's own view.
+            assertTrue(json, Regex("\"type\":\"image\",[^\\[\\]]*\"vector\":\\{[^\\[\\]]*\"children\":\\[\\{\"type\":\"path\",[^{}]*\"fill\":\"#ff0000\"").containsMatchIn(json))
+
+            // Checking the box is an input event.
+            val mark = events.size
+            scenario.onActivity { check.isChecked = true }
+            waitFor("the check") { events.drop(mark).any { it.toJson().contains("\"isChecked\":true") } }
             scenario.onActivity { stop?.invoke() }
         }
         assertEquals(emptyList<Throwable>(), errors.toList())

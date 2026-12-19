@@ -33,8 +33,28 @@ internal object ViewSlots {
     const val INLINE = 64
     const val MOST_INLINE = 64
 
+    /** The control of a view that shows a control beside its text (feature spec 007, rule 25). */
+    const val CONTROL = 128
+
+    /** What a control shows: its track or button first, then its thumb, [PER_LOOK] slots for each drawable. */
+    const val LOOK = 129
+    const val PER_LOOK = 6
+    const val MOST_LOOKS = 4
+
+    /** The label of Material's text field, and the title and subtitle of its collapsing toolbar (rule 30). */
+    const val LABEL = 153
+    const val SUBTITLE = 154
+
+    /** The line under a filled text field: the one at rest, then the one that shows while it is focused. */
+    const val UNDERLINE = 155
+    const val MOST_UNDERLINE = 2
+
+    /** The scrim of a collapsing toolbar. */
+    const val SCRIM = 159
+    const val MOST_SCRIM = 4
+
     /** The first slot that is free for a part these do not cover. */
-    const val FREE = 128
+    const val FREE = 163
 
     /** How many wireframes a background, a foreground or an image may be. More are left out. */
     const val MOST_LAYERS = 16

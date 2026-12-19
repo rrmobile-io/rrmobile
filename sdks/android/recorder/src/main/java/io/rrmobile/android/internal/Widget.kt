@@ -49,11 +49,24 @@ internal class ViewParts {
     /** Parts drawn over the views inside, from back to front. */
     var over: ArrayList<Wireframe>? = null
 
+    /**
+     * Parts drawn among the views inside: over the ones before [beforeChild] and under it, such
+     * as the scrim Material draws behind a collapsing toolbar. Left out when that view is.
+     */
+    var between: ArrayList<Wireframe>? = null
+    var beforeChild: View? = null
+
     /** The views inside are not recorded. */
     var leaf = false
 
     /** The view's own wireframe is all there is: no background, no parts, nothing inside. */
     var whole = false
+
+    /**
+     * What the view draws in its own drawing code is the widget's to read, or to leave: the walk
+     * does not run it (feature spec 007, rule 29).
+     */
+    var ownsDrawing = false
 
     /**
      * True when part of what the view shows could not be recorded. A view that then shows
@@ -82,6 +95,7 @@ internal class ViewReading(
     val marks: ViewMarks,
     val drawables: DrawableReader,
     val texts: ViewTextReader,
+    val drawings: ViewDrawingReader,
     val traits: ViewTraits,
     /** The recorded web views this reading found, and whether each one is blocked. */
     val webViews: MutableMap<WebView, Boolean>,
@@ -96,6 +110,19 @@ internal class ViewReading(
     var flags = 0
 
     var identifier: String? = null
+
+    /** What this view's class says about it: bits of [ViewTraits]. */
+    var trait = 0
+
+    /** Which reading of the UI this is, counted from the walker's first. */
+    var walk = 0
+
+    /**
+     * The editor whose hint the view around it draws as a label, as Material's text field does
+     * (feature spec 007, rule 30). The label is recorded there, so the editor records no hint.
+     * Set by the widget of the view around it, which is read first.
+     */
+    var labelled: View? = null
 
     private val pieces = ArrayList<Piece>(4)
 
@@ -174,8 +201,31 @@ internal class ViewReading(
             }
             out.add(part)
         }
+        if (pieces.size > most) cut = true
         pieces.clear()
         return drawables.leftOut
+    }
+
+    /** True when the last call of [drawable] had more to record than it was given slots for. */
+    private var cut = false
+
+    /**
+     * Reads a drawable that is part of how a control looks, as [drawable] does, and tells whether
+     * all of it was recorded: a control that shows something the recorder cannot read holds
+     * nothing, and the replay draws a control of its own (feature spec 007, rule 25). What was
+     * read is added to [out] either way.
+     */
+    fun look(view: View, drawable: Drawable, slot: Int, most: Int, dx: Float, dy: Float, out: MutableList<Wireframe>): Boolean {
+        cut = false
+        val from = out.size
+        drawable(view, drawable, true, slot, most, dx, dy, 1f, 1f, out)
+        if (cut || drawables.incomplete) return false
+        // A picture is an image with nothing in it.
+        for (index in from until out.size) {
+            val part = out[index]
+            if (part.type == Wireframe.TYPE_IMAGE && part.props?.get("vector") == null) return false
+        }
+        return true
     }
 
     /** The style of a box that the view draws larger or smaller than the drawable is. */
@@ -205,7 +255,10 @@ internal class ViewTraits {
     fun of(view: View): Int = known.getOrPut(view.javaClass) { read(view.javaClass) }
 
     private fun read(type: Class<*>): Int {
-        var traits = 0
+        val declarer = ViewDrawingReader.declarer(type)
+        var traits = if (declarer != null) DRAWS else 0
+        // AppCompat's seek bar draws what Android's draws, and its tick marks.
+        if (declarer != null && declarer.name == "androidx.appcompat.widget.AppCompatSeekBar") traits = traits or DRAWS_AS_ANDROID
         var current: Class<*>? = type
         while (current != null && current != View::class.java) {
             val name = current.name
@@ -218,6 +271,14 @@ internal class ViewTraits {
                 name.endsWith(".MapView") -> traits = traits or MAP
                 name == "android.view.SurfaceView" || name == "android.view.TextureView" -> traits = traits or VIDEO
                 name.endsWith("SearchView\$SearchAutoComplete") -> traits = traits or SEARCH
+                name == "androidx.appcompat.widget.SwitchCompat" -> traits = traits or SWITCH
+                name == "com.google.android.material.materialswitch.MaterialSwitch" -> traits = traits or MATERIAL_SWITCH
+                name == "com.google.android.material.checkbox.MaterialCheckBox" -> traits = traits or MATERIAL_CHECK
+                name == "com.google.android.material.chip.Chip" -> traits = traits or CHIP
+                name == "com.google.android.material.slider.Slider" -> traits = traits or SLIDER
+                name == "com.google.android.material.progressindicator.BaseProgressIndicator" -> traits = traits or INDICATOR
+                name == "com.google.android.material.textfield.TextInputLayout" -> traits = traits or TEXT_FIELD
+                name == "com.google.android.material.appbar.CollapsingToolbarLayout" -> traits = traits or COLLAPSING
             }
             current = current.superclass
         }
@@ -242,5 +303,27 @@ internal class ViewTraits {
 
         /** The text field of a `SearchView` (rule 22). */
         const val SEARCH = 128
+
+        /** AppCompat's switch, and so Material's two (rule 24). */
+        const val SWITCH = 256
+
+        /** Material's own switch, check box, chip and one-thumb slider (rules 24 and 25). */
+        const val MATERIAL_SWITCH = 512
+        const val MATERIAL_CHECK = 1024
+        const val CHIP = 2048
+        const val SLIDER = 4096
+
+        /** Material's text field and collapsing toolbar, which draw a text in code (rule 30). */
+        const val TEXT_FIELD = 8192
+        const val COLLAPSING = 16384
+
+        /** Has drawing code of its own that the recorder runs (rule 29). */
+        const val DRAWS = 32768
+
+        /** A bar whose drawing code draws what Android's own draws: read from its drawables (rule 25). */
+        const val DRAWS_AS_ANDROID = 65536
+
+        /** One of Material's progress indicators, which draw themselves in code (rule 25). */
+        const val INDICATOR = 131072
     }
 }

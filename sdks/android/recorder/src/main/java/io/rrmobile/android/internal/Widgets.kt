@@ -14,21 +14,16 @@ import android.widget.TextView
 import io.rrmobile.android.InputKind
 import java.util.WeakHashMap
 
-// The widgets the walk knows, in the order it asks them (TreeWalker.widgets).
-//
-// Not here yet, and each a widget of its own when it is built:
-//  - controls (feature spec 007, rules 24 to 26): CompoundButton, AbsSeekBar, ProgressBar and
-//    Material's Slider. They come before TextWidget, because a CheckBox is a TextView. Until
-//    then a CheckBox is recorded as the text it is, and a ProgressBar as a view with its background.
-//  - the label of Material's TextInputLayout and the title of its CollapsingToolbarLayout
-//    (rule 30): parts over the views inside, in ViewParts.over.
+// The widgets the walk knows, in the order it asks them (TreeWalker.widgets). Two more have
+// files of their own: ControlWidget, which stands before TextWidget because a CheckBox is a
+// TextView, and MaterialLayoutWidget.
 
 /** Content with no structure: a placeholder, or the `web` wireframe of a recorded web view (feature spec 007, rule 33). */
 internal object UnstructuredWidget : Widget {
     private val whole = ViewParts().also { it.whole = true }
 
     override fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts? {
-        val traits = reading.traits.of(view)
+        val traits = reading.trait
         if (traits and ANY == 0) return null
         if (view is WebView && WebViewRegistry.isRecorded(view)) {
             // Its page is recorded (feature spec 004): the wireframe is the box the page is drawn in.
@@ -105,7 +100,7 @@ internal class EditorWidget : Widget {
         if (view !is EditText) return null
         val parts = ViewParts()
         val type = view.inputType
-        val kind = kind(view, type, reading.traits.of(view))
+        val kind = kind(view, type, reading.trait)
 
         // The input is the box the letters are typed in, inside the padding and the drawables
         // beside the text: the replay draws the value in that box. One line is as high as its
@@ -136,7 +131,9 @@ internal class EditorWidget : Widget {
         if (style.isNotEmpty()) input.style = style
 
         // The hint and the drawables beside the text are the input's children, placed in its box.
-        if (view.text.isNullOrEmpty() && !view.hint.isNullOrEmpty()) {
+        // Material's text field draws the hint itself, as its label, and the editor draws none
+        // while still saying it has one: the label is recorded with the field (rule 30).
+        if (view.text.isNullOrEmpty() && !view.hint.isNullOrEmpty() && reading.labelled !== view) {
             val hint = reading.part(view, ViewSlots.HINT, Wireframe.TYPE_TEXT, 0f, 0f, 0f, 0f)
             if (reading.texts.hint(view, hint)) {
                 reading.box(view, hint)

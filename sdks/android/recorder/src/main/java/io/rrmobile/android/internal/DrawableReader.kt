@@ -53,23 +53,39 @@ internal class DrawableReader(private val density: Float) {
         private set
 
     /**
+     * True when the last call of [read] met anything that is not recorded: a picture, a shape
+     * filled by a shader, a text, drawing code that failed. What it added may then be less than
+     * the drawable shows.
+     */
+    var incomplete = false
+        private set
+
+    /**
      * Adds what [drawable] shows to [out], from back to front. A picture is added only when
      * [pictures] is set: as a background it is left out, and where it is what a view shows it is
      * an empty image (rule 14).
      */
     fun read(drawable: Drawable, out: MutableList<Piece>, pictures: Boolean) {
         leftOut = false
+        incomplete = false
         try {
             open(drawable, out, pictures, 0)
         } catch (_: Throwable) {
             // A drawable that fails is recorded as far as it was read.
+            incomplete = true
         }
     }
 
     private fun open(drawable: Drawable, out: MutableList<Piece>, pictures: Boolean, depth: Int) {
         val bounds = drawable.bounds
-        if (bounds.isEmpty || depth > MAX_DEPTH) return
-        when (kindOf(drawable)) {
+        if (bounds.isEmpty) return
+        if (depth > MAX_DEPTH) {
+            incomplete = true
+            return
+        }
+        val kind = kindOf(drawable)
+        if (kind == PICTURE || (kind == CHANGES_CHILD && holdsPicture(drawable, 0))) incomplete = true
+        when (kind) {
             PICTURE -> if (pictures) picture(bounds, out)
             RIPPLE -> {
                 // The layers a ripple shows at rest. Its mask only shapes the ripple, which is not recorded.
@@ -120,6 +136,7 @@ internal class DrawableReader(private val density: Float) {
             drawable.draw(canvas)
         } catch (_: Throwable) {
             // Drawing code that fails is skipped (feature spec 007, errors and edge cases).
+            incomplete = true
             return
         }
         val piece = Piece(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat())
@@ -131,6 +148,7 @@ internal class DrawableReader(private val density: Float) {
             return
         }
         val drawn = canvas.result()
+        if (drawn.leftOut) incomplete = true
         val drawing = drawn.behind
         if (drawing != null) {
             piece.vector = drawing

@@ -17,6 +17,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Region
 import android.os.Build
+import android.text.TextPaint
 import androidx.annotation.RequiresApi
 import java.lang.reflect.Method
 
@@ -69,6 +70,14 @@ internal class DrawnShape(
 }
 
 /**
+ * One run of letters as the canvas was asked to draw it, for the two texts that Material draws
+ * in code (feature spec 007, rule 30). [left] and [baseline] are in pixels of the drawing's own
+ * space, after the transform in force, and [scale] is how much larger that transform draws the
+ * letters than [paint], a copy of the paint they were drawn with, says.
+ */
+internal class DrawnText(val text: String, val left: Float, val baseline: Float, val scale: Float, val paint: TextPaint, val color: Int)
+
+/**
  * A canvas that draws nothing and writes down every shape it is asked to draw, with the
  * transform and clips in force, as paths in points (feature spec 003, rule 10; feature spec 007,
  * rule 10). No bitmap is behind it, and nothing it is given is ever drawn. Main thread only.
@@ -76,7 +85,15 @@ internal class DrawnShape(
  * One canvas is used again for every drawing: making an Android canvas allocates native memory.
  */
 internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
-    private class State(val matrix: Matrix, val clips: List<String>, val alpha: Float)
+    private class State(val matrix: Matrix, val clips: List<String>, val alpha: Float, val clipBox: RectF?)
+
+    init {
+        // Everything this class is asked to draw it writes down itself, and its own transform
+        // is the one it keeps below. What Android draws without asking, it draws on the canvas
+        // underneath: a vector drawable first paints itself into a bitmap as large as it is
+        // drawn there. That canvas scales everything to nothing, so no such bitmap is ever made.
+        super.scale(0f, 0f)
+    }
 
     private var density = 1f
     private var width = 0
@@ -93,6 +110,22 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
     private var lastList: MutableList<Map<String, Any?>>? = null
     private var characters = 0
     private var leftOut = false
+
+    /**
+     * True for the drawing code of an Android view (feature spec 007, rule 29). The canvas then
+     * says what a view's canvas says about its clip, the view's own box, and records a point as
+     * the dot it is. Off for a Compose drawing, which is recorded as it always was.
+     */
+    private var ofView = false
+
+    /** The part of the drawing that the rectangles clipped so far leave, in its pixels. Kept for a view. */
+    private var clipBox: RectF? = null
+    private val inverse = Matrix()
+    private val mapped = RectF()
+
+    /** The letters this drawing was asked to draw, when asked for with [reset]. Otherwise letters are left out. */
+    var texts: ArrayList<DrawnText>? = null
+        private set
 
     /**
      * Whether a paint's color filter is applied to the color that is recorded. A drawable gets its
@@ -114,13 +147,17 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
     /**
      * Starts a drawing of [width] by [height] pixels whose top left corner is at
      * ([originX], [originY]) of the space the drawing code draws in. With [boxes] the shapes are
-     * kept as well ([shapes]).
+     * kept as well ([shapes]), and with [texts] the letters ([RecordingCanvas.texts]). [ofView]
+     * is set for the drawing code of an Android view.
      */
-    fun reset(density: Float, width: Int, height: Int, originX: Float = 0f, originY: Float = 0f, tints: Boolean = false, boxes: Boolean = false) {
+    fun reset(density: Float, width: Int, height: Int, originX: Float = 0f, originY: Float = 0f, tints: Boolean = false, boxes: Boolean = false, ofView: Boolean = false, texts: Boolean = false) {
         this.density = density
         this.width = width
         this.height = height
         this.tints = tints
+        this.ofView = ofView
+        clipBox = if (ofView) RectF(0f, 0f, width.toFloat(), height.toFloat()) else null
+        this.texts = if (texts) ArrayList(2) else null
         saved.clear()
         matrix = Matrix()
         if (originX != 0f || originY != 0f) matrix.setTranslate(-originX, -originY)
@@ -161,7 +198,7 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
     // ---- Transforms, clips and layers ----
 
     override fun save(): Int {
-        saved.add(State(Matrix(matrix), clips, alpha))
+        saved.add(State(Matrix(matrix), clips, alpha, clipBox?.let(::RectF)))
         return saved.size
     }
 
@@ -181,12 +218,28 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
 
     override fun saveLayerAlpha(bounds: RectF?, alpha: Int): Int = saveLayerAlpha(0f, 0f, 0f, 0f, alpha)
 
+    // The older ways to open a layer, which views written long ago still use. Without these the
+    // layer would be opened on the canvas underneath, and never closed there.
+
+    @Deprecated("Deprecated in Java")
+    override fun saveLayer(bounds: RectF?, paint: Paint?, saveFlags: Int): Int = saveLayer(0f, 0f, 0f, 0f, paint)
+
+    @Deprecated("Deprecated in Java")
+    override fun saveLayer(left: Float, top: Float, right: Float, bottom: Float, paint: Paint?, saveFlags: Int): Int = saveLayer(left, top, right, bottom, paint)
+
+    @Deprecated("Deprecated in Java")
+    override fun saveLayerAlpha(bounds: RectF?, alpha: Int, saveFlags: Int): Int = saveLayerAlpha(0f, 0f, 0f, 0f, alpha)
+
+    @Deprecated("Deprecated in Java")
+    override fun saveLayerAlpha(left: Float, top: Float, right: Float, bottom: Float, alpha: Int, saveFlags: Int): Int = saveLayerAlpha(left, top, right, bottom, alpha)
+
     override fun restore() {
         if (saved.isEmpty()) return
         val state = saved.removeAt(saved.size - 1)
         matrix = state.matrix
         clips = state.clips
         alpha = state.alpha
+        clipBox = state.clipBox
     }
 
     override fun getSaveCount(): Int = saved.size + 1
@@ -225,6 +278,12 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
     }
 
     override fun clipRect(left: Float, top: Float, right: Float, bottom: Float): Boolean {
+        val box = clipBox
+        if (box != null && matrix.rectStaysRect()) {
+            mapped.set(left, top, right, bottom)
+            matrix.mapRect(mapped)
+            if (!box.intersect(mapped)) box.setEmpty()
+        }
         val path = Path()
         path.addRect(left, top, right, bottom, Path.Direction.CW)
         clip(path)
@@ -260,6 +319,15 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
     override fun clipOutPath(path: Path): Boolean = true
 
     override fun getClipBounds(bounds: Rect): Boolean {
+        val box = clipBox
+        if (box != null && matrix.invert(inverse)) {
+            // What a view's canvas says: the part of its box that is not clipped away, in the
+            // space of the transform in force. Drawing code reads it to learn how much room it has.
+            mapped.set(box)
+            inverse.mapRect(mapped)
+            mapped.roundOut(bounds)
+            return !bounds.isEmpty
+        }
         bounds.set(-BIG, -BIG, BIG, BIG)
         return true
     }
@@ -471,11 +539,46 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
 
     override fun drawPicture(picture: Picture, dst: Rect) { leftOut = true }
 
-    override fun drawPoint(x: Float, y: Float, paint: Paint) { leftOut = true }
+    override fun drawPoint(x: Float, y: Float, paint: Paint) = dot(x, y, paint)
 
-    override fun drawPoints(pts: FloatArray?, offset: Int, count: Int, paint: Paint) { leftOut = true }
+    override fun drawPoints(pts: FloatArray?, offset: Int, count: Int, paint: Paint) {
+        if (!ofView || pts == null) {
+            leftOut = true
+            return
+        }
+        var i = offset
+        while (i + 1 < offset + count && i + 1 < pts.size) {
+            dot(pts[i], pts[i + 1], paint)
+            i += 2
+        }
+    }
 
-    override fun drawPoints(pts: FloatArray, paint: Paint) { leftOut = true }
+    override fun drawPoints(pts: FloatArray, paint: Paint) = drawPoints(pts, 0, pts.size, paint)
+
+    /**
+     * A point is a dot as wide as the paint's stroke: round with a round cap and square with any
+     * other, and filled whatever the paint's style. Material's slider draws its stop marks so.
+     */
+    private fun dot(x: Float, y: Float, paint: Paint) {
+        if (!ofView) {
+            leftOut = true
+            return
+        }
+        val half = (if (paint.strokeWidth > 0f) paint.strokeWidth else 1f) / 2f
+        val writer = PathWriter(1f / density)
+        if (paint.strokeCap == Paint.Cap.ROUND) {
+            writer.move(x - half, y)
+            writer.arc(half, half, large = true, sweep = false, x + half, y)
+            writer.arc(half, half, large = true, sweep = false, x - half, y)
+        } else {
+            writer.move(x - half, y - half)
+            writer.line(x + half, y - half)
+            writer.line(x + half, y + half)
+            writer.line(x - half, y + half)
+        }
+        writer.close()
+        emit(writer.toString(), paint, line = false, evenOdd = false, dot = true)
+    }
 
     override fun drawDoubleRoundRect(outer: RectF, outerRx: Float, outerRy: Float, inner: RectF, innerRx: Float, innerRy: Float, paint: Paint) { leftOut = true }
 
@@ -483,24 +586,55 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
 
     override fun drawVertices(mode: VertexMode, vertexCount: Int, verts: FloatArray, vertOffset: Int, texs: FloatArray?, texOffset: Int, colors: IntArray?, colorOffset: Int, indices: ShortArray?, indexOffset: Int, indexCount: Int, paint: Paint) { leftOut = true }
 
-    override fun drawText(text: CharArray, index: Int, count: Int, x: Float, y: Float, paint: Paint) = wroteText()
+    override fun drawText(text: CharArray, index: Int, count: Int, x: Float, y: Float, paint: Paint) =
+        if (texts == null) wroteText() else wroteText(String(text, index, count), x, y, paint)
 
-    override fun drawText(text: String, x: Float, y: Float, paint: Paint) = wroteText()
+    override fun drawText(text: String, x: Float, y: Float, paint: Paint) = wroteText(text, x, y, paint)
 
-    override fun drawText(text: String, start: Int, end: Int, x: Float, y: Float, paint: Paint) = wroteText()
+    override fun drawText(text: String, start: Int, end: Int, x: Float, y: Float, paint: Paint) =
+        if (texts == null) wroteText() else wroteText(text.substring(start, end), x, y, paint)
 
-    override fun drawText(text: CharSequence, start: Int, end: Int, x: Float, y: Float, paint: Paint) = wroteText()
+    override fun drawText(text: CharSequence, start: Int, end: Int, x: Float, y: Float, paint: Paint) =
+        if (texts == null) wroteText() else wroteText(text.subSequence(start, end).toString(), x, y, paint)
 
     override fun drawTextOnPath(text: CharArray, index: Int, count: Int, path: Path, hOffset: Float, vOffset: Float, paint: Paint) = wroteText()
 
     override fun drawTextOnPath(text: String, path: Path, hOffset: Float, vOffset: Float, paint: Paint) = wroteText()
 
-    override fun drawTextRun(text: CharArray, index: Int, count: Int, contextIndex: Int, contextCount: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) = wroteText()
+    override fun drawTextRun(text: CharArray, index: Int, count: Int, contextIndex: Int, contextCount: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) =
+        if (texts == null) wroteText() else wroteText(String(text, index, count), x, y, paint)
 
-    override fun drawTextRun(text: CharSequence, start: Int, end: Int, contextStart: Int, contextEnd: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) = wroteText()
+    override fun drawTextRun(text: CharSequence, start: Int, end: Int, contextStart: Int, contextEnd: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) =
+        if (texts == null) wroteText() else wroteText(text.subSequence(start, end).toString(), x, y, paint)
 
+    /** Text drawn in code is left out (feature spec 003, rule 6). */
     private fun wroteText() {
         leftOut = true
+    }
+
+    /**
+     * Keeps a run of letters for [texts], where it was drawn: [x] is its left edge and [y] its
+     * baseline, in the space of the transform in force. Letters that the transform turns or
+     * skews are left out: a text wireframe stands upright.
+     */
+    private fun wroteText(text: String, x: Float, y: Float, paint: Paint) {
+        val list = texts
+        if (list == null) {
+            leftOut = true
+            return
+        }
+        if (text.isEmpty()) return
+        matrix.getValues(values)
+        val sx = values[Matrix.MSCALE_X]
+        val sy = values[Matrix.MSCALE_Y]
+        if (values[Matrix.MSKEW_X] != 0f || values[Matrix.MSKEW_Y] != 0f || !(sx > 0f) || !(sy > 0f)) {
+            leftOut = true
+            return
+        }
+        val color = paint.color
+        val a = Math.round(Color.alpha(color) * alpha).coerceIn(0, 255)
+        if (a == 0) return
+        list.add(DrawnText(text, x * sx + values[Matrix.MTRANS_X], y * sy + values[Matrix.MTRANS_Y], sy, TextPaint(paint), (color and 0xFFFFFF) or (a shl 24)))
     }
 
     // ---- Writing shapes ----
@@ -520,12 +654,12 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         emit(writer.toString(), paint, line, evenOdd = false)
     }
 
-    private fun emit(d: String, paint: Paint, line: Boolean, evenOdd: Boolean) {
+    private fun emit(d: String, paint: Paint, line: Boolean, evenOdd: Boolean, dot: Boolean = false) {
         val kind = boxKind
         boxKind = DrawnShape.OTHER
         val style = paint.style
-        val fills = !line && style != Paint.Style.STROKE
-        val strokes = line || style != Paint.Style.FILL
+        val fills = dot || (!line && style != Paint.Style.STROKE)
+        val strokes = !dot && (line || style != Paint.Style.FILL)
         if (paint.shader != null) {
             leftOut = true
             note(kind, fills, strokes, 0, paint, shader = true)

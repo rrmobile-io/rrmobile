@@ -46,10 +46,13 @@ mavenPublishing {
 
 dependencies {
     // Compose is read only in an app that has it (feature spec 007, rule 40): the recorder is
-    // built against it and does not bring it. AppCompat and Material are known by class name
-    // alone (rule 41), so they are not here at all.
+    // built against it and does not bring it. The same holds for AppCompat and Material
+    // Components (rule 41): a view of theirs is told by its class name, and the few classes that
+    // call their methods (internal/LibraryViews.kt) load only when such a view is on the screen.
     compileOnly(platform(libs.androidx.compose.bom))
     compileOnly(libs.androidx.compose.ui)
+    compileOnly(libs.androidx.appcompat)
+    compileOnly(libs.material)
     // Flow is part of the public API (recordAsFlow). The Android artifact brings the main dispatcher.
     api(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)

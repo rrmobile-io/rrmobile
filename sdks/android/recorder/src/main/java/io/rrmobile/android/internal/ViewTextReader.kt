@@ -244,6 +244,89 @@ internal class ViewTextReader(private val density: Float) {
         return true
     }
 
+    /** One line of a text drawn in code: the runs of letters that stand on one baseline. */
+    private class DrawnLine(val first: DrawnText, var right: Float) {
+        val text = StringBuilder(first.text)
+    }
+
+    /**
+     * Fills [wireframe] with a text that drawing code drew, from the [runs] of letters the
+     * recorder's canvas kept (feature spec 007, rule 30), and places it where it was drawn, in
+     * points. [whole] is the text before the code cut it short. False when there is none.
+     *
+     * Runs on one baseline are one line, from left to right. Material draws a title that is
+     * changing its size twice, one fading into the other: of two runs in one place, the one
+     * that is easier to see stays.
+     */
+    fun drawn(runs: List<DrawnText>, whole: CharSequence?, wireframe: Wireframe): Boolean {
+        val lines = ArrayList<DrawnLine>(2)
+        for (run in runs) {
+            val right = run.left + run.paint.measureText(run.text) * run.scale
+            val index = lines.indexOfFirst { Math.abs(it.first.baseline - run.baseline) < 0.5f }
+            if (index < 0) {
+                lines.add(DrawnLine(run, right))
+                continue
+            }
+            val line = lines[index]
+            if (run.left >= line.right - 0.5f) {
+                line.text.append(run.text)
+                line.right = right
+            } else {
+                val shows = Color.alpha(run.color) - Color.alpha(line.first.color)
+                if (shows > 0 || (shows == 0 && run.text.length > line.text.length)) lines[index] = DrawnLine(run, right)
+            }
+        }
+        if (lines.isEmpty()) return false
+        lines.sortBy { it.first.baseline }
+
+        // Android does not draw the space a line ends with. It is put back between two lines, so
+        // that the words stay apart.
+        val text = StringBuilder()
+        val breaks = ArrayList<Int>(lines.size - 1)
+        for ((index, line) in lines.withIndex()) {
+            if (index > 0) {
+                if (text.isNotEmpty() && !text.last().isWhitespace()) text.append(' ')
+                breaks.add(text.length)
+            }
+            text.append(line.text)
+        }
+        val first = lines[0].first
+        val paint = first.paint
+        val scale = first.scale
+        val metrics = paint.fontMetrics
+        val left = lines.minOf { it.first.left }
+        val right = lines.maxOf { it.right }
+        val top = first.baseline + metrics.ascent * scale
+        val bottom = lines.last().first.baseline + metrics.descent * scale
+
+        wireframe.text = text.toString()
+        if (whole != null && whole.toString() != wireframe.text) wireframe.wholeText = whole.toString()
+        wireframe.lineBreaks = breaks
+        wireframe.x = points(left)
+        wireframe.y = points(top)
+        wireframe.width = points(right - left)
+        wireframe.height = points(bottom - top)
+
+        val style = LinkedHashMap<String, Any?>()
+        if (first.color != Color.BLACK) style["color"] = PathData.hex(first.color)
+        val size = paint.textSize * scale
+        points(size).takeIf { it != DEFAULT_FONT_SIZE }?.let { style["fontSize"] = it }
+        weight(paint).takeIf { it != 400 }?.let { style["fontWeight"] = it }
+        if (italic(paint)) style["fontStyle"] = "italic"
+        SystemTypefaces.family(paint.typeface)?.takeIf { it != "sans-serif" }?.let { style["fontFamily"] = it }
+        if (lines.size > 1) {
+            // Lines that do not all start at the same place sit in the middle, or on the right.
+            if (lines.any { Math.abs(it.first.left - left) > 0.5f }) style["textAlign"] = if (lines.all { Math.abs(it.right - right) <= 0.5f }) "right" else "center"
+            style["lineHeight"] = points((lines.last().first.baseline - first.baseline) / (lines.size - 1))
+        } else {
+            style["lineHeight"] = points((metrics.descent - metrics.ascent) * scale)
+        }
+        round2(paint.letterSpacing * size / density).takeIf { it != 0f }?.let { style["letterSpacing"] = it }
+        decoration(paint)?.let { style["textDecoration"] = it }
+        wireframe.style = style
+        return true
+    }
+
     /** True for a view that shows its text on one line. */
     fun singleLine(view: TextView): Boolean = if (Build.VERSION.SDK_INT >= 29) view.isSingleLine else view.maxLines == 1
 

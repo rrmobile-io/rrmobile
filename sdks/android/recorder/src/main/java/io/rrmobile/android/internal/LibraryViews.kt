@@ -1,0 +1,106 @@
+package io.rrmobile.android.internal
+
+import android.annotation.SuppressLint
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
+import android.view.View
+import android.widget.EditText
+import androidx.appcompat.widget.SwitchCompat
+import androidx.appcompat.widget.Toolbar
+import com.google.android.material.appbar.CollapsingToolbarLayout
+import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.chip.Chip
+import com.google.android.material.internal.CollapsingTextHelper
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.slider.Slider
+import com.google.android.material.textfield.TextInputLayout
+
+// The only classes of the recorder that name a class of AppCompat or of Material Components.
+//
+// The recorder is built against the two libraries and brings neither into an app (feature spec
+// 007, rule 41). A view of theirs is told by its class name ([ViewTraits]), and only then is one
+// of the objects below used, so each one loads only in an app that has its library, when such a
+// view is on the screen. Each names the classes of one kind of view and nothing else: an app
+// with an older release of a library, which lacks a class, still reads the others.
+//
+// Everything here calls public methods. A release that lacks one throws a LinkageError where it
+// is called, so every caller catches Throwable and leaves that detail out. An app that is
+// shrunk keeps these calls right by itself: R8 sees them as it sees the app's own.
+
+/** AppCompat's `SwitchCompat`, which Material's two switches extend. */
+internal object CompatSwitches {
+    fun track(view: View): Drawable? = (view as SwitchCompat).trackDrawable
+
+    fun thumb(view: View): Drawable? = (view as SwitchCompat).thumbDrawable
+
+    /** Whether it writes "on" or "off" on its thumb. */
+    fun showsText(view: View): Boolean = (view as SwitchCompat).showText
+}
+
+/** AppCompat's `Toolbar`. */
+internal object CompatToolbars {
+    fun isToolbar(view: View): Boolean = view is Toolbar
+}
+
+/** Material's `MaterialSwitch`: what it draws on its track and on its thumb. */
+internal object MaterialSwitches {
+    fun decoration(view: View): Drawable? = (view as MaterialSwitch).trackDecorationDrawable
+
+    fun icon(view: View): Drawable? = (view as MaterialSwitch).thumbIconDrawable
+}
+
+/** Material's `MaterialCheckBox`: its mark, and whether it stands in the middle while it has no text. */
+internal object MaterialChecks {
+    fun icon(view: View): Drawable? = (view as MaterialCheckBox).buttonIconDrawable
+
+    fun centered(view: View): Boolean = (view as MaterialCheckBox).isCenterIfNoTextEnabled
+}
+
+/** Material's `Chip`. */
+internal object MaterialChips {
+    fun checkable(view: View): Boolean = (view as Chip).isCheckable
+}
+
+/** Material's `Slider`, the one with one thumb. */
+internal object MaterialSliders {
+    /** Writes the value and the two ends of its range into [out]. */
+    fun read(view: View, out: FloatArray) {
+        val slider = view as Slider
+        out[0] = slider.value
+        out[1] = slider.valueFrom
+        out[2] = slider.valueTo
+    }
+}
+
+/** Material's `TextInputLayout`. */
+internal object MaterialTextFields {
+    /** The label it draws, or null when it draws none. */
+    fun label(view: View): CharSequence? {
+        val field = view as TextInputLayout
+        return if (field.isHintEnabled) field.hint else null
+    }
+
+    fun editor(view: View): EditText? = (view as TextInputLayout).editText
+}
+
+/** Material's `CollapsingToolbarLayout`. */
+internal object MaterialCollapsing {
+    fun titleEnabled(view: View): Boolean = (view as CollapsingToolbarLayout).isTitleEnabled
+
+    fun title(view: View): CharSequence? = (view as CollapsingToolbarLayout).title
+
+    fun scrim(view: View): Drawable? = (view as CollapsingToolbarLayout).contentScrim
+}
+
+/**
+ * The helper Material draws a text with that changes its size and place: the label of a text
+ * field and the title of a collapsing toolbar. The class is public and is not meant for apps,
+ * and its `draw` is the one call the two layouts make themselves on every frame.
+ */
+internal object MaterialTexts {
+    @SuppressLint("RestrictedApi")
+    fun draw(helper: Any, canvas: Canvas) = (helper as CollapsingTextHelper).draw(canvas)
+
+    @SuppressLint("RestrictedApi")
+    fun isHelper(helper: Any?): Boolean = helper is CollapsingTextHelper
+}

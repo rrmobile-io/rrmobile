@@ -8,6 +8,8 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
+import android.widget.ImageView
+import android.widget.TextView
 import java.util.WeakHashMap
 
 /**
@@ -17,12 +19,9 @@ import java.util.WeakHashMap
  * This is the walk of Android views. It records what every view has: where it is, how it is
  * turned, faded, raised and cut off, its background and foreground, and the views inside it in
  * the order they are drawn. What a view of some class shows of its own, such as a text or a
- * picture, is read by a [Widget]: the walk asks [widgets] in order. A Compose tree is read by
- * the Compose walk, which this class knows only as a [ComposeDoor] and makes only in an app
- * that has Compose.
- *
- * Not recorded yet: what a view draws in its own drawing code (rule 29). It belongs between the
- * background and the parts a widget returns, as images with the IDs of [IdRegistry.drawing].
+ * picture, is read by a [Widget]: the walk asks [widgets] in order. What a view draws in its
+ * own drawing code is read by a [ViewDrawingReader]. A Compose tree is read by the Compose walk,
+ * which this class knows only as a [ComposeDoor] and makes only in an app that has Compose.
  */
 internal class TreeWalker(private val ids: IdRegistry, val density: Float, private val rules: PrivacyRules) : ViewWalk {
     /**
@@ -33,7 +32,26 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
 
     private val marks = ViewMarks()
     private val traits = ViewTraits()
-    private val reading = ViewReading(ids, density, rules, marks, DrawableReader(density), ViewTextReader(density), traits, webViews)
+    private val drawings = ViewDrawingReader(density)
+    private val reading = ViewReading(ids, density, rules, marks, DrawableReader(density), ViewTextReader(density), drawings, traits, webViews)
+
+    /**
+     * Which toolkits the last reading recorded, for the meta event's `toolkit`: `views` when its
+     * windows hold no Compose tree, `compose` when they hold one and the views around it show
+     * nothing of their own, and `compose+views` when they hold one and a view shows something.
+     */
+    var toolkit = TOOLKIT_VIEWS
+        private set
+
+    /** The reading met a Compose tree. */
+    private var composed = false
+
+    /**
+     * The reading recorded something that a view shows: a text, an input, an image, a control, a
+     * drawing or a placeholder. A box with a background is not counted, so the window's own
+     * background does not make a Compose screen one of both toolkits.
+     */
+    private var viewContent = false
 
     /** Null in an app with no Compose, and when the app's Compose is one this recorder cannot read. */
     private val compose: ComposeDoor? = if (!Toolkits.hasCompose) null else try {
@@ -42,11 +60,13 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         null
     }
 
+    private val controls = ControlWidget()
+
     /**
      * The widgets, in the order they are asked. The first that knows a view reads it, so the
      * widget of a class stands before the widget of a class it extends: an editor is a text view.
      */
-    val widgets: Array<Widget> = arrayOf(UnstructuredWidget, SpinnerWidget, EditorWidget(), TextWidget, ImageWidget)
+    val widgets: Array<Widget> = arrayOf(UnstructuredWidget, SpinnerWidget, EditorWidget(), controls, TextWidget, ImageWidget, MaterialLayoutWidget())
 
     private val location = IntArray(2)
     private val outline = Outline()
@@ -62,6 +82,10 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
     /** [main] is the window whose size is the size of the root wireframe. */
     fun walk(windows: List<View>, main: View): Wireframe {
         webViews.clear()
+        composed = false
+        viewContent = false
+        reading.walk++
+        reading.labelled = null
         compose?.begin()
         main.getLocationOnScreen(location)
         val originX = location[0]
@@ -77,6 +101,8 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
             root.add(wireframe)
         }
         compose?.end()
+        controls.forget(reading.walk)
+        toolkit = if (!composed) TOOLKIT_VIEWS else if (viewContent) TOOLKIT_BOTH else TOOLKIT_COMPOSE
         return root
     }
 
@@ -100,7 +126,10 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
 
         // A Compose tree is recorded in its place, by the Compose rules (rule 2).
         val door = compose
-        if (door != null && door.isRoot(view)) return door.root(view, x, y, inherited)
+        if (door != null && door.isRoot(view)) {
+            composed = true
+            return door.root(view, x, y, inherited)
+        }
 
         val markers = marks.markers(view)
         val identifier = marks.identifier(view) ?: given
@@ -110,6 +139,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
             val blocked = Wireframe(ids.of(view), Wireframe.TYPE_PLACEHOLDER, points(x), points(y), points(width.toFloat()), points(height.toFloat()))
             blocked.box = view
             blocked.put("label", "blocked")
+            viewContent = true
             // The pages of recorded web views in here are not recorded either.
             if (WebViewRegistry.isRecordingAny()) blockWebViews(view)
             return blocked
@@ -130,10 +160,12 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
 
         // What a view of this class shows. The reading is shared with every view, so it is
         // filled in here and not looked at again once the views inside have been read.
+        val trait = traits.of(view)
         reading.scope = scope
         reading.markers = markers
         reading.flags = flags
         reading.identifier = identifier
+        reading.trait = trait
         var parts: ViewParts? = null
         for (widget in widgets) {
             parts = widget.read(view, wireframe, reading)
@@ -141,7 +173,13 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         }
 
         look(view, alpha, wireframe)
-        if (parts?.whole == true) return wireframe
+        // A view that does not react to the user says so (rule 26), on the wireframe it ends up as.
+        val disabled = !view.isEnabled
+        if (parts?.whole == true) {
+            viewContent = true
+            if (disabled) wireframe.put("disabled", true)
+            return wireframe
+        }
 
         // What the view shows, from back to front (rule 7): its background, its content, the
         // views inside it, and its foreground.
@@ -157,13 +195,40 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         }
         outline(view, wireframe, shown)
 
+        // What the view draws in its own drawing code, behind what is inside it (rule 29). A
+        // text view and an image view are read by their widgets, and so is a control.
+        var drawing: Wireframe? = null
+        if (trait and ViewTraits.DRAWS != 0 && parts?.ownsDrawing != true && view !is TextView && view !is ImageView) {
+            val vector = drawings.read(view)
+            if (vector != null) {
+                drawing = Wireframe(ids.drawing(view, 0), Wireframe.TYPE_IMAGE, 0f, 0f, wireframe.width, wireframe.height)
+                drawing.box = ViewPart(view, 0f, 0f, width.toFloat(), height.toFloat())
+                drawing.ownerIdentifier = identifier
+                drawing.put("vector", vector)
+                drawing.drawn = true
+                shown.add(drawing)
+            } else if (drawings.leftOut) {
+                leftOut = true
+            }
+        }
+
         parts?.behind?.let(shown::addAll)
         val main = parts?.main
         if (main != null) shown.add(main)
-        if (view is ViewGroup && parts?.leaf != true) children(view, wireframe, shown, scope)
+        val before = shown.size
+        if (view is ViewGroup && parts?.leaf != true) children(view, wireframe, shown, scope, parts)
+        val after = shown.size
         parts?.over?.let(shown::addAll)
         val foreground = view.foreground
         if (foreground != null && reading.drawable(view, foreground, false, ViewSlots.FOREGROUND, ViewSlots.MOST_LAYERS, 0f, 0f, 1f, 1f, shown)) leftOut = true
+
+        // The drawing was made in the space of the view's content. Where the wireframe moves what
+        // it holds by its scroll position, the drawing is put where the view shows it now.
+        if (drawing != null) {
+            (wireframe.props?.get("scrollX") as? Float)?.let { drawing.x = it }
+            (wireframe.props?.get("scrollY") as? Float)?.let { drawing.y = it }
+        }
+        if (!viewContent) viewContent = wireframe.type != Wireframe.TYPE_VIEW || shows(shown, 0, before) || shows(shown, after, shown.size)
 
         // A view that shows one thing only is that thing (rule 7): the text of a view with
         // nothing but letters has the view's ID and identifier, and so has a drawing that is
@@ -187,18 +252,33 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
                 one.x = round1(one.x + wireframe.x)
                 one.y = round1(one.y + wireframe.y)
                 if (opacity != null) (one.style ?: LinkedHashMap<String, Any?>().also { one.style = it })["opacity"] = opacity
+                if (disabled) one.put("disabled", true)
                 return one
             }
         }
         if (shown.isNotEmpty()) wireframe.children = shown
-        if (window) return wireframe
+        if (window) {
+            if (disabled) wireframe.put("disabled", true)
+            return wireframe
+        }
         // Its drawing has nothing recordable left, and it shows nothing else (rule 34).
         if (leftOut && shown.isEmpty() && wireframe.type == Wireframe.TYPE_VIEW && !Shows.paints(wireframe)) {
             wireframe.type = Wireframe.TYPE_PLACEHOLDER
             wireframe.put("label", "drawing")
+            viewContent = true
+            if (disabled) wireframe.put("disabled", true)
             return wireframe
         }
-        return Shows.simplify(wireframe)
+        // A view that shows nothing and is left out has nothing to say it on.
+        val kept = Shows.simplify(wireframe)
+        if (disabled && kept === wireframe) wireframe.put("disabled", true)
+        return kept
+    }
+
+    /** True when one of [list] from [from] to [to] is more than a box: something a view shows. */
+    private fun shows(list: List<Wireframe>, from: Int, to: Int): Boolean {
+        for (index in from until to) if (list[index].type != Wireframe.TYPE_VIEW) return true
+        return false
     }
 
     /** How the view is faded and turned (rule 8). A move is in its position already. */
@@ -265,8 +345,11 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
      * Adds the views inside [group] to [shown], in the order they are drawn (rule 4), and writes
      * how [group] scrolls them and cuts them off (rules 9, 31 and 32).
      */
-    private fun children(group: ViewGroup, wireframe: Wireframe, shown: MutableList<Wireframe>, scope: Int) {
+    private fun children(group: ViewGroup, wireframe: Wireframe, shown: MutableList<Wireframe>, scope: Int, parts: ViewParts?) {
+        // The reading has moved on to the views inside by the time this is needed again.
         val trait = traits.of(group)
+        val beforeChild = parts?.beforeChild
+        val between = parts?.between
         val start = shown.size
         val scrollX = group.scrollX
         val scrollY = group.scrollY
@@ -283,6 +366,9 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
             val child = ordered?.get(index) ?: group.getChildAt(index) ?: continue
             val x = child.left + child.translationX
             val y = child.top + child.translationY
+            // What the view draws under this child and over the ones before it, also when the
+            // child shows nothing itself. Android draws it only with a child that is visible.
+            if (between != null && child === beforeChild && child.visibility == View.VISIBLE) shown.addAll(between)
             val recorded = try {
                 view(child, x, y, scope, null, false)
             } catch (_: Throwable) {
@@ -441,6 +527,10 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         /** How far apart, in pixels, two edges may be and still count as the same. */
         const val EDGE = 0.75f
         const val SCROLLS = ViewTraits.SCROLLS_DOWN or ViewTraits.SCROLLS_ACROSS
+
+        const val TOOLKIT_VIEWS = "views"
+        const val TOOLKIT_COMPOSE = "compose"
+        const val TOOLKIT_BOTH = "compose+views"
     }
 }
 
