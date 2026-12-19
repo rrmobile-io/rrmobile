@@ -46,6 +46,8 @@ class WindowsTest : RecorderTest() {
         // Another activity covers the first, which is stopped: its window is no longer read.
         rule.runOnUiThread { rule.activity.startActivity(Intent(rule.activity, OtherActivity::class.java)) }
         waitFor("the other activity") { OtherActivity.current != null && events.any { it.type == 4 && it.data["href"] == "OtherActivity" } }
+        // Android stops the first a moment after the other is in front; until then both are on screen.
+        waitFor("the first activity to be stopped") { textsNow("windows-covered") == listOf<Any?>("Other") }
         assertEquals(listOf<Any?>("Other"), textsNow("windows-covered"))
 
         // Coming back, the first is recorded again, and the other is gone.
