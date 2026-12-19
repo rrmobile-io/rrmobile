@@ -2,7 +2,7 @@
 title: Web views on iOS
 sidebarTitle: Web views
 description: Record the web pages an iOS app shows in a WKWebView, in a new web view in SwiftUI or in UIKit, or in one the app already has, for the origins the app lists.
-status: draft
+status: accepted
 order: 3
 ---
 

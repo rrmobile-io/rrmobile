@@ -2,7 +2,7 @@
 title: Web views on Android
 sidebarTitle: Web views
 description: Record the web pages an Android app shows in a WebView, in a new web view in Compose or in Views, or in one the app already has, for the origins the app lists.
-status: draft
+status: accepted
 order: 3
 ---
 
