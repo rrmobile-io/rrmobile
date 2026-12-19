@@ -37,15 +37,22 @@ case $choice in
     *) destination="platform=iOS Simulator,name=$choice" ;;
 esac
 
-# The results, from which the message of each failure is printed: -quiet names a failing test, not why.
+# The results, from which the message of each failure is printed again at the end.
 results=$(mktemp -d)
 trap 'rm -rf "$results"' EXIT
 
 echo "Testing on: $destination"
 cd "$root"
-status=0
-xcodebuild test -scheme rrmobile-Package -destination "$destination" -quiet \
-    -resultBundlePath "$results/Tests.xcresult" || status=$?
+# The log shows each test as it starts and ends, with its time, and each error and warning with its
+# line; the rest of xcodebuild's output is left out. A test that runs for 5 minutes is stopped and
+# fails, so one that hangs cannot hold up the others.
+set +e
+xcodebuild test -scheme rrmobile-Package -destination "$destination" \
+    -resultBundlePath "$results/Tests.xcresult" \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300 \
+    2>&1 | grep --line-buffered -E '^Test (Case|Suite) |: (error|warning): |^[[:space:]]+Executed |^\*\* '
+status=${PIPESTATUS[0]}
+set -e
 if [ "$status" -ne 0 ] && [ -d "$results/Tests.xcresult" ]; then
     xcrun xcresulttool get test-results summary --path "$results/Tests.xcresult" | python3 -I -c '
 import json, sys
