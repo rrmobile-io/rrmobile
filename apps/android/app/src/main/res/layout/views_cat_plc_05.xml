@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-05: the shop's clip in Media3 PlayerViews, on a SurfaceView and on a TextureView. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PLC-05"
+    app:elementNote="The shop's bundled clip: eight seconds, silent, looping, in two Media3 PlayerViews with their controls, each with a player of its own. The picture is drawn on a SurfaceView, in a layer of its own behind the window, or on a TextureView, inside it. Under the second, a LegacyPlayerControlView tied to the same player. Nothing plays until it is asked to, and the players pause when the page goes."
+    app:elementTitle="PlayerView, PlayerControlView, DefaultTimeBar, SubtitleView, AspectRatioFrameLayout, LegacyPlayerControlView">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="PlayerView on a SurfaceView (surface_type=&quot;surface_view&quot;)" />
+
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/plc_05_surface_view"
+        style="@style/Widget.Rrmobile.Plc.Screen"
+        android:layout_height="200dp"
+        app:auto_show="false"
+        app:show_buffering="never"
+        app:surface_type="surface_view" />
+
+    <Button
+        android:id="@+id/plc_05_play_surface"
+        style="@style/Widget.Rrmobile.Plc.Button"
+        android:layout_marginTop="8dp"
+        android:text="Play" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="PlayerView on a TextureView (surface_type=&quot;texture_view&quot;)" />
+
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/plc_05_texture_view"
+        style="@style/Widget.Rrmobile.Plc.Screen"
+        android:layout_height="200dp"
+        app:auto_show="false"
+        app:show_buffering="never"
+        app:surface_type="texture_view" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="LegacyPlayerControlView, tied to the player above" />
+
+    <androidx.media3.ui.LegacyPlayerControlView
+        android:id="@+id/plc_05_legacy_controls"
+        style="@style/Widget.Rrmobile.Plc.Screen"
+        android:layout_height="wrap_content"
+        app:show_timeout="0" />
+
+    <Button
+        android:id="@+id/plc_05_play_texture"
+        style="@style/Widget.Rrmobile.Plc.Button"
+        android:layout_marginTop="8dp"
+        android:text="Play" />
+
+    <TextView
+        android:id="@+id/plc_05_state"
+        style="@style/Widget.Rrmobile.Plc.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

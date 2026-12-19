@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-04: the map, when the build has a key. -->
+<com.google.android.gms.maps.MapView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/plc_04_map"
+    android:layout_width="match_parent"
+    android:layout_height="260dp" />

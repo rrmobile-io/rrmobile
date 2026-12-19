@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Content with no structure section of the Views catalog (PLC) needs beside the shared styles. -->
+<resources>
+
+    <!-- The view of the fragment of PLC-02, made in code: a ComposeView keeps its saved state
+         under its ID. -->
+    <item name="plc_02_fragment_compose" type="id" />
+
+    <!-- The web views of PLC-03 and PLC-10. An RRWebView takes its options in its constructor,
+         so it is made in code and added to a frame of the layout. -->
+    <item name="plc_03_web_view" type="id" />
+    <item name="plc_10_web_view" type="id" />
+    <item name="plc_10_page" type="id" />
+    <item name="plc_v01_video" type="id" />
+
+    <!-- The line between two rows of the section. -->
+    <style name="Widget.Rrmobile.Plc.Divider" parent="Widget.Material3.MaterialDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- A line that says what a row is doing. -->
+    <style name="Widget.Rrmobile.Plc.Result" parent="Widget.Rrmobile.Result">
+        <item name="android:layout_width">match_parent</item>
+    </style>
+
+    <!-- A box with the outline of a demo frame, for content that draws itself. -->
+    <style name="Widget.Rrmobile.Plc.Frame" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:background">@drawable/views_bg_demo_frame</item>
+        <item name="android:foreground">@drawable/views_fg_demo_frame</item>
+    </style>
+
+    <!-- A black box for a picture: video, the camera. -->
+    <style name="Widget.Rrmobile.Plc.Screen" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:background">@drawable/views_cat_plc_screen</item>
+    </style>
+
+    <!-- A button in a row of buttons under a sample. -->
+    <style name="Widget.Rrmobile.Plc.Button" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">8dp</item>
+    </style>
+
+    <!-- The text beside a switch. -->
+    <style name="Widget.Rrmobile.Plc.SwitchLabel" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+</resources>

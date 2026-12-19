@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-10: a real website in an RRWebView, in a frame and on a screen of its own. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_10"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PLC-10"
+    app:elementNote="https://example.com, loaded from the network into an RRWebView and recorded with rrweb like PLC-03. Its Learn more link opens iana.org, which the app does not list, so from there the recording shows the web placeholder. The full page has the whole screen for the site, and Back goes back in the site first."
+    app:elementTitle="RRWebView with a real website">
+
+    <io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout
+        android:id="@+id/plc_10_frame"
+        style="@style/Widget.Rrmobile.Plc.Frame"
+        android:layout_height="340dp" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:flexWrap="wrap">
+
+        <Button
+            android:id="@+id/plc_10_open"
+            style="@style/Widget.Rrmobile.OpenDemoButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="Open full page" />
+
+        <Button
+            android:id="@+id/plc_10_reload"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Open example.com again" />
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

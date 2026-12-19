@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-V01: a ball that is flicked and rolls on. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-V01"
+    app:elementNote="Flick the ball: a VelocityTracker reads the speed and an OverScroller carries it on, bouncing off the frame's edges until it stops. A GestureDetector's onFling reports the speed it saw too."
+    app:elementTitle="Fling">
+
+    <io.rrmobile.demo.views.catalog.gestures.FlingFrame
+        android:id="@+id/ges_v01_frame"
+        style="@style/Widget.Rrmobile.Ges.Frame"
+        android:layout_height="220dp"
+        android:padding="4dp">
+
+        <View
+            android:id="@+id/ges_v01_ball"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/views_cat_ges_ball"
+            android:contentDescription="Ball" />
+    </io.rrmobile.demo.views.catalog.gestures.FlingFrame>
+
+    <TextView
+        android:id="@+id/ges_v01_speed"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

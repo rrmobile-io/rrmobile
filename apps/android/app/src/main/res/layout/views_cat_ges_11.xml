@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-11: the system's gesture areas at the screen edges, and the back button. The row reaches
+     past the page's side margins, so its tracks touch the screen edges. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_11"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="-24dp"
+    android:layout_marginEnd="-24dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:paddingHorizontal="24dp"
+    app:elementId="GES-11"
+    app:elementNote="With gesture navigation, a swipe that starts at the left or right edge of the screen is the system's back gesture, and the app never receives it. Both tracks reach the screen edges; only the second takes its edges back with setSystemGestureExclusionRects. Android grants at most 200 dp of each edge."
+    app:elementTitle="System gesture areas">
+
+    <TextView
+        android:id="@+id/ges_11_areas"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="No exclusion: a swipe from the edge goes back" />
+
+    <io.rrmobile.demo.views.catalog.gestures.KnobTrack
+        android:id="@+id/ges_11_plain"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginStart="-24dp"
+        android:layout_marginEnd="-24dp"
+        android:background="@drawable/views_cat_ges_edge_track">
+
+        <View
+            android:id="@+id/ges_11_plain_knob"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/views_cat_ges_knob"
+            android:contentDescription="Knob" />
+    </io.rrmobile.demo.views.catalog.gestures.KnobTrack>
+
+    <TextView
+        android:id="@+id/ges_11_plain_drags"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="setSystemGestureExclusionRects: the knob moves from the very edge" />
+
+    <io.rrmobile.demo.views.catalog.gestures.KnobTrack
+        android:id="@+id/ges_11_excluded"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginStart="-24dp"
+        android:layout_marginEnd="-24dp"
+        android:background="@drawable/views_cat_ges_edge_track">
+
+        <View
+            android:id="@+id/ges_11_excluded_knob"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/views_cat_ges_knob"
+            android:contentDescription="Knob" />
+    </io.rrmobile.demo.views.catalog.gestures.KnobTrack>
+
+    <TextView
+        android:id="@+id/ges_11_excluded_drags"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Ges.SwitchLabel"
+            android:labelFor="@id/ges_11_catch"
+            android:text="Catch back on this page" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/ges_11_catch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Catch back on this page" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="On: Back stays on this page and is counted (OnBackPressedCallback). The arrow at the top still leaves." />
+
+    <TextView
+        android:id="@+id/ges_11_caught"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

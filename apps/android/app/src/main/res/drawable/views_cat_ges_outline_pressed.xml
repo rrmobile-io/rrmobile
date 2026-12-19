@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-01: a pressed state of the app's own, a thick outline that fades in while the block is
+     held. It is the block's foreground. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="150"
+    android:exitFadeDuration="150">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <stroke android:width="6dp" android:color="?attr/colorPrimary" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

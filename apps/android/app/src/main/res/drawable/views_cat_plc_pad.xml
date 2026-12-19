@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-V03: the paper of the signature pad, with the line to sign on near its bottom. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/views_bg_demo_frame" />
+    <item
+        android:bottom="40dp"
+        android:gravity="bottom|fill_horizontal"
+        android:height="1dp"
+        android:start="24dp"
+        android:end="24dp">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorOutline" />
+        </shape>
+    </item>
+</layer-list>

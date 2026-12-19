@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Gestures and input section of the Views catalog (GES) needs beside the shared styles. -->
+<resources>
+
+    <!-- The line between two rows of the section. -->
+    <style name="Widget.Rrmobile.Ges.Divider" parent="Widget.Material3.MaterialDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- The line under a sample that says what it caught. -->
+    <style name="Widget.Rrmobile.Ges.Result" parent="Widget.Rrmobile.Result">
+        <item name="android:layout_width">match_parent</item>
+    </style>
+
+    <!-- A block that takes taps: one of a row of blocks of the same width. -->
+    <style name="Widget.Rrmobile.Ges.Target" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">72dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/views_cat_ges_block</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">4dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+        <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
+    </style>
+
+    <!-- A frame that reads the pointer itself, with the outline every framed demo has. -->
+    <style name="Widget.Rrmobile.Ges.Frame" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:background">@drawable/views_bg_demo_frame</item>
+        <item name="android:foreground">@drawable/views_fg_demo_frame</item>
+    </style>
+
+    <!-- The small button inside a frame, at its top end: Clear, Reset. -->
+    <style name="Widget.Rrmobile.Ges.FrameButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">top|end</item>
+    </style>
+
+    <!-- A box of GES-09 that takes the focus. Taps give it the focus too, so the boxes can be
+         tried without a keyboard. -->
+    <style name="Widget.Rrmobile.Ges.FocusBox" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:background">@drawable/views_cat_ges_focus_box</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- The same box under Material's focus rings: the ring is drawn by the foreground. -->
+    <style name="Widget.Rrmobile.Ges.FocusBox.Ring">
+        <item name="android:background">@drawable/views_cat_ges_ring_box</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+    </style>
+
+    <!-- A fruit that is dragged into the basket (GES-08). -->
+    <style name="Widget.Rrmobile.Ges.Fruit" parent="Widget.Rrmobile.Ges.Target">
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:clickable">false</item>
+        <item name="android:longClickable">true</item>
+    </style>
+
+    <!-- A two-line text beside a switch. -->
+    <style name="Widget.Rrmobile.Ges.SwitchLabel" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-04: the shop's stores on a Google map, or the notice that the build has no map key. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PLC-04"
+    app:elementNote="The shop's three stores as pins on a MapView, which draws its own tiles. The screen passes the view its lifecycle calls."
+    app:elementTitle="MapView">
+
+    <io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout
+        android:id="@+id/plc_04_frame"
+        style="@style/Widget.Rrmobile.Plc.Frame"
+        android:layout_height="wrap_content">
+
+        <ViewStub
+            android:id="@+id/plc_04_map_stub"
+            android:layout_width="match_parent"
+            android:layout_height="260dp"
+            android:inflatedId="@+id/plc_04_map"
+            android:layout="@layout/views_cat_plc_04_map" />
+
+        <ViewStub
+            android:id="@+id/plc_04_no_map_key_stub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inflatedId="@+id/plc_04_no_map_key"
+            android:layout="@layout/views_cat_plc_04_no_map_key" />
+    </io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

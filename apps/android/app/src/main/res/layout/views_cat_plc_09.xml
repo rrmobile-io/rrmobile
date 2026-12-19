@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-09: an XML layout with a ComposeView, whose Compose content holds Views again. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PLC-09"
+    app:elementNote="Views inside Compose inside Views: this XML layout holds a ComposeView, and its Compose card holds an AndroidView with a MaterialTextView and a MaterialButton. The theme of the screen reaches all three levels."
+    app:elementTitle="A View inside Compose inside a View">
+
+    <LinearLayout
+        android:id="@+id/plc_09_host"
+        style="@style/Widget.Rrmobile.Plc.Frame"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/plc_09_heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="An XML layout, with a ComposeView in it"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/plc_09_compose"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>
