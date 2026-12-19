@@ -2,7 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import llmstxt from 'vitepress-plugin-llms'
-import { scanPages, hiddenPages, buildSidebar, ignoreLinksTo } from './pages.mjs'
+import { scanPages, hiddenPages, buildSidebar, unlinkHiddenPages } from './pages.mjs'
 
 // specs/ is both the source of truth and the site source.
 const srcDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -27,7 +27,8 @@ export default defineConfig({
   // VitePress does not add the base to links in head.
   head: [['link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' }]],
   srcExclude: hidden,
-  ignoreDeadLinks: [ignoreLinksTo(hidden)],
+  // A link to a page left out shows as its text, so every link that remains must lead to a page.
+  markdown: { config: (md) => md.use(unlinkHiddenPages(hidden)) },
   themeConfig: {
     nav: homeUrl ? [{ text: 'rrmobile.io', link: homeUrl, target: '_self' }] : [],
     sidebar: buildSidebar(pages, isBuild),

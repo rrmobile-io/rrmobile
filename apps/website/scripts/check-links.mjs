@@ -1,12 +1,10 @@
 #!/usr/bin/env node
 // Checks that every link and asset of the website's pages leads to a file in
 // the built site, resolved the way GitHub Pages resolves it: the path itself,
-// the path with `.html`, or `index.html` inside it. Links into /docs count.
+// the path with `.html`, or `index.html` inside it. The spec site under /docs
+// counts like every other page: its build shows a link to a page it leaves out,
+// such as a draft or a decision, as plain text (decision 0029).
 // Exits with 1 when one leads nowhere.
-//
-// The spec site's own pages are left out: its published pages may link to pages
-// that are still drafts, which VitePress leaves out on purpose. Those are
-// counted and reported, not failed.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -36,22 +34,17 @@ if (!fs.existsSync(output)) {
 }
 
 const broken = []
-let docsBroken = 0
 let checked = 0
 for (const file of htmlFiles(output)) {
   const page = '/' + path.relative(output, file).split(path.sep).join('/')
-  const inDocs = page.startsWith('/docs/')
   const html = fs.readFileSync(file, 'utf8')
   for (const match of html.matchAll(/\s(?:href|src)="(\/(?!\/)[^"]*)"/g)) {
     const link = match[1]
     checked += 1
-    if (resolves(link)) continue
-    if (inDocs) docsBroken += 1
-    else broken.push(`${page} → ${link}`)
+    if (!resolves(link)) broken.push(`${page} → ${link}`)
   }
 }
 
-if (docsBroken > 0) console.log(`check-links: the spec site has ${docsBroken} links to pages it does not publish (drafts). Not checked.`)
 if (broken.length > 0) {
   console.error(`check-links: ${broken.length} links lead nowhere:\n  ${[...new Set(broken)].join('\n  ')}`)
   process.exit(1)
