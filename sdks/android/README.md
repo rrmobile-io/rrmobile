@@ -34,7 +34,7 @@ Not built: the Coil module that reads an image's URL by itself, and the uploader
 
 ## Android Views
 
-The recorder walks every window from its root view ([feature 007](../../specs/features/007-android-views.md)). A screen that mixes Views and Compose is one tree: a `ComposeView` is recorded in its place by the Compose rules, an `AndroidView` composable by the rules for Views, and a marker on either holds for what is inside it.
+The recorder walks every window the user can see from its root view, so not the window of an activity that another one covers ([feature 007](../../specs/features/007-android-views.md)). A screen that mixes Views and Compose is one tree: a `ComposeView` is recorded in its place by the Compose rules, an `AndroidView` composable by the rules for Views, and a marker on either holds for what is inside it.
 
 What is recorded of a view:
 
