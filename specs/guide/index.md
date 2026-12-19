@@ -22,7 +22,7 @@ Each platform has an SDK of its own, written in the platform's language. Every S
 
 | Platform     | Records                                                | Language   | Status                                                   |
 | ------------ | ------------------------------------------------------ | ---------- | -------------------------------------------------------- |
-| Android      | Jetpack Compose, then Android Views                    | Kotlin     | Records today. 0.1.0 is to be published to Maven Central |
+| Android      | Jetpack Compose, then Android Views                    | Kotlin     | 0.1.0 is on Maven Central. Records Jetpack Compose       |
 | iOS          | SwiftUI and UIKit                                      | Swift      | 0.1.0 is released. Records SwiftUI, tested in simulators |
 | Flutter      | Flutter's own widget tree                              | Dart       | Planned                                                  |
 | React Native | The Android Views and UIKit views React Native renders | TypeScript | Planned, after Android Views and UIKit                   |

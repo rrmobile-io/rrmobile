@@ -32,7 +32,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'Screens built with Android Views, until the SDK records them. They are part of v1, in the same SDK.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'The SDK is being built, and its example app records with it today. Nothing is published yet.',
+    note: 'Version 0.1.0 is on Maven Central, as io.rrmobile.android:recorder and io.rrmobile.android:uploader. Its API can still change before 1.0.',
   },
   ios: {
     facts: [
@@ -55,7 +55,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'What an app draws in a Canvas, until the SDK records it. It is a labelled placeholder.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'The SDK is being built, and its example app records with it in simulators. It has not been checked on a device, and nothing is published yet.',
+    note: 'Version 0.1.0 is released as a Swift package from the GitHub repo. It is tested in simulators and has not been checked on a device yet, and its API can still change before 1.0.',
   },
   flutter: {
     facts: [

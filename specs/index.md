@@ -20,7 +20,7 @@ rrmobile records what users see and do in a mobile app and replays it later, the
 | Page                                         | What it holds                                                       |
 | -------------------------------------------- | ------------------------------------------------------------------- |
 | [Overview](/guide/)                          | How rrmobile works, which platforms it supports, and where to start |
-| [Install on Android](/guide/android/install) | What the Android SDK needs, and how it is added. Pending for now    |
+| [Install on Android](/guide/android/install) | What the Android SDK needs, and how it is added                     |
 | [Record on Android](/guide/android/record)   | Recording, screens, events, privacy, images, web pages              |
 | [Install on iOS](/guide/ios/install)         | What the iOS SDK needs, and how it is added                         |
 | [Record on iOS](/guide/ios/record)           | Recording, screens, events, privacy, images, web pages              |

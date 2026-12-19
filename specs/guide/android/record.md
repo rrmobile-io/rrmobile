@@ -8,9 +8,7 @@ order: 2
 
 # Record on Android
 
-::: warning Pending
-The Android SDK is not published yet. To use it now, see [From a copy of the repo](/guide/android/install#from-a-copy-of-the-repo). The code below leaves the imports out: the recorder's types come from `io.rrmobile.android`, and the uploader's from `io.rrmobile.android.uploader`.
-:::
+The recorder's types come from `io.rrmobile.android`, and the uploader's from `io.rrmobile.android.uploader`. To add them, see [Install on Android](/guide/android/install). The code below leaves the imports out.
 
 ## Start recording
 

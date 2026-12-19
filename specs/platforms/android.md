@@ -377,7 +377,7 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 | Recorder | `io.rrmobile.android:recorder` | `io.rrmobile.android`          |
 | Uploader | `io.rrmobile.android:uploader` | `io.rrmobile.android.uploader` |
 
-1. The SDK is published to Maven Central. Its first version is `0.1.0`, released with the tag `android-v0.1.0`. It is not released yet.
+1. The SDK is published to Maven Central. Its first version, `0.1.0`, was released with the tag `android-v0.1.0` on 2026-12-19.
 2. The recorder and the uploader are separate artifacts with one version number, released together.
 3. The example app uses the SDK by local path, never a published version.
 

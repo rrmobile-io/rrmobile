@@ -15,9 +15,7 @@ The converter is a TypeScript library with no dependencies, for the browser and 
 npm install @rrmobile/converter
 ```
 
-::: warning Pending
-The converter's first version, 0.1.0, is to be published to npm. Until then, use it from source in `sdks/converter` in a copy of the repo.
-:::
+Its first version is 0.1.0. Below 1.0 a new minor version may change the output or the API; the range npm writes, `^0.1.0`, takes only the fixes of 0.1.
 
 ## Where recordings go
 
@@ -42,6 +40,14 @@ new rrwebPlayer({
 ```
 
 The converter has no dependencies and runs in the browser and in Node, so a backend can also convert a recording once and store the rrweb events.
+
+## A recording, step by step
+
+The demo below is a recording of the Android example app, a short trip through its shop. It shows the recording three ways: the wireframe events the SDK sent, the rrweb events the converter makes of each of them, and the replay rrweb's player draws from those. The converter runs in your browser, as in the code above.
+
+Choose an event to see it before and after the converter, and the replay goes to that moment. Play the replay, and the list follows it.
+
+<ReplayDemo />
 
 ## Play live
 
