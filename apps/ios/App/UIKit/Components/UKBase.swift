@@ -18,6 +18,9 @@ class UKController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        // The screen is named as it starts to come in, so the recording never shows it under its
+        // class name while it moves.
+        if let screenName { Recording.setScreenName(screenName) }
         // A screen that was covered when right-to-left layout changed takes the new direction now.
         let attribute: UISemanticContentAttribute = UKEnvironment.shared.isRightToLeft ? .forceRightToLeft : .unspecified
         func update(_ view: UIView) {
@@ -32,6 +35,8 @@ class UKController: UIViewController {
         if let bar = navigationController?.navigationBar { update(bar) }
     }
 
+    /// Named again once the screen is in, for a swipe back that was given up: this screen stays,
+    /// and the other one was named on the way.
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         if let screenName { Recording.setScreenName(screenName) }
@@ -99,7 +104,16 @@ class UKLabel: UILabel {
 }
 
 /// A control that shrinks a little while it is held down, as the home cards and product cards do.
+/// A tap sends the primary action, as a button's does: a plain UIControl does not send it.
 class UKPressableControl: UIControl {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        addAction(UIAction { [weak self] _ in self?.sendActions(for: .primaryActionTriggered) }, for: .touchUpInside)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("Not used from a storyboard") }
+
     override var isHighlighted: Bool {
         didSet {
             UIView.animate(withDuration: 0.15, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {

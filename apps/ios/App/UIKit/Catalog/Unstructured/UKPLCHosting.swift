@@ -35,6 +35,15 @@ enum UKPLCHosting {
         frame.accessibilityIdentifier = "PLC-09-hosting"
         row.add(frame, fullWidth: true)
 
+        // The SDK's block marker on the UIKit view around the SwiftUI card blocks the card too.
+        let block = UISwitch()
+        block.accessibilityIdentifier = "PLC-09-block"
+        block.addAction(UIAction { [weak frame, weak block] _ in
+            frame?.recordingMarker(block?.isOn == true ? .block : .none)
+        }, for: .valueChanged)
+        let blockLabel = UKLabel("Block the card above, a UIKit view, in the recording", style: .bodyMedium)
+        row.add(UIStackView([blockLabel, block], axis: .horizontal, spacing: 12, alignment: .center), fullWidth: true)
+
         row.caption("UIHostingConfiguration: SwiftUI as the content of UITableView cells")
         let table = UKPLCHostedTable()
         let embedded = UKEmbedded(table, minimumHeight: 192)
