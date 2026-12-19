@@ -2,7 +2,7 @@
 title: iOS API
 sidebarTitle: API
 description: Every public call, option and type of the iOS SDK 0.1.0, with its signature and default.
-status: draft
+status: accepted
 order: 3
 ---
 

@@ -17,13 +17,15 @@ rrmobile records what users see and do in a mobile app and replays it later, the
 
 ## Start here
 
-| Page                                         | What it holds                                                       |
-| -------------------------------------------- | ------------------------------------------------------------------- |
-| [Overview](/guide/)                          | How rrmobile works, which platforms it supports, and where to start |
-| [Install on Android](/guide/android/install) | What the Android SDK needs, and how it is added                     |
-| [Record on Android](/guide/android/record)   | Recording, screens, events, privacy, images, web pages              |
-| [Install on iOS](/guide/ios/install)         | What the iOS SDK needs, and how it is added                         |
-| [Record on iOS](/guide/ios/record)           | Recording, screens, events, privacy, images, web pages              |
-| [Replay](/guide/replay)                      | Where recordings go, and how they are played                        |
+| Page                                         | What it holds                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [Overview](/guide/)                          | How rrmobile works, which platforms it supports, and where to start                   |
+| [Install on Android](/guide/android/install) | What the Android SDK needs, and how it is added                                       |
+| [Record on Android](/guide/android/record)   | Recording, screens, events, privacy, images, web pages                                |
+| [Android API](/guide/android/api)            | Every public call, option and type of the Android SDK, with its signature and default |
+| [Install on iOS](/guide/ios/install)         | What the iOS SDK needs, and how it is added                                           |
+| [Record on iOS](/guide/ios/record)           | Recording, screens, events, privacy, images, web pages                                |
+| [iOS API](/guide/ios/api)                    | Every public call, option and type of the iOS SDK, with its signature and default     |
+| [Replay](/guide/replay)                      | Where recordings go, and how they are played                                          |
 
 The [features](/features/001-vector-drawings) say in detail what a replay shows: vector drawings, controls as they look, drawings made in code and web pages.
