@@ -242,7 +242,7 @@ fun RecordedWebView(
 - `RRWebView` is a `WebView` that records its own pages, and stops when it is destroyed. It is open, so an app can extend it.
 - `RecordedWebView` shows a web view in Compose and records its pages. Load the first page in `onCreated`. The recording stops when the web view leaves the composition.
 
-[Web views](/features/004-web-views) has the rules.
+[Web views](/features/004-web-views) explains how it works.
 
 ## Errors
 

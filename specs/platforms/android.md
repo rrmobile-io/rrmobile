@@ -133,7 +133,7 @@ Each item of the flow is a `RecordedEvent`, which holds the `event` and `isCheck
 
 ### Web views
 
-[Web views](/api/web-views) in Kotlin. [Feature 004](/features/004-web-views) has the rules.
+[Web views](/api/web-views) in Kotlin. [Feature spec 004](/feature-specs/004-web-views) has the rules.
 
 ```kotlin
 val handle = RRMobile.recordWebView(

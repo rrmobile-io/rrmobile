@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Which frames of a recorded web view are started (feature 004, rule 4). Every page is made up and
+ * Which frames of a recorded web view are started (feature spec 004, rule 4). Every page is made up and
  * comes from the test, so nothing is loaded from the network. A script stands in for rrweb: when it
  * is started, it asks for an address that names its page's host, which the test sees.
  */

@@ -18,7 +18,7 @@ order: 2
 | v1 toolkits         | SwiftUI and UIKit                                                      |
 | Build order         | After Android; exact position not decided                              |
 
-The iOS SDK records SwiftUI and UIKit in one SDK ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)). The rules below are for SwiftUI, and for the UIKit views that SwiftUI itself puts on the screen. The rules for an app's own UIKit screens are not written yet.
+The iOS SDK records SwiftUI and UIKit in one SDK. The rules below are for SwiftUI, and for the UIKit views that SwiftUI itself puts on the screen. The rules for an app's own UIKit screens are not written yet.
 
 This page is what the SDK is built to. Reading a screen into a full snapshot, recording what happens after it (UI changes, touches, scrolling, typing, the keyboard), the lifecycle events, the markers and identifiers for SwiftUI views, the image URL marker, record plugins, the events as an async sequence, blur, and the uploader are built; the rest is not built yet. The parts that no prototype has shown say so.
 
@@ -27,7 +27,7 @@ This page is what the SDK is built to. Reading a screen into a full snapshot, re
 1. The SDK MUST NOT share code with any other SDK.
 2. The SDK MUST NOT capture screenshots or bitmaps of the screen or of a view. The one picture it records with its pixels is a small one-color picture ([Images](#images)).
 3. The public API SHOULD follow Swift conventions: `async`/`await` for async work.
-4. `Package.swift` MUST live at the repo root and point into `sdks/ios`. Plain version tags such as `1.2.0` are iOS releases ([decision 0009](/architecture/decisions/0009-repo-tooling-and-releases)).
+4. `Package.swift` MUST live at the repo root and point into `sdks/ios`. Plain version tags such as `1.2.0` are iOS releases.
 
 ## How a screen is read
 
@@ -378,9 +378,9 @@ Rules 10 to 15 were checked in the simulator on iOS 17.5, 18.5 and 26.5, where t
 
 1. A picture in the display list is an `image` with the box it was drawn in. Its `fit` is `fill`: the box is already the place the picture was drawn at.
 2. SwiftUI draws an SF Symbol in one of two ways. A symbol that is large, bold or scaled is drawn as a path, and is recorded with `vector`. A symbol at its usual size and weight, which is how most icons are shown, is drawn from a decoded picture in one color: SwiftUI uses the picture's transparency and fills it with a tint. The prototype saw the same on all three releases: a symbol of 24 points was a path, and one of 17 points a picture. Nothing the SDK can read says which symbol a picture is, and iOS gives a symbol's outline to no public call.
-3. A picture that is drawn in one color, and is no larger than `inlineIconSize` points on either side, is recorded with its pixels: its `src` is a PNG in a `data:` URL ([decision 0023](/architecture/decisions/0023-small-one-color-pictures-on-ios), [feature 005](/features/005-small-one-color-pictures)). The display list says of each picture whether it is filled with one color, and with which. A picture in full color has no such color and is never recorded. The size is that of the box the picture was drawn in, not of the picture itself.
+3. A picture that is drawn in one color, and is no larger than `inlineIconSize` points on either side, is recorded with its pixels: its `src` is a PNG in a `data:` URL ([feature 005](/features/005-small-one-color-pictures)). The display list says of each picture whether it is filled with one color, and with which. A picture in full color has no such color and is never recorded. The size is that of the box the picture was drawn in, not of the picture itself.
 4. The SDK makes the PNG from the picture the display list holds: it fills the picture's transparency with the tint in a bitmap of its own. The PNG has the picture's own pixels, three for each point on most iPhones. The SDK captures nothing from the screen or from a view.
-5. `RecordOptions.inlineIconSize` is an `Int` of points. Its default is `36` ([decision 0024](/architecture/decisions/0024-one-color-pictures-up-to-36-points)), which takes in the icons of a tab bar: UIKit draws them 25 to 33 points wide. `0` records no picture with its pixels. This option is iOS's own.
+5. `RecordOptions.inlineIconSize` is an `Int` of points. Its default is `36`, which takes in the icons of a tab bar: UIKit draws them 25 to 33 points wide. `0` records no picture with its pixels. This option is iOS's own.
 6. A `UIImageView` follows the same rule when UIKit draws its image as a template, in the view's tint color, as it does a symbol. The SDK makes the PNG from the view's `image` and `tintColor`, which are public. A picture that UIKit draws through a vibrancy effect is shown in another color than its tint ([Controls](#controls), rule 15).
 7. Every other picture has no `src`, unless it carries the [image URL marker](#image-urls), and no `vector`. The replay shows an empty image box. The SDK MUST NOT read its pixels.
 8. A symbol that SwiftUI draws in layers or in several colors is not one color. SwiftUI draws some of these in a form the SDK cannot read, and they are placeholders labelled `drawing`.
@@ -516,7 +516,7 @@ SwiftUI's `Toggle`, `Slider` and `ProgressView` are UIKit views on the screen in
 13. A `UIActivityIndicatorView`, which is SwiftUI's `ProgressView` in the circular style, is sixteen pictures that UIKit shows one after the other. The SDK reads none of them. While the spinner turns it holds one [drawing](/format/wireframes#drawings) in their place, where the pictures are:
     - Eight spokes around the middle, each a line with round ends, in the spinner's `color`. The one at the top has 85 percent of the color's opacity, the three behind it 71, 56 and 42 percent, and the other four 27 percent, as in UIKit's pictures.
     - UIKit has three sizes of spinner, 14, 20 and 37 points wide. Their spokes run from 2.9 to 7, from 3.3 to 9.95 and from 5.5 to 17.1 points from the middle, and are 2, 2.65 and 4.1 points wide. A spinner of another size gets the numbers of the nearest of the three, scaled to it.
-    - The drawing is the same for as long as the spinner turns. A reading one second later finds no change ([controls as they look](/features/002-controls-as-they-look), rule 4), and the spinner sends none while it turns. The replay turns it ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)).
+    - The drawing is the same for as long as the spinner turns. A reading one second later finds no change ([feature spec 002](/feature-specs/002-controls-as-they-look), rule 4), and the spinner sends none while it turns. The replay turns it.
     - A spinner that stands still and stays on the screen (`hidesWhenStopped` is false) is a `view` that holds the same drawing, and no `progress`: a replay would turn it. A spinner that stands still and is hidden is not recorded.
     - SwiftUI shows a spinner for the circular style also when the `ProgressView` has a value. It is recorded as the spinner it is, with no `value`.
 14. From iOS 26 a `UITabBar` keeps every item twice inside its glass: as it looks, and as it looks when it is chosen. UIKit shows the second copy only through a lens that lies on the chosen item, and cuts the first copy away under it. The SDK reads neither the lens nor the cut. It knows the three views by the name of their class, `_UILiquidLensView` and two classes whose names end in `SelectedContentView` and `ContentView`, and records:
@@ -566,7 +566,7 @@ A view that carries SwiftUI's `privacySensitive()` is masked as if it carried `r
 
 ### Web views
 
-[Web views](/api/web-views) in Swift. [Feature 004](/features/004-web-views) has the rules.
+[Web views](/api/web-views) in Swift. [Feature spec 004](/feature-specs/004-web-views) has the rules.
 
 ```swift
 let handle = RRMobile.recordWebView(
@@ -630,7 +630,7 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `UIApplic
 
 ## Name and package
 
-The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)). The iOS SDK's names, and how it is released, are chosen in [decision 0026](/architecture/decisions/0026-ios-names-and-releases):
+The project's name is `rrmobile`, and the iOS SDK's names are these:
 
 | Part     | Product and module | Type               | XCFramework                    |
 | -------- | ------------------ | ------------------ | ------------------------------ |
@@ -686,7 +686,7 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
   - A frame of another listed origin (rule 5) was not run on iOS. The tests have a frame of the page's own origin and a frame of no listed origin.
   - A page that is zoomed, by two fingers or by iOS when an input with small text gets the focus, is replayed at its own size. rrweb records no zoom, and the SDK does not read the web view's.
   - A web view that lies under a bar or the home indicator lays its page out in the part that is not covered. The `web` wireframe has the whole box (rule 16), so a page that sizes itself by the height of its viewport is replayed a few points off.
-  - A web view that is no longer blocked, or whose URL is listed again after a link that did not load, has no snapshot in the recording to build on: the SDK asks a page for none ([feature 004](/features/004-web-views), rule 10). Its page is replayed from its next snapshot, which is its next checkout or its next page.
+  - A web view that is no longer blocked, or whose URL is listed again after a link that did not load, has no snapshot in the recording to build on: the SDK asks a page for none ([feature spec 004](/feature-specs/004-web-views), rule 10). Its page is replayed from its next snapshot, which is its next checkout or its next page.
   - An app that has a message handler named `rrmobileBridge` or `rrmobileEvents` of its own cannot record that web view. WebKit does not say which names are taken, and stops the app when a name is added twice.
 - An app with more than one scene, as on an iPad: which one is recorded.
 - Whether the API has an Objective-C form. Today it is Swift only.

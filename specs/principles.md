@@ -2,6 +2,7 @@
 title: Principles
 description: The rules every rrmobile SDK and spec must follow.
 status: draft
+internal: true
 order: 1
 ---
 

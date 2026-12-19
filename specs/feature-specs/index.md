@@ -1,0 +1,44 @@
+---
+title: Feature specs
+description: The spec of each feature, with its rules and acceptance checks; internal, and how a feature spec is written and approved.
+status: draft
+---
+
+# Feature specs
+
+Each feature has two pages with the same number and name. Its page in [Features](/features/) is for the people who use rrmobile: what the feature does, how it works and what a replay shows, in plain words. Its spec here is for the people who build the SDKs and the converter: the rules every SDK follows, numbered, its edge cases and its acceptance checks.
+
+The specs are internal, like the decisions: they are in the repo and the local preview, and the published docs leave them out. Code and tests cite a rule as "feature spec 004, rule 19".
+
+| No.                                                | Spec                                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [001](/feature-specs/001-vector-drawings)          | Vector drawings: icons recorded as their paths, also inside text                                 |
+| [002](/feature-specs/002-controls-as-they-look)    | Controls as they look: checkboxes, switches and sliders replayed in the app's colours and shapes |
+| [003](/feature-specs/003-drawings-made-in-code)    | Drawings made in code: dividers, control parts and charts recorded as paths                      |
+| [004](/feature-specs/004-web-views)                | Web pages in web views: recorded with rrweb in the page, replayed in the app's screen            |
+| [005](/feature-specs/005-small-one-color-pictures) | Small one-color pictures: on iOS, most icons recorded as a PNG in a data URL                     |
+| [006](/feature-specs/006-blur)                     | Blur: a bar's blurred background and a blurred view recorded with the strength of the blur       |
+
+## Writing a feature
+
+1. Copy `_template.md` here to `NNN-short-name.md`, using the next free number, for example `007-maps.md`. Copy `specs/features/_template.md` to `specs/features/` with the same name.
+2. Fill in every section of both. Keep `status: draft` on both.
+3. The project owner reviews the two pages in the local preview and sets `status: accepted`.
+4. Build from the accepted spec.
+5. When at least one SDK ships the feature, set `status: implemented`.
+6. When the behavior changes, the spec changes, and so does the feature page where a developer would see the difference.
+
+## What a good feature spec has
+
+- Behavior written as numbered statements that use MUST, SHOULD and MAY. A rule keeps its number: code and tests cite it.
+- Links to the [wireframe format](/format/) and [SDK API](/api/) pages, without repeating them.
+- A clear "Out of scope" section.
+- Acceptance checks that map to [conformance scenarios](/conformance/).
+
+## What a good feature page has
+
+- What the feature shows in a replay, and why it matters, first.
+- How it works, in plain words and in order. A diagram where it helps.
+- What the app has to do, with code for each platform, or that it has nothing to do.
+- What privacy does to it, and its limits, as a developer would meet them.
+- No MUST, SHOULD or MAY, and no rule numbers. A published page names no decision.

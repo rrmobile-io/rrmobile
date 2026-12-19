@@ -1,12 +1,12 @@
 ---
 title: Features
-description: How feature specs are written, numbered and approved.
+description: What rrmobile records beyond views, text and styles, one page per feature.
 status: draft
 ---
 
 # Features
 
-Every feature gets a spec before it is built.
+Each feature adds something to what a replay shows. Its page says what that is, how it works and what the app has to do, if anything.
 
 | No.                                           | Feature                                                                                          |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -17,17 +17,4 @@ Every feature gets a spec before it is built.
 | [005](/features/005-small-one-color-pictures) | Small one-color pictures: on iOS, most icons recorded as a PNG in a data URL                     |
 | [006](/features/006-blur)                     | Blur: a bar's blurred background and a blurred view recorded with the strength of the blur       |
 
-## Writing a feature spec
-
-1. Copy `_template.md` to `NNN-short-name.md`, using the next free number, for example `001-compose-capture.md`.
-2. Fill in every section. Keep `status: draft`.
-3. The project owner reviews the page in the local preview and sets `status: accepted`.
-4. Build from the accepted spec.
-5. When at least one SDK ships the feature, set `status: implemented`.
-
-## What a good feature spec has
-
-- Behavior written as numbered statements that use MUST, SHOULD and MAY.
-- Links to the [wireframe format](/format/) and [SDK API](/api/) pages, without repeating them.
-- A clear "Out of scope" section.
-- Acceptance checks that map to [conformance scenarios](/conformance/).
+Each feature also has a spec with its rules, in `specs/feature-specs/`, written before the feature is built. The specs are internal: they are in the repo, and not on the published site.

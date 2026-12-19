@@ -231,7 +231,7 @@ final class WebPages {
         return .object(node)
     }
 
-    /// Calls the app's function for each image address of the element (feature 004, rule 19).
+    /// Calls the app's function for each image address of the element (feature spec 004, rule 19).
     private func addresses(of element: Element, in attributes: inout [String: JSONValue]) {
         guard let names = WebPages.imageAttributes[element.tag] else { return }
         for name in names {
@@ -265,7 +265,7 @@ final class WebPages {
     private static let sourceMutation: Int64 = 0
     private static let nodeElement: Int64 = 2
 
-    /// The attributes that hold an image address, by tag (feature 004, rule 19). `image` is SVG's.
+    /// The attributes that hold an image address, by tag (feature spec 004, rule 19). `image` is SVG's.
     private static let imageAttributes: [String: [String]] = [
         "img": ["src", "srcset"],
         "source": ["src", "srcset"],

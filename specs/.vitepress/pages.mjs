@@ -12,6 +12,7 @@ const GROUPS = [
   ['guide/android', 'Android'],
   ['guide/ios', 'iOS'],
   ['features', 'Features'],
+  ['feature-specs', 'Feature specs'],
   ['architecture', 'Architecture'],
   ['architecture/decisions', 'Decisions'],
   ['format', 'Wireframe format'],
@@ -21,9 +22,9 @@ const GROUPS = [
 ]
 
 // Directories whose pages are internal: in the repo and the local preview, never published,
-// whatever their status (decision 0022). A page elsewhere is internal with `internal: true`
-// in its frontmatter (decision 0027).
-const INTERNAL = ['architecture/decisions']
+// whatever their status: the decisions (decision 0022) and the feature specs (decision 0030).
+// A page elsewhere is internal with `internal: true` in its frontmatter (decision 0027).
+const INTERNAL = ['architecture/decisions', 'feature-specs']
 
 /** Reads top-level `key: value` pairs from a page's frontmatter. */
 export function readFrontmatter(file) {
@@ -118,16 +119,39 @@ function linkKey(url) {
     .replace(/\/$/, '')
 }
 
+/** The page a link leads to, as linkKey gives it, or null for another site or a place on the same page. */
+function targetKey(href, from) {
+  if (!href || /^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) return null
+  const target = href.replace(/[#?].*$/, '')
+  return linkKey(target.startsWith('/') ? target : path.posix.join('/', path.posix.dirname(from), target))
+}
+
 /**
- * Returns a matcher for VitePress's `ignoreDeadLinks`. A published page may
- * link to a draft that the build leaves out; those links are expected, so
- * they are ignored. Every other dead link still fails the build.
+ * A markdown-it plugin. A link to a page the site leaves out, such as a draft or
+ * a decision in a build, keeps its text and loses the link, so a published page
+ * never leads to a page that is not there (decision 0029). The page's Markdown
+ * keeps the link, and so does the local preview, which shows those pages.
+ * `env.relativePath` is the page being rendered, relative to specs/.
  */
-export function ignoreLinksTo(hidden) {
-  const keys = hidden.map(linkKey).filter(Boolean)
-  return (url) => {
-    const key = linkKey(url)
-    if (!key) return false
-    return keys.some((h) => key === h || key.endsWith('/' + h) || h.endsWith('/' + key))
+export function unlinkHiddenPages(hidden) {
+  const keys = new Set(hidden.map((rel) => linkKey('/' + rel)).filter(Boolean))
+  return (md) => {
+    md.core.ruler.push('unlink_hidden_pages', (state) => {
+      const from = state.env?.relativePath ?? ''
+      for (const block of state.tokens) {
+        if (block.type !== 'inline' || !block.children) continue
+        const dropped = []
+        block.children = block.children.filter((token) => {
+          if (token.type === 'link_open') {
+            const drop = keys.has(targetKey(token.attrGet('href'), from))
+            dropped.push(drop)
+            return !drop
+          }
+          if (token.type === 'link_close') return !dropped.pop()
+          return true
+        })
+      }
+    })
   }
 }
+
