@@ -2,7 +2,7 @@
 
 Records Jetpack Compose screens as wireframe events. Android Views follow in the same SDK ([decision 0021](../../specs/architecture/decisions/0021-android-views-and-uikit-in-v1.md)). Spec: [`specs/platforms/android.md`](../../specs/platforms/android.md).
 
-The artifacts are `io.rrmobile.android:recorder` and `io.rrmobile.android:uploader`, for Maven Central ([decision 0025](../../specs/architecture/decisions/0025-android-names-and-maven-central.md)). The first version, 0.1.0, is not released yet.
+The artifacts are `io.rrmobile.android:recorder` and `io.rrmobile.android:uploader`, on Maven Central ([decision 0025](../../specs/architecture/decisions/0025-android-names-and-maven-central.md)). The first version, 0.1.0, was released on 2026-12-19.
 
 ## Modules
 

@@ -1,16 +1,14 @@
 ---
 title: Install on Android
 sidebarTitle: Install
-description: What the Android SDK needs, how its two artifacts are added with Gradle, and how to use it from a copy of the repo until it is published.
+description: What the Android SDK needs, how its two artifacts are added from Maven Central with Gradle, and how to use it from a copy of the repo.
 status: accepted
 order: 1
 ---
 
 # Install on Android
 
-::: warning Pending
-The Android SDK is not published yet. Its first version, 0.1.0, is to be published to Maven Central. Until then, use it from a copy of the repo: see [From a copy of the repo](#from-a-copy-of-the-repo).
-:::
+The Android SDK is published to Maven Central: its first version is 0.1.0.
 
 ## Requirements
 
@@ -31,11 +29,10 @@ The SDK comes as two artifacts with one version, released together:
 | `recorder` | Records the UI and hands its events to the app. It holds the privacy modifiers, such as `rrMask()` |
 | `uploader` | Starts the recorder and sends its events to a backend. It brings `recorder` with it                |
 
-Once they are published, an app adds them in its module's `build.gradle.kts`:
+An app adds them in its module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    // Pending: 0.1.0 is not published yet.
     implementation("io.rrmobile.android:recorder:0.1.0")
     implementation("io.rrmobile.android:uploader:0.1.0")
 }
@@ -49,7 +46,7 @@ dependencies {
 
 ## From a copy of the repo
 
-The SDK can be used from the repo as a Gradle composite build, as the example app in `apps/android` does. In the app's `settings.gradle.kts`, with the path to `sdks/android` in a copy of the repo:
+The SDK can be used from the repo as a Gradle composite build, as the example app in `apps/android` does, for example to try a change before it is released. In the app's `settings.gradle.kts`, with the path to `sdks/android` in a copy of the repo:
 
 ```kotlin
 includeBuild("path/to/rrmobile/sdks/android") {

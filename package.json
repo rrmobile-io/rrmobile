@@ -13,7 +13,12 @@
     "docs:preview": "vitepress preview specs"
   },
   "devDependencies": {
+    "@fontsource-variable/dancing-script": "^5.3.1",
+    "@fontsource-variable/noto-serif": "^5.3.1",
+    "@fontsource-variable/roboto": "^5.3.1",
+    "@rrmobile/converter": "workspace:*",
     "prettier": "3.10.2",
+    "rrweb-player": "2.4.0",
     "vitepress": "^1.6.4",
     "vitepress-plugin-llms": "^1.13.0"
   }

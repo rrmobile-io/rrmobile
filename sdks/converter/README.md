@@ -10,7 +10,7 @@ The converter lives beside the SDKs and is not one of them: no SDK imports it, a
 npm install @rrmobile/converter
 ```
 
-The package is `@rrmobile/converter` on npm ([decision 0028](https://github.com/rrmobile-io/rrmobile/blob/main/specs/architecture/decisions/0028-converter-on-npm.md)). Its first version, 0.1.0, is to be published. Below 1.0 a new minor version may change the output or the API. The range npm writes, `^0.1.0`, takes only the fixes of 0.1.
+The package is `@rrmobile/converter` on npm ([decision 0028](https://github.com/rrmobile-io/rrmobile/blob/main/specs/architecture/decisions/0028-converter-on-npm.md)). Its first version is 0.1.0. Below 1.0 a new minor version may change the output or the API. The range npm writes, `^0.1.0`, takes only the fixes of 0.1.
 
 ## Use
 
@@ -70,25 +70,12 @@ The workflow holds no npm token. npm trusts it through GitHub's OIDC token, by t
 
 ### The first version
 
-npm sets trusted publishing on a package that already exists, so 0.1.0 is published by hand, by the project owner:
+npm sets trusted publishing on a package that already exists, so the project owner published 0.1.0 by hand on 2026-12-19, from the release commit, in the npm organization `rrmobile`, which owns the scope `@rrmobile`. It has no provenance, because the workflow did not build it. The workflow's run for the tag `converter-v0.1.0` tests that commit, finds 0.1.0 on npm and stages nothing.
 
-1. On npmjs.com, with 2FA turned on, create the free organization `rrmobile`, which owns the scope `@rrmobile`.
-2. In a clean copy of `main` at the release commit, with `npm login` done:
+Before the first release the workflow stages:
 
-   ```sh
-   pnpm install --frozen-lockfile
-   pnpm --filter @rrmobile/converter typecheck
-   pnpm --filter @rrmobile/converter test
-   cd sdks/converter
-   pnpm pack --pack-destination "$TMPDIR"
-   npm publish "$TMPDIR/rrmobile-converter-0.1.0.tgz"
-   ```
-
-   npm asks for 2FA. 0.1.0 has no provenance, because it is not built by the workflow.
-
-3. Push the tag `converter-v0.1.0`. The workflow tests that commit, finds 0.1.0 on npm and stages nothing.
-4. In the package's settings, under Publishing access, choose Require two-factor authentication and disallow tokens.
-5. Right before the first release the workflow stages, add the trusted publisher. npm drops a trusted publisher that has not published within 2 days of being added:
+1. In the package's settings, under Publishing access, choose Require two-factor authentication and disallow tokens.
+2. Right before that release's tag is pushed, add the trusted publisher. npm drops a trusted publisher that has not published within 2 days of being added:
 
    ```sh
    npm trust github @rrmobile/converter --repo rrmobile-io/rrmobile --file converter-release.yml --allow-stage-publish
