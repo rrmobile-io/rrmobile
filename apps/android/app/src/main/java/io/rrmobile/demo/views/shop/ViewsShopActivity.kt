@@ -54,7 +54,7 @@ class ViewsShopActivity : ViewsBaseActivity(), ShopNavigator {
             )
             "photo-search" -> ShopScreen.PhotoSearch
             "checkout" -> ShopScreen.Checkout
-            "store-locator" -> ShopScreen.StoreLocator()
+            "store-locator" -> ShopScreen.StoreLocator(choosing = argument == "choosing")
             "search", "bag", "profile" -> null
             else -> return false
         }
