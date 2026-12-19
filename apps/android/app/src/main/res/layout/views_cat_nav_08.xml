@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-08: a navigation rail beside the page it leads to. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-08"
+    app:elementNote="Navigation at the side, for a wide window. Here it stands in a frame, with a floating button as its header and its items in the middle."
+    app:elementTitle="NavigationRailView">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_08_frame"
+        android:layout_width="match_parent"
+        android:layout_height="460dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <com.google.android.material.navigationrail.NavigationRailView
+                android:id="@+id/nav_08_rail"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                app:headerLayout="@layout/views_cat_nav_08_header"
+                app:labelVisibilityMode="labeled"
+                app:menu="@menu/views_cat_nav_08"
+                app:menuGravity="center" />
+
+            <TextView
+                android:id="@+id/nav_08_content"
+                style="@style/Widget.Rrmobile.Nav.Destination"
+                android:text="Home" />
+        </LinearLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

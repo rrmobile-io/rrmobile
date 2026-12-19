@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-15: what ViewsSecondActivity shows under an action bar that has tabs of its own: the
+     page of the chosen tab. The tabs are not in this layout: the action bar makes them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_15_action_bar_screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <io.rrmobile.demo.views.catalog.components.BlockView
+        android:id="@+id/nav_15_action_bar_page"
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:text="The Women page"
+        app:tone="0" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="The tabs above are the action bar&apos;s own: ActionBar.newTab, deprecated since Android 5. The Up arrow closes this activity."
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

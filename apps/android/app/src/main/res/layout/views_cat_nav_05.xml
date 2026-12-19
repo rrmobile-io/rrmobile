@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-05: a bottom app bar that slides away when its list scrolls down, and docked toolbars,
+     which spread their actions over the width. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-05"
+    app:elementTitle="BottomAppBar, DockedToolbarLayout">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="BottomAppBar with a floating action button. The bar slides away when the list scrolls down; the button stays" />
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/nav_05_fab"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_05_fab_end"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Button at the end" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_05_fab_center"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Button in the center" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_05_frame"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:layout_marginTop="8dp">
+
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/nav_05_coordinator"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/nav_05_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="80dp"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+            <com.google.android.material.bottomappbar.BottomAppBar
+                android:id="@+id/nav_05_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                app:fabAlignmentMode="end"
+                app:hideOnScroll="true"
+                app:menu="@menu/views_cat_nav_05_bar"
+                app:menuAlignmentMode="start" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/nav_05_add"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Add"
+                app:layout_anchor="@id/nav_05_bar"
+                app:srcCompat="@drawable/ic_add" />
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="DockedToolbarLayout with five actions: spread between the edges, then spread evenly" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_05_flexible_between_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp">
+
+        <com.google.android.material.dockedtoolbar.DockedToolbarLayout
+            android:id="@+id/nav_05_flexible_between"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/nav_05_flexible_between_edit"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Edit"
+                    app:icon="@drawable/ic_edit" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/nav_05_flexible_between_share"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Share"
+                    app:icon="@drawable/ic_share" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/nav_05_flexible_between_delete"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Delete"
+                    app:icon="@drawable/ic_delete" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/nav_05_flexible_between_search"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Search"
+                    app:icon="@drawable/ic_search" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/nav_05_flexible_between_save"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Save"
+                    app:icon="@drawable/ic_bookmark_border" />
+            </LinearLayout>
+        </com.google.android.material.dockedtoolbar.DockedToolbarLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_05_flexible_evenly_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp">
+
+        <com.google.android.material.dockedtoolbar.DockedToolbarLayout
+            android:id="@+id/nav_05_flexible_evenly"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <Button
+                        android:id="@+id/nav_05_flexible_evenly_edit"
+                        style="?attr/materialIconButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:contentDescription="Edit"
+                        app:icon="@drawable/ic_edit" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <Button
+                        android:id="@+id/nav_05_flexible_evenly_share"
+                        style="?attr/materialIconButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:contentDescription="Share"
+                        app:icon="@drawable/ic_share" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <Button
+                        android:id="@+id/nav_05_flexible_evenly_delete"
+                        style="?attr/materialIconButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:contentDescription="Delete"
+                        app:icon="@drawable/ic_delete" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <Button
+                        android:id="@+id/nav_05_flexible_evenly_search"
+                        style="?attr/materialIconButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:contentDescription="Search"
+                        app:icon="@drawable/ic_search" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <Button
+                        android:id="@+id/nav_05_flexible_evenly_save"
+                        style="?attr/materialIconButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:contentDescription="Save"
+                        app:icon="@drawable/ic_bookmark_border" />
+                </FrameLayout>
+            </LinearLayout>
+        </com.google.android.material.dockedtoolbar.DockedToolbarLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="DockedToolbarLayout, the vibrant style" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_05_docked_vibrant_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp">
+
+        <com.google.android.material.dockedtoolbar.DockedToolbarLayout
+            android:id="@+id/nav_05_docked_vibrant"
+            style="?attr/dockedToolbarVibrantStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/nav_05_docked_vibrant_edit"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Edit"
+                    app:icon="@drawable/ic_edit" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/nav_05_docked_vibrant_share"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Share"
+                    app:icon="@drawable/ic_share" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/nav_05_docked_vibrant_delete"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Delete"
+                    app:icon="@drawable/ic_delete" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/nav_05_docked_vibrant_search"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Search"
+                    app:icon="@drawable/ic_search" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/nav_05_docked_vibrant_save"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Save"
+                    app:icon="@drawable/ic_bookmark_border" />
+            </LinearLayout>
+        </com.google.android.material.dockedtoolbar.DockedToolbarLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

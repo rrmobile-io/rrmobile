@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-V04: the menu of a platform Toolbar. The platform reads its own attributes, so the
+     icon tint only works from Android 8. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <item
+        android:id="@+id/nav_v04_platform_search"
+        android:icon="@drawable/ic_search"
+        android:iconTint="?android:attr/textColorSecondary"
+        android:showAsAction="always"
+        android:title="Search"
+        tools:targetApi="o" />
+    <item
+        android:id="@+id/nav_v04_platform_share"
+        android:icon="@drawable/ic_share"
+        android:iconTint="?android:attr/textColorSecondary"
+        android:showAsAction="always"
+        android:title="Share"
+        tools:targetApi="o" />
+    <item android:id="@+id/nav_v04_platform_help" android:showAsAction="never" android:title="Help" />
+</menu>

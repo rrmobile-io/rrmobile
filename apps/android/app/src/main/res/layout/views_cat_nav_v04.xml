@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-V04: the AppCompat Toolbar on its own in three forms, and the platform Toolbar. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_v04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-V04"
+    app:elementNote="A toolbar is a view group: beside the views it makes itself (the logo, the title, the subtitle, the navigation button, the menu) it lays out the children the app gives it."
+    app:elementTitle="Toolbar (AppCompat), Toolbar (platform)">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="androidx.appcompat.widget.Toolbar: a navigation icon, a logo, a title and a subtitle with text appearances of their own" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_v04_appcompat_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/nav_v04_appcompat"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:logo="@drawable/views_cat_nav_logo"
+            app:logoDescription="Velloro"
+            app:navigationContentDescription="Menu"
+            app:navigationIcon="@drawable/ic_menu"
+            app:subtitle="Orders"
+            app:subtitleTextAppearance="@style/TextAppearance.Rrmobile.Nav.ToolbarSubtitle"
+            app:title="Velloro"
+            app:titleMarginStart="12dp"
+            app:titleTextAppearance="@style/TextAppearance.Rrmobile.Nav.ToolbarTitle" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A Spinner as a child, with contentInsetStart 0dp: the child starts at the edge of the bar" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_v04_spinner_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/nav_v04_spinner_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:contentInsetStart="0dp">
+
+            <Spinner
+                android:id="@+id/nav_v04_spinner"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:entries="@array/views_cat_nav_v04_lists" />
+        </androidx.appcompat.widget.Toolbar>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A title view of the app, centered with layout_gravity" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_v04_centered_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/nav_v04_centered_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:navigationContentDescription="Back"
+            app:navigationIcon="@drawable/ic_arrow_back">
+
+            <TextView
+                android:id="@+id/nav_v04_centered_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="Velloro"
+                android:textAppearance="?attr/textAppearanceTitleLarge" />
+        </androidx.appcompat.widget.Toolbar>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android.widget.Toolbar, the platform class, with a menu" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_v04_platform_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <android.widget.Toolbar
+            android:id="@+id/nav_v04_platform"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:subtitle="Platform toolbar"
+            android:title="Orders" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/nav_v04_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Last action: None yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

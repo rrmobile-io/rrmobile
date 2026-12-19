@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-04: five actions that are shown if there is room. The rest go into the overflow menu. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/nav_04_toolbar_edit"
+        android:icon="@drawable/ic_edit"
+        android:title="Edit"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/nav_04_toolbar_share"
+        android:icon="@drawable/ic_share"
+        android:title="Share"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/nav_04_toolbar_send"
+        android:icon="@drawable/ic_send"
+        android:title="Send"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/nav_04_toolbar_delete"
+        android:icon="@drawable/ic_delete"
+        android:title="Delete"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/nav_04_toolbar_save"
+        android:icon="@drawable/ic_bookmark_border"
+        android:title="Save"
+        android:checkable="true"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="ifRoom" />
+</menu>

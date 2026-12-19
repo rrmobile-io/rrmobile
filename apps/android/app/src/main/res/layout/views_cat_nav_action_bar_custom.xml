@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-V01: the custom view of the action bar, a view of the app inside the window's bar. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nav_v01_custom"
+    style="@style/Widget.Rrmobile.Tag.Accent"
+    android:text="Custom view" />

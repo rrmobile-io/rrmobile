@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-12: a NavigationView beside the page, with nothing that opens or closes it. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_12"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-12"
+    app:elementNote="A drawer that is always open, for a wide window. The frame holds a window 600 dp wide: scroll it sideways to see the rest of the page."
+    app:elementTitle="A permanent drawer">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_12_frame"
+        android:layout_width="match_parent"
+        android:layout_height="340dp">
+
+        <HorizontalScrollView
+            android:id="@+id/nav_12_window"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/nav_12_drawer"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal">
+
+                <com.google.android.material.navigation.NavigationView
+                    android:id="@+id/nav_12_sheet"
+                    android:layout_width="240dp"
+                    android:layout_height="match_parent"
+                    app:headerLayout="@layout/views_cat_nav_drawer_header"
+                    app:menu="@menu/views_cat_nav_12" />
+
+                <TextView
+                    android:id="@+id/nav_12_content"
+                    style="@style/Widget.Rrmobile.Nav.Destination"
+                    android:layout_width="360dp"
+                    android:text="Home" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

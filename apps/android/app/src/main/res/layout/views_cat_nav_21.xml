@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-21: starts ViewsSecondActivity, with the system's transition and with a fade. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_21"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-21"
+    app:elementNote="Every other screen of the catalog lives in one activity. These buttons start another one, with a window and a view tree of its own."
+    app:elementTitle="A second activity">
+
+    <Button
+        android:id="@+id/nav_21_open"
+        style="@style/Widget.Rrmobile.OpenDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open the second activity" />
+
+    <Button
+        android:id="@+id/nav_21_open_fade"
+        style="@style/Widget.Rrmobile.OpenDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Open it with a fade" />
+
+    <TextView
+        android:id="@+id/nav_21_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Not opened yet." />
+</io.rrmobile.demo.views.catalog.components.ElementView>

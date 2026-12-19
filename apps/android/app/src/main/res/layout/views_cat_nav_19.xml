@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-19: opens the small app that moves between screens with fragments. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_19"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-19"
+    app:elementNote="One small app: three tabs with a back stack each, and pages that push, pop, replace, enter a nested flow of child fragments and open a deep link. A strip above the tabs reports every screen change and the name the recorder is given."
+    app:elementTitle="Screen navigation with fragments">
+
+    <Button
+        android:id="@+id/nav_19_open_fragments"
+        style="@style/Widget.Rrmobile.OpenDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open it with fragments" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

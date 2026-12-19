@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-17: opens the screen where the navigation changes form with the width of the window. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_17"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-17"
+    app:elementNote="The same destinations as a bar at the bottom of a narrow window, a rail at the side from 600 dp and a permanent drawer from 1240 dp, picked by layout qualifiers. It needs the whole window, so it has a screen of its own."
+    app:elementTitle="Navigation that changes form with the window">
+
+    <Button
+        android:id="@+id/nav_17_open"
+        style="@style/Widget.Rrmobile.OpenDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open the adaptive navigation" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

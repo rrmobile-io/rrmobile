@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-19: the nested flow, a fragment that holds the steps of the checkout as its own child
+     fragments, with a back stack of its own. -->
+<androidx.fragment.app.FragmentContainerView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nav_19_flow_host"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />

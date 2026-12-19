@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-09: the expressive rail, which expands in place, and the same rail as a drawer that opens
+     over the page: Material has no modal rail of its own. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-09"
+    app:elementNote="The expressive rail. Collapsed, it is a narrow rail. Expanded, its items put the label beside the icon and it shows its submenu."
+    app:elementTitle="NavigationRailView that expands">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The menu button expands and collapses the rail in place" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_09_frame"
+        android:layout_width="match_parent"
+        android:layout_height="560dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <com.google.android.material.navigationrail.NavigationRailView
+                android:id="@+id/nav_09_rail"
+                style="@style/Widget.Material3Expressive.NavigationRailView"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                app:headerLayout="@layout/views_cat_nav_09_header"
+                app:menu="@menu/views_cat_nav_09"
+                app:submenuDividersEnabled="true" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/nav_09_content"
+                    style="@style/Widget.Rrmobile.Nav.Destination"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:text="Home" />
+
+                <TextView
+                    android:id="@+id/nav_09_state"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:text="The rail is collapsed"
+                    android:textAppearance="?attr/textAppearanceLabelMedium" />
+            </LinearLayout>
+        </LinearLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="As a drawer in a DrawerLayout: it opens over the page with a scrim, and a tap outside closes it" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_09_modal_frame"
+        android:layout_width="match_parent"
+        android:layout_height="560dp">
+
+        <androidx.drawerlayout.widget.DrawerLayout
+            android:id="@+id/nav_09_modal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/nav_09_modal_content"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:text="Home"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+                <Button
+                    android:id="@+id/nav_09_open_modal"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Open the modal rail" />
+            </LinearLayout>
+
+            <com.google.android.material.navigationrail.NavigationRailView
+                android:id="@+id/nav_09_modal_rail"
+                style="@style/Widget.Material3Expressive.NavigationRailView"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="start"
+                app:expanded="true"
+                app:headerLayout="@layout/views_cat_nav_09_modal_header"
+                app:menu="@menu/views_cat_nav_09_modal"
+                app:submenuDividersEnabled="true" />
+        </androidx.drawerlayout.widget.DrawerLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-V01: opens the activity that has the window's own action bar. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-V01"
+    app:elementNote="The classic action bar belongs to the window, not to the layout, so it is shown on an activity whose theme has one: a title and a subtitle, the Up arrow, an options menu with two actions and an overflow, a custom view, and a bar that hides when the list scrolls."
+    app:elementTitle="ActionBar (AppCompat)">
+
+    <Button
+        android:id="@+id/nav_v01_open"
+        style="@style/Widget.Rrmobile.OpenDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open the action bar" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-V03: the actions of the floating action mode. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_v03_copy" android:title="Copy" />
+    <item android:id="@+id/nav_v03_quote" android:title="Quote" />
+</menu>

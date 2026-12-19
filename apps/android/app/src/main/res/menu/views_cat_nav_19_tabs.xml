@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-19: the three tabs of the small app. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_19_tab_home" android:icon="@drawable/ic_home" android:title="Home" />
+    <item android:id="@+id/nav_19_tab_search" android:icon="@drawable/ic_search" android:title="Search" />
+    <item android:id="@+id/nav_19_tab_profile" android:icon="@drawable/ic_person" android:title="Profile" />
+</menu>

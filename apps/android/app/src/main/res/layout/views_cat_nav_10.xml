@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-10: a drawer over the page, in a frame. The NavigationView has a header, two groups with
+     a divider between them, a subheader and a checked item. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_10"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-10"
+    app:elementNote="The drawer opens over the page, with a scrim. Open it with the menu button, whose icon turns into an arrow, or by swiping from the start edge of the frame. A tap on the scrim, a swipe back, an item or Back closes it."
+    app:elementTitle="DrawerLayout, NavigationView">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_10_frame"
+        android:layout_width="match_parent"
+        android:layout_height="440dp">
+
+        <androidx.drawerlayout.widget.DrawerLayout
+            android:id="@+id/nav_10_drawer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:id="@+id/nav_10_page"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <com.google.android.material.appbar.MaterialToolbar
+                    android:id="@+id/nav_10_toolbar"
+                    style="@style/Widget.Rrmobile.Nav.Toolbar"
+                    app:title="Home" />
+
+                <TextView
+                    android:id="@+id/nav_10_hint"
+                    style="@style/Widget.Rrmobile.Nav.Hint"
+                    android:text="Swipe from the start edge, or use the menu button." />
+            </LinearLayout>
+
+            <com.google.android.material.navigation.NavigationView
+                android:id="@+id/nav_10_sheet"
+                android:layout_width="264dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="start"
+                app:headerLayout="@layout/views_cat_nav_drawer_header"
+                app:menu="@menu/views_cat_nav_10" />
+        </androidx.drawerlayout.widget.DrawerLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-17 in a window 600 dp wide or wider: the navigation is a rail at the side. -->
+<resources>
+    <integer name="views_cat_nav_17_form">1</integer>
+    <item name="views_cat_nav_17_suite" type="layout">@layout/views_cat_nav_17_rail</item>
+</resources>

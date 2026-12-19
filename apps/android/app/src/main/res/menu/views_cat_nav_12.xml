@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-12: the menu of the drawer that is always open. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <group android:id="@+id/nav_12_group_shop" android:checkableBehavior="single">
+        <item android:id="@+id/nav_12_home" android:checked="true" android:icon="@drawable/ic_home" android:title="Home" />
+        <item android:id="@+id/nav_12_search" android:icon="@drawable/ic_search" android:title="Search" />
+        <item android:id="@+id/nav_12_saved" android:icon="@drawable/ic_favorite" android:title="Saved" />
+        <item android:id="@+id/nav_12_bag" android:icon="@drawable/ic_shopping_bag" android:title="Bag" app:actionLayout="@layout/views_cat_nav_drawer_badge" />
+    </group>
+</menu>

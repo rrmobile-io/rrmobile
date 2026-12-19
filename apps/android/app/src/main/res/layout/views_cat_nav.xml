@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalog section NAV, Navigation and app bars: one row per element, each in a file of its own. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:divider="@drawable/views_cat_nav_divider"
+    android:orientation="vertical"
+    android:showDividers="middle">
+
+    <include android:id="@+id/nav_01" layout="@layout/views_cat_nav_01" />
+    <include android:id="@+id/nav_02" layout="@layout/views_cat_nav_02" />
+    <include android:id="@+id/nav_03" layout="@layout/views_cat_nav_03" />
+    <include android:id="@+id/nav_04" layout="@layout/views_cat_nav_04" />
+    <include android:id="@+id/nav_05" layout="@layout/views_cat_nav_05" />
+    <include android:id="@+id/nav_06" layout="@layout/views_cat_nav_06" />
+    <include android:id="@+id/nav_07" layout="@layout/views_cat_nav_07" />
+    <include android:id="@+id/nav_08" layout="@layout/views_cat_nav_08" />
+    <include android:id="@+id/nav_09" layout="@layout/views_cat_nav_09" />
+    <include android:id="@+id/nav_10" layout="@layout/views_cat_nav_10" />
+    <include android:id="@+id/nav_11" layout="@layout/views_cat_nav_11" />
+    <include android:id="@+id/nav_12" layout="@layout/views_cat_nav_12" />
+    <include android:id="@+id/nav_13" layout="@layout/views_cat_nav_13" />
+    <include android:id="@+id/nav_14" layout="@layout/views_cat_nav_14" />
+    <include android:id="@+id/nav_15" layout="@layout/views_cat_nav_15" />
+    <include android:id="@+id/nav_16" layout="@layout/views_cat_nav_16" />
+    <include android:id="@+id/nav_17" layout="@layout/views_cat_nav_17" />
+    <include android:id="@+id/nav_18" layout="@layout/views_cat_nav_18" />
+    <include android:id="@+id/nav_19" layout="@layout/views_cat_nav_19" />
+    <include android:id="@+id/nav_20" layout="@layout/views_cat_nav_20" />
+    <include android:id="@+id/nav_21" layout="@layout/views_cat_nav_21" />
+    <include android:id="@+id/nav_v01" layout="@layout/views_cat_nav_v01" />
+    <include android:id="@+id/nav_v02" layout="@layout/views_cat_nav_v02" />
+    <include android:id="@+id/nav_v03" layout="@layout/views_cat_nav_v03" />
+    <include android:id="@+id/nav_v04" layout="@layout/views_cat_nav_v04" />
+</LinearLayout>

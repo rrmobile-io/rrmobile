@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-09: the destinations of the rail that expands, with a submenu. The rail shows the submenu while it is expanded. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_09_home" android:icon="@drawable/ic_home" android:title="Home" />
+    <item android:id="@+id/nav_09_search" android:icon="@drawable/ic_search" android:title="Search" />
+    <item android:id="@+id/nav_09_saved" android:icon="@drawable/ic_favorite" android:title="Saved" />
+    <item android:id="@+id/nav_09_bag" android:icon="@drawable/ic_shopping_bag" android:title="Bag" />
+    <item android:id="@+id/nav_09_account" android:title="Account">
+        <menu>
+            <item android:id="@+id/nav_09_profile" android:icon="@drawable/ic_person" android:title="Profile" />
+            <item android:id="@+id/nav_09_orders" android:icon="@drawable/ic_receipt" android:title="Orders" />
+        </menu>
+    </item>
+</menu>
