@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SHP-06: search with filters. A top bar with a search bar (INP-12) that opens to a full-screen
+     search view (INP-13), the results in a grid, and the shop's bottom bar. -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/shp_06_screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/shp_06_app_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?android:attr/colorBackground"
+            app:elevation="0dp"
+            app:liftOnScroll="false">
+
+            <!-- Back, the search bar, then the filters and the settings. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <Button
+                    android:id="@+id/shp_06_back"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Back"
+                    app:icon="@drawable/ic_arrow_back"
+                    app:iconTint="?attr/colorOnSurface" />
+
+                <com.google.android.material.search.SearchBar
+                    android:id="@+id/shp_06_search_field"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="8dp"
+                    android:layout_weight="1"
+                    android:hint="Search the shop"
+                    app:defaultMarginsEnabled="false"
+                    app:menu="@menu/views_shop_search_bar" />
+
+                <Button
+                    android:id="@+id/shp_06_filters"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Filters"
+                    app:icon="@drawable/ic_filter_list"
+                    app:iconTint="?attr/colorOnSurfaceVariant" />
+
+                <Button
+                    android:id="@+id/shp_06_settings"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Settings and SDK panel"
+                    app:icon="@drawable/ic_tune"
+                    app:iconTint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <!-- The side padding and the space around each item add up to 16dp at the edges and
+             12dp between two cards. -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/shp_06_results"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingHorizontal="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="12dp" />
+
+        <include
+            android:id="@+id/shp_tabs"
+            layout="@layout/views_shop_tab_bar" />
+    </LinearLayout>
+
+    <!-- INP-13: covers the whole screen while it is open. What it holds shows under its field. -->
+    <com.google.android.material.search.SearchView
+        android:id="@+id/shp_06_search_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:hint="Search the shop"
+        app:layout_anchor="@id/shp_06_search_field">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/shp_06_suggestions"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+    </com.google.android.material.search.SearchView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the search view says when nothing in the shop is like what was typed. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/shp_06_no_suggestions"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="16dp"
+    android:textAlignment="viewStart"
+    android:text="No suggestions. Press search to look anyway."
+    android:textAppearance="?attr/textAppearanceBodyMedium"
+    android:textColor="?attr/colorOnSurfaceVariant" />

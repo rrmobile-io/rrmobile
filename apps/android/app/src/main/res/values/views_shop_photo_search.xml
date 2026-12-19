@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colors of search by photo. The screen is a camera: black with white on it in both themes. -->
+<resources>
+    <color name="views_shop_photo_background">#FF000000</color>
+    <color name="views_shop_photo_text">#FFFFFFFF</color>
+    <color name="views_shop_photo_text_soft">#CCFFFFFF</color>
+    <color name="views_shop_photo_frame">#D9FFFFFF</color>
+    <color name="views_shop_photo_shutter_ring">#80FFFFFF</color>
+    <color name="views_shop_photo_scrim">#99000000</color>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The rounded square on the viewfinder that shows where to put the item. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="28dp" />
+    <stroke android:width="3dp" android:color="@color/views_shop_photo_frame" />
+</shape>

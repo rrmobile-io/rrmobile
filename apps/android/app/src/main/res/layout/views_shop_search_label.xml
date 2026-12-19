@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A heading in the search view, such as "Recent searches". -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/shp_06_suggestions_label"
+    style="@style/Widget.Rrmobile.Search.SectionLabel" />

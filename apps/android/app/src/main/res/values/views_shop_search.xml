@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the search screen of the Views shop (SHP-06) needs besides its layouts. -->
+<resources>
+
+    <!-- The size chips of the filter sheet are made in code, one per size in the shop's data. -->
+    <item name="shp_06_size_xs" type="id" />
+    <item name="shp_06_size_s" type="id" />
+    <item name="shp_06_size_m" type="id" />
+    <item name="shp_06_size_l" type="id" />
+    <item name="shp_06_size_xl" type="id" />
+    <item name="shp_06_size_one_size" type="id" />
+    <item name="shp_06_size_36" type="id" />
+    <item name="shp_06_size_37" type="id" />
+    <item name="shp_06_size_38" type="id" />
+    <item name="shp_06_size_39" type="id" />
+    <item name="shp_06_size_40" type="id" />
+    <item name="shp_06_size_41" type="id" />
+
+    <!-- The colour swatches of the filter sheet are made in code too, one per colour group. -->
+    <item name="shp_06_color_black" type="id" />
+    <item name="shp_06_color_white" type="id" />
+    <item name="shp_06_color_neutral" type="id" />
+    <item name="shp_06_color_red" type="id" />
+    <item name="shp_06_color_pink" type="id" />
+    <item name="shp_06_color_yellow" type="id" />
+    <item name="shp_06_color_green" type="id" />
+    <item name="shp_06_color_blue" type="id" />
+
+    <!-- The colour groups the filter offers. They are the colours of goods, not of the theme,
+         so they are the same in the light and the dark theme. -->
+    <color name="views_shop_search_swatch_black">#FF1B1B1B</color>
+    <color name="views_shop_search_swatch_white">#FFF4F1EA</color>
+    <color name="views_shop_search_swatch_neutral">#FFC9B79C</color>
+    <color name="views_shop_search_swatch_red">#FFC0392B</color>
+    <color name="views_shop_search_swatch_pink">#FFE8A0B4</color>
+    <color name="views_shop_search_swatch_yellow">#FFE2B33C</color>
+    <color name="views_shop_search_swatch_green">#FF4F8A5B</color>
+    <color name="views_shop_search_swatch_blue">#FF3D6FB6</color>
+    <color name="views_shop_search_swatch_check_dark">#FF1B1B1B</color>
+    <color name="views_shop_search_swatch_check_light">#FFFFFFFF</color>
+
+    <!-- A filter that is on, above the results: a chosen input chip whose close icon removes it. -->
+    <style name="Widget.Rrmobile.Search.ActiveFilterChip" parent="Widget.Material3.Chip.Input">
+        <item name="android:checked">true</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipIconVisible">false</item>
+        <item name="closeIconVisible">true</item>
+        <item name="chipStartPadding">8dp</item>
+    </style>
+
+    <!-- A size in the filter sheet: a filter chip that is see-through until it is chosen. The
+         sheet is a raised surface, where Material would darken a chip filled with the surface
+         color, so the chip has no fill of its own. -->
+    <style name="Widget.Rrmobile.Search.SizeChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+        <item name="chipBackgroundColor">@color/views_shop_search_size_chip</item>
+    </style>
+
+    <!-- A heading in the search view, such as "Recent searches". -->
+    <style name="Widget.Rrmobile.Search.SectionLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- The heading of a group in the filter sheet, such as "Size". -->
+    <style name="Widget.Rrmobile.Search.FilterTitle" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+    </style>
+
+    <!-- A row of the filter sheet that is a switch: the whole row turns it on and off. -->
+    <style name="Widget.Rrmobile.Search.FilterSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="thumbIcon">@drawable/views_shop_search_switch_thumb</item>
+    </style>
+</resources>
