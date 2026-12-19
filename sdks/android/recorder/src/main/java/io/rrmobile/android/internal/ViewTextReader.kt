@@ -23,6 +23,7 @@ import java.util.WeakHashMap
 internal class ViewTextReader(private val density: Float) {
     private val base = TextPaint()
     private val work = TextPaint()
+    private val paragraphs = ViewParagraphs(density)
 
     /**
      * Fills [wireframe] with the text [view] shows, and places it in the view: `x` and `y` are
@@ -91,6 +92,8 @@ internal class ViewTextReader(private val density: Float) {
             if (replaced != null && boxes != null) wireframe.inline = inline(view, layout, source, replaced, boxes, reading)
         }
         if (style.isNotEmpty()) wireframe.style = style
+        // A text with paragraph styles is recorded paragraph by paragraph (rule 17).
+        if (source is Spanned && paragraphs.styled(source, end)) paragraphs.split(view, layout, source, lines, offsets::start, wireframe, reading)
         return true
     }
 
@@ -381,7 +384,7 @@ internal class ViewTextReader(private val density: Float) {
         // The format's default family is sans-serif, so only the other three are written.
         SystemTypefaces.family(paint.typeface)?.takeIf { it != "sans-serif" }?.let { style["fontFamily"] = it }
         if (layout != null) {
-            align(view, layout)?.let { style["textAlign"] = it }
+            textSide(view, layout, 0)?.let { style["textAlign"] = it }
             // One line is as high as the screen shows it. Several are as far apart as the view lays them out.
             val lineHeight = if (lines == 1 && layout.lineCount > 0) (layout.getLineBottom(0) - layout.getLineTop(0)).toFloat() else view.lineHeight.toFloat()
             if (lineHeight > 0f) style["lineHeight"] = points(lineHeight)
@@ -400,23 +403,6 @@ internal class ViewTextReader(private val density: Float) {
             shadow["blur"] = points(2f * (BLUR_DEVIATION * radius + 0.5f))
             style["textShadow"] = shadow
         }
-    }
-
-    /** The side the lines sit on. Null for the left, which is the format's default. */
-    private fun align(view: TextView, layout: Layout): String? {
-        if (Build.VERSION.SDK_INT >= 26 && view.justificationMode == Layout.JUSTIFICATION_MODE_INTER_WORD) return "justify"
-        val alignment = try {
-            layout.getParagraphAlignment(0)
-        } catch (_: RuntimeException) {
-            return null
-        }
-        val rtl = layout.getParagraphDirection(0) == Layout.DIR_RIGHT_TO_LEFT
-        return if (alignment == Layout.Alignment.ALIGN_NORMAL) (if (rtl) "right" else null)
-        else if (alignment == Layout.Alignment.ALIGN_OPPOSITE) (if (rtl) null else "right")
-        else if (alignment == Layout.Alignment.ALIGN_CENTER) "center"
-        // Android has two more alignments that are not part of the SDK: a side, whatever the direction.
-        else if (alignment.name == "ALIGN_RIGHT") "right"
-        else null
     }
 
     /**
@@ -513,6 +499,27 @@ internal class ViewTextReader(private val density: Float) {
         /** How many wireframes the drawable of one span may be. More are left out. */
         const val MOST_PIECES = 4
     }
+}
+
+/**
+ * The side the lines of [line]'s paragraph sit on in [view]'s [layout]: from the paragraph's
+ * alignment and direction (feature spec 007, rule 16). Null for the left, which is the format's
+ * default.
+ */
+internal fun textSide(view: TextView, layout: Layout, line: Int): String? {
+    if (Build.VERSION.SDK_INT >= 26 && view.justificationMode == Layout.JUSTIFICATION_MODE_INTER_WORD) return "justify"
+    val alignment = try {
+        layout.getParagraphAlignment(line)
+    } catch (_: RuntimeException) {
+        return null
+    }
+    val rtl = layout.getParagraphDirection(line) == Layout.DIR_RIGHT_TO_LEFT
+    return if (alignment == Layout.Alignment.ALIGN_NORMAL) (if (rtl) "right" else null)
+    else if (alignment == Layout.Alignment.ALIGN_OPPOSITE) (if (rtl) null else "right")
+    else if (alignment == Layout.Alignment.ALIGN_CENTER) "center"
+    // Android has two more alignments that are not part of the SDK: a side, whatever the direction.
+    else if (alignment.name == "ALIGN_RIGHT") "right"
+    else null
 }
 
 /**

@@ -198,7 +198,10 @@ internal object TextWidget : Widget {
             val text = reading.part(view, ViewSlots.TEXT, Wireframe.TYPE_TEXT, 0f, 0f, 0f, 0f)
             if (reading.texts.text(view, text, reading)) {
                 reading.box(view, text)
-                text.mask = reading.textMask()
+                val mask = reading.textMask()
+                text.mask = mask
+                // A text recorded paragraph by paragraph is masked in every paragraph (rule 17).
+                text.children?.forEach { if (it.type == Wireframe.TYPE_TEXT) it.mask = mask }
                 parts.main = text
             }
         } else if (!view.hint.isNullOrEmpty()) {

@@ -14,6 +14,8 @@ internal class IdRegistry {
     private val drawingIds = WeakHashMap<Any, ArrayList<Int>>()
     private val lookIds = WeakHashMap<Any, Int>()
     private val partIds = WeakHashMap<Any, IntArray>()
+    private val paragraphIds = WeakHashMap<Any, ArrayList<Int>>()
+    private val markIds = WeakHashMap<Any, ArrayList<Int>>()
     private var next = ROOT_ID + 1
 
     /** [view] is an Android view or a Compose layout node; identity is what counts. */
@@ -54,6 +56,15 @@ internal class IdRegistry {
         if (list[slot] == 0) list[slot] = next++
         return list[slot]
     }
+
+    /**
+     * The ID of the [index]th paragraph of a text view whose text is recorded paragraph by
+     * paragraph, counted from the top; it stays the same for as long as the view exists.
+     */
+    fun paragraph(view: Any, index: Int): Int = nth(paragraphIds, view, index)
+
+    /** The ID of the [index]th bullet or quote stripe of such a text, counted from the top. */
+    fun mark(view: Any, index: Int): Int = nth(markIds, view, index)
 
     private fun nth(map: WeakHashMap<Any, ArrayList<Int>>, view: Any, index: Int): Int {
         val list = map.getOrPut(view) { ArrayList() }
