@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     app:elementId="SDK-V03"
-    app:elementNote="A marker can be written in XML, set in code, or kept under a key of its own when the view's tag is already in use. Only the first is here so far: the other two need functions the SDK does not have yet, so their texts carry no marker."
+    app:elementNote="A marker can be written in XML, set in code, or kept under a key of its own when the view's tag is already in use."
     app:elementTitle="Three ways to set a marker">
 
     <TextView
@@ -21,7 +21,7 @@
 
     <TextView
         style="@style/Widget.Rrmobile.Caption"
-        android:text="Set in code: no marker yet, the SDK has no function for it" />
+        android:text="view.rrMask() in code" />
 
     <TextView
         android:id="@+id/sdk_v03_code"
@@ -30,11 +30,16 @@
 
     <TextView
         style="@style/Widget.Rrmobile.Caption"
-        android:text="Under a key, beside the app's own tag: no marker yet, the SDK has no key for it" />
+        android:text="A keyed tag, @id/rr_mask, beside the app's own android:tag" />
 
     <TextView
         android:id="@+id/sdk_v03_keyed"
         style="@style/Widget.Rrmobile.Sdk.Text"
         android:tag="payment-card"
-        android:text="Card ending 4242, expires 09/29" />
+        android:text="Card ending 4242, expires 09/29">
+
+        <tag
+            android:id="@id/rr_mask"
+            android:value="true" />
+    </TextView>
 </io.rrmobile.demo.views.catalog.components.ElementView>

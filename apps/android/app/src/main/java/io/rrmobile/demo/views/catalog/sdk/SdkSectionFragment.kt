@@ -9,6 +9,7 @@ import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import io.rrmobile.android.rrMask
 import io.rrmobile.demo.R
 import io.rrmobile.demo.databinding.ViewsCatSdkBinding
 import io.rrmobile.demo.sdk.Recording
@@ -66,6 +67,8 @@ class SdkSectionFragment : SectionFragment(title = "SDK controls", route = "sdk"
         binding.sdk01.sdk01Server.text = Recording.serverUrl
 
         markers = SdkMarkerRows(binding, savedInstanceState ?: kept)
+        // SDK-V03: the marker set in code, beside the two samples marked in XML.
+        binding.sdkV03.sdkV03Code.rrMask()
 
         // SDK-04: a custom event, a timeline marker and a full snapshot.
         val events = binding.sdk04

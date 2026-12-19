@@ -9,6 +9,7 @@ import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
+import io.rrmobile.android.rrImageUrl
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
@@ -105,6 +106,8 @@ fun Fragment.setUpTopBar(bar: ViewsTopBarBinding, title: CharSequence, onBack: (
  * loads or when it fails.
  */
 fun ImageView.loadImage(url: String) {
+    // Coil keeps the address to itself, so the recorder is told it here.
+    rrImageUrl(url)
     val backdrop = ColorDrawable(0)
     load(url) {
         crossfade(true)
