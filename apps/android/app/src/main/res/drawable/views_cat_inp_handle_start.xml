@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The handle at the start of a selection in the last field of INP-11. Its top right corner
+     touches the text. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="22"
+    android:viewportHeight="22">
+    <path
+        android:fillColor="?attr/colorTertiary"
+        android:pathData="M22,0 L22,22 L8,22 A8,8 0 0 1 0,14 Z" />
+</vector>

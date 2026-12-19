@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-12: the collapsed search bars of Material. A SearchBar is a toolbar that shows a text; it
+     is not a field. A tap opens the search screen of INP-13, where the bar expands into a
+     SearchView. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_12"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-12"
+    app:elementTitle="SearchBar"
+    app:elementNote="The collapsed bars. Tap one to open the search screen of INP-13 with it; the search you make there comes back as the bar's text.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="SearchBar with a hint, a navigation icon and a menu" />
+
+    <com.google.android.material.search.SearchBar
+        android:id="@+id/inp_12_search_bar"
+        style="@style/Widget.Material3.SearchBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Search"
+        app:defaultMarginsEnabled="false"
+        app:menu="@menu/views_cat_inp_bar"
+        app:navigationContentDescription="Menu"
+        app:navigationIcon="@drawable/ic_menu" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="With a text" />
+
+    <com.google.android.material.search.SearchBar
+        android:id="@+id/inp_12_text"
+        style="@style/Widget.Material3.SearchBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Search"
+        android:text="linen"
+        app:defaultMarginsEnabled="false" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Widget.Material3.SearchBar.Outlined" />
+
+    <com.google.android.material.search.SearchBar
+        android:id="@+id/inp_12_outlined"
+        style="@style/Widget.Material3.SearchBar.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Search"
+        app:defaultMarginsEnabled="false" />
+
+    <!-- The expressive app bar with search: the bar sits in a toolbar, which holds the buttons
+         beside it. -->
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The expressive bar in an app bar (AppBarWithSearch)" />
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/inp_12_app_bar_layout"
+        style="@style/Widget.Material3Expressive.AppBarLayout.AppBarWithSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/inp_12_app_bar_toolbar"
+            style="@style/Widget.Material3Expressive.Toolbar.AppBarWithSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:contentInsetStartWithNavigation="0dp"
+            app:menu="@menu/views_cat_inp_app_bar"
+            app:navigationContentDescription="Menu"
+            app:navigationIcon="@drawable/ic_menu"
+            app:navigationIconTint="?attr/colorOnSurface">
+
+            <com.google.android.material.search.SearchBar
+                android:id="@+id/inp_12_app_bar"
+                style="@style/Widget.Material3Expressive.SearchBar.AppBarWithSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Search" />
+        </com.google.android.material.appbar.MaterialToolbar>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Centered text (Widget.Material3Expressive.SearchBar.CenteredText)" />
+
+    <com.google.android.material.search.SearchBar
+        android:id="@+id/inp_12_centered"
+        style="@style/Widget.Material3Expressive.SearchBar.CenteredText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Search"
+        app:defaultMarginsEnabled="false" />
+
+    <TextView
+        android:id="@+id/inp_12_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:freezesText="true"
+        android:text="Last button pressed: None yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

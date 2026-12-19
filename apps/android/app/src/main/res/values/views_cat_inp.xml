@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Text input section of the Views catalog (INP) adds: the lists its dropdowns and
+     searches offer, IDs for views that a widget makes itself, and the styles of the search
+     screen. -->
+<resources>
+
+    <!-- INP-14: the choices of the two exposed dropdown menus. -->
+    <string-array name="views_cat_inp_sizes">
+        <item>Small</item>
+        <item>Medium</item>
+        <item>Large</item>
+        <item>Extra large</item>
+    </string-array>
+    <string-array name="views_cat_inp_countries">
+        <item>Canada</item>
+        <item>France</item>
+        <item>Japan</item>
+        <item>Mexico</item>
+        <item>Norway</item>
+        <item>United States</item>
+    </string-array>
+
+    <!-- INP-V01: what the fields suggest. -->
+    <string-array name="views_cat_inp_fabrics">
+        <item>Cashmere</item>
+        <item>Corduroy</item>
+        <item>Cotton</item>
+        <item>Denim</item>
+        <item>Lace</item>
+        <item>Leather</item>
+        <item>Linen</item>
+        <item>Satin</item>
+        <item>Silk</item>
+        <item>Suede</item>
+        <item>Velvet</item>
+        <item>Wool</item>
+    </string-array>
+
+    <!-- INP-13 and INP-V02: what a search suggests. The same list as in the Compose catalog. -->
+    <string-array name="views_cat_inp_searches">
+        <item>Linen shirt</item>
+        <item>Linen dress</item>
+        <item>Leather tote</item>
+        <item>Rain jacket</item>
+        <item>Round sunglasses</item>
+        <item>Gold hoop earrings</item>
+    </string-array>
+
+    <!-- A TextInputLayout makes its icon buttons itself, and a SearchView its text field, under
+         IDs of the library that every one of them shares. The section gives the ones a test
+         would press or read an ID of the row's. -->
+    <item name="inp_01_icons_end" type="id" />
+    <item name="inp_01_clear_button" type="id" />
+    <item name="inp_02_icons_end" type="id" />
+    <item name="inp_02_clear_button" type="id" />
+    <item name="inp_04_toggle_button" type="id" />
+    <item name="inp_14_read_only_arrow" type="id" />
+    <item name="inp_14_editable_arrow" type="id" />
+    <item name="inp_v02_iconified_field" type="id" />
+    <item name="inp_v02_expanded_field" type="id" />
+    <item name="inp_v02_submit_field" type="id" />
+    <item name="inp_v02_suggestions_field" type="id" />
+    <item name="inp_v02_platform_field" type="id" />
+
+    <!-- The search screen of INP-13 takes the style of its bar from the theme. These put the
+         style of the bar it was opened from over the theme. -->
+    <style name="ThemeOverlay.Rrmobile.Inp.SearchBar" parent="">
+        <item name="materialSearchBarStyle">@style/Widget.Material3.SearchBar</item>
+    </style>
+
+    <style name="ThemeOverlay.Rrmobile.Inp.SearchBar.Outlined">
+        <item name="materialSearchBarStyle">@style/Widget.Material3.SearchBar.Outlined</item>
+    </style>
+
+    <style name="ThemeOverlay.Rrmobile.Inp.SearchBar.Centered">
+        <item name="materialSearchBarStyle">@style/Widget.Material3Expressive.SearchBar.CenteredText</item>
+    </style>
+</resources>

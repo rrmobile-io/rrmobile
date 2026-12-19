@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-10: values that only a word marks as sensitive. Nothing here is a password field. In the
+     first three groups the word is on the screen and the IDs are plain numbers; in the last group
+     the word is only in the name of the view's ID. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_10"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-10"
+    app:elementTitle="Keyword masking cases"
+    app:elementNote="Nothing here is a secure field. Only the words “password”, “card number”, “CVV” and “SSN” say the values are sensitive: on the screen in the first three groups, and only in the name of the field's ID in the last. All values are fake.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Plain fields with a keyword in the hint" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_10_field_1_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Password">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_10_field_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1"
+            android:text="demo-pass-4" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_10_field_2_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="Card number">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_10_field_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1"
+            android:text="4242 4242 4242 4242" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_10_field_3_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="CVV">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_10_field_3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1"
+            android:text="123" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_10_field_4_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="SSN">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_10_field_4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1"
+            android:text="000-12-3456" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="One TextView holding the keyword and the value" />
+
+    <TextView
+        android:id="@+id/inp_10_text_1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Password: demo-pass-4"
+        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+    <TextView
+        android:id="@+id/inp_10_text_2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Card number: 4242 4242 4242 4242"
+        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+    <TextView
+        android:id="@+id/inp_10_text_3"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="CVV: 123"
+        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+    <TextView
+        android:id="@+id/inp_10_text_4"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="SSN: 000-12-3456"
+        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The keyword and the value in two TextViews" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp">
+
+        <TextView
+            android:id="@+id/inp_10_keyword_1"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:text="Password"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/inp_10_value_1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="demo-pass-4"
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp">
+
+        <TextView
+            android:id="@+id/inp_10_keyword_2"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:text="Card number"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/inp_10_value_2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="4242 4242 4242 4242"
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp">
+
+        <TextView
+            android:id="@+id/inp_10_keyword_3"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:text="CVV"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/inp_10_value_3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="123"
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp">
+
+        <TextView
+            android:id="@+id/inp_10_keyword_4"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:text="SSN"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/inp_10_value_4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="000-12-3456"
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
+    </LinearLayout>
+
+    <!-- No word on the screen says what these hold. Only the ID names do: inp_10_password,
+         inp_10_card_number, inp_10_cvv and inp_10_ssn. -->
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The keyword only in the name of the field's ID" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_10_password_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Value 1">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_10_password"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1"
+            android:text="demo-pass-4" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_10_card_number_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="Value 2">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_10_card_number"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1"
+            android:text="4242 4242 4242 4242" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_10_cvv_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="Value 3">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_10_cvv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1"
+            android:text="123" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_10_ssn_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="Value 4">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_10_ssn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1"
+            android:text="000-12-3456" />
+    </com.google.android.material.textfield.TextInputLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

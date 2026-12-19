@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The chip INP-V04 draws in place of a recipient's address. It is a drawable, so its close
+     icon could not be pressed: it has none. -->
+<chip xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Material3.Chip.Input"
+    app:chipIcon="@drawable/ic_person"
+    app:chipIconTint="?attr/colorOnSurfaceVariant"
+    app:chipIconVisible="true"
+    app:closeIconVisible="false" />

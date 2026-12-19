@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-06: one field for each input type, and the five action keys. The four password types are
+     plain EditTexts with a hint that says nothing: only android:inputType says they are
+     sensitive. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-06"
+    app:elementTitle="Keyboard types and actions"
+    app:elementNote="Each field asks for a different keyboard with android:inputType, and for an action key with android:imeOptions. The four password types are plain fields here: only the input type says they are sensitive.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="text · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Linen shirt"
+        android:imeOptions="actionNext"
+        android:inputType="text" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="textCapWords · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_cap_words"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Robin Ashby"
+        android:imeOptions="actionNext"
+        android:inputType="textCapWords" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="textCapCharacters · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_cap_characters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="SPRING10"
+        android:imeOptions="actionNext"
+        android:inputType="textCapCharacters" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="textEmailAddress · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_email"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="robin.ashby@example.com"
+        android:imeOptions="actionNext"
+        android:inputType="textEmailAddress" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="number · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_number"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="42"
+        android:imeOptions="actionNext"
+        android:inputType="number" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="numberDecimal · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_decimal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="19.95"
+        android:imeOptions="actionNext"
+        android:inputType="numberDecimal" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="numberSigned · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_signed"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="-3"
+        android:imeOptions="actionNext"
+        android:inputType="numberSigned" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="phone · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_phone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="555 0142"
+        android:imeOptions="actionNext"
+        android:inputType="phone" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="textUri · actionGo" />
+
+    <EditText
+        android:id="@+id/inp_06_uri"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="https://example.com"
+        android:imeOptions="actionGo"
+        android:inputType="textUri" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="textPersonName · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_person_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Robin Ashby"
+        android:imeOptions="actionNext"
+        android:inputType="textPersonName" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="textPostalAddress · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_postal_address"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="14 Harbour Street"
+        android:imeOptions="actionNext"
+        android:inputType="textPostalAddress" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="textPassword · actionSend" />
+
+    <EditText
+        android:id="@+id/inp_06_password"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Any made-up word"
+        android:imeOptions="actionSend"
+        android:inputType="textPassword" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="textVisiblePassword · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_visible_password"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Any made-up word"
+        android:imeOptions="actionNext"
+        android:inputType="textVisiblePassword" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="numberPassword · actionSearch" />
+
+    <EditText
+        android:id="@+id/inp_06_number_password"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Any made-up digits"
+        android:imeOptions="actionSearch"
+        android:inputType="numberPassword" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="textWebPassword · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_web_password"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Any made-up word"
+        android:imeOptions="actionNext"
+        android:inputType="textWebPassword" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="textNoSuggestions · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_no_suggestions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="RR-10482"
+        android:imeOptions="actionNext"
+        android:inputType="textNoSuggestions" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="date · actionNext" />
+
+    <EditText
+        android:id="@+id/inp_06_date"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="24/12/2026"
+        android:imeOptions="actionNext"
+        android:inputType="date" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="time · actionDone" />
+
+    <EditText
+        android:id="@+id/inp_06_time"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="18:30"
+        android:imeOptions="actionDone"
+        android:inputType="time" />
+
+    <TextView
+        android:id="@+id/inp_06_last_action"
+        style="@style/Widget.Rrmobile.Result"
+        android:freezesText="true"
+        android:text="Last action key pressed: None yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

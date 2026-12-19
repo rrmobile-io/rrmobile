@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The action of the search bar on the search screen of INP-13: the settings and SDK panel that
+     every screen offers. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/inp_13_settings"
+        android:icon="@drawable/ic_tune"
+        android:title="Settings and SDK panel"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="always" />
+</menu>

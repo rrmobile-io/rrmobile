@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One suggestion under the AppCompat SearchView of INP-V02. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/inp_v02_suggestion"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:textAlignment="viewStart"
+    android:textAppearance="?attr/textAppearanceBodyLarge" />

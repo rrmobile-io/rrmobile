@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-03: fields that change what is typed before it is stored. The limits of the first field
+     are written here; the watcher and the filter of the other two are set by the section. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-03"
+    app:elementTitle="InputFilter, DigitsKeyListener, TextWatcher"
+    app:elementNote="What is typed is not what is stored. A filter or a key listener refuses characters before they are stored, and a TextWatcher rewrites the text after each key.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Digits only, at most 10 (android:digits and android:maxLength)" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_03_digits_layout"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Loyalty number">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_03_digits"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:digits="0123456789"
+            android:inputType="number"
+            android:maxLength="10"
+            android:maxLines="1"
+            android:text="5550142" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/inp_03_digits_stored"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Stored text: “5550142”" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A TextWatcher of the app rewrites the text into a phone number" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_03_phone_layout"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Phone number">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_03_phone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="phone"
+            android:maxLines="1"
+            android:text="(555) 014-2" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/inp_03_phone_stored"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Stored text: “(555) 014-2”" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="InputFilter.AllCaps: small letters are stored as capitals" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_03_caps_layout"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Monogram">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_03_caps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textNoSuggestions"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/inp_03_caps_stored"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Stored text: “”" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A plain label above the field, tied to it with android:labelFor" />
+
+    <TextView
+        android:id="@+id/inp_03_above_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:labelFor="@+id/inp_03_above"
+        android:paddingBottom="4dp"
+        android:text="City"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_03_above_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:hintEnabled="false">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_03_above"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Brightwater"
+            android:inputType="textCapWords"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

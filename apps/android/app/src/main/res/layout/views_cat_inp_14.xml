@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-14: the exposed dropdown menu, a text field tied to a popup list. The choices are written
+     here, in app:simpleItems. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_14"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-14"
+    app:elementTitle="MaterialAutoCompleteTextView in a TextInputLayout"
+    app:elementNote="A field tied to a menu. The menu is drawn in its own popup window.">
+
+    <!-- The layout inflater of Material makes each AutoCompleteTextView here a
+         MaterialAutoCompleteTextView. -->
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Read-only: tap to choose (filled, inputType none)" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_14_read_only_layout"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Size">
+
+        <AutoCompleteTextView
+            android:id="@+id/inp_14_read_only"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="none"
+            android:text="Medium"
+            app:simpleItems="@array/views_cat_inp_sizes" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Editable: type to filter the choices (outlined)" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_14_editable_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Country">
+
+        <AutoCompleteTextView
+            android:id="@+id/inp_14_editable"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:completionThreshold="1"
+            android:inputType="textCapWords"
+            android:maxLines="1"
+            app:simpleItems="@array/views_cat_inp_countries" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/inp_14_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:freezesText="true"
+        android:text="Last choice: None yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

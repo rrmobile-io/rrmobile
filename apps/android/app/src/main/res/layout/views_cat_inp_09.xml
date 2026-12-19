@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-09: one field for each autofill hint. android:autofillHints says what the field holds. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-09"
+    app:elementTitle="Autofill hints"
+    app:elementNote="Each field says what it holds with android:autofillHints, so a password manager can fill it. A recorder can use the same hint to decide what to mask. The last field is kept out of autofill.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="autofillHints=&quot;username&quot;" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_09_username_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Username">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_09_username"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="username"
+            android:importantForAutofill="yes"
+            android:inputType="text"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="autofillHints=&quot;password&quot;" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_09_password_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Current password">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_09_password"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="password"
+            android:importantForAutofill="yes"
+            android:inputType="textPassword"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="autofillHints=&quot;newPassword&quot;" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_09_new_password_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="New password">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_09_new_password"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="newPassword"
+            android:importantForAutofill="yes"
+            android:inputType="textPassword"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="autofillHints=&quot;emailAddress&quot;" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_09_email_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Email">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_09_email"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="emailAddress"
+            android:importantForAutofill="yes"
+            android:inputType="textEmailAddress"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="autofillHints=&quot;creditCardNumber&quot;" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_09_card_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Card number">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_09_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="creditCardNumber"
+            android:importantForAutofill="yes"
+            android:inputType="number"
+            android:maxLength="19"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="autofillHints=&quot;creditCardSecurityCode&quot;" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_09_security_code_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Security code">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_09_security_code"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="creditCardSecurityCode"
+            android:importantForAutofill="yes"
+            android:inputType="number"
+            android:maxLength="4"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="autofillHints=&quot;postalAddress&quot;" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_09_address_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Postal address">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_09_address"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="postalAddress"
+            android:importantForAutofill="yes"
+            android:inputType="textPostalAddress|textMultiLine"
+            android:maxLines="4"
+            android:minLines="2" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="autofillHints=&quot;postalCode&quot;" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_09_postal_code_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Postal code">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_09_postal_code"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="postalCode"
+            android:importantForAutofill="yes"
+            android:inputType="textPostalAddress|textCapCharacters"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="autofillHints=&quot;phone&quot;" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_09_phone_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Phone">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_09_phone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="phone"
+            android:importantForAutofill="yes"
+            android:inputType="phone"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="importantForAutofill=&quot;no&quot;" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_09_no_autofill_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Gift message">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_09_no_autofill"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

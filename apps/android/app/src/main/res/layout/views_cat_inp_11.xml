@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-11: the focus, the cursor and the selection of a field, and a field that draws its own
+     cursor, handles and highlight. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_11"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-11"
+    app:elementTitle="Cursor and selection in a field"
+    app:elementNote="The cursor, the selection handles and the copy and paste toolbar. The handles and the toolbar are drawn in their own windows. Press a field for a while to see them.">
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_11_field_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Selectable text">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_11_field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1"
+            android:text="Select part of this text" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/inp_11_select_all"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Focus and select all" />
+
+        <Button
+            android:id="@+id/inp_11_clear_focus"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="Clear focus" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="8dp">
+
+        <!-- The dot is activated while the field has the focus. -->
+        <View
+            android:id="@+id/inp_11_dot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:background="@drawable/views_cat_inp_focus_dot" />
+
+        <TextView
+            android:id="@+id/inp_11_status"
+            style="@style/Widget.Rrmobile.Result"
+            android:layout_marginStart="8dp"
+            android:paddingTop="0dp"
+            android:text="Not focused · cursor at 0" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Its own cursor, selection handles and highlight color" />
+
+    <EditText
+        android:id="@+id/inp_11_custom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="text"
+        android:text="The cursor and handles are the app's"
+        android:textColorHighlight="?attr/colorTertiaryContainer"
+        android:textCursorDrawable="@drawable/views_cat_inp_cursor"
+        android:textSelectHandle="@drawable/views_cat_inp_handle"
+        android:textSelectHandleLeft="@drawable/views_cat_inp_handle_start"
+        android:textSelectHandleRight="@drawable/views_cat_inp_handle_end" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

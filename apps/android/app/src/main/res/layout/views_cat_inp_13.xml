@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-13: the expanded search of Material. A SearchView covers the screen it is in, so the demo
+     has a screen of its own and the row only opens it. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_13"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-13"
+    app:elementTitle="SearchView (Material)"
+    app:elementNote="The expanded search: a field, a list of suggestions and a menu, opened from a search bar. It is a view in the same window, drawn over the screen, not a dialog. Back closes it.">
+
+    <Button
+        android:id="@+id/inp_13_open"
+        style="@style/Widget.Rrmobile.OpenDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open the search screen" />
+
+    <Button
+        android:id="@+id/inp_13_open_app_bar"
+        style="@style/Widget.Rrmobile.OpenDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open the app bar with search" />
+
+    <TextView
+        android:id="@+id/inp_13_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:freezesText="true"
+        android:text="Last search: None yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>
