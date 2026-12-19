@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the product page of the Views shop (SHP-07) needs beside the shared styles. -->
+<resources>
+
+    <!-- The colour swatches and the size chips are made in code, one per colour and size of the
+         product. Each has an ID of its own, as each has a tag of its own in the Compose shop. -->
+    <item name="shp_07_color_0" type="id" />
+    <item name="shp_07_color_1" type="id" />
+    <item name="shp_07_color_2" type="id" />
+    <item name="shp_07_color_3" type="id" />
+    <item name="shp_07_size_xs" type="id" />
+    <item name="shp_07_size_s" type="id" />
+    <item name="shp_07_size_m" type="id" />
+    <item name="shp_07_size_l" type="id" />
+    <item name="shp_07_size_xl" type="id" />
+    <item name="shp_07_size_36" type="id" />
+    <item name="shp_07_size_37" type="id" />
+    <item name="shp_07_size_38" type="id" />
+    <item name="shp_07_size_39" type="id" />
+    <item name="shp_07_size_40" type="id" />
+    <item name="shp_07_size_41" type="id" />
+    <item name="shp_07_size_one_size" type="id" />
+
+    <!-- What lies over the video is white and black whatever the theme: the clip is dark. -->
+    <color name="views_shop_details_video_button">#E6FFFFFF</color>
+    <color name="views_shop_details_video_label">#80000000</color>
+
+    <!-- A size: a box with an outline, filled with the primary color once it is chosen. -->
+    <style name="Widget.Rrmobile.Details.SizeChip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+        <item name="android:textColor">@color/views_shop_details_size_text</item>
+        <item name="chipBackgroundColor">@color/views_shop_details_size_background</item>
+        <item name="chipStrokeColor">@color/views_shop_details_size_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipMinHeight">44dp</item>
+        <item name="chipStartPadding">10dp</item>
+        <item name="chipEndPadding">10dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="shapeAppearance">?attr/shapeAppearanceCornerSmall</item>
+    </style>
+
+    <!-- A round picture, such as a reviewer's avatar. -->
+    <style name="ShapeAppearance.Rrmobile.Details.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+</resources>
