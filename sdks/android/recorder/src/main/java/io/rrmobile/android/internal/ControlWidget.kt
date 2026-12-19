@@ -23,8 +23,9 @@ import android.widget.Switch
  * a `view` that holds the control beside them. The wireframe is written with the same fields as
  * a control of Compose ([Control]), so the replay treats both alike.
  *
- * A control whose drawables cannot all be read, such as a thumb that is a vector drawable, holds
- * nothing: the replay then draws a control of its own (rule 25).
+ * A control whose drawables cannot all be read, such as a thumb that is a vector drawable in two
+ * colors, holds nothing: the replay then draws a control of its own (rule 25). A small vector
+ * drawable in one color is read, as an image with its PNG (feature spec 005, rule 16).
  */
 internal class ControlWidget : Widget {
     /**
@@ -46,6 +47,9 @@ internal class ControlWidget : Widget {
      */
     private val frames = HashMap<View, Frame>()
     private val looks = ArrayList<Drawable?>(ViewSlots.MOST_LOOKS)
+
+    /** The tint the view gives each of [looks], where it says, in the same order: a new tint makes a new PNG (feature spec 005, rule 17). */
+    private val tints = ArrayList<Any?>(ViewSlots.MOST_LOOKS)
     private val box = Rect()
     private val range = FloatArray(3)
 
@@ -82,13 +86,16 @@ internal class ControlWidget : Widget {
         // The drawables that are the control, from back to front. Each has the place the view
         // gave it when it last drew, in the view's own box.
         looks.clear()
+        tints.clear()
         var dx = 0f
         var read = true
         try {
             if (type == Wireframe.TYPE_SWITCH) {
                 if (view is Switch) {
                     looks.add(view.trackDrawable)
+                    tints.add(view.trackTintList)
                     looks.add(view.thumbDrawable)
+                    tints.add(view.thumbTintList)
                     // A word drawn on the thumb is a text drawn in code, which is not read.
                     if (view.showText) read = false
                 } else {
@@ -102,6 +109,7 @@ internal class ControlWidget : Widget {
             } else {
                 val button = view.buttonDrawable
                 looks.add(button)
+                tints.add(view.buttonTintList)
                 if (trait and ViewTraits.MATERIAL_CHECK != 0) {
                     looks.add(MaterialChecks.icon(view))
                     // Material draws a check box with no text in the middle of the view.
@@ -136,7 +144,7 @@ internal class ControlWidget : Widget {
             var all = true
             for ((index, drawable) in looks.withIndex()) {
                 if (drawable == null) continue
-                if (!reading.look(view, drawable, ViewSlots.LOOK + index * ViewSlots.PER_LOOK, ViewSlots.PER_LOOK, dx, 0f, shown)) {
+                if (!reading.look(view, drawable, ViewSlots.LOOK + index * ViewSlots.PER_LOOK, ViewSlots.PER_LOOK, dx, 0f, shown, tints.getOrNull(index))) {
                     all = false
                     break
                 }
@@ -220,12 +228,12 @@ internal class ControlWidget : Widget {
         val left = view.paddingLeft.toFloat()
         val top = view.paddingTop.toFloat()
         val track = view.currentDrawable
-        if (track != null && !reading.look(view, track, ViewSlots.LOOK, ViewSlots.PER_LOOK, left, top, shown)) return
+        if (track != null && !reading.look(view, track, ViewSlots.LOOK, ViewSlots.PER_LOOK, left, top, shown, view.progressTintList)) return
         if (view is AbsSeekBar) {
             // The marks of a bar with steps are one drawable drawn many times: not read.
             if (view.tickMark != null) return
             val thumb = view.thumb
-            if (thumb != null && !reading.look(view, thumb, ViewSlots.LOOK + ViewSlots.PER_LOOK, ViewSlots.PER_LOOK, left - view.thumbOffset, top, shown)) return
+            if (thumb != null && !reading.look(view, thumb, ViewSlots.LOOK + ViewSlots.PER_LOOK, ViewSlots.PER_LOOK, left - view.thumbOffset, top, shown, view.thumbTintList)) return
         }
         hold(part, shown, reading)
     }

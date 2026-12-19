@@ -183,7 +183,9 @@ class ViewsControlTest : ViewsRecorderTest() {
                 },
             )
         }
-        val all = recorded("views-control-unread")
+        // With no picture recorded with its pixels: the theme's marks and thumbs are vector
+        // drawables, which are recorded so when they are small and in one color (feature spec 005).
+        val all = recorded("views-control-unread", RecordOptions(inlineIconSize = 0))
         for (name in listOf("check", "radio", "seek", "switch", "switch_material3", "check_material", "half", "worded")) {
             assertEquals(name, emptyList<Map<*, *>>(), children(all.control(name)))
         }
@@ -280,8 +282,9 @@ class ViewsControlTest : ViewsRecorderTest() {
         assertEquals("slider", compat["type"])
         assertEquals(40f, compat.float("value"))
         assertEquals(listOf("view", "image", "view"), children(compat).map { it["type"] })
-        // The theme's thumb is a vector drawable.
-        assertEquals(emptyList<Map<*, *>>(), children(all.control("compat_theme")))
+        // The theme's thumb is a small vector drawable in one color: an image with its pixels
+        // (feature spec 005, rule 16).
+        assertTrue(children(all.control("compat_theme")).any { it["type"] == "image" && (it["src"] as? String)?.startsWith("data:") == true })
         val own = all.control("own")
         assertEquals("progress", own["type"])
         assertEquals(0.4f, own.float("value"))

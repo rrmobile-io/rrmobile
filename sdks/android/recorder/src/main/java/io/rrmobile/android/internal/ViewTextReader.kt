@@ -168,7 +168,7 @@ internal class ViewTextReader(private val density: Float) {
     }
 
     /** What the drawable of a span shows, read once for each span: some spans load their picture every time they are asked for it. */
-    private class SpanLook(val height: Int, val pieces: List<Piece>) {
+    private class SpanLook(val height: Int, val pieces: List<Piece>, val inline: Boolean) {
         /** The wireframes of the drawable, placed in the span's box. Their IDs are the slots of [view] from [slot] on. */
         fun wireframes(view: TextView, slot: Int, reading: ViewReading): List<Wireframe> {
             if (pieces.isEmpty()) return emptyList()
@@ -188,6 +188,10 @@ internal class ViewTextReader(private val density: Float) {
                 } else if (piece.vector != null) {
                     part.put("vector", piece.vector)
                     part.drawn = true
+                } else if (piece.src != null && reading.inline) {
+                    // A small vector drawable in one color (feature spec 005, rule 16), and never in a masked view.
+                    part.put("src", piece.src)
+                    part.put("fit", "fill")
                 }
                 part.ownerIdentifier = reading.identifier
                 list.add(part)
@@ -200,16 +204,18 @@ internal class ViewTextReader(private val density: Float) {
     private val metrics = Paint.FontMetricsInt()
 
     private fun lookOf(span: DynamicDrawableSpan, reading: ViewReading): SpanLook? {
-        looks[span]?.let { return it }
+        val inline = reading.inline
+        // A look read in a masked view has no PNG: it is read again once the view is not masked.
+        looks[span]?.let { if (it.inline || !inline) return it }
         val drawable = try {
             span.drawable
         } catch (_: Throwable) {
             null
         } ?: return null
         val pieces = ArrayList<Piece>(1)
-        reading.drawables.read(drawable, pieces, true)
+        reading.drawables.read(drawable, pieces, true, inline)
         // The span draws the drawable at its bounds in a box that starts at the bounds' origin, and is as high as their bottom.
-        val look = SpanLook(drawable.bounds.bottom, if (pieces.size > MOST_PIECES) pieces.subList(0, MOST_PIECES) else pieces)
+        val look = SpanLook(drawable.bounds.bottom, if (pieces.size > MOST_PIECES) pieces.subList(0, MOST_PIECES) else pieces, inline)
         looks[span] = look
         return look
     }

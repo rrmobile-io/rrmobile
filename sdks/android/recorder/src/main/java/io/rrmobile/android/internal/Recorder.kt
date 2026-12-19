@@ -368,7 +368,10 @@ internal class Recorder(
         val screen = screenName?.takeIf { screenNameFor?.get() === activity } ?: activity?.javaClass?.simpleName.orEmpty()
 
         val metrics = application.resources.displayMetrics
-        val walker = walker?.takeIf { it.density == metrics.density } ?: TreeWalker(ids, metrics.density, rules).also { walker = it }
+        val walker = walker?.takeIf { it.density == metrics.density } ?: TreeWalker(ids, metrics.density, rules, options.inlineIconSize).also { walker = it }
+        // A full snapshot that was asked for makes every PNG again: a tint set on a drawable
+        // itself, and not through its view, is not seen otherwise (feature spec 005, rule 17).
+        if (force != 0) walker.pictures.forget()
         dirty = false
         lastReadAt = SystemClock.uptimeMillis()
         val root = walker.walk(current, main)
@@ -625,6 +628,7 @@ internal class Recorder(
         fun invalid(name: String) = report(IllegalArgumentException("Invalid value for $name; using the default"))
         options.checkoutEveryNth?.let { if (it <= 0) { invalid("checkoutEveryNth"); result = result.copy(checkoutEveryNth = null) } }
         options.checkoutEveryNms?.let { if (it <= 0) { invalid("checkoutEveryNms"); result = result.copy(checkoutEveryNms = null) } }
+        if (options.inlineIconSize < 0) { invalid("inlineIconSize"); result = result.copy(inlineIconSize = RecordOptions().inlineIconSize) }
         val given = options.sampling
         val defaults = Sampling()
         fun positive(name: String, value: Long, default: Long): Long = if (value < 0) default.also { invalid("sampling.$name") } else value

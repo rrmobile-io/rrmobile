@@ -250,8 +250,8 @@ internal object TextWidget : Widget {
                 }
             }
             val list = out ?: ArrayList<Wireframe>(2).also { out = it }
-            // An icon beside a text is what the view shows there: a picture is an empty image, as in an ImageView.
-            reading.drawable(view, drawable, true, ViewSlots.COMPOUND + side * ViewSlots.PER_SIDE, ViewSlots.PER_SIDE, dx, dy, 1f, 1f, list)
+            // An icon beside a text is what the view shows there: a picture is an image, as in an ImageView.
+            reading.drawable(view, drawable, true, ViewSlots.COMPOUND + side * ViewSlots.PER_SIDE, ViewSlots.PER_SIDE, dx, dy, 1f, 1f, list, view.compoundDrawableTintList)
         }
         return out?.takeIf { it.isNotEmpty() }
     }
@@ -317,7 +317,7 @@ internal object ImageWidget : Widget {
         val scaleX = drawn.width() / bounds.width()
         val scaleY = drawn.height() / bounds.height()
         val shown = ArrayList<Wireframe>(1)
-        if (reading.drawable(view, drawable, true, ViewSlots.IMAGE, ViewSlots.MOST_IMAGE, drawn.left - bounds.left * scaleX, drawn.top - bounds.top * scaleY, scaleX, scaleY, shown)) parts.leftOut = true
+        if (reading.drawable(view, drawable, true, ViewSlots.IMAGE, ViewSlots.MOST_IMAGE, drawn.left - bounds.left * scaleX, drawn.top - bounds.top * scaleY, scaleX, scaleY, shown, view.imageTintList)) parts.leftOut = true
         if (shown.size == 1) {
             val only = shown[0]
             if (cut) {

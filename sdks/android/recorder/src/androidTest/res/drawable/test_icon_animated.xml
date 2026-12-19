@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An animated icon for ViewsIconTest: its one color turns from red to blue. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="24dp"
+            android:height="24dp"
+            android:viewportWidth="24"
+            android:viewportHeight="24">
+            <path
+                android:name="square"
+                android:fillColor="#FFFF0000"
+                android:pathData="M4,4h16v16h-16z" />
+        </vector>
+    </aapt:attr>
+    <target android:name="square">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="400"
+                android:propertyName="fillColor"
+                android:valueFrom="#FFFF0000"
+                android:valueTo="#FF0000FF"
+                android:valueType="colorType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -26,8 +26,11 @@ internal class Piece(val left: Float, val top: Float, val right: Float, val bott
     /** A drawing made in code (rule 12). */
     var vector: Map<String, Any?>? = null
 
-    /** A picture, whose pixels are never read (rule 14). */
+    /** A picture, whose pixels are never read (rule 14), unless it is a small vector drawable in one color. */
     var picture = false
+
+    /** The PNG `data:` URL of a picture that is a small vector drawable in one color (feature spec 005, rule 11). */
+    var src: String? = null
 
     val width get() = right - left
     val height get() = bottom - top
@@ -36,11 +39,13 @@ internal class Piece(val left: Float, val top: Float, val right: Float, val bott
 /**
  * Reads what a drawable shows, without pixels (feature spec 007, rules 10 to 14).
  *
- * A drawable made of other drawables is opened and read part by part. A picture is never drawn.
- * Every other drawable draws into the recorder's own canvas, which writes each call down and
- * draws nothing: one plain box becomes style, and anything else a drawing. Main thread only.
+ * A drawable made of other drawables is opened and read part by part. A picture never draws
+ * into the canvas: [icons] draws a copy of a small vector drawable to see whether it is one color
+ * (feature spec 005, rules 11 to 13), and every other picture is not drawn at all. Every other
+ * drawable draws into the recorder's own canvas, which writes each call down and draws nothing:
+ * one plain box becomes style, and anything else a drawing. Main thread only.
  */
-internal class DrawableReader(private val density: Float) {
+internal class DrawableReader(private val density: Float, private val icons: OneColorPictures? = null) {
     private val canvas = RecordingCanvas(PlatformPaths)
     private val kinds = HashMap<Class<*>, Int>()
     private val wrapped = HashMap<Class<*>, Method?>()
@@ -60,20 +65,36 @@ internal class DrawableReader(private val density: Float) {
     var incomplete = false
         private set
 
+    /** Whether the drawable being read may hold a picture recorded with its pixels, and how the view draws it. */
+    private var inline = false
+    private var scaleX = 1f
+    private var scaleY = 1f
+    private var tint: Any? = null
+
     /**
      * Adds what [drawable] shows to [out], from back to front. A picture is added only when
      * [pictures] is set: as a background it is left out, and where it is what a view shows it is
      * an empty image (rule 14).
+     *
+     * With [inline], a vector drawable that is small and drawn in one color is a picture with its
+     * PNG, wherever it is (feature spec 005, rules 11 and 16): [inline] is false in a masked view.
+     * The view draws the drawable scaled by [scaleX] and [scaleY], which gives its size as drawn,
+     * and gives it [tint], where the view says which.
      */
-    fun read(drawable: Drawable, out: MutableList<Piece>, pictures: Boolean) {
+    fun read(drawable: Drawable, out: MutableList<Piece>, pictures: Boolean, inline: Boolean = false, scaleX: Float = 1f, scaleY: Float = 1f, tint: Any? = null) {
         leftOut = false
         incomplete = false
+        this.inline = inline && icons?.on == true
+        this.scaleX = scaleX
+        this.scaleY = scaleY
+        this.tint = tint
         try {
             open(drawable, out, pictures, 0)
         } catch (_: Throwable) {
             // A drawable that fails is recorded as far as it was read.
             incomplete = true
         }
+        this.tint = null
     }
 
     private fun open(drawable: Drawable, out: MutableList<Piece>, pictures: Boolean, depth: Int) {
@@ -84,9 +105,19 @@ internal class DrawableReader(private val density: Float) {
             return
         }
         val kind = kindOf(drawable)
-        if (kind == PICTURE || (kind == CHANGES_CHILD && holdsPicture(drawable, 0))) incomplete = true
+        if (kind == CHANGES_CHILD && holdsPicture(drawable, 0)) incomplete = true
         when (kind) {
-            PICTURE -> if (pictures) picture(bounds, out)
+            PICTURE -> {
+                // A small vector drawable in one color is recorded with its pixels (feature spec 005, rule 11).
+                // Any other picture is never drawn.
+                val src = if (inline) icons?.dataUrl(drawable, bounds.width() * scaleX, bounds.height() * scaleY, tint) else null
+                if (src != null) {
+                    picture(bounds, out).src = src
+                } else {
+                    incomplete = true
+                    if (pictures) picture(bounds, out)
+                }
+            }
             RIPPLE -> {
                 // The layers a ripple shows at rest. Its mask only shapes the ripple, which is not recorded.
                 val layers = drawable as RippleDrawable
@@ -114,8 +145,11 @@ internal class DrawableReader(private val density: Float) {
         }
     }
 
-    private fun picture(bounds: Rect, out: MutableList<Piece>) {
-        out.add(Piece(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat()).also { it.picture = true })
+    private fun picture(bounds: Rect, out: MutableList<Piece>): Piece {
+        val piece = Piece(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat())
+        piece.picture = true
+        out.add(piece)
+        return piece
     }
 
     /** A color drawable is a box of one color. It needs no canvas. */
@@ -385,7 +419,8 @@ internal class DrawableReader(private val density: Float) {
         /**
          * The drawables that are pictures (rule 14), by class name: some are newer than the oldest
          * Android the recorder runs on, and AndroidX's come with the app. Android gives an app no
-         * path of a vector drawable, and drawing one would make it paint itself into a bitmap.
+         * path of a vector drawable, and drawing one would make it paint itself into a bitmap:
+         * only [OneColorPictures] draws one, a copy, into a bitmap of its own.
          */
         val PICTURES = setOf(
             "android.graphics.drawable.BitmapDrawable",

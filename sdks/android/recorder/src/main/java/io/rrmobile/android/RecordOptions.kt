@@ -43,6 +43,13 @@ class RecordOptions(
     val sampling: Sampling = Sampling(),
     /** Where `emit` is called. Android's own option; the default is the recorder's background thread. */
     val emitExecutor: Executor? = null,
+    /**
+     * A vector drawable in an Android View that is drawn in one color, and is no larger than
+     * this many dp on either side, is recorded with its pixels, as most icons are
+     * (specs/features/005-small-one-color-pictures.md). `0` records no picture with its pixels.
+     * Compose's icons are recorded by their paths and do not need it.
+     */
+    val inlineIconSize: Int = 36,
 ) {
     /** A copy of these options with some of them changed. */
     @Suppress("LongParameterList")
@@ -64,10 +71,11 @@ class RecordOptions(
         includePii: Boolean = this.includePii,
         sampling: Sampling = this.sampling,
         emitExecutor: Executor? = this.emitExecutor,
+        inlineIconSize: Int = this.inlineIconSize,
     ): RecordOptions = RecordOptions(
         plugins, errorHandler, checkoutEveryNth, checkoutEveryNms, maskAllInputs, maskInputOptions, maskInputFn, maskTextFn,
         maskTextKeywords, maskTextPatterns, blockSelector, ignoreSelector, maskTextSelector, transformImageUrlFn, includePii,
-        sampling, emitExecutor,
+        sampling, emitExecutor, inlineIconSize,
     )
 
     companion object {

@@ -238,8 +238,12 @@ class ViewsInputTest : ViewsRecorderTest() {
             )
         }
         val all = recorded("views-spinner", RecordOptions(maskAllInputs = false))
-        val size = all.tagged("size")
-        assertEquals("input", size["type"])
+        // The arrow of its background is a small vector drawable in one color, recorded with its
+        // pixels (feature spec 005, rule 16): the spinner is a view that holds it and the input.
+        val spinnerView = all.tagged("size")
+        assertEquals("view", spinnerView["type"])
+        assertTrue(children(spinnerView).any { it["type"] == "image" && (it["src"] as? String)?.startsWith("data:image/png;base64,") == true })
+        val size = flatten(spinnerView).single { it["type"] == "input" }
         assertEquals("select", size["inputType"])
         assertEquals("Medium", size["value"])
         // The views of the item it shows are not recorded.

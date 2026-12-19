@@ -174,17 +174,26 @@ internal class ViewReading(
     }
 
     /**
+     * Whether a picture of this view may be recorded with its pixels: not in a masked view
+     * (feature spec 005, rule 11). Inside a blocked view nothing is read.
+     */
+    val inline: Boolean get() = scope != Wireframe.MASK_ALWAYS
+
+    /**
      * Reads [drawable] and adds what it shows to [out] as parts of [view], from back to front
      * (feature spec 007, rules 11 to 14): a plain box as a `view` with its style, a drawing as an
-     * image with `vector`, and, with [pictures], a picture as an image with neither.
+     * image with `vector`, a small vector drawable in one color as an image with its PNG
+     * (feature spec 005, rule 16), and, with [pictures], any other picture as an image with
+     * neither.
      *
      * The drawable's own space is moved by ([dx], [dy]) pixels and scaled by [scaleX] and [scaleY]
      * to where the view draws it. The parts get the slots from [slot] on, at most [most] of them.
-     * True when the drawable drew something and nothing of it could be recorded.
+     * [tint] is the tint the view gives the drawable, where it has one. True when the drawable
+     * drew something and nothing of it could be recorded.
      */
-    fun drawable(view: View, drawable: Drawable, pictures: Boolean, slot: Int, most: Int, dx: Float, dy: Float, scaleX: Float, scaleY: Float, out: MutableList<Wireframe>): Boolean {
+    fun drawable(view: View, drawable: Drawable, pictures: Boolean, slot: Int, most: Int, dx: Float, dy: Float, scaleX: Float, scaleY: Float, out: MutableList<Wireframe>, tint: Any? = null): Boolean {
         pieces.clear()
-        drawables.read(drawable, pieces, pictures)
+        drawables.read(drawable, pieces, pictures, inline, scaleX, scaleY, tint)
         for (index in 0 until minOf(pieces.size, most)) {
             val piece = pieces[index]
             val left = dx + piece.left * scaleX
@@ -198,6 +207,10 @@ internal class ViewReading(
                 part.drawn = true
                 // The drawing is stretched to the box it is drawn in.
                 if (scaleX != scaleY) part.put("fit", "fill")
+            } else if (piece.src != null) {
+                // The PNG was made as large as the picture is drawn: the box is its place.
+                part.put("src", piece.src)
+                part.put("fit", "fill")
             }
             out.add(part)
         }
@@ -215,15 +228,15 @@ internal class ViewReading(
      * nothing, and the replay draws a control of its own (feature spec 007, rule 25). What was
      * read is added to [out] either way.
      */
-    fun look(view: View, drawable: Drawable, slot: Int, most: Int, dx: Float, dy: Float, out: MutableList<Wireframe>): Boolean {
+    fun look(view: View, drawable: Drawable, slot: Int, most: Int, dx: Float, dy: Float, out: MutableList<Wireframe>, tint: Any? = null): Boolean {
         cut = false
         val from = out.size
-        drawable(view, drawable, true, slot, most, dx, dy, 1f, 1f, out)
+        drawable(view, drawable, true, slot, most, dx, dy, 1f, 1f, out, tint)
         if (cut || drawables.incomplete) return false
-        // A picture is an image with nothing in it.
+        // A picture is an image with nothing in it, unless it was recorded with its pixels.
         for (index in from until out.size) {
             val part = out[index]
-            if (part.type == Wireframe.TYPE_IMAGE && part.props?.get("vector") == null) return false
+            if (part.type == Wireframe.TYPE_IMAGE && part.props?.get("vector") == null && part.props?.get("src") == null) return false
         }
         return true
     }

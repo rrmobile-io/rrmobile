@@ -319,9 +319,10 @@ class ViewsTextTest : ViewsRecorderTest() {
         // A plain shape is style, where the view draws it: at the left, in the middle of the height.
         assertEquals("#00ff00", parts[0].style()["backgroundColor"])
         assertEquals(listOf(6f, 12f, 16f, 16f), listOf("x", "y", "width", "height").map { Math.round(parts[0].float(it)).toFloat() })
-        // A picture is an empty image of its size, at the right.
+        // A small vector drawable in one color is an image with its pixels, of its size, at the right
+        // (feature spec 005, rule 16).
         assertNull(parts[1]["vector"])
-        assertNull(parts[1]["src"])
+        assertTrue((parts[1]["src"] as String).startsWith("data:image/png;base64,"))
         assertEquals(listOf(142f, 14f, 12f, 12f), listOf("x", "y", "width", "height").map { Math.round(parts[1].float(it)).toFloat() })
         // The text sits between them.
         assertEquals("Between", parts[2]["text"])

@@ -23,7 +23,13 @@ import java.util.WeakHashMap
  * own drawing code is read by a [ViewDrawingReader]. A Compose tree is read by the Compose walk,
  * which this class knows only as a [ComposeDoor] and makes only in an app that has Compose.
  */
-internal class TreeWalker(private val ids: IdRegistry, val density: Float, private val rules: PrivacyRules) : ViewWalk {
+internal class TreeWalker(
+    private val ids: IdRegistry,
+    val density: Float,
+    private val rules: PrivacyRules,
+    /** The option `inlineIconSize`: how large, in points, a picture recorded with its pixels may be (feature spec 005). */
+    inlineIconSize: Int = DEFAULT_ICON_SIZE,
+) : ViewWalk {
     /**
      * The recorded web views the last reading found, and whether each one is blocked. Its id is the
      * one its `web` wireframe has, and its page's events carry.
@@ -33,7 +39,10 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
     private val marks = ViewMarks()
     private val traits = ViewTraits()
     private val drawings = ViewDrawingReader(density)
-    private val reading = ViewReading(ids, density, rules, marks, DrawableReader(density), ViewTextReader(density), drawings, traits, webViews)
+
+    /** The PNGs of small one-color vector drawables (feature spec 005, rules 11 to 20). */
+    val pictures = OneColorPictures(density, inlineIconSize)
+    private val reading = ViewReading(ids, density, rules, marks, DrawableReader(density, pictures), ViewTextReader(density), drawings, traits, webViews)
 
     /**
      * Which toolkits the last reading recorded, for the meta event's `toolkit`: `views` when its
@@ -186,7 +195,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         val shown = ArrayList<Wireframe>()
         var leftOut = parts?.leftOut == true
         val background = view.background
-        if (background != null && reading.drawable(view, background, false, ViewSlots.BACKGROUND, ViewSlots.MOST_LAYERS, 0f, 0f, 1f, 1f, shown)) leftOut = true
+        if (background != null && reading.drawable(view, background, false, ViewSlots.BACKGROUND, ViewSlots.MOST_LAYERS, 0f, 0f, 1f, 1f, shown, view.backgroundTintList)) leftOut = true
         // A plain box that fills the view is the view's own style.
         val first = shown.firstOrNull()
         if (first != null && first.type == Wireframe.TYPE_VIEW && wireframe.type == Wireframe.TYPE_VIEW && fills(first.box, 0f, 0f, width.toFloat(), height.toFloat())) {
@@ -220,7 +229,7 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
         val after = shown.size
         parts?.over?.let(shown::addAll)
         val foreground = view.foreground
-        if (foreground != null && reading.drawable(view, foreground, false, ViewSlots.FOREGROUND, ViewSlots.MOST_LAYERS, 0f, 0f, 1f, 1f, shown)) leftOut = true
+        if (foreground != null && reading.drawable(view, foreground, false, ViewSlots.FOREGROUND, ViewSlots.MOST_LAYERS, 0f, 0f, 1f, 1f, shown, view.foregroundTintList)) leftOut = true
 
         // The drawing was made in the space of the view's content. Where the wireframe moves what
         // it holds by its scroll position, the drawing is put where the view shows it now.
@@ -523,14 +532,17 @@ internal class TreeWalker(private val ids: IdRegistry, val density: Float, priva
 
     private fun round3(value: Float): Float = Math.round(value * 1000f) / 1000f
 
-    private companion object {
+    companion object {
         /** How far apart, in pixels, two edges may be and still count as the same. */
-        const val EDGE = 0.75f
-        const val SCROLLS = ViewTraits.SCROLLS_DOWN or ViewTraits.SCROLLS_ACROSS
+        private const val EDGE = 0.75f
+        private const val SCROLLS = ViewTraits.SCROLLS_DOWN or ViewTraits.SCROLLS_ACROSS
 
-        const val TOOLKIT_VIEWS = "views"
-        const val TOOLKIT_COMPOSE = "compose"
-        const val TOOLKIT_BOTH = "compose+views"
+        private const val TOOLKIT_VIEWS = "views"
+        private const val TOOLKIT_COMPOSE = "compose"
+        private const val TOOLKIT_BOTH = "compose+views"
+
+        /** The default of the option `inlineIconSize`, in points. */
+        const val DEFAULT_ICON_SIZE = 36
     }
 }
 
