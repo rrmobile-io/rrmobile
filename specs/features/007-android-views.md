@@ -53,6 +53,7 @@ photo.rrImageUrl(product.imageUrl)
 ## What a replay shows
 
 - Layouts, texts with their spans and line breaks, buttons, cards, bars and lists, in the app's colors and shapes.
+- Paragraphs with their indents, alignment and line height, and the dots of bullets and the bars of quotes.
 - Inputs with their kind and their value, masked by default. A password input is always masked.
 - Checkboxes, radio buttons, switches, sliders and progress indicators as controls. Material's slider and progress indicators look as they did on the device, and so do controls whose marks are small icons in one color.
 - Icons that are vector drawables in one color, up to 36 points, in their colors ([Small one-color pictures](/features/005-small-one-color-pictures)).
@@ -73,6 +74,7 @@ photo.rrImageUrl(product.imageUrl)
 - A picture that is bundled in the app, such as a PNG, is an empty image box, as in Compose. So is a picture background, such as the line under an AppCompat `EditText`.
 - A control with a part that cannot be recorded, such as a switch whose thumb is a picture in several colors, is drawn by the replay itself, in the right place and state.
 - Text that a view draws in code is left out.
+- What an app's own paragraph span draws beside a text is left out; the room it takes is kept. Superscript and subscript letters replay at their size, on the line.
 - What a view draws over its children in code, such as the line under the selected tab of a `TabLayout`, and what sits in a view's overlay, such as a badge, are not recorded.
 - The dimming behind a dialog is not recorded.
 - A font that is not one of the system's families replays in the default font.

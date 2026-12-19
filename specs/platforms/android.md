@@ -242,6 +242,7 @@ A background, a foreground, a compound drawable of a text and the parts of a con
 3. Spans come from the text's character styles (`CharacterStyle`), whatever their class: the text is cut where they change, and each piece that differs from the whole is a span with what differs. A piece under a `ClickableSpan` has `link`.
 4. A span that draws in place of letters (`ReplacementSpan`, such as `ImageSpan`) is an [inline box](/format/wireframes#inline-content).
 5. Compound drawables are recorded where the view draws them. A hint that shows because the text is empty is a text in the hint's color.
+6. A text with a paragraph style that places, aligns or spaces its lines (a `LeadingMarginSpan` such as `BulletSpan`, `QuoteSpan` or `LeadingMarginSpan.Standard`, an `AlignmentSpan` or a `LineHeightSpan`) is a `view` in the box of its letters that holds a text for each paragraph, where the layout put its lines, with its own alignment and line height. A paragraph whose first lines start at another place than the rest is two texts. The dot of a `BulletSpan` and the stripe of a `QuoteSpan` are `view`s in their color, where Android draws them. A margin span of any other class takes its room, and what it draws is not recorded. Every paragraph is masked as the whole text would be.
 
 #### Inputs of a view
 
@@ -345,7 +346,8 @@ searchField.rrIgnore()
 - What a view draws over its children in code, such as the line under the selected tab of a `TabLayout`, and what is drawn in a view's overlay, such as a Material badge.
 - The colors of a gradient that is not a `GradientDrawable`'s.
 - The dimming behind a dialog, which the system draws.
-- A paragraph style of a text, such as a bullet or a quote line.
+- What an app's own paragraph span draws beside a text (its room is recorded), a tab stop and a line background.
+- Superscript and subscript letters are recorded at their size, on the line.
 - Fragments as screen names: a screen's name is the activity's, or the one `setScreenName` gives.
 
 ### Markers
