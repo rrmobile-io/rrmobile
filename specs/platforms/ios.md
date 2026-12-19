@@ -639,7 +639,7 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 
 1. The SDK is one Swift package, added from this repo, `https://github.com/rrmobile-io/rrmobile`, with Swift Package Manager. Its identity is `rrmobile`. It is not published to CocoaPods.
 2. A release is a plain version tag on `main`. Each release also has the two XCFrameworks on its GitHub release, built for iOS devices and the simulator, for distribution. They are not signed.
-3. The recorder and the uploader have one version number and are released together. The first version is `0.1.0`. It is not released yet: it waits for the device check ([open question 1](/open-questions)).
+3. The recorder and the uploader have one version number and are released together. The first version, `0.1.0`, was released on 2026-12-19, before the device check ([open question 1](/open-questions)), which is still to be done.
 4. An app whose own type has the name of one of the SDK's names the SDK's by its module, such as `RRMobileRecorder.Event`.
 5. The example app uses the SDK by local path, never a published version.
 

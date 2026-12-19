@@ -1,14 +1,15 @@
 ---
 title: Record on Android
+sidebarTitle: Record
 description: Start recording in an Android app, send the recordings to a backend, name screens, add events, keep private data out, and record images and web pages.
 status: accepted
-order: 3
+order: 2
 ---
 
 # Record on Android
 
 ::: warning Pending
-The Android SDK is not published yet. To use it now, see [Until it is published](/guide/install#until-it-is-published). The code below leaves the imports out: the recorder's types come from `io.rrmobile.android`, and the uploader's from `io.rrmobile.android.uploader`.
+The Android SDK is not published yet. To use it now, see [From a copy of the repo](/guide/android/install#from-a-copy-of-the-repo). The code below leaves the imports out: the recorder's types come from `io.rrmobile.android`, and the uploader's from `io.rrmobile.android.uploader`.
 :::
 
 ## Start recording

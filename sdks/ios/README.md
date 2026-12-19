@@ -155,7 +155,7 @@ A release is a plain version tag on `main`, such as `0.1.0` ([decision 0026](../
 
 The `ios-release` workflow then checks that the tag names the version in both places and points at a commit on `main`, runs the tests, builds the XCFrameworks and creates the tag's GitHub release with them, and with each zip's SHA-256 checksum in its notes. It needs no secret but GitHub's own token.
 
-The first release waits for the device check: the reading shown on an iPhone, and the time a reading takes on the main thread measured in a release build there.
+0.1.0 was released on 2026-12-19, before the device check, which is still to be done ([open question 1](../../specs/open-questions.md)): the reading shown on an iPhone, and the time a reading takes on the main thread measured in a release build there.
 
 To build the XCFrameworks as a release does, with the Xcode the workflows use (26.6):
 

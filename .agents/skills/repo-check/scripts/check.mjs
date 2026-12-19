@@ -169,6 +169,8 @@ for (const file of specFiles) {
   const status = (fm.status || '').split(/\s/)[0]
   if (fm.status && !STATUSES.has(status))
     error(file, `Unknown status "${fm.status}". Use draft, accepted, implemented or deprecated.`)
+  if (fm.internal !== undefined && fm.internal !== 'true')
+    error(file, `"internal" is either "true" or left out, not "${fm.internal}".`)
 }
 
 // -------------------------------------------------------------- 3. links ---
@@ -308,18 +310,21 @@ if (exists('AGENTS.md')) {
   }
 }
 
-if (exists('specs/index.md')) {
-  const home = read('specs/index.md')
+// The sections table is on the internal page "How to read these specs" (decision 0027).
+const readingPage = 'specs/reading-the-specs.md'
+if (!exists(readingPage)) error(readingPage, 'Missing the page "How to read these specs", which lists every section.')
+else {
+  const home = read(readingPage)
   const sections = new Set()
   for (const file of pages.keys()) {
     const rel = file.replace(/^specs\//, '')
-    if (rel === 'index.md' || path.posix.basename(rel).startsWith('_')) continue
+    if (rel === 'index.md' || rel === 'reading-the-specs.md' || path.posix.basename(rel).startsWith('_')) continue
     const top = rel.split('/')[0]
     sections.add(rel.includes('/') ? `/${top}/` : `/${top.replace(/\.md$/, '')}`)
   }
   for (const section of sections) {
     const linked = section.endsWith('/') ? home.includes(`(${section}`) : home.includes(`(${section})`)
-    if (!linked) error('specs/index.md', `The "How to read these specs" table does not link to ${section}.`)
+    if (!linked) error(readingPage, `The sections table does not link to ${section}.`)
   }
 }
 

@@ -2,23 +2,29 @@
 title: Replay
 description: Where the recordings go, and how the converter and rrweb's player replay them, after the fact and live.
 status: accepted
-order: 4
+order: 1
 ---
 
 # Replay
 
 A recording is a list of events in rrmobile's wireframe format. To watch it, the converter turns the events into rrweb events, and rrweb's own player plays them.
 
+The converter is a TypeScript library with no dependencies, for the browser and Node. It is the npm package `@rrmobile/converter`:
+
+```sh
+npm install @rrmobile/converter
+```
+
 ::: warning Pending
-The converter is not published yet. Its name is pending, with `@rrmobile/converter` as the working name, and until then it is used from source in `sdks/converter`. See [Install](/guide/install#converter).
+The converter's first version, 0.1.0, is to be published to npm. Until then, use it from source in `sdks/converter` in a copy of the repo.
 :::
 
 ## Where recordings go
 
 rrmobile runs no service of its own: the recordings go to your backend.
 
-- The **uploader** sends them to its `serverUrl`, with the protocol of rrweb Cloud that rrweb's `@rrweb/browser-client` uses. Your backend stores each recording's events under its recording ID. See [Start recording](/guide/android#start-recording).
-- With the **recorder alone**, the app gets every event and sends it however it likes. See [Record without the uploader](/guide/android#record-without-the-uploader).
+- The **uploader** sends them to its `serverUrl`, with the protocol of rrweb Cloud that rrweb's `@rrweb/browser-client` uses. Your backend stores each recording's events under its recording ID. See Start recording on [Android](/guide/android/record#start-recording) and [iOS](/guide/ios/record#start-recording).
+- With the **recorder alone**, the app gets every event and sends it however it likes. See Record without the uploader on [Android](/guide/android/record#record-without-the-uploader) and [iOS](/guide/ios/record#record-without-the-uploader).
 
 ## Play a recording
 

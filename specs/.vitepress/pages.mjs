@@ -9,6 +9,8 @@ import path from 'node:path'
 const GROUPS = [
   ['', 'Overview'],
   ['guide', 'Getting started'],
+  ['guide/android', 'Android'],
+  ['guide/ios', 'iOS'],
   ['features', 'Features'],
   ['architecture', 'Architecture'],
   ['architecture/decisions', 'Decisions'],
@@ -19,7 +21,8 @@ const GROUPS = [
 ]
 
 // Directories whose pages are internal: in the repo and the local preview, never published,
-// whatever their status (decision 0022).
+// whatever their status (decision 0022). A page elsewhere is internal with `internal: true`
+// in its frontmatter (decision 0027).
 const INTERNAL = ['architecture/decisions']
 
 /** Reads top-level `key: value` pairs from a page's frontmatter. */
@@ -55,11 +58,14 @@ export function scanPages(srcDir) {
           rel,
           dir,
           title: fm.title || rel,
+          // A shorter name for the sidebar, where the group already says what the page is about.
+          sidebarTitle: fm.sidebarTitle || fm.title || rel,
           status,
           order: isIndex ? 0 : Number(fm.order) || 100,
           isTemplate: entry.name.startsWith('_'),
           isDraft: status === 'draft',
-          isInternal: INTERNAL.some((internal) => dir === internal || dir.startsWith(internal + '/')),
+          isInternal:
+            fm.internal === 'true' || INTERNAL.some((internal) => dir === internal || dir.startsWith(internal + '/')),
         })
       }
     }
@@ -92,7 +98,11 @@ export function buildSidebar(pages, isBuild) {
       items: visible
         .filter((p) => p.dir === dir)
         .map((p) => ({
-          text: p.isDraft ? `${p.title} (draft)` : p.title,
+          // A group of internal pages says so once; an internal page in another group says so itself.
+          text:
+            p.sidebarTitle +
+            (p.isDraft ? ' (draft)' : '') +
+            (p.isInternal && !INTERNAL.includes(dir) ? ' (internal)' : ''),
           link: linkFor(p.rel),
         })),
     }))

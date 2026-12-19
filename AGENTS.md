@@ -25,7 +25,7 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 - Each SDK builds with its platform's own tool: Gradle, Swift Package Manager, Flutter, pnpm. Do not add Turborepo, Nx, Bazel or wrapper `package.json` files around native projects.
 - The iOS `Package.swift` lives at the repo root. Plain version tags such as `1.2.0` are iOS releases; every other component uses a prefixed tag such as `android-v1.2.0`. Never create or push a tag unless asked.
 - Example apps live in `apps/` and follow `apps/README.md`. An app uses its SDK from `sdks/` by local path and never contains SDK logic.
-- `apps/website` is the public site at www.rrmobile.io, not an example app. It links only to published spec pages: accepted, and not decisions.
+- `apps/website` is the public site at www.rrmobile.io, not an example app. It links only to published spec pages: accepted, and not internal, like the decisions.
 - `apps/collector-service` is an internal tool, not an example app. It receives recordings, runs the converter from `sdks/converter` and shows them in an admin UI. No SDK may depend on the service.
 - Plans, task lists, research and notes are not kept in this repo. Never add them, in `specs/` or in a folder of their own; ask the project owner where they go.
 - Only the project owner changes a spec's `status` from `draft` to `accepted`.
@@ -60,7 +60,7 @@ sdks/           android/  ios/  flutter/  react-native/  and converter/ (wirefra
 apps/           example apps for testing the SDKs, one folder per platform or <platform>-<variant>, plus collector-service/ and website/
 .agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/security-review checks every commit, skills/rrweb-sync follows rrweb releases
 .githooks/      local git hooks that format Markdown and run the repo check: pre-commit, post-commit, pre-push
-.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, the rrweb check once a week, deploys the website, publishes the Android SDK on an android-v tag, tests the iOS SDK, and builds its XCFrameworks for a GitHub release on a plain version tag
+.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, the rrweb check once a week, deploys the website, publishes the Android SDK on an android-v tag, tests the iOS SDK, builds its XCFrameworks for a GitHub release on a plain version tag, and stages the converter on npm on a converter-v tag
 ```
 
 ## Commands
@@ -68,11 +68,11 @@ apps/           example apps for testing the SDKs, one folder per platform or <p
 - This repo uses pnpm. Do not use npm or yarn, and do not commit a `package-lock.json` or `yarn.lock`. pnpm installs no version published less than a day ago (`minimumReleaseAge` in `pnpm-workspace.yaml`); wait a day for a new release rather than lowering it.
 - In a fresh clone, or right after `git init`, turn the git hooks on before your first commit: `git config core.hooksPath .githooks`. `pnpm install` also does this. Git does not do it by itself, and until it is done no commit is checked.
 - `pnpm install` once, then `pnpm docs:dev` to preview the spec site with drafts included.
-- `pnpm docs:build` builds the publishable site. Pages with `status: draft` and the decisions in `specs/architecture/decisions/` are left out.
+- `pnpm docs:build` builds the publishable site. Pages with `status: draft`, the decisions in `specs/architecture/decisions/` and pages marked `internal: true` are left out.
 - `pnpm format` formats all Markdown files with Prettier; `pnpm format:check` only reports them.
 - `pnpm rrweb:check` compares `specs/api/rrweb-parity.md` with rrweb's recording interface and reports a newer rrweb release. It needs network access.
 - Android SDK, from `sdks/android`, with Android Studio's JDK as `JAVA_HOME`: `./gradlew :recorder:assembleDebug` builds it, `./gradlew :recorder:testDebugUnitTest` runs the unit tests, and `./gradlew :recorder:connectedDebugAndroidTest` runs the instrumented tests on every connected device or emulator. The uploader is the module `:uploader`, with the same three tasks. `./gradlew publishToMavenLocal -PsignAllPublications=false` builds both artifacts as they would be published; `sdks/android/README.md` says how a release is made.
-- Converter: `pnpm --filter @rrmobile/converter test` runs its tests and `pnpm --filter @rrmobile/converter typecheck` checks its types.
+- Converter: `pnpm --filter @rrmobile/converter test` runs its tests and `pnpm --filter @rrmobile/converter typecheck` checks its types. `pnpm pack` in `sdks/converter` builds the package as it is published; `sdks/converter/README.md` says how a release is made.
 - Collector service: `pnpm --filter collector-service dev` starts it at `http://localhost:4100`, and `pnpm --filter collector-service sample` sends it a made-up recording. `apps/collector-service/README.md` has the rest.
 - Website: `pnpm --filter website dev` starts it at `http://localhost:4200`, `pnpm --filter website build:pages` builds what GitHub Pages serves, the spec site under `/docs` included, and checks its links, and `pnpm --filter website preview` serves that build at `http://localhost:4300`. `apps/website/README.md` has the rest.
 - iOS SDK, from the repo root, with Xcode: `xcodebuild -scheme rrmobile-Package -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build` builds it, and the same command with `test` in place of `build` runs the unit tests in that simulator. The recorder is the product `RRMobileRecorder` and the uploader the second product of the same package, `RRMobileUploader`; the scheme builds and tests both. `sdks/ios/scripts/test.sh` runs the unit tests on an iPhone simulator, as CI does, and `sdks/ios/scripts/build-xcframeworks.sh` builds the XCFrameworks, as a release does. `sdks/ios/README.md` has the rest, and how a release is made.
