@@ -24,7 +24,7 @@ The Android SDK is built first. It proves the [wireframe format](/format/) and t
 ## Rules
 
 1. The SDK MUST NOT share code with any other SDK.
-2. The SDK MUST NOT capture screenshots or bitmaps.
+2. The SDK MUST NOT capture screenshots or bitmaps. The one exception is a small vector drawable in one color in an Android View: the SDK draws a copy of it into a bitmap of its own and records it with its pixels ([Drawables](#drawables)).
 3. The public API SHOULD follow Kotlin conventions: coroutines and Flow for async work.
 
 ## Kotlin API
@@ -229,7 +229,11 @@ A background, a foreground, a compound drawable of a text and the parts of a con
 2. Any other drawable that draws shapes is an image with [`vector`](/format/wireframes#drawings), in the drawable's bounds.
 3. A drawable made of others (a layer list, an inset, a state list, a ripple) is read part by part: the state that is showing of a state list, the layers of a ripple without its mask.
 4. A tint that fills a shape with one color (`SRC_IN` or `SRC_ATOP`) is recorded as that color.
-5. A picture (a bitmap, a nine-patch, a vector drawable, an animated vector drawable) is never read: see [What Views do not give](#what-views-do-not-give).
+5. A picture (a bitmap, a nine-patch, a vector drawable, an animated vector drawable) is never drawn into that canvas: see [What Views do not give](#what-views-do-not-give).
+6. A vector drawable (`VectorDrawable`, `AnimatedVectorDrawable`, and AndroidX's `VectorDrawableCompat` and `AnimatedVectorDrawableCompat`, not a class that extends one) that is drawn in one color and no larger than `inlineIconSize` points on either side is recorded with its pixels ([Small one-color pictures](/features/005-small-one-color-pictures)). The SDK draws a copy of that one drawable, which its constant state makes, with the drawable's state, level, transparency, layout direction, color filter and tint, into a bitmap of its own, as large as the view draws it. When every pixel that is not fully transparent has the same color, the bitmap is the PNG of an image's `src`; otherwise it is thrown away. The app's drawable is never drawn, sized or tinted. It is never done inside a masked or a blocked view.
+7. Such a picture is recorded wherever a view shows a drawable: in an `ImageView`, beside a text, in an `ImageSpan`, as a background or a foreground, in a layer list, a state list or an inset on its own, and as a part of a control. Inside a drawable that changes how it draws, such as a clip, scale, rotate or transition drawable, it is not. Every other picture, a bitmap above all, is never read, whatever its size and tint.
+8. A drawable is drawn once for each look: its size, state, level, transparency, color filter and the tint its view gives it. Drawables that show the same, such as one icon in many rows, share one PNG. Android does not say what tint a drawable has, so a tint set on the drawable itself, and not through its view, is seen when another part of its look changes, or at a full snapshot that `takeFullSnapshot` asks for. An animated vector drawable is drawn once while it runs, and shows what it showed when it started; at rest it is drawn at every reading.
+9. `RecordOptions.inlineIconSize` is an `Int` of points. Its default is `36`, as on [iOS](/platforms/ios#images). `0` records no picture with its pixels. A value below 0 is reported to `errorHandler`, and the default is used. It holds for Android Views only: Compose's icons are recorded by their paths.
 
 #### Text of a view
 
@@ -270,14 +274,14 @@ A control is found by its class:
 | `slider`   | A `SeekBar` or another `AbsSeekBar` whose value the user can set, or Material's `Slider`                           |
 | `progress` | Any other `ProgressBar`, and a `RatingBar` that only shows a rating. `shape` is `circular` when it is about square |
 
-1. A control holds what it shows ([feature 002](/features/002-controls-as-they-look)): its button, track and thumb drawables and what it draws in code. When a part of it cannot be read, such as a thumb that is a vector drawable, the control holds nothing and the replay draws a control of its own.
+1. A control holds what it shows ([feature 002](/features/002-controls-as-they-look)): its button, track and thumb drawables and what it draws in code. A small vector drawable in one color, such as most check marks, is read as an image with its PNG. When a part of it cannot be read, such as a thumb that is a vector drawable in two colors, the control holds nothing and the replay draws a control of its own.
 2. A control with a label, such as a `CheckBox` with a text, stays a `view` that holds the control, in the box of its button, and the text.
 3. A progress indicator keeps a still frame, as in Compose. A view that is not enabled has `disabled: true`.
 
 #### Images of a view
 
 1. An `ImageView` is an image in the box where the picture is drawn: where its scale type puts the drawable, inside the padding, with `fit: "fill"`. When the picture is larger than the view shows, the box is the part the view shows and `fit` is `cover`.
-2. `src` is the URL of the image URL marker, `imageView.rrImageUrl(url)`. With no marker, a drawable that draws shapes is recorded as a drawable, and a picture is an image with no `src`.
+2. `src` is the URL of the image URL marker, `imageView.rrImageUrl(url)`. With no marker, a drawable that draws shapes is recorded as a drawable, a small vector drawable in one color has its PNG as `src` ([Drawables](#drawables), rule 6), and any other picture is an image with no `src`.
 
 #### Drawing code of a view
 
@@ -336,7 +340,7 @@ searchField.rrIgnore()
 
 #### What Views do not give
 
-- The paths of a vector drawable. Android keeps them from apps, so a vector icon in a View is an image box with nothing in it.
+- The paths of a vector drawable. Android keeps them from apps. A small one in one color is recorded with its pixels ([Drawables](#drawables), rule 6); any other vector icon in a View is an image box with nothing in it.
 - A picture as a background, such as a nine-patch.
 - What a view draws over its children in code, such as the line under the selected tab of a `TabLayout`, and what is drawn in a view's overlay, such as a Material badge.
 - The colors of a gradient that is not a `GradientDrawable`'s.
@@ -526,7 +530,6 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 ## To be decided
 
 - Minimum Compose version. The SDK is built against Compose 1.13, and its tests pass with 1.10 and 1.12. It does not compile against 1.9 or older without changes. The published artifacts no longer depend on Compose ([Android Views](#the-recorder-and-the-toolkits)), so they do not move an app to another Compose release. The project owner chooses the minimum.
-- Whether a small one-color picture in a View, such as a vector icon, is recorded with its pixels as on iOS. Android gives an app no path of a vector drawable ([What Views do not give](#what-views-do-not-give)).
 - The performance budget ([open question 5](/open-questions)).
 - Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 7](/open-questions).
 - How the Coil module reads the URL from `AsyncImage`.

@@ -21,7 +21,7 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 - The SDK API follows rrweb's `record` API. When you add or change an option, method or event, update `specs/api/rrweb-parity.md` in the same change, and follow `.agents/skills/rrweb-sync/SKILL.md` when rrweb publishes a new release.
 - The SDKs share no code. Never import from one SDK into another. The one exception is `sdks/react-native`, which depends on the published Android and iOS SDKs.
 - The converter lives in `sdks/converter`, beside the SDKs. It is not an SDK: no SDK imports it, and it imports none.
-- SDKs never capture screenshots or bitmaps. The one exception is on iOS: a small one-color picture, such as most icons, is recorded with its pixels (`specs/feature-specs/005-small-one-color-pictures.md`).
+- SDKs never capture screenshots or bitmaps. The one exception is on iOS and in Android Views: a small one-color picture, such as most icons, is recorded with its pixels (`specs/feature-specs/005-small-one-color-pictures.md`).
 - Each SDK builds with its platform's own tool: Gradle, Swift Package Manager, Flutter, pnpm. Do not add Turborepo, Nx, Bazel or wrapper `package.json` files around native projects.
 - The iOS `Package.swift` lives at the repo root. Plain version tags such as `1.2.0` are iOS releases; every other component uses a prefixed tag such as `android-v1.2.0`. Never create or push a tag unless asked.
 - Example apps live in `apps/` and follow `apps/README.md`. An app uses its SDK from `sdks/` by local path and never contains SDK logic.

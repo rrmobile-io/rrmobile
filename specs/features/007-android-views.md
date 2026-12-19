@@ -17,7 +17,7 @@ A replay shows the screens an Android app builds with Views: XML layouts, AppCom
 4. **A view's own drawing code is recorded the same way:** a custom view's `onDraw`, Material's slider, the dividers of a list.
 5. **Compose inside Views, and Views inside Compose, are recorded in their place.** A `ComposeView` in a layout and an `AndroidView` in a composable are part of the same tree.
 
-No pixels are read at any step.
+No pixels are read at any step, with one exception: a small icon that is a vector drawable in one color is recorded with its pixels, as a PNG ([Small one-color pictures](/features/005-small-one-color-pictures)).
 
 ## Set it up
 
@@ -44,7 +44,7 @@ searchField.rrIgnore()
 
 A view's identifier, which selectors and keywords are matched against, is the name of its `android:id`: `card_number` above. `view.rrIdentifier("name")` gives it another one.
 
-The recorder never reads pixels, so it cannot know the address of a network image. Tell it:
+The recorder never reads the pixels of a picture loaded from the network, so it cannot know its address. Tell it:
 
 ```kotlin
 photo.rrImageUrl(product.imageUrl)
@@ -54,7 +54,8 @@ photo.rrImageUrl(product.imageUrl)
 
 - Layouts, texts with their spans and line breaks, buttons, cards, bars and lists, in the app's colors and shapes.
 - Inputs with their kind and their value, masked by default. A password input is always masked.
-- Checkboxes, radio buttons, switches, sliders and progress indicators as controls. Material's slider and progress indicators look as they did on the device.
+- Checkboxes, radio buttons, switches, sliders and progress indicators as controls. Material's slider and progress indicators look as they did on the device, and so do controls whose marks are small icons in one color.
+- Icons that are vector drawables in one color, up to 36 points, in their colors ([Small one-color pictures](/features/005-small-one-color-pictures)).
 - Dialogs, bottom sheets, menus and popups, each a window of its own.
 - Custom views and charts as their drawing, without text they draw in code.
 - The label of Material's text field and the title of a collapsing toolbar.
@@ -68,9 +69,9 @@ photo.rrImageUrl(product.imageUrl)
 
 ## Limits
 
-- An icon that is a vector drawable is an empty box. Android does not let an app read a vector drawable's paths.
+- An icon that is a vector drawable in several colors, or larger than `inlineIconSize`, is an empty box. Android does not let an app read a vector drawable's paths.
 - A picture that is bundled in the app, such as a PNG, is an empty image box, as in Compose. So is a picture background, such as the line under an AppCompat `EditText`.
-- A control whose parts are pictures, such as most checkboxes and switches, is drawn by the replay itself, in the right place and state.
+- A control with a part that cannot be recorded, such as a switch whose thumb is a picture in several colors, is drawn by the replay itself, in the right place and state.
 - Text that a view draws in code is left out.
 - What a view draws over its children in code, such as the line under the selected tab of a `TabLayout`, and what sits in a view's overlay, such as a badge, are not recorded.
 - The dimming behind a dialog is not recorded.

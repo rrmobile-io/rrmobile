@@ -32,11 +32,11 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
 ### Backgrounds and drawables
 
-10. What a drawable draws MUST be read without pixels, by running the drawable's drawing code into a canvas of the SDK's own that writes each call down and draws nothing ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 10). This holds for a view's background and foreground, and for every other drawable these rules name.
+10. What a drawable draws MUST be read without pixels, by running the drawable's drawing code into a canvas of the SDK's own that writes each call down and draws nothing ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 10). This holds for a view's background and foreground, and for every other drawable these rules name. The one exception is a small vector drawable in one color, which is recorded with its pixels ([feature spec 005](/feature-specs/005-small-one-color-pictures), rules 11 to 20).
 11. A drawable that draws one rectangle, rounded rectangle or oval that fills its bounds, with at most one outline along the same edge, is recorded as style: `backgroundColor`, `borderRadius`, `borderWidth` and `borderColor`. A `GradientDrawable` filled with a linear or radial gradient is recorded with `backgroundGradient`.
 12. Any other drawable that draws shapes is recorded as a [drawing made in code](/feature-specs/003-drawings-made-in-code): an image with `vector`, in the bounds of the drawable.
 13. A drawable made of other drawables (a layer list, an inset, a state list, a ripple and the like) is read part by part, each in its own bounds: the state that is showing of a state list, and the layers of a ripple without its mask.
-14. A drawable that is a picture (a bitmap, a nine-patch, a vector drawable, an animated vector drawable) MUST NOT be read for its pixels. Android gives an app no path of a vector drawable. As a view's background or foreground such a picture is left out. Where it is what the view shows (an `ImageView`, rule 27), a compound drawable (rule 19) or the drawable of an `ImageSpan` (rule 18) it is an image with no `src` and no `vector`. In a control it is a part that cannot be recorded (rule 25).
+14. A drawable that is a picture (a bitmap, a nine-patch, a vector drawable, an animated vector drawable) MUST NOT be drawn into the SDK's canvas. Android gives an app no path of a vector drawable. A vector drawable that is drawn in one color and no larger than `inlineIconSize` points is an image with its PNG as `src`, wherever it is ([feature spec 005](/feature-specs/005-small-one-color-pictures), rules 11 to 20); any other picture MUST NOT be read for its pixels. As a view's background or foreground such another picture is left out. Where it is what the view shows (an `ImageView`, rule 27), a compound drawable (rule 19) or the drawable of an `ImageSpan` (rule 18) it is an image with no `src` and no `vector`. In a control it is a part that cannot be recorded (rule 25).
 
 ### Text
 
@@ -44,7 +44,7 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 16. `lineBreaks` are where the device began each line. The text's style is the color, size, weight, slant, family, alignment, line height, letter spacing, underline, strike-through and shadow the view draws it with. The family is one of `sans-serif`, `serif`, `monospace` and `cursive` where the view's typeface is the system's font of that family, and is left out for any other font.
 17. Spans are recorded from the text's character styles. The text is cut where the styles change, and each piece that differs from the whole text is one span with what differs: color, background color, size, weight, slant, family, underline, strike-through and letter spacing. A piece under a `ClickableSpan` has `link`.
 18. A span that draws in place of letters (`ReplacementSpan`, such as `ImageSpan`) is an [inline box](/format/wireframes#inline-content) of the size the span takes, and its letters are one U+FFFC character. An `ImageSpan` holds its drawable, read by rules 11 to 14.
-19. A text's compound drawables (`drawableStart` and the others) are recorded where the view draws them, each by rules 11 to 14.
+19. A text's compound drawables (`drawableStart` and the others) are recorded where the view draws them, each by rules 11 to 14: a small vector drawable in one color is an image with its PNG.
 20. A hint that shows because the text is empty is a text with the hint's color, in the box the view's text would have. Android does not say where it broke the hint's lines, so `lineBreaks` is left out for a hint of several lines.
 
 ### Inputs
@@ -83,13 +83,13 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
     A `CheckedTextView` is not a control: it is recorded as the text it is.
 
-25. A control holds what it shows ([feature spec 002](/feature-specs/002-controls-as-they-look)): its button, track and thumb drawables and what it draws in code, by rules 10 to 14. A control with a label, such as a `CheckBox` with a text, stays a `view` that holds the control, in the box of its button drawable, and the text. When any part of what a control shows cannot be recorded, such as a thumb that is a vector drawable, the control holds nothing, and the replay draws a control of its own. So does a switch that shows a text on its thumb, a bar with tick marks, and a platform bar in a right-to-left layout, which Android may mirror without saying. A control whose whole view is the control, such as a `ToggleButton` or a checkable `Chip`, keeps the parts that were read.
+25. A control holds what it shows ([feature spec 002](/feature-specs/002-controls-as-they-look)): its button, track and thumb drawables and what it draws in code, by rules 10 to 14. A control with a label, such as a `CheckBox` with a text, stays a `view` that holds the control, in the box of its button drawable, and the text. A small vector drawable in one color, such as the check mark of most check boxes, is a part that is recorded, as an image with its PNG ([feature spec 005](/feature-specs/005-small-one-color-pictures)). When any part of what a control shows cannot be recorded, such as a thumb that is a vector drawable in two colors or larger than `inlineIconSize`, or a picture of another kind, the control holds nothing, and the replay draws a control of its own. So does a switch that shows a text on its thumb, a bar with tick marks, and a platform bar in a right-to-left layout, which Android may mirror without saying. A control whose whole view is the control, such as a `ToggleButton` or a checkable `Chip`, keeps the parts that were read.
 26. A progress indicator keeps a still frame, as in Compose ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)). Any view that is not enabled has `disabled`, a control or not.
 
 ### Images
 
 27. An `ImageView` is an image. Its box is where the picture is drawn: the place its scale type puts the drawable, inside the view's padding, with `fit: "fill"`. When the picture is larger than the view shows, the box is the part the view shows and `fit` is `cover`.
-28. `src` is the URL the [image URL marker](#markers-and-identifiers) gives. With no marker, a drawable that draws shapes is recorded by rules 11 and 12, and a picture is an image with no `src` and no `vector`.
+28. `src` is the URL the [image URL marker](#markers-and-identifiers) gives. With no marker, a drawable that draws shapes is recorded by rules 11 and 12, a small vector drawable in one color has its PNG as `src` ([feature spec 005](/feature-specs/005-small-one-color-pictures)), and any other picture is an image with no `src` and no `vector`.
 
 ### Drawing in code
 
@@ -150,7 +150,7 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
 ## Out of scope
 
-- The paths of a vector drawable. Android keeps them from apps, so an icon in a View is an empty image box. Whether such an icon is recorded with its pixels, as on iOS, is the project owner's decision ([decision 0023](/architecture/decisions/0023-small-one-color-pictures-on-ios), rule 6).
+- The paths of a vector drawable. Android keeps them from apps. A small one in one color is recorded with its pixels ([decision 0031](/architecture/decisions/0031-small-one-color-pictures-in-android-views), [feature spec 005](/feature-specs/005-small-one-color-pictures)); any other is an empty image box.
 - A module that reads an image's URL from an image library's views. The marker works with any library.
 - What is drawn in a view's overlay, such as a Material badge, and what a view draws over its children in code, such as the selected tab's line in a `TabLayout` or an edge glow.
 - A picture background, such as the nine-patch line under an AppCompat `EditText`.
@@ -173,7 +173,7 @@ Each check maps to a conformance scenario.
 - [ ] Given a `SeekBar`, the SDK emits a `slider` with its `value`, `min` and `max`. Given Material's `Slider`, the slider holds the drawing of its track and thumb.
 - [ ] Given a `ProgressBar` that shows no amount, the SDK emits a `progress` with no `value`, and after its first second sends no change while it turns.
 - [ ] Given an `ImageView` with a center-crop scale type and the image URL marker, the SDK emits an image with `src` and `fit: "cover"`.
-- [ ] Given an `ImageView` that shows a vector drawable, the SDK emits an image with no `src` and no `vector`.
+- [ ] Given an `ImageView` that shows a vector drawable in two colors, or one larger than `inlineIconSize`, the SDK emits an image with no `src` and no `vector`. Given one in one color at 24 points, the image has a PNG `data:` URL as `src` ([feature spec 005](/feature-specs/005-small-one-color-pictures)).
 - [ ] Given a view whose background is a shape with a solid color, a corner radius and a stroke, the SDK emits a `view` with `backgroundColor`, `borderRadius`, `borderWidth` and `borderColor`.
 - [ ] Given a `ScrollView`, the SDK emits a scrolling wireframe, and scrolling emits scroll events and no UI change.
 - [ ] Given a `RecyclerView`, the SDK emits a `view` with `clip` whose items are added, moved and removed as UI changes when it scrolls, and the dividers it draws for its items are a drawing.
