@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR-V02: a group of the ExpandableListView. The list draws its indicator in the room at the start. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scr_v02_group"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:paddingStart="48dp"
+    android:paddingEnd="16dp"
+    android:textAlignment="viewStart"
+    android:textAppearance="?attr/textAppearanceTitleSmall" />

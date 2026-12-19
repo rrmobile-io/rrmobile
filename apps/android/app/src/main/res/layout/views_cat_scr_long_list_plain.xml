@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR-01, first kind of row: one line of text. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scr_01_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:textAlignment="viewStart"
+    android:textAppearance="?attr/textAppearanceBodyLarge" />

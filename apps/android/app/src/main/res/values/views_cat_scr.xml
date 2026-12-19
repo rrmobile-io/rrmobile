@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the catalog section "Lists and scrolling" (SCR) adds of its own. -->
+<resources>
+
+    <!-- IDs of views that are made in code: the items of a list share one ID. -->
+    <item name="scr_03_block" type="id" />
+    <item name="scr_04_cell" type="id" />
+    <item name="scr_05_cell" type="id" />
+    <item name="scr_06_block" type="id" />
+    <item name="scr_12_block" type="id" />
+    <item name="scr_15_cell" type="id" />
+    <item name="scr_v01_header" type="id" />
+    <item name="scr_v01_footer" type="id" />
+    <item name="scr_v02_cell" type="id" />
+    <item name="scr_v06_card" type="id" />
+    <item name="scr_v08_card" type="id" />
+    <item name="scr_v08_stack_card" type="id" />
+
+    <!-- A row of buttons above a sample: they wrap when the line is full. -->
+    <style name="Widget.Rrmobile.Scr.Button" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">8dp</item>
+    </style>
+
+    <!-- A list in a frame: it fills the frame and scrolls inside it. -->
+    <style name="Widget.Rrmobile.Scr.List" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:clipToPadding">false</item>
+    </style>
+
+    <!-- The line between two rows of the section. -->
+    <style name="Widget.Rrmobile.Scr.RowDivider" parent="Widget.Material3.MaterialDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- The first line of a list row with two lines, and the quiet line under it. -->
+    <style name="Widget.Rrmobile.Scr.Headline" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Scr.Supporting" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+</resources>

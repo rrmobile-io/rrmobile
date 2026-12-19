@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One page of a pager, with room around its block: a page of the vertical pager, whose pages
+     are fragments, and a page of the first ViewPager. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="12dp">
+
+    <io.rrmobile.demo.views.catalog.components.BlockView
+        android:id="@+id/scr_page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

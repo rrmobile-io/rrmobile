@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR-11: a row that can be swiped away, as an outlined card. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scr_11_row"
+    style="@style/Widget.Material3.CardView.Outlined"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:id="@+id/scr_11_row_title"
+            style="@style/Widget.Rrmobile.Scr.Headline" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.Scr.Supporting"
+            android:text="Swipe either way" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
