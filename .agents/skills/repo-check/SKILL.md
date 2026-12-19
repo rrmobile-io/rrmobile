@@ -31,13 +31,13 @@ It checks:
 
 - nothing unexpected sits at the repo root, and no npm or yarn lockfile exists;
 - the git hooks are turned on in this clone;
-- every spec page is plain `.md` with `title`, `description` and a valid `status`;
+- every spec page is plain `.md` with `title`, `description` and a valid `status`, and `internal` is `true` where it is set;
 - every link in the specs, `AGENTS.md` and the READMEs points at something that exists;
 - decisions are named and numbered without gaps, carry a date, and are all listed in the decisions index;
 - feature specs are named and numbered correctly;
 - every SDK folder has a platform spec, and every platform spec has an SDK folder;
 - every app follows the naming rule or is a known service, has a README and is listed in `apps/README.md`;
-- `AGENTS.md` mentions every top-level folder, and the specs home page links to every section;
+- `AGENTS.md` mentions every top-level folder, and the internal page `specs/reading-the-specs.md` links to every section;
 - open questions are numbered without gaps;
 - no file git would commit holds a private key or a token in a known format (GitHub, AWS, Google, Stripe, Slack, npm, Anthropic, OpenAI). A made-up value that only looks like one may carry `repo-check: not a secret` on its line.
 

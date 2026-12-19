@@ -1,6 +1,6 @@
 ---
 title: "0026: The iOS SDK's names, and its releases"
-description: The iOS SDK is published from this repo with Swift Package Manager as the products RRMobileRecorder and RRMobileUploader, with prebuilt XCFrameworks on each GitHub release; its first version is 0.1.0, released once the reading is checked on a device.
+description: The iOS SDK is published from this repo with Swift Package Manager as the products RRMobileRecorder and RRMobileUploader, with prebuilt XCFrameworks on each GitHub release; its first version, 0.1.0, was released on 2026-12-19, before the reading was checked on a device.
 status: draft
 date: 2026-12-18
 ---
@@ -28,7 +28,7 @@ On 2026-12-18 the project owner chose the iOS SDK's names, where it is published
 5. A GitHub workflow builds the XCFrameworks when a plain version tag is pushed. It stops unless the tag names the version the SDK declares and points at a commit on `main`. It runs the unit tests, builds the frameworks and creates the GitHub release. It holds no secret but GitHub's own token, with the permission to write releases, pins every action to the commit of a release, and restores no build state from an earlier run.
 6. A second GitHub workflow runs the SDK's unit tests on a simulator and builds the XCFrameworks as a release does, for every pull request and every push to `main` that changes `sdks/ios`, `Package.swift` or the workflow. It can only read the repo and holds no secret.
 7. The first version is `0.1.0`. It is below 1.0 because v1 is not complete: the rules for an app's own UIKit screens are part of v1 ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)) and are not written yet. The guide tells apps to depend on it with `.upToNextMinor(from: "0.1.0")`, because Swift Package Manager's `from:` takes any later 0.x version, and a 0.x version may change the API.
-8. The first release waits for the device check ([open question 1](/open-questions)): the reading is shown on an iPhone, and the time a reading takes on the main thread is measured in a release build there. It does not wait for App Review. Whether App Review accepts the SDK is known once an app with it has been reviewed, and the guide says so until then.
+8. The first release waits for the device check ([open question 1](/open-questions)): the reading is shown on an iPhone, and the time a reading takes on the main thread is measured in a release build there. It does not wait for App Review. Whether App Review accepts the SDK is known once an app with it has been reviewed, and the guide says so until then. The project owner released 0.1.0 on 2026-12-19, before the device check, which is still to be done.
 
 ## Consequences
 

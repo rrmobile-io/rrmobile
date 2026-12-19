@@ -146,11 +146,12 @@ export function platformBySlug(slug: string): Platform | undefined {
 export const docs = {
   home: '/docs/',
   start: '/docs/guide/',
-  install: '/docs/guide/install',
-  masking: '/docs/guide/android#privacy',
+  // Each platform's install page is linked from the overview's platform table.
+  install: '/docs/guide/#platforms',
+  masking: '/docs/guide/android/record#privacy',
   structure: '/docs/guide/#how-it-works',
   format: '/docs/guide/replay',
-  delivery: '/docs/guide/android#start-recording',
+  delivery: '/docs/guide/android/record#start-recording',
   webViews: '/docs/features/004-web-views',
   controls: '/docs/features/002-controls-as-they-look',
   vectors: '/docs/features/001-vector-drawings',

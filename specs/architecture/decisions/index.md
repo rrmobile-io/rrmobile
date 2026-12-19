@@ -36,3 +36,4 @@ Each record states one decision, the reason for it and what follows from it. Rec
 | [0024](/architecture/decisions/0024-one-color-pictures-up-to-36-points)        | On iOS, a one-color picture is recorded with its pixels up to 36 points; changes the limit of 0023                          |
 | [0025](/architecture/decisions/0025-android-names-and-maven-central)           | The Android SDK is published to Maven Central as `io.rrmobile.android` (draft)                                              |
 | [0026](/architecture/decisions/0026-ios-names-and-releases)                    | The iOS SDK is published with Swift Package Manager as `RRMobileRecorder` and `RRMobileUploader`, with XCFrameworks (draft) |
+| [0027](/architecture/decisions/0027-a-page-can-be-internal)                    | A page can be internal with `internal: true`; how to read the specs is the first (draft)                                    |
