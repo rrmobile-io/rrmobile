@@ -296,3 +296,19 @@ extension View {
         }
     }
 }
+
+extension UIView {
+    /// Gives a UIKit view the identifier that the recording carries, and that UI tests find it by:
+    /// its accessibility identifier.
+    func recordingIdentifier(_ identifier: String) {
+        accessibilityIdentifier = identifier
+    }
+
+    /// Will tell the recorder the address a network picture in this image view was loaded from.
+    /// The iOS SDK has no UIKit form of the image URL marker yet, so this marks nothing.
+    func recordingImageURL(_ url: URL?) {}
+
+    /// Will put the SDK's marker on a UIKit view. The iOS SDK has no UIKit markers yet, so this
+    /// marks nothing. The UIKit side's marker rows (SDK-02, SDK-03) call it already.
+    func recordingMarker(_ marker: RecordingMarker) {}
+}

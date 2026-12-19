@@ -117,4 +117,7 @@ final class UKNavigationController: UINavigationController {
         super.viewDidLoad()
         navigationBar.tintColor = UKTheme.primary
     }
+
+    /// The screen on top decides which edges defer the system's gestures (GES-11).
+    override var childForScreenEdgesDeferringSystemGestures: UIViewController? { topViewController }
 }
