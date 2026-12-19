@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-10: the sizes a view can ask for, and the size it ends up with. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_10"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-10"
+    app:elementTitle="Sizes">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Fixed sizes in dp: 56 by 56, 88 by 40, 72 wide, 56 tall" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/lay_10_size"
+        style="@style/Widget.Rrmobile.Lay.Gaps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:flexWrap="wrap">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:text="56, 56"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="88dp"
+            android:layout_height="40dp"
+            android:text="88, 40"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="72dp"
+            android:layout_height="wrap_content"
+            android:text="72 wide"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:text="56 tall"
+            app:tone="2" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="match_parent, and half the width: with a weight, and with layout_constraintWidth_percent" />
+
+    <LinearLayout
+        android:id="@+id/lay_10_fill_width"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="match_parent"
+            app:tone="0" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp"
+            android:weightSum="2">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="weight 1 of 2"
+                app:tone="1" />
+        </LinearLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="percent 0.5"
+                app:tone="3"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_percent="0.5" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="match_parent height in a row 72 dp tall" />
+
+    <LinearLayout
+        android:id="@+id/lay_10_fill_height"
+        style="@style/Widget.Rrmobile.Lay.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:orientation="horizontal">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="match_parent tall"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="match_parent tall, weight 1"
+            app:tone="1" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="wrap_content in a slot larger than the child: at the end, and in the center" />
+
+    <LinearLayout
+        android:id="@+id/lay_10_wrap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/views_bg_outlined">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:text="wrap_content, gravity end"
+                app:tone="0" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/views_bg_outlined">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="wrap_content, gravity center"
+                app:tone="1" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A 128 dp child in a 72 dp parent: the parent cuts it" />
+
+    <FrameLayout
+        android:id="@+id/lay_10_required"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+
+        <FrameLayout
+            android:id="@+id/lay_10_required_parent"
+            android:layout_width="72dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/views_bg_outlined">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="128dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:text="128 dp wide"
+                app:tone="1" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="minWidth 96 dp and maxWidth 180 dp with a short and a long label, and minHeight 48 dp" />
+
+    <LinearLayout
+        android:id="@+id/lay_10_in"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="180dp"
+            android:minWidth="96dp"
+            android:text="Short"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:maxWidth="180dp"
+            android:minWidth="96dp"
+            android:text="A label that wants more than 180 dp wraps instead"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="minHeight 48 dp"
+            app:tone="3" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="layout_constraintDimensionRatio: 16:9 from a width of 160 dp, 1:1 from a height of 90 dp" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/lay_10_aspect"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_10_aspect_wide"
+            android:layout_width="160dp"
+            android:layout_height="0dp"
+            android:text="16:9"
+            app:tone="0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintDimensionRatio="16:9" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_10_aspect_square"
+            android:layout_width="0dp"
+            android:layout_height="90dp"
+            android:layout_marginStart="8dp"
+            android:text="1:1"
+            app:tone="1"
+            app:layout_constraintStart_toEndOf="@id/lay_10_aspect_wide"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintDimensionRatio="1:1" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

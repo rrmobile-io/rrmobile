@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-15: one screen placed with constraints. Every child is a direct child of the
+     ConstraintLayout; the Barrier, the Guideline and the Group draw nothing. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_15"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-15"
+    app:elementTitle="ConstraintLayout, Guideline, Barrier, Group"
+    app:elementNote="One screen placed with constraints: a barrier after the two labels, a guideline at half the width, a bias, a ratio, a view on a circle around another, a chain of three buttons and a group. The payment step of the shop's checkout is a ConstraintLayout too.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The chain of the three buttons" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/lay_15_chain"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/lay_15_chain_spread"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="spread" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/lay_15_chain_spread_inside"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="spread_inside" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/lay_15_chain_packed"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="packed" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/lay_15_group_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:checked="true"
+        android:text="Show the three views of the Group" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Every child is a direct child of the layout. No rows or columns" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/lay_15_screen"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined"
+        android:padding="16dp">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_15_avatar"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:text="AL"
+            app:tone="3"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/lay_15_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="4dp"
+            android:text="Amara Lind"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/lay_15_avatar"
+            app:layout_constraintTop_toTopOf="@id/lay_15_avatar" />
+
+        <TextView
+            android:id="@+id/lay_15_email"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:text="amara.lind@example.com"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:layout_constraintBottom_toBottomOf="@id/lay_15_avatar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@id/lay_15_name" />
+
+        <TextView
+            android:id="@+id/lay_15_orders_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Orders"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/lay_15_avatar" />
+
+        <TextView
+            android:id="@+id/lay_15_since_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Member since"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/lay_15_orders_label" />
+
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/lay_15_barrier"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="end"
+            app:constraint_referenced_ids="lay_15_orders_label,lay_15_since_label" />
+
+        <TextView
+            android:id="@+id/lay_15_orders_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:text="12"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            app:layout_constraintBaseline_toBaselineOf="@id/lay_15_orders_label"
+            app:layout_constraintStart_toEndOf="@id/lay_15_barrier" />
+
+        <TextView
+            android:id="@+id/lay_15_since_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:text="March 2024"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            app:layout_constraintBaseline_toBaselineOf="@id/lay_15_since_label"
+            app:layout_constraintStart_toEndOf="@id/lay_15_barrier" />
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/lay_15_guideline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_percent="0.5" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_15_start_half"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="4dp"
+            android:text="Up to the guideline"
+            app:tone="0"
+            app:layout_constraintEnd_toStartOf="@id/lay_15_guideline"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/lay_15_since_label" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_15_end_half"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:text="From the guideline"
+            app:tone="1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/lay_15_guideline"
+            app:layout_constraintTop_toTopOf="@id/lay_15_start_half" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_15_bias"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="bias 0.25"
+            app:tone="2"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.25"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/lay_15_start_half" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_15_ratio"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="4dp"
+            android:text="ratio 5:2"
+            app:tone="3"
+            app:layout_constraintDimensionRatio="5:2"
+            app:layout_constraintEnd_toStartOf="@id/lay_15_guideline"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/lay_15_bias" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_15_circle_center"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:padding="1dp"
+            android:text="C"
+            app:tone="0"
+            app:layout_constraintBottom_toBottomOf="@id/lay_15_ratio"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/lay_15_guideline"
+            app:layout_constraintTop_toTopOf="@id/lay_15_ratio" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_15_circle_view"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:padding="1dp"
+            android:text="60°"
+            app:tone="1"
+            app:layout_constraintCircle="@id/lay_15_circle_center"
+            app:layout_constraintCircleAngle="60"
+            app:layout_constraintCircleRadius="40dp" />
+
+        <Button
+            android:id="@+id/lay_15_edit"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Edit"
+            app:layout_constraintEnd_toStartOf="@id/lay_15_share"
+            app:layout_constraintHorizontal_chainStyle="spread_inside"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/lay_15_ratio" />
+
+        <Button
+            android:id="@+id/lay_15_share"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Share"
+            app:layout_constraintEnd_toStartOf="@id/lay_15_sign_out"
+            app:layout_constraintStart_toEndOf="@id/lay_15_edit"
+            app:layout_constraintTop_toTopOf="@id/lay_15_edit" />
+
+        <Button
+            android:id="@+id/lay_15_sign_out"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Sign out"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/lay_15_share"
+            app:layout_constraintTop_toTopOf="@id/lay_15_edit" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_15_group_1"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginTop="8dp"
+            android:text="Group 1"
+            app:tone="0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/lay_15_edit" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_15_group_2"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:text="Group 2"
+            app:tone="1"
+            app:layout_constraintStart_toEndOf="@id/lay_15_group_1"
+            app:layout_constraintTop_toTopOf="@id/lay_15_group_1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_15_group_3"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:text="Group 3"
+            app:tone="3"
+            app:layout_constraintStart_toEndOf="@id/lay_15_group_2"
+            app:layout_constraintTop_toTopOf="@id/lay_15_group_1" />
+
+        <androidx.constraintlayout.widget.Group
+            android:id="@+id/lay_15_group"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:constraint_referenced_ids="lay_15_group_1,lay_15_group_2,lay_15_group_3" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

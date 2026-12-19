@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-V08: overlays. What is added to an overlay is drawn, and is a child of nothing. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_v08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-V08"
+    app:elementTitle="ViewOverlay, ViewGroupOverlay"
+    app:elementNote="What is in an overlay is drawn over its view and is in no list of children.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="view.overlay.add(drawable): the dot is drawn over the block and is no view" />
+
+    <io.rrmobile.demo.views.catalog.components.BlockView
+        android:id="@+id/lay_v08_view"
+        android:layout_width="176dp"
+        android:layout_height="56dp"
+        android:text="A view"
+        app:tone="0" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="group.overlay.add(view): block 1 leaves its parent and is drawn over blocks 2 and 3" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/lay_v08_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:checked="true"
+        android:text="Block 1 in the overlay" />
+
+    <FrameLayout
+        android:id="@+id/lay_v08_group"
+        android:layout_width="160dp"
+        android:layout_height="144dp">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v08_one"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:text="1"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v08_two"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_marginStart="36dp"
+            android:layout_marginTop="28dp"
+            android:text="2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v08_three"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_marginStart="72dp"
+            android:layout_marginTop="56dp"
+            android:text="3"
+            app:tone="3" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/lay_v08_result"
+        style="@style/Widget.Rrmobile.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

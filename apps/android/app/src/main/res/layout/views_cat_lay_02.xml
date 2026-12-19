@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-02: a layout that reads its width. The chips set the width of the frame. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-02"
+    app:elementTitle="A layout that reads its width"
+    app:elementNote="Views have no BoxWithConstraints. This LinearLayout of the app reads the width it is given in onMeasure and picks a layout: side by side when there is room, stacked when not.">
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/lay_02_width"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/lay_02_width_140"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="140 dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/lay_02_width_220"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="220 dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/lay_02_width_full"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Full width" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <LinearLayout
+        android:id="@+id/lay_02_box"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/views_bg_outlined"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/lay_02_max_width"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceLabelMedium" />
+
+        <io.rrmobile.demo.views.catalog.layout.AdaptiveLinearLayout
+            android:id="@+id/lay_02_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:id="@+id/lay_02_photo"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:text="Photo"
+                app:tone="0" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:id="@+id/lay_02_text"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="Text beside it"
+                app:tone="1" />
+        </io.rrmobile.demo.views.catalog.layout.AdaptiveLinearLayout>
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

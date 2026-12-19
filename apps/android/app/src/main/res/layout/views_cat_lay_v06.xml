@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-V06: FragmentContainerView. The fragment's view is a child of the container, and a
+     transaction changes it. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_v06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-V06"
+    app:elementTitle="FragmentContainerView"
+    app:elementNote="The container holds a fragment named in XML. One button swaps in another fragment and the other goes back: each time the tree under the container changes.">
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/lay_v06_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:name="io.rrmobile.demo.views.catalog.layout.LayoutFirstFragment"
+        android:background="@drawable/views_bg_outlined" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+
+        <Button
+            android:id="@+id/lay_v06_swap"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Swap in the second" />
+
+        <Button
+            android:id="@+id/lay_v06_back"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="Go back" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/lay_v06_result"
+        style="@style/Widget.Rrmobile.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

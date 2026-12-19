@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-07: GridLayout, the platform's and the one of AndroidX. Rows, columns and spans. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-07"
+    app:elementTitle="GridLayout (platform), GridLayout (androidx)"
+    app:elementNote="A layout with rows and columns. It is not a list: it holds every child.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android.widget.GridLayout: an 88 dp column and a column that takes the rest with layout_columnWeight" />
+
+    <GridLayout
+        android:id="@+id/lay_07_tracks"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="2">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_columnSpan="2"
+            android:layout_gravity="fill_horizontal"
+            android:text="Header: spans two columns"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="88dp"
+            android:layout_height="76dp"
+            android:layout_marginTop="8dp"
+            android:text="Side"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="76dp"
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:text="Main"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_columnSpan="2"
+            android:layout_gravity="fill_horizontal"
+            android:layout_marginTop="8dp"
+            android:text="Footer: spans two columns"
+            app:tone="2" />
+    </GridLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android.widget.GridLayout: three equal columns, children placed in order. One spans two columns, one spans two rows" />
+
+    <GridLayout
+        android:id="@+id/lay_07_spans"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="3">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal"
+            android:text="1"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_columnSpan="2"
+            android:layout_gravity="fill_horizontal"
+            android:layout_marginStart="8dp"
+            android:text="2: two columns"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_columnWeight="1"
+            android:layout_rowSpan="2"
+            android:layout_gravity="fill"
+            android:layout_marginTop="8dp"
+            android:text="3: two rows"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:text="4"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:text="5"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:text="6"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:text="7"
+            app:tone="2" />
+    </GridLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="androidx.gridlayout.widget.GridLayout: the same grid" />
+
+    <androidx.gridlayout.widget.GridLayout
+        android:id="@+id/lay_07_spans_androidx"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:columnCount="3">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:text="1"
+            app:tone="0"
+            app:layout_columnWeight="1"
+            app:layout_gravity="fill_horizontal" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:text="2: two columns"
+            app:tone="1"
+            app:layout_columnSpan="2"
+            app:layout_gravity="fill_horizontal" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:text="3: two rows"
+            app:tone="3"
+            app:layout_columnWeight="1"
+            app:layout_gravity="fill"
+            app:layout_rowSpan="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:text="4"
+            app:tone="2"
+            app:layout_columnWeight="1"
+            app:layout_gravity="fill_horizontal" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:text="5"
+            app:tone="0"
+            app:layout_columnWeight="1"
+            app:layout_gravity="fill_horizontal" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:text="6"
+            app:tone="1"
+            app:layout_columnWeight="1"
+            app:layout_gravity="fill_horizontal" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:text="7"
+            app:tone="2"
+            app:layout_columnWeight="1"
+            app:layout_gravity="fill_horizontal" />
+    </androidx.gridlayout.widget.GridLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The layout LAY-V04 includes twice. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_v04_card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:background="@drawable/views_bg_outlined"
+    android:gravity="center_vertical"
+    android:padding="8dp">
+
+    <io.rrmobile.demo.views.catalog.components.BlockView
+        android:id="@+id/lay_v04_card_block"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:text="AL"
+        app:tone="3" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="12dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/lay_v04_card_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Order 1042"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+        <TextView
+            android:id="@+id/lay_v04_card_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Two items. Arrives on Friday"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+</LinearLayout>

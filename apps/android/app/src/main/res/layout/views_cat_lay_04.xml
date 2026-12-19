@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-04: layouts that wrap their children: FlexboxLayout, and Flow in a ConstraintLayout. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-04"
+    app:elementTitle="FlexboxLayout, Flow">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="FlexboxLayout, flexWrap wrap: children wrap to the next line" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/lay_04_row"
+        style="@style/Widget.Rrmobile.Lay.Gaps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:flexWrap="wrap">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Linen"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Cotton poplin"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Wool"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Silk"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Denim"
+            app:tone="4" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Corduroy"
+            app:tone="5" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Jersey"
+            app:tone="6" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Cashmere blend"
+            app:tone="7" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Twill"
+            app:tone="8" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Velvet"
+            app:tone="9" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="FlexboxLayout: three in each row, sharing the width with layout_flexBasisPercent and layout_flexGrow" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/lay_04_row_weights"
+        style="@style/Widget.Rrmobile.Lay.Gaps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:flexWrap="wrap">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="1"
+            app:tone="0"
+            app:layout_flexBasisPercent="30%"
+            app:layout_flexGrow="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="2"
+            app:tone="1"
+            app:layout_flexBasisPercent="30%"
+            app:layout_flexGrow="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="3"
+            app:tone="2"
+            app:layout_flexBasisPercent="30%"
+            app:layout_flexGrow="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="4"
+            app:tone="3"
+            app:layout_flexBasisPercent="30%"
+            app:layout_flexGrow="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="5"
+            app:tone="4"
+            app:layout_flexBasisPercent="30%"
+            app:layout_flexGrow="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="6"
+            app:tone="5"
+            app:layout_flexBasisPercent="30%"
+            app:layout_flexGrow="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="7"
+            app:tone="6"
+            app:layout_flexBasisPercent="30%"
+            app:layout_flexGrow="1" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="FlexboxLayout, flexDirection column: children wrap to the next column" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/lay_04_column"
+        style="@style/Widget.Rrmobile.Lay.Gaps"
+        android:layout_width="wrap_content"
+        android:layout_height="128dp"
+        app:flexDirection="column"
+        app:flexWrap="wrap">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="72dp"
+            android:layout_height="36dp"
+            android:text="Item 1"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="72dp"
+            android:layout_height="36dp"
+            android:text="Item 2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="72dp"
+            android:layout_height="36dp"
+            android:text="Item 3"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="72dp"
+            android:layout_height="36dp"
+            android:text="Item 4"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="72dp"
+            android:layout_height="36dp"
+            android:text="Item 5"
+            app:tone="4" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="72dp"
+            android:layout_height="36dp"
+            android:text="Item 6"
+            app:tone="5" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="72dp"
+            android:layout_height="36dp"
+            android:text="Item 7"
+            app:tone="6" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="72dp"
+            android:layout_height="36dp"
+            android:text="Item 8"
+            app:tone="7" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ConstraintLayout with a Flow helper: the same children, and the Flow is not their parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/lay_04_flow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_04_flow_1"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Linen"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_04_flow_2"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Cotton poplin"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_04_flow_3"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Wool"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_04_flow_4"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Silk"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_04_flow_5"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Denim"
+            app:tone="4" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_04_flow_6"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Corduroy"
+            app:tone="5" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_04_flow_7"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Jersey"
+            app:tone="6" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_04_flow_8"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Cashmere blend"
+            app:tone="7" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_04_flow_9"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Twill"
+            app:tone="8" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_04_flow_10"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Velvet"
+            app:tone="9" />
+
+        <androidx.constraintlayout.helper.widget.Flow
+            android:id="@+id/lay_04_flow_helper"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:constraint_referenced_ids="lay_04_flow_1,lay_04_flow_2,lay_04_flow_3,lay_04_flow_4,lay_04_flow_5,lay_04_flow_6,lay_04_flow_7,lay_04_flow_8,lay_04_flow_9,lay_04_flow_10"
+            app:flow_horizontalBias="0"
+            app:flow_horizontalGap="8dp"
+            app:flow_horizontalStyle="packed"
+            app:flow_verticalGap="8dp"
+            app:flow_wrapMode="chain" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-01: FrameLayout. Children are placed by their own gravity and drawn in the order they are
+     written. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/lay_01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-01"
+    app:elementTitle="FrameLayout">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Nine children, each with its own layout_gravity" />
+
+    <FrameLayout
+        android:id="@+id/lay_01_alignments"
+        android:layout_width="match_parent"
+        android:layout_height="152dp"
+        android:background="@drawable/views_bg_outlined"
+        android:padding="8dp">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:text="top|start"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:text="top|center"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:text="top|end"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|start"
+            android:text="center|start"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="center"
+            app:tone="4" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|end"
+            android:text="center|end"
+            app:tone="5" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:text="bottom|start"
+            app:tone="6" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:text="bottom|center"
+            app:tone="7" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:text="bottom|end"
+            app:tone="8" />
+    </FrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Children overlap. The last one is drawn on top" />
+
+    <FrameLayout
+        android:id="@+id/lay_01_overlap"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:text="1"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_marginStart="36dp"
+            android:layout_marginTop="28dp"
+            android:text="2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_marginStart="72dp"
+            android:layout_marginTop="56dp"
+            android:text="3"
+            app:tone="3" />
+    </FrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Two children with match_parent, a fill under the text and an outline over it, take their size from the text" />
+
+    <!-- A FrameLayout that wraps its content measures its match_parent children a second time, with
+         its own size, only when it has two or more of them. They are ImageViews because a plain
+         View asks for all the width it may have, and would make the frame as wide as the page. -->
+    <FrameLayout
+        android:id="@+id/lay_01_match"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/lay_01_match_fill"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/views_cat_lay_tertiary"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/lay_01_match_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp"
+            android:text="The frame is as big as this text"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnTertiaryContainer" />
+
+        <ImageView
+            android:id="@+id/lay_01_match_outline"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/views_cat_lay_outline"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android:foreground with foregroundGravity top|right: a drawable over the children" />
+
+    <FrameLayout
+        android:id="@+id/lay_01_foreground"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:foreground="@drawable/views_cat_lay_badge"
+        android:foregroundGravity="top|right"
+        tools:ignore="RtlHardcoded">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="160dp"
+            android:layout_height="64dp"
+            android:text="The only child"
+            app:tone="0" />
+    </FrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

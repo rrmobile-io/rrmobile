@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-09: two ViewGroups of the app. Only their own code knows where the children go. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-09"
+    app:elementTitle="A ViewGroup of the app">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A staircase with a step of 32 dp, placed in onLayout" />
+
+    <io.rrmobile.demo.views.catalog.layout.StaircaseLayout
+        android:id="@+id/lay_09_layout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:staircaseStep="32dp">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="96dp"
+            android:layout_height="32dp"
+            android:text="Step 1"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="96dp"
+            android:layout_height="32dp"
+            android:text="Step 2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="96dp"
+            android:layout_height="32dp"
+            android:text="Step 3"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="96dp"
+            android:layout_height="32dp"
+            android:text="Step 4"
+            app:tone="3" />
+    </io.rrmobile.demo.views.catalog.layout.StaircaseLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A group that measures its upper child first and gives the lower child that width" />
+
+    <io.rrmobile.demo.views.catalog.layout.AsWideAsFirstLayout
+        android:id="@+id/lay_09_subcompose"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_09_upper"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="This block sets the width"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_09_lower"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            app:tone="3" />
+    </io.rrmobile.demo.views.catalog.layout.AsWideAsFirstLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

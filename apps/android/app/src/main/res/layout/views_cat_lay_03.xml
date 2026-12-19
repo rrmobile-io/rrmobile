@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-03: LinearLayout and LinearLayoutCompat. The parent computes every position. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-03"
+    app:elementTitle="LinearLayout, LinearLayoutCompat">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Horizontal: gravity start, center and end, and spread out with weights" />
+
+    <LinearLayout
+        android:id="@+id/lay_03_arrangements"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Lay.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="start|center_vertical">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:text="start"
+                app:tone="0" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="4dp"
+                android:text="2"
+                app:tone="1" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="4dp"
+                android:text="3"
+                app:tone="3" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Lay.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="6dp"
+            android:gravity="center">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:text="center"
+                app:tone="0" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="4dp"
+                android:text="2"
+                app:tone="1" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="4dp"
+                android:text="3"
+                app:tone="3" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Lay.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="6dp"
+            android:gravity="end|center_vertical">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:text="end"
+                app:tone="0" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="4dp"
+                android:text="2"
+                app:tone="1" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="4dp"
+                android:text="3"
+                app:tone="3" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Lay.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:text="Spaces with weight 1"
+                app:tone="0" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:text="2"
+                app:tone="1" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:text="3"
+                app:tone="3" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Horizontal: each child picks its vertical place with layout_gravity" />
+
+    <LinearLayout
+        android:id="@+id/lay_03_alignment"
+        style="@style/Widget.Rrmobile.Lay.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:orientation="horizontal">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:text="top"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="8dp"
+            android:text="center_vertical"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="8dp"
+            android:text="bottom"
+            app:tone="3" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Horizontal: three sizes of text, aligned on their baselines" />
+
+    <LinearLayout
+        android:id="@+id/lay_03_baseline"
+        style="@style/Widget.Rrmobile.Lay.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Total"
+            android:textAppearance="?attr/textAppearanceBodySmall" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="148"
+            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:text="USD"
+            android:textAppearance="?attr/textAppearanceLabelLarge" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Horizontal: weight 1, weight 2 and a fixed 64 dp" />
+
+    <LinearLayout
+        android:id="@+id/lay_03_weight"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:text="1"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="2"
+            android:layout_marginStart="8dp"
+            android:text="2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:text="64 dp"
+            app:tone="3" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Vertical: gravity top with start, center, bottom with end" />
+
+    <LinearLayout
+        android:id="@+id/lay_03_columns"
+        android:layout_width="match_parent"
+        android:layout_height="148dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Lay.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="top|start">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="48dp"
+                android:layout_height="28dp"
+                android:text="1"
+                app:tone="0" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="64dp"
+                android:layout_height="28dp"
+                android:text="2"
+                app:tone="1" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="40dp"
+                android:layout_height="28dp"
+                android:text="3"
+                app:tone="3" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Lay.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:orientation="vertical"
+            android:gravity="center">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="48dp"
+                android:layout_height="28dp"
+                android:text="1"
+                app:tone="0" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="64dp"
+                android:layout_height="28dp"
+                android:text="2"
+                app:tone="1" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="40dp"
+                android:layout_height="28dp"
+                android:text="3"
+                app:tone="3" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Lay.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:orientation="vertical"
+            android:gravity="bottom|end">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="48dp"
+                android:layout_height="28dp"
+                android:text="1"
+                app:tone="0" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="64dp"
+                android:layout_height="28dp"
+                android:text="2"
+                app:tone="1" />
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="40dp"
+                android:layout_height="28dp"
+                android:text="3"
+                app:tone="3" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="LinearLayoutCompat with a divider drawable before, between and after its children" />
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/lay_03_dividers"
+        style="@style/Widget.Rrmobile.Lay.Outlined"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        app:divider="@drawable/views_cat_lay_divider"
+        app:dividerPadding="4dp"
+        app:showDividers="beginning|middle|end">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_margin="6dp"
+            android:text="1"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_margin="6dp"
+            android:text="2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_margin="6dp"
+            android:text="3"
+            app:tone="3" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</io.rrmobile.demo.views.catalog.components.ElementView>

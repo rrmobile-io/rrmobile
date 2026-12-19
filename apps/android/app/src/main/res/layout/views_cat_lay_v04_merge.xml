@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The merge layout of LAY-V04: its children become children of whatever includes it. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <io.rrmobile.demo.views.catalog.components.BlockView
+        android:id="@+id/lay_v04_merge_1"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginStart="8dp"
+        android:text="From the merge"
+        app:tone="0" />
+
+    <io.rrmobile.demo.views.catalog.components.BlockView
+        android:id="@+id/lay_v04_merge_2"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginStart="8dp"
+        android:text="From the merge"
+        app:tone="1" />
+</merge>
