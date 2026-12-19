@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-V02: ToggleButton, the old two-state button. Its text is textOn or textOff. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btn_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-V02"
+    app:elementNote="The old two-state button: its text changes with its state."
+    app:elementTitle="ToggleButton, AppCompatToggleButton">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="&lt;android.widget.ToggleButton>: on, off, disabled" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <android.widget.ToggleButton
+            android:id="@+id/btn_v02_platform_on"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:textOff="Alerts off"
+            android:textOn="Alerts on" />
+
+        <android.widget.ToggleButton
+            android:id="@+id/btn_v02_platform_off"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textOff="Alerts off"
+            android:textOn="Alerts on" />
+
+        <android.widget.ToggleButton
+            android:id="@+id/btn_v02_platform_disabled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:enabled="false"
+            android:textOff="Alerts off"
+            android:textOn="Alerts on" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="&lt;ToggleButton>, which becomes an AppCompatToggleButton: on, off, disabled" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <ToggleButton
+            android:id="@+id/btn_v02_appcompat_on"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:textOff="Alerts off"
+            android:textOn="Alerts on" />
+
+        <ToggleButton
+            android:id="@+id/btn_v02_appcompat_off"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textOff="Alerts off"
+            android:textOn="Alerts on" />
+
+        <ToggleButton
+            android:id="@+id/btn_v02_appcompat_disabled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:enabled="false"
+            android:textOff="Alerts off"
+            android:textOn="Alerts on" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/btn_v02_checked"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Checked: yes, no, yes, no" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

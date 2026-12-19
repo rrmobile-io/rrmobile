@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SRF-V04: a settings screen made by the Preference library. It has a screen of its own. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/srf_v04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SRF-V04"
+    app:elementNote="A settings screen in a PreferenceFragmentCompat, built from XML: one row of each kind of preference. The library makes the rows in a RecyclerView, and three of them open a dialog."
+    app:elementTitle="PreferenceScreen, PreferenceCategory, Preference, SwitchPreferenceCompat, SwitchPreference, CheckBoxPreference, DropDownPreference, ListPreference, MultiSelectListPreference, EditTextPreference, SeekBarPreference">
+
+    <Button
+        android:id="@+id/srf_v04_open"
+        style="@style/Widget.Rrmobile.OpenDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open the settings screen" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

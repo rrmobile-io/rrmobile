@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SRF-07: BadgeDrawable. A badge is a drawable in its anchor's overlay and not a view, so
+     there is nothing in this file for the badges: the section attaches them in code. The boxes
+     around the anchors do not clip, since a badge is drawn partly outside its anchor. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/srf_07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SRF-07"
+    app:elementNote="A small element over another. A badge is drawn in the overlay of the view it sits on: it is not a view itself."
+    app:elementTitle="BadgeDrawable">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A dot, two numbers and a text. The number 1200 shows as 999+ with maxCharacterCount 4" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Srf.BadgeRow">
+
+        <ImageView
+            android:id="@+id/srf_07_dot"
+            style="@style/Widget.Rrmobile.Srf.BadgeAnchor"
+            android:contentDescription="Notifications, new"
+            app:srcCompat="@drawable/ic_notifications" />
+
+        <ImageView
+            android:id="@+id/srf_07_number"
+            style="@style/Widget.Rrmobile.Srf.BadgeAnchor"
+            android:contentDescription="Bag, 3 items"
+            app:srcCompat="@drawable/ic_shopping_bag" />
+
+        <ImageView
+            android:id="@+id/srf_07_max"
+            style="@style/Widget.Rrmobile.Srf.BadgeAnchor"
+            android:contentDescription="Messages, more than 999"
+            app:srcCompat="@drawable/ic_mail" />
+
+        <ImageView
+            android:id="@+id/srf_07_text"
+            style="@style/Widget.Rrmobile.Srf.BadgeAnchor"
+            android:contentDescription="Offers, new"
+            app:srcCompat="@drawable/ic_local_offer" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The four corners of badgeGravity. The two bottom corners are deprecated" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Srf.BadgeRow">
+
+        <TextView
+            android:id="@+id/srf_07_top_end"
+            style="@style/Widget.Rrmobile.Srf.BadgeBlock"
+            android:text="top end" />
+
+        <TextView
+            android:id="@+id/srf_07_top_start"
+            style="@style/Widget.Rrmobile.Srf.BadgeBlock"
+            android:text="top start" />
+
+        <TextView
+            android:id="@+id/srf_07_bottom_end"
+            style="@style/Widget.Rrmobile.Srf.BadgeBlock"
+            android:text="bottom end" />
+
+        <TextView
+            android:id="@+id/srf_07_bottom_start"
+            style="@style/Widget.Rrmobile.Srf.BadgeBlock"
+            android:text="bottom start" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="On a MaterialButton" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Srf.BadgeRow">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/srf_07_button"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Inbox" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

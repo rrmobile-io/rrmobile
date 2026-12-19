@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SRF-03: ListItemLayout, the list row of Material Components: a ListItemCardView with the
+     row's content inside. The leading and trailing parts are ordinary views. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/srf_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SRF-03"
+    app:elementTitle="ListItemLayout, ListItemCardView">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="One line" />
+
+    <com.google.android.material.listitem.ListItemLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.listitem.ListItemCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:swipeEnabled="false">
+
+            <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                <ImageView
+                    style="@style/Widget.Rrmobile.Srf.Item.Leading"
+                    app:srcCompat="@drawable/ic_receipt" />
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Label"
+                        android:text="Order RR-10482" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.listitem.ListItemCardView>
+    </com.google.android.material.listitem.ListItemLayout>
+
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Two lines, with trailing text" />
+
+    <com.google.android.material.listitem.ListItemLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.listitem.ListItemCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:swipeEnabled="false">
+
+            <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                <ImageView
+                    style="@style/Widget.Rrmobile.Srf.Item.Leading"
+                    app:srcCompat="@drawable/ic_receipt" />
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Label"
+                        android:text="Order RR-10482" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Supporting"
+                        android:text="2 items · Delivered" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Srf.Item.TrailingText"
+                    android:text="$214.00" />
+            </LinearLayout>
+        </com.google.android.material.listitem.ListItemCardView>
+    </com.google.android.material.listitem.ListItemLayout>
+
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Three lines: overline, headline and supporting text" />
+
+    <com.google.android.material.listitem.ListItemLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.listitem.ListItemCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:swipeEnabled="false">
+
+            <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                <ImageView
+                    style="@style/Widget.Rrmobile.Srf.Item.Leading"
+                    app:srcCompat="@drawable/ic_receipt" />
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Overline"
+                        android:text="2 NOV 2026" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Label"
+                        android:text="Order RR-10482" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Supporting"
+                        android:text="Linen Button Midi and one more item, sent to your home address." />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/Widget.Rrmobile.Srf.Item.Trailing"
+                    app:srcCompat="@drawable/ic_chevron_right" />
+            </LinearLayout>
+        </com.google.android.material.listitem.ListItemCardView>
+    </com.google.android.material.listitem.ListItemLayout>
+
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Clickable row" />
+
+    <com.google.android.material.listitem.ListItemLayout
+        android:id="@+id/srf_03_clickable_item"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.listitem.ListItemCardView
+            android:id="@+id/srf_03_clickable"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            app:swipeEnabled="false">
+
+            <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                <ImageView
+                    style="@style/Widget.Rrmobile.Srf.Item.Leading"
+                    app:srcCompat="@drawable/ic_store" />
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Label"
+                        android:text="Find a store" />
+
+                    <TextView
+                        android:id="@+id/srf_03_clickable_taps"
+                        style="@style/Widget.Rrmobile.Srf.Item.Supporting"
+                        android:text="Taps: 0" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/Widget.Rrmobile.Srf.Item.Trailing"
+                    app:srcCompat="@drawable/ic_chevron_right" />
+            </LinearLayout>
+        </com.google.android.material.listitem.ListItemCardView>
+    </com.google.android.material.listitem.ListItemLayout>
+
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Rows that hold a switch and a checkbox. The row is pressed, not the control" />
+
+    <com.google.android.material.listitem.ListItemLayout
+        android:id="@+id/srf_03_switch_item"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.listitem.ListItemCardView
+            android:id="@+id/srf_03_switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:clickable="true"
+            android:focusable="true"
+            app:swipeEnabled="false">
+
+            <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                <ImageView
+                    style="@style/Widget.Rrmobile.Srf.Item.Leading"
+                    app:srcCompat="@drawable/ic_notifications" />
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Label"
+                        android:text="Order updates" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/srf_03_switch_control"
+                    style="@style/Widget.Material3.Switch.ListItem"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:importantForAccessibility="no"
+                    android:layout_marginStart="16dp"
+                    android:saveEnabled="false" />
+            </LinearLayout>
+        </com.google.android.material.listitem.ListItemCardView>
+    </com.google.android.material.listitem.ListItemLayout>
+
+    <com.google.android.material.listitem.ListItemLayout
+        android:id="@+id/srf_03_checkbox_item"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.listitem.ListItemCardView
+            android:id="@+id/srf_03_checkbox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:clickable="true"
+            android:focusable="true"
+            app:swipeEnabled="false">
+
+            <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/srf_03_checkbox_control"
+                    style="@style/Widget.Material3.Checkbox.ListItem"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
+                    android:layout_marginEnd="8dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:saveEnabled="false" />
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Label"
+                        android:text="This order is a gift" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Supporting"
+                        android:text="Adds a card and hides the prices" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.listitem.ListItemCardView>
+    </com.google.android.material.listitem.ListItemLayout>
+
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A leading avatar in place of a leading icon" />
+
+    <com.google.android.material.listitem.ListItemLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.listitem.ListItemCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:swipeEnabled="false">
+
+            <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/srf_03_avatar"
+                    style="@style/Widget.Material3.ShapeableImageView.ListItem.LeadingImage"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/views_bg_image_backdrop"
+                    android:contentDescription="Robin's picture"
+                    android:layout_marginEnd="16dp"
+                    android:scaleType="centerCrop" />
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Label"
+                        android:text="Robin Ashby" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Supporting"
+                        android:text="robin.ashby@example.com" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.listitem.ListItemCardView>
+    </com.google.android.material.listitem.ListItemLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

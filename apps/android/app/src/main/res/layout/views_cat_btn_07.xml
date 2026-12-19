@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-07: a menu of floating buttons, built by hand: Material Components has no such widget.
+     A FloatingActionButton opens a column of ExtendedFloatingActionButtons over a scrim. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/btn_07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-07"
+    app:elementNote="Tap the button to open the menu over the list. Scroll the list to the middle: the button hides."
+    app:elementTitle="A FAB menu built by hand">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/btn_07_frame"
+        android:layout_width="match_parent"
+        android:layout_height="420dp">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/btn_07_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/views_cat_btn_order_row" />
+
+        <View
+            android:id="@+id/btn_07_scrim"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/scrimBackground"
+            android:contentDescription="Close the menu"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/btn_07_menu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:gravity="end"
+            android:layout_gravity="bottom|end"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                android:id="@+id/btn_07_reply"
+                style="@style/Widget.Material3.ExtendedFloatingActionButton.Icon.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Reply"
+                android:visibility="gone"
+                app:icon="@drawable/ic_send"
+                tools:visibility="visible" />
+
+            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                android:id="@+id/btn_07_share"
+                style="@style/Widget.Material3.ExtendedFloatingActionButton.Icon.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Share"
+                android:visibility="gone"
+                app:icon="@drawable/ic_share"
+                tools:visibility="visible" />
+
+            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                android:id="@+id/btn_07_save"
+                style="@style/Widget.Material3.ExtendedFloatingActionButton.Icon.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Save"
+                android:visibility="gone"
+                app:icon="@drawable/ic_bookmark"
+                tools:visibility="visible" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/btn_07_toggle"
+                style="@style/Widget.Material3.FloatingActionButton.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Message actions"
+                app:srcCompat="@drawable/ic_add" />
+        </LinearLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/btn_07_action"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Last action: None yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

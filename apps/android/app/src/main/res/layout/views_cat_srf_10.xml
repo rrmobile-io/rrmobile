@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SRF-10: the frame of a whole screen, inside a box. Views have no Scaffold: a
+     CoordinatorLayout holds the app bar, the content and the floating button, and moves the
+     button out of the way of a snackbar. The bottom bar stands under it. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/srf_10"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SRF-10"
+    app:elementNote="A whole screen frame inside a box: top bar, content, bottom bar, a floating button and a snackbar. Tap the floating button to show a snackbar."
+    app:elementTitle="CoordinatorLayout as the screen frame">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/srf_10_frame"
+        android:layout_width="match_parent"
+        android:layout_height="440dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <androidx.coordinatorlayout.widget.CoordinatorLayout
+                android:id="@+id/srf_10_scaffold"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <com.google.android.material.appbar.AppBarLayout
+                    android:id="@+id/srf_10_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fitsSystemWindows="false"
+                    app:liftOnScroll="true">
+
+                    <com.google.android.material.appbar.MaterialToolbar
+                        android:id="@+id/srf_10_toolbar"
+                        android:layout_width="match_parent"
+                        android:layout_height="?attr/actionBarSize"
+                        app:menu="@menu/views_cat_srf_10_actions"
+                        app:navigationContentDescription="Menu"
+                        app:navigationIcon="@drawable/ic_menu"
+                        app:navigationIconTint="?attr/colorOnSurface"
+                        app:title="Home" />
+                </com.google.android.material.appbar.AppBarLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/srf_10_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    app:layout_behavior="@string/appbar_scrolling_view_behavior"
+                    tools:listitem="@layout/views_cat_srf_10_row" />
+
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/srf_10_fab"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Add an item"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="16dp"
+                    app:srcCompat="@drawable/ic_add" />
+            </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+            <com.google.android.material.bottomnavigation.BottomNavigationView
+                android:id="@+id/srf_10_tabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:menu="@menu/views_cat_srf_10_tabs" />
+        </LinearLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/srf_10_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Tab: Home · Items added: 0" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

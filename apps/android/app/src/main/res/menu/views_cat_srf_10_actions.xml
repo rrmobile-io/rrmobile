@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one action of the top bar in the screen frame of SRF-10. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/srf_10_more"
+        android:icon="@drawable/ic_more_vert"
+        android:title="More"
+        app:iconTint="?attr/colorOnSurface"
+        app:showAsAction="always" />
+</menu>

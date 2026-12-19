@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-03: icon buttons that stay checked. The icon is a state list, so it follows the state. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btn_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-03"
+    app:elementNote="Tap to save or unsave. Two start checked."
+    app:elementTitle="MaterialButton, checkable icon button">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Checkable. The four icon button styles, in the order of the row above" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_03_standard"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:checked="true"
+            android:contentDescription="Not saved"
+            app:icon="@drawable/views_cat_btn_bookmark" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_03_filled"
+            style="@style/Widget.Material3.Button.IconButton.Filled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:contentDescription="Not saved"
+            app:icon="@drawable/views_cat_btn_bookmark" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_03_tonal"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:checked="true"
+            android:contentDescription="Not saved"
+            app:icon="@drawable/views_cat_btn_bookmark" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_03_outlined"
+            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:contentDescription="Not saved"
+            app:icon="@drawable/views_cat_btn_bookmark" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/btn_03_checked"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Checked: yes, no, yes, no" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

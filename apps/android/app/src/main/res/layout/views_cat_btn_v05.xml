@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-V05: the zoom widgets of the first Android versions, deprecated since Android 8. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btn_v05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-V05"
+    app:elementNote="One long press gives many clicks."
+    app:elementTitle="ZoomButton, ZoomControls (deprecated)">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ZoomControls: its plus and minus buttons change the number" />
+
+    <ZoomControls
+        android:id="@+id/btn_v05_controls"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/btn_v05_zoom"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Zoom: 100%" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ZoomButton: hold it down and it clicks again and again" />
+
+    <ZoomButton
+        android:id="@+id/btn_v05_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_cat_btn_state_bg"
+        android:contentDescription="Add one"
+        android:padding="12dp"
+        android:src="@drawable/ic_add"
+        android:tint="?attr/colorOnSurface" />
+
+    <TextView
+        android:id="@+id/btn_v05_clicks"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Clicks: 0" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

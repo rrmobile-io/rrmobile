@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SRF-04: list rows as one segmented group. Each row is told its place in the group, and takes
+     its shape from that. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/srf_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SRF-04"
+    app:elementNote="One group of rows. The first and last rows have rounder outer corners, and the selected row changes shape."
+    app:elementTitle="ListItemLayout in a segmented group">
+
+    <LinearLayout
+        android:id="@+id/srf_04_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:divider="@drawable/views_cat_srf_segment_gap"
+        android:orientation="vertical"
+        android:showDividers="middle">
+
+        <com.google.android.material.listitem.ListItemLayout
+            android:id="@+id/srf_04_item_0"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.listitem.ListItemCardView
+                android:id="@+id/srf_04_card_0"
+                style="?attr/listItemCardViewSegmentedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:clickable="true"
+                android:focusable="true"
+                app:swipeEnabled="false">
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                    <ImageView
+                        style="@style/Widget.Rrmobile.Srf.Item.Leading"
+                        app:srcCompat="@drawable/ic_local_shipping" />
+
+                    <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                        <TextView
+                            style="@style/Widget.Rrmobile.Srf.Item.Label"
+                            android:text="Standard delivery" />
+
+                        <TextView
+                            style="@style/Widget.Rrmobile.Srf.Item.Supporting"
+                            android:text="3 to 5 working days" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.listitem.ListItemCardView>
+        </com.google.android.material.listitem.ListItemLayout>
+
+        <com.google.android.material.listitem.ListItemLayout
+            android:id="@+id/srf_04_item_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.listitem.ListItemCardView
+                android:id="@+id/srf_04_card_1"
+                style="?attr/listItemCardViewSegmentedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:clickable="true"
+                android:focusable="true"
+                app:swipeEnabled="false">
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                    <ImageView
+                        style="@style/Widget.Rrmobile.Srf.Item.Leading"
+                        app:srcCompat="@drawable/ic_send" />
+
+                    <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                        <TextView
+                            style="@style/Widget.Rrmobile.Srf.Item.Label"
+                            android:text="Express delivery" />
+
+                        <TextView
+                            style="@style/Widget.Rrmobile.Srf.Item.Supporting"
+                            android:text="Next working day" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.listitem.ListItemCardView>
+        </com.google.android.material.listitem.ListItemLayout>
+
+        <com.google.android.material.listitem.ListItemLayout
+            android:id="@+id/srf_04_item_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.listitem.ListItemCardView
+                android:id="@+id/srf_04_card_2"
+                style="?attr/listItemCardViewSegmentedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:clickable="true"
+                android:focusable="true"
+                app:swipeEnabled="false">
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                    <ImageView
+                        style="@style/Widget.Rrmobile.Srf.Item.Leading"
+                        app:srcCompat="@drawable/ic_store" />
+
+                    <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                        <TextView
+                            style="@style/Widget.Rrmobile.Srf.Item.Label"
+                            android:text="Pick up in store" />
+
+                        <TextView
+                            style="@style/Widget.Rrmobile.Srf.Item.Supporting"
+                            android:text="Ready in 2 hours" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.listitem.ListItemCardView>
+        </com.google.android.material.listitem.ListItemLayout>
+
+        <com.google.android.material.listitem.ListItemLayout
+            android:id="@+id/srf_04_item_3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.listitem.ListItemCardView
+                android:id="@+id/srf_04_card_3"
+                style="?attr/listItemCardViewSegmentedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:clickable="true"
+                android:focusable="true"
+                app:swipeEnabled="false">
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                    <ImageView
+                        style="@style/Widget.Rrmobile.Srf.Item.Leading"
+                        app:srcCompat="@drawable/ic_lock" />
+
+                    <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                        <TextView
+                            style="@style/Widget.Rrmobile.Srf.Item.Label"
+                            android:text="Parcel locker" />
+
+                        <TextView
+                            style="@style/Widget.Rrmobile.Srf.Item.Supporting"
+                            android:text="Open all day" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.listitem.ListItemCardView>
+        </com.google.android.material.listitem.ListItemLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/srf_04_selected"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Selected: Standard delivery" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

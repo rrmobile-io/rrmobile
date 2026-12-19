@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalog section BTN, Buttons: one row per element, each in a file of its own. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:divider="@drawable/views_cat_btn_divider"
+    android:orientation="vertical"
+    android:showDividers="middle">
+
+    <include
+        android:id="@+id/btn_01"
+        layout="@layout/views_cat_btn_01" />
+
+    <include
+        android:id="@+id/btn_02"
+        layout="@layout/views_cat_btn_02" />
+
+    <include
+        android:id="@+id/btn_03"
+        layout="@layout/views_cat_btn_03" />
+
+    <include
+        android:id="@+id/btn_04"
+        layout="@layout/views_cat_btn_04" />
+
+    <include
+        android:id="@+id/btn_05"
+        layout="@layout/views_cat_btn_05" />
+
+    <include
+        android:id="@+id/btn_06"
+        layout="@layout/views_cat_btn_06" />
+
+    <include
+        android:id="@+id/btn_07"
+        layout="@layout/views_cat_btn_07" />
+
+    <include
+        android:id="@+id/btn_08"
+        layout="@layout/views_cat_btn_08" />
+
+    <include
+        android:id="@+id/btn_09"
+        layout="@layout/views_cat_btn_09" />
+
+    <include
+        android:id="@+id/btn_10"
+        layout="@layout/views_cat_btn_10" />
+
+    <include
+        android:id="@+id/btn_11"
+        layout="@layout/views_cat_btn_11" />
+
+    <include
+        android:id="@+id/btn_v01"
+        layout="@layout/views_cat_btn_v01" />
+
+    <include
+        android:id="@+id/btn_v02"
+        layout="@layout/views_cat_btn_v02" />
+
+    <include
+        android:id="@+id/btn_v03"
+        layout="@layout/views_cat_btn_v03" />
+
+    <include
+        android:id="@+id/btn_v04"
+        layout="@layout/views_cat_btn_v04" />
+
+    <include
+        android:id="@+id/btn_v05"
+        layout="@layout/views_cat_btn_v05" />
+</LinearLayout>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-V01: ImageButton, the button that is an image, in its platform and AppCompat classes.
+     The last three are disabled in code: android:enabled in a layout only works on a TextView. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btn_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-V01"
+    app:elementNote="A button that is an image. Each has a content description."
+    app:elementTitle="ImageButton, AppCompatImageButton">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="&lt;android.widget.ImageButton> with android:tint, and &lt;ImageButton>, which becomes an AppCompatImageButton, with app:tint" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <android.widget.ImageButton
+            android:id="@+id/btn_v01_platform"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share, platform class"
+            android:src="@drawable/ic_share"
+            android:tint="?attr/colorPrimary" />
+
+        <ImageButton
+            android:id="@+id/btn_v01_appcompat"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share, AppCompat class"
+            app:srcCompat="@drawable/ic_share"
+            app:tint="?attr/colorPrimary" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="With the borderless ripple: ?attr/selectableItemBackgroundBorderless" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <ImageButton
+            android:id="@+id/btn_v01_borderless"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Save"
+            android:padding="12dp"
+            app:srcCompat="@drawable/ic_bookmark_border"
+            app:tint="?attr/colorOnSurface" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="With a state list background: normal, pressed, focused, disabled" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <ImageButton
+            android:id="@+id/btn_v01_state"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/views_cat_btn_state_bg"
+            android:contentDescription="Edit"
+            android:padding="12dp"
+            app:srcCompat="@drawable/ic_edit"
+            app:tint="?attr/colorOnSurface" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Disabled: the platform class, the AppCompat class, and the state list background. The platform class has android:tintMode src_in here: left alone, android:tint is laid over the icon, and a see-through tint leaves the icon black" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <android.widget.ImageButton
+            android:id="@+id/btn_v01_platform_disabled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share, platform class, disabled"
+            android:src="@drawable/ic_share"
+            android:tint="@color/views_cat_btn_icon"
+            android:tintMode="src_in" />
+
+        <ImageButton
+            android:id="@+id/btn_v01_appcompat_disabled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share, AppCompat class, disabled"
+            app:srcCompat="@drawable/ic_share"
+            app:tint="@color/views_cat_btn_icon" />
+
+        <ImageButton
+            android:id="@+id/btn_v01_state_disabled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/views_cat_btn_state_bg"
+            android:contentDescription="Edit, disabled"
+            android:padding="12dp"
+            app:srcCompat="@drawable/ic_edit"
+            app:tint="@color/views_cat_btn_icon" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/btn_v01_taps"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Taps: 0" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SRF-08: an ImageView as an icon. Views have no Icon: an icon is a small tinted image. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/srf_08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SRF-08"
+    app:elementNote="Icons carry no text. Each one here has a content description."
+    app:elementTitle="ImageView, AppCompatImageView as an icon">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Three sources: a vector drawable, a PNG, and a drawable made in code" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/srf_08_vector"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Star, from a vector"
+            android:layout_marginEnd="24dp"
+            app:srcCompat="@drawable/ic_star"
+            app:tint="?attr/colorOnSurface" />
+
+        <ImageView
+            android:id="@+id/srf_08_png"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Ring, from a PNG"
+            android:layout_marginEnd="24dp"
+            app:srcCompat="@drawable/views_cat_srf_ring"
+            app:tint="?attr/colorOnSurface" />
+
+        <ImageView
+            android:id="@+id/srf_08_code"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Diamond, drawn in code"
+            android:layout_marginEnd="24dp"
+            app:tint="?attr/colorOnSurface" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Tint with app:tint: onSurface, three theme colors, and a color state list. Hold the last one down" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/srf_08_tint_default"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Heart, default tint"
+            android:layout_marginEnd="24dp"
+            app:srcCompat="@drawable/ic_favorite"
+            app:tint="?attr/colorOnSurface" />
+
+        <ImageView
+            android:id="@+id/srf_08_tint_tertiary"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Heart, tertiary"
+            android:layout_marginEnd="24dp"
+            app:srcCompat="@drawable/ic_favorite"
+            app:tint="?attr/colorTertiary" />
+
+        <ImageView
+            android:id="@+id/srf_08_tint_error"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Heart, error"
+            android:layout_marginEnd="24dp"
+            app:srcCompat="@drawable/ic_favorite"
+            app:tint="?attr/colorError" />
+
+        <ImageView
+            android:id="@+id/srf_08_tint_outline"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Heart, outline"
+            android:layout_marginEnd="24dp"
+            app:srcCompat="@drawable/ic_favorite"
+            app:tint="?attr/colorOutline" />
+
+        <ImageView
+            android:id="@+id/srf_08_tint_states"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:clickable="true"
+            android:contentDescription="Heart, changes color while pressed"
+            android:focusable="true"
+            android:layout_marginEnd="24dp"
+            app:srcCompat="@drawable/ic_favorite"
+            app:tint="@color/views_cat_srf_icon_states" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Sizes: 16, 24, 40 and 64 dp" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="bottom"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/srf_08_size_16"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:contentDescription="Bag, 16 dp"
+            android:layout_marginEnd="24dp"
+            app:srcCompat="@drawable/ic_shopping_bag"
+            app:tint="?attr/colorOnSurface" />
+
+        <ImageView
+            android:id="@+id/srf_08_size_24"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Bag, 24 dp"
+            android:layout_marginEnd="24dp"
+            app:srcCompat="@drawable/ic_shopping_bag"
+            app:tint="?attr/colorOnSurface" />
+
+        <ImageView
+            android:id="@+id/srf_08_size_40"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="Bag, 40 dp"
+            android:layout_marginEnd="24dp"
+            app:srcCompat="@drawable/ic_shopping_bag"
+            app:tint="?attr/colorOnSurface" />
+
+        <ImageView
+            android:id="@+id/srf_08_size_64"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:contentDescription="Bag, 64 dp"
+            android:layout_marginEnd="24dp"
+            app:srcCompat="@drawable/ic_shopping_bag"
+            app:tint="?attr/colorOnSurface" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="&lt;ImageView> becomes an AppCompatImageView. &lt;android.widget.ImageView>, written with its full name, stays what it is and takes android:tint" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/srf_08_appcompat"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Heart, AppCompat class"
+            android:layout_marginEnd="24dp"
+            app:srcCompat="@drawable/ic_favorite"
+            app:tint="?attr/colorTertiary" />
+
+        <android.widget.ImageView
+            android:id="@+id/srf_08_platform"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Heart, platform class"
+            android:src="@drawable/ic_favorite"
+            android:tint="?attr/colorTertiary" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SRF-V01: CardView, the androidx card that came before MaterialCardView: rounded corners
+     and a shadow, no stroke, no states. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/srf_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SRF-V01"
+    app:elementNote="The card apps used before MaterialCardView. A rounded container with a shadow and no stroke."
+    app:elementTitle="CardView">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="cardElevation: 0, 2 and 8 dp" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Srf.Flow.Shadows">
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/srf_v01_elevation_0"
+            style="@style/Widget.Rrmobile.Srf.OldCard"
+            app:cardElevation="0dp">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Srf.CardLabel"
+                android:text="0 dp" />
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/srf_v01_elevation_2"
+            style="@style/Widget.Rrmobile.Srf.OldCard"
+            app:cardElevation="2dp">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Srf.CardLabel"
+                android:text="2 dp" />
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/srf_v01_elevation_8"
+            style="@style/Widget.Rrmobile.Srf.OldCard"
+            app:cardElevation="8dp">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Srf.CardLabel"
+                android:text="8 dp" />
+        </androidx.cardview.widget.CardView>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="cardCornerRadius: 0, 8 and 24 dp" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Srf.Flow.Shadows">
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/srf_v01_radius_0"
+            style="@style/Widget.Rrmobile.Srf.OldCard"
+            app:cardCornerRadius="0dp"
+            app:cardElevation="2dp">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Srf.CardLabel"
+                android:text="0 dp" />
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/srf_v01_radius_8"
+            style="@style/Widget.Rrmobile.Srf.OldCard"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="2dp">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Srf.CardLabel"
+                android:text="8 dp" />
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/srf_v01_radius_24"
+            style="@style/Widget.Rrmobile.Srf.OldCard"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="2dp">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Srf.CardLabel"
+                android:text="24 dp" />
+        </androidx.cardview.widget.CardView>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="cardBackgroundColor, and contentPadding of 16 dp around the text" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Srf.Flow.Shadows">
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/srf_v01_color"
+            style="@style/Widget.Rrmobile.Srf.OldCard"
+            app:cardBackgroundColor="?attr/colorTertiaryContainer"
+            app:cardElevation="2dp">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Srf.CardLabel"
+                android:text="color" />
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/srf_v01_content_padding"
+            style="@style/Widget.Rrmobile.Srf.OldCard"
+            app:cardElevation="2dp"
+            app:contentPadding="16dp">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Srf.CardLabel"
+                android:text="padding" />
+        </androidx.cardview.widget.CardView>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="cardUseCompatPadding false and true. The outline shows the room each card takes: compat padding leaves room for the shadow inside the card's own bounds" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Srf.Flow.Shadows">
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:foreground="@drawable/views_cat_srf_room">
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/srf_v01_compat_off"
+                style="@style/Widget.Rrmobile.Srf.OldCard"
+                app:cardElevation="4dp"
+                app:cardUseCompatPadding="false">
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Srf.CardLabel"
+                    android:text="false" />
+            </androidx.cardview.widget.CardView>
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:foreground="@drawable/views_cat_srf_room">
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/srf_v01_compat_on"
+                style="@style/Widget.Rrmobile.Srf.OldCard"
+                app:cardElevation="4dp"
+                app:cardUseCompatPadding="true">
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Srf.CardLabel"
+                    android:text="true" />
+            </androidx.cardview.widget.CardView>
+        </FrameLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

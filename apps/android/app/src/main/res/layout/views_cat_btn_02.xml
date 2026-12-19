@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-02: icon buttons, which are MaterialButtons with an icon and no text. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btn_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-02"
+    app:elementNote="Controls with an icon and no text. Each has a content description instead."
+    app:elementTitle="MaterialButton as an icon button">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Enabled. The styles: Widget.Material3.Button.IconButton, .IconButton.Filled, .IconButton.Filled.Tonal, .IconButton.Outlined" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <Button
+            android:id="@+id/btn_02_standard"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share"
+            app:icon="@drawable/ic_share" />
+
+        <Button
+            android:id="@+id/btn_02_filled"
+            style="@style/Widget.Material3.Button.IconButton.Filled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share"
+            app:icon="@drawable/ic_share" />
+
+        <Button
+            android:id="@+id/btn_02_tonal"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share"
+            app:icon="@drawable/ic_share" />
+
+        <Button
+            android:id="@+id/btn_02_outlined"
+            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share"
+            app:icon="@drawable/ic_share" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Disabled" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <Button
+            android:id="@+id/btn_02_standard_disabled"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share"
+            android:enabled="false"
+            app:icon="@drawable/ic_share" />
+
+        <Button
+            android:id="@+id/btn_02_filled_disabled"
+            style="@style/Widget.Material3.Button.IconButton.Filled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share"
+            android:enabled="false"
+            app:icon="@drawable/ic_share" />
+
+        <Button
+            android:id="@+id/btn_02_tonal_disabled"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share"
+            android:enabled="false"
+            app:icon="@drawable/ic_share" />
+
+        <Button
+            android:id="@+id/btn_02_outlined_disabled"
+            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share"
+            android:enabled="false"
+            app:icon="@drawable/ic_share" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The expressive widths: narrow, default and wide, with SizeOverlay.Material3Expressive.Button.IconButton.Medium.Narrow, .Medium and .Medium.Wide" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <Button
+            android:id="@+id/btn_02_narrow"
+            style="@style/Widget.Material3Expressive.Button.IconButton.Filled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share, narrow"
+            app:icon="@drawable/ic_share"
+            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Narrow" />
+
+        <Button
+            android:id="@+id/btn_02_medium"
+            style="@style/Widget.Material3Expressive.Button.IconButton.Filled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share, default width"
+            app:icon="@drawable/ic_share"
+            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium" />
+
+        <Button
+            android:id="@+id/btn_02_wide"
+            style="@style/Widget.Material3Expressive.Button.IconButton.Filled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share, wide"
+            app:icon="@drawable/ic_share"
+            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Wide" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/btn_02_taps"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Taps: 0" />
+</io.rrmobile.demo.views.catalog.components.ElementView>
