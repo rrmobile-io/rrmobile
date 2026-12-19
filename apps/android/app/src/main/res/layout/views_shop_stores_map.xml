@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-04: Google Maps with a pin per store. Only made when the build has a key. -->
+<com.google.android.gms.maps.MapView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/shp_11_map"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One order on the profile: its number, date and size, then its total and where it stands. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/shp_10_order"
+    style="@style/Widget.Rrmobile.Profile.Row"
+    android:minHeight="72dp">
+
+    <ImageView
+        style="@style/Widget.Rrmobile.Profile.RowIcon"
+        android:src="@drawable/ic_receipt" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Profile.RowTexts">
+
+        <TextView
+            android:id="@+id/shp_10_order_number"
+            style="@style/Widget.Rrmobile.Profile.RowTitle" />
+
+        <TextView
+            android:id="@+id/shp_10_order_summary"
+            style="@style/Widget.Rrmobile.Profile.RowSupporting" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/shp_10_order_total"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/shp_10_order_status"
+            style="@style/Widget.Rrmobile.Tag"
+            android:layout_marginTop="4dp" />
+    </LinearLayout>
+</LinearLayout>

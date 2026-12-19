@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the store locator of the Views shop needs. -->
+<resources>
+    <!-- How much of the sheet shows before it is pulled up. The map ends where the peeking sheet
+         begins, and keeps this much free at its own bottom too, as in the Compose shop. -->
+    <dimen name="views_shop_stores_sheet_peek">240dp</dimen>
+</resources>
