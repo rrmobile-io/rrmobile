@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The actions of the home screen's top bar: search, the bag, and the settings and SDK panel. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/shp_04_search"
+        android:icon="@drawable/ic_search"
+        android:title="Search"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/shp_04_bag"
+        android:icon="@drawable/ic_shopping_bag"
+        android:title="Bag"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/views_action_settings"
+        android:icon="@drawable/ic_tune"
+        android:title="Settings and SDK panel"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="always" />
+</menu>

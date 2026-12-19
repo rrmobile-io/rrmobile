@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home screen of the Views shop (SHP-04): its own IDs, colors and styles. -->
+<resources>
+
+    <!-- The carousel's cards. They are made in code, one per hero, so their IDs are declared here. -->
+    <item name="shp_04_hero_0" type="id" />
+    <item name="shp_04_hero_1" type="id" />
+    <item name="shp_04_hero_2" type="id" />
+
+    <!-- The category chips, one per category of ShopData. -->
+    <item name="shp_04_category_dresses" type="id" />
+    <item name="shp_04_category_shirts" type="id" />
+    <item name="shp_04_category_shoes" type="id" />
+    <item name="shp_04_category_bags" type="id" />
+    <item name="shp_04_category_sunglasses" type="id" />
+    <item name="shp_04_category_jewellery" type="id" />
+
+    <!-- A carousel card's caption sits on a dark scrim over the photo, so it is white in both themes. -->
+    <color name="views_shop_home_hero_title">#FFFFFFFF</color>
+    <color name="views_shop_home_hero_kicker">#D9FFFFFF</color>
+    <color name="views_shop_home_hero_scrim">#8C000000</color>
+
+    <!-- What a screen reader says for the bag button of a top bar, with its badge. -->
+    <plurals name="views_shop_home_bag_items">
+        <item quantity="other">Bag, %d items</item>
+    </plurals>
+
+    <!-- "See all" beside a section's title: a text button with an arrow after the words. -->
+    <style name="Widget.Rrmobile.ShopHome.SeeAll" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:text">See all</item>
+        <item name="icon">@drawable/ic_arrow_forward</item>
+        <item name="iconGravity">textEnd</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconSize">16dp</item>
+    </style>
+
+    <!-- A section's title, such as "New in". -->
+    <style name="Widget.Rrmobile.ShopHome.SectionTitle" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <!-- The title starts at the start edge in right-to-left too, whatever script it is in. -->
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleLarge</item>
+    </style>
+
+    <!-- SEL-08: a filter chip of the category row. It has no check mark: the fill shows the choice. -->
+    <style name="Widget.Rrmobile.ShopHome.CategoryChip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="checkedIconVisible">false</item>
+        <!-- The chip stays flat, so the photo laid over it is never drawn under it. -->
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+</resources>

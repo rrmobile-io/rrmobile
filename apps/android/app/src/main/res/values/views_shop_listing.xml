@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The product listing of the Views shop (SHP-05): its own IDs and styles. -->
+<resources>
+
+    <!-- The sort menu and its rows. They are made in code, so their IDs are declared here. -->
+    <item name="shp_05_sort_menu" type="id" />
+    <item name="shp_05_sort_recommended" type="id" />
+    <item name="shp_05_sort_newest" type="id" />
+    <item name="shp_05_sort_pricelow" type="id" />
+    <item name="shp_05_sort_pricehigh" type="id" />
+    <item name="shp_05_sort_rating" type="id" />
+    <item name="shp_05_sort_reset" type="id" />
+
+    <!-- BTN-10: one icon-only button of the grid and list switch. -->
+    <style name="Widget.Rrmobile.ShopListing.LayoutButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">52dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">18dp</item>
+    </style>
+</resources>

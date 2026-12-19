@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SHP-04: shop home. A top bar with search and the bag, one grid that holds everything else,
+     and the shop's bottom bar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/shp_04_app_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?android:attr/colorBackground"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
+
+        <!-- NAV-01: the wordmark is the title. -->
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/shp_04_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:menu="@menu/views_shop_home_bar"
+            app:navigationContentDescription="Leave the shop"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="?attr/colorOnSurface">
+
+            <include layout="@layout/views_shop_wordmark" />
+        </com.google.android.material.appbar.MaterialToolbar>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- SCR-04: a grid of two columns. Its first item, as wide as the grid, is views_shop_home_header. -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/shp_04"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="16dp" />
+
+    <include
+        android:id="@+id/shp_tabs"
+        layout="@layout/views_shop_tab_bar" />
+</LinearLayout>
