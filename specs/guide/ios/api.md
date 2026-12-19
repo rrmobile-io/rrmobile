@@ -3,7 +3,7 @@ title: iOS API
 sidebarTitle: API
 description: Every public call, option and type of the iOS SDK 0.1.0, with its signature and default.
 status: accepted
-order: 3
+order: 4
 ---
 
 # iOS API
@@ -258,7 +258,7 @@ public struct RecordedWebView: UIViewRepresentable {
 - `RRWebView` is a `WKWebView` that records its own pages, and stops when it is let go of. It is open, so an app can extend it.
 - `RecordedWebView` shows a web view in SwiftUI and records its pages. Load the first page in `onCreated`.
 
-[Web views](/features/004-web-views) explains how it works.
+[Web views on iOS](/guide/ios/web-views) shows how to use them, and [Web views](/features/004-web-views) explains how it works.
 
 ## Errors
 

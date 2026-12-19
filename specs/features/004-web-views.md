@@ -68,7 +68,7 @@ RRMobile.recordWebView(webView, options: options)
 - On Android, turn on JavaScript: a WebView has it off. On iOS it is on.
 - An origin is a scheme, a host and an optional port, such as `https://shop.example.com`. A host that starts with `*.` matches its subdomains.
 - A page is recorded while a recording runs. The web view can be set up before or after the recording starts.
-- Each platform's guide shows more ways to record a web view: [Android](/guide/android/record#web-pages) and [iOS](/guide/ios/record#web-pages).
+- Each platform's guide has every way to record a web view, pages the app ships, and what to do when a page is not recorded: [Android](/guide/android/web-views) and [iOS](/guide/ios/web-views).
 
 ## What a replay shows
 

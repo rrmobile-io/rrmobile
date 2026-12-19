@@ -207,7 +207,7 @@ Or `RRWebView`, a `WKWebView` that records its own pages, or `RRMobile.recordWeb
 - A page loaded from a string needs a base URL of a listed origin.
 - SwiftUI's own `WebView` of iOS 26 is not recorded: it stays a placeholder.
 
-[Web views](/features/004-web-views) has the details.
+[Web views on iOS](/guide/ios/web-views) shows each way to record a web view, and [Web views](/features/004-web-views) explains how it works.
 
 ## Errors
 

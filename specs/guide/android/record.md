@@ -171,7 +171,7 @@ RecordedWebView(
 )
 ```
 
-Or `RRWebView`, a `WebView` that records its own pages, or `RRMobile.recordWebView(webView, options)` for a web view the app already has, on the main thread and before it loads the page. The page needs JavaScript. A page of an origin that is not listed is recorded as a placeholder. [Web views](/features/004-web-views) has the details.
+Or `RRWebView`, a `WebView` that records its own pages, or `RRMobile.recordWebView(webView, options)` for a web view the app already has, on the main thread and before it loads the page. The page needs JavaScript. A page of an origin that is not listed is recorded as a placeholder. [Web views on Android](/guide/android/web-views) shows each way to record a web view, and [Web views](/features/004-web-views) explains how it works.
 
 ## Errors
 
