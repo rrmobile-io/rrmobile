@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-06: one delivery slot in the sheet's list. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ovl_06_slot"
+    style="@style/Widget.Rrmobile.Ovl.ListRow"
+    android:background="?attr/selectableItemBackground" />

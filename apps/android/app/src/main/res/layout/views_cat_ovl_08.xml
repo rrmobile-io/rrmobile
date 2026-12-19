@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-08: the Material date picker, which is a dialog fragment. See Pickers.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-08"
+    app:elementNote="A calendar is a large grid of small cells. In text-input mode the date is typed into a field instead; the pencil and calendar button switches between the two. A picker is a dialog fragment: it is still open after the activity is made again."
+    app:elementTitle="MaterialDatePicker">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Caption"
+        android:text="One date, in a dialog" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_08_open_dialog"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Pick a date" />
+
+        <Button
+            android:id="@+id/ovl_08_open_input"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Type a date" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_08_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="Picked in the dialog: none" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Caption"
+        android:text="A range, full screen" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_08_open_range"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Pick a range" />
+
+        <Button
+            android:id="@+id/ovl_08_open_range_input"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Type a range" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_08_range_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="Range: from none to none" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Caption"
+        android:text="Limited by CalendarConstraints to dates from today on" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_08_open_limited"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Pick a date from today on" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_08_limited_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="From today on: none" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

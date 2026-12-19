@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-V04: the context menu of a product. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/ovl_v04_wishlist" android:title="Add to wishlist" />
+    <item android:id="@+id/ovl_v04_share" android:title="Share" />
+    <item android:id="@+id/ovl_v04_remove" android:title="Remove" />
+</menu>

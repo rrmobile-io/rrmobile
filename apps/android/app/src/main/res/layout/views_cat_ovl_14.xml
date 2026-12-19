@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-14: windows that belong to the system, not to this app. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_14"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-14"
+    app:elementNote="These windows belong to the system, not to this app: a toast, a permission dialog, the share sheet and the keyboard."
+    app:elementTitle="System overlays">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_14_toast"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Show a toast" />
+
+        <Button
+            android:id="@+id/ovl_14_permission"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Ask for the camera" />
+
+        <Button
+            android:id="@+id/ovl_14_share"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open the share sheet" />
+
+        <Button
+            android:id="@+id/ovl_14_keyboard"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Show the keyboard" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_14_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="Nothing opened yet" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Caption"
+        android:text="The system asks for the camera only while the permission is neither granted nor refused for good. On Android 11 and later a second refusal is for good. After that the answer comes back at once, with no dialog." />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/ovl_14_field_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="A field for the keyboard">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/ovl_14_field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1"
+            android:textAlignment="viewStart" />
+    </com.google.android.material.textfield.TextInputLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

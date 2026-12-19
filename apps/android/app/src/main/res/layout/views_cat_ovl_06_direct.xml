@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-06: what the BottomSheetDialog made directly shows. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ovl_06_direct"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="16dp">
+
+    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Title"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:text="Size guide" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Body"
+        android:layout_marginTop="8dp"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:text="Drag the sheet down, tap the scrim, go back or use the button to close it." />
+
+    <Button
+        android:id="@+id/ovl_06_direct_close"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginEnd="16dp"
+        android:text="Close" />
+</LinearLayout>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-07: a bottom sheet that is part of the page, moved by BottomSheetBehavior. See Sheets.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-07"
+    app:elementNote="The sheet is part of the page's own tree, not a window. It peeks under the content, stops half way, expands and hides: drag it, or use the buttons."
+    app:elementTitle="BottomSheetBehavior">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_07_expand"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Expand" />
+
+        <Button
+            android:id="@+id/ovl_07_half"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Half way" />
+
+        <Button
+            android:id="@+id/ovl_07_peek"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Peek" />
+
+        <Button
+            android:id="@+id/ovl_07_hide"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Hide" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="360dp"
+        android:layout_marginTop="8dp">
+
+        <!-- Keeps a drag that starts on the sheet from scrolling the page instead. -->
+        <io.rrmobile.demo.views.catalog.overlays.DragAreaLayout
+            android:id="@+id/ovl_07_area"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.coordinatorlayout.widget.CoordinatorLayout
+                android:id="@+id/ovl_07_coordinator"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Ovl.Body"
+                    android:padding="16dp"
+                    android:text="The content of the frame. The sheet lies over it." />
+
+                <LinearLayout
+                    android:id="@+id/ovl_07_sheet"
+                    style="@style/Widget.Material3.BottomSheet"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    app:behavior_fitToContents="false"
+                    app:behavior_halfExpandedRatio="0.5"
+                    app:behavior_hideable="true"
+                    app:behavior_peekHeight="80dp"
+                    app:layout_behavior="@string/bottom_sheet_behavior">
+
+                    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+                        android:id="@+id/ovl_07_handle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Ovl.Title"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:paddingBottom="16dp"
+                        android:text="3 stores near you"
+                        android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+                    <LinearLayout style="@style/Widget.Rrmobile.Ovl.StoreRow">
+
+                        <io.rrmobile.demo.views.catalog.components.BlockView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            app:tone="0" />
+
+                        <TextView
+                            style="@style/Widget.Rrmobile.Ovl.StoreRow.Text"
+                            android:text="Store 1" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/Widget.Rrmobile.Ovl.StoreRow">
+
+                        <io.rrmobile.demo.views.catalog.components.BlockView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            app:tone="1" />
+
+                        <TextView
+                            style="@style/Widget.Rrmobile.Ovl.StoreRow.Text"
+                            android:text="Store 2" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/Widget.Rrmobile.Ovl.StoreRow">
+
+                        <io.rrmobile.demo.views.catalog.components.BlockView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            app:tone="2" />
+
+                        <TextView
+                            style="@style/Widget.Rrmobile.Ovl.StoreRow.Text"
+                            android:text="Store 3" />
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.coordinatorlayout.widget.CoordinatorLayout>
+        </io.rrmobile.demo.views.catalog.overlays.DragAreaLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/ovl_07_state"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:freezesText="false"
+        android:text="The sheet is peeking. Slide offset: 0.00" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-03: PopupWindow. The popups are in Popups.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-03"
+    app:elementNote="A small window with a shadow, placed under its anchor or at a place on the screen. A tap outside it or Back closes it. The one that takes no focus leaves Back and the keyboard to the page: a tap outside or its own button closes it. A popup closes with its activity."
+    app:elementTitle="PopupWindow">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_03_toggle"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Show the popup" />
+
+        <Button
+            android:id="@+id/ovl_03_at_location"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Show one in the middle of the screen" />
+
+        <Button
+            android:id="@+id/ovl_03_no_focus"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Show one that takes no focus" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_03_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="The popup is closed" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

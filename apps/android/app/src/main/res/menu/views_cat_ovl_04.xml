@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-04: the menu of the AppCompat PopupMenu. Two groups, so a line can go between them; a
+     submenu; an item that is turned off. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <group android:id="@+id/ovl_04_group_change">
+        <item
+            android:id="@+id/ovl_04_edit"
+            android:icon="@drawable/ic_edit"
+            android:title="Edit"
+            app:iconTint="?attr/colorOnSurfaceVariant" />
+        <item
+            android:id="@+id/ovl_04_share"
+            android:icon="@drawable/ic_share"
+            android:title="Share"
+            app:iconTint="?attr/colorOnSurfaceVariant">
+            <menu>
+                <item android:id="@+id/ovl_04_share_link" android:title="Copy the link" />
+                <item android:id="@+id/ovl_04_share_mail" android:title="Send by email" />
+            </menu>
+        </item>
+    </group>
+    <group android:id="@+id/ovl_04_group_remove">
+        <item
+            android:id="@+id/ovl_04_delete"
+            android:icon="@drawable/ic_delete"
+            android:title="Delete"
+            app:iconTint="?attr/colorOnSurfaceVariant" />
+        <item
+            android:id="@+id/ovl_04_archive"
+            android:enabled="false"
+            android:title="Archive (turned off)" />
+    </group>
+</menu>

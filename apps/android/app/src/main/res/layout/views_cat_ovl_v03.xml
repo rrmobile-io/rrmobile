@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-V03: side sheets, as a window and as part of the page. See Sheets.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-V03"
+    app:elementNote="A sheet from the side. The modal one is a window of its own, over a scrim; with the detached look it floats clear of the screen's edges. Both are shown by a fragment and are still open after the activity is made again. The standard one is part of the page's tree: it lies over the content and has no scrim."
+    app:elementTitle="SideSheetDialog, SideSheetBehavior">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_v03_open_modal"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open the modal side sheet" />
+
+        <Button
+            android:id="@+id/ovl_v03_open_detached"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open the detached one" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_v03_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="No side sheet opened yet" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Caption"
+        android:text="Standard side sheet, in a frame: drag it to the side to hide it" />
+
+    <Button
+        android:id="@+id/ovl_v03_toggle"
+        style="@style/Widget.Rrmobile.Ovl.Open"
+        android:text="Show the side sheet" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:layout_marginTop="8dp">
+
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/ovl_v03_coordinator"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Ovl.Body"
+                android:padding="16dp"
+                android:text="The content of the frame. The side sheet lies over it." />
+
+            <LinearLayout
+                android:id="@+id/ovl_v03_sheet"
+                style="@style/Widget.Material3.SideSheet"
+                android:layout_width="200dp"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:padding="16dp"
+                app:backgroundTint="?attr/colorSurfaceContainerHigh"
+                app:layout_behavior="@string/side_sheet_behavior">
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Ovl.Title"
+                    android:text="Filters" />
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Ovl.Body"
+                    android:layout_marginTop="8dp"
+                    android:text="In stock only. Sorted by newest."
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <Button
+                    android:id="@+id/ovl_v03_standard_close"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="-12dp"
+                    android:layout_marginTop="8dp"
+                    android:text="Close" />
+            </LinearLayout>
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/ovl_v03_state"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:freezesText="false"
+        android:text="The side sheet is hidden" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

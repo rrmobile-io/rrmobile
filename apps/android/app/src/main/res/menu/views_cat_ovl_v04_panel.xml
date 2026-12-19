@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-V04: the two items this page adds to the activity's options menu. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/ovl_v04_panel_refresh" android:title="Refresh" />
+    <item android:id="@+id/ovl_v04_panel_help" android:title="Help" />
+</menu>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-V04: context menus, and the options menu as a panel. See Menus.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_v04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-V04"
+    app:elementNote="A long press on a view registered for a context menu opens the menu at the place of the touch. The button opens the same menu in the middle of the screen, under its header. The menu panel is the old options menu of an activity with no action bar: the Menu key slides it up from the bottom."
+    app:elementTitle="Context menus and the menu panel">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ovl_v04_target"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Long-press me"
+            app:tone="0" />
+
+        <Button
+            android:id="@+id/ovl_v04_open_context"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:layout_marginStart="12dp"
+            android:text="Open its context menu" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Caption"
+        android:text="The same on the rows of a ListView: long-press a row" />
+
+    <!-- Three rows of 56 dp. The list does not scroll: it is as tall as its rows. -->
+    <ListView
+        android:id="@+id/ovl_v04_list"
+        android:layout_width="match_parent"
+        android:layout_height="168dp"
+        android:background="@drawable/views_bg_outlined"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:overScrollMode="never"
+        android:scrollbars="none" />
+
+    <TextView
+        android:id="@+id/ovl_v04_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="Nothing picked yet" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Caption"
+        android:text="The options menu panel. This page adds two items with a MenuProvider" />
+
+    <Button
+        android:id="@+id/ovl_v04_open_panel"
+        style="@style/Widget.Rrmobile.Ovl.Open"
+        android:text="Press the Menu key" />
+
+    <TextView
+        android:id="@+id/ovl_v04_panel_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="The panel has not been used yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>
