@@ -10,23 +10,24 @@ order: 4
 
 These pages are the specs, the source of truth that the code is built from. They live in `specs/` in the repo, and the docs site is built from them.
 
-Not every page is published. A page in draft is published once it is accepted. An internal page, such as this one or a decision, is in the repo and in the local preview, never on the published site.
+Not every page is published. A page in draft is published once it is accepted. An internal page, such as this one, a decision or a feature spec, is in the repo and in the local preview, never on the published site.
 
 ## Sections
 
-| Section                                | What it holds                                                           |
-| -------------------------------------- | ----------------------------------------------------------------------- |
-| [Guide](/guide/)                       | Getting started, install and recording on each platform, and replay     |
-| [Principles](/principles)              | Rules that never bend                                                   |
-| [Architecture](/architecture/overview) | How the parts fit together                                              |
-| [Decisions](/architecture/decisions/)  | What was decided, and why. Internal: in `specs/architecture/decisions/` |
-| [Wireframe format](/format/)           | The events every SDK emits                                              |
-| [SDK API](/api/)                       | The public API each SDK exposes                                         |
-| [Platforms](/platforms/android)        | Scope and rules per platform                                            |
-| [Features](/features/)                 | One spec per feature, written before it is built                        |
-| [Conformance](/conformance/)           | Shared test scenarios every SDK must pass                               |
-| [Open questions](/open-questions)      | What is not decided yet                                                 |
-| [Glossary](/glossary)                  | Terms used across the specs                                             |
+| Section                                | What it holds                                                                                                    |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| [Guide](/guide/)                       | Getting started, install and recording on each platform, and replay                                              |
+| [Principles](/principles)              | Rules that never bend                                                                                            |
+| [Architecture](/architecture/overview) | How the parts fit together                                                                                       |
+| [Decisions](/architecture/decisions/)  | What was decided, and why. Internal: in `specs/architecture/decisions/`                                          |
+| [Wireframe format](/format/)           | The events every SDK emits                                                                                       |
+| [SDK API](/api/)                       | The public API each SDK exposes                                                                                  |
+| [Platforms](/platforms/android)        | Scope and rules per platform                                                                                     |
+| [Features](/features/)                 | One page per feature, for the people who use rrmobile                                                            |
+| [Feature specs](/feature-specs/)       | The rules and acceptance checks of each feature, written before it is built. Internal: in `specs/feature-specs/` |
+| [Conformance](/conformance/)           | Shared test scenarios every SDK must pass                                                                        |
+| [Open questions](/open-questions)      | What is not decided yet                                                                                          |
+| [Glossary](/glossary)                  | Terms used across the specs                                                                                      |
 
 ## Page status
 

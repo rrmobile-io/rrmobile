@@ -11,17 +11,17 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
    - anything an SDK emits: `specs/format/`
    - a public SDK API: `specs/api/`
    - platform rules: `specs/platforms/<platform>.md`
-   - a feature: its page in `specs/features/`
+   - a feature: its spec in `specs/feature-specs/`, and its page for developers in `specs/features/`
 3. Read `specs/open-questions.md`. If your task depends on an open question, stop and ask the project owner. Do not pick an answer yourself.
 
 ## Rules
 
-- New feature: copy `specs/features/_template.md` to `specs/features/NNN-name.md` with `status: draft`, and get it approved before building.
+- New feature: copy `specs/feature-specs/_template.md` to `specs/feature-specs/NNN-name.md` and `specs/features/_template.md` to `specs/features/NNN-name.md`, both with `status: draft`, and get them approved before building. The spec holds the rules and acceptance checks, and is internal. The feature page is for developers: plain words, no MUST and no rule numbers. Code and tests cite a rule as "feature spec 004, rule 19".
 - If behavior, the wireframe format or a public API changes, update the spec in the same change.
 - The SDK API follows rrweb's `record` API. When you add or change an option, method or event, update `specs/api/rrweb-parity.md` in the same change, and follow `.agents/skills/rrweb-sync/SKILL.md` when rrweb publishes a new release.
 - The SDKs share no code. Never import from one SDK into another. The one exception is `sdks/react-native`, which depends on the published Android and iOS SDKs.
 - The converter lives in `sdks/converter`, beside the SDKs. It is not an SDK: no SDK imports it, and it imports none.
-- SDKs never capture screenshots or bitmaps. The one exception is on iOS: a small one-color picture, such as most icons, is recorded with its pixels (`specs/features/005-small-one-color-pictures.md`).
+- SDKs never capture screenshots or bitmaps. The one exception is on iOS: a small one-color picture, such as most icons, is recorded with its pixels (`specs/feature-specs/005-small-one-color-pictures.md`).
 - Each SDK builds with its platform's own tool: Gradle, Swift Package Manager, Flutter, pnpm. Do not add Turborepo, Nx, Bazel or wrapper `package.json` files around native projects.
 - The iOS `Package.swift` lives at the repo root. Plain version tags such as `1.2.0` are iOS releases; every other component uses a prefixed tag such as `android-v1.2.0`. Never create or push a tag unless asked.
 - Example apps live in `apps/` and follow `apps/README.md`. An app uses its SDK from `sdks/` by local path and never contains SDK logic.
@@ -29,6 +29,7 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 - `apps/collector-service` is an internal tool, not an example app. It receives recordings, runs the converter from `sdks/converter` and shows them in an admin UI. No SDK may depend on the service.
 - Plans, task lists, research and notes are not kept in this repo. Never add them, in `specs/` or in a folder of their own; ask the project owner where they go.
 - Only the project owner changes a spec's `status` from `draft` to `accepted`.
+- A published spec page, one that is accepted and not internal, never names a decision, by a link or by its number: the decisions are internal. Say what the page needs in its own words. A draft may name decisions; they come out before it is accepted.
 - Spec pages are plain Markdown (`.md`) with the frontmatter shown in `specs/features/_template.md`. Every page needs `title`, `description` and `status`.
 
 ## Keeping the repo clean
@@ -54,7 +55,8 @@ specs/          source of truth, and the source of the docs site (VitePress)
   format/                   the wireframe format every SDK emits
   api/                      public SDK API contract
   platforms/                per-platform rules and scope
-  features/                 one spec per feature
+  features/                 one page per feature, for developers
+  feature-specs/            the rules and acceptance checks of each feature; internal
   conformance/              shared test scenarios
 sdks/           android/  ios/  flutter/  react-native/  and converter/ (wireframe format -> rrweb events)
 apps/           example apps for testing the SDKs, one folder per platform or <platform>-<variant>, plus collector-service/ and website/

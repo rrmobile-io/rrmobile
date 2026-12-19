@@ -71,7 +71,7 @@ enum WebPageScript {
 
   var FRAME = Math.random().toString(36).slice(2) + Date.now().toString(36);
   var isTop = window.top === window;
-  // A frame is recorded only when every page around it is of a listed origin (feature 004, rule 4):
+  // A frame is recorded only when every page around it is of a listed origin (feature spec 004, rule 4):
   // its rrweb hands its events to the page around it. The browser names those origins, not the pages.
   var around = [];
   if (!isTop) {

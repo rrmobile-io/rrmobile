@@ -55,7 +55,7 @@ Go through every group. Skip an item only when the change cannot touch it.
 - The website keeps its Content-Security-Policy (`apps/website/scripts/add-csp.mjs`). A new inline script or third-party host is added to it on purpose, and the Security section of the website spec says so.
 - A window or link to another site opens with no way back into the page: `noopener`, or the opener cleared.
 - Server code checks every path and parameter it receives.
-- Android: no newly exported component, no cleartext traffic, no logging of recorded content. A web view gets a JavaScript bridge only for the origins its app lists ([feature 004](../../../specs/features/004-web-views.md)).
+- Android: no newly exported component, no cleartext traffic, no logging of recorded content. A web view gets a JavaScript bridge only for the origins its app lists ([feature 004](../../../specs/feature-specs/004-web-views.md)).
 
 ## Step 4: Decide
 

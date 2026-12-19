@@ -12,6 +12,7 @@ const GROUPS = [
   ['guide/android', 'Android'],
   ['guide/ios', 'iOS'],
   ['features', 'Features'],
+  ['feature-specs', 'Feature specs'],
   ['architecture', 'Architecture'],
   ['architecture/decisions', 'Decisions'],
   ['format', 'Wireframe format'],
@@ -21,9 +22,9 @@ const GROUPS = [
 ]
 
 // Directories whose pages are internal: in the repo and the local preview, never published,
-// whatever their status (decision 0022). A page elsewhere is internal with `internal: true`
-// in its frontmatter (decision 0027).
-const INTERNAL = ['architecture/decisions']
+// whatever their status: the decisions (decision 0022) and the feature specs (decision 0030).
+// A page elsewhere is internal with `internal: true` in its frontmatter (decision 0027).
+const INTERNAL = ['architecture/decisions', 'feature-specs']
 
 /** Reads top-level `key: value` pairs from a page's frontmatter. */
 export function readFrontmatter(file) {
@@ -153,3 +154,4 @@ export function unlinkHiddenPages(hidden) {
     })
   }
 }
+

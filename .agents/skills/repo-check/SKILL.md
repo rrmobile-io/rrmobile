@@ -33,8 +33,9 @@ It checks:
 - the git hooks are turned on in this clone;
 - every spec page is plain `.md` with `title`, `description` and a valid `status`, and `internal` is `true` where it is set;
 - every link in the specs, `AGENTS.md` and the READMEs points at something that exists;
+- no published spec page, one that is not a draft, internal or a template, names a decision by a link or by its number;
 - decisions are named and numbered without gaps, carry a date, and are all listed in the decisions index;
-- feature specs are named and numbered correctly;
+- feature pages and feature specs are named and numbered correctly, every feature has a spec with the same name and every spec a feature, and a feature page has no MUST, SHOULD or MAY;
 - every SDK folder has a platform spec, and every platform spec has an SDK folder;
 - every app follows the naming rule or is a known service, has a README and is listed in `apps/README.md`;
 - `AGENTS.md` mentions every top-level folder, and the internal page `specs/reading-the-specs.md` links to every section;

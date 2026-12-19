@@ -1,36 +1,30 @@
 ---
 title: Feature name
-description: One sentence saying what this feature does. It appears in llms.txt.
+description: One sentence saying what this feature shows in a replay. It appears in llms.txt.
 status: draft
 platforms: [android, ios, flutter, react-native]
 ---
 
 # Feature name
 
-## Purpose
+What a replay shows because of this feature, and why it matters. Two or three sentences, for the people who use rrmobile. Its rules are in its spec, `specs/feature-specs/NNN-short-name.md`.
 
-Why this feature exists and who needs it. Two or three sentences.
+## How it works
 
-## Behavior
+What the SDK records, and how the replay draws it, in plain words and in order.
 
-1. The SDK MUST ...
-2. The SDK SHOULD ...
-3. The SDK MAY ...
+## Set it up
 
-## Format and API
+What the app has to do, with code for each platform. Or: nothing, it is on in every recording.
 
-Link to the pages in `/format/` and `/api/` that this feature uses or changes. Do not repeat them here.
+## What a replay shows
 
-## Errors and edge cases
+- What the user sees in a replay.
 
-- What happens when ...
+## Privacy
 
-## Out of scope
+What blocking and masking do to it.
 
-- What this feature deliberately does not do.
+## Limits
 
-## Acceptance checks
-
-Each check maps to a conformance scenario.
-
-- [ ] Given ..., the SDK emits ...
+- What it does not record, and what a replay shows instead.

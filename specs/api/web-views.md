@@ -73,5 +73,5 @@ The four controls of [Privacy](/api/privacy) apply in a page, element by element
 3. A password input is an `<input type="password">`.
 4. An input's [kind](/api/options#input-kinds) is its `type` attribute, or `textarea` or `select` for those elements.
 5. Each expression in `maskTextPatterns` and each regular expression in a selector is used as a JavaScript regular expression. One that JavaScript cannot read is reported, and the page then masks every text and every input value.
-6. `transformImageUrlFn` is called by the SDK for the image addresses in the page's events ([feature 004](/features/004-web-views), rule 19). The description it receives is that of an image, with the element's identifier.
+6. `transformImageUrlFn` is called by the SDK for the image addresses in the page's events ([feature spec 004](/feature-specs/004-web-views), rule 19). The description it receives is that of an image, with the element's identifier.
 7. `data:` URLs are removed unless `keepDataUrls` is on, and `blob:` URLs always are.

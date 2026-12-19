@@ -7,9 +7,9 @@ order: 6
 
 # Uploader
 
-An uploader wraps the recorder and sends its events to a backend. It is a separate module, so an app can use the recorder alone ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)). This page defines the uploader for the rrweb Cloud protocol.
+An uploader wraps the recorder and sends its events to a backend. It is a separate module, so an app can use the recorder alone. This page defines the uploader for the rrweb Cloud protocol.
 
-The model is `@rrweb/browser-client` at the rrweb release that [rrweb parity](/api/rrweb-parity#tracked-release) tracks. The uploader has the same calls and options and sends the same messages, wherever they make sense in an app. [Differences from rrweb](#differences-from-rrweb) lists where it does not. How it sends, and what it does not do yet, was chosen in [decision 0015](/architecture/decisions/0015-uploader-transport-and-queue).
+The model is `@rrweb/browser-client` at the rrweb release that [rrweb parity](/api/rrweb-parity#tracked-release) tracks. The uploader has the same calls and options and sends the same messages, wherever they make sense in an app. [Differences from rrweb](#differences-from-rrweb) lists where it does not.
 
 ## Calls
 
@@ -196,7 +196,7 @@ rrweb's client has no limit. An app can be without a network for hours, so the u
 2. Events that were handed to a WebSocket that then broke. The protocol has no acknowledgment.
 3. Events dropped by the [queue limit](#queue-limit), an event of over 1,000,000 characters whose one POST failed, and what the one attempt after `stop` or after a timed-out recording could not send.
 
-A queue on disk would close the first and the third ([decision 0015](/architecture/decisions/0015-uploader-transport-and-queue)). It is planned and not specified.
+A queue on disk would close the first and the third. It is planned and not specified.
 
 ## Errors
 
@@ -206,21 +206,21 @@ A queue on disk would close the first and the third ([decision 0015](/architectu
 
 ## Differences from rrweb
 
-| `@rrweb/browser-client`                                    | rrmobile                                                                                                                                              |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `serverUrl` defaults to rrweb Cloud                        | Required. rrweb Cloud does not replay the wireframe format                                                                                            |
-| `autostart`, `jsSource`, `jsEntrypoint`                    | Not applicable. They belong to a script tag                                                                                                           |
-| `recordCommitHash`, `jsSource`, `jsEntrypoint` metadata    | Not sent                                                                                                                                              |
-| `domain` is the page's host name                           | The app's ID                                                                                                                                          |
-| `title` and `referrer` in the meta event                   | Not applicable. The meta event carries the [screen name](/format/events#meta)                                                                         |
-| `page-hidden` and `page-visible` custom events             | Not sent. The recorder's [lifecycle events](/api/recorder#app-lifecycle) say the same                                                                 |
-| Stops the recorder when the page is frozen                 | The recorder stops observing in the background by itself                                                                                              |
-| The recording ID lives as long as the browser tab          | As long as the process, and no longer than `sessionTimeout` in the background ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)) |
-| The visitor ID is a cookie that lasts a year               | A value in the app's private storage                                                                                                                  |
-| No limit on the queue                                      | `maxQueueBytes`                                                                                                                                       |
-| A POST that takes over 30 seconds is left running          | It is cancelled and its events are sent again                                                                                                         |
-| `emit` may be the name of a global function                | A function only                                                                                                                                       |
-| Sets `slimDOMOptions`, `maskAllInputs`, `inlineStylesheet` | Not needed. The recorder's defaults already mask every input ([decision 0007](/architecture/decisions/0007-default-masking))                          |
+| `@rrweb/browser-client`                                    | rrmobile                                                                              |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `serverUrl` defaults to rrweb Cloud                        | Required. rrweb Cloud does not replay the wireframe format                            |
+| `autostart`, `jsSource`, `jsEntrypoint`                    | Not applicable. They belong to a script tag                                           |
+| `recordCommitHash`, `jsSource`, `jsEntrypoint` metadata    | Not sent                                                                              |
+| `domain` is the page's host name                           | The app's ID                                                                          |
+| `title` and `referrer` in the meta event                   | Not applicable. The meta event carries the [screen name](/format/events#meta)         |
+| `page-hidden` and `page-visible` custom events             | Not sent. The recorder's [lifecycle events](/api/recorder#app-lifecycle) say the same |
+| Stops the recorder when the page is frozen                 | The recorder stops observing in the background by itself                              |
+| The recording ID lives as long as the browser tab          | As long as the process, and no longer than `sessionTimeout` in the background         |
+| The visitor ID is a cookie that lasts a year               | A value in the app's private storage                                                  |
+| No limit on the queue                                      | `maxQueueBytes`                                                                       |
+| A POST that takes over 30 seconds is left running          | It is cancelled and its events are sent again                                         |
+| `emit` may be the name of a global function                | A function only                                                                       |
+| Sets `slimDOMOptions`, `maskAllInputs`, `inlineStylesheet` | Not needed. The recorder's defaults already mask every input                          |
 
 ## Not in this version
 
