@@ -15,25 +15,45 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.content.Intent
 import io.rrmobile.demo.R
+import io.rrmobile.demo.catalog.CatalogSections
 import io.rrmobile.demo.ui.components.AppTopBar
+import io.rrmobile.demo.views.catalog.ViewsCatalogActivity
+import io.rrmobile.demo.views.catalog.ViewsCatalogSections
+import io.rrmobile.demo.views.shop.ViewsShopActivity
 
+/**
+ * The app's first screen. The shop and the catalog exist twice, built with Jetpack Compose and
+ * built with Views; the switch at the top picks which of the two the cards open. The Views side
+ * runs in activities of its own.
+ */
 @Composable
 fun HomeScreen(
     onOpenShop: () -> Unit,
     onOpenCatalog: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
+    val context = LocalContext.current
+    var views by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = { AppTopBar(title = "rrmobile", onOpenSettings = onOpenSettings) },
         containerColor = MaterialTheme.colorScheme.background,
@@ -54,17 +74,38 @@ fun HomeScreen(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Android,\nJetpack Compose.",
+                text = if (views) "Android,\nViews." else "Android,\nJetpack Compose.",
                 style = MaterialTheme.typography.displaySmall,
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                text = "Two ways to exercise the recorder: a realistic shop, and a catalog of every Compose element.",
+                text = "Two ways to exercise the recorder: a realistic shop, and a catalog of every element. " +
+                    "Each is built twice, with Jetpack Compose and with Views.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(20.dp))
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().testTag("HOME-toolkit")) {
+                SegmentedButton(
+                    selected = !views,
+                    onClick = { views = false },
+                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                    modifier = Modifier.testTag("HOME-toolkit-compose"),
+                ) {
+                    Text(text = "Compose")
+                }
+                SegmentedButton(
+                    selected = views,
+                    onClick = { views = true },
+                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                    modifier = Modifier.testTag("HOME-toolkit-views"),
+                ) {
+                    Text(text = "Views")
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
             HomeCard(
                 kicker = "REALISTIC FLOW",
                 title = "Shop",
@@ -72,26 +113,33 @@ fun HomeScreen(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 tag = "HOME-shop",
-                onClick = onOpenShop,
+                onClick = {
+                    if (views) context.startActivity(Intent(context, ViewsShopActivity::class.java)) else onOpenShop()
+                },
             )
             Spacer(Modifier.height(16.dp))
+            val sections = if (views) ViewsCatalogSections.size else CatalogSections.size
+            val elements = if (views) ViewsCatalogSections.sumOf { it.elements } else CatalogSections.sumOf { it.elements }
             HomeCard(
-                kicker = "16 SECTIONS, 186 ELEMENTS",
+                kicker = "$sections SECTIONS, $elements ELEMENTS",
                 title = "Catalog",
-                caption = "Every Compose element, one section at a time.",
+                caption = if (views) {
+                    "Every widget of the framework, AppCompat and Material Components, one section at a time."
+                } else {
+                    "Every Compose element, one section at a time."
+                },
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 tag = "HOME-catalog",
-                onClick = onOpenCatalog,
+                onClick = {
+                    if (views) context.startActivity(Intent(context, ViewsCatalogActivity::class.java)) else onOpenCatalog()
+                },
             )
 
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Batch 5, and the SDK. The shop is complete. The catalog has 13 of its 16 sections: " +
-                    "text, text input, buttons, selection controls, surfaces and containers, layout, " +
-                    "lists and scrolling, navigation and app bars, overlays, progress and loading, " +
-                    "images and graphics, animation, and SDK controls. The app records itself from " +
-                    "the moment it starts. Everything uses fake data. Shop photos load from the network.",
+                text = "The app records itself from the moment it starts. Everything uses fake data. " +
+                    "Shop photos load from the network.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -37,6 +37,9 @@ data class LoggedEvent(val sequenceId: Long?, val millis: Long, val kind: String
  */
 object Recording {
     private const val TAG = "rrmobile-app"
+
+    /** The main activity, as the owner of a screen name. */
+    private const val MAIN = "main"
     private const val LOG_LINES = 40
 
     /** Made up. The collector service stores which key a recording used and does not check it. */
@@ -77,6 +80,9 @@ object Recording {
 
     private var application: Application? = null
     private var screenName: String? = null
+
+    /** The last screen name of each activity, by the name the activity goes by here. */
+    private val screenNames = HashMap<String, String>()
     private val fileLock = Any()
     private var sessionFile: File? = null
     private var sessionStream: FileOutputStream? = null
@@ -141,17 +147,23 @@ object Recording {
     }
 
     /**
-     * Names the screen the user is on. The app has one activity for nearly everything, so
-     * without this every screen would carry the activity's name.
+     * Names the screen the user is on. An activity of the app shows many screens, so without
+     * this every one of them would carry the activity's name.
+     *
+     * [owner] says which activity the screen is in: the main activity, or one of the Views
+     * side's. Each keeps its own last name, for [screenReturned].
      */
-    fun screen(name: String) {
+    fun screen(name: String, owner: String = MAIN) {
+        screenNames[owner] = name
         screenName = name
         RRMobile.setScreenName(name)
     }
 
-    /** The activity is in front again. Another activity in between took the screen name. */
-    fun screenReturned() {
-        screenName?.let(RRMobile::setScreenName)
+    /** The activity [owner] is in front again. Another activity in between took the screen name. */
+    fun screenReturned(owner: String = MAIN) {
+        val name = screenNames[owner] ?: return
+        screenName = name
+        RRMobile.setScreenName(name)
     }
 
     /** A custom event from somewhere in the app, such as the shop. */

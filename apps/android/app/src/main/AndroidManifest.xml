@@ -37,6 +37,25 @@
             android:name=".catalog.navigation.SecondActivity"
             android:exported="false" />
 
+        <!-- The Views side of the app: the shop and the catalog built with XML layouts, AppCompat
+             and Material Components. Only this app starts them, from its home screen. -->
+        <activity
+            android:name=".views.shop.ViewsShopActivity"
+            android:exported="false"
+            android:theme="@style/Theme.RrmobileViews"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".views.catalog.ViewsCatalogActivity"
+            android:exported="false"
+            android:theme="@style/Theme.RrmobileViews"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Views catalog row NAV-21: a screen change between two activities. -->
+        <activity
+            android:name=".views.catalog.navigation.ViewsSecondActivity"
+            android:exported="false"
+            android:theme="@style/Theme.RrmobileViews" />
+
     </application>
 
 </manifest>

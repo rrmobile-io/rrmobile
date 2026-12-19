@@ -136,4 +136,32 @@ dependencies {
 
     // The recorded web page (PLC-03): WebViewAssetLoader serves bundled pages from an https origin.
     implementation(libs.androidx.webkit)
+
+    // The Views side of the app: the same shop and catalog built with XML layouts, AppCompat and
+    // Material Components, as most View apps are. The catalog shows every widget of these libraries.
+    implementation(libs.androidx.appcompat)
+    implementation(libs.material)
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.viewpager2)
+    implementation(libs.androidx.viewpager)
+    implementation(libs.androidx.coordinatorlayout)
+    implementation(libs.androidx.swiperefreshlayout)
+    implementation(libs.androidx.cardview)
+    implementation(libs.androidx.drawerlayout)
+    implementation(libs.androidx.slidingpanelayout)
+    implementation(libs.androidx.gridlayout)
+    implementation(libs.androidx.transition)
+    implementation(libs.androidx.dynamicanimation)
+    implementation(libs.androidx.preference.ktx)
+    implementation(libs.androidx.vectordrawable.animated)
+    implementation(libs.flexbox)
+    // The View counterparts of libraries the Compose side already uses: Coil's ImageView loader,
+    // Media3's PlayerView, CameraX's PreviewView and Lottie's LottieAnimationView. The map is
+    // Google's MapView, which Maps for Compose brings with it.
+    implementation(libs.coil)
+    implementation(libs.androidx.media3.ui)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.lottie)
 }

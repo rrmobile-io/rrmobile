@@ -31,6 +31,27 @@ mpAndroidChart = "v4.0.1"
 # Web view recording (feature 004): WebViewAssetLoader serves the catalog's web page from an https
 # origin, which the SDK can list. Checked on Google Maven on 2026-12-13; the SDK uses the same release.
 webkit = "1.18.0"
+# The Views side of the app (screens built with XML layouts): AppCompat, Material Components and
+# the widget libraries a View app is built with. Checked on Google Maven and Maven Central on
+# 2026-12-19: the latest stable release of each. Fragment stays on the release Fragment Compose
+# uses, and Coil, Media3, CameraX and Lottie on the releases their Compose artifacts use.
+appcompat = "1.8.0"
+material = "1.14.0"
+constraintlayout = "2.2.2"
+recyclerview = "1.4.0"
+viewpager2 = "1.1.0"
+viewpager = "1.1.0"
+coordinatorlayout = "1.4.0"
+swiperefreshlayout = "1.2.0"
+cardview = "1.0.0"
+drawerlayout = "1.2.0"
+slidingpanelayout = "1.2.0"
+gridlayout = "1.1.0"
+transition = "1.7.2"
+dynamicanimation = "1.1.0"
+preference = "1.2.1"
+vectordrawableAnimated = "1.2.0"
+flexbox = "3.0.0"
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -63,6 +84,28 @@ androidx-fragment-compose = { group = "androidx.fragment", name = "fragment-comp
 vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version.ref = "vico" }
 mpandroidchart = { group = "com.github.PhilJay.MPAndroidChart", name = "MPChartLib", version.ref = "mpAndroidChart" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
+androidx-viewpager2 = { group = "androidx.viewpager2", name = "viewpager2", version.ref = "viewpager2" }
+androidx-viewpager = { group = "androidx.viewpager", name = "viewpager", version.ref = "viewpager" }
+androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "fragmentCompose" }
+androidx-coordinatorlayout = { group = "androidx.coordinatorlayout", name = "coordinatorlayout", version.ref = "coordinatorlayout" }
+androidx-swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefreshlayout" }
+androidx-cardview = { group = "androidx.cardview", name = "cardview", version.ref = "cardview" }
+androidx-drawerlayout = { group = "androidx.drawerlayout", name = "drawerlayout", version.ref = "drawerlayout" }
+androidx-slidingpanelayout = { group = "androidx.slidingpanelayout", name = "slidingpanelayout", version.ref = "slidingpanelayout" }
+androidx-gridlayout = { group = "androidx.gridlayout", name = "gridlayout", version.ref = "gridlayout" }
+androidx-transition = { group = "androidx.transition", name = "transition", version.ref = "transition" }
+androidx-dynamicanimation = { group = "androidx.dynamicanimation", name = "dynamicanimation", version.ref = "dynamicanimation" }
+androidx-preference-ktx = { group = "androidx.preference", name = "preference-ktx", version.ref = "preference" }
+androidx-vectordrawable-animated = { group = "androidx.vectordrawable", name = "vectordrawable-animated", version.ref = "vectordrawableAnimated" }
+flexbox = { group = "com.google.android.flexbox", name = "flexbox", version.ref = "flexbox" }
+coil = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coil" }
+androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
+androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
+lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "lottie" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

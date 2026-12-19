@@ -6,6 +6,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.fragment.app.FragmentActivity
 import io.rrmobile.demo.sdk.DemoMode
 import io.rrmobile.demo.sdk.Recording
+import io.rrmobile.demo.views.ViewsLink
 
 // A FragmentActivity, so catalog row PLC-02 can show a fragment with AndroidFragment. It is a
 // ComponentActivity too, so nothing else changes.
@@ -18,6 +19,8 @@ class MainActivity : FragmentActivity() {
         setContent {
             RrmobileApp(openShop = demo)
         }
+        // A test can name a screen of the Views side in the launch intent.
+        if (savedInstanceState == null) ViewsLink.open(this, intent)
     }
 
     override fun onResume() {

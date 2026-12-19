@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The theme of the Views side of the app. It carries the same colors, type and shapes as the
+     Compose theme in ui/theme, so the two sides look alike. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Every activity built with Views uses this theme. Material 3, light and dark. -->
+    <style name="Theme.RrmobileViews" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:colorBackground">@color/views_background</item>
+        <item name="colorPrimary">@color/views_primary</item>
+        <item name="colorOnPrimary">@color/views_on_primary</item>
+        <item name="colorPrimaryContainer">@color/views_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/views_on_primary_container</item>
+        <item name="colorPrimaryInverse">@color/views_inverse_primary</item>
+        <item name="colorSecondary">@color/views_secondary</item>
+        <item name="colorOnSecondary">@color/views_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/views_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/views_on_secondary_container</item>
+        <item name="colorTertiary">@color/views_tertiary</item>
+        <item name="colorOnTertiary">@color/views_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/views_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/views_on_tertiary_container</item>
+        <item name="colorOnBackground">@color/views_on_background</item>
+        <item name="colorSurface">@color/views_surface</item>
+        <item name="colorOnSurface">@color/views_on_surface</item>
+        <item name="colorSurfaceVariant">@color/views_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/views_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/views_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/views_inverse_on_surface</item>
+        <item name="colorError">@color/views_error</item>
+        <item name="colorOnError">@color/views_on_error</item>
+        <item name="colorErrorContainer">@color/views_error_container</item>
+        <item name="colorOnErrorContainer">@color/views_on_error_container</item>
+        <item name="colorOutline">@color/views_outline</item>
+        <item name="colorOutlineVariant">@color/views_outline_variant</item>
+        <item name="colorSurfaceBright">@color/views_surface_bright</item>
+        <item name="colorSurfaceDim">@color/views_surface_dim</item>
+        <item name="colorSurfaceContainerLowest">@color/views_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/views_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/views_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/views_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/views_surface_container_highest</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Rrmobile.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Rrmobile.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Rrmobile.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Rrmobile.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Rrmobile.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Rrmobile.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Rrmobile.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Rrmobile.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Rrmobile.TitleSmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Rrmobile.LabelLarge</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Rrmobile.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Rrmobile.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Rrmobile.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Rrmobile.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Rrmobile.ExtraLarge</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">?attr/isLightTheme</item>
+    </style>
+
+    <!-- The expressive theme of the settings sheet (THM-01). It keeps Material's own expressive
+         colors in the light theme, as the Compose side does; ViewsEnvironment puts the app's dark
+         colors over it in the dark theme. The type and shapes stay the app's. -->
+    <style name="Theme.RrmobileViews.Expressive" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Rrmobile.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Rrmobile.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Rrmobile.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Rrmobile.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Rrmobile.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Rrmobile.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Rrmobile.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Rrmobile.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Rrmobile.TitleSmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Rrmobile.LabelLarge</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Rrmobile.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Rrmobile.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Rrmobile.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Rrmobile.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Rrmobile.ExtraLarge</item>
+    </style>
+
+    <!-- The app's colors alone, to put over another theme. -->
+    <style name="ThemeOverlay.Rrmobile.Colors" parent="">
+        <item name="android:colorBackground">@color/views_background</item>
+        <item name="colorPrimary">@color/views_primary</item>
+        <item name="colorOnPrimary">@color/views_on_primary</item>
+        <item name="colorPrimaryContainer">@color/views_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/views_on_primary_container</item>
+        <item name="colorPrimaryInverse">@color/views_inverse_primary</item>
+        <item name="colorSecondary">@color/views_secondary</item>
+        <item name="colorOnSecondary">@color/views_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/views_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/views_on_secondary_container</item>
+        <item name="colorTertiary">@color/views_tertiary</item>
+        <item name="colorOnTertiary">@color/views_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/views_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/views_on_tertiary_container</item>
+        <item name="colorOnBackground">@color/views_on_background</item>
+        <item name="colorSurface">@color/views_surface</item>
+        <item name="colorOnSurface">@color/views_on_surface</item>
+        <item name="colorSurfaceVariant">@color/views_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/views_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/views_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/views_inverse_on_surface</item>
+        <item name="colorError">@color/views_error</item>
+        <item name="colorOnError">@color/views_on_error</item>
+        <item name="colorErrorContainer">@color/views_error_container</item>
+        <item name="colorOnErrorContainer">@color/views_on_error_container</item>
+        <item name="colorOutline">@color/views_outline</item>
+        <item name="colorOutlineVariant">@color/views_outline_variant</item>
+        <item name="colorSurfaceBright">@color/views_surface_bright</item>
+        <item name="colorSurfaceDim">@color/views_surface_dim</item>
+        <item name="colorSurfaceContainerLowest">@color/views_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/views_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/views_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/views_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/views_surface_container_highest</item>
+    </style>
+
+    <!-- Heavy, tight headings and quiet body text: AppTypography of the Compose theme. -->
+    <style name="TextAppearance.Rrmobile.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="fontFamily">sans-serif-black</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textFontWeight" tools:targetApi="p">900</item>
+        <item name="android:letterSpacing">-0.026</item>
+    </style>
+    <style name="TextAppearance.Rrmobile.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="fontFamily">sans-serif-black</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textFontWeight" tools:targetApi="p">900</item>
+        <item name="android:letterSpacing">-0.022</item>
+    </style>
+    <style name="TextAppearance.Rrmobile.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">sans-serif-black</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textFontWeight" tools:targetApi="p">800</item>
+        <item name="android:letterSpacing">-0.014</item>
+    </style>
+    <style name="TextAppearance.Rrmobile.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">sans-serif-black</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textFontWeight" tools:targetApi="p">800</item>
+        <item name="android:letterSpacing">-0.016</item>
+    </style>
+    <style name="TextAppearance.Rrmobile.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textFontWeight" tools:targetApi="p">700</item>
+    </style>
+    <style name="TextAppearance.Rrmobile.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textFontWeight" tools:targetApi="p">700</item>
+    </style>
+    <style name="TextAppearance.Rrmobile.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textFontWeight" tools:targetApi="p">700</item>
+    </style>
+    <style name="TextAppearance.Rrmobile.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
+    </style>
+    <style name="TextAppearance.Rrmobile.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
+    </style>
+    <style name="TextAppearance.Rrmobile.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
+        <item name="android:letterSpacing">0.036</item>
+    </style>
+
+    <!-- One corner family, growing with the size of the element: AppShapes of the Compose theme. -->
+    <style name="ShapeAppearance.Rrmobile.ExtraSmall" parent="ShapeAppearance.Material3.Corner.ExtraSmall">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">6dp</item>
+    </style>
+    <style name="ShapeAppearance.Rrmobile.Small" parent="ShapeAppearance.Material3.Corner.Small">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">10dp</item>
+    </style>
+    <style name="ShapeAppearance.Rrmobile.Medium" parent="ShapeAppearance.Material3.Corner.Medium">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="ShapeAppearance.Rrmobile.Large" parent="ShapeAppearance.Material3.Corner.Large">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+    <style name="ShapeAppearance.Rrmobile.ExtraLarge" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">32dp</item>
+    </style>
+</resources>
