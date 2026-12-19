@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The review step of the checkout: everything chosen so far, each part with an Edit button
+     that goes back to its step, then the totals. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Widget.Rrmobile.ShopCheckout.Heading"
+        android:text="Check your order" />
+
+    <com.google.android.material.card.MaterialCardView style="@style/Widget.Rrmobile.ShopCheckout.ReviewCard">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/shp_09_review_address_title"
+                    style="@style/Widget.Rrmobile.ShopCheckout.ReviewTitle" />
+
+                <Button
+                    android:id="@+id/shp_09_review_edit_address"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Edit" />
+            </LinearLayout>
+
+            <!-- A name, an address and a phone number are private: the recorder keeps their place
+                 and length, not what they say. -->
+            <LinearLayout
+                android:id="@+id/shp_09_review_address"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:tag="rr-mask">
+
+                <TextView
+                    android:id="@+id/shp_09_review_address_name"
+                    style="@style/Widget.Rrmobile.ShopCheckout.ReviewLine.First" />
+
+                <TextView
+                    android:id="@+id/shp_09_review_address_street"
+                    style="@style/Widget.Rrmobile.ShopCheckout.ReviewLine" />
+
+                <TextView
+                    android:id="@+id/shp_09_review_address_city"
+                    style="@style/Widget.Rrmobile.ShopCheckout.ReviewLine" />
+
+                <TextView
+                    android:id="@+id/shp_09_review_address_country"
+                    style="@style/Widget.Rrmobile.ShopCheckout.ReviewLine" />
+
+                <TextView
+                    android:id="@+id/shp_09_review_address_phone"
+                    style="@style/Widget.Rrmobile.ShopCheckout.ReviewLine"
+                    android:textDirection="ltr" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView style="@style/Widget.Rrmobile.ShopCheckout.ReviewCard">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/shp_09_review_delivery_title"
+                    style="@style/Widget.Rrmobile.ShopCheckout.ReviewTitle"
+                    android:text="Delivery" />
+
+                <Button
+                    android:id="@+id/shp_09_review_edit_delivery"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Edit" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/shp_09_review_delivery"
+                style="@style/Widget.Rrmobile.ShopCheckout.ReviewLine.First" />
+
+            <TextView
+                android:id="@+id/shp_09_review_delivery_detail"
+                style="@style/Widget.Rrmobile.ShopCheckout.ReviewLine" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView style="@style/Widget.Rrmobile.ShopCheckout.ReviewCard">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/shp_09_review_payment_title"
+                    style="@style/Widget.Rrmobile.ShopCheckout.ReviewTitle"
+                    android:text="Payment" />
+
+                <Button
+                    android:id="@+id/shp_09_review_edit_payment"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Edit" />
+            </LinearLayout>
+
+            <!-- The card is private too. -->
+            <LinearLayout
+                android:id="@+id/shp_09_review_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:tag="rr-mask">
+
+                <TextView
+                    android:id="@+id/shp_09_review_card_number"
+                    style="@style/Widget.Rrmobile.ShopCheckout.ReviewLine.First" />
+
+                <TextView
+                    android:id="@+id/shp_09_review_card_detail"
+                    style="@style/Widget.Rrmobile.ShopCheckout.ReviewLine" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView style="@style/Widget.Rrmobile.ShopCheckout.ReviewCard">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/shp_09_review_items_title"
+                    style="@style/Widget.Rrmobile.ShopCheckout.ReviewTitle" />
+            </LinearLayout>
+
+            <!-- One row per row of the bag, added by the screen. -->
+            <LinearLayout
+                android:id="@+id/shp_09_review_items"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingEnd="8dp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <include
+        android:id="@+id/shp_09_totals"
+        layout="@layout/views_shop_checkout_totals"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" />
+</LinearLayout>

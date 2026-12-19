@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Styles, colors and IDs of the Views shop's checkout (SHP-09). -->
+<resources>
+
+    <!-- The back arrow of the checkout's top bar. The toolbar makes that button itself, so the
+         screen gives it this ID once it exists. -->
+    <item name="shp_09_back" type="id" />
+
+    <!-- The drawn card of the payment step. It looks the same in the light and the dark theme,
+         as a plastic card does, so its colors are not the theme's. -->
+    <color name="views_shop_checkout_card_start">#FF26323F</color>
+    <color name="views_shop_checkout_card_center">#FF4A5F73</color>
+    <color name="views_shop_checkout_card_end">#FF7D6A55</color>
+    <color name="views_shop_checkout_card_text">#FFFFFFFF</color>
+    <color name="views_shop_checkout_card_label">#B3FFFFFF</color>
+
+    <!-- What dims the checkout while the order is being placed. -->
+    <color name="views_shop_checkout_scrim">#66000000</color>
+
+    <!-- An outlined text field of the address and payment forms. -->
+    <style name="Widget.Rrmobile.ShopCheckout.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+    </style>
+
+    <!-- The heading of a step, such as "Where should it go?". -->
+    <style name="Widget.Rrmobile.ShopCheckout.Heading" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleLarge</item>
+    </style>
+
+    <!-- One part of the review step: an outlined card with a title, an Edit button and what was chosen. -->
+    <style name="Widget.Rrmobile.ShopCheckout.ReviewCard" parent="Widget.Material3.CardView.Outlined">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+    </style>
+
+    <style name="Widget.Rrmobile.ShopCheckout.ReviewTitle" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.Rrmobile.ShopCheckout.ReviewLine" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+    </style>
+
+    <style name="Widget.Rrmobile.ShopCheckout.ReviewLine.First">
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+    </style>
+
+    <!-- A small label on the drawn card, such as "Card number". -->
+    <style name="Widget.Rrmobile.ShopCheckout.CardLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelSmall</item>
+        <item name="android:textColor">@color/views_shop_checkout_card_label</item>
+    </style>
+
+    <style name="Widget.Rrmobile.ShopCheckout.CardValue" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">@color/views_shop_checkout_card_text</item>
+    </style>
+</resources>

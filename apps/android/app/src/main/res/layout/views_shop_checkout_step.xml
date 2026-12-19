@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One step of the checkout's step indicator: a circle with the step's number, or a check once
+     the step is done, and the step's name. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="4dp">
+
+    <FrameLayout
+        android:id="@+id/shp_09_step_dot"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:background="@drawable/views_shop_checkout_step_dot">
+
+        <TextView
+            android:id="@+id/shp_09_step_number"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textAppearance="?attr/textAppearanceLabelMedium" />
+
+        <ImageView
+            android:id="@+id/shp_09_step_check"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_check"
+            android:visibility="gone"
+            app:tint="?attr/colorOnPrimary" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/shp_09_step_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="?attr/textAppearanceLabelMedium" />
+</LinearLayout>

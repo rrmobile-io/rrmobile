@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The backdrop of the promo code that is applied to the bag. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/colorTertiaryContainer" />
+    <corners android:radius="16dp" />
+</shape>
