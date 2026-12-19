@@ -23,6 +23,9 @@ export default defineConfig({
   base,
   title: 'rrmobile',
   description: 'Session replay for mobile apps that records UI structure, not pixels.',
+  // The website's favicon: specs/public/favicon.svg is a copy of apps/website/public/favicon.svg.
+  // VitePress does not add the base to links in head.
+  head: [['link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' }]],
   srcExclude: hidden,
   ignoreDeadLinks: [ignoreLinksTo(hidden)],
   themeConfig: {
