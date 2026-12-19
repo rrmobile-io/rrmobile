@@ -81,8 +81,10 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
     | `slider`   | A `SeekBar` or another `AbsSeekBar` whose value the user can set, or Material's `Slider`                           |
     | `progress` | Any other `ProgressBar`, and a `RatingBar` that only shows a rating. `shape` is `circular` when it is about square |
 
-25. A control holds what it shows ([feature spec 002](/feature-specs/002-controls-as-they-look)): its button, track and thumb drawables and what it draws in code, by rules 10 to 14. A control with a label, such as a `CheckBox` with a text, stays a `view` that holds the control, in the box of its button drawable, and the text. When any part of what a control shows cannot be recorded, such as a thumb that is a vector drawable, the control holds nothing, and the replay draws a control of its own.
-26. A progress indicator keeps a still frame, as in Compose ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)). A view that is not enabled has `disabled`.
+    A `CheckedTextView` is not a control: it is recorded as the text it is.
+
+25. A control holds what it shows ([feature spec 002](/feature-specs/002-controls-as-they-look)): its button, track and thumb drawables and what it draws in code, by rules 10 to 14. A control with a label, such as a `CheckBox` with a text, stays a `view` that holds the control, in the box of its button drawable, and the text. When any part of what a control shows cannot be recorded, such as a thumb that is a vector drawable, the control holds nothing, and the replay draws a control of its own. So does a switch that shows a text on its thumb, a bar with tick marks, and a platform bar in a right-to-left layout, which Android may mirror without saying. A control whose whole view is the control, such as a `ToggleButton` or a checkable `Chip`, keeps the parts that were read.
+26. A progress indicator keeps a still frame, as in Compose ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)). Any view that is not enabled has `disabled`, a control or not.
 
 ### Images
 
@@ -91,8 +93,8 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
 ### Drawing in code
 
-29. A view's own drawing code (`onDraw`) MUST be run into the SDK's canvas and recorded as a [drawing made in code](/feature-specs/003-drawings-made-in-code), behind the view's children, for every view whose class has drawing code of its own, except a `TextView` and an `ImageView`, whose content rules 15 to 28 read. That covers Material's `Slider` and progress indicators, the dividers a `RecyclerView` draws for its items, and an app's custom views.
-30. Text drawn in code is left out ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 6), with two exceptions that Material draws itself: the label of a `TextInputLayout` and the title of a `CollapsingToolbarLayout` are recorded as texts, where and as large as the library draws them. They are masked like any other text. The line under a filled `TextInputLayout` and the scrim of a `CollapsingToolbarLayout` are recorded as well.
+29. A view's own drawing code (`onDraw`) MUST be run into the SDK's canvas and recorded as a [drawing made in code](/feature-specs/003-drawings-made-in-code), behind the view's children, for every view whose class has drawing code of its own and is not a class of Android itself, except a `TextView` and an `ImageView`, whose content rules 15 to 28 read. The drawing code of Android's own classes is not run, so the dividers of a `LinearLayout` are left out. Android's code is not run either for a view Android would not draw (`willNotDraw` with no background or foreground). A `ProgressBar` or `SeekBar` is read from its drawables; only Material's indicators and `Slider` are read from their drawing code. That covers Material's `Slider` and progress indicators, the dividers a `RecyclerView` draws for its items, and an app's custom views.
+30. Text drawn in code is left out ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 6), with two exceptions that Material draws itself: the label of a `TextInputLayout` and the title of a `CollapsingToolbarLayout` are recorded as texts, where and as large as the library draws them. The title is masked like any other text. The label is masked like a hint: by the mask scope and markers around it, not by the keywords of the field's identifier. The line under a filled `TextInputLayout` and the scrim of a `CollapsingToolbarLayout` are recorded as well. The gap an outlined field leaves in its border for the label is not recorded: the border runs behind the label.
 
 ### Scrolling
 
@@ -133,6 +135,9 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 ## Errors and edge cases
 
 - Drawing code that fails when the SDK runs it is skipped, and the view is recorded without that drawing. Recording goes on.
+- A change of state that changes nothing on the screen, such as checking a box whose two states look the same, is recorded when the app next draws a frame.
+- A custom view's drawing is recorded as paths, so a signature or a code drawn in `onDraw` is in the recording unless the app blocks the view.
+- A view whose drawing code asks for another frame each time it runs is read once for each frame the app draws; the SDK never causes frames itself.
 - A view that is recycled, such as an item of a `RecyclerView` that shows another row, keeps its `id`: it is the same view.
 - A text or drawable that changes while nothing else does is found at the next reading, as in Compose ([How the UI is observed](/platforms/android#how-the-ui-is-observed)).
 - A dialog, a popup window and a menu are windows of their own, recorded like any other. The dimming behind a dialog is drawn by the system and is not recorded.

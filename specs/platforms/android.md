@@ -188,7 +188,7 @@ Neither Compose nor Views tell the SDK what changed. The SDK looks.
 
 ### Window size
 
-1. The root wireframe has the size of the window of the activity in front. Every other window, such as a dialog, is placed in it.
+1. The root wireframe has the size of the window of the activity in front. Every other window the user can see, such as a dialog, is placed in it. The window of an activity that is stopped, because another covers it, is not recorded.
 2. When that size changes, for example when the device is turned, the SDK emits a [viewport resize](/format/events#viewport-resize) and then a checkout.
 
 ### Lifecycle and keyboard
@@ -281,7 +281,7 @@ A control is found by its class:
 
 #### Drawing code of a view
 
-1. A view's own drawing code (`onDraw`) is run into the SDK's canvas and recorded as a [drawing made in code](/features/003-drawings-made-in-code), behind the view's children, for every view whose class has drawing code of its own. A `TextView` and an `ImageView` are read by the rules above instead.
+1. A view's own drawing code (`onDraw`) is run into the SDK's canvas and recorded as a [drawing made in code](/features/003-drawings-made-in-code), behind the view's children, for every view whose class has drawing code of its own and is not a class of Android itself. A `TextView` and an `ImageView` are read by the rules above instead. A custom view's drawing is recorded as paths: block a view that draws something private, such as a signature.
 2. Text drawn in code is left out. Two texts that Material draws itself are the exception: the label of a `TextInputLayout` and the title of a `CollapsingToolbarLayout` are recorded as texts, and masked like any other.
 
 #### Scrolling views

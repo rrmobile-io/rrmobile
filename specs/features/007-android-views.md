@@ -64,6 +64,7 @@ photo.rrImageUrl(product.imageUrl)
 - The four controls work as everywhere: block, ignore, mask and unmask, by marker or by selector.
 - A marker on a view holds for the composables inside it, and a marker on a composable for the Android views inside it.
 - A view that Android marks as sensitive (`setContentSensitivity`, Android 15 and newer) is masked.
+- A custom view's drawing is recorded as its shapes. Block a view that draws something private, such as a signature pad.
 
 ## Limits
 
