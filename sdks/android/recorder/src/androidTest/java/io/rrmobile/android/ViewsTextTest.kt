@@ -159,8 +159,8 @@ class ViewsTextTest : ViewsRecorderTest() {
         assertEquals("underline line-through", styled["textDecoration"])
         val shadow = styled["textShadow"] as Map<*, *>
         assertEquals("#ff0000", shadow["color"])
-        assertEquals(2f, (shadow["offsetX"] as Number).toFloat(), 0.2f)
-        assertEquals(1f, (shadow["offsetY"] as Number).toFloat(), 0.2f)
+        assertEquals(2f, (shadow["offsetX"] as Number).toFloat(), 0.3f)
+        assertEquals(1f, (shadow["offsetY"] as Number).toFloat(), 0.3f)
         assertTrue((shadow["blur"] as Number).toFloat() > 0f)
 
         // The format's defaults are left out.

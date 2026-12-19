@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
@@ -35,6 +36,7 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -63,6 +65,17 @@ class DrawnView(context: Context) : View(context) {
 class ViewsOnlyTest {
     private val events = CopyOnWriteArrayList<Event>()
     private val errors = CopyOnWriteArrayList<Throwable>()
+    private var stop: StopHandle? = null
+
+    /** A test that fails leaves no recording running for the next one. */
+    @After
+    fun stopRecording() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            stop?.invoke()
+            stop = null
+        }
+        RRMobileUploader.stop(true)
+    }
 
     @Test
     fun recordsViewsInAnAppWithoutCompose() {
@@ -82,7 +95,6 @@ class ViewsOnlyTest {
 
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val application = instrumentation.targetContext.applicationContext as Application
-        var stop: StopHandle? = null
         ActivityScenario.launch(PlainActivity::class.java).use { scenario ->
             lateinit var title: TextView
             scenario.onActivity { activity ->
@@ -145,7 +157,6 @@ class ViewsOnlyTest {
     @Test
     fun recordsControlsAndDrawingCodeWithoutTheLibraries() {
         val application = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application
-        var stop: StopHandle? = null
         ActivityScenario.launch(PlainActivity::class.java).use { scenario ->
             lateinit var check: CheckBox
             scenario.onActivity { activity ->
@@ -153,9 +164,16 @@ class ViewsOnlyTest {
                 column.orientation = LinearLayout.VERTICAL
                 check = CheckBox(activity).also {
                     it.text = "Agree"
-                    it.buttonDrawable = GradientDrawable().apply {
-                        setColor(Color.BLUE)
+                    // The button looks different when checked, as a real one does: a change of
+                    // state that changes nothing on the screen draws no frame, and the recorder
+                    // reads the views when a frame is drawn.
+                    fun square(color: Int) = GradientDrawable().apply {
+                        setColor(color)
                         setSize(40, 40)
+                    }
+                    it.buttonDrawable = StateListDrawable().apply {
+                        addState(intArrayOf(android.R.attr.state_checked), square(Color.GREEN))
+                        addState(intArrayOf(), square(Color.BLUE))
                     }
                     column.addView(it)
                 }

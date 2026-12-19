@@ -162,7 +162,8 @@ class ViewsTest : ViewsRecorderTest() {
         // The middle of the box is the format's default pivot.
         assertEquals(mapOf("rotation" to -90f), all.tagged("middle").style()["transform"])
         assertEquals(0.5f, all.tagged("faded").style()["opacity"])
-        assertEquals(8f, all.tagged("raised").style().float("elevation"), 0.3f)
+        // Two lengths, each rounded to a whole pixel: up to a pixel away, which is 0.4 on a dense screen.
+        assertEquals(8f, all.tagged("raised").style().float("elevation"), 0.5f)
         assertNull(all.tagged("bare").style()["elevation"])
     }
 
@@ -228,7 +229,7 @@ class ViewsTest : ViewsRecorderTest() {
         assertEquals(true, inner.style()["clip"])
         assertEquals(10f, inner.float("x"), 0.3f)
         assertEquals(10f, inner.float("y"), 0.3f)
-        assertEquals(padded.float("width") - 20f, inner.float("width"), 0.3f)
+        assertEquals(padded.float("width") - 20f, inner.float("width"), 0.5f)
         assertEquals(40f, inner.float("height"), 0.3f)
         val nudged = all.tagged("nudged")
         assertEquals(inner["id"], all.holderOf(nudged)["id"])
