@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SHP-03, forgot password: three steps and a success state. The four are in one frame, and
+     the screen shows one at a time. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/top_bar"
+        layout="@layout/views_top_bar" />
+
+    <!-- How far along the three steps the user is. Gone in the success state. -->
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/shp_03_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:max="3"
+        android:progress="1" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/shp_03"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
+
+        <FrameLayout
+            android:id="@+id/shp_03_steps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="24dp">
+
+            <include
+                android:id="@+id/shp_03_step_email"
+                layout="@layout/views_shop_forgot_email" />
+
+            <include
+                android:id="@+id/shp_03_step_code"
+                layout="@layout/views_shop_forgot_code"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/shp_03_step_password"
+                layout="@layout/views_shop_forgot_password"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/shp_03_done"
+                layout="@layout/views_shop_forgot_done"
+                android:visibility="gone" />
+        </FrameLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

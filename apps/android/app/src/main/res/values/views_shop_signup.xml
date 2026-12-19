@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- IDs the sign-up screen gives in code to views a Material widget makes itself. -->
+<resources>
+    <!-- The eye button of the password field. -->
+    <item name="shp_02_password_toggle" type="id" />
+
+    <!-- The date picker's view. -->
+    <item name="shp_02_date_picker" type="id" />
+</resources>

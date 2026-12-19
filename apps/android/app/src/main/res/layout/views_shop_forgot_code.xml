@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Forgot password, step 2: the six-digit code. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Widget.Rrmobile.ShopForgot.StepTitle"
+        android:text="Check your\ninbox." />
+
+    <!-- The screen writes the email into this line. -->
+    <TextView
+        android:id="@+id/shp_03_code_sent"
+        style="@style/Widget.Rrmobile.ShopForgot.StepBody" />
+
+    <!-- The code is typed into one field with a number keyboard, which takes digits only and
+         six at most. The field lies over the boxes and shows nothing itself: no text, no
+         cursor, no background. The screen writes each digit into its box. -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp">
+
+        <TextView
+            android:id="@+id/shp_03_code_digit_1"
+            style="@style/Widget.Rrmobile.ShopForgot.CodeDigit"
+            app:layout_constraintEnd_toStartOf="@id/shp_03_code_digit_2"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <TextView
+            android:id="@+id/shp_03_code_digit_2"
+            style="@style/Widget.Rrmobile.ShopForgot.CodeDigit"
+            android:layout_marginStart="8dp"
+            app:layout_constraintEnd_toStartOf="@id/shp_03_code_digit_3"
+            app:layout_constraintStart_toEndOf="@id/shp_03_code_digit_1" />
+
+        <TextView
+            android:id="@+id/shp_03_code_digit_3"
+            style="@style/Widget.Rrmobile.ShopForgot.CodeDigit"
+            android:layout_marginStart="8dp"
+            app:layout_constraintEnd_toStartOf="@id/shp_03_code_digit_4"
+            app:layout_constraintStart_toEndOf="@id/shp_03_code_digit_2" />
+
+        <TextView
+            android:id="@+id/shp_03_code_digit_4"
+            style="@style/Widget.Rrmobile.ShopForgot.CodeDigit"
+            android:layout_marginStart="8dp"
+            app:layout_constraintEnd_toStartOf="@id/shp_03_code_digit_5"
+            app:layout_constraintStart_toEndOf="@id/shp_03_code_digit_3" />
+
+        <TextView
+            android:id="@+id/shp_03_code_digit_5"
+            style="@style/Widget.Rrmobile.ShopForgot.CodeDigit"
+            android:layout_marginStart="8dp"
+            app:layout_constraintEnd_toStartOf="@id/shp_03_code_digit_6"
+            app:layout_constraintStart_toEndOf="@id/shp_03_code_digit_4" />
+
+        <TextView
+            android:id="@+id/shp_03_code_digit_6"
+            style="@style/Widget.Rrmobile.ShopForgot.CodeDigit"
+            android:layout_marginStart="8dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/shp_03_code_digit_5" />
+
+        <EditText
+            android:id="@+id/shp_03_code"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:autofillHints="smsOTPCode"
+            android:background="@null"
+            android:contentDescription="Six-digit code"
+            android:cursorVisible="false"
+            android:digits="0123456789"
+            android:imeOptions="actionDone"
+            android:inputType="numberPassword"
+            android:longClickable="false"
+            android:maxLength="6"
+            android:textColor="@android:color/transparent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Counts down from 30 seconds, then sends the code "again". -->
+        <Button
+            android:id="@+id/shp_03_resend"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="Resend in 0:30" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/shp_03_change_email"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Change email" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/shp_03_verify"
+        style="@style/Widget.Rrmobile.ShopLogin.Button"
+        android:layout_marginTop="8dp"
+        android:enabled="false"
+        android:text="Verify" />
+</LinearLayout>
