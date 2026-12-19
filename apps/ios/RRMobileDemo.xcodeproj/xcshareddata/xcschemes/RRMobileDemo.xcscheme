@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "5A0000000000000000000040"
-               BuildableName = "RRMobileSwiftUI.app"
-               BlueprintName = "RRMobileSwiftUI"
-               ReferencedContainer = "container:RRMobileSwiftUI.xcodeproj">
+               BuildableName = "RRMobileDemo.app"
+               BlueprintName = "RRMobileDemo"
+               ReferencedContainer = "container:RRMobileDemo.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -43,9 +43,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "5A0000000000000000000040"
-            BuildableName = "RRMobileSwiftUI.app"
-            BlueprintName = "RRMobileSwiftUI"
-            ReferencedContainer = "container:RRMobileSwiftUI.xcodeproj">
+            BuildableName = "RRMobileDemo.app"
+            BlueprintName = "RRMobileDemo"
+            ReferencedContainer = "container:RRMobileDemo.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -60,9 +60,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "5A0000000000000000000040"
-            BuildableName = "RRMobileSwiftUI.app"
-            BlueprintName = "RRMobileSwiftUI"
-            ReferencedContainer = "container:RRMobileSwiftUI.xcodeproj">
+            BuildableName = "RRMobileDemo.app"
+            BlueprintName = "RRMobileDemo"
+            ReferencedContainer = "container:RRMobileDemo.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

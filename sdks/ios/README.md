@@ -47,7 +47,7 @@ What is left open is in the spec's [To be decided](../../specs/platforms/ios.md#
 
 ## Use it
 
-The package is the `Package.swift` at the repo root. The example app [`apps/ios-swiftui`](../../apps/ios-swiftui/README.md) uses it by local path.
+The package is the `Package.swift` at the repo root. The example app [`apps/ios`](../../apps/ios/README.md) uses it by local path.
 
 ```swift
 import RRMobileRecorder

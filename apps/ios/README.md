@@ -1,6 +1,6 @@
-# ios-swiftui
+# ios
 
-An iOS example app built with SwiftUI, for testing `sdks/ios`. It has two parts: a realistic shop flow, and a catalog of every SwiftUI element. It mirrors [`android`](../android/README.md): the same shop, the same catalog sections and the same element IDs wherever SwiftUI has an element with the same job.
+An iOS example app built with SwiftUI, with a UIKit side to come, for testing `sdks/ios`. It has two parts: a realistic shop flow, and a catalog of every SwiftUI element. It mirrors [`android`](../android/README.md): the same shop, the same catalog sections and the same element IDs wherever SwiftUI has an element with the same job.
 
 **Status: all 7 batches, 0 to 6.** The home screen, the settings sheet, the whole shop (eleven screens) and all 16 sections of the catalog are built. Builds with no compiler warnings, and every batch was run on an iPhone 17 Pro simulator with iOS 26.5, the last one on 2026-12-14. The app records itself with the iOS SDK in [`sdks/ios`](../../sdks/ios/README.md): a meta event and a full snapshot for each screen, and the UI changes, touches, scrolling and typing after it. The SDK's uploader sends the recording to the collector service. Recording was run in the app on simulators with iOS 17.5, 18.5 and 26.5: scrolling the shop's home and typing in its login on all three, and the rest on the one with iOS 26.5.
 
@@ -20,7 +20,7 @@ An iOS example app built with SwiftUI, for testing `sdks/ios`. It has two parts:
 
 ## Open and run
 
-Open `RRMobileSwiftUI.xcodeproj` in Xcode, pick an iPhone simulator and run the `RRMobileSwiftUI` scheme.
+Open `RRMobileDemo.xcodeproj` in Xcode, pick an iPhone simulator and run the `RRMobileDemo` scheme.
 
 ### What you need
 
@@ -75,7 +75,7 @@ The Metal view of GFX-13 does not need the tool: its two shaders are a string in
 From this folder:
 
 ```bash
-xcodebuild -project RRMobileSwiftUI.xcodeproj -scheme RRMobileSwiftUI -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
+xcodebuild -project RRMobileDemo.xcodeproj -scheme RRMobileDemo -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
 ```
 
 ## Launch arguments
@@ -120,7 +120,7 @@ COLLECTOR_URL = http:/$()/192.168.1.20:4100
 
 The build writes the value into the app's `Info.plist` as `CollectorURL`. The service has no HTTPS, so the `Info.plist` allows plain `http` to local addresses, and to no others, with `NSAllowsLocalNetworking`. On a phone, iOS asks once whether the app may find devices on the local network; the recording is sent only when that is allowed.
 
-The API key the app sends, `public_key_ios_swiftui`, is made up. The collector service stores it and does not check it.
+The API key the app sends, `public_key_ios`, is made up. The collector service stores it and does not check it.
 
 The file of events can also be sent to the collector service by hand:
 
@@ -154,7 +154,7 @@ The demo build is the Release build for the simulator, made with `COLLECTOR_URL=
 ## Layout of the code
 
 ```
-RRMobileSwiftUI.xcodeproj   the project; the App folder follows the disk, so a new file needs no project change
+RRMobileDemo.xcodeproj   the project; the App folder follows the disk, so a new file needs no project change
 Config.xcconfig             the build settings of the Google Maps key and the collector's address; includes Secrets.xcconfig, which git ignores
 Info.plist                  the Info.plist keys the build settings cannot write: the Google Maps key, the collector's address, plain http to local addresses
 App/

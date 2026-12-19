@@ -211,7 +211,7 @@ struct MapsRow: View {
                 ContentNotice(
                     title: "No map key",
                     text: "Google Maps draws nothing without a key, and the repo holds none. To see the map, put "
-                        + "GOOGLE_MAPS_API_KEY = your-key in apps/ios-swiftui/Secrets.xcconfig, which is never committed, and build again.",
+                        + "GOOGLE_MAPS_API_KEY = your-key in apps/ios/Secrets.xcconfig, which is never committed, and build again.",
                     symbol: "key"
                 )
                 .accessibilityIdentifier("PLC-04-no-key")

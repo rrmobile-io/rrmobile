@@ -23,7 +23,7 @@ nonisolated enum Recording {
     }()
 
     /// Made up. The collector service stores which key a recording used and does not check it.
-    private static let publicAPIKey = "public_key_ios_swiftui"
+    private static let publicAPIKey = "public_key_ios"
 
     /// The origin the bundled page of PLC-03 is given as its base URL, so that the recorder can list it.
     /// The name is made up, and nothing is loaded from it.
@@ -81,7 +81,7 @@ nonisolated enum Recording {
         RRMobileUploader.start(UploaderOptions(
             serverUrl: serverURL,
             publicApiKey: publicAPIKey,
-            meta: ["app": "ios-swiftui", "appVersion": .string(appVersion)],
+            meta: ["app": "ios", "appVersion": .string(appVersion)],
             record: record,
             emit: emitted
         ))

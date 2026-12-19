@@ -62,6 +62,6 @@ Each release also has two XCFrameworks on its [GitHub release](https://github.co
 
 ## From a copy of the repo
 
-The SDK can be used from a copy of the repo, as the example app in `apps/ios-swiftui` does, for example to try a change before it is released. In Xcode, choose File, Add Package Dependencies, Add Local, and pick the repo's root folder, which holds the `Package.swift`. Then add `RRMobileRecorder` and `RRMobileUploader` to the app's target.
+The SDK can be used from a copy of the repo, as the example app in `apps/ios` does, for example to try a change before it is released. In Xcode, choose File, Add Package Dependencies, Add Local, and pick the repo's root folder, which holds the `Package.swift`. Then add `RRMobileRecorder` and `RRMobileUploader` to the app's target.
 
 Next: [Record on iOS](/guide/ios/record).

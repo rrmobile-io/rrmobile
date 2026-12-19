@@ -16,7 +16,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		5A0000000000000000000010 /* RRMobileSwiftUI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RRMobileSwiftUI.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A0000000000000000000010 /* RRMobileDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RRMobileDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A0000000000000000000011 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		5A0000000000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -59,7 +59,7 @@
 		5A0000000000000000000002 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				5A0000000000000000000010 /* RRMobileSwiftUI.app */,
+				5A0000000000000000000010 /* RRMobileDemo.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -67,9 +67,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		5A0000000000000000000040 /* RRMobileSwiftUI */ = {
+		5A0000000000000000000040 /* RRMobileDemo */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 5A0000000000000000000060 /* Build configuration list for PBXNativeTarget "RRMobileSwiftUI" */;
+			buildConfigurationList = 5A0000000000000000000060 /* Build configuration list for PBXNativeTarget "RRMobileDemo" */;
 			buildPhases = (
 				5A0000000000000000000030 /* Sources */,
 				5A0000000000000000000031 /* Frameworks */,
@@ -82,7 +82,7 @@
 			fileSystemSynchronizedGroups = (
 				5A0000000000000000000020 /* App */,
 			);
-			name = RRMobileSwiftUI;
+			name = RRMobileDemo;
 			packageProductDependencies = (
 				5A0000000000000000000082 /* Kingfisher */,
 				5A0000000000000000000085 /* Lottie */,
@@ -91,8 +91,8 @@
 				5A000000000000000000008E /* RRMobileRecorder */,
 				5A0000000000000000000090 /* RRMobileUploader */,
 			);
-			productName = RRMobileSwiftUI;
-			productReference = 5A0000000000000000000010 /* RRMobileSwiftUI.app */;
+			productName = RRMobileDemo;
+			productReference = 5A0000000000000000000010 /* RRMobileDemo.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -110,7 +110,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 5A0000000000000000000061 /* Build configuration list for PBXProject "RRMobileSwiftUI" */;
+			buildConfigurationList = 5A0000000000000000000061 /* Build configuration list for PBXProject "RRMobileDemo" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -133,7 +133,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				5A0000000000000000000040 /* RRMobileSwiftUI */,
+				5A0000000000000000000040 /* RRMobileDemo */,
 			);
 		};
 /* End PBXProject section */
@@ -323,7 +323,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		5A0000000000000000000060 /* Build configuration list for PBXNativeTarget "RRMobileSwiftUI" */ = {
+		5A0000000000000000000060 /* Build configuration list for PBXNativeTarget "RRMobileDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				5A0000000000000000000072 /* Debug */,
@@ -332,7 +332,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		5A0000000000000000000061 /* Build configuration list for PBXProject "RRMobileSwiftUI" */ = {
+		5A0000000000000000000061 /* Build configuration list for PBXProject "RRMobileDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				5A0000000000000000000070 /* Debug */,
