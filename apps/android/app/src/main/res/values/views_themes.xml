@@ -118,6 +118,8 @@
 
     <!-- Heavy, tight headings and quiet body text: AppTypography of the Compose theme. -->
     <style name="TextAppearance.Rrmobile.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <!-- Material's display styles take AppCompat's quiet text color; a heading is not quiet. -->
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="fontFamily">sans-serif-black</item>
         <item name="android:fontFamily">sans-serif-black</item>
         <item name="android:textStyle">normal</item>
@@ -125,6 +127,7 @@
         <item name="android:letterSpacing">-0.026</item>
     </style>
     <style name="TextAppearance.Rrmobile.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="fontFamily">sans-serif-black</item>
         <item name="android:fontFamily">sans-serif-black</item>
         <item name="android:textStyle">normal</item>
@@ -132,6 +135,7 @@
         <item name="android:letterSpacing">-0.022</item>
     </style>
     <style name="TextAppearance.Rrmobile.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="fontFamily">sans-serif-black</item>
         <item name="android:fontFamily">sans-serif-black</item>
         <item name="android:textStyle">normal</item>

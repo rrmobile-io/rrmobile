@@ -61,6 +61,7 @@
 
     <TextView
         android:id="@+id/shop_product_brand"
+        android:textAlignment="viewStart"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
@@ -90,6 +91,7 @@
 
     <TextView
         android:id="@+id/shop_product_name"
+        android:textAlignment="viewStart"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="4dp"
