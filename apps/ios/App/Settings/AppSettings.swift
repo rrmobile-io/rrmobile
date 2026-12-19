@@ -21,6 +21,9 @@ enum ThemeMode: String, CaseIterable, Identifiable {
 /// Kept in memory only, so each new process starts from the same state.
 @Observable
 final class AppSettings {
+    /// The one copy, shared by the SwiftUI side and the UIKit side.
+    static let shared = AppSettings()
+
     var themeMode: ThemeMode = .system
     var rightToLeft = false
     /// The text size to force, or nil to follow the phone's setting.

@@ -20,6 +20,18 @@ struct HomeScreen: View {
                     .foregroundStyle(Theme.onSurfaceVariant)
                     .padding(.top, 12)
 
+                // The UIKit side: the same shop and catalog, built with UIKit only.
+                Picker("Toolkit", selection: Binding(
+                    get: { 0 },
+                    set: { if $0 == 1 { UKRouter.shared.show() } }
+                )) {
+                    Text("SwiftUI").tag(0)
+                    Text("UIKit").tag(1)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("HOME-toolkit")
+                .padding(.top, 20)
+
                 HomeCard(
                     kicker: "REALISTIC FLOW",
                     title: "Shop",
@@ -30,7 +42,7 @@ struct HomeScreen: View {
                 ) {
                     router.openShop()
                 }
-                .padding(.top, 32)
+                .padding(.top, 28)
 
                 HomeCard(
                     kicker: "\(CatalogSections.all.count) SECTIONS, \(CatalogSections.elementCount) ELEMENTS",

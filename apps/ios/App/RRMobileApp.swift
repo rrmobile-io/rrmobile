@@ -2,8 +2,8 @@ import SwiftUI
 
 @main
 struct RRMobileApp: App {
-    @State private var settings = AppSettings()
-    @State private var router = AppRouter()
+    @State private var settings = AppSettings.shared
+    @State private var router = AppRouter.shared
 
     init() {
         Recording.startAtLaunch()

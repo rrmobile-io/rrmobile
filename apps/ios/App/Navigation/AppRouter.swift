@@ -19,6 +19,9 @@ enum AppRoute: Hashable {
 /// panel or move between the shop and the catalog.
 @Observable
 final class AppRouter {
+    /// The one copy. The UIKit side hands control back to it (`UKRouter`).
+    static let shared = AppRouter()
+
     var area: AppArea = .main
     var path: [AppRoute] = []
     var settingsShown = false
@@ -26,6 +29,9 @@ final class AppRouter {
     var scrollTarget: String?
     /// The screen the shop opens on, from a "-startRoute shop/…" launch argument. Empty for the login.
     var shopStart: [String] = []
+    /// The UIKit side's route from a "-startRoute uikit/…" launch argument, such as "catalog/TXT".
+    /// The root view hands it to `UKRouter` when it first appears.
+    var uikitStart: String?
 
     init() {
         // The website's demo starts on the shop, so its replay never shows home first.
@@ -49,11 +55,15 @@ final class AppRouter {
     }
 
     /// Opens a screen by name: "home", "shop", "shop/details/7", "catalog", "catalog/TXT",
+    /// "uikit/…" (the same routes on the UIKit side),
     /// "catalog/INP/INP-09" (the section, scrolled to that row), "catalog/INP/INP-12-always"
     /// (a row's own screen) or "settings".
     func open(_ route: String) {
         let parts = route.split(separator: "/").map(String.init)
         switch parts.first {
+        case "uikit":
+            // The UIKit side: "uikit", "uikit/shop/bag", "uikit/catalog/TXT".
+            uikitStart = parts.dropFirst().joined(separator: "/")
         case "shop":
             shopStart = Array(parts.dropFirst())
             area = .shop

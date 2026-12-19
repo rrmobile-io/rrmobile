@@ -35,6 +35,13 @@ struct RootView: View {
         }
         .demoTimeUpAlert()
         .appEnvironment()
+        .onAppear {
+            // "-startRoute uikit/…" opens the app on the UIKit side.
+            if let start = router.uikitStart {
+                router.uikitStart = nil
+                UKRouter.shared.show(start)
+            }
+        }
     }
 }
 
