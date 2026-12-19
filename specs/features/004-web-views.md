@@ -11,6 +11,22 @@ platforms: [android, ios, flutter, react-native]
 
 Apps show checkout, help and account pages in web views, and a replay shows a labelled box in their place. A web page has structure, and rrweb records it. [Decision 0019](/architecture/decisions/0019-web-pages-recorded-with-rrweb) runs rrweb's recorder inside the web views the app chooses, carries the page's events in the recording and replays the page in the web view's place.
 
+## How it works
+
+The app gives a web view a list of allowed origins. The SDK puts rrweb's recorder into the pages of those origins and nowhere else, and the page streams its events back to the app:
+
+1. **The app records a web view.** It passes the web view to `recordWebView` with `allowedOrigins`, or uses a web view class or view of the SDK that does it for itself. Any other web view stays a box labelled `web`.
+2. **The SDK injects a small script** that runs at the start of every document, before the page's own scripts. On Android, WebView runs it only in documents of the listed origins. On iOS, the script runs in every document and stops at once in one whose origin is not listed.
+3. **The SDK opens a bridge that only the listed origins can use.** On Android it is a web message listener with the same origin rules. On iOS it is two script message handlers, and WebKit tells the SDK which origin each message comes from, so a page cannot pretend to be another.
+4. **The page waits for a recording.** The script greets the SDK and loads nothing until a recording is active. When one starts, the SDK answers with the recording's options; when it ends, it tells the page to stop.
+5. **The page loads rrweb's recorder,** from rrweb's CDN by default, with a `<script>` element and an integrity hash: a file that does not match never runs. The page's own `rrwebRecord`, if it has one, is left as it was.
+6. **rrweb records the page in the page,** with the recording's privacy rules. Masking and blocking happen there, before an event leaves the page. rrweb's mouse and touch events are off: the SDK records the touches on the web view, as on any other view.
+7. **The events stream back to the app,** one at a time and in order, over the bridge. Only the top frame sends them: a frame of another listed origin hands its events to the page around it.
+8. **The SDK puts them in the recording** as web page events, plugin events named `rrmobile/web@1` that carry the `id` of the web view's `web` wireframe. Before they reach a plugin or `emit`, it runs `transformImageUrlFn` on their image addresses and removes `blob:` URLs, and `data:` URLs unless `keepDataUrls` is on.
+9. **The replay shows the page in the web view's box.** The converter nests the page's rrweb events inside the replay of the app's screen, and shows the page again after each full snapshot of the app.
+
+The stream goes one way. The page sends its events and its errors; the SDK only answers the page's messages, to say that a recording started or stopped. It never runs JavaScript of its own in the page after the injected script, and never asks the page for anything.
+
 ## Behavior
 
 ### Which pages are recorded
