@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-V06: text views that scroll their own text. Neither sits in a scroll container. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/txt_v06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-V06"
+    app:elementNote="Drag inside a box to scroll its text. The text moves inside the view: there is no scroll container around it."
+    app:elementTitle="TextView that scrolls its own text">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Six lines tall, scrolls up and down, with a scroll bar" />
+
+    <TextView
+        android:id="@+id/txt_v06_vertical"
+        style="@style/Widget.Rrmobile.Txt.Boxed"
+        android:layout_width="match_parent"
+        android:fadeScrollbars="false"
+        android:maxLines="6"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:scrollbarStyle="insideInset"
+        android:scrollbars="vertical"
+        android:text="@string/views_cat_txt_paragraphs"
+        android:textAlignment="gravity"
+        android:textDirection="firstStrong" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="One line, scrolls sideways" />
+
+    <TextView
+        android:id="@+id/txt_v06_horizontal"
+        style="@style/Widget.Rrmobile.Txt.Boxed"
+        android:layout_width="match_parent"
+        android:ellipsize="none"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:scrollHorizontally="true"
+        android:singleLine="true"
+        android:text="@string/views_cat_txt_ticker"
+        tools:ignore="Deprecated" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

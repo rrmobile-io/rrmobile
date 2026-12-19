@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PRG-V04: progress as a drawable of another control. The section makes the drawables and
+     gives them to the button, the chip and the text. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/prg_v04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PRG-V04"
+    app:elementNote="No progress view here: the indicator is the icon of a button, the icon of a chip, and the compound drawable of a text."
+    app:elementTitle="IndeterminateDrawable, DeterminateDrawable">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="A button whose icon is an endless circular indicator" />
+
+    <io.rrmobile.demo.views.catalog.progress.EndlessPlace
+        android:layout_width="match_parent"
+        android:layout_height="56dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/prg_v04_button"
+            style="@style/Widget.Material3.Button.TonalButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|start"
+            android:text="Saving" />
+    </io.rrmobile.demo.views.catalog.progress.EndlessPlace>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="A chip with one" />
+
+    <io.rrmobile.demo.views.catalog.progress.EndlessPlace
+        android:layout_width="match_parent"
+        android:layout_height="56dp">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/prg_v04_chip"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|start"
+            android:text="Uploading"
+            app:chipIconVisible="true" />
+    </io.rrmobile.demo.views.catalog.progress.EndlessPlace>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="A text whose compound drawable is a determinate circular indicator" />
+
+    <TextView
+        android:id="@+id/prg_v04_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:drawablePadding="12dp"
+        android:gravity="center_vertical"
+        android:text="Uploaded: 40 percent"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurface" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

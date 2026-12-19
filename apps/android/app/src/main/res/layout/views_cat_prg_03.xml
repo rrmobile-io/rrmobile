@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PRG-03: the indicators whose bar is a wave. The section sets the speed of the waves: they
+     travel only while the endless samples are switched on. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/prg_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PRG-03"
+    app:elementNote="The bar is a wave, so its outline is not a rectangle or a plain arc. The wave travels along the bar, also when the value stands still, and flattens near 0 and 100 percent."
+    app:elementTitle="Wavy LinearProgressIndicator and CircularProgressIndicator">
+
+    <TextView
+        android:id="@+id/prg_03_linear_caption"
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="Linear, determinate, at 40 percent" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/prg_03_linear_determinate"
+        style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:contentDescription="Wavy linear indicator"
+        android:max="100"
+        android:progress="40" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="Linear, indeterminate" />
+
+    <io.rrmobile.demo.views.catalog.progress.EndlessPlace
+        android:layout_width="match_parent"
+        android:layout_height="24dp">
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/prg_03_linear_indeterminate"
+            style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:contentDescription="Endless wavy linear indicator"
+            android:indeterminate="true" />
+    </io.rrmobile.demo.views.catalog.progress.EndlessPlace>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Prg.Column">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Prg.Caption"
+                android:text="Circular, determinate" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/prg_03_circular_determinate"
+                style="@style/Widget.Material3Expressive.CircularProgressIndicator.Wavy"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:contentDescription="Wavy circular indicator"
+                android:max="100"
+                android:progress="40" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="160dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Prg.Caption"
+                android:text="Circular, indeterminate" />
+
+            <io.rrmobile.demo.views.catalog.progress.EndlessPlace
+                android:layout_width="match_parent"
+                android:layout_height="56dp">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/prg_03_circular_indeterminate"
+                    style="@style/Widget.Material3Expressive.CircularProgressIndicator.Wavy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical|start"
+                    android:contentDescription="Endless wavy circular indicator"
+                    android:indeterminate="true" />
+            </io.rrmobile.demo.views.catalog.progress.EndlessPlace>
+        </LinearLayout>
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

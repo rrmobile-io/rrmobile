@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-04: texts with spans. The words are here; the code of the section puts the spans on them. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/txt_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-04"
+    app:elementNote="One text view can hold many styles. Character spans style a few letters; paragraph spans indent, align and space whole paragraphs, and draw bullets and bars that are not letters."
+    app:elementTitle="TextView: several styles in one string">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Character spans in one string" />
+
+    <TextView
+        android:id="@+id/txt_04_styles"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="Normal, bold, italic, colored, highlighted, underlined, struck through, x2 and H2O, larger and monospace." />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Paragraph spans in one string" />
+
+    <TextView
+        android:id="@+id/txt_04_paragraphs"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="Full-grain leather\nStitched cupsole\nA quoted paragraph with a bar at its start.\nAn indented paragraph: its first line starts further in than the lines that follow it.\nA centered paragraph.\nA paragraph with a taller line height, long enough to wrap to a second line." />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Built by Html.fromHtml" />
+
+    <TextView
+        android:id="@+id/txt_04_html"
+        style="@style/Widget.Rrmobile.Txt.Block" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="A string resource with style tags" />
+
+    <TextView
+        android:id="@+id/txt_04_resource"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="@string/views_cat_txt_styled" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:paddingTop="16dp"
+        android:text="Each span class by itself" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="StyleSpan, bold" />
+
+    <TextView
+        android:id="@+id/txt_04_style_bold"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="A bold word in a sentence." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="StyleSpan, italic" />
+
+    <TextView
+        android:id="@+id/txt_04_style_italic"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="An italic word in a sentence." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="ForegroundColorSpan" />
+
+    <TextView
+        android:id="@+id/txt_04_foreground"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="A colored word in a sentence." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="BackgroundColorSpan" />
+
+    <TextView
+        android:id="@+id/txt_04_background"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="A highlighted word in a sentence." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="UnderlineSpan" />
+
+    <TextView
+        android:id="@+id/txt_04_underline"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="An underlined word in a sentence." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="StrikethroughSpan" />
+
+    <TextView
+        android:id="@+id/txt_04_strikethrough"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="A struck through word in a sentence." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="SuperscriptSpan" />
+
+    <TextView
+        android:id="@+id/txt_04_superscript"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="Area in m2, with the 2 raised." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="SubscriptSpan" />
+
+    <TextView
+        android:id="@+id/txt_04_subscript"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="Water is H2O, with the 2 lowered." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="RelativeSizeSpan" />
+
+    <TextView
+        android:id="@+id/txt_04_relative_size"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="A larger word in a sentence." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="TypefaceSpan" />
+
+    <TextView
+        android:id="@+id/txt_04_typeface"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="A monospace word in a sentence." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="TextAppearanceSpan" />
+
+    <TextView
+        android:id="@+id/txt_04_text_appearance"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="A word with a text appearance of its own." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="BulletSpan" />
+
+    <TextView
+        android:id="@+id/txt_04_bullet"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="Full-grain leather\nStitched cupsole" />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="QuoteSpan" />
+
+    <TextView
+        android:id="@+id/txt_04_quote"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="Made in small batches, numbered by hand." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="LeadingMarginSpan.Standard" />
+
+    <TextView
+        android:id="@+id/txt_04_leading_margin"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="@string/views_cat_txt_long" />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="AlignmentSpan.Standard" />
+
+    <TextView
+        android:id="@+id/txt_04_alignment"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="Aligned to the opposite edge by a span." />
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="LineHeightSpan.Standard" />
+
+    <TextView
+        android:id="@+id/txt_04_line_height"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="@string/views_cat_txt_long" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

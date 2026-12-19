@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-03: a text that picks its own size to fit its box. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/txt_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-03"
+    app:elementNote="The same sentence shrinks to fit a wide box and a narrow box. The size on the screen is the one the view picked, not one the layout names."
+    app:elementTitle="TextView: auto size">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Uniform, 8 sp to 40 sp in steps of 1 sp, wide box" />
+
+    <TextView
+        android:id="@+id/txt_03_wide"
+        style="@style/Widget.Rrmobile.Txt.Boxed"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:maxLines="1"
+        android:text="Sized to fit"
+        android:textAlignment="viewStart"
+        app:autoSizeMaxTextSize="40sp"
+        app:autoSizeMinTextSize="8sp"
+        app:autoSizeStepGranularity="1sp"
+        app:autoSizeTextType="uniform" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="The same, narrow box" />
+
+    <TextView
+        android:id="@+id/txt_03_narrow"
+        style="@style/Widget.Rrmobile.Txt.Boxed"
+        android:layout_width="120dp"
+        android:layout_height="56dp"
+        android:maxLines="1"
+        android:text="Sized to fit"
+        app:autoSizeMaxTextSize="40sp"
+        app:autoSizeMinTextSize="8sp"
+        app:autoSizeStepGranularity="1sp"
+        app:autoSizeTextType="uniform" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Preset sizes: 12, 18, 24 or 32 sp" />
+
+    <TextView
+        android:id="@+id/txt_03_preset"
+        style="@style/Widget.Rrmobile.Txt.Boxed"
+        android:layout_width="200dp"
+        android:layout_height="56dp"
+        android:maxLines="1"
+        android:text="Sized to fit"
+        app:autoSizePresetSizes="@array/views_cat_txt_preset_sizes"
+        app:autoSizeTextType="uniform" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-07: the platform's own TextView. The full class name keeps the inflater from making it
+     an AppCompat or Material text view. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/txt_07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-07"
+    app:elementNote="Written with its full name, so it stays the platform's class with no AppCompat or Material subclass."
+    app:elementTitle="android.widget.TextView">
+
+    <android.widget.TextView
+        android:id="@+id/txt_07_plain"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Plain android.widget.TextView"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="16sp"
+        tools:ignore="AppCompatCustomView" />
+
+    <android.widget.TextView
+        android:id="@+id/txt_07_styled"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Styled android.widget.TextView"
+        android:textAppearance="@android:style/TextAppearance.Large"
+        android:textColor="?attr/colorTertiary"
+        android:textStyle="bold"
+        tools:ignore="AppCompatCustomView" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

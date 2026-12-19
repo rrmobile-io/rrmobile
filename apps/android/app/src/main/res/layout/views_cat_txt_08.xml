@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-08: text the user can select. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/txt_08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-08"
+    app:elementNote="Long-press to select. The handles and the toolbar with Copy are separate windows."
+    app:elementTitle="TextView: selectable text">
+
+    <TextView
+        android:id="@+id/txt_08_first"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="This line can be selected."
+        android:textIsSelectable="true" />
+
+    <TextView
+        android:id="@+id/txt_08_not_selectable"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="This line cannot be selected." />
+
+    <TextView
+        android:id="@+id/txt_08_second"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="This line can be selected again."
+        android:textIsSelectable="true" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="A paragraph with an entry of the app in the selection toolbar: Add to notes" />
+
+    <TextView
+        android:id="@+id/txt_08_paragraph"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="@string/views_cat_txt_long"
+        android:textIsSelectable="true" />
+
+    <TextView
+        android:id="@+id/txt_08_result"
+        style="@style/Widget.Rrmobile.Txt.Result"
+        android:freezesText="true"
+        android:text="Nothing added to notes yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

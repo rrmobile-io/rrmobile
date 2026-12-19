@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalog section TXT of the Views catalog: text. Rows TXT-01 to TXT-12, which the Compose catalog
+     has too, then TXT-V01 to TXT-V06, which only Views have. Each row is a layout of its own,
+     views_cat_txt_01.xml and so on.
+
+     The column can take the focus. The section gives it the focus when the screen is left, so that
+     a selectable text does not get it back later and pull the page to itself. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/txt_01"
+        layout="@layout/views_cat_txt_01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_02"
+        layout="@layout/views_cat_txt_02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_03"
+        layout="@layout/views_cat_txt_03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_04"
+        layout="@layout/views_cat_txt_04" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_05"
+        layout="@layout/views_cat_txt_05" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_06"
+        layout="@layout/views_cat_txt_06" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_07"
+        layout="@layout/views_cat_txt_07" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_08"
+        layout="@layout/views_cat_txt_08" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_09"
+        layout="@layout/views_cat_txt_09" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_10"
+        layout="@layout/views_cat_txt_10" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_11"
+        layout="@layout/views_cat_txt_11" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_12"
+        layout="@layout/views_cat_txt_12" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_v01"
+        layout="@layout/views_cat_txt_v01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_v02"
+        layout="@layout/views_cat_txt_v02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_v03"
+        layout="@layout/views_cat_txt_v03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_v04"
+        layout="@layout/views_cat_txt_v04" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_v05"
+        layout="@layout/views_cat_txt_v05" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Txt.Divider" />
+
+    <include
+        android:id="@+id/txt_v06"
+        layout="@layout/views_cat_txt_v06" />
+</LinearLayout>

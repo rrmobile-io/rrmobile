@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-10: font families, weights, emoji and scripts. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/txt_10"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-10"
+    app:elementNote="The system's font families only: the app bundles no font file. A family the device does not have falls back to the default one."
+    app:elementTitle="Fonts and scripts">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Font families, by android:fontFamily" />
+
+    <TextView
+        android:id="@+id/txt_10_default"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Default family" />
+
+    <TextView
+        android:id="@+id/txt_10_sans_serif"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFamily="sans-serif"
+        android:text="Sans-serif family" />
+
+    <TextView
+        android:id="@+id/txt_10_serif"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFamily="serif"
+        android:text="Serif family" />
+
+    <TextView
+        android:id="@+id/txt_10_monospace"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFamily="monospace"
+        android:text="Monospace family" />
+
+    <TextView
+        android:id="@+id/txt_10_cursive"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFamily="cursive"
+        android:text="Cursive family" />
+
+    <TextView
+        android:id="@+id/txt_10_condensed"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFamily="sans-serif-condensed"
+        android:text="Sans-serif-condensed family" />
+
+    <TextView
+        android:id="@+id/txt_10_light"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFamily="sans-serif-light"
+        android:text="Sans-serif-light family" />
+
+    <TextView
+        android:id="@+id/txt_10_medium"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFamily="sans-serif-medium"
+        android:text="Sans-serif-medium family" />
+
+    <TextView
+        android:id="@+id/txt_10_black"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFamily="sans-serif-black"
+        android:text="Sans-serif-black family" />
+
+    <TextView
+        android:id="@+id/txt_10_smallcaps"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFamily="sans-serif-smallcaps"
+        android:text="Sans-serif-smallcaps family" />
+
+    <TextView
+        android:id="@+id/txt_10_casual"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFamily="casual"
+        android:text="Casual family" />
+
+    <TextView
+        android:id="@+id/txt_10_serif_monospace"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFamily="serif-monospace"
+        android:text="Serif-monospace family" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Font weight, by android:textFontWeight" />
+
+    <TextView
+        android:id="@+id/txt_10_weight_300"
+        style="@style/Widget.Rrmobile.Txt.Weight300"
+        android:text="Weight 300" />
+
+    <TextView
+        android:id="@+id/txt_10_weight_500"
+        style="@style/Widget.Rrmobile.Txt.Weight500"
+        android:text="Weight 500" />
+
+    <TextView
+        android:id="@+id/txt_10_weight_900"
+        style="@style/Widget.Rrmobile.Txt.Weight900"
+        android:text="Weight 900" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Set in code, with a Typeface" />
+
+    <TextView
+        android:id="@+id/txt_10_typeface_serif"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Typeface.SERIF" />
+
+    <TextView
+        android:id="@+id/txt_10_typeface_monospace_bold"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Typeface.MONOSPACE, bold" />
+
+    <TextView
+        android:id="@+id/txt_10_typeface_condensed_italic"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Sans-serif-condensed, italic" />
+
+    <TextView
+        android:id="@+id/txt_10_typeface_weight"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Sans-serif, weight 800" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Emoji, with EmojiCompat on" />
+
+    <TextView
+        android:id="@+id/txt_10_emoji"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="New in: 👟 🧢 🧦 🔥 ✅" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Emoji, with EmojiCompat off" />
+
+    <TextView
+        android:id="@+id/txt_10_emoji_off"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="New in: 👟 🧢 🧦 🔥 ✅"
+        app:emojiCompatEnabled="false" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Right-to-left scripts" />
+
+    <TextView
+        android:id="@+id/txt_10_arabic"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="مرحبا بك في المتجر" />
+
+    <TextView
+        android:id="@+id/txt_10_hebrew"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="ברוכים הבאים לחנות" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Mixed directions in one line" />
+
+    <TextView
+        android:id="@+id/txt_10_mixed"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Size 42 מידה and مقاس 42 in stock" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Several paragraphs in one view, each in the direction of its script" />
+
+    <!-- With textAlignment gravity and textDirection firstStrong each paragraph starts at the
+         edge its own script starts at. -->
+    <TextView
+        android:id="@+id/txt_10_paragraphs"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:layout_width="match_parent"
+        android:text="@string/views_cat_txt_paragraphs"
+        android:textAlignment="gravity"
+        android:textDirection="firstStrong" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Chinese, Japanese, Korean" />
+
+    <TextView
+        android:id="@+id/txt_10_cjk"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="运动鞋 / スニーカー / 운동화" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

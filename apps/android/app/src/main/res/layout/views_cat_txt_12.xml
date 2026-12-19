@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-12: style beyond size and color. The code of the section sets the shadow, the first-line
+     indent and the gradient, which a layout cannot say with the theme's colors. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/txt_12"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-12"
+    app:elementTitle="Text decoration">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Shadow" />
+
+    <TextView
+        android:id="@+id/txt_12_shadow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Drop shadow"
+        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Letter spacing" />
+
+    <TextView
+        android:id="@+id/txt_12_letter_spacing"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:letterSpacing="0.375"
+        android:text="WIDE TRACKING" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Line height, as a fixed height" />
+
+    <TextView
+        android:id="@+id/txt_12_line_height"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="@string/views_cat_txt_long"
+        app:lineHeight="34sp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Line height, as a multiplier of 1.6" />
+
+    <TextView
+        android:id="@+id/txt_12_line_spacing"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:lineSpacingMultiplier="1.6"
+        android:text="@string/views_cat_txt_long" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="First-line indent" />
+
+    <TextView
+        android:id="@+id/txt_12_indent"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="@string/views_cat_txt_long" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Hyphenation in a narrow column" />
+
+    <TextView
+        android:id="@+id/txt_12_hyphenation"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:layout_width="160dp"
+        android:breakStrategy="high_quality"
+        android:hyphenationFrequency="full"
+        android:text="Internationally manufactured lightweight weatherproof outerwear"
+        android:textAlignment="viewStart" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Justified" />
+
+    <TextView
+        android:id="@+id/txt_12_justified"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:justificationMode="inter_word"
+        android:text="@string/views_cat_txt_long"
+        tools:targetApi="o" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Gradient on the letters" />
+
+    <TextView
+        android:id="@+id/txt_12_gradient"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Gradient text"
+        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Letters stretched sideways, textScaleX 1.5" />
+
+    <TextView
+        android:id="@+id/txt_12_scale_x"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Stretched text"
+        android:textScaleX="1.5" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Small capitals, by fontFeatureSettings" />
+
+    <TextView
+        android:id="@+id/txt_12_small_caps"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFeatureSettings="smcp"
+        android:text="Small Capitals From the Font" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

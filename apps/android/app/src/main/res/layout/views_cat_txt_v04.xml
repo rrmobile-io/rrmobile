@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-V04: a line that swaps its text with an animation. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/txt_v04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-V04"
+    app:elementNote="Each switcher holds two text views. While a swap runs, both are on the screen: one leaves, the other comes in."
+    app:elementTitle="TextSwitcher">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Fade out, fade in" />
+
+    <TextSwitcher
+        android:id="@+id/txt_v04_fade"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inAnimation="@android:anim/fade_in"
+        android:outAnimation="@android:anim/fade_out" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Slide out, slide in" />
+
+    <TextSwitcher
+        android:id="@+id/txt_v04_slide"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inAnimation="@android:anim/slide_in_left"
+        android:outAnimation="@android:anim/slide_out_right" />
+
+    <Button
+        android:id="@+id/txt_v04_next"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Next text" />
+
+    <TextView
+        android:id="@+id/txt_v04_result"
+        style="@style/Widget.Rrmobile.Txt.Result"
+        android:text="Text 1 of 3" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

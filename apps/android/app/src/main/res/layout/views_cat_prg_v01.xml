@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PRG-V01: the platform's ProgressBar. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/prg_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PRG-V01"
+    app:elementNote="The platform's indicator. A horizontal bar can show two values at once: the second one, lighter, behind the first."
+    app:elementTitle="ProgressBar">
+
+    <TextView
+        android:id="@+id/prg_v01_caption"
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="Horizontal, at 40 percent, with a second value at 60 percent" />
+
+    <ProgressBar
+        android:id="@+id/prg_v01_horizontal"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Horizontal progress bar"
+        android:max="100"
+        android:progress="40"
+        android:secondaryProgress="60" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="Horizontal, indeterminate" />
+
+    <io.rrmobile.demo.views.catalog.progress.EndlessPlace
+        android:layout_width="match_parent"
+        android:layout_height="24dp">
+
+        <ProgressBar
+            android:id="@+id/prg_v01_indeterminate"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:contentDescription="Endless horizontal progress bar"
+            android:indeterminate="true" />
+    </io.rrmobile.demo.views.catalog.progress.EndlessPlace>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="The spinner: small, default and large" />
+
+    <io.rrmobile.demo.views.catalog.progress.EndlessPlace
+        android:layout_width="match_parent"
+        android:layout_height="80dp">
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Prg.InPlace"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ProgressBar
+                android:id="@+id/prg_v01_small"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Small spinner" />
+
+            <ProgressBar
+                android:id="@+id/prg_v01_default"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:contentDescription="Spinner" />
+
+            <ProgressBar
+                android:id="@+id/prg_v01_large"
+                style="?android:attr/progressBarStyleLarge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:contentDescription="Large spinner" />
+        </LinearLayout>
+    </io.rrmobile.demo.views.catalog.progress.EndlessPlace>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="A progressDrawable of the app, with progressTint in the accent color" />
+
+    <ProgressBar
+        android:id="@+id/prg_v01_custom"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="12dp"
+        android:layout_marginTop="8dp"
+        android:contentDescription="Horizontal progress bar with the app's drawable"
+        android:max="100"
+        android:progress="40"
+        android:progressDrawable="@drawable/views_cat_prg_bar"
+        android:progressTint="?attr/colorTertiary"
+        android:secondaryProgress="60" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

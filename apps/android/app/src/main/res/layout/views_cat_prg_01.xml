@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PRG-01: the linear indicator. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/prg_01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PRG-01"
+    app:elementNote="A track and a bar. The determinate one has a gap and a stop dot at the end of the track."
+    app:elementTitle="LinearProgressIndicator">
+
+    <TextView
+        android:id="@+id/prg_01_determinate_caption"
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="Determinate, at 40 percent" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/prg_01_determinate"
+        style="@style/Widget.Rrmobile.Prg.Bar"
+        android:contentDescription="Linear indicator"
+        android:max="100"
+        android:progress="40" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/prg_01_less"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="10 less" />
+
+        <Button
+            android:id="@+id/prg_01_more"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="10 more" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="Indeterminate: two bars cross the track without end" />
+
+    <io.rrmobile.demo.views.catalog.progress.EndlessPlace
+        android:layout_width="match_parent"
+        android:layout_height="20dp">
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/prg_01_indeterminate"
+            style="@style/Widget.Rrmobile.Prg.InPlace.Wide"
+            android:contentDescription="Endless linear indicator"
+            android:indeterminate="true" />
+    </io.rrmobile.demo.views.catalog.progress.EndlessPlace>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="Indeterminate, contiguous: bars in three colors follow each other" />
+
+    <io.rrmobile.demo.views.catalog.progress.EndlessPlace
+        android:layout_width="match_parent"
+        android:layout_height="20dp">
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/prg_01_contiguous"
+            style="@style/Widget.Rrmobile.Prg.InPlace.Wide"
+            android:contentDescription="Endless linear indicator in three colors"
+            android:indeterminate="true"
+            app:indeterminateAnimationType="contiguous"
+            app:indicatorColor="@array/views_cat_prg_contiguous_colors" />
+    </io.rrmobile.demo.views.catalog.progress.EndlessPlace>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="The older look: square ends, no gap and no stop dot" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/prg_01_legacy"
+        style="@style/Widget.Material3.LinearProgressIndicator.Legacy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:contentDescription="Linear indicator, older look"
+        android:max="100"
+        android:progress="40" />
+</io.rrmobile.demo.views.catalog.components.ElementView>
