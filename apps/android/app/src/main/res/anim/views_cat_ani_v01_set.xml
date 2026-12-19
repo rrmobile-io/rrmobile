@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-V01: an AnimationSet from XML, with all four old view animations at once. A set does not
+     repeat its children, so each one goes there and back by itself. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="@integer/views_cat_ani_slow"
+    android:shareInterpolator="true">
+    <alpha
+        android:fromAlpha="1"
+        android:repeatCount="1"
+        android:repeatMode="reverse"
+        android:toAlpha="0.4" />
+    <scale
+        android:fromXScale="1"
+        android:fromYScale="1"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:repeatCount="1"
+        android:repeatMode="reverse"
+        android:toXScale="0.7"
+        android:toYScale="0.7" />
+    <rotate
+        android:fromDegrees="0"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:repeatCount="1"
+        android:repeatMode="reverse"
+        android:toDegrees="90" />
+    <translate
+        android:fromYDelta="0"
+        android:repeatCount="1"
+        android:repeatMode="reverse"
+        android:toYDelta="-30%" />
+</set>

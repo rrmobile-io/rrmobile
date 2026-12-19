@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The detail fragment of ANI-07. The fragment gives the square, the name and the transition
+     names of the product it shows. The square shows its icon at its own size here and fitted
+     in the list, so ChangeImageTransform has a matrix to animate. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/ani_07_detail"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <ImageView
+        android:id="@+id/ani_07_square"
+        android:layout_width="match_parent"
+        android:layout_height="132dp"
+        android:scaleType="center"
+        tools:ignore="ContentDescription" />
+
+    <TextView
+        android:id="@+id/ani_07_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="The detail screen of this product."
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+    <Button
+        android:id="@+id/ani_07_back"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Back to the list" />
+</LinearLayout>

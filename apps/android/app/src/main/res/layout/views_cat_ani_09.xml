@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-09: animations that follow the finger, then finish by themselves: a spring and a fling. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-09"
+    app:elementNote="Drag the card anywhere in the frame and let go. While it is held it follows the finger; on release a SpringAnimation carries it back to the middle. The second card keeps moving after a flick and slows down by itself, with a FlingAnimation."
+    app:elementTitle="SpringAnimation, FlingAnimation">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Stiffness of the spring" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/ani_09_stiffness"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_09_stiffness_low"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Low" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_09_stiffness_medium"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Medium" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_09_stiffness_high"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="High" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Bounce of the spring" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/ani_09_bounce"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_09_bounce_none"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="None" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_09_bounce_medium"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Medium" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_09_bounce_high"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="High" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/ani_09_frame"
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:layout_marginTop="8dp">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/ani_09_card"
+            style="@style/Widget.Material3.CardView.Filled"
+            android:layout_width="136dp"
+            android:layout_height="84dp"
+            android:layout_gravity="center"
+            app:cardBackgroundColor="?attr/colorPrimary"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="Drag me"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorOnPrimary" />
+        </com.google.android.material.card.MaterialCardView>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/ani_09_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="At rest. Offset: 0, 0 pixels" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="FlingAnimation: flick the card sideways" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/ani_09_fling_frame"
+        android:layout_width="match_parent"
+        android:layout_height="96dp">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/ani_09_fling"
+            style="@style/Widget.Material3.CardView.Filled"
+            android:layout_width="120dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center_vertical|start"
+            android:layout_marginStart="16dp"
+            app:cardBackgroundColor="?attr/colorTertiary"
+            app:cardCornerRadius="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="Flick me"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorOnTertiary" />
+        </com.google.android.material.card.MaterialCardView>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/ani_09_fling_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="At rest at the start of the frame" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

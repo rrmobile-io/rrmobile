@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Animation section of the Views catalog (ANI) needs beside the shared styles. -->
+<resources>
+
+    <!-- How long most animations of the section take, in milliseconds: slower than an app would
+         make them, so the frames between the start and the end can be seen. -->
+    <integer name="views_cat_ani_slow">600</integer>
+
+    <!-- IDs of views the section makes in code: the numbers of the counter in ANI-02, which a
+         ViewSwitcher makes from its factory, and the pictures of the ImageSwitcher in ANI-V07. -->
+    <item name="ani_02_count" type="id" />
+    <item name="ani_v07_image" type="id" />
+
+    <!-- The line between two rows of the section. -->
+    <style name="Widget.Rrmobile.Ani.Divider" parent="Widget.Material3.MaterialDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- The text beside a switch. -->
+    <style name="Widget.Rrmobile.Ani.SwitchLabel" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- A row of buttons side by side. -->
+    <style name="Widget.Rrmobile.Ani.Buttons" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <!-- An outlined button with the room the section's buttons keep between them. -->
+    <style name="Widget.Rrmobile.Ani.Button" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">8dp</item>
+    </style>
+
+    <!-- The outlined frame of one small sample, which keeps its place while what it holds
+         comes and goes, and cuts off what slides out of it. -->
+    <style name="Widget.Rrmobile.Ani.SampleFrame" parent="">
+        <item name="android:layout_width">80dp</item>
+        <item name="android:layout_height">72dp</item>
+        <item name="android:background">@drawable/views_cat_ani_outline</item>
+        <item name="android:clipChildren">true</item>
+    </style>
+
+    <!-- A block in the middle of a sample frame. -->
+    <style name="Widget.Rrmobile.Ani.SampleBlock" parent="">
+        <item name="android:layout_width">68dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_gravity">center</item>
+    </style>
+
+    <!-- A filled card of the section, in the backdrop color the Compose catalog uses for one. -->
+    <style name="Widget.Rrmobile.Ani.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+    </style>
+
+    <!-- The title and the body of a card. -->
+    <style name="Widget.Rrmobile.Ani.CardTitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Ani.CardBody" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+    </style>
+</resources>

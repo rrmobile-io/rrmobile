@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-V01: the old view animations of android.view.animation. They change only how the parent
+     draws a view, not the view's own properties. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-V01"
+    app:elementNote="View animations transform only the drawing: the parent draws the view moved, turned, scaled or faded, while the view's own translation, rotation, scale, alpha and touch area stay as they were. Each block goes there and back once."
+    app:elementTitle="AlphaAnimation, ScaleAnimation, TranslateAnimation, RotateAnimation, AnimationSet">
+
+    <Button
+        android:id="@+id/ani_v01_play"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:text="Play the view animations" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:flexWrap="wrap">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Caption"
+                android:text="Alpha, from XML" />
+
+            <FrameLayout style="@style/Widget.Rrmobile.Ani.SampleFrame">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/ani_v01_alpha"
+                    style="@style/Widget.Rrmobile.Ani.SampleBlock"
+                    android:text="Alpha"
+                    app:tone="2" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Caption"
+                android:text="Scale, from XML" />
+
+            <FrameLayout style="@style/Widget.Rrmobile.Ani.SampleFrame">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/ani_v01_scale"
+                    style="@style/Widget.Rrmobile.Ani.SampleBlock"
+                    android:text="Scale"
+                    app:tone="2" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Caption"
+                android:text="Translate, in code" />
+
+            <FrameLayout style="@style/Widget.Rrmobile.Ani.SampleFrame">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/ani_v01_translate"
+                    style="@style/Widget.Rrmobile.Ani.SampleBlock"
+                    android:text="Move"
+                    app:tone="2" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Caption"
+                android:text="Rotate, in code" />
+
+            <FrameLayout style="@style/Widget.Rrmobile.Ani.SampleFrame">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/ani_v01_rotate"
+                    style="@style/Widget.Rrmobile.Ani.SampleBlock"
+                    android:text="Rotate"
+                    app:tone="2" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Caption"
+                android:text="Set of all four, XML" />
+
+            <FrameLayout style="@style/Widget.Rrmobile.Ani.SampleFrame">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/ani_v01_set"
+                    style="@style/Widget.Rrmobile.Ani.SampleBlock"
+                    android:text="Set"
+                    app:tone="2" />
+            </FrameLayout>
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ani_v01_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Not played yet" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="fillAfter: the block stays drawn where the animation ended, but it is not there. Tap where it is drawn, then where it was" />
+
+    <Button
+        android:id="@+id/ani_v01_fill_move"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:text="Move the block with fillAfter" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="72dp">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v01_fill_after"
+            android:layout_width="72dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center_vertical|start"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="Tap me"
+            app:tone="1" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/ani_v01_fill_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Where it is. Taps on the block: 0" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-07: shared elements between two fragments, a list and a detail, inside a frame. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-07"
+    app:elementNote="Tap a row. Its colored square and its name fly from the list fragment to the detail fragment, added to the fragment transaction with addSharedElement. While they move they are drawn in the overlay of the frame, through a ghost view."
+    app:elementTitle="Shared elements between fragments">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The transition of the shared elements. TransitionSet: ChangeBounds, ChangeTransform and ChangeImageTransform" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/ani_07_with"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_07_with_container"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="MaterialContainerTransform" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_07_with_set"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="TransitionSet" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:layout_marginTop="8dp">
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/ani_07_host"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/ani_07_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="List screen" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

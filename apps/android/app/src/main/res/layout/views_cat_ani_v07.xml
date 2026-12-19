@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-V07: the widgets that show one child at a time and animate the change: ViewAnimator and
+     the classes built on it, and AdapterViewFlipper. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_v07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-V07"
+    app:elementNote="Each shows one child at a time. While it changes, the child that leaves and the child that comes in are both drawn, each with its own animation."
+    app:elementTitle="ViewFlipper, ViewSwitcher, ViewAnimator, ImageSwitcher, AdapterViewFlipper">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ViewFlipper of three cards, by button and by itself every two seconds" />
+
+    <ViewFlipper
+        android:id="@+id/ani_v07_flipper"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:autoStart="false"
+        android:clipChildren="true"
+        android:flipInterval="2000"
+        android:inAnimation="@anim/views_cat_ani_v07_slide_in"
+        android:outAnimation="@anim/views_cat_ani_v07_slide_out">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v07_flipper_1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="Card 1: new arrivals"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v07_flipper_2"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="Card 2: free returns"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v07_flipper_3"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="Card 3: gift cards"
+            app:tone="2" />
+    </ViewFlipper>
+
+    <LinearLayout style="@style/Widget.Rrmobile.Ani.Buttons">
+
+        <Button
+            android:id="@+id/ani_v07_flipper_previous"
+            style="@style/Widget.Rrmobile.Ani.Button"
+            android:text="Previous" />
+
+        <Button
+            android:id="@+id/ani_v07_flipper_next"
+            style="@style/Widget.Rrmobile.Ani.Button"
+            android:text="Next" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Ani.SwitchLabel"
+            android:labelFor="@+id/ani_v07_auto"
+            android:text="Flip by itself" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/ani_v07_auto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Flip by itself" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ani_v07_flipper_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Card 1 of 3" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ViewSwitcher between two layouts" />
+
+    <ViewSwitcher
+        android:id="@+id/ani_v07_switcher"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:inAnimation="@android:anim/fade_in"
+        android:outAnimation="@android:anim/fade_out">
+
+        <LinearLayout
+            android:id="@+id/ani_v07_switcher_signed_out"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_lock"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="Signed out"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ani_v07_switcher_signed_in"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_person"
+                app:tint="?attr/colorPrimary" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Signed in as Robin Ashby"
+                    android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Two orders on the way"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </LinearLayout>
+    </ViewSwitcher>
+
+    <Button
+        android:id="@+id/ani_v07_switcher_next"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:text="Switch" />
+
+    <TextView
+        android:id="@+id/ani_v07_switcher_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Signed out is shown" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ViewAnimator of four steps" />
+
+    <ViewAnimator
+        android:id="@+id/ani_v07_animator"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:clipChildren="true"
+        android:inAnimation="@anim/views_cat_ani_v07_slide_in"
+        android:outAnimation="@anim/views_cat_ani_v07_slide_out">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v07_animator_1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="Step 1: bag"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v07_animator_2"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="Step 2: delivery"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v07_animator_3"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="Step 3: payment"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v07_animator_4"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="Step 4: done"
+            app:tone="3" />
+    </ViewAnimator>
+
+    <LinearLayout style="@style/Widget.Rrmobile.Ani.Buttons">
+
+        <Button
+            android:id="@+id/ani_v07_animator_previous"
+            style="@style/Widget.Rrmobile.Ani.Button"
+            android:text="Previous" />
+
+        <Button
+            android:id="@+id/ani_v07_animator_next"
+            style="@style/Widget.Rrmobile.Ani.Button"
+            android:text="Next" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ani_v07_animator_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Step 1 of 4" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ImageSwitcher between product photos" />
+
+    <!-- The section makes its two pictures from a factory, on the backdrop product photos sit on. -->
+    <ImageSwitcher
+        android:id="@+id/ani_v07_images"
+        android:layout_width="match_parent"
+        android:layout_height="140dp"
+        android:background="@drawable/views_cat_ani_v07_backdrop"
+        android:inAnimation="@android:anim/fade_in"
+        android:outAnimation="@android:anim/fade_out" />
+
+    <Button
+        android:id="@+id/ani_v07_images_next"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:text="Next photo" />
+
+    <TextView
+        android:id="@+id/ani_v07_images_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Photo 1 of 4" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="AdapterViewFlipper over an adapter of five products" />
+
+    <AdapterViewFlipper
+        android:id="@+id/ani_v07_adapter"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:inAnimation="@animator/views_cat_ani_v07_fade_in"
+        android:outAnimation="@animator/views_cat_ani_v07_fade_out" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Ani.Buttons">
+
+        <Button
+            android:id="@+id/ani_v07_adapter_previous"
+            style="@style/Widget.Rrmobile.Ani.Button"
+            android:text="Previous" />
+
+        <Button
+            android:id="@+id/ani_v07_adapter_next"
+            style="@style/Widget.Rrmobile.Ani.Button"
+            android:text="Next" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ani_v07_adapter_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Product 1 of 5" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

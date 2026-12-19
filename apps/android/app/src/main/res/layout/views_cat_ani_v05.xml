@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-V05: a MotionLayout, whose children get their places from a scene and a progress value.
+     The scene is xml/views_cat_ani_v05_scene.xml. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_v05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-V05"
+    app:elementNote="Swipe the card towards the end, or use the buttons. The card goes from the start set to the end set through a key frame; the MotionLabel's text grows by scaling, with no new layout; the MotionButton's corners round; a MotionEffect fades the price and the note while they move; the MotionTelltales draws its own velocity. The dashed lines are the motion paths, drawn by the layout."
+    app:elementTitle="MotionLayout, MotionLabel, MotionButton, MotionEffect, MotionTelltales">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="280dp">
+
+        <androidx.constraintlayout.motion.widget.MotionLayout
+            android:id="@+id/ani_v05_motion"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layoutDescription="@xml/views_cat_ani_v05_scene"
+            app:motionDebug="SHOW_PATH">
+
+            <androidx.constraintlayout.utils.widget.MotionTelltales
+                android:id="@+id/ani_v05_telltales"
+                android:layout_width="96dp"
+                android:layout_height="56dp"
+                app:mock_label="Telltales"
+                app:telltales_tailColor="?attr/colorTertiary"
+                app:telltales_tailScale="0.5" />
+
+            <androidx.constraintlayout.utils.widget.MotionLabel
+                android:id="@+id/ani_v05_label"
+                android:layout_width="200dp"
+                android:layout_height="48dp"
+                android:gravity="center_vertical|start"
+                android:text="Linen shirt"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="16sp"
+                app:scaleFromTextSize="16sp" />
+
+            <TextView
+                android:id="@+id/ani_v05_price"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="49.00"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+            <TextView
+                android:id="@+id/ani_v05_note"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="In stock"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <androidx.constraintlayout.helper.widget.MotionEffect
+                android:id="@+id/ani_v05_effect"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:constraint_referenced_ids="ani_v05_price,ani_v05_note"
+                app:motionEffect_strict="false" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/ani_v05_card"
+                style="@style/Widget.Material3.CardView.Filled"
+                android:layout_width="96dp"
+                android:layout_height="64dp"
+                android:contentDescription="Card to swipe"
+                app:cardBackgroundColor="?attr/colorPrimary"
+                app:cardCornerRadius="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="Swipe me"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorOnPrimary" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <androidx.constraintlayout.utils.widget.MotionButton
+                android:id="@+id/ani_v05_button"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:background="?attr/colorTertiary"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:text="Add to bag"
+                android:textAllCaps="false"
+                android:textColor="?attr/colorOnTertiary" />
+        </androidx.constraintlayout.motion.widget.MotionLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <LinearLayout style="@style/Widget.Rrmobile.Ani.Buttons">
+
+        <Button
+            android:id="@+id/ani_v05_to_start"
+            style="@style/Widget.Rrmobile.Ani.Button"
+            android:text="To the start" />
+
+        <Button
+            android:id="@+id/ani_v05_to_end"
+            style="@style/Widget.Rrmobile.Ani.Button"
+            android:text="To the end" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ani_v05_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="At the start set. Progress: 0.00" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

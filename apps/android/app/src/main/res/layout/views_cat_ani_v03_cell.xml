@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One cell of the grid of ANI-V03. -->
+<io.rrmobile.demo.views.catalog.components.BlockView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ani_v03_cell"
+    android:layout_width="match_parent"
+    android:layout_height="56dp" />

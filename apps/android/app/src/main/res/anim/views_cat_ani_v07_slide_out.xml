@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-V07: how a child of a ViewFlipper or ViewAnimator leaves: sideways, fading out. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="@integer/views_cat_ani_slow">
+    <translate
+        android:fromXDelta="0%"
+        android:toXDelta="-100%" />
+    <alpha
+        android:fromAlpha="1"
+        android:toAlpha="0" />
+</set>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list fragment of ANI-07: three products, each a row with a colored square and a name.
+     The transition names pair each part with its twin in the detail fragment. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_07_list"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/ani_07_row_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp"
+        android:transitionName="ani_07_row_1">
+
+        <ImageView
+            android:id="@+id/ani_07_square_1"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/views_cat_ani_07_square_1"
+            android:contentDescription="Linen shirt"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_shopping_bag"
+            android:transitionName="ani_07_square_1"
+            app:tint="?attr/colorOnTertiaryContainer" />
+
+        <TextView
+            android:id="@+id/ani_07_name_1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:text="Linen shirt"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:transitionName="ani_07_name_1" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/ani_07_row_2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp"
+        android:transitionName="ani_07_row_2">
+
+        <ImageView
+            android:id="@+id/ani_07_square_2"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/views_cat_ani_07_square_2"
+            android:contentDescription="Tote bag"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_local_offer"
+            android:transitionName="ani_07_square_2"
+            app:tint="?attr/colorOnSecondary" />
+
+        <TextView
+            android:id="@+id/ani_07_name_2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:text="Tote bag"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:transitionName="ani_07_name_2" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/ani_07_row_3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp"
+        android:transitionName="ani_07_row_3">
+
+        <ImageView
+            android:id="@+id/ani_07_square_3"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/views_cat_ani_07_square_3"
+            android:contentDescription="Sunglasses"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_visibility"
+            android:transitionName="ani_07_square_3"
+            app:tint="?attr/colorOnSurfaceInverse" />
+
+        <TextView
+            android:id="@+id/ani_07_name_3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:text="Sunglasses"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:transitionName="ani_07_name_3" />
+    </LinearLayout>
+</LinearLayout>

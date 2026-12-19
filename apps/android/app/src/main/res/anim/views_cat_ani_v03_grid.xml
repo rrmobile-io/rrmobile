@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-V03: a GridLayoutAnimationController. The cells start column by column and row by row,
+     so the grid fills from one corner to the other. -->
+<gridLayoutAnimation xmlns:android="http://schemas.android.com/apk/res/android"
+    android:animation="@anim/views_cat_ani_v03_grow_in"
+    android:columnDelay="20%"
+    android:direction="left_to_right|top_to_bottom"
+    android:rowDelay="40%" />

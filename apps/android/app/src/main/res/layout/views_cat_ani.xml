@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalog section ANI of the Views catalog: animation. Rows ANI-01 to ANI-10, which the Compose
+     catalog has too, then ANI-V01 to ANI-V08, which only Views have. Each row is a layout of its
+     own, views_cat_ani_01.xml and so on. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/ani_01"
+        layout="@layout/views_cat_ani_01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_02"
+        layout="@layout/views_cat_ani_02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_03"
+        layout="@layout/views_cat_ani_03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_04"
+        layout="@layout/views_cat_ani_04" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_05"
+        layout="@layout/views_cat_ani_05" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_06"
+        layout="@layout/views_cat_ani_06" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_07"
+        layout="@layout/views_cat_ani_07" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_08"
+        layout="@layout/views_cat_ani_08" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_09"
+        layout="@layout/views_cat_ani_09" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_10"
+        layout="@layout/views_cat_ani_10" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_v01"
+        layout="@layout/views_cat_ani_v01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_v02"
+        layout="@layout/views_cat_ani_v02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_v03"
+        layout="@layout/views_cat_ani_v03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_v04"
+        layout="@layout/views_cat_ani_v04" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_v05"
+        layout="@layout/views_cat_ani_v05" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_v06"
+        layout="@layout/views_cat_ani_v06" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_v07"
+        layout="@layout/views_cat_ani_v07" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ani.Divider" />
+
+    <include
+        android:id="@+id/ani_v08"
+        layout="@layout/views_cat_ani_v08" />
+</LinearLayout>

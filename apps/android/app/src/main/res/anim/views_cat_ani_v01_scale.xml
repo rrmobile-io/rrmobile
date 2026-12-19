@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-V01: an old view animation from XML. It grows the drawing around its middle and back. -->
+<scale xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="@integer/views_cat_ani_slow"
+    android:fromXScale="1"
+    android:fromYScale="1"
+    android:pivotX="50%"
+    android:pivotY="50%"
+    android:repeatCount="1"
+    android:repeatMode="reverse"
+    android:toXScale="1.5"
+    android:toYScale="1.5" />

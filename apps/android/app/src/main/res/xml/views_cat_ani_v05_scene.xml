@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The scene of ANI-V05: a start set and an end set, one transition between them that a swipe on
+     the card drives, and key frames on the way. -->
+<MotionScene xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:motion="http://schemas.android.com/apk/res-auto">
+
+    <Transition
+        android:id="@+id/ani_v05_transition"
+        motion:constraintSetEnd="@id/ani_v05_end"
+        motion:constraintSetStart="@id/ani_v05_start"
+        motion:duration="@integer/views_cat_ani_slow">
+
+        <OnSwipe
+            motion:dragDirection="dragEnd"
+            motion:touchAnchorId="@id/ani_v05_card"
+            motion:touchAnchorSide="end"
+            motion:touchRegionId="@id/ani_v05_card" />
+
+        <KeyFrameSet>
+            <!-- Half way, the card is high in the frame, so its path is an arc. -->
+            <KeyPosition
+                motion:framePosition="50"
+                motion:keyPositionType="parentRelative"
+                motion:motionTarget="@id/ani_v05_card"
+                motion:percentY="0.35" />
+            <KeyAttribute
+                android:rotation="-12"
+                android:scaleX="1.15"
+                android:scaleY="1.15"
+                motion:framePosition="50"
+                motion:motionTarget="@id/ani_v05_card" />
+        </KeyFrameSet>
+    </Transition>
+
+    <ConstraintSet android:id="@+id/ani_v05_start">
+        <Constraint
+            android:id="@id/ani_v05_card"
+            android:layout_width="96dp"
+            android:layout_height="64dp"
+            android:layout_marginStart="24dp"
+            android:layout_marginBottom="80dp"
+            motion:layout_constraintBottom_toBottomOf="parent"
+            motion:layout_constraintStart_toStartOf="parent" />
+        <Constraint
+            android:id="@id/ani_v05_label"
+            android:layout_width="200dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="8dp"
+            motion:layout_constraintStart_toStartOf="parent"
+            motion:layout_constraintTop_toTopOf="parent">
+            <CustomAttribute
+                motion:attributeName="textSize"
+                motion:customDimension="16sp" />
+        </Constraint>
+        <Constraint
+            android:id="@id/ani_v05_button"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="16dp"
+            motion:layout_constraintBottom_toBottomOf="parent"
+            motion:layout_constraintStart_toStartOf="parent">
+            <CustomAttribute
+                motion:attributeName="round"
+                motion:customDimension="0dp" />
+        </Constraint>
+        <Constraint
+            android:id="@id/ani_v05_price"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="16dp"
+            motion:layout_constraintEnd_toEndOf="parent"
+            motion:layout_constraintTop_toTopOf="parent" />
+        <Constraint
+            android:id="@id/ani_v05_note"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            motion:layout_constraintEnd_toEndOf="@id/ani_v05_price"
+            motion:layout_constraintTop_toBottomOf="@id/ani_v05_price" />
+        <Constraint
+            android:id="@id/ani_v05_telltales"
+            android:layout_width="96dp"
+            android:layout_height="56dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp"
+            motion:layout_constraintBottom_toBottomOf="parent"
+            motion:layout_constraintEnd_toEndOf="parent" />
+    </ConstraintSet>
+
+    <ConstraintSet android:id="@+id/ani_v05_end">
+        <Constraint
+            android:id="@id/ani_v05_card"
+            android:layout_width="96dp"
+            android:layout_height="64dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="80dp"
+            motion:layout_constraintBottom_toBottomOf="parent"
+            motion:layout_constraintEnd_toEndOf="parent" />
+        <Constraint
+            android:id="@id/ani_v05_label"
+            android:layout_width="200dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="8dp"
+            motion:layout_constraintStart_toStartOf="parent"
+            motion:layout_constraintTop_toTopOf="parent">
+            <CustomAttribute
+                motion:attributeName="textSize"
+                motion:customDimension="28sp" />
+        </Constraint>
+        <Constraint
+            android:id="@id/ani_v05_button"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="16dp"
+            motion:layout_constraintBottom_toBottomOf="parent"
+            motion:layout_constraintStart_toStartOf="parent">
+            <CustomAttribute
+                motion:attributeName="round"
+                motion:customDimension="24dp" />
+        </Constraint>
+        <Constraint
+            android:id="@id/ani_v05_price"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="72dp"
+            android:layout_marginEnd="16dp"
+            motion:layout_constraintEnd_toEndOf="parent"
+            motion:layout_constraintTop_toTopOf="parent" />
+        <Constraint
+            android:id="@id/ani_v05_note"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            motion:layout_constraintEnd_toEndOf="@id/ani_v05_price"
+            motion:layout_constraintTop_toBottomOf="@id/ani_v05_price" />
+        <Constraint
+            android:id="@id/ani_v05_telltales"
+            android:layout_width="96dp"
+            android:layout_height="56dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="16dp"
+            motion:layout_constraintBottom_toBottomOf="parent"
+            motion:layout_constraintStart_toEndOf="@id/ani_v05_button" />
+    </ConstraintSet>
+</MotionScene>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-10: what the animations of this section do when the system has animations turned off. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_10"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-10"
+    app:elementNote="Android has one setting that scales the length of every animator. At 0 they are off: each state change on this page happens in one step, with no frames in between. Find it in Settings, Accessibility, Remove animations, or in the developer options as Animator duration scale."
+    app:elementTitle="Animations turned off">
+
+    <TextView
+        android:id="@+id/ani_10_scale"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Animator duration scale now: 1.0"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+    <TextView
+        android:id="@+id/ani_10_status"
+        style="@style/Widget.Rrmobile.Result"
+        android:paddingTop="0dp"
+        android:text="Animations run at their normal length" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A move that is written to take one second" />
+
+    <Button
+        android:id="@+id/ani_10_move"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:text="Move the block" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="72dp">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_10_block"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center_vertical|start"
+            android:text="Block"
+            app:tone="1" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/ani_10_took"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="The block has not moved yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>
