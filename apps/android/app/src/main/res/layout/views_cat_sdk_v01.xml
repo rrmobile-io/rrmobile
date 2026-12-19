@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SDK-V01: block this view. The chips put one of two cards in the host: with no marker, and
+     with rr-block, each written in its layout. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sdk_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SDK-V01"
+    app:elementNote="Blocked, the card is recorded as one placeholder of its size, and nothing inside it is recorded: not the text, not the photo, not the button. Each chip shows the card written with that marker in XML."
+    app:elementTitle="Block this view">
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/sdk_v01_marker"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sdk_v01_marker_none"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No marker" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sdk_v01_marker_block"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="rr-block" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <FrameLayout
+        android:id="@+id/sdk_v01_host"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" />
+
+    <TextView
+        android:id="@+id/sdk_v01_result"
+        style="@style/Widget.Rrmobile.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

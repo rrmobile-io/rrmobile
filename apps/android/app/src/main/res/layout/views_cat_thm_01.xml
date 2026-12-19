@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-01: the Material 3 theme and the expressive one. The switch is the settings sheet's. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/thm_01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="THM-01"
+    app:elementNote="The expressive theme brings its own shapes and motion, springier than the standard one, and its own light colors. Press the samples to see the motion; the colors change at once. The activity is made again with the new theme."
+    app:elementTitle="Theme.Material3 and Theme.Material3Expressive">
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/thm_01_switch"
+        style="@style/Widget.Rrmobile.Thm.Switch"
+        android:saveEnabled="false"
+        android:text="Expressive theme" />
+
+    <TextView
+        android:id="@+id/thm_01_in_use"
+        style="@style/Widget.Rrmobile.Thm.Readout" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Samples to press" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:alignItems="center"
+        app:flexWrap="wrap">
+
+        <Button
+            android:id="@+id/thm_01_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="Button" />
+
+        <Button
+            android:id="@+id/thm_01_outlined"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="Outlined" />
+
+        <CheckBox
+            android:id="@+id/thm_01_checkbox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:contentDescription="Sample check box" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/thm_01_sample_switch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:contentDescription="Sample switch" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/thm_01_toggle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:checkedButton="@+id/thm_01_toggle_day"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <Button
+            android:id="@+id/thm_01_toggle_day"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Day" />
+
+        <Button
+            android:id="@+id/thm_01_toggle_week"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Week" />
+
+        <Button
+            android:id="@+id/thm_01_toggle_month"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Month" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/thm_01_slider"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:contentDescription="Sample slider"
+            android:value="0.6" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/thm_01_fab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="6dp"
+            android:layout_marginBottom="6dp"
+            android:contentDescription="Add"
+            app:srcCompat="@drawable/ic_add" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/thm_01_resolved"
+        style="@style/Widget.Rrmobile.Thm.Readout" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

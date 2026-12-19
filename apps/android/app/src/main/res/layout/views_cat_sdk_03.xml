@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SDK-03: nested overrides, written in XML. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sdk_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SDK-03"
+    app:elementNote="A marker holds for everything inside its view, until a view inside carries the other marker."
+    app:elementTitle="Nested overrides">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="rr-mask outside, rr-unmask inside" />
+
+    <LinearLayout
+        android:id="@+id/sdk_03_masked"
+        style="@style/Widget.Rrmobile.Sdk.Box"
+        android:tag="rr-mask">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Sdk.Text"
+            android:text="Masked: this line is recorded as stars." />
+
+        <LinearLayout
+            android:id="@+id/sdk_03_masked_unmasked"
+            style="@style/Widget.Rrmobile.Sdk.Box.Inner"
+            android:tag="rr-unmask">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Sdk.Text"
+                android:text="Unmasked inside: this line is recorded as it is." />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Rrmobile.Sdk.Field"
+                android:hint="Unmasked input">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/sdk_03_unmasked_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text"
+                    android:text="Blue, size M"
+                    android:textAlignment="viewStart" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="rr-unmask outside, rr-mask inside" />
+
+    <LinearLayout
+        android:id="@+id/sdk_03_unmasked"
+        style="@style/Widget.Rrmobile.Sdk.Box"
+        android:tag="rr-unmask">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Sdk.Text"
+            android:text="Unmasked: this line is recorded as it is." />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Rrmobile.Sdk.Field"
+            android:hint="Unmasked input">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/sdk_03_outer_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:text="Gift wrap, please"
+                android:textAlignment="viewStart" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <LinearLayout
+            android:id="@+id/sdk_03_unmasked_masked"
+            style="@style/Widget.Rrmobile.Sdk.Box.Inner"
+            android:tag="rr-mask">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Sdk.Text"
+                android:text="Masked inside: this line is recorded as stars." />
+        </LinearLayout>
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

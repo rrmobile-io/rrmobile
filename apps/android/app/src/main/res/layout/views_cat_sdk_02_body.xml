@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SDK-02: what the box holds, whichever marker the box carries. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <TextView
+        android:id="@+id/sdk_02_text"
+        style="@style/Widget.Rrmobile.Sdk.Text"
+        android:text="Order 1042 is on its way." />
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Rrmobile.Sdk.Field"
+        android:hint="Note for the driver">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/sdk_02_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapSentences"
+            android:text="Leave it with the neighbor at number 12"
+            android:textAlignment="viewStart" />
+    </com.google.android.material.textfield.TextInputLayout>
+</merge>

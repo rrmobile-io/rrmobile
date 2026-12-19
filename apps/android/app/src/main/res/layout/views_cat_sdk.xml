@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalog section SDK of the Views catalog: the controls of the SDK under test. Rows SDK-01 to
+     SDK-07, which the Compose catalog has too, then SDK-V01 to SDK-V03, which only Views have.
+     Each row is a layout of its own, views_cat_sdk_01.xml and so on. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/sdk_01"
+        layout="@layout/views_cat_sdk_01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Sdk.Divider" />
+
+    <include
+        android:id="@+id/sdk_02"
+        layout="@layout/views_cat_sdk_02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Sdk.Divider" />
+
+    <include
+        android:id="@+id/sdk_03"
+        layout="@layout/views_cat_sdk_03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Sdk.Divider" />
+
+    <include
+        android:id="@+id/sdk_04"
+        layout="@layout/views_cat_sdk_04" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Sdk.Divider" />
+
+    <include
+        android:id="@+id/sdk_05"
+        layout="@layout/views_cat_sdk_05" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Sdk.Divider" />
+
+    <include
+        android:id="@+id/sdk_06"
+        layout="@layout/views_cat_sdk_06" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Sdk.Divider" />
+
+    <include
+        android:id="@+id/sdk_07"
+        layout="@layout/views_cat_sdk_07" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Sdk.Divider" />
+
+    <include
+        android:id="@+id/sdk_v01"
+        layout="@layout/views_cat_sdk_v01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Sdk.Divider" />
+
+    <include
+        android:id="@+id/sdk_v02"
+        layout="@layout/views_cat_sdk_v02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Sdk.Divider" />
+
+    <include
+        android:id="@+id/sdk_v03"
+        layout="@layout/views_cat_sdk_v03" />
+</LinearLayout>

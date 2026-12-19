@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SDK-V02: the three controls, each with rr-ignore. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sdk_v02_controls"
+    style="@style/Widget.Rrmobile.Sdk.Box">
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Rrmobile.Sdk.Field"
+        android:layout_marginTop="0dp"
+        android:hint="Gift message">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/sdk_v02_field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapSentences"
+            android:tag="rr-ignore"
+            android:text="Happy birthday, Sam"
+            android:textAlignment="viewStart" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sdk_v02_slider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:contentDescription="Tip in percent"
+        android:tag="rr-ignore"
+        android:stepSize="5"
+        android:value="10"
+        android:valueFrom="0"
+        android:valueTo="30" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/sdk_v02_switch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:tag="rr-ignore"
+        android:text="Leave at the door"
+        android:textAlignment="viewStart" />
+</LinearLayout>

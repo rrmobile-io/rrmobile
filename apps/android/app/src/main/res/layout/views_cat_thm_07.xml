@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-07: whether a screen reader is on, and views that mean something to one. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/thm_07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="THM-07"
+    app:elementNote="TalkBack is turned on in the phone's settings, or with both volume keys held if the shortcut is set up. The lines follow it as it changes. Below are views that mean something to a screen reader."
+    app:elementTitle="Accessibility services">
+
+    <TextView
+        android:id="@+id/thm_07_touch_exploration"
+        style="@style/Widget.Rrmobile.Thm.Readout" />
+
+    <TextView
+        android:id="@+id/thm_07_services"
+        style="@style/Widget.Rrmobile.Thm.Readout" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A heading (accessibilityHeading)" />
+
+    <TextView
+        android:id="@+id/thm_07_heading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:text="Order summary"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        tools:targetApi="p" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="An icon and a text read as one" />
+
+    <LinearLayout
+        android:id="@+id/thm_07_rated"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:screenReaderFocusable="true"
+        tools:targetApi="p">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="Rated"
+            android:src="@drawable/ic_star"
+            app:tint="?attr/colorTertiary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="4.5 out of 5"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A count read out when it changes (accessibilityLiveRegion)" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/thm_07_add"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Add one" />
+
+        <TextView
+            android:id="@+id/thm_07_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A row with an action of its own" />
+
+    <TextView
+        android:id="@+id/thm_07_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodyLarge" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

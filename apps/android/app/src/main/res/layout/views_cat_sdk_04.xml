@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SDK-04: a custom event, a timeline marker and a full snapshot. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sdk_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SDK-04"
+    app:elementNote="A custom event carries a tag and a payload of the app's own. A timeline marker is an annotation, which a player shows on its timeline. A full snapshot can be asked for at any time."
+    app:elementTitle="Send custom event">
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:flexWrap="wrap">
+
+        <Button
+            android:id="@+id/sdk_04_event"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:text="Custom event" />
+
+        <Button
+            android:id="@+id/sdk_04_marker"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:text="Timeline marker" />
+
+        <Button
+            android:id="@+id/sdk_04_snapshot"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Full snapshot" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/sdk_04_result"
+        style="@style/Widget.Rrmobile.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

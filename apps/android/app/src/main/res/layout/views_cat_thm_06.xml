@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-06: the lifecycle of this screen, and what it keeps when its process ends. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/thm_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="THM-06"
+    app:elementNote="Background, foreground, and a process that ends and comes back. To see the last: leave the app, end its process with adb shell am kill io.rrmobile.demo, then open it again from the recent apps. The page comes back with what it saved: the field and the count."
+    app:elementTitle="App lifecycle">
+
+    <TextView
+        android:id="@+id/thm_06_process"
+        style="@style/Widget.Rrmobile.Thm.Readout" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="?attr/textInputOutlinedStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="A field that is kept">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/thm_06_field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:textAlignment="viewStart" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/thm_06_add"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Add one" />
+
+        <TextView
+            android:id="@+id/thm_06_saved"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/thm_06_background"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Go to the background" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Events of this screen, newest first" />
+
+    <TextView
+        android:id="@+id/thm_06_events"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodySmall" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

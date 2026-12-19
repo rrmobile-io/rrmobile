@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the SDK controls section of the Views catalog (SDK) needs beside the shared styles. -->
+<resources>
+
+    <!-- The ID every moving tile of the stress test (SDK-07) shares. The tiles are made in code. -->
+    <item name="sdk_07_tile" type="id" />
+
+    <!-- The line between two rows of the section. -->
+    <style name="Widget.Rrmobile.Sdk.Divider" parent="Widget.Material3.MaterialDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- A line of text a developer may want to copy: a server address, a file path. -->
+    <style name="Widget.Rrmobile.Sdk.Copyable" parent="Widget.Rrmobile.Result">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textIsSelectable">true</item>
+    </style>
+
+    <!-- A box with an outline around views that carry a marker, or none. -->
+    <style name="Widget.Rrmobile.Sdk.Box" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/views_cat_sdk_outline</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+    </style>
+
+    <!-- A box inside a box. -->
+    <style name="Widget.Rrmobile.Sdk.Box.Inner">
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:padding">12dp</item>
+    </style>
+
+    <!-- A text in a box. -->
+    <style name="Widget.Rrmobile.Sdk.Text" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+    </style>
+
+    <!-- A text field in a box. -->
+    <style name="Widget.Rrmobile.Sdk.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+    </style>
+
+    <!-- A line of the live event log, and its totals. -->
+    <style name="Widget.Rrmobile.Sdk.Log" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodySmall</item>
+    </style>
+</resources>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-03: the font scale. The chips are the settings sheet's slider, at four stops. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/thm_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="THM-03"
+    app:elementNote="The app's own font scale, which multiplies the phone's. Text in sp grows, and the layouts around it grow with it; text in dp does not. The cards below each have a scale of their own, whatever the app's is."
+    app:elementTitle="Font scale">
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/thm_03_scale"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/thm_03_scale_085"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:saveEnabled="false"
+            android:text="0.85x" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/thm_03_scale_100"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:saveEnabled="false"
+            android:text="1x" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/thm_03_scale_130"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:saveEnabled="false"
+            android:text="1.3x" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/thm_03_scale_200"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:saveEnabled="false"
+            android:text="2x" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <TextView
+        android:id="@+id/thm_03_now"
+        style="@style/Widget.Rrmobile.Thm.Readout" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Samples at the app's scale" />
+
+    <TextView
+        android:id="@+id/thm_03_headline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Headline"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+    <TextView
+        android:id="@+id/thm_03_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="A title"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+    <TextView
+        android:id="@+id/thm_03_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="A paragraph of body text that wraps onto a second line when the text grows."
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+    <Button
+        android:id="@+id/thm_03_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="A button" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The same samples, each with a context of its own scale" />
+
+    <HorizontalScrollView
+        android:id="@+id/thm_03_side_by_side"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/thm_03_columns"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+</io.rrmobile.demo.views.catalog.components.ElementView>
