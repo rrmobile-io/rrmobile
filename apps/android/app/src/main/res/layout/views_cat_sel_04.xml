@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-04: the Material slider. The line above each one says its value while it is dragged. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-04"
+    app:elementTitle="Slider"
+    app:elementNote="A slider shows its value in a label above the thumb while it is dragged.">
+
+    <TextView
+        android:id="@+id/sel_04_continuous_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Continuous: 40%" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_continuous"
+        style="@style/Widget.Rrmobile.Sel.Wide"
+        android:contentDescription="Continuous slider"
+        android:value="0.4"
+        android:valueFrom="0.0"
+        android:valueTo="1.0" />
+
+    <TextView
+        android:id="@+id/sel_04_stepped_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Stepped, in tens, with tick marks: 40" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_stepped"
+        style="@style/Widget.Rrmobile.Sel.Wide"
+        android:contentDescription="Stepped slider"
+        android:stepSize="10.0"
+        android:value="40.0"
+        android:valueFrom="0.0"
+        android:valueTo="100.0" />
+
+    <TextView
+        android:id="@+id/sel_04_custom_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Custom thumb and track: 3 of 5 stars" />
+
+    <!-- The star is put on in code: a slider takes a thumb drawable only there. -->
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_custom"
+        style="@style/Widget.Rrmobile.Sel.Wide"
+        android:contentDescription="Stars"
+        android:stepSize="1.0"
+        android:value="3.0"
+        android:valueFrom="1.0"
+        android:valueTo="5.0"
+        app:thumbHeight="32dp"
+        app:thumbTrackGapSize="0dp"
+        app:thumbWidth="32dp"
+        app:tickVisible="false"
+        app:trackColorActive="?attr/colorTertiary"
+        app:trackColorInactive="?attr/colorTertiaryContainer"
+        app:trackHeight="8dp"
+        app:trackStopIndicatorSize="0dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Disabled" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_disabled"
+        style="@style/Widget.Rrmobile.Sel.Wide"
+        android:enabled="false"
+        android:value="0.6"
+        android:valueFrom="0.0"
+        android:valueTo="1.0" />
+
+    <TextView
+        android:id="@+id/sel_04_legacy_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="The older look (Widget.Material3.Slider.Legacy): 25%" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_legacy"
+        style="@style/Widget.Material3.Slider.Legacy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Slider with the older look"
+        android:value="0.25"
+        android:valueFrom="0.0"
+        android:valueTo="1.0" />
+
+    <TextView
+        android:id="@+id/sel_04_centered_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Centered (app:centered), filled from the middle: +20" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_centered"
+        style="@style/Widget.Rrmobile.Sel.Wide"
+        android:contentDescription="Centered slider"
+        android:value="20.0"
+        android:valueFrom="-50.0"
+        android:valueTo="50.0"
+        app:centered="true" />
+
+    <TextView
+        android:id="@+id/sel_04_label_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="With a value label that stays (app:labelBehavior): $70" />
+
+    <!-- The label is drawn above the slider, over whatever is there: the margin gives it room. -->
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_label"
+        style="@style/Widget.Rrmobile.Sel.Wide"
+        android:layout_marginTop="32dp"
+        android:contentDescription="Slider with a label"
+        android:stepSize="5.0"
+        android:value="70.0"
+        android:valueFrom="0.0"
+        android:valueTo="100.0"
+        app:labelBehavior="visible"
+        app:tickVisible="false" />
+
+    <TextView
+        android:id="@+id/sel_04_icon_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="With a track icon, in the medium size: 60%" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_icon"
+        style="@style/Widget.Material3Expressive.Slider.Medium"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Slider with a track icon"
+        android:value="0.6"
+        android:valueFrom="0.0"
+        android:valueTo="1.0"
+        app:trackIconActiveColor="?attr/colorOnPrimary"
+        app:trackIconActiveStart="@drawable/ic_notifications" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="The expressive sizes: Widget.Material3Expressive.Slider.Xsmall" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_xsmall"
+        style="@style/Widget.Material3Expressive.Slider.Xsmall"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Extra small slider"
+        android:value="0.5"
+        android:valueFrom="0.0"
+        android:valueTo="1.0" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Small" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_small"
+        style="@style/Widget.Material3Expressive.Slider.Small"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Small slider"
+        android:value="0.5"
+        android:valueFrom="0.0"
+        android:valueTo="1.0" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Medium" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_medium"
+        style="@style/Widget.Material3Expressive.Slider.Medium"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Medium slider"
+        android:value="0.5"
+        android:valueFrom="0.0"
+        android:valueTo="1.0" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Large" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_large"
+        style="@style/Widget.Material3Expressive.Slider.Large"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Large slider"
+        android:value="0.5"
+        android:valueFrom="0.0"
+        android:valueTo="1.0" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Xlarge" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sel_04_xlarge"
+        style="@style/Widget.Material3Expressive.Slider.Xlarge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Extra large slider"
+        android:value="0.5"
+        android:valueFrom="0.0"
+        android:valueTo="1.0" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

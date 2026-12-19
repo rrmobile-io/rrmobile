@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-V03: RatingBar, a slider drawn as stars. Each star is the same drawable, clipped where the value ends. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-V03"
+    app:elementTitle="RatingBar, AppCompatRatingBar"
+    app:elementNote="A kind of slider: tap or drag over the stars.">
+
+    <TextView
+        android:id="@+id/sel_v03_half_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;RatingBar&gt;, which the inflater makes an AppCompatRatingBar. Five stars in half steps: 3.5 of 5" />
+
+    <RatingBar
+        android:id="@+id/sel_v03_half"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Rating in half stars"
+        android:numStars="5"
+        android:rating="3.5"
+        android:stepSize="0.5" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Widget.AppCompat.RatingBar.Small, which only shows a value: 4 of 5" />
+
+    <RatingBar
+        android:id="@+id/sel_v03_small"
+        style="@style/Widget.AppCompat.RatingBar.Small"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:numStars="5"
+        android:rating="4" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Widget.AppCompat.RatingBar.Indicator, which cannot be changed: 2.5 of 5" />
+
+    <RatingBar
+        android:id="@+id/sel_v03_indicator"
+        style="@style/Widget.AppCompat.RatingBar.Indicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:numStars="5"
+        android:rating="2.5"
+        android:stepSize="0.5" />
+
+    <TextView
+        android:id="@+id/sel_v03_platform_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;android.widget.RatingBar&gt;, the platform's class, in whole stars: 3 of 5" />
+
+    <android.widget.RatingBar
+        android:id="@+id/sel_v03_platform"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Platform rating"
+        android:numStars="5"
+        android:rating="3"
+        android:stepSize="1" />
+
+    <TextView
+        android:id="@+id/sel_v03_appcompat_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;androidx.appcompat.widget.AppCompatRatingBar&gt;, three stars in half steps: 1.5 of 3" />
+
+    <androidx.appcompat.widget.AppCompatRatingBar
+        android:id="@+id/sel_v03_appcompat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="AppCompat rating"
+        android:numStars="3"
+        android:rating="1.5"
+        android:stepSize="0.5" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

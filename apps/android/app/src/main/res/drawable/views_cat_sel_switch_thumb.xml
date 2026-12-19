@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-V01: the app's own thumb for a SwitchCompat: a square with round corners. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <size android:width="28dp" android:height="28dp" />
+            <solid android:color="?attr/colorOutlineVariant" />
+            <stroke android:width="4dp" android:color="@android:color/transparent" />
+            <corners android:radius="9dp" />
+        </shape>
+    </item>
+    <item android:state_checked="true">
+        <shape android:shape="rectangle">
+            <size android:width="28dp" android:height="28dp" />
+            <solid android:color="?attr/colorTertiary" />
+            <stroke android:width="4dp" android:color="@android:color/transparent" />
+            <corners android:radius="9dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <size android:width="28dp" android:height="28dp" />
+            <solid android:color="?attr/colorOutline" />
+            <stroke android:width="4dp" android:color="@android:color/transparent" />
+            <corners android:radius="9dp" />
+        </shape>
+    </item>
+</selector>

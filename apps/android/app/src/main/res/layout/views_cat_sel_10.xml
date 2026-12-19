@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-10: suggestion chips, in one line that scrolls sideways. Material makes a suggestion chip
+     checkable; these are only pressed, as in the Compose catalog. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_10"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-10"
+    app:elementTitle="Chip (suggestion)"
+    app:elementNote="A row that scrolls sideways: Widget.Material3.Chip.Suggestion and Widget.Material3.Chip.Suggestion.Elevated in turn.">
+
+    <HorizontalScrollView
+        android:id="@+id/sel_10_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/sel_10_chips"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="8dp"
+            app:singleLine="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/sel_10_reply_0"
+                style="@style/Widget.Material3.Chip.Suggestion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="false"
+                android:text="On my way" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/sel_10_reply_1"
+                style="@style/Widget.Material3.Chip.Suggestion.Elevated"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="false"
+                android:text="Thanks!" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/sel_10_reply_2"
+                style="@style/Widget.Material3.Chip.Suggestion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="false"
+                android:text="Call me" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/sel_10_reply_3"
+                style="@style/Widget.Material3.Chip.Suggestion.Elevated"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="false"
+                android:text="Running late" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/sel_10_reply_4"
+                style="@style/Widget.Material3.Chip.Suggestion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="false"
+                android:text="Sounds good" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/sel_10_reply_5"
+                style="@style/Widget.Material3.Chip.Suggestion.Elevated"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="false"
+                android:text="See you there" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <TextView
+        android:id="@+id/sel_10_picked"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Picked: Nothing yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

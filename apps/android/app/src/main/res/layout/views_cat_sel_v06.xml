@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-V06: lists that keep what is chosen. The ListView holds the checked state; each row, a CheckedTextView, only draws it. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_v06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-V06"
+    app:elementTitle="Choice lists of CheckedTextView"
+    app:elementNote="The list keeps what is checked, and each row draws it. The rows are the platform's layouts; the inflater makes each an AppCompatCheckedTextView.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="choiceMode singleChoice, rows of android.R.layout.simple_list_item_single_choice" />
+
+    <ListView
+        android:id="@+id/sel_v06_single"
+        style="@style/Widget.Rrmobile.Sel.ChoiceList"
+        android:choiceMode="singleChoice" />
+
+    <TextView
+        android:id="@+id/sel_v06_single_chosen"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Chosen: Standard delivery" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="choiceMode multipleChoice, rows of android.R.layout.simple_list_item_multiple_choice" />
+
+    <ListView
+        android:id="@+id/sel_v06_multiple"
+        style="@style/Widget.Rrmobile.Sel.ChoiceList"
+        android:choiceMode="multipleChoice" />
+
+    <TextView
+        android:id="@+id/sel_v06_multiple_chosen"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Chosen: By email" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="choiceMode singleChoice, rows of android.R.layout.simple_list_item_checked" />
+
+    <ListView
+        android:id="@+id/sel_v06_checked"
+        style="@style/Widget.Rrmobile.Sel.ChoiceList"
+        android:choiceMode="singleChoice" />
+
+    <TextView
+        android:id="@+id/sel_v06_checked_chosen"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Chosen: Sand" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="A CheckedTextView alone, outside a list. It does not toggle by itself: the app does it" />
+
+    <CheckedTextView
+        android:id="@+id/sel_v06_alone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:checkMark="?android:attr/listChoiceIndicatorMultiple"
+        android:checked="true"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:text="Send me the newsletter"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+    <TextView
+        android:id="@+id/sel_v06_alone_state"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Newsletter: yes" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

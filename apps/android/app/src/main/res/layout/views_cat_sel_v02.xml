@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-V02: SeekBar, the platform's slider. The disabled ones are disabled in code: a SeekBar does not read android:enabled. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-V02"
+    app:elementTitle="SeekBar, AppCompatSeekBar">
+
+    <TextView
+        android:id="@+id/sel_v02_continuous_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;SeekBar&gt;, which the inflater makes an AppCompatSeekBar. Continuous: 40" />
+
+    <SeekBar
+        android:id="@+id/sel_v02_continuous"
+        style="@style/Widget.Rrmobile.Sel.Wide.Seek"
+        android:contentDescription="Continuous seek bar"
+        android:max="100"
+        android:progress="40" />
+
+    <TextView
+        android:id="@+id/sel_v02_discrete_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Discrete, with tick marks (Widget.AppCompat.SeekBar.Discrete): 4 of 10" />
+
+    <SeekBar
+        android:id="@+id/sel_v02_discrete"
+        style="@style/Widget.AppCompat.SeekBar.Discrete"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Discrete seek bar"
+        android:max="10"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:progress="4" />
+
+    <TextView
+        android:id="@+id/sel_v02_secondary_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="With a second, lighter progress behind (android:secondaryProgress): played 30%, loaded 60%" />
+
+    <SeekBar
+        android:id="@+id/sel_v02_secondary"
+        style="@style/Widget.Rrmobile.Sel.Wide.Seek"
+        android:contentDescription="Seek bar with a second progress"
+        android:max="100"
+        android:progress="30"
+        android:secondaryProgress="60" />
+
+    <TextView
+        android:id="@+id/sel_v02_custom_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="A thumb and a progress drawable of the app, with a second progress: 50" />
+
+    <SeekBar
+        android:id="@+id/sel_v02_custom"
+        style="@style/Widget.Rrmobile.Sel.Wide.Seek"
+        android:contentDescription="Seek bar of the app"
+        android:max="100"
+        android:maxHeight="8dp"
+        android:progress="50"
+        android:progressDrawable="@drawable/views_cat_sel_seek_progress"
+        android:secondaryProgress="75"
+        android:splitTrack="false"
+        android:thumb="@drawable/views_cat_sel_seek_thumb" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Disabled" />
+
+    <SeekBar
+        android:id="@+id/sel_v02_disabled"
+        style="@style/Widget.Rrmobile.Sel.Wide.Seek"
+        android:max="100"
+        android:progress="60" />
+
+    <TextView
+        android:id="@+id/sel_v02_platform_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;android.widget.SeekBar&gt;, the platform's class: 25" />
+
+    <android.widget.SeekBar
+        android:id="@+id/sel_v02_platform"
+        style="@style/Widget.Rrmobile.Sel.Wide.Seek"
+        android:contentDescription="Platform seek bar"
+        android:max="100"
+        android:progress="25" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="The platform's class, disabled" />
+
+    <android.widget.SeekBar
+        android:id="@+id/sel_v02_platform_disabled"
+        style="@style/Widget.Rrmobile.Sel.Wide.Seek"
+        android:max="100"
+        android:progress="60" />
+
+    <TextView
+        android:id="@+id/sel_v02_appcompat_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;androidx.appcompat.widget.AppCompatSeekBar&gt;: 75" />
+
+    <androidx.appcompat.widget.AppCompatSeekBar
+        android:id="@+id/sel_v02_appcompat"
+        style="@style/Widget.Rrmobile.Sel.Wide.Seek"
+        android:contentDescription="AppCompat seek bar"
+        android:max="100"
+        android:progress="75" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

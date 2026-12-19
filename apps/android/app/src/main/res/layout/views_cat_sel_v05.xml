@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-V05: the date and time pickers that sit in the page. Large grids of small cells, and a dial drawn in code. The views inside a TimePicker have the same IDs in every TimePicker, so each one is in a frame that keeps its saved state apart. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_v05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-V05"
+    app:elementTitle="DatePicker, TimePicker, CalendarView"
+    app:elementNote="The pickers that sit in the page, not in a dialog. The dates are fixed, so the row looks the same every day.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="DatePicker in calendar mode, from 1 January to 31 March 2027" />
+
+    <DatePicker
+        android:id="@+id/sel_v05_date"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:datePickerMode="calendar"
+        android:firstDayOfWeek="2"
+        android:maxDate="03/31/2027"
+        android:minDate="01/01/2027" />
+
+    <TextView
+        android:id="@+id/sel_v05_date_value"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Date: 15 January 2027" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="TimePicker in clock mode, 12-hour" />
+
+    <io.rrmobile.demo.views.catalog.selection.OwnStateLayout
+        android:id="@+id/sel_v05_time_12_frame"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal">
+
+        <TimePicker
+            android:id="@+id/sel_v05_time_12"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:timePickerMode="clock" />
+    </io.rrmobile.demo.views.catalog.selection.OwnStateLayout>
+
+    <TextView
+        android:id="@+id/sel_v05_time_12_value"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Time: 9:30 AM" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="TimePicker in clock mode, 24-hour" />
+
+    <io.rrmobile.demo.views.catalog.selection.OwnStateLayout
+        android:id="@+id/sel_v05_time_24_frame"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal">
+
+        <TimePicker
+            android:id="@+id/sel_v05_time_24"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:timePickerMode="clock" />
+    </io.rrmobile.demo.views.catalog.selection.OwnStateLayout>
+
+    <TextView
+        android:id="@+id/sel_v05_time_24_value"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Time: 18:45" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="CalendarView, from 1 January to 31 March 2027. This look, the one of today, has no week numbers" />
+
+    <CalendarView
+        android:id="@+id/sel_v05_calendar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:firstDayOfWeek="2"
+        android:maxDate="03/31/2027"
+        android:minDate="01/01/2027" />
+
+    <TextView
+        android:id="@+id/sel_v05_calendar_value"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Day: 20 January 2027" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="CalendarView in its older look, a list of weeks, with week numbers (android:showWeekNumber)" />
+
+    <!-- Inflated in code, so an Android that no longer has this calendar leaves the row standing. -->
+    <ViewStub
+        android:id="@+id/sel_v05_weeks_stub"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:inflatedId="@+id/sel_v05_weeks"
+        android:layout="@layout/views_cat_sel_v05_weeks" />
+
+    <TextView
+        android:id="@+id/sel_v05_weeks_value"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Day: 10 February 2027" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

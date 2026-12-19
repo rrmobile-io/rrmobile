@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-09: input chips. The chip selects, its cross removes it. The avatars are put on in code:
+     each is a disc with the person's first letter. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-09"
+    app:elementTitle="Chip (input)"
+    app:elementNote="Two tap targets in each chip: the chip selects, the cross removes. The names are invented.">
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/sel_09_people"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:chipSpacingHorizontal="8dp"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sel_09_robin"
+            style="@style/Widget.Material3.Chip.Input"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Robin Ashby"
+            app:chipIconVisible="true"
+            app:closeIconVisible="true" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sel_09_mina"
+            style="@style/Widget.Material3.Chip.Input"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mina Okafor"
+            app:chipIconVisible="true"
+            app:closeIconVisible="true" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sel_09_theo"
+            style="@style/Widget.Material3.Chip.Input"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Theo Lindqvist"
+            app:chipIconVisible="true"
+            app:closeIconVisible="true" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <Button
+        android:id="@+id/sel_09_reset"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Bring them back"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/sel_09_selected"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Selected: nobody" />
+</io.rrmobile.demo.views.catalog.components.ElementView>
