@@ -1,0 +1,387 @@
+package io.rrmobile.android.internal
+
+import android.graphics.Color
+import android.graphics.Rect
+import android.graphics.drawable.ClipDrawable
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.DrawableWrapper
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.RotateDrawable
+import android.graphics.drawable.ScaleDrawable
+import android.graphics.drawable.TransitionDrawable
+import java.lang.reflect.Method
+
+/**
+ * One thing a drawable draws, in the place it draws it: a rectangle in pixels of the space the
+ * drawable's bounds are in, which for a background is the view's own. It is exactly one of a
+ * plain box with [style], a drawing with [vector], and a [picture].
+ */
+internal class Piece(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+    /** The style of a plain box (feature spec 007, rule 11). */
+    var style: MutableMap<String, Any?>? = null
+
+    /** A drawing made in code (rule 12). */
+    var vector: Map<String, Any?>? = null
+
+    /** A picture, whose pixels are never read (rule 14). */
+    var picture = false
+
+    val width get() = right - left
+    val height get() = bottom - top
+}
+
+/**
+ * Reads what a drawable shows, without pixels (feature spec 007, rules 10 to 14).
+ *
+ * A drawable made of other drawables is opened and read part by part. A picture is never drawn.
+ * Every other drawable draws into the recorder's own canvas, which writes each call down and
+ * draws nothing: one plain box becomes style, and anything else a drawing. Main thread only.
+ */
+internal class DrawableReader(private val density: Float) {
+    private val canvas = RecordingCanvas(PlatformPaths)
+    private val kinds = HashMap<Class<*>, Int>()
+    private val wrapped = HashMap<Class<*>, Method?>()
+
+    /**
+     * True when the last call of [read] found something that drew and left nothing to record,
+     * such as a shape filled by a shader or a drawable that draws only a bitmap.
+     */
+    var leftOut = false
+        private set
+
+    /**
+     * Adds what [drawable] shows to [out], from back to front. A picture is added only when
+     * [pictures] is set: as a background it is left out, and where it is what a view shows it is
+     * an empty image (rule 14).
+     */
+    fun read(drawable: Drawable, out: MutableList<Piece>, pictures: Boolean) {
+        leftOut = false
+        try {
+            open(drawable, out, pictures, 0)
+        } catch (_: Throwable) {
+            // A drawable that fails is recorded as far as it was read.
+        }
+    }
+
+    private fun open(drawable: Drawable, out: MutableList<Piece>, pictures: Boolean, depth: Int) {
+        val bounds = drawable.bounds
+        if (bounds.isEmpty || depth > MAX_DEPTH) return
+        when (kindOf(drawable)) {
+            PICTURE -> if (pictures) picture(bounds, out)
+            RIPPLE -> {
+                // The layers a ripple shows at rest. Its mask only shapes the ripple, which is not recorded.
+                val layers = drawable as RippleDrawable
+                for (index in 0 until layers.numberOfLayers) {
+                    if (layers.getId(index) == android.R.id.mask) continue
+                    layers.getDrawable(index)?.let { open(it, out, pictures, depth + 1) }
+                }
+            }
+            LAYERS -> {
+                val layers = drawable as LayerDrawable
+                for (index in 0 until layers.numberOfLayers) layers.getDrawable(index)?.let { open(it, out, pictures, depth + 1) }
+            }
+            WRAPPER -> (drawable as DrawableWrapper).drawable?.let { open(it, out, pictures, depth + 1) }
+            COMPAT_WRAPPER -> wrappedBy(drawable)?.let { open(it, out, pictures, depth + 1) }
+            // A drawable that changes how the one inside it draws, such as a clip, draws itself:
+            // unless a picture is inside, which must not draw. Then it is a picture as a whole.
+            CHANGES_CHILD -> if (!holdsPicture(drawable, 0)) draw(drawable, bounds, out) else if (pictures) picture(bounds, out)
+            else -> {
+                // A state list, a level list and the like show one drawable at a time.
+                val current = drawable.current
+                if (current !== drawable) open(current, out, pictures, depth + 1)
+                else if (drawable is ColorDrawable && drawable.colorFilter == null) color(drawable, bounds, out)
+                else draw(drawable, bounds, out)
+            }
+        }
+    }
+
+    private fun picture(bounds: Rect, out: MutableList<Piece>) {
+        out.add(Piece(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat()).also { it.picture = true })
+    }
+
+    /** A color drawable is a box of one color. It needs no canvas. */
+    private fun color(drawable: ColorDrawable, bounds: Rect, out: MutableList<Piece>) {
+        val color = drawable.color
+        if (Color.alpha(color) == 0) return
+        val piece = Piece(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat())
+        piece.style = linkedMapOf("backgroundColor" to PathData.hex(color))
+        out.add(piece)
+    }
+
+    /** Runs the drawing code of [drawable] into the recording canvas (rule 10). */
+    private fun draw(drawable: Drawable, bounds: Rect, out: MutableList<Piece>) {
+        val width = bounds.width()
+        val height = bounds.height()
+        canvas.reset(density, width, height, bounds.left.toFloat(), bounds.top.toFloat(), tints = true, boxes = true)
+        try {
+            drawable.draw(canvas)
+        } catch (_: Throwable) {
+            // Drawing code that fails is skipped (feature spec 007, errors and edge cases).
+            return
+        }
+        val piece = Piece(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat())
+        val shapes = canvas.shapes
+        val box = if (shapes == null) null else box(drawable, shapes, width.toFloat(), height.toFloat())
+        if (box != null) {
+            piece.style = box
+            out.add(piece)
+            return
+        }
+        val drawn = canvas.result()
+        val drawing = drawn.behind
+        if (drawing != null) {
+            piece.vector = drawing
+            out.add(piece)
+        } else if (drawn.leftOut) {
+            leftOut = true
+        }
+    }
+
+    /**
+     * The style of a drawable that drew one plain box (rule 11): one rectangle, rounded rectangle
+     * or oval that fills its bounds, with at most one outline along the same edge. Null for any
+     * other drawing.
+     */
+    private fun box(drawable: Drawable, shapes: List<DrawnShape>, width: Float, height: Float): MutableMap<String, Any?>? {
+        if (shapes.isEmpty() || shapes.size > 2) return null
+        val gradient = drawable as? GradientDrawable
+        // A shape drawable with a radius for each corner draws a path. It says itself which shape that is.
+        val corners = if (gradient != null && gradient.shape == GradientDrawable.RECTANGLE) cornersOf(gradient) else null
+        var fill: DrawnShape? = null
+        var stroke: DrawnShape? = null
+        for (shape in shapes) {
+            if (shape.clipped) return null
+            if (shape.kind == DrawnShape.OTHER || (shape.kind == DrawnShape.PATH && corners == null)) return null
+            if (shape.fills && !shape.strokes) {
+                if (fill != null || stroke != null) return null
+                fill = shape
+            } else if (shape.strokes && !shape.fills) {
+                if (stroke != null) return null
+                stroke = shape
+            } else {
+                return null
+            }
+        }
+        val strokeWidth = stroke?.strokeWidth ?: 0f
+        val half = strokeWidth / 2f
+        // The fill reaches the edge of the bounds, or the middle of the outline. The outline's outer edge is the edge of the bounds.
+        if (fill != null && !fits(fill, width, height, 0f, half)) return null
+        if (stroke != null && !fits(stroke, width, height, half, half)) return null
+        if (fill != null && stroke != null && kind(fill) != kind(stroke)) return null
+
+        val style = LinkedHashMap<String, Any?>()
+        if (fill != null) {
+            if (fill.shader) {
+                // Only a shape drawable says which colors its shader has.
+                if (gradient == null || !gradient(gradient, width, height, style)) return null
+            } else {
+                style["backgroundColor"] = PathData.hex(fill.color)
+            }
+        }
+        if (stroke != null) {
+            if (stroke.shader) return null
+            style["borderWidth"] = points(strokeWidth)
+            style["borderColor"] = PathData.hex(stroke.color)
+        }
+        val outline = stroke ?: fill ?: return null
+        val limit = minOf(width, height) / 2f
+        when {
+            kind(outline) == DrawnShape.OVAL -> style["borderRadius"] = points(limit)
+            outline.kind == DrawnShape.PATH && corners != null -> {
+                // The radius of the outer edge: half the outline's width beyond its middle.
+                val radii = corners.map { points(minOf(if (it > 0f) it + half else 0f, limit)) }
+                if (radii.any { it > 0f }) style["borderRadius"] = if (radii.all { it == radii[0] }) radii[0] else radii
+            }
+            outline.radius > 0f -> style["borderRadius"] = points(minOf(outline.radius + (if (stroke != null) half else 0f), limit))
+        }
+        return style
+    }
+
+    /** A path that a shape drawable says is a rounded rectangle counts as one. */
+    private fun kind(shape: DrawnShape): Int = when (shape.kind) {
+        DrawnShape.PATH, DrawnShape.RECT -> DrawnShape.ROUND_RECT
+        else -> shape.kind
+    }
+
+    /** Whether [shape] lies along the edge of the bounds, between [least] and [most] pixels in. */
+    private fun fits(shape: DrawnShape, width: Float, height: Float, least: Float, most: Float): Boolean {
+        val b = shape.bounds
+        return b.left >= least - EDGE && b.left <= most + EDGE &&
+            b.top >= least - EDGE && b.top <= most + EDGE &&
+            width - b.right >= least - EDGE && width - b.right <= most + EDGE &&
+            height - b.bottom >= least - EDGE && height - b.bottom <= most + EDGE
+    }
+
+    /** The four corner radii of a shape drawable that has one for each corner, in pixels. Null when it has one for all. */
+    private fun cornersOf(drawable: GradientDrawable): FloatArray? {
+        val radii = try {
+            drawable.cornerRadii
+        } catch (_: Throwable) {
+            // Some Android versions throw here when the drawable has no such radii.
+            null
+        } ?: return null
+        if (radii.size < 8) return null
+        return floatArrayOf(radii[0], radii[2], radii[4], radii[6])
+    }
+
+    /**
+     * The gradient a shape drawable is filled with, from what the drawable says about itself
+     * (rule 11): Android does not say which colors a shader has. False for a fill it cannot give.
+     */
+    private fun gradient(drawable: GradientDrawable, width: Float, height: Float, style: MutableMap<String, Any?>): Boolean {
+        val colors = drawable.colors ?: return false
+        if (colors.isEmpty()) return false
+        val alpha = drawable.alpha / 255f
+        fun hex(color: Int): String = PathData.hex(color, Math.round(Color.alpha(color) * alpha).coerceIn(0, 255))
+        val type = drawable.gradientType
+        // A gradient of any other kind, such as one that sweeps around a point, is its first color.
+        if (colors.size < 2 || (type != GradientDrawable.LINEAR_GRADIENT && type != GradientDrawable.RADIAL_GRADIENT)) {
+            style["backgroundColor"] = hex(colors[0])
+            return true
+        }
+        val stops = ArrayList<Map<String, Any?>>(colors.size)
+        for ((index, color) in colors.withIndex()) {
+            // Android keeps the places of the colors to itself. They are spread evenly, except
+            // the middle one of three, which a layout puts at the gradient's center.
+            var offset = index.toFloat() / (colors.size - 1)
+            if (colors.size == 3 && index == 1) offset = if (drawable.gradientCenterX != 0.5f) drawable.gradientCenterX else drawable.gradientCenterY
+            stops.add(linkedMapOf("offset" to round3(offset), "color" to hex(color)))
+        }
+        style["backgroundGradient"] = if (type == GradientDrawable.RADIAL_GRADIENT) {
+            linkedMapOf(
+                "type" to "radial",
+                "stops" to stops,
+                "center" to listOf(round3(drawable.gradientCenterX), round3(drawable.gradientCenterY)),
+                "radius" to points(drawable.gradientRadius),
+            )
+        } else {
+            val o = drawable.orientation
+            // Where Android starts and ends the gradient for each direction, as fractions of the box.
+            val from: List<Float>
+            val to: List<Float>
+            if (o == GradientDrawable.Orientation.TOP_BOTTOM) { from = P00; to = P01 }
+            else if (o == GradientDrawable.Orientation.TR_BL) { from = P10; to = P01 }
+            else if (o == GradientDrawable.Orientation.RIGHT_LEFT) { from = P10; to = P00 }
+            else if (o == GradientDrawable.Orientation.BR_TL) { from = P11; to = P00 }
+            else if (o == GradientDrawable.Orientation.BOTTOM_TOP) { from = P01; to = P00 }
+            else if (o == GradientDrawable.Orientation.BL_TR) { from = P01; to = P10 }
+            else if (o == GradientDrawable.Orientation.LEFT_RIGHT) { from = P00; to = P10 }
+            else { from = P00; to = P11 }
+            linkedMapOf("type" to "linear", "stops" to stops, "from" to from, "to" to to)
+        }
+        return true
+    }
+
+    /** What kind of drawable this is, by its class: found once for each class. */
+    private fun kindOf(drawable: Drawable): Int = kinds.getOrPut(drawable.javaClass) {
+        when {
+            isPicture(drawable.javaClass) -> PICTURE
+            drawable is RippleDrawable -> RIPPLE
+            // A transition draws its two layers one over the other, each as far along as it is.
+            drawable is TransitionDrawable -> CHANGES_CHILD
+            drawable is LayerDrawable -> LAYERS
+            drawable is ClipDrawable || drawable is ScaleDrawable || drawable is RotateDrawable -> CHANGES_CHILD
+            drawable is DrawableWrapper -> WRAPPER
+            named(drawable.javaClass, COMPAT_WRAPPERS) -> COMPAT_WRAPPER
+            else -> OTHER
+        }
+    }
+
+    /** True for a drawable that is a picture, or holds one, so that it is never asked to draw. */
+    private fun holdsPicture(drawable: Drawable, depth: Int): Boolean {
+        if (depth > MAX_DEPTH) return true
+        return when (kindOf(drawable)) {
+            PICTURE -> true
+            RIPPLE, LAYERS -> (drawable as LayerDrawable).let { layers -> (0 until layers.numberOfLayers).any { index -> layers.getDrawable(index)?.let { holdsPicture(it, depth + 1) } == true } }
+            WRAPPER -> (drawable as DrawableWrapper).drawable?.let { holdsPicture(it, depth + 1) } == true
+            COMPAT_WRAPPER -> wrappedBy(drawable)?.let { holdsPicture(it, depth + 1) } == true
+            CHANGES_CHILD -> when (drawable) {
+                is LayerDrawable -> (0 until drawable.numberOfLayers).any { index -> drawable.getDrawable(index)?.let { holdsPicture(it, depth + 1) } == true }
+                is DrawableWrapper -> drawable.drawable?.let { holdsPicture(it, depth + 1) } == true
+                else -> true
+            }
+            else -> {
+                val current = drawable.current
+                current !== drawable && holdsPicture(current, depth + 1)
+            }
+        }
+    }
+
+    private fun isPicture(type: Class<*>): Boolean = named(type, PICTURES)
+
+    /** True when [type] or a class it extends has one of [names]. */
+    private fun named(type: Class<*>, names: Set<String>): Boolean {
+        var current: Class<*>? = type
+        while (current != null && current != Drawable::class.java) {
+            if (current.name in names) return true
+            current = current.superclass
+        }
+        return false
+    }
+
+    /** The drawable inside one of AndroidX's wrapper drawables, which the app brings: its `getDrawable()`, called by name. */
+    private fun wrappedBy(wrapper: Drawable): Drawable? {
+        val type = wrapper.javaClass
+        val method = if (wrapped.containsKey(type)) wrapped[type] else {
+            val found = try {
+                type.getMethod("getDrawable")
+            } catch (_: Throwable) {
+                null
+            }
+            wrapped[type] = found
+            found
+        }
+        return try {
+            method?.invoke(wrapper) as? Drawable
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun points(pixels: Float): Float = Math.round(pixels / density * 10f) / 10f
+
+    private fun round3(value: Float): Float = Math.round(value * 1000f) / 1000f
+
+    private companion object {
+        const val OTHER = 0
+        const val PICTURE = 1
+        const val RIPPLE = 2
+        const val LAYERS = 3
+        const val WRAPPER = 4
+        const val COMPAT_WRAPPER = 5
+        const val CHANGES_CHILD = 6
+
+        const val MAX_DEPTH = 12
+
+        /** How far apart, in pixels, two edges may be and still count as the same. */
+        const val EDGE = 0.75f
+
+        val P00 = listOf(0f, 0f)
+        val P01 = listOf(0f, 1f)
+        val P10 = listOf(1f, 0f)
+        val P11 = listOf(1f, 1f)
+
+        /**
+         * The drawables that are pictures (rule 14), by class name: some are newer than the oldest
+         * Android the recorder runs on, and AndroidX's come with the app. Android gives an app no
+         * path of a vector drawable, and drawing one would make it paint itself into a bitmap.
+         */
+        val PICTURES = setOf(
+            "android.graphics.drawable.BitmapDrawable",
+            "android.graphics.drawable.NinePatchDrawable",
+            "android.graphics.drawable.VectorDrawable",
+            "android.graphics.drawable.AnimatedVectorDrawable",
+            "android.graphics.drawable.AnimatedImageDrawable",
+            "android.graphics.drawable.PictureDrawable",
+            "android.graphics.drawable.AdaptiveIconDrawable",
+            "androidx.vectordrawable.graphics.drawable.VectorDrawableCompat",
+            "androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat",
+        )
+
+        /** AndroidX's own wrapper drawable, which is not the platform's. consumer-rules.pro keeps its name. */
+        val COMPAT_WRAPPERS = setOf("androidx.appcompat.graphics.drawable.DrawableWrapperCompat")
+    }
+}

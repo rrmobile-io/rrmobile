@@ -1,0 +1,785 @@
+package io.rrmobile.android.internal
+
+import android.graphics.Bitmap
+import android.graphics.BlendMode
+import android.graphics.BlendModeColorFilter
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Matrix
+import android.graphics.NinePatch
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Picture
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Region
+import android.os.Build
+import androidx.annotation.RequiresApi
+import java.lang.reflect.Method
+
+/**
+ * What drawing code drew on a [RecordingCanvas]: [behind] before the view's content, [over] after
+ * it, each a drawing (specs/format/wireframes.md#drawings). [leftOut] is true when it drew
+ * something that is not recorded, such as a bitmap or a text, or more path data than a drawing
+ * may hold.
+ */
+internal class Drawn(val behind: Map<String, Any?>?, val over: Map<String, Any?>?, val leftOut: Boolean)
+
+/** Reads the outline of a platform path into path data. */
+internal interface PathSegments {
+    /** Writes [path] to [writer]. False when the path cannot be read: it is then left out. */
+    fun write(path: Path, writer: PathWriter): Boolean
+}
+
+/**
+ * One shape as the canvas was asked to draw it, kept beside its path data so that a reader can
+ * tell a plain box (feature spec 007, rule 11). [bounds] are in pixels of the drawing's own
+ * space, after the transform in force.
+ */
+internal class DrawnShape(
+    val kind: Int,
+    val bounds: RectF,
+    /** The corner radius of a rounded rectangle, in pixels. */
+    val radius: Float,
+    val fills: Boolean,
+    val strokes: Boolean,
+    /** The color it was drawn in, with its transparency. Not set for a shape with a shader. */
+    val color: Int,
+    /** The width of its outline, in pixels. */
+    val strokeWidth: Float,
+    /** A clip was in force. */
+    val clipped: Boolean,
+    /** Filled by a shader, which the canvas cannot read: the shape itself was left out. */
+    val shader: Boolean,
+) {
+    companion object {
+        const val RECT = 0
+        const val ROUND_RECT = 1
+        const val OVAL = 2
+
+        /** A path the canvas could not tell the shape of. Its bounds are the path's. */
+        const val PATH = 3
+
+        /** A line, an arc, or a box that the transform in force turned or skewed. */
+        const val OTHER = 4
+    }
+}
+
+/**
+ * A canvas that draws nothing and writes down every shape it is asked to draw, with the
+ * transform and clips in force, as paths in points (feature spec 003, rule 10; feature spec 007,
+ * rule 10). No bitmap is behind it, and nothing it is given is ever drawn. Main thread only.
+ *
+ * One canvas is used again for every drawing: making an Android canvas allocates native memory.
+ */
+internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
+    private class State(val matrix: Matrix, val clips: List<String>, val alpha: Float)
+
+    private var density = 1f
+    private var width = 0
+    private var height = 0
+    private val saved = ArrayList<State>()
+    private var matrix = Matrix()
+    private var clips: List<String> = emptyList()
+    private var alpha = 1f
+
+    private var behind = ArrayList<Map<String, Any?>>()
+    private var over = ArrayList<Map<String, Any?>>()
+    private var target = behind
+    private var lastKey: String? = null
+    private var lastList: MutableList<Map<String, Any?>>? = null
+    private var characters = 0
+    private var leftOut = false
+
+    /**
+     * Whether a paint's color filter is applied to the color that is recorded. A drawable gets its
+     * tint as a color filter, so this is on for drawables (feature spec 007, rule 14). It is off
+     * for Compose drawings, which leave a color filter out (feature spec 003).
+     */
+    private var tints = false
+
+    /** The shapes of this drawing, when asked for with [reset]. */
+    var shapes: ArrayList<DrawnShape>? = null
+        private set
+
+    /** The box that the shape being written is, when it is one. */
+    private var boxKind = DrawnShape.OTHER
+    private val boxBounds = RectF()
+    private var boxRadius = 0f
+    private val values = FloatArray(9)
+
+    /**
+     * Starts a drawing of [width] by [height] pixels whose top left corner is at
+     * ([originX], [originY]) of the space the drawing code draws in. With [boxes] the shapes are
+     * kept as well ([shapes]).
+     */
+    fun reset(density: Float, width: Int, height: Int, originX: Float = 0f, originY: Float = 0f, tints: Boolean = false, boxes: Boolean = false) {
+        this.density = density
+        this.width = width
+        this.height = height
+        this.tints = tints
+        saved.clear()
+        matrix = Matrix()
+        if (originX != 0f || originY != 0f) matrix.setTranslate(-originX, -originY)
+        clips = emptyList()
+        alpha = 1f
+        behind = ArrayList()
+        over = ArrayList()
+        target = behind
+        lastKey = null
+        lastList = null
+        characters = 0
+        leftOut = false
+        shapes = if (boxes) ArrayList(2) else null
+        boxKind = DrawnShape.OTHER
+    }
+
+    /** From here on the drawing is over the view's content. */
+    fun content() {
+        target = over
+        lastKey = null
+    }
+
+    /** Notes that something was drawn that is not recorded. */
+    fun leaveOut() {
+        leftOut = true
+    }
+
+    fun result(): Drawn {
+        if (characters > PathData.MAX) return Drawn(null, null, leftOut = true)
+        fun drawing(list: List<Map<String, Any?>>) = if (list.isEmpty()) null else linkedMapOf<String, Any?>(
+            "width" to PathData.round2(width / density),
+            "height" to PathData.round2(height / density),
+            "children" to list,
+        )
+        return Drawn(drawing(behind), drawing(over), leftOut)
+    }
+
+    // ---- Transforms, clips and layers ----
+
+    override fun save(): Int {
+        saved.add(State(Matrix(matrix), clips, alpha))
+        return saved.size
+    }
+
+    override fun saveLayer(left: Float, top: Float, right: Float, bottom: Float, paint: Paint?): Int {
+        val count = save()
+        if (paint != null) alpha *= paint.alpha / 255f
+        return count
+    }
+
+    override fun saveLayer(bounds: RectF?, paint: Paint?): Int = saveLayer(0f, 0f, 0f, 0f, paint)
+
+    override fun saveLayerAlpha(left: Float, top: Float, right: Float, bottom: Float, alpha: Int): Int {
+        val count = save()
+        this.alpha *= alpha / 255f
+        return count
+    }
+
+    override fun saveLayerAlpha(bounds: RectF?, alpha: Int): Int = saveLayerAlpha(0f, 0f, 0f, 0f, alpha)
+
+    override fun restore() {
+        if (saved.isEmpty()) return
+        val state = saved.removeAt(saved.size - 1)
+        matrix = state.matrix
+        clips = state.clips
+        alpha = state.alpha
+    }
+
+    override fun getSaveCount(): Int = saved.size + 1
+
+    override fun restoreToCount(saveCount: Int) {
+        while (saved.size + 1 > saveCount && saved.isNotEmpty()) restore()
+    }
+
+    override fun translate(dx: Float, dy: Float) {
+        matrix.preTranslate(dx, dy)
+    }
+
+    override fun scale(sx: Float, sy: Float) {
+        matrix.preScale(sx, sy)
+    }
+
+    override fun rotate(degrees: Float) {
+        matrix.preRotate(degrees)
+    }
+
+    override fun skew(sx: Float, sy: Float) {
+        matrix.preSkew(sx, sy)
+    }
+
+    override fun concat(matrix: Matrix?) {
+        if (matrix != null) this.matrix.preConcat(matrix)
+    }
+
+    override fun setMatrix(matrix: Matrix?) {
+        this.matrix = Matrix(matrix ?: Matrix())
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getMatrix(ctm: Matrix) {
+        ctm.set(matrix)
+    }
+
+    override fun clipRect(left: Float, top: Float, right: Float, bottom: Float): Boolean {
+        val path = Path()
+        path.addRect(left, top, right, bottom, Path.Direction.CW)
+        clip(path)
+        return true
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun clipRect(left: Float, top: Float, right: Float, bottom: Float, op: Region.Op): Boolean {
+        // Cutting a hole out is not recorded: everything stays.
+        if (op == Region.Op.INTERSECT) clipRect(left, top, right, bottom)
+        return true
+    }
+
+    override fun clipRect(rect: RectF): Boolean = clipRect(rect.left, rect.top, rect.right, rect.bottom)
+
+    override fun clipRect(rect: Rect): Boolean = clipRect(rect.left.toFloat(), rect.top.toFloat(), rect.right.toFloat(), rect.bottom.toFloat())
+
+    override fun clipRect(left: Int, top: Int, right: Int, bottom: Int): Boolean = clipRect(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
+
+    override fun clipOutRect(left: Float, top: Float, right: Float, bottom: Float): Boolean = true
+
+    override fun clipPath(path: Path): Boolean {
+        clip(Path(path))
+        return true
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun clipPath(path: Path, op: Region.Op): Boolean {
+        if (op == Region.Op.INTERSECT) clipPath(path)
+        return true
+    }
+
+    override fun clipOutPath(path: Path): Boolean = true
+
+    override fun getClipBounds(bounds: Rect): Boolean {
+        bounds.set(-BIG, -BIG, BIG, BIG)
+        return true
+    }
+
+    // Nothing is ever outside the clip: drawing code must not skip a shape because this canvas
+    // has no pixels to draw it on.
+
+    @Suppress("DEPRECATION")
+    @Deprecated("Deprecated in Java")
+    override fun quickReject(rect: RectF, type: EdgeType): Boolean = false
+
+    @Suppress("DEPRECATION")
+    @Deprecated("Deprecated in Java")
+    override fun quickReject(path: Path, type: EdgeType): Boolean = false
+
+    @Suppress("DEPRECATION")
+    @Deprecated("Deprecated in Java")
+    override fun quickReject(left: Float, top: Float, right: Float, bottom: Float, type: EdgeType): Boolean = false
+
+    override fun quickReject(rect: RectF): Boolean = false
+
+    override fun quickReject(path: Path): Boolean = false
+
+    override fun quickReject(left: Float, top: Float, right: Float, bottom: Float): Boolean = false
+
+    override fun getWidth(): Int = width
+
+    override fun getHeight(): Int = height
+
+    /** A clip, written in the drawing's own space: through the transform in force, in points. */
+    private fun clip(local: Path) {
+        local.transform(matrix)
+        val writer = PathWriter(1f / density)
+        if (!paths.write(local, writer)) {
+            // A clip that cannot be read cuts nothing off.
+            leftOut = true
+            return
+        }
+        clips = clips + writer.toString()
+        lastKey = null
+    }
+
+    // ---- Shapes ----
+
+    override fun drawRect(left: Float, top: Float, right: Float, bottom: Float, paint: Paint) {
+        box(DrawnShape.RECT, left, top, right, bottom, 0f)
+        shape(paint) { move(left, top); line(right, top); line(right, bottom); line(left, bottom); close() }
+    }
+
+    override fun drawRect(rect: RectF, paint: Paint) = drawRect(rect.left, rect.top, rect.right, rect.bottom, paint)
+
+    override fun drawRect(rect: Rect, paint: Paint) = drawRect(rect.left.toFloat(), rect.top.toFloat(), rect.right.toFloat(), rect.bottom.toFloat(), paint)
+
+    override fun drawRoundRect(left: Float, top: Float, right: Float, bottom: Float, rx: Float, ry: Float, paint: Paint) {
+        val x = minOf(rx, (right - left) / 2f)
+        val y = minOf(ry, (bottom - top) / 2f)
+        if (!(x > 0f && y > 0f)) return drawRect(left, top, right, bottom, paint)
+        // Corners that are not round are no plain box.
+        if (Math.abs(x - y) < 0.01f) box(DrawnShape.ROUND_RECT, left, top, right, bottom, x)
+        shape(paint) {
+            move(left + x, top)
+            line(right - x, top)
+            arc(x, y, large = false, sweep = true, right, top + y)
+            line(right, bottom - y)
+            arc(x, y, large = false, sweep = true, right - x, bottom)
+            line(left + x, bottom)
+            arc(x, y, large = false, sweep = true, left, bottom - y)
+            line(left, top + y)
+            arc(x, y, large = false, sweep = true, left + x, top)
+            close()
+        }
+    }
+
+    override fun drawRoundRect(rect: RectF, rx: Float, ry: Float, paint: Paint) = drawRoundRect(rect.left, rect.top, rect.right, rect.bottom, rx, ry, paint)
+
+    override fun drawOval(left: Float, top: Float, right: Float, bottom: Float, paint: Paint) {
+        val rx = (right - left) / 2f
+        val ry = (bottom - top) / 2f
+        if (!(rx > 0f && ry > 0f)) return
+        val cy = top + ry
+        box(DrawnShape.OVAL, left, top, right, bottom, minOf(rx, ry))
+        shape(paint) {
+            move(left, cy)
+            arc(rx, ry, large = true, sweep = false, right, cy)
+            arc(rx, ry, large = true, sweep = false, left, cy)
+            close()
+        }
+    }
+
+    override fun drawOval(oval: RectF, paint: Paint) = drawOval(oval.left, oval.top, oval.right, oval.bottom, paint)
+
+    override fun drawCircle(cx: Float, cy: Float, radius: Float, paint: Paint) = drawOval(cx - radius, cy - radius, cx + radius, cy + radius, paint)
+
+    override fun drawArc(left: Float, top: Float, right: Float, bottom: Float, startAngle: Float, sweepAngle: Float, useCenter: Boolean, paint: Paint) {
+        val rx = (right - left) / 2f
+        val ry = (bottom - top) / 2f
+        if (!(rx > 0f && ry > 0f) || sweepAngle == 0f) return
+        if (Math.abs(sweepAngle) >= 360f) return drawOval(left, top, right, bottom, paint)
+        val cx = left + rx
+        val cy = top + ry
+        val start = Math.toRadians(startAngle.toDouble())
+        val end = Math.toRadians((startAngle + sweepAngle).toDouble())
+        val sx = cx + rx * Math.cos(start).toFloat()
+        val sy = cy + ry * Math.sin(start).toFloat()
+        val ex = cx + rx * Math.cos(end).toFloat()
+        val ey = cy + ry * Math.sin(end).toFloat()
+        shape(paint) {
+            if (useCenter) {
+                move(cx, cy)
+                line(sx, sy)
+            } else {
+                move(sx, sy)
+            }
+            arc(rx, ry, large = Math.abs(sweepAngle) > 180f, sweep = sweepAngle > 0f, ex, ey)
+            if (useCenter) close()
+        }
+    }
+
+    override fun drawArc(oval: RectF, startAngle: Float, sweepAngle: Float, useCenter: Boolean, paint: Paint) =
+        drawArc(oval.left, oval.top, oval.right, oval.bottom, startAngle, sweepAngle, useCenter, paint)
+
+    override fun drawLine(startX: Float, startY: Float, stopX: Float, stopY: Float, paint: Paint) {
+        shape(paint, line = true) { move(startX, startY); line(stopX, stopY) }
+    }
+
+    override fun drawLines(pts: FloatArray, offset: Int, count: Int, paint: Paint) {
+        if (count < 4) return
+        shape(paint, line = true) {
+            var i = offset
+            while (i + 3 < offset + count) {
+                move(pts[i], pts[i + 1])
+                line(pts[i + 2], pts[i + 3])
+                i += 4
+            }
+        }
+    }
+
+    override fun drawLines(pts: FloatArray, paint: Paint) = drawLines(pts, 0, pts.size, paint)
+
+    override fun drawPath(path: Path, paint: Paint) {
+        val type = path.fillType
+        if (type == Path.FillType.INVERSE_WINDING || type == Path.FillType.INVERSE_EVEN_ODD) {
+            leftOut = true
+            return
+        }
+        val writer = PathWriter(1f / density)
+        if (!paths.write(path, writer)) {
+            leftOut = true
+            return
+        }
+        val d = writer.toString()
+        if (d.isEmpty()) return
+        if (shapes != null) {
+            // A path that is a rectangle says so. Any other keeps its bounds, for a reader that
+            // knows from the drawable which shape the path is.
+            if (path.isRect(boxBounds)) box(DrawnShape.RECT, boxBounds.left, boxBounds.top, boxBounds.right, boxBounds.bottom, 0f)
+            else {
+                path.computeBounds(boxBounds, true)
+                box(DrawnShape.PATH, boxBounds.left, boxBounds.top, boxBounds.right, boxBounds.bottom, 0f)
+            }
+        }
+        emit(d, paint, line = false, evenOdd = type == Path.FillType.EVEN_ODD)
+    }
+
+    override fun drawPaint(paint: Paint) = fillAll(paint)
+
+    override fun drawColor(color: Int) = fillAll(Paint().apply { this.color = color })
+
+    override fun drawColor(color: Int, mode: PorterDuff.Mode) {
+        when (mode) {
+            PorterDuff.Mode.SRC_OVER, PorterDuff.Mode.SRC -> drawColor(color)
+            // Wiping the canvas shows nothing.
+            PorterDuff.Mode.CLEAR, PorterDuff.Mode.DST -> {}
+            else -> leftOut = true
+        }
+    }
+
+    override fun drawARGB(a: Int, r: Int, g: Int, b: Int) = drawColor(Color.argb(a, r, g, b))
+
+    override fun drawRGB(r: Int, g: Int, b: Int) = drawColor(Color.rgb(r, g, b))
+
+    /** Paint that covers the whole drawing. */
+    private fun fillAll(paint: Paint) {
+        val kept = matrix
+        matrix = Matrix()
+        drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint.apply { style = Paint.Style.FILL })
+        matrix = kept
+    }
+
+    // ---- What is not recorded: pixels and text ----
+
+    override fun drawBitmap(bitmap: Bitmap, left: Float, top: Float, paint: Paint?) { leftOut = true }
+
+    override fun drawBitmap(bitmap: Bitmap, src: Rect?, dst: RectF, paint: Paint?) { leftOut = true }
+
+    override fun drawBitmap(bitmap: Bitmap, src: Rect?, dst: Rect, paint: Paint?) { leftOut = true }
+
+    override fun drawBitmap(bitmap: Bitmap, matrix: Matrix, paint: Paint?) { leftOut = true }
+
+    override fun drawBitmapMesh(bitmap: Bitmap, meshWidth: Int, meshHeight: Int, verts: FloatArray, vertOffset: Int, colors: IntArray?, colorOffset: Int, paint: Paint?) { leftOut = true }
+
+    override fun drawPatch(patch: NinePatch, dst: Rect, paint: Paint?) { leftOut = true }
+
+    override fun drawPatch(patch: NinePatch, dst: RectF, paint: Paint?) { leftOut = true }
+
+    override fun drawPicture(picture: Picture) { leftOut = true }
+
+    override fun drawPicture(picture: Picture, dst: RectF) { leftOut = true }
+
+    override fun drawPicture(picture: Picture, dst: Rect) { leftOut = true }
+
+    override fun drawPoint(x: Float, y: Float, paint: Paint) { leftOut = true }
+
+    override fun drawPoints(pts: FloatArray?, offset: Int, count: Int, paint: Paint) { leftOut = true }
+
+    override fun drawPoints(pts: FloatArray, paint: Paint) { leftOut = true }
+
+    override fun drawDoubleRoundRect(outer: RectF, outerRx: Float, outerRy: Float, inner: RectF, innerRx: Float, innerRy: Float, paint: Paint) { leftOut = true }
+
+    override fun drawDoubleRoundRect(outer: RectF, outerRadii: FloatArray, inner: RectF, innerRadii: FloatArray, paint: Paint) { leftOut = true }
+
+    override fun drawVertices(mode: VertexMode, vertexCount: Int, verts: FloatArray, vertOffset: Int, texs: FloatArray?, texOffset: Int, colors: IntArray?, colorOffset: Int, indices: ShortArray?, indexOffset: Int, indexCount: Int, paint: Paint) { leftOut = true }
+
+    override fun drawText(text: CharArray, index: Int, count: Int, x: Float, y: Float, paint: Paint) = wroteText()
+
+    override fun drawText(text: String, x: Float, y: Float, paint: Paint) = wroteText()
+
+    override fun drawText(text: String, start: Int, end: Int, x: Float, y: Float, paint: Paint) = wroteText()
+
+    override fun drawText(text: CharSequence, start: Int, end: Int, x: Float, y: Float, paint: Paint) = wroteText()
+
+    override fun drawTextOnPath(text: CharArray, index: Int, count: Int, path: Path, hOffset: Float, vOffset: Float, paint: Paint) = wroteText()
+
+    override fun drawTextOnPath(text: String, path: Path, hOffset: Float, vOffset: Float, paint: Paint) = wroteText()
+
+    override fun drawTextRun(text: CharArray, index: Int, count: Int, contextIndex: Int, contextCount: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) = wroteText()
+
+    override fun drawTextRun(text: CharSequence, start: Int, end: Int, contextStart: Int, contextEnd: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) = wroteText()
+
+    private fun wroteText() {
+        leftOut = true
+    }
+
+    // ---- Writing shapes ----
+
+    /** Notes that the shape about to be written is a box, given in the space of the transform in force. */
+    private fun box(kind: Int, left: Float, top: Float, right: Float, bottom: Float, radius: Float) {
+        if (shapes == null) return
+        boxKind = kind
+        boxBounds.set(left, top, right, bottom)
+        boxRadius = radius
+    }
+
+    /** Writes one shape that [build] outlines in pixels, local to the transform in force. */
+    private inline fun shape(paint: Paint, line: Boolean = false, build: PathWriter.() -> Unit) {
+        val writer = PathWriter(1f / density)
+        writer.build()
+        emit(writer.toString(), paint, line, evenOdd = false)
+    }
+
+    private fun emit(d: String, paint: Paint, line: Boolean, evenOdd: Boolean) {
+        val kind = boxKind
+        boxKind = DrawnShape.OTHER
+        val style = paint.style
+        val fills = !line && style != Paint.Style.STROKE
+        val strokes = line || style != Paint.Style.FILL
+        if (paint.shader != null) {
+            leftOut = true
+            note(kind, fills, strokes, 0, paint, shader = true)
+            return
+        }
+        var color = paint.color
+        if (tints) {
+            val filter = paint.colorFilter
+            if (filter != null) {
+                val tinted = Tints.apply(filter, color)
+                if (tinted == null) {
+                    // A tint that cannot be read: the shape's color is not known.
+                    leftOut = true
+                    return
+                }
+                color = tinted
+            }
+        }
+        val opacity = Color.alpha(color) / 255f * alpha
+        val a = Math.round(opacity * 255f).coerceIn(0, 255)
+        if (a == 0) return
+        val hex = PathData.hex(color, a)
+        note(kind, fills, strokes, (color and 0xFFFFFF) or (a shl 24), paint, shader = false)
+        val path = linkedMapOf<String, Any?>("type" to "path", "d" to d)
+        if (fills) {
+            path["fill"] = hex
+            if (evenOdd) path["fillRule"] = "evenodd"
+        }
+        if (strokes) {
+            path["stroke"] = hex
+            // A width of 0 is a line one pixel wide.
+            val width = if (paint.strokeWidth > 0f) paint.strokeWidth else 1f
+            PathData.round2(width / density).takeIf { it != 1f }?.let { path["strokeWidth"] = it }
+            when (paint.strokeCap) {
+                Paint.Cap.ROUND -> path["lineCap"] = "round"
+                Paint.Cap.SQUARE -> path["lineCap"] = "square"
+                else -> {}
+            }
+            when (paint.strokeJoin) {
+                Paint.Join.ROUND -> path["lineJoin"] = "round"
+                Paint.Join.BEVEL -> path["lineJoin"] = "bevel"
+                else -> {}
+            }
+            if (paint.strokeJoin == Paint.Join.MITER && paint.strokeMiter != 4f) path["miterLimit"] = PathData.round2(paint.strokeMiter)
+        }
+        add(path, d.length)
+    }
+
+    /** Keeps the shape that was just drawn, in the drawing's own space, for [shapes]. */
+    private fun note(kind: Int, fills: Boolean, strokes: Boolean, color: Int, paint: Paint, shader: Boolean) {
+        val list = shapes ?: return
+        var shape = kind
+        val bounds = RectF(boxBounds)
+        var radius = boxRadius
+        var strokeWidth = if (strokes) (if (paint.strokeWidth > 0f) paint.strokeWidth else 1f) else 0f
+        if (shape != DrawnShape.OTHER && !matrix.isIdentity) {
+            matrix.getValues(values)
+            // A box stays one only under a move and a scale.
+            if (values[Matrix.MSKEW_X] != 0f || values[Matrix.MSKEW_Y] != 0f || values[Matrix.MPERSP_0] != 0f || values[Matrix.MPERSP_1] != 0f) {
+                shape = DrawnShape.OTHER
+            } else {
+                matrix.mapRect(bounds)
+                val sx = Math.abs(values[Matrix.MSCALE_X])
+                val sy = Math.abs(values[Matrix.MSCALE_Y])
+                if (radius > 0f && Math.abs(sx - sy) > 0.001f) shape = DrawnShape.OTHER
+                radius *= sx
+                strokeWidth *= sx
+            }
+        }
+        // Both at once is a box that is filled and outlined in one color: its outline reaches past it.
+        if (fills && strokes) shape = DrawnShape.OTHER
+        list.add(DrawnShape(shape, bounds, radius, fills, strokes, color, strokeWidth, clips.isNotEmpty(), shader))
+    }
+
+    /** Puts [path] into the groups for the clips and transform in force, reusing the last ones when they are the same. */
+    private fun add(path: Map<String, Any?>, length: Int) {
+        val transform = transform()
+        val key = if (clips.isEmpty() && transform == null) "" else clips.joinToString("|") + "#" + (transform?.joinToString(",") ?: "")
+        val list = if (key == lastKey && lastList != null) {
+            lastList!!
+        } else {
+            var into: MutableList<Map<String, Any?>> = target
+            for (clip in clips) {
+                val children = ArrayList<Map<String, Any?>>()
+                into.add(linkedMapOf("type" to "group", "clip" to clip, "children" to children))
+                characters += clip.length
+                into = children
+            }
+            if (transform != null) {
+                val children = ArrayList<Map<String, Any?>>()
+                into.add(linkedMapOf("type" to "group", "transform" to transform, "children" to children))
+                into = children
+            }
+            lastKey = key
+            lastList = into
+            into
+        }
+        list.add(path)
+        characters += length
+    }
+
+    /** The transform in force, in points, as `[a, b, c, d, e, f]`. Null when it changes nothing. */
+    private fun transform(): List<Float>? {
+        if (matrix.isIdentity) return null
+        val values = FloatArray(9)
+        matrix.getValues(values)
+        val result = listOf(
+            PathData.round4(values[Matrix.MSCALE_X]),
+            PathData.round4(values[Matrix.MSKEW_Y]),
+            PathData.round4(values[Matrix.MSKEW_X]),
+            PathData.round4(values[Matrix.MSCALE_Y]),
+            PathData.round2(values[Matrix.MTRANS_X] / density),
+            PathData.round2(values[Matrix.MTRANS_Y] / density),
+        )
+        return if (result == IDENTITY) null else result
+    }
+
+    private companion object {
+        const val BIG = 1 shl 20
+        val IDENTITY = listOf(1f, 0f, 0f, 1f, 0f, 0f)
+    }
+}
+
+/** Writes SVG path data from coordinates in pixels, multiplied by [scale]. */
+internal class PathWriter(private val scale: Float) {
+    private val out = StringBuilder()
+
+    fun move(x: Float, y: Float) = command('M', x, y)
+    fun line(x: Float, y: Float) = command('L', x, y)
+    fun quad(x1: Float, y1: Float, x: Float, y: Float) = command('Q', x1, y1, x, y)
+    fun cubic(x1: Float, y1: Float, x2: Float, y2: Float, x: Float, y: Float) = command('C', x1, y1, x2, y2, x, y)
+    fun close() {
+        out.append('Z')
+    }
+
+    fun arc(rx: Float, ry: Float, large: Boolean, sweep: Boolean, x: Float, y: Float) {
+        command('A', rx, ry, 0f)
+        out.append(if (large) " 1" else " 0").append(if (sweep) " 1 " else " 0 ")
+        PathData.number(out, x * scale)
+        out.append(' ')
+        PathData.number(out, y * scale)
+    }
+
+    private fun command(letter: Char, vararg numbers: Float) {
+        out.append(letter)
+        numbers.forEachIndexed { index, value ->
+            if (index > 0) out.append(' ')
+            PathData.number(out, value * scale)
+        }
+    }
+
+    override fun toString(): String = out.toString()
+}
+
+/**
+ * What a color filter makes of a color. Android tints a drawable with a color filter on its
+ * paint: the tint's color and a blend mode, almost always "the tint where the shape is".
+ */
+internal object Tints {
+    private var colorOf: Method? = null
+    private var modeOf: Method? = null
+    private var looked = false
+
+    /**
+     * [color] as [filter] draws it. Null when the filter is a tint whose color cannot be read.
+     * A filter of any other kind, such as a color matrix, is left out: the color stays.
+     */
+    fun apply(filter: ColorFilter, color: Int): Int? {
+        if (Build.VERSION.SDK_INT >= 29 && filter is BlendModeColorFilter) return blended(filter, color)
+        if (filter is PorterDuffColorFilter) {
+            val tint = porterDuffColor(filter) ?: return null
+            // Where the mode cannot be read it is taken to be the one a tint has by default.
+            return when (porterDuffMode(filter) ?: PorterDuff.Mode.SRC_IN) {
+                PorterDuff.Mode.SRC_IN -> srcIn(tint, color)
+                PorterDuff.Mode.SRC_ATOP -> srcAtop(tint, color)
+                PorterDuff.Mode.SRC -> tint
+                PorterDuff.Mode.SRC_OVER -> srcOver(tint, color)
+                PorterDuff.Mode.MULTIPLY -> modulate(tint, color)
+                else -> color
+            }
+        }
+        return color
+    }
+
+    // No `when` over BlendMode here: Kotlin would keep its table in a class that the
+    // PorterDuff branch loads too, on Android versions that have no BlendMode.
+    @RequiresApi(29)
+    private fun blended(filter: BlendModeColorFilter, color: Int): Int {
+        val mode = filter.mode
+        val tint = filter.color
+        return if (mode == BlendMode.SRC_IN) srcIn(tint, color)
+        else if (mode == BlendMode.SRC_ATOP) srcAtop(tint, color)
+        else if (mode == BlendMode.SRC) tint
+        else if (mode == BlendMode.SRC_OVER) srcOver(tint, color)
+        else if (mode == BlendMode.MODULATE) modulate(tint, color)
+        else color
+    }
+
+    /** The tint where the shape is: the tint's color, as see-through as the two together. */
+    fun srcIn(tint: Int, color: Int): Int = (tint and 0xFFFFFF) or (((tint ushr 24) * (color ushr 24) + 127) / 255 shl 24)
+
+    /** The tint over the shape, as see-through as the shape. */
+    fun srcAtop(tint: Int, color: Int): Int {
+        val t = (tint ushr 24) / 255f
+        fun mix(shift: Int): Int = Math.round(((tint shr shift) and 0xFF) * t + ((color shr shift) and 0xFF) * (1f - t)).coerceIn(0, 255)
+        return ((color ushr 24) shl 24) or (mix(16) shl 16) or (mix(8) shl 8) or mix(0)
+    }
+
+    fun srcOver(tint: Int, color: Int): Int {
+        val t = (tint ushr 24) / 255f
+        val c = (color ushr 24) / 255f
+        val a = t + c * (1f - t)
+        if (a <= 0f) return 0
+        fun mix(shift: Int): Int = Math.round((((tint shr shift) and 0xFF) * t + ((color shr shift) and 0xFF) * c * (1f - t)) / a).coerceIn(0, 255)
+        return (Math.round(a * 255f).coerceIn(0, 255) shl 24) or (mix(16) shl 16) or (mix(8) shl 8) or mix(0)
+    }
+
+    fun modulate(tint: Int, color: Int): Int {
+        fun mix(shift: Int): Int = (((tint ushr shift) and 0xFF) * ((color ushr shift) and 0xFF) + 127) / 255
+        return (mix(24) shl 24) or (mix(16) shl 16) or (mix(8) shl 8) or mix(0)
+    }
+
+    /**
+     * The color of a PorterDuffColorFilter. The class has kept `getColor()` and `getMode()` since
+     * Android 5, but not as part of the SDK, so they are looked up by name, once. Where Android
+     * does not hand them out, a tint of this kind cannot be read.
+     */
+    private fun porterDuffColor(filter: PorterDuffColorFilter): Int? {
+        look()
+        return try {
+            colorOf?.invoke(filter) as? Int
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun porterDuffMode(filter: PorterDuffColorFilter): PorterDuff.Mode? = try {
+        modeOf?.invoke(filter) as? PorterDuff.Mode
+    } catch (_: Throwable) {
+        null
+    }
+
+    private fun look() {
+        if (looked) return
+        looked = true
+        colorOf = try {
+            PorterDuffColorFilter::class.java.getMethod("getColor")
+        } catch (_: Throwable) {
+            null
+        }
+        modeOf = try {
+            PorterDuffColorFilter::class.java.getMethod("getMode")
+        } catch (_: Throwable) {
+            null
+        }
+    }
+}

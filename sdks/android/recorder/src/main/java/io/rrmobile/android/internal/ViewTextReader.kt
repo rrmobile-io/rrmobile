@@ -1,0 +1,475 @@
+package io.rrmobile.android.internal
+
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.os.Build
+import android.text.Layout
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.style.CharacterStyle
+import android.text.style.ClickableSpan
+import android.text.style.DynamicDrawableSpan
+import android.text.style.ReplacementSpan
+import android.widget.TextView
+import java.util.WeakHashMap
+
+/**
+ * Reads what a `TextView` shows (feature spec 007, rules 15 to 18 and 20): the text as the screen
+ * shows it, the box its letters were laid out in, where its lines begin, its style, its spans and
+ * the boxes of what is drawn in place of letters.
+ * All of it comes from the view and its `Layout`, which are public API. Main thread only.
+ */
+internal class ViewTextReader(private val density: Float) {
+    private val base = TextPaint()
+    private val work = TextPaint()
+
+    /**
+     * Fills [wireframe] with the text [view] shows, and places it in the view: `x` and `y` are
+     * measured from the view's top left corner, in points. False when the view shows no letters,
+     * or was not laid out yet.
+     */
+    fun text(view: TextView, wireframe: Wireframe, reading: ViewReading): Boolean {
+        val layout = view.layout ?: return false
+        val source = layout.text
+        if (source.isEmpty()) return false
+        var lines = layout.lineCount
+        if (lines <= 0) return false
+        // A text that may have only so many lines stops at the end of the last one it shows.
+        val most = view.maxLines
+        val cut = most in 1 until lines
+        if (cut) lines = most
+        val end = layout.getLineEnd(lines - 1).coerceIn(0, source.length)
+
+        // Where an ellipsis is, Android keeps the letters it stands for in the text, as zero-width
+        // characters after the ellipsis. They are taken out, and every offset moves with them.
+        var removed: IntArray? = null
+        var gaps = 0
+        for (line in 0 until lines) {
+            val count = layout.getEllipsisCount(line)
+            if (count <= 1) continue
+            val from = layout.getLineStart(line) + layout.getEllipsisStart(line) + 1
+            val to = minOf(from + count - 1, end)
+            if (to <= from) continue
+            val list = removed?.let { if (it.size >= (gaps + 1) * 2) it else it.copyOf(it.size * 2) } ?: IntArray(4)
+            list[gaps * 2] = from
+            list[gaps * 2 + 1] = to
+            removed = list
+            gaps++
+        }
+        val laidOut = source.subSequence(0, end).toString()
+        val shown = if (removed == null) {
+            laidOut
+        } else {
+            val out = StringBuilder(end)
+            var at = 0
+            for (gap in 0 until gaps) {
+                out.append(laidOut, at, removed[gap * 2])
+                at = removed[gap * 2 + 1]
+            }
+            out.append(laidOut, at, end).toString()
+        }
+        val gone = TextGaps(removed, gaps, shown.length)
+
+        // A span that draws in place of letters is an inline box, and its letters are one
+        // U+FFFC character (rule 18).
+        val replaced = if (source is Spanned) replaced(source, end, gone) else null
+        val boxes = if (replaced == null) null else InlineText(replaced.map { it.shownFrom to it.shownTo })
+        val offsets = Offsets(gone, boxes)
+
+        wireframe.text = boxes?.text(shown) ?: shown
+        // A text that was cut short is matched against the patterns in full (specs/api/privacy.md).
+        if (cut || removed != null || anyEllipsis(layout, lines)) wireframe.wholeText = view.text?.toString()
+        // An empty list says the text was on one line (specs/format/wireframes.md#line-breaks).
+        wireframe.lineBreaks = if (lines == 1) emptyList() else ArrayList<Int>(lines - 1).also { for (line in 1 until lines) it.add(offsets.start(layout.getLineStart(line))) }
+
+        val style = LinkedHashMap<String, Any?>()
+        style(view, view.currentTextColor, layout, lines, style)
+        place(view, layout, layout.getLineBottom(lines - 1), wireframe, style)
+        if (source is Spanned) {
+            spans(view, source, end, offsets)?.let { wireframe.spans = it }
+            if (replaced != null && boxes != null) wireframe.inline = inline(view, layout, source, replaced, boxes, reading)
+        }
+        if (style.isNotEmpty()) wireframe.style = style
+        return true
+    }
+
+    /** One span that draws in place of the letters from [from] to [to], which the recorded text has at [shownFrom] to [shownTo]. */
+    private class Replaced(val span: ReplacementSpan, val from: Int, val to: Int, val shownFrom: Int, val shownTo: Int)
+
+    /** The spans that draw in place of letters the screen shows, in the order of their letters. Null when there are none. */
+    private fun replaced(text: Spanned, end: Int, gone: TextGaps): List<Replaced>? {
+        val spans = text.getSpans(0, end, ReplacementSpan::class.java)
+        if (spans.isEmpty()) return null
+        val list = ArrayList<Replaced>(spans.size)
+        for (span in spans) {
+            val from = text.getSpanStart(span)
+            val to = minOf(text.getSpanEnd(span), end)
+            if (from < 0 || to <= from) continue
+            // One whose letters an ellipsis stands for is not shown, and is left out with them.
+            val shownFrom = gone.of(from)
+            val shownTo = gone.of(to)
+            if (shownTo > shownFrom) list.add(Replaced(span, from, to, shownFrom, shownTo))
+        }
+        list.sortBy { it.shownFrom }
+        // Two that cover the same letters: the first one draws.
+        var index = 1
+        while (index < list.size) if (list[index].shownFrom < list[index - 1].shownTo) list.removeAt(index) else index++
+        return list.takeIf { it.isNotEmpty() }
+    }
+
+    /**
+     * The inline boxes of a text (rule 18): each as large as its span says, and a span that
+     * shows a drawable, such as an `ImageSpan`, holds an image of the drawable.
+     */
+    private fun inline(view: TextView, layout: Layout, text: Spanned, replaced: List<Replaced>, boxes: InlineText, reading: ViewReading): List<InlineBox> {
+        val list = ArrayList<InlineBox>(replaced.size)
+        // The wireframes in the boxes are parts of the view, counted through the text.
+        var slot = ViewSlots.INLINE
+        for (item in replaced) {
+            val span = item.span
+            work.set(view.paint)
+            metrics.ascent = 0
+            metrics.descent = 0
+            val width = try {
+                span.getSize(work, text, item.from, item.to, metrics)
+            } catch (_: Throwable) {
+                // An app's own span that fails takes no room.
+                0
+            }
+            // A span says how high it is by the room it asks for above and below the baseline.
+            var height = metrics.descent - metrics.ascent
+            var align: String? = null
+            var children: List<Wireframe> = emptyList()
+            if (span is DynamicDrawableSpan) {
+                val look = lookOf(span, reading)
+                if (look != null) {
+                    height = look.height
+                    // A text with more of them than a view has slots for keeps the boxes, empty.
+                    if (slot + look.pieces.size <= ViewSlots.INLINE + ViewSlots.MOST_INLINE) {
+                        children = look.wireframes(view, slot, reading)
+                        slot += look.pieces.size
+                    }
+                }
+                // The baseline is the format's default.
+                align = when (span.verticalAlignment) {
+                    DynamicDrawableSpan.ALIGN_BOTTOM -> "bottom"
+                    DynamicDrawableSpan.ALIGN_CENTER -> "center"
+                    else -> null
+                }
+            }
+            if (height <= 0) {
+                val line = layout.getLineForOffset(item.from)
+                height = layout.getLineBottom(line) - layout.getLineTop(line)
+            }
+            list.add(InlineBox(boxes.start(item.shownFrom), points(width.toFloat()), points(height.toFloat()), align, children))
+        }
+        return list
+    }
+
+    /** What the drawable of a span shows, read once for each span: some spans load their picture every time they are asked for it. */
+    private class SpanLook(val height: Int, val pieces: List<Piece>) {
+        /** The wireframes of the drawable, placed in the span's box. Their IDs are the slots of [view] from [slot] on. */
+        fun wireframes(view: TextView, slot: Int, reading: ViewReading): List<Wireframe> {
+            if (pieces.isEmpty()) return emptyList()
+            val list = ArrayList<Wireframe>(pieces.size)
+            for ((index, piece) in pieces.withIndex()) {
+                val style = piece.style
+                val part = Wireframe(
+                    reading.ids.part(view, slot + index),
+                    if (style != null) Wireframe.TYPE_VIEW else Wireframe.TYPE_IMAGE,
+                    reading.points(piece.left),
+                    reading.points(piece.top),
+                    reading.points(piece.width),
+                    reading.points(piece.height),
+                )
+                if (style != null) {
+                    part.style = LinkedHashMap(style)
+                } else if (piece.vector != null) {
+                    part.put("vector", piece.vector)
+                    part.drawn = true
+                }
+                part.ownerIdentifier = reading.identifier
+                list.add(part)
+            }
+            return list
+        }
+    }
+
+    private val looks = WeakHashMap<Any, SpanLook>()
+    private val metrics = Paint.FontMetricsInt()
+
+    private fun lookOf(span: DynamicDrawableSpan, reading: ViewReading): SpanLook? {
+        looks[span]?.let { return it }
+        val drawable = try {
+            span.drawable
+        } catch (_: Throwable) {
+            null
+        } ?: return null
+        val pieces = ArrayList<Piece>(1)
+        reading.drawables.read(drawable, pieces, true)
+        // The span draws the drawable at its bounds in a box that starts at the bounds' origin, and is as high as their bottom.
+        val look = SpanLook(drawable.bounds.bottom, if (pieces.size > MOST_PIECES) pieces.subList(0, MOST_PIECES) else pieces)
+        looks[span] = look
+        return look
+    }
+
+    /** Offsets into the text Android laid out, moved to the text that is recorded. */
+    private class Offsets(private val gone: TextGaps, private val boxes: InlineText?) {
+        /** Where an offset that starts something lands. */
+        fun start(offset: Int): Int = gone.of(offset).let { boxes?.start(it) ?: it }
+
+        /** Where an offset that ends something lands. */
+        fun end(offset: Int): Int = gone.of(offset).let { boxes?.end(it) ?: it }
+    }
+
+    /**
+     * Fills [wireframe] with the hint [view] shows while its text is empty (rule 20). Android lays
+     * the hint out in a layout of its own that it does not hand out, so the hint is placed where
+     * the text would be, and its lines are known only when the view has one line.
+     */
+    fun hint(view: TextView, wireframe: Wireframe): Boolean {
+        val hint = view.hint
+        if (hint.isNullOrEmpty() || !view.text.isNullOrEmpty()) return false
+        val layout = view.layout ?: return false
+        wireframe.text = hint.toString()
+        if (singleLine(view)) wireframe.lineBreaks = emptyList()
+        val style = LinkedHashMap<String, Any?>()
+        style(view, view.currentHintTextColor, layout, 1, style)
+        // The text area, which is at least the one line the empty text takes.
+        val area = view.height - view.totalPaddingTop - view.totalPaddingBottom
+        place(view, layout, maxOf(layout.height, area), wireframe, style)
+        style.remove("clip")
+        if (style.isNotEmpty()) wireframe.style = style
+        return true
+    }
+
+    /** True for a view that shows its text on one line. */
+    fun singleLine(view: TextView): Boolean = if (Build.VERSION.SDK_INT >= 29) view.isSingleLine else view.maxLines == 1
+
+    /**
+     * Places [wireframe] in the box the letters were laid out in, inside the view's padding
+     * (rule 15). A text that is larger than the room the view has for it is cut off there.
+     */
+    private fun place(view: TextView, layout: Layout, textHeight: Int, wireframe: Wireframe, style: MutableMap<String, Any?>) {
+        val left = view.totalPaddingLeft
+        val top = view.totalPaddingTop
+        var width = layout.width
+        var height = textHeight
+        val roomWidth = view.width - left - view.totalPaddingRight
+        val roomHeight = view.height - top - view.extendedPaddingBottom
+        // A text that scrolls sideways is laid out in a box as wide as Android can make one.
+        if (width > roomWidth && roomWidth > 0) {
+            width = roomWidth
+            style["clip"] = true
+        }
+        if (height > roomHeight + 1 && roomHeight > 0) {
+            height = roomHeight
+            style["clip"] = true
+        }
+        wireframe.x = points(left.toFloat())
+        wireframe.y = points(top.toFloat())
+        wireframe.width = points(width.toFloat())
+        wireframe.height = points(height.toFloat())
+    }
+
+    private fun anyEllipsis(layout: Layout, lines: Int): Boolean {
+        for (line in 0 until lines) if (layout.getEllipsisCount(line) > 0) return true
+        return false
+    }
+
+    /**
+     * Writes the style [view] draws its text with (rule 16) into [style], in [color]. [layout]
+     * and [lines] give the alignment and the height of a line; an input passes no layout.
+     */
+    fun style(view: TextView, color: Int, layout: Layout?, lines: Int, style: MutableMap<String, Any?>) {
+        val paint = view.paint
+        if (color != Color.BLACK) style["color"] = PathData.hex(color)
+        val size = view.textSize
+        points(size).takeIf { it != DEFAULT_FONT_SIZE }?.let { style["fontSize"] = it }
+        weight(paint).takeIf { it != 400 }?.let { style["fontWeight"] = it }
+        if (italic(paint)) style["fontStyle"] = "italic"
+        // The format's default family is sans-serif, so only the other three are written.
+        SystemTypefaces.family(paint.typeface)?.takeIf { it != "sans-serif" }?.let { style["fontFamily"] = it }
+        if (layout != null) {
+            align(view, layout)?.let { style["textAlign"] = it }
+            // One line is as high as the screen shows it. Several are as far apart as the view lays them out.
+            val lineHeight = if (lines == 1 && layout.lineCount > 0) (layout.getLineBottom(0) - layout.getLineTop(0)).toFloat() else view.lineHeight.toFloat()
+            if (lineHeight > 0f) style["lineHeight"] = points(lineHeight)
+        }
+        // Letter spacing is in ems of the text size.
+        round2(view.letterSpacing * size / density).takeIf { it != 0f }?.let { style["letterSpacing"] = it }
+        decoration(paint)?.let { style["textDecoration"] = it }
+        val radius = view.shadowRadius
+        val shadowColor = view.shadowColor
+        if (radius > 0f && Color.alpha(shadowColor) != 0) {
+            val shadow = linkedMapOf<String, Any?>("color" to PathData.hex(shadowColor))
+            points(view.shadowDx).takeIf { it != 0f }?.let { shadow["offsetX"] = it }
+            points(view.shadowDy).takeIf { it != 0f }?.let { shadow["offsetY"] = it }
+            // Android blurs a radius r with a standard deviation of 0.57735 r + 0.5 pixels. The
+            // format's blur is twice the standard deviation, as CSS has it.
+            shadow["blur"] = points(2f * (BLUR_DEVIATION * radius + 0.5f))
+            style["textShadow"] = shadow
+        }
+    }
+
+    /** The side the lines sit on. Null for the left, which is the format's default. */
+    private fun align(view: TextView, layout: Layout): String? {
+        if (Build.VERSION.SDK_INT >= 26 && view.justificationMode == Layout.JUSTIFICATION_MODE_INTER_WORD) return "justify"
+        val alignment = try {
+            layout.getParagraphAlignment(0)
+        } catch (_: RuntimeException) {
+            return null
+        }
+        val rtl = layout.getParagraphDirection(0) == Layout.DIR_RIGHT_TO_LEFT
+        return if (alignment == Layout.Alignment.ALIGN_NORMAL) (if (rtl) "right" else null)
+        else if (alignment == Layout.Alignment.ALIGN_OPPOSITE) (if (rtl) null else "right")
+        else if (alignment == Layout.Alignment.ALIGN_CENTER) "center"
+        // Android has two more alignments that are not part of the SDK: a side, whatever the direction.
+        else if (alignment.name == "ALIGN_RIGHT") "right"
+        else null
+    }
+
+    /**
+     * The parts of the text that look different from the rest (rule 17). The text is cut where
+     * its character styles change. Each piece is drawn the way Android draws it: every style of
+     * the piece changes a copy of the view's paint, and the span says how the copy differs.
+     */
+    private fun spans(view: TextView, text: Spanned, end: Int, offsets: Offsets): List<Map<String, Any?>>? {
+        var spans: ArrayList<Map<String, Any?>>? = null
+        var from = 0
+        while (from < end) {
+            val to = text.nextSpanTransition(from, end, CharacterStyle::class.java).coerceAtMost(end)
+            if (to <= from) break
+            val styles = text.getSpans(from, to, CharacterStyle::class.java)
+            if (styles.isNotEmpty()) {
+                if (spans == null) {
+                    base.set(view.paint)
+                    base.color = view.currentTextColor
+                }
+                work.set(base)
+                var link = false
+                for (style in styles) {
+                    try {
+                        style.updateDrawState(work)
+                    } catch (_: Throwable) {
+                        // An app's own span that fails changes nothing.
+                    }
+                    if (style is ClickableSpan) link = true
+                }
+                val differs = difference()
+                val start = offsets.start(from)
+                val stop = offsets.end(to)
+                if (stop > start && (differs != null || link)) {
+                    val span = linkedMapOf<String, Any?>("start" to start, "end" to stop)
+                    if (differs != null) span["style"] = differs
+                    if (link) span["link"] = true
+                    (spans ?: ArrayList<Map<String, Any?>>().also { spans = it }).add(span)
+                }
+            }
+            from = to
+        }
+        return spans
+    }
+
+    /** How [work] differs from [base], as the style of a span. Null when it does not. */
+    private fun difference(): Map<String, Any?>? {
+        val map = LinkedHashMap<String, Any?>()
+        if (work.color != base.color) map["color"] = PathData.hex(work.color)
+        if (work.textSize != base.textSize) map["fontSize"] = points(work.textSize)
+        val weight = weight(work)
+        if (weight != weight(base)) map["fontWeight"] = weight
+        if (italic(work) && !italic(base)) map["fontStyle"] = "italic"
+        val family = SystemTypefaces.family(work.typeface)
+        if (family != null && family != (SystemTypefaces.family(base.typeface) ?: "sans-serif")) map["fontFamily"] = family
+        val spacing = round2(work.letterSpacing * work.textSize / density)
+        if (spacing != round2(base.letterSpacing * base.textSize / density)) map["letterSpacing"] = spacing
+        if (work.isUnderlineText != base.isUnderlineText || work.isStrikeThruText != base.isStrikeThruText) decoration(work)?.let { map["textDecoration"] = it }
+        if (work.bgColor != base.bgColor && Color.alpha(work.bgColor) != 0) map["backgroundColor"] = PathData.hex(work.bgColor)
+        return map.takeIf { it.isNotEmpty() }
+    }
+
+    private fun weight(paint: Paint): Int {
+        val typeface = paint.typeface
+        val weight = when {
+            typeface == null -> 400
+            Build.VERSION.SDK_INT >= 28 -> typeface.weight
+            typeface.isBold -> 700
+            else -> 400
+        }
+        // A font with no bold of its own is made bold by drawing it thicker.
+        return if (paint.isFakeBoldText && weight < 600) 700 else weight
+    }
+
+    /** A font with no italic of its own is slanted by the paint. */
+    private fun italic(paint: Paint): Boolean = paint.typeface?.isItalic == true || paint.textSkewX < 0f
+
+    private fun decoration(paint: Paint): String? = when {
+        paint.isUnderlineText && paint.isStrikeThruText -> "underline line-through"
+        paint.isUnderlineText -> "underline"
+        paint.isStrikeThruText -> "line-through"
+        else -> null
+    }
+
+    /** Pixels to points, rounded to one decimal place. */
+    private fun points(pixels: Float): Float = Math.round(pixels / density * 10f) / 10f
+
+    /** Letter spacing is added at every letter, so it keeps two decimal places. */
+    private fun round2(value: Float): Float = Math.round(value * 100f) / 100f
+
+    private companion object {
+        const val DEFAULT_FONT_SIZE = 14f
+        const val BLUR_DEVIATION = 0.57735f
+
+        /** How many wireframes the drawable of one span may be. More are left out. */
+        const val MOST_PIECES = 4
+    }
+}
+
+/**
+ * Moves an offset into the text Android laid out to the text that is recorded, which lacks the
+ * first [count] ranges of [removed], each a start and an end, and is [length] long. Android keeps
+ * the letters an ellipsis stands for in the text it lays out; the recorded text does not have them.
+ */
+internal class TextGaps(private val removed: IntArray?, private val count: Int, private val length: Int) {
+    fun of(offset: Int): Int {
+        var moved = offset
+        if (removed != null) {
+            for (gap in 0 until count) {
+                val from = removed[gap * 2]
+                if (offset <= from) break
+                moved -= minOf(offset, removed[gap * 2 + 1]) - from
+            }
+        }
+        return moved.coerceIn(0, length)
+    }
+}
+
+/**
+ * Tells which of the four font families a typeface is: the system's font for `sans-serif`,
+ * `serif`, `monospace` or `cursive`, upright, bold, italic or both (feature spec 007, rule 16).
+ * Android hands out the same typeface each time it is asked for one of these, so a typeface is
+ * looked up by what it is. Any other font, such as one the app brings, has no family here.
+ */
+internal object SystemTypefaces {
+    private val families: Map<Typeface, String> by lazy {
+        val map = HashMap<Typeface, String>()
+        // sans-serif comes last: a device that lacks one of the others answers with its default font.
+        for (family in arrayOf("cursive", "monospace", "serif", "sans-serif")) {
+            for (style in 0..3) {
+                try {
+                    map[Typeface.create(family, style)] = family
+                } catch (_: Throwable) {
+                }
+            }
+        }
+        map[Typeface.MONOSPACE] = "monospace"
+        map[Typeface.SERIF] = "serif"
+        map[Typeface.SANS_SERIF] = "sans-serif"
+        map[Typeface.DEFAULT] = "sans-serif"
+        map[Typeface.DEFAULT_BOLD] = "sans-serif"
+        map
+    }
+
+    fun family(typeface: Typeface?): String? = if (typeface == null) "sans-serif" else families[typeface]
+}

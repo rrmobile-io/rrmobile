@@ -1,15 +1,16 @@
 # Android SDK
 
-Records Jetpack Compose screens as wireframe events. Android Views follow in the same SDK ([decision 0021](../../specs/architecture/decisions/0021-android-views-and-uikit-in-v1.md)). Spec: [`specs/platforms/android.md`](../../specs/platforms/android.md).
+Records Jetpack Compose screens and Android Views as wireframe events, in one SDK and one tree ([decision 0021](../../specs/architecture/decisions/0021-android-views-and-uikit-in-v1.md)). Specs: [`specs/platforms/android.md`](../../specs/platforms/android.md) and, for Views, [`specs/feature-specs/007-android-views.md`](../../specs/feature-specs/007-android-views.md).
 
 The artifacts are `io.rrmobile.android:recorder` and `io.rrmobile.android:uploader`, on Maven Central ([decision 0025](../../specs/architecture/decisions/0025-android-names-and-maven-central.md)). The first version, 0.1.0, was released on 2026-12-19.
 
 ## Modules
 
-| Module     | What it is                                                                                                                                                      |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `recorder` | The recorder: reads the UI and hands events to the app's callback.                                                                                              |
-| `uploader` | The uploader: wraps the recorder and sends its events to a backend with the rrweb Cloud protocol. Spec: [`specs/api/uploader.md`](../../specs/api/uploader.md). |
+| Module       | What it is                                                                                                                                                      |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `recorder`   | The recorder: reads the UI and hands events to the app's callback.                                                                                              |
+| `uploader`   | The uploader: wraps the recorder and sends its events to a backend with the rrweb Cloud protocol. Spec: [`specs/api/uploader.md`](../../specs/api/uploader.md). |
+| `views-only` | Not released. Instrumented tests that run the recorder and the uploader in an APK with no Compose, no AppCompat and no Material Components.                     |
 
 ## What works so far
 
@@ -24,12 +25,52 @@ The whole recorder API of [`specs/api/`](../../specs/api/recorder.md):
 - Controls as they look: a checkbox, switch, slider or other control keeps its state and holds what it shows ([feature 002](../../specs/features/002-controls-as-they-look.md)).
 - Text: color, size, weight, italic, generic font family, alignment, line height, letter spacing, decoration, shadow, gradient fill, line breaks, spans and links. A text that is sized to fit its box has the size it was drawn at, and a text that was cut short is recorded as the screen showed it, ellipsis included. The meta event names the font the device draws each family with.
 - Web views ([feature 004](../../specs/features/004-web-views.md)): `RRMobile.recordWebView`, `RRWebView` and the `RecordedWebView` composable record the page with rrweb, which the SDK's script loads into each page of a listed origin. The page needs JavaScript. Any other WebView is a `web` placeholder.
-- Privacy: the `rrBlock`, `rrIgnore`, `rrMask` and `rrUnmask` modifiers, selectors, keywords, patterns, password inputs, the mask functions and `rrImageUrl` with `transformImageUrlFn`.
+- Privacy: the `rrBlock`, `rrIgnore`, `rrMask` and `rrUnmask` modifiers, and the same markers for a view, selectors, keywords, patterns, password inputs, the mask functions and `rrImageUrl` with `transformImageUrlFn`.
 - Every option: checkouts, sampling, record plugins, `errorHandler`, `emitExecutor` and `includePii`.
 
 The whole uploader API of [`specs/api/uploader.md`](../../specs/api/uploader.md): `RRMobileUploader.start`, `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta`. It sends over a WebSocket and falls back to POST, from a queue in memory. `allowedRedirects` says which redirects it follows, and it stores and sends no cookie.
 
-Not built: the Coil module that reads an image's URL by itself, and the uploader's queue on disk. Android Views are not recorded in v1. What Compose cannot supply, and what is not recorded yet, is listed in the spec.
+Not built: the Coil module that reads an image's URL by itself, and the uploader's queue on disk. What Compose cannot supply, and what is not recorded yet, is listed in the spec.
+
+## Android Views
+
+The recorder walks every window from its root view ([feature 007](../../specs/features/007-android-views.md)). A screen that mixes Views and Compose is one tree: a `ComposeView` is recorded in its place by the Compose rules, an `AndroidView` composable by the rules for Views, and a marker on either holds for what is inside it.
+
+What is recorded of a view:
+
+- Its box, where it is drawn (`translationX` and `translationY` included), its rotation and scale, `alpha`, elevation where its outline casts a shadow, and what it cuts off: `clipToOutline`, children that reach outside it, and `clipToPadding`. Children are listed in the order they are drawn.
+- Its background and foreground, without pixels. A drawable draws into a canvas that writes each call down: a plain box becomes style, a `GradientDrawable`'s gradient a `backgroundGradient`, any other drawing an image with its paths, and a layer list, an inset, a state list or a ripple is read part by part. A picture, such as a bitmap or a vector drawable, is never drawn: as a background it is left out, and in an `ImageView` or beside a text it is an empty image box.
+- A `TextView` as a text: what the screen shows, its box, line breaks, style and spans, the drawables beside it and its hint. A span that draws in place of letters, such as an `ImageSpan`, is an inline box.
+- An `EditText` as an input with its kind and its value, a password input whatever else it says, and a `Spinner` as a `select`.
+- An `ImageView` as an image, in the box the scale type puts the picture in.
+- `ScrollView`, `HorizontalScrollView`, `NestedScrollView` and any view that has scrolled as scrolling wireframes. `RecyclerView`, `ListView` and `GridView` as clipped views whose items come and go.
+- `SurfaceView`, `TextureView`, a `MapView`, CameraX's `PreviewView` and a `WebView` whose page is not recorded as placeholders.
+
+The markers of a view, each in three ways that mean the same:
+
+```kotlin
+view.rrBlock()      // rrIgnore(), rrMask(), rrUnmask(); pass false to take one off
+image.rrImageUrl("https://example.com/a.png")
+view.rrIdentifier("total")
+```
+
+```xml
+<TextView android:tag="rr-mask" ... />
+
+<LinearLayout ...>
+    <tag android:id="@id/rr_block" android:value="true" />
+</LinearLayout>
+```
+
+From Java the functions are the static methods of `RRViews`, such as `RRViews.rrBlock(view)`.
+
+A view's identifier, which selectors and keywords are matched against, is the name of its `android:id`, such as `account_number` for `@+id/account_number`. `rrIdentifier`, or the keyed tag `@id/rr_identifier`, gives it another one. A view that Android marks as sensitive (`setContentSensitivity`, Android 15 and newer) is masked.
+
+Neither artifact brings Compose into an app: the recorder and the uploader depend on neither Compose, AppCompat nor Material Components, and the recorder reads each only in an app that has it. `./gradlew :views-only:connectedDebugAndroidTest` runs both in an APK with none of them.
+
+Not built yet for Views: controls (a `CheckBox` is recorded as the text it is, and a `ProgressBar` as a view with its background), what a view draws in its own drawing code, and the label of Material's `TextInputLayout` and the title of its `CollapsingToolbarLayout`.
+
+How the code is laid out, in `recorder/src/main/java/io/rrmobile/android/internal/`: `TreeWalker.kt` is the walk of views. What a view of some class shows of its own is read by a `Widget` (`Widget.kt`, `Widgets.kt`), and a new class is recorded in its own way by adding a widget to `TreeWalker.widgets`. Everything that reads Compose is behind `ComposeDoor.kt`, in `ComposeWalker.kt`. `DrawableReader.kt` and `RecordingCanvas.kt` read drawables, `ViewTextReader.kt` texts, and `ViewMarks.kt` markers and identifiers.
 
 ## Build and test
 
@@ -42,6 +83,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew :recorder:connectedDebugAndroidTest
 ./gradlew :uploader:testDebugUnitTest
 ./gradlew :uploader:connectedDebugAndroidTest
+./gradlew :views-only:connectedDebugAndroidTest
 ```
 
 The `connected` commands need a running emulator or a connected device, and run on all of them. Set `ANDROID_SERIAL` to run on one. The tests send real touches and turn the screen off and on, so nothing else should be using the device.

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The keys of the tags that mark a view (feature spec 007, rules 35, 36 and 38). An app sets one
+  in a layout, inside the view:
+      <tag android:id="@id/rr_mask" android:value="true" />
+  or in code, with the functions of RRViews.
+-->
+<resources>
+    <item name="rr_block" type="id" />
+    <item name="rr_ignore" type="id" />
+    <item name="rr_mask" type="id" />
+    <item name="rr_unmask" type="id" />
+    <item name="rr_identifier" type="id" />
+    <item name="rr_image_url" type="id" />
+</resources>

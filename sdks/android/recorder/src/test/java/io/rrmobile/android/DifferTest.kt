@@ -117,6 +117,26 @@ class DifferTest {
     }
 
     @Test
+    fun aViewThatBecomesAScrollingWireframeIsAChangeToTheView() {
+        // An Android view is a scrolling wireframe from the first time it scrolls (feature spec 007, rule 31).
+        val before = root(node(2, "view"), node(3, "view", "scrollY" to 4f))
+        val after = root(node(2, "view", "scrollY" to 12f), node(3, "view"))
+        val changes = Differ.diff(before, after)
+        assertTrue(changes.scrolls.isEmpty())
+        assertEquals(
+            listOf(
+                mapOf("id" to 2, "attributes" to mapOf("scrollY" to 12f)),
+                mapOf("id" to 3, "attributes" to mapOf("scrollY" to null)),
+            ),
+            changes.attributes.sortedBy { it["id"] as Int },
+        )
+        // From then on, moving its content is a scroll.
+        val scrolled = Differ.diff(after, root(node(2, "view", "scrollY" to 30f), node(3, "view")))
+        assertFalse(scrolled.hasMutation)
+        assertEquals(listOf(Triple(2, 0f, 30f)), scrolled.scrolls.map { Triple(it.id, it.x, it.y) })
+    }
+
+    @Test
     fun aMoveToAnotherParentIsARemoveAndAnAddWithTheSameId() {
         val old = root(node(2, children = listOf(node(4, "text", "text" to "x"))), node(3))
         val new = root(node(2), node(3, children = listOf(node(4, "text", "text" to "x"))))

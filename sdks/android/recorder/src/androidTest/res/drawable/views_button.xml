@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A plain box: one color, one corner radius, one outline. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF3366CC" />
+    <corners android:radius="8dp" />
+    <stroke android:width="2dp" android:color="#FF112244" />
+</shape>

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The markers of a view as a layout sets them: a word of the tag, and a keyed tag. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/privacy"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/greeting"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Hello" />
+
+    <TextView
+        android:id="@+id/card_number"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="1234 5678" />
+
+    <TextView
+        android:id="@+id/contact"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ada@example.com" />
+
+    <EditText
+        android:id="@+id/note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="text"
+        android:text="typed" />
+
+    <EditText
+        android:id="@+id/pass"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textPassword"
+        android:text="hunter2" />
+
+    <FrameLayout
+        android:id="@+id/blocked_by_word"
+        android:layout_width="40dp"
+        android:layout_height="30dp"
+        android:tag="rr-block">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Hidden entirely" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/blocked_by_key"
+        android:layout_width="50dp"
+        android:layout_height="20dp">
+
+        <tag
+            android:id="@id/rr_block"
+            android:value="true" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Hidden as well" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/masked"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <tag
+            android:id="@id/rr_mask"
+            android:value="true" />
+
+        <TextView
+            android:id="@+id/name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ada Lovelace" />
+
+        <EditText
+            android:id="@+id/city"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:text="London" />
+
+        <TextView
+            android:id="@+id/shown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:tag="rr-unmask"
+            android:text="Shown" />
+    </LinearLayout>
+
+    <!-- A tag may hold several words. -->
+    <LinearLayout
+        android:id="@+id/unmasked"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:tag="row rr-unmask wide">
+
+        <TextView
+            android:id="@+id/email"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ada@example.com" />
+
+        <EditText
+            android:id="@+id/outer_pass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPassword"
+            android:text="hunter2" />
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/own_pass"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textPassword"
+        android:tag="rr-unmask"
+        android:text="opensesame" />
+
+    <!-- A keyed tag with a value of false is no marker. -->
+    <TextView
+        android:id="@+id/not_marked"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Plain">
+
+        <tag
+            android:id="@id/rr_mask"
+            android:value="false" />
+    </TextView>
+
+    <!-- An identifier given in the layout wins over the name of the ID. -->
+    <TextView
+        android:id="@+id/label_7"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Total">
+
+        <tag
+            android:id="@id/rr_identifier"
+            android:value="total" />
+    </TextView>
+
+    <!-- An ID of the platform itself is no identifier. -->
+    <TextView
+        android:id="@android:id/text1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Platform" />
+</LinearLayout>

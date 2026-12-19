@@ -75,10 +75,31 @@
 -keepclassmembers class androidx.compose.ui.draw.DrawResult { <fields>; }
 -keepnames class androidx.compose.ui.draw.DrawWithContentElement
 -keepclassmembers class androidx.compose.ui.draw.DrawWithContentElement { <fields>; }
-# Android views inside Compose are recorded as a placeholder that is labelled by class name.
+
+# The recorder is built against Compose and does not bring it into an app
+# (specs/feature-specs/007-android-views.md, rule 40). In an app with no Compose, R8 must not
+# stop at the Compose classes the recorder names and never loads there.
+-dontwarn androidx.compose.**
+# Whether the app has Compose is found out by looking this class up by name.
+-keepnames class androidx.compose.ui.platform.AndroidComposeView
+
+# Android Views (specs/feature-specs/007-android-views.md, rules 41 and 42). The recorder does
+# not depend on AndroidX's view libraries, AppCompat or Material Components: it knows these
+# classes by name, up the classes a view or a drawable extends, so the names must stay.
+# Content with no structure: a placeholder that is labelled by class name.
 -keepnames class androidx.camera.view.PreviewView
--keepnames class androidx.media3.ui.PlayerView
--keepnames class com.google.android.gms.maps.MapView
+-keepnames class **.MapView
+# Views that scroll their content, and lists that make their items as they come into view.
+-keepnames class androidx.core.widget.NestedScrollView
+-keepnames class androidx.recyclerview.widget.RecyclerView
+# The text field of AppCompat's SearchView is a search input.
+-keepnames class androidx.appcompat.widget.SearchView$SearchAutoComplete
+# Pictures, which are never drawn or read for their pixels.
+-keepnames class androidx.vectordrawable.graphics.drawable.VectorDrawableCompat
+-keepnames class androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
+# AppCompat's wrapper drawable is opened to read the drawable inside it, by its getDrawable().
+-keepnames class androidx.appcompat.graphics.drawable.DrawableWrapperCompat
+-keepclassmembers class androidx.appcompat.graphics.drawable.DrawableWrapperCompat { android.graphics.drawable.Drawable getDrawable(); }
 # The keyboard type of a text field. The modifier is found by these field names.
 -keepclassmembers class androidx.compose.foundation.text.input.internal.CoreTextFieldSemanticsModifier { <fields>; }
 -keepclassmembers class androidx.compose.foundation.text.input.internal.TextFieldDecoratorModifier { <fields>; }

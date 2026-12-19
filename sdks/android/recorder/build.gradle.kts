@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.android.library)
-    // The recorder has no composable functions of its own. The plugin is here
-    // for the instrumented tests, which build small Compose screens to record.
+    // For the one composable the recorder has, RecordedWebView, and for the instrumented
+    // tests, which build small Compose screens to record.
     alias(libs.plugins.compose.compiler)
     // Publishes the artifact to Maven Central (decision 0025). Group, version and the
     // rest of the POM are in gradle.properties.
@@ -21,7 +21,7 @@ android {
     defaultConfig {
         minSdk = 24
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Keeps the Compose field names the recorder reads when an app shrinks its code.
+        // Keeps the names the recorder reads of Compose, AppCompat and Material when an app shrinks its code.
         consumerProguardFiles("consumer-rules.pro")
     }
 
@@ -45,8 +45,11 @@ mavenPublishing {
 }
 
 dependencies {
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.ui)
+    // Compose is read only in an app that has it (feature spec 007, rule 40): the recorder is
+    // built against it and does not bring it. AppCompat and Material are known by class name
+    // alone (rule 41), so they are not here at all.
+    compileOnly(platform(libs.androidx.compose.bom))
+    compileOnly(libs.androidx.compose.ui)
     // Flow is part of the public API (recordAsFlow). The Android artifact brings the main dispatcher.
     api(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
@@ -54,12 +57,19 @@ dependencies {
     implementation(libs.androidx.webkit)
 
     testImplementation(libs.junit)
+    // The unit tests build Compose's path commands.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.foundation)
     // Material 3 is what apps are built with; the tests record its components.
     androidTestImplementation(libs.androidx.compose.material3)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    // The Views the tests record: what apps are built with.
+    androidTestImplementation(libs.androidx.appcompat)
+    androidTestImplementation(libs.material)
+    androidTestImplementation(libs.androidx.recyclerview)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     debugImplementation(platform(libs.androidx.compose.bom))

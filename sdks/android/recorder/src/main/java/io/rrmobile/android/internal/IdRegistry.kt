@@ -13,6 +13,7 @@ internal class IdRegistry {
     private val imageIds = WeakHashMap<Any, Int>()
     private val drawingIds = WeakHashMap<Any, ArrayList<Int>>()
     private val lookIds = WeakHashMap<Any, Int>()
+    private val partIds = WeakHashMap<Any, IntArray>()
     private var next = ROOT_ID + 1
 
     /** [view] is an Android view or a Compose layout node; identity is what counts. */
@@ -38,6 +39,21 @@ internal class IdRegistry {
      * drawing: the control keeps the view's ID, and the image inside it has this one.
      */
     fun look(view: Any): Int = lookIds.getOrPut(view) { next++ }
+
+    /**
+     * One Android view can be recorded as several wireframes: the layers of its background, its
+     * text beside them, a drawable at each side of the text. This is the ID of the part in [slot],
+     * one of the numbers in [ViewSlots]; it stays the same for as long as the view exists.
+     */
+    fun part(view: Any, slot: Int): Int {
+        var list = partIds[view]
+        if (list == null || list.size <= slot) {
+            list = list?.copyOf(slot + 1) ?: IntArray(slot + 1)
+            partIds[view] = list
+        }
+        if (list[slot] == 0) list[slot] = next++
+        return list[slot]
+    }
 
     private fun nth(map: WeakHashMap<Any, ArrayList<Int>>, view: Any, index: Int): Int {
         val list = map.getOrPut(view) { ArrayList() }

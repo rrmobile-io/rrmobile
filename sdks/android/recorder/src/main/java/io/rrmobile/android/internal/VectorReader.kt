@@ -144,7 +144,7 @@ internal class VectorReader(private val styles: StyleReader, private val reflect
 
     companion object {
         /** Path data longer than this in all, clips included, leaves the drawing out. */
-        const val MAX_PATH_DATA = 10_000
+        const val MAX_PATH_DATA = PathData.MAX
 
         private const val EVEN_ODD = 1
         private const val CAP_ROUND = 1
@@ -213,24 +213,8 @@ internal class VectorReader(private val styles: StyleReader, private val reflect
             return out.toString()
         }
 
-        /** A number rounded to two decimal places, without a trailing zero or a fraction it does not need. */
-        fun number(out: StringBuilder, value: Float) {
-            if (value.isNaN() || value.isInfinite()) {
-                out.append('0')
-                return
-            }
-            var hundredths = Math.round(value * 100.0)
-            if (hundredths < 0) {
-                out.append('-')
-                hundredths = -hundredths
-            }
-            out.append(hundredths / 100)
-            val fraction = (hundredths % 100).toInt()
-            if (fraction != 0) {
-                out.append('.').append(fraction / 10)
-                if (fraction % 10 != 0) out.append(fraction % 10)
-            }
-        }
+        /** A number as path data writes it. */
+        fun number(out: StringBuilder, value: Float) = PathData.number(out, value)
 
         private fun round2(value: Float): Float = Math.round(value * 100f) / 100f
         private fun round3(value: Float): Float = Math.round(value * 1000f) / 1000f

@@ -184,7 +184,10 @@ internal object Differ {
                     if (!node.ignored) changes.inputs.add(InputChange(node.id, Json.write(value), false, isText = false, isSlider = true))
                 key == "checked" ->
                     if (!node.ignored) changes.inputs.add(InputChange(node.id, "", value == true, isText = false, isSlider = false))
-                key == "scrollX" || key == "scrollY" -> scrolled = true
+                // A scrolling wireframe that moved its content scrolled. A view that was none and
+                // has a scroll position now became one, which is a change to the view itself: an
+                // Android view is one from the first time it scrolls (feature spec 007, rule 31).
+                key == "scrollX" || key == "scrollY" -> if (old.containsKey(key)) scrolled = true else attribute(key, value)
                 key == "style" -> attribute("style", style(previous as? Map<*, *>, value as? Map<*, *>))
                 else -> attribute(key, value)
             }
@@ -192,7 +195,6 @@ internal object Differ {
         for (key in old.keys) {
             if (new.containsKey(key)) continue
             when (key) {
-                "scrollX", "scrollY" -> scrolled = true
                 "style" -> attribute("style", style(old[key] as? Map<*, *>, null))
                 // A property set to null is removed from the wireframe.
                 else -> attribute(key, null)

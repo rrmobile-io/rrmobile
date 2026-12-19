@@ -15,7 +15,6 @@ import android.view.ViewTreeObserver
 import android.view.Window
 import android.view.WindowInsets
 import android.webkit.WebView
-import androidx.compose.ui.geometry.Offset
 import io.rrmobile.android.Annotation
 import io.rrmobile.android.Event
 import io.rrmobile.android.RecordOptions
@@ -466,23 +465,21 @@ internal class Recorder(
         val windowId = ids.peek(window) ?: return IdRegistry.ROOT_ID
         val wireframe = root.children?.firstOrNull { it.id == windowId } ?: return IdRegistry.ROOT_ID
         return try {
-            under(wireframe, Offset(x, y)) ?: wireframe.id
+            val walker = walker ?: return wireframe.id
+            under(walker, wireframe, x, y) ?: wireframe.id
         } catch (_: Throwable) {
             // The view left between the reading and the touch.
             wireframe.id
         }
     }
 
-    /** The deepest wireframe inside [wireframe] that contains [point], looking at the frontmost child first. */
-    private fun under(wireframe: Wireframe, point: Offset): Int? {
+    /** The deepest wireframe inside [wireframe] that contains the point, looking at the frontmost child first. */
+    private fun under(walker: TreeWalker, wireframe: Wireframe, x: Float, y: Float): Int? {
         val children = wireframe.children ?: return null
         for (index in children.indices.reversed()) {
             val child = children[index]
-            val box = child.box
-            if (box == null || !box.isAttached) continue
-            val local = box.windowToLocal(point)
-            if (local.x < 0f || local.y < 0f || local.x >= box.size.width || local.y >= box.size.height) continue
-            return under(child, point) ?: child.id
+            if (!walker.contains(child.box, x, y)) continue
+            return under(walker, child, x, y) ?: child.id
         }
         return null
     }

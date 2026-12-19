@@ -1,0 +1,246 @@
+package io.rrmobile.android.internal
+
+import android.graphics.drawable.Drawable
+import android.view.View
+import android.webkit.WebView
+import io.rrmobile.android.InputKind
+
+/**
+ * How the views of some classes are recorded: a text, an input, an image, content with no
+ * structure.
+ *
+ * The walk ([TreeWalker]) records what every view has: its box, its background and foreground,
+ * the views inside it, and the privacy controls. A widget adds what a view of its classes shows
+ * between its background and the views inside it. The walk asks its widgets in order and takes
+ * the first that knows the view, so a widget for a class comes before the widget for a class it
+ * extends.
+ *
+ * To record a class in a way of its own, write a widget and add it to [TreeWalker.widgets].
+ */
+internal interface Widget {
+    /**
+     * Reads [view]. [wireframe] is the view's own wireframe: a `view` in the view's bounds, with
+     * its ID and identifier set. A widget that makes the view itself something else, such as a
+     * placeholder, changes [wireframe]: its type and its properties. What the view shows in a box
+     * of its own, such as a text inside padding, goes into the parts it returns. Null when this
+     * widget does not know the view.
+     *
+     * [reading] holds what the walk found out about this view, and is only good until [read]
+     * returns: the walk uses it again for the next view.
+     */
+    fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts?
+}
+
+/**
+ * What a view shows of its own, as wireframes placed in the view: `x` and `y` are measured from
+ * the view's top left corner, in points.
+ */
+internal class ViewParts {
+    /**
+     * The one thing the view shows, when it shows one: its text or its picture, in the box that
+     * is drawn in. When the view shows nothing else, this is recorded as the view itself, with
+     * the view's ID and identifier (feature spec 007, rule 7). Otherwise it is a part like any other.
+     */
+    var main: Wireframe? = null
+
+    /** Parts drawn before the views inside, from back to front: under [main]. */
+    var behind: ArrayList<Wireframe>? = null
+
+    /** Parts drawn over the views inside, from back to front. */
+    var over: ArrayList<Wireframe>? = null
+
+    /** The views inside are not recorded. */
+    var leaf = false
+
+    /** The view's own wireframe is all there is: no background, no parts, nothing inside. */
+    var whole = false
+
+    /**
+     * True when part of what the view shows could not be recorded. A view that then shows
+     * nothing at all is a placeholder (feature spec 007, rule 34).
+     */
+    var leftOut = false
+
+    fun behind(part: Wireframe) {
+        (behind ?: ArrayList<Wireframe>(2).also { behind = it }).add(part)
+    }
+
+    fun over(part: Wireframe) {
+        (over ?: ArrayList<Wireframe>(2).also { over = it }).add(part)
+    }
+}
+
+/**
+ * What the walk knows about the view it is reading, and the readers it shares with its widgets.
+ * One object serves every view: the fields about "this view" change as the walk moves on, so a
+ * widget reads them before it returns and keeps none of them.
+ */
+internal class ViewReading(
+    val ids: IdRegistry,
+    val density: Float,
+    private val rules: PrivacyRules,
+    val marks: ViewMarks,
+    val drawables: DrawableReader,
+    val texts: ViewTextReader,
+    val traits: ViewTraits,
+    /** The recorded web views this reading found, and whether each one is blocked. */
+    val webViews: MutableMap<WebView, Boolean>,
+) {
+    /** What holds for this view about masking: its own marker, or the nearest one around it. */
+    var scope = Wireframe.MASK_DEFAULT
+
+    /** The markers on this view itself: bits of [ViewMarks]. */
+    var markers = 0
+
+    /** What the selectors and keywords say about this view's identifier: bits of [PrivacyRules]. */
+    var flags = 0
+
+    var identifier: String? = null
+
+    private val pieces = ArrayList<Piece>(4)
+
+    /** Changes to the value of this view, when it is an input, are not recorded. */
+    val ignored: Boolean
+        get() = markers and ViewMarks.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0
+
+    /**
+     * Whether a text of this view is masked (specs/api/privacy.md, "Which control wins"). With
+     * [keywords] off, the keywords of the view's identifier do not count: a hint inside an input
+     * is a label, and the identifier names the input.
+     */
+    fun textMask(keywords: Boolean = true): Int = when {
+        scope != Wireframe.MASK_DEFAULT -> scope
+        keywords && flags and PrivacyRules.KEYWORD != 0 -> Wireframe.MASK_ALWAYS
+        else -> Wireframe.MASK_DEFAULT
+    }
+
+    /** Whether the value of this view, an input of [kind], is masked. */
+    fun inputMask(kind: InputKind?, password: Boolean): Int = when {
+        // Only an unmask marker on the password input itself unmasks it.
+        password -> if (markers and (ViewMarks.MASK or ViewMarks.UNMASK) == ViewMarks.UNMASK) Wireframe.MASK_NEVER else Wireframe.MASK_ALWAYS
+        scope != Wireframe.MASK_DEFAULT -> scope
+        rules.masksInput(kind) -> Wireframe.MASK_ALWAYS
+        else -> Wireframe.MASK_NEVER
+    }
+
+    /** Pixels to points, rounded to one decimal place. */
+    fun points(pixels: Float): Float = Math.round(pixels / density * 10f) / 10f
+
+    fun round1(value: Float): Float = Math.round(value * 10f) / 10f
+
+    /**
+     * A wireframe for a part of [view]: the rectangle, in the view's pixels, is its box. [slot]
+     * is the part's number in [ViewSlots], which gives it the same ID at every reading.
+     */
+    fun part(view: View, slot: Int, type: String, left: Float, top: Float, right: Float, bottom: Float): Wireframe {
+        val wireframe = Wireframe(ids.part(view, slot), type, points(left), points(top), points(right - left), points(bottom - top))
+        wireframe.box = ViewPart(view, left, top, right, bottom)
+        wireframe.ownerIdentifier = identifier
+        return wireframe
+    }
+
+    /** Gives [wireframe], a part of [view] that a reader placed in points, its box in pixels. */
+    fun box(view: View, wireframe: Wireframe) {
+        val left = wireframe.x * density
+        val top = wireframe.y * density
+        wireframe.box = ViewPart(view, left, top, left + wireframe.width * density, top + wireframe.height * density)
+    }
+
+    /**
+     * Reads [drawable] and adds what it shows to [out] as parts of [view], from back to front
+     * (feature spec 007, rules 11 to 14): a plain box as a `view` with its style, a drawing as an
+     * image with `vector`, and, with [pictures], a picture as an image with neither.
+     *
+     * The drawable's own space is moved by ([dx], [dy]) pixels and scaled by [scaleX] and [scaleY]
+     * to where the view draws it. The parts get the slots from [slot] on, at most [most] of them.
+     * True when the drawable drew something and nothing of it could be recorded.
+     */
+    fun drawable(view: View, drawable: Drawable, pictures: Boolean, slot: Int, most: Int, dx: Float, dy: Float, scaleX: Float, scaleY: Float, out: MutableList<Wireframe>): Boolean {
+        pieces.clear()
+        drawables.read(drawable, pieces, pictures)
+        for (index in 0 until minOf(pieces.size, most)) {
+            val piece = pieces[index]
+            val left = dx + piece.left * scaleX
+            val top = dy + piece.top * scaleY
+            val style = piece.style
+            val part = part(view, slot + index, if (style != null) Wireframe.TYPE_VIEW else Wireframe.TYPE_IMAGE, left, top, left + piece.width * scaleX, top + piece.height * scaleY)
+            if (style != null) {
+                part.style = if (scaleX == 1f) style else scaled(style, scaleX)
+            } else if (piece.vector != null) {
+                part.put("vector", piece.vector)
+                part.drawn = true
+                // The drawing is stretched to the box it is drawn in.
+                if (scaleX != scaleY) part.put("fit", "fill")
+            }
+            out.add(part)
+        }
+        pieces.clear()
+        return drawables.leftOut
+    }
+
+    /** The style of a box that the view draws larger or smaller than the drawable is. */
+    private fun scaled(style: MutableMap<String, Any?>, scale: Float): MutableMap<String, Any?> {
+        for (key in SIZES) {
+            when (val value = style[key]) {
+                is Float -> style[key] = Math.round(value * scale * 10f) / 10f
+                is List<*> -> style[key] = value.map { if (it is Float) Math.round(it * scale * 10f) / 10f else it }
+            }
+        }
+        return style
+    }
+
+    private companion object {
+        val SIZES = arrayOf("borderRadius", "borderWidth")
+    }
+}
+
+/**
+ * What a view's class says about it where the recorder must not depend on the class: a library's
+ * class is known by its name, up the classes it extends (feature spec 007, rule 41). The answer
+ * for a class never changes, so it is worked out once.
+ */
+internal class ViewTraits {
+    private val known = HashMap<Class<*>, Int>()
+
+    fun of(view: View): Int = known.getOrPut(view.javaClass) { read(view.javaClass) }
+
+    private fun read(type: Class<*>): Int {
+        var traits = 0
+        var current: Class<*>? = type
+        while (current != null && current != View::class.java) {
+            val name = current.name
+            when {
+                name == "android.widget.ScrollView" || name == "androidx.core.widget.NestedScrollView" -> traits = traits or SCROLLS_DOWN
+                name == "android.widget.HorizontalScrollView" -> traits = traits or SCROLLS_ACROSS
+                name == "androidx.recyclerview.widget.RecyclerView" || name == "android.widget.AbsListView" -> traits = traits or LAZY
+                name == "android.webkit.WebView" -> traits = traits or WEB
+                name == "androidx.camera.view.PreviewView" -> traits = traits or CAMERA
+                name.endsWith(".MapView") -> traits = traits or MAP
+                name == "android.view.SurfaceView" || name == "android.view.TextureView" -> traits = traits or VIDEO
+                name.endsWith("SearchView\$SearchAutoComplete") -> traits = traits or SEARCH
+            }
+            current = current.superclass
+        }
+        return traits
+    }
+
+    companion object {
+        /** Lays its content out whole and moves it up and down by its scroll position (rule 31). */
+        const val SCROLLS_DOWN = 1
+
+        /** The same, from side to side. */
+        const val SCROLLS_ACROSS = 2
+
+        /** Makes its items as they come into view (rule 32). */
+        const val LAZY = 4
+
+        /** Content with no structure (rule 33). */
+        const val WEB = 8
+        const val CAMERA = 16
+        const val MAP = 32
+        const val VIDEO = 64
+
+        /** The text field of a `SearchView` (rule 22). */
+        const val SEARCH = 128
+    }
+}

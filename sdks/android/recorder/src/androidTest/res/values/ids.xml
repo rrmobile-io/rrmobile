@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- IDs for views the tests make in code. -->
+    <item name="account_number" type="id" />
+</resources>

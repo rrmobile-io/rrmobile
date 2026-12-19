@@ -1,0 +1,42 @@
+package io.rrmobile.android.internal
+
+/**
+ * The parts one Android view can be recorded as, beside its own wireframe. Each part has a slot,
+ * and [IdRegistry.part] gives a slot of a view the same ID at every reading. A part that can be
+ * several wireframes, such as a background of layers, owns the slots from its number up to the
+ * next part's.
+ */
+internal object ViewSlots {
+    /** The layers of the background, from the back. */
+    const val BACKGROUND = 0
+
+    /** The layers of the foreground. */
+    const val FOREGROUND = 16
+
+    /** The text of a view that shows more than its text. */
+    const val TEXT = 32
+
+    /** The hint an input shows while it is empty. */
+    const val HINT = 33
+
+    /** What an image view shows, when the view shows more than that. */
+    const val IMAGE = 34
+
+    /** The drawables at the left, top, right and bottom of a text: [PER_SIDE] slots each. */
+    const val COMPOUND = 42
+    const val PER_SIDE = 4
+
+    /** The box of the padding, around children that are cut off at it (feature spec 007, rule 9). */
+    const val PADDING_BOX = 58
+
+    /** What the spans of a text show in place of letters, counted through the text: [MOST_INLINE] slots. */
+    const val INLINE = 64
+    const val MOST_INLINE = 64
+
+    /** The first slot that is free for a part these do not cover. */
+    const val FREE = 128
+
+    /** How many wireframes a background, a foreground or an image may be. More are left out. */
+    const val MOST_LAYERS = 16
+    const val MOST_IMAGE = 8
+}
