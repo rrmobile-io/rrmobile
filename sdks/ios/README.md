@@ -139,7 +139,9 @@ sdks/ios/scripts/test.sh
 sdks/ios/scripts/test.sh "iPhone 17 Pro"
 ```
 
-It shows each test as it starts and ends, with its time, stops a test that runs for 5 minutes, and prints the message of each failure again at the end.
+Each test should take less than 10 seconds. The script shows each test as it starts and ends, with its time, and stops a test that runs for a minute. At the end it lists the tests it skipped, the tests that took more than 10 seconds and the message of each failure.
+
+On GitHub Actions the web view tests that show a page are skipped, flagged with their reason: on the runner the first web views of a run stay blank for minutes, so those tests failed there and passed on a Mac. They run everywhere else. The three web view tests that need no page run on GitHub Actions too.
 
 The tests run in a simulator, because the recorder's read real UIKit views and SwiftUI screens, and watch one change. They pass on simulators with iOS 17.5, 18.5 and 26.5. Use the name of any simulator that is installed. The uploader's tests put a made-up recorder, network and clock behind it, and need no server.
 
