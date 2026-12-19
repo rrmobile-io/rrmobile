@@ -103,7 +103,11 @@ adb reverse tcp:4100 tcp:4100
 
 `adb reverse` makes the service reachable as `localhost` on the device. The emulator's usual address for the development machine, `10.0.2.2`, did not work from an app on Android 17: the connection timed out, though it worked from the device's shell and on Android 10.
 
-`MeasureTest` writes what recording costs on a busy screen to logcat under the tag `rrmobile-measure`.
+`MeasureTest` writes what recording costs on a busy screen to logcat under the tag `rrmobile-measure`. `ViewsMeasureTest` does the same for Android Views. Its loops take about nine minutes on an emulator, so it is skipped unless it is asked for:
+
+```sh
+./gradlew :recorder:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.measure=true -Pandroid.testInstrumentationRunnerArguments.class=io.rrmobile.android.ViewsMeasureTest
+```
 
 ## Release
 

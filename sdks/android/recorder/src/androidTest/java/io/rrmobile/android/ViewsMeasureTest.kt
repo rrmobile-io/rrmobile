@@ -17,6 +17,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import io.rrmobile.android.internal.Differ
 import io.rrmobile.android.internal.IdRegistry
 import io.rrmobile.android.internal.Masker
@@ -26,6 +27,8 @@ import io.rrmobile.android.internal.WindowRoots
 import io.rrmobile.android.internal.Wireframe
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -34,9 +37,17 @@ import org.junit.runner.RunWith
  * few hundred views with texts, pictures, backgrounds, controls and a list. It asserts little;
  * it writes its numbers to logcat under the tag `rrmobile-measure`. The test build is not
  * optimised, so the times are an upper bound for a release build.
+ *
+ * Its loops take minutes, so it runs only when it is asked for, with
+ * `-Pandroid.testInstrumentationRunnerArguments.measure=true`. Otherwise it is skipped.
  */
 @RunWith(AndroidJUnit4::class)
 class ViewsMeasureTest : ViewsRecorderTest() {
+    @Before
+    fun onlyWhenAskedFor() {
+        assumeTrue("No measure argument", InstrumentationRegistry.getArguments().getString("measure") == "true")
+    }
+
     private fun say(line: String) = Log.i("rrmobile-measure", "views: $line")
 
     private fun median(values: List<Double>) = values.sorted()[values.size / 2]
