@@ -1,0 +1,174 @@
+---
+title: "007: Android Views"
+description: The Android SDK records Android Views, the toolkit of XML layouts, as wireframes, in the same SDK and the same tree as Jetpack Compose, with markers and identifiers of their own.
+status: draft
+platforms: [android]
+---
+
+# 007: Android Views
+
+The rules of [Android Views](/features/007-android-views), whose page is for the people who use rrmobile. This spec is internal. Code and tests cite its rules as "feature spec 007, rule 3".
+
+## Purpose
+
+Most Android apps are built with Views: XML layouts, AppCompat and Material Components. Many others mix Views and Compose on one screen. Until now the Android SDK recorded Compose only, and a screen made of Views replayed empty. [Decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1) puts Views in v1, in the same SDK, and leaves three things to this spec: whether the recorder brings Compose into an app, how a view is marked, and what a view's identifier is. The React Native SDK will record through the same code.
+
+## Behavior
+
+### One tree
+
+1. The SDK MUST record every window of the app from its root view: each view becomes wireframes by the rules below, and the views inside it become their children.
+2. A Compose tree inside a view MUST be recorded in its place by the Compose rules ([Android](/platforms/android)), and an Android view inside Compose MUST be recorded in its place by these rules. A screen that mixes the two is one tree, and an `id` is unique across both.
+3. A marker or selector on a view MUST hold for a Compose tree inside it, and one on a composable for an Android view inside it, as it holds for any view inside ([Privacy](/api/privacy#which-control-wins)).
+4. Children are listed in the order the view draws them: the order of its children, changed by a drawing order of the view's own and by how far each child is raised.
+5. A view that is not visible (`INVISIBLE` or `GONE`), that is fully transparent or that takes no space MUST be left out together with everything inside it.
+6. The views that show nothing are left out as in Compose ([Views that show nothing](/platforms/android#views-that-show-nothing)): a view with no identifier and no children that paints nothing is left out, and a view with no identifier, no style and exactly one child gives way to that child. The root of each window, a view with an identifier and every view inside a control are always recorded.
+
+### The boxes of a view
+
+7. A view's box is its bounds. When a view shows one thing only, that thing is the view's wireframe: a text for a view that shows only letters, an image for a view that shows only a picture, a `view` with a style for a view that shows only a plain background. Otherwise the view is a `view` that holds what it shows, from back to front: its background, what it draws in code, its content and children, and its foreground.
+8. A view that is moved by `translationX` or `translationY` is recorded where it is drawn. Its turn and scale are a [`transform`](/format/wireframes#rotation-and-scale) around its pivot, its `alpha` is `opacity`, and the height it is raised to, `elevation` plus `translationZ`, is `elevation` when the view has an outline that casts a shadow.
+9. A view that cuts off what is inside it has `clip`: one that clips to its outline (`clipToOutline`), with the outline's corner radius as `borderRadius`, and one whose children reach outside its box while its parent clips them (`clipChildren`, the default). A view that clips its children to its padding (`clipToPadding`, the default) while they reach into the padding holds them in a `view` of the padding box that has `clip`.
+
+### Backgrounds and drawables
+
+10. What a drawable draws MUST be read without pixels, by running the drawable's drawing code into a canvas of the SDK's own that writes each call down and draws nothing ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 10). This holds for a view's background and foreground, and for every other drawable these rules name.
+11. A drawable that draws one rectangle, rounded rectangle or oval that fills its bounds, with at most one outline along the same edge, is recorded as style: `backgroundColor`, `borderRadius`, `borderWidth` and `borderColor`. A `GradientDrawable` filled with a linear or radial gradient is recorded with `backgroundGradient`.
+12. Any other drawable that draws shapes is recorded as a [drawing made in code](/feature-specs/003-drawings-made-in-code): an image with `vector`, in the bounds of the drawable.
+13. A drawable made of other drawables (a layer list, an inset, a state list, a ripple and the like) is read part by part, each in its own bounds: the state that is showing of a state list, and the layers of a ripple without its mask.
+14. A drawable that is a picture (a bitmap, a nine-patch, a vector drawable, an animated vector drawable) MUST NOT be read for its pixels. Android gives an app no path of a vector drawable. As a view's background or foreground such a picture is left out. Where it is what the view shows (rules 24 and 27) it is an image with no `src` and no `vector`.
+
+### Text
+
+15. A `TextView` is a text with the box its letters were laid out in, inside the view's padding. `text` is the text as shown: after the view's transformation, such as all caps, and cut as the device cut it ([Wireframes](/format/wireframes#text), rule 2), with the ellipsis among the letters.
+16. `lineBreaks` are where the device began each line. The text's style is the color, size, weight, slant, family, alignment, line height, letter spacing, underline, strike-through and shadow the view draws it with. The family is one of `sans-serif`, `serif`, `monospace` and `cursive` where the view's typeface is the system's font of that family, and is left out for any other font.
+17. Spans are recorded from the text's character styles. The text is cut where the styles change, and each piece that differs from the whole text is one span with what differs: color, background color, size, weight, slant, family, underline, strike-through and letter spacing. A piece under a `ClickableSpan` has `link`.
+18. A span that draws in place of letters (`ReplacementSpan`, such as `ImageSpan`) is an [inline box](/format/wireframes#inline-content) of the size the span takes, and its letters are one U+FFFC character. An `ImageSpan` holds an image of its drawable.
+19. A text's compound drawables (`drawableStart` and the others) are recorded where the view draws them, each by rules 11 to 14.
+20. A hint that shows because the text is empty is a text with the hint's color.
+
+### Inputs
+
+21. A `TextView` that is a text editor (`EditText` and its subclasses) is an `input`. `value` is what was typed, not the dots a password field shows, and is masked before it leaves the recorder ([Privacy](/api/privacy)). The input holds its hint and its compound drawables as children.
+22. The input kind is the first row that fits:
+
+    | Input kind | An editor with                                                                |
+    | ---------- | ----------------------------------------------------------------------------- |
+    | `select`   | No way to type: an input type of none, as in Material's exposed dropdown menu |
+    | `email`    | An email input type                                                           |
+    | `number`   | A number input type                                                           |
+    | `tel`      | A phone input type                                                            |
+    | `url`      | A URI input type                                                              |
+    | `search`   | The search action as its keyboard action, or a place inside a `SearchView`    |
+    | `textarea` | None of the above, and more than one line                                     |
+    | `text`     | None of the above, and a single line                                          |
+
+    An editor with a password input type (text, web, visible or number password) or a password transformation is a [password input](/api/privacy#password-inputs), whatever the table says, also while the user makes it visible.
+
+23. A `Spinner` is an `input` of kind `select` whose `value` is the text of the item it shows. The views of that item are not recorded.
+
+### Controls
+
+24. A control is found by its class:
+
+    | Wireframe  | A view that is                                                                                                     |
+    | ---------- | ------------------------------------------------------------------------------------------------------------------ |
+    | `switch`   | A `Switch`, a `SwitchCompat` or a subclass, such as `MaterialSwitch`                                               |
+    | `radio`    | A `RadioButton` or a subclass                                                                                      |
+    | `checkbox` | Any other `CompoundButton`, such as `CheckBox` and `ToggleButton`. A Material `Chip` only when it is checkable     |
+    | `slider`   | A `SeekBar` or another `AbsSeekBar` whose value the user can set, or Material's `Slider`                           |
+    | `progress` | Any other `ProgressBar`, and a `RatingBar` that only shows a rating. `shape` is `circular` when it is about square |
+
+25. A control holds what it shows ([feature spec 002](/feature-specs/002-controls-as-they-look)): its button, track and thumb drawables and what it draws in code, by rules 10 to 14. A control with a label, such as a `CheckBox` with a text, stays a `view` that holds the control, in the box of its button drawable, and the text. When any part of what a control shows cannot be recorded, such as a thumb that is a vector drawable, the control holds nothing, and the replay draws a control of its own.
+26. A progress indicator keeps a still frame, as in Compose ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)). A view that is not enabled has `disabled`.
+
+### Images
+
+27. An `ImageView` is an image. Its box is where the picture is drawn: the place its scale type puts the drawable, inside the view's padding, with `fit: "fill"`. When the picture is larger than the view shows, the box is the part the view shows and `fit` is `cover`.
+28. `src` is the URL the [image URL marker](#markers-and-identifiers) gives. With no marker, a drawable that draws shapes is recorded by rules 11 and 12, and a picture is an image with no `src` and no `vector`.
+
+### Drawing in code
+
+29. A view's own drawing code (`onDraw`) MUST be run into the SDK's canvas and recorded as a [drawing made in code](/feature-specs/003-drawings-made-in-code), behind the view's children, for every view whose class has drawing code of its own, except a `TextView` and an `ImageView`, whose content rules 15 to 28 read. That covers Material's `Slider` and progress indicators, the dividers a `RecyclerView` draws for its items, and an app's custom views.
+30. Text drawn in code is left out ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 6), with two exceptions that Material draws itself: the label of a `TextInputLayout` and the title of a `CollapsingToolbarLayout` are recorded as texts, where and as large as the library draws them. They are masked like any other text. The line under a filled `TextInputLayout` and the scrim of a `CollapsingToolbarLayout` are recorded as well.
+
+### Scrolling
+
+31. A view that moves its content by its scroll position (`ScrollView`, `HorizontalScrollView`, `NestedScrollView`, and any view whose `scrollX` or `scrollY` is not 0) is a [scrolling wireframe](/format/wireframes#scrolling) with that position.
+32. A view that makes its items as they come into view (`RecyclerView`, `ListView`, `GridView`, `ViewPager2`) is an ordinary `view` with `clip`. Its items come, move and go as UI changes.
+
+### Content with no structure
+
+33. A `SurfaceView` or a `TextureView` is a placeholder labelled `video`. A view of a class named `MapView` is one labelled `map`, CameraX's `PreviewView` one labelled `camera`, and a `WebView` whose pages are not recorded one labelled `web`. Nothing inside them is recorded. A recorded `WebView` is a [`web`](/format/wireframes#web) wireframe ([feature spec 004](/feature-specs/004-web-views)).
+34. A view whose drawing has nothing recordable left, and that shows nothing else, is a placeholder labelled `drawing` ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 7).
+
+### Markers and identifiers
+
+35. Each of the four [privacy controls](/api/privacy) has a marker for a view, set in one of three ways that mean the same:
+    - in Kotlin or Java: `view.rrBlock()`, `view.rrIgnore()`, `view.rrMask()`, `view.rrUnmask()`. Each takes `false` to take the marker off again;
+    - in XML, as a word of the view's tag: `android:tag="rr-block"`, `rr-ignore`, `rr-mask` or `rr-unmask`. A tag may hold several words, separated by spaces;
+    - in XML, as a keyed tag inside the view: `<tag android:id="@id/rr_block" android:value="true" />`, and `rr_ignore`, `rr_mask`, `rr_unmask`. A value of `false` is no marker.
+36. `view.rrImageUrl(url)` is the image URL marker of an `ImageView`. A `null` takes it off.
+37. A view's identifier is the name of its `android:id` in the app's resources, such as `account_number` for `@+id/account_number`. An ID of the platform itself, such as `android:id/content`, and an ID with no name are no identifier.
+38. `view.rrIdentifier(name)`, or the keyed tag `@id/rr_identifier` in XML, gives a view an identifier that wins over its `android:id`.
+39. A view that Android marks as sensitive (`View.setContentSensitivity` with `CONTENT_SENSITIVITY_SENSITIVE`, Android 15 and newer) is masked as if it carried `rrMask()`. `rrUnmask()` on the same view wins.
+
+### The recorder and Compose
+
+40. The recorder MUST NOT bring Compose into an app that has none: its published artifact does not depend on Compose. It reads Compose only when the app has it, and finds that out once, when recording starts.
+41. The recorder MUST NOT depend on AppCompat or Material Components either. It knows their classes by name and reads them only in an app that has them.
+42. A shrunk app is recorded like an unshrunk one: the recorder's artifact carries the keep rules for what it reads of AppCompat and Material by name.
+
+## Format and API
+
+- The [wireframe format](/format/wireframes) does not change.
+- [Android](/platforms/android): the markers and the identifier of a view, the tables of inputs and controls, and what Views do not give.
+- [Privacy](/api/privacy): unchanged. Its markers, identifiers and the toolkit's own mark are defined for Views on the Android page.
+- The record options do not change, and neither does [rrweb parity](/api/rrweb-parity): the markers are the ones it already lists.
+
+## Errors and edge cases
+
+- Drawing code that fails when the SDK runs it is skipped, and the view is recorded without that drawing. Recording goes on.
+- A view that is recycled, such as an item of a `RecyclerView` that shows another row, keeps its `id`: it is the same view.
+- A text or drawable that changes while nothing else does is found at the next reading, as in Compose ([How the UI is observed](/platforms/android#how-the-ui-is-observed)).
+- A dialog, a popup window and a menu are windows of their own, recorded like any other. The dimming behind a dialog is drawn by the system and is not recorded.
+- A shape filled with a gradient that is not a `GradientDrawable`'s is recorded with no fill: Android does not say which colors a shader has.
+- A `RangeSlider` is recorded as its drawing, not as sliders: moving a thumb is a UI change.
+- A paragraph style, such as a bullet, a quote line or an indent, is not recorded. The text is.
+- A text that scrolls inside its view, such as a long line in a single-line editor, is recorded from its start.
+
+## Out of scope
+
+- The paths of a vector drawable. Android keeps them from apps, so an icon in a View is an empty image box. Whether such an icon is recorded with its pixels, as on iOS, is the project owner's decision ([decision 0023](/architecture/decisions/0023-small-one-color-pictures-on-ios), rule 6).
+- A module that reads an image's URL from an image library's views. The marker works with any library.
+- What is drawn in a view's overlay, such as a Material badge, and what a view draws over its children in code, such as the selected tab's line in a `TabLayout` or an edge glow.
+- A picture background, such as the nine-patch line under an AppCompat `EditText`.
+- The name of a font that is not one of the four families.
+- Fragments as screen names. A screen's name is the activity's, or the one `setScreenName` gives.
+- Touches on a popup window, as in Compose.
+
+## Acceptance checks
+
+Each check maps to a conformance scenario.
+
+- [ ] Given a `LinearLayout` with a `TextView` and a `Button`, the SDK emits a `view` holding a `text` with the label's text, color and size, and a `view` with the button's background color and corner radius that holds its text.
+- [ ] Given a `TextView` with an `android:id` of `account_number`, the SDK emits a text with `identifier: "account_number"`, and the built-in keywords mask it.
+- [ ] Given `view.rrIdentifier("total")`, the wireframe has `identifier: "total"` whatever its `android:id`.
+- [ ] Given `android:tag="rr-block"` on a layout, the SDK emits a placeholder labelled `blocked` of its size and nothing inside it.
+- [ ] Given a keyed tag `rr_mask` on a layout, every text and input value inside it is masked, and `view.rrUnmask()` on a view inside it records that view's text as it is.
+- [ ] Given an `EditText` with a password input type, the SDK emits an `input` with `inputType: "password"` whose value is masked, also with `maskAllInputs` off.
+- [ ] Given an `EditText` with an email input type, typing emits input events with the masked value, and `view.rrIgnore()` stops them.
+- [ ] Given a `CheckBox` with a label, the SDK emits a `view` holding a `checkbox` and a `text`, and a tap emits an input event with `checked`.
+- [ ] Given a `SeekBar`, the SDK emits a `slider` with its `value`, `min` and `max`. Given Material's `Slider`, the slider holds the drawing of its track and thumb.
+- [ ] Given a `ProgressBar` that shows no amount, the SDK emits a `progress` with no `value`, and after its first second sends no change while it turns.
+- [ ] Given an `ImageView` with a center-crop scale type and the image URL marker, the SDK emits an image with `src` and `fit: "cover"`.
+- [ ] Given an `ImageView` that shows a vector drawable, the SDK emits an image with no `src` and no `vector`.
+- [ ] Given a view whose background is a shape with a solid color, a corner radius and a stroke, the SDK emits a `view` with `backgroundColor`, `borderRadius`, `borderWidth` and `borderColor`.
+- [ ] Given a `ScrollView`, the SDK emits a scrolling wireframe, and scrolling emits scroll events and no UI change.
+- [ ] Given a `RecyclerView`, the SDK emits a `view` with `clip` whose items are added, moved and removed as UI changes when it scrolls, and the dividers it draws for its items are a drawing.
+- [ ] Given a custom view that draws a chart in `onDraw`, the SDK emits an image with the chart's `vector`.
+- [ ] Given a `ComposeView` inside a layout, its composables are recorded in its place, inside the wireframe of the layout. Given an `AndroidView` with a `TextView` inside Compose, the text is recorded in its place.
+- [ ] Given `rrMask()` on a layout that holds a `ComposeView`, the texts of its composables are masked.
+- [ ] Given a `TextInputLayout` with a label, the SDK emits the label as a text, in the field when the field is empty and above it when it is not.
+- [ ] Given an app that has no Compose, the recorder starts and records its Views.
+- [ ] Given a release build shrunk by R8, the recording is the same as the unshrunk build's.

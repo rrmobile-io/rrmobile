@@ -1,0 +1,76 @@
+---
+title: Android Views
+description: The Android SDK records screens built with Android Views (XML layouts, AppCompat and Material Components), alone or mixed with Jetpack Compose.
+status: draft
+platforms: [android]
+---
+
+# Android Views
+
+A replay shows the screens an Android app builds with Views: XML layouts, AppCompat and Material Components. A screen that mixes Views and Compose replays as one screen. The app adds nothing for it: the same recorder records both.
+
+## How it works
+
+1. **The recorder walks every window from its root view.** Each view becomes a wireframe with its place and size, and the views inside it become its children.
+2. **A view is recorded by what it is.** A `TextView` is a text with its letters, lines and style. An `EditText` is an input. A `CheckBox`, a switch, a `SeekBar` and a `ProgressBar` are controls. An `ImageView` is an image. A `ScrollView` scrolls in the replay, and a `RecyclerView` shows the items it has made.
+3. **Backgrounds are read from their drawing code.** The recorder runs a drawable's drawing code into a canvas of its own that draws nothing and writes each call down. A plain shape becomes a background color, a border and a corner radius. Anything else becomes a [drawing](/features/003-drawings-made-in-code).
+4. **A view's own drawing code is recorded the same way:** a custom view's `onDraw`, Material's slider, the dividers of a list.
+5. **Compose inside Views, and Views inside Compose, are recorded in their place.** A `ComposeView` in a layout and an `AndroidView` in a composable are part of the same tree.
+
+No pixels are read at any step.
+
+## Set it up
+
+Nothing: start the recorder as on any Android app ([Android](/platforms/android)). An app that has no Compose gets none from the recorder.
+
+To mark a view for [privacy](/api/privacy), use Kotlin, Java or XML:
+
+```kotlin
+accountMap.rrBlock()
+cardNumber.rrMask()
+city.rrUnmask()
+searchField.rrIgnore()
+```
+
+```xml
+<TextView
+    android:id="@+id/card_number"
+    android:tag="rr-mask" />
+
+<FrameLayout android:id="@+id/account_map">
+    <tag android:id="@id/rr_block" android:value="true" />
+</FrameLayout>
+```
+
+A view's identifier, which selectors and keywords are matched against, is the name of its `android:id`: `card_number` above. `view.rrIdentifier("name")` gives it another one.
+
+The recorder never reads pixels, so it cannot know the address of a network image. Tell it:
+
+```kotlin
+photo.rrImageUrl(product.imageUrl)
+```
+
+## What a replay shows
+
+- Layouts, texts with their spans and line breaks, buttons, cards, bars and lists, in the app's colors and shapes.
+- Inputs with their kind and their value, masked by default. A password input is always masked.
+- Checkboxes, radio buttons, switches, sliders and progress indicators as controls. Material's slider and progress indicators look as they did on the device.
+- Dialogs, bottom sheets, menus and popups, each a window of its own.
+- Custom views and charts as their drawing, without text they draw in code.
+- The label of Material's text field and the title of a collapsing toolbar.
+
+## Privacy
+
+- The four controls work as everywhere: block, ignore, mask and unmask, by marker or by selector.
+- A marker on a view holds for the composables inside it, and a marker on a composable for the Android views inside it.
+- A view that Android marks as sensitive (`setContentSensitivity`, Android 15 and newer) is masked.
+
+## Limits
+
+- An icon that is a vector drawable is an empty box. Android does not let an app read a vector drawable's paths.
+- A picture that is bundled in the app, such as a PNG, is an empty image box, as in Compose. So is a picture background, such as the line under an AppCompat `EditText`.
+- A control whose parts are pictures, such as most checkboxes and switches, is drawn by the replay itself, in the right place and state.
+- Text that a view draws in code is left out.
+- What a view draws over its children in code, such as the line under the selected tab of a `TabLayout`, and what sits in a view's overlay, such as a badge, are not recorded.
+- The dimming behind a dialog is not recorded.
+- A font that is not one of the system's families replays in the default font.
