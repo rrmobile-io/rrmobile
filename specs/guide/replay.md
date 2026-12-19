@@ -9,8 +9,14 @@ order: 1
 
 A recording is a list of events in rrmobile's wireframe format. To watch it, the converter turns the events into rrweb events, and rrweb's own player plays them.
 
+The converter is a TypeScript library with no dependencies, for the browser and Node. It is the npm package `@rrmobile/converter`:
+
+```sh
+npm install @rrmobile/converter
+```
+
 ::: warning Pending
-The converter is a TypeScript library with no dependencies, for the browser and Node, planned as one npm package. It is not published yet. Its name is pending, with `@rrmobile/converter` as the working name, and until then it is used from source in `sdks/converter`.
+The converter's first version, 0.1.0, is to be published to npm. Until then, use it from source in `sdks/converter` in a copy of the repo.
 :::
 
 ## Where recordings go
