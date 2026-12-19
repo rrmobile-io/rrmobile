@@ -22,7 +22,7 @@ If a task depends on one of these, stop and ask the project owner. When a questi
 
 ## Project
 
-6. Package names for the iOS, Flutter and React Native SDKs. The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)), and the Android SDK's names are chosen ([decision 0025](/architecture/decisions/0025-android-names-and-maven-central)). The others, such as the iOS SDK's working names `RRMobile` and `RRMobileUploader`, are chosen before each SDK's first release.
+6. Package names for the Flutter and React Native SDKs. The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)), and the names of the Android SDK ([decision 0025](/architecture/decisions/0025-android-names-and-maven-central)) and the iOS SDK ([decision 0026](/architecture/decisions/0026-ios-names-and-releases)) are chosen. The others are chosen before each SDK's first release.
 
 ## API
 

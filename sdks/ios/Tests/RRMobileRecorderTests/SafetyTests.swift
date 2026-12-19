@@ -1,6 +1,6 @@
 import UIKit
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// Values an app can hand the SDK that must not stop the app (specs/principles.md).
 @MainActor

@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// The markers and the identifier on SwiftUI views (specs/platforms/ios.md#markers).
 @MainActor

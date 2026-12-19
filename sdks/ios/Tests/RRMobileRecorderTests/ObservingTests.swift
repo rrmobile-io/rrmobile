@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 private final class Model: ObservableObject {
     @Published var title = "First"

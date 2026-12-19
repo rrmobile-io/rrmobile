@@ -1,5 +1,5 @@
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 final class PrivacyTests: XCTestCase {
     private func text(_ text: String, identifier: String? = nil) -> Node {

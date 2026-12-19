@@ -11,7 +11,7 @@
 		5A0000000000000000000083 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000085 /* Lottie */; };
 		5A0000000000000000000086 /* DGCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000088 /* DGCharts */; };
 		5A0000000000000000000089 /* GoogleMaps in Frameworks */ = {isa = PBXBuildFile; productRef = 5A000000000000000000008B /* GoogleMaps */; };
-		5A000000000000000000008C /* RRMobile in Frameworks */ = {isa = PBXBuildFile; productRef = 5A000000000000000000008E /* RRMobile */; };
+		5A000000000000000000008C /* RRMobileRecorder in Frameworks */ = {isa = PBXBuildFile; productRef = 5A000000000000000000008E /* RRMobileRecorder */; };
 		5A000000000000000000008F /* RRMobileUploader in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000090 /* RRMobileUploader */; };
 /* End PBXBuildFile section */
 
@@ -38,7 +38,7 @@
 				5A0000000000000000000083 /* Lottie in Frameworks */,
 				5A0000000000000000000086 /* DGCharts in Frameworks */,
 				5A0000000000000000000089 /* GoogleMaps in Frameworks */,
-				5A000000000000000000008C /* RRMobile in Frameworks */,
+				5A000000000000000000008C /* RRMobileRecorder in Frameworks */,
 				5A000000000000000000008F /* RRMobileUploader in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -88,7 +88,7 @@
 				5A0000000000000000000085 /* Lottie */,
 				5A0000000000000000000088 /* DGCharts */,
 				5A000000000000000000008B /* GoogleMaps */,
-				5A000000000000000000008E /* RRMobile */,
+				5A000000000000000000008E /* RRMobileRecorder */,
 				5A0000000000000000000090 /* RRMobileUploader */,
 			);
 			productName = RRMobileSwiftUI;
@@ -406,10 +406,10 @@
 			package = 5A000000000000000000008A /* XCRemoteSwiftPackageReference "ios-maps-sdk" */;
 			productName = GoogleMaps;
 		};
-		5A000000000000000000008E /* RRMobile */ = {
+		5A000000000000000000008E /* RRMobileRecorder */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 5A000000000000000000008D /* XCLocalSwiftPackageReference "../.." */;
-			productName = RRMobile;
+			productName = RRMobileRecorder;
 		};
 		5A0000000000000000000090 /* RRMobileUploader */ = {
 			isa = XCSwiftPackageProductDependency;

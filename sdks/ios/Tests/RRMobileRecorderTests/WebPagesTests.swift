@@ -1,5 +1,5 @@
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// The parts of web view recording that need no web view: the list of origins, the options a page
 /// takes, and the image addresses in a page's events (feature 004).

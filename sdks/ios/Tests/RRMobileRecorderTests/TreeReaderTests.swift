@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// Reads real UIKit views, and a SwiftUI view in a window, the way a recording does.
 @MainActor

@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// A text that SwiftUI hands to its renderer as a drawing, such as a text over a material, is read from
 /// what the drawing says about itself (specs/platforms/ios.md#text, rules 10 to 15).

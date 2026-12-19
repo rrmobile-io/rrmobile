@@ -1,5 +1,5 @@
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// Record plugins (specs/api/plugins.md) and the events as an async sequence
 /// (specs/platforms/ios.md#events-as-an-async-sequence).

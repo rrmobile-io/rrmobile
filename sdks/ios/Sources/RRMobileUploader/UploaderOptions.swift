@@ -1,5 +1,5 @@
 import Foundation
-import RRMobile
+import RRMobileRecorder
 
 /// A value of a recording's metadata: a string, a number or a boolean (specs/api/uploader.md#addmeta-and-addpageviewmeta).
 public enum MetaValue: Sendable, Equatable, ExpressibleByStringLiteral, ExpressibleByIntegerLiteral,

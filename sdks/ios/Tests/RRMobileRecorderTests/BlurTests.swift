@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import RRMobile
+@testable import RRMobileRecorder
 
 /// Blur (specs/features/006-blur.md): a view that blurs what is behind it, and a view that is drawn blurred.
 @MainActor

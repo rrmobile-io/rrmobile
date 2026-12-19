@@ -1,0 +1,86 @@
+# Builds the iOS SDK's XCFrameworks when a plain version tag such as 0.1.0 is pushed, and creates that
+# tag's GitHub release with them (decision 0026). The tag must name the version the SDK declares, in
+# RRMobile.version and in the uploader's copy, and point at a commit on main.
+#
+# Swift Package Manager reads the tag itself, as soon as it is pushed: this workflow cannot stop or take
+# back a release. The tests pass on main (ios-tests) before a tag is pushed, and a tag is never moved.
+#
+# The job holds no secret but GitHub's own token, which may write releases. Each action is pinned to the
+# commit of a release, named in the comment beside it, and no build state is restored from an earlier run.
+name: ios-release
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release
+  # Let a release that has started finish.
+  cancel-in-progress: false
+
+env:
+  # The Xcode the frameworks are built with. An app needs this Xcode or a later one to use them.
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
+jobs:
+  release:
+    name: Build the XCFrameworks and the GitHub release
+    # A copy of the repo does not release.
+    if: github.repository == 'rrmobile-io/rrmobile'
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      # To create the release and attach the frameworks.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, to check that the tagged commit is on main.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the tag
+        # GITHUB_REF_NAME and GITHUB_SHA are read from the environment, never
+        # written into the script with ${{ }}.
+        run: |
+          recorder="$(sed -n 's/.*public static let version = "\(.*\)".*/\1/p' sdks/ios/Sources/RRMobileRecorder/RRMobile.swift)"
+          uploader="$(sed -n 's/.*static let version = "\(.*\)".*/\1/p' sdks/ios/Sources/RRMobileUploader/Internal/Uploader.swift)"
+          if [ "$GITHUB_REF_NAME" != "$recorder" ] || [ "$GITHUB_REF_NAME" != "$uploader" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match the SDK's version: $recorder in RRMobile.swift, $uploader in Uploader.swift."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tag $GITHUB_REF_NAME points at a commit that is not on main."
+            exit 1
+          fi
+      - run: xcodebuild -version
+      - run: sdks/ios/scripts/test.sh
+      - run: sdks/ios/scripts/build-xcframeworks.sh "$RUNNER_TEMP/xcframeworks"
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir="$RUNNER_TEMP/xcframeworks"
+          notes="$RUNNER_TEMP/notes.md"
+          {
+            echo "The iOS SDK, version $GITHUB_REF_NAME."
+            echo
+            echo "Add the package \`https://github.com/rrmobile-io/rrmobile\` with Swift Package Manager, or use the two XCFrameworks below. \`RRMobileUploader\` needs \`RRMobileRecorder\`."
+            echo
+            echo "Built with $(xcodebuild -version | head -n 1). An app needs that Xcode or a later one to use the XCFrameworks."
+            echo
+            echo "SHA-256 checksums:"
+            echo
+            echo '```'
+            cat "$dir/checksums.txt"
+            echo '```'
+          } > "$notes"
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "iOS $GITHUB_REF_NAME" \
+            --notes-file "$notes" \
+            "$dir/RRMobileRecorder.xcframework.zip" \
+            "$dir/RRMobileUploader.xcframework.zip"
