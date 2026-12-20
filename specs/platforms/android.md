@@ -225,7 +225,7 @@ Views are the toolkit of XML layouts: the platform's widgets, AppCompat and Mate
 
 A background, a foreground, a compound drawable of a text and the parts of a control are drawables. The SDK reads one by running its drawing code into a canvas of its own that writes each call down and draws nothing ([Drawings made in code](/features/003-drawings-made-in-code)).
 
-1. A drawable that draws one rectangle, rounded rectangle or oval that fills its bounds, with at most one outline along the same edge, is style: `backgroundColor`, `borderRadius`, `borderWidth`, `borderColor`. A `GradientDrawable` filled with a linear or radial gradient is `backgroundGradient`.
+1. A drawable that draws one rectangle, rounded rectangle or oval that fills its bounds, with at most one outline along the same edge, is style: `backgroundColor`, `borderRadius`, `borderWidth`, `borderColor`. A `GradientDrawable` filled with a linear or radial gradient is `backgroundGradient`, and so is a box of another drawable whose paint has a gradient shader, where Android lets the shader be read ([Gradients of a shader](#gradients-of-a-shader)).
 2. Any other drawable that draws shapes is an image with [`vector`](/format/wireframes#drawings), in the drawable's bounds.
 3. A drawable made of others (a layer list, an inset, a state list, a ripple) is read part by part: the state that is showing of a state list, the layers of a ripple without its mask.
 4. A tint that fills a shape with one color (`SRC_IN` or `SRC_ATOP`) is recorded as that color.
@@ -238,11 +238,20 @@ A background, a foreground, a compound drawable of a text and the parts of a con
 #### Text of a view
 
 1. A `TextView` is a text in the box its letters were laid out in. `text` is the text as shown, after a transformation such as all caps and with the ellipsis the device put in. `lineBreaks` are where the device began each line.
-2. Its style is the color, size, weight, slant, family, alignment, line height, letter spacing, underline, strike-through and shadow the view draws with.
-3. Spans come from the text's character styles (`CharacterStyle`), whatever their class: the text is cut where they change, and each piece that differs from the whole is a span with what differs. A piece under a `ClickableSpan` has `link`.
+2. Its style is the color, size, weight, slant, family, alignment, line height, letter spacing, underline, strike-through and shadow the view draws with. Letters that a linear or radial gradient shader on the view's paint fills are `colorGradient`, where Android lets the shader be read ([Gradients of a shader](#gradients-of-a-shader)).
+3. Spans come from the text's character styles (`CharacterStyle`), whatever their class: the text is cut where they change, and each piece that differs from the whole is a span with what differs. A piece under a `ClickableSpan` has `link`. A piece whose style gives the paint a gradient shader has the gradient's first color.
 4. A span that draws in place of letters (`ReplacementSpan`, such as `ImageSpan`) is an [inline box](/format/wireframes#inline-content).
 5. Compound drawables are recorded where the view draws them. A hint that shows because the text is empty is a text in the hint's color.
-6. A text with a paragraph style that places, aligns or spaces its lines (a `LeadingMarginSpan` such as `BulletSpan`, `QuoteSpan` or `LeadingMarginSpan.Standard`, an `AlignmentSpan` or a `LineHeightSpan`) is a `view` in the box of its letters that holds a text for each paragraph, where the layout put its lines, with its own alignment and line height. A paragraph whose first lines start at another place than the rest is two texts. The dot of a `BulletSpan` and the stripe of a `QuoteSpan` are `view`s in their color, where Android draws them. A margin span of any other class takes its room, and what it draws is not recorded. Every paragraph is masked as the whole text would be.
+6. A `CheckedTextView` is a text, not a control. Its check mark is an image over the text, where the view draws it: at its end, inside the padding, placed up and down by its gravity. The platform's marks are small vector drawables in one color, recorded with their PNG, and checking a row is a UI change with the new mark.
+7. A text with a paragraph style that places, aligns or spaces its lines (a `LeadingMarginSpan` such as `BulletSpan`, `QuoteSpan` or `LeadingMarginSpan.Standard`, an `AlignmentSpan` or a `LineHeightSpan`) is a `view` in the box of its letters that holds a text for each paragraph, where the layout put its lines, with its own alignment and line height. A paragraph whose first lines start at another place than the rest is two texts. The dot of a `BulletSpan` and the stripe of a `QuoteSpan` are `view`s in their color, where Android draws them. A margin span of any other class takes its room, and what it draws is not recorded. Every paragraph is masked as the whole text would be.
+
+#### Gradients of a shader
+
+Android has no getter for the colors of a paint's shader. The SDK reads those of a `LinearGradient` and a `RadialGradient` from the shader's private fields, by name, as each Android version lays them out, and its matrix from `Shader.getLocalMatrix`.
+
+1. Up to Android 9 the fields can be read, and the gradient is recorded: on the letters of a text as `colorGradient`, on a plain box as `backgroundGradient`, and on a path of a drawing as the gradient's first color.
+2. From Android 10 on, Android keeps a shader's colors in a field it hides from every app, and the SDK does not get around that: no shader is read. A text keeps the color of its text, and a shape filled with such a gradient is recorded with no fill. Nothing is reported.
+3. A `SweepGradient`, a `BitmapShader` and a `ComposeShader` are not read. A radial gradient that starts from a circle of its own or from another point is recorded as its first color. A gradient that repeats past its ends is recorded as one that does not.
 
 #### Inputs of a view
 
@@ -344,7 +353,7 @@ searchField.rrIgnore()
 - The paths of a vector drawable. Android keeps them from apps. A small one in one color is recorded with its pixels ([Drawables](#drawables), rule 6); any other vector icon in a View is an image box with nothing in it.
 - A picture as a background, such as a nine-patch.
 - What a view draws over its children in code, such as the line under the selected tab of a `TabLayout`, and what is drawn in a view's overlay, such as a Material badge.
-- The colors of a gradient that is not a `GradientDrawable`'s.
+- The colors of a gradient shader on a paint, from Android 10 on ([Gradients of a shader](#gradients-of-a-shader)). A `GradientDrawable` says its own.
 - The dimming behind a dialog, which the system draws.
 - What an app's own paragraph span draws beside a text (its room is recorded), a tab stop and a line background.
 - Superscript and subscript letters are recorded at their size, on the line.
