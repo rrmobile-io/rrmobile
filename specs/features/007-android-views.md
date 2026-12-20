@@ -74,6 +74,7 @@ photo.rrImageUrl(product.imageUrl)
 - A picture that is bundled in the app, such as a PNG, is an empty image box, as in Compose. So is a picture background, such as the line under an AppCompat `EditText`.
 - A control with a part that cannot be recorded, such as a switch whose thumb is a picture in several colors, is drawn by the replay itself, in the right place and state.
 - Text that a view draws in code is left out.
+- A gradient that an app's code puts on the letters of a text, or on a shape it draws, replays as one color on Android 10 and newer. Android does not let an app read such a gradient's colors there. A gradient of a shape drawable is recorded on every version.
 - What an app's own paragraph span draws beside a text is left out; the room it takes is kept. Superscript and subscript letters replay at their size, on the line.
 - What a view draws over its children in code, such as the line under the selected tab of a `TabLayout`, and what sits in a view's overlay, such as a badge, are not recorded.
 - The dimming behind a dialog is not recorded.
