@@ -73,7 +73,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 ## Controls
 
 1. A control becomes a `<div>` with the wireframe's position, size and box style. The `<div>` holds the control element first, filling the box, and then the wireframe's children. A control whose children come and go in UI changes stays the same element.
-2. A control with no children shows the control element, with the converter's own look. A control with children does not show it (`opacity: 0`): the children show what the device showed.
+2. A control with no children shows the control element, with the converter's own look. A `disabled` one looks disabled: the browser dims a disabled checkbox, radio button and slider of its own, and the converter draws a disabled switch at 38% opacity, as Material and iOS dim one. A control with children does not show it (`opacity: 0`): the children show what the device showed.
 3. Input events go to the control element, so its state follows the recording. Touches go to the `<div>`.
 4. A `progress` with `shape: circular`, no `value` and children turns steadily around the middle of its box, once every 1.5 seconds, as the device turns it ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)).
 
@@ -94,10 +94,11 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 4. A text with no `lineBreaks` and a taller box wraps inside its box.
 5. Each span becomes a `<span>` around its part of the text, with the span's style. Where spans overlap, the converter splits them so the elements nest properly.
 6. A span with `link` is drawn as a link and does not lead anywhere.
-7. The converter does not fit a line to the width it had on the device. A line in a wider font is wider in the replay. A text the device ended with an ellipsis is shown as it was recorded, ellipsis included; the converter adds none. A text with `clip` is cut off at the edges of its box.
+7. The converter does not fit a line to the width it had on the device. A line in a wider font is wider in the replay. A text the device ended with an ellipsis is shown as it was recorded, ellipsis included; the converter adds none. A text with `clip` is cut off at the top and bottom of its box, and a little past its left and right: a twentieth of the box's width, and at most half the font size. The device put its letters inside the box, and the replay's font can draw a line a little wider, which would otherwise lose its last letter.
 8. An [inline box](/format/wireframes#inline-content) becomes a `<span>` in place of its character, with `display: inline-block`, the box's width and height, and `position: relative`. Its children are placed in it as in a view.
 9. `verticalAlign` becomes `vertical-align`: `baseline`, `top` and `bottom` as they are, `textTop` as `text-top`, `textBottom` as `text-bottom`, and `center` and `textCenter` as `middle`.
 10. When `inline` changes, the converter writes the text's content again.
+11. A browser does not stretch a line that ends at a line break, so a justified text whose lines are known is written one line to a block. Every line but the last of a paragraph is stretched to the width of the box (`text-align-last: justify`), as the device stretched it. A paragraph ends at a newline in `text` and at the end of the text. An empty line keeps its height.
 
 ## Drawings
 
@@ -138,7 +139,7 @@ A recorded web page arrives in rrweb's own events ([Web pages](/format/events#we
 | `opacity`                    | `opacity`                                                                                                                                                                                                                         |
 | `borderWidth`, `borderColor` | `border`, with `box-sizing: border-box`                                                                                                                                                                                           |
 | `borderRadius`               | `border-radius`                                                                                                                                                                                                                   |
-| `clip`                       | `overflow: hidden`                                                                                                                                                                                                                |
+| `clip`                       | `overflow: hidden`. On a text, `clip-path: inset()`, which cuts a little past the sides. See [Text](#text)                                                                                                                        |
 | `backgroundGradient`         | `background-image` with `linear-gradient` or `radial-gradient`                                                                                                                                                                    |
 | `shadow`                     | `box-shadow`                                                                                                                                                                                                                      |
 | `elevation`                  | A `box-shadow` the converter chooses for that height                                                                                                                                                                              |

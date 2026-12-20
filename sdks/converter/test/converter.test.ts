@@ -230,10 +230,30 @@ describe('wireframe types', () => {
     expect(style(one({ id: 2, type: 'text', ...box, text: 'x', style: { textShadow: { color: 'url(x)', blur: 2 } } }))).not.toContain('text-shadow')
   })
 
-  it('text: one that the device cut at the edge of its box is cut there', () => {
+  it('text: one that the device cut at the edge of its box is cut there, a little past the sides', () => {
     const long = 'The court sneaker returns in full-grain leather'
-    expect(style(one({ id: 2, type: 'text', ...box, height: 20, text: long, style: { clip: true } }))).toContain('overflow: hidden')
-    expect(style(one({ id: 2, type: 'text', ...box, height: 20, text: long }))).not.toContain('overflow')
+    const cut = style(one({ id: 2, type: 'text', ...box, height: 20, text: long, style: { clip: true } }))
+    // At the top and bottom, and 5% of the width, at most half an em, past the left and right: the replay's font can be a little wider.
+    expect(cut).toContain('clip-path: inset(0 max(-5%, -0.5em))')
+    expect(cut).not.toContain('overflow')
+    expect(style(one({ id: 2, type: 'text', ...box, height: 20, text: long }))).not.toMatch(/overflow|clip-path/)
+    // Rounded corners stay rounded.
+    expect(style(one({ id: 2, type: 'text', ...box, text: long, style: { clip: true, borderRadius: [4, 4, 0, 0] } }))).toContain(
+      'clip-path: inset(0 max(-5%, -0.5em) round 4px 4px 0px 0px)',
+    )
+    // A view is cut at its edges.
+    expect(style(one({ id: 2, type: 'view', ...box, style: { clip: true } }))).toContain('overflow: hidden')
+  })
+
+  it('text: a chip label that the replay draws a little wider than the device keeps its last letter', () => {
+    // A Material chip on Android 17: the label's box is the room the chip has, and the recorder sets
+    // `clip` because the label is laid out in a box a pixel wider. The replay's Roboto draws
+    // "No marker" 69.7 wide, where the device drew it in 68.
+    const chip = style(
+      one({ id: 2, type: 'text', x: 32, y: 15.6, width: 68, height: 16.4, style: { fontWeight: 500, lineHeight: 16.4, letterSpacing: 0.5, clip: true }, text: 'No marker', lineBreaks: [] }),
+    )
+    const [, percent, em] = /inset\(0 max\(-([\d.]+)%, -([\d.]+)em\)\)/.exec(chip) ?? []
+    expect(Math.min((68 * Number(percent)) / 100, 14 * Number(em))).toBeGreaterThan(69.7 - 68)
   })
 
   it('scrolling view: cuts its children off and carries its scroll position', () => {
@@ -348,6 +368,41 @@ describe('wireframe types', () => {
     expect(out).not.toContain('body.rrm-root, .rrm-text, .rrm-control { font-family')
   })
 
+  it('text: a justified text stretches every line but the last of a paragraph', () => {
+    const text = one({
+      id: 2,
+      type: 'text',
+      x: 0,
+      y: 0,
+      width: 120,
+      height: 96,
+      style: { textAlign: 'justify' },
+      text: 'The court sneaker returns\nin leather.\n\nMade by hand.',
+      lineBreaks: [10, 26, 38, 39],
+      spans: [{ start: 4, end: 17, style: { fontWeight: 700 } }],
+    })
+    expect(text.attributes.class).toBe('rrm rrm-text rrm-lines')
+    expect(style(text)).toContain('text-align: justify')
+    const lines = text.childNodes as ElementNode[]
+    expect(lines.map((line) => line.attributes.class)).toEqual(['rrm-line rrm-justify', 'rrm-line', 'rrm-line', 'rrm-line', 'rrm-line'])
+    const content = (node: SerializedNode): string =>
+      node.type === 3 ? node.textContent : node.type === 2 && node.tagName === 'br' ? '<br>' : node.type === 2 ? node.childNodes.map(content).join('') : ''
+    // The space and the newline at the end of a line are not drawn, so a stretched line ends at its last letter.
+    expect(lines.map(content)).toEqual(['The court', 'sneaker returns', 'in leather.', '<br>', 'Made by hand.'])
+    // A span that runs over a line break is cut in two, one part in each line.
+    expect(JSON.stringify(lines[0])).toContain('font-weight: 700')
+    expect(JSON.stringify(lines[1])).toContain('font-weight: 700')
+    expect(styleSheet).toContain('.rrm-line { display: block; }')
+    expect(styleSheet).toContain('.rrm-justify { text-align-last: justify; }')
+  })
+
+  it('text: a justified text whose lines are not known, or that has one line, is written as before', () => {
+    const wraps = one({ id: 2, type: 'text', x: 0, y: 0, width: 120, height: 96, style: { textAlign: 'justify' }, text: 'Several words that wrap' })
+    expect(wraps.childNodes[0]).toMatchObject({ type: 3, textContent: 'Several words that wrap' })
+    const single = one({ id: 2, type: 'text', ...box, style: { textAlign: 'justify' }, text: 'One line', lineBreaks: [] })
+    expect(single.childNodes[0]).toMatchObject({ type: 3, textContent: 'One line' })
+  })
+
   it('text: a line break that is already a newline is not doubled', () => {
     const text = one({ id: 2, type: 'text', ...box, text: 'a\nb', lineBreaks: [2] })
     expect(text.childNodes[0]).toMatchObject({ textContent: 'a\nb' })
@@ -430,6 +485,19 @@ describe('wireframe types', () => {
       attributes: { value: 0.4 },
     })
     expect(widget({ id: 2, type: 'progress', ...box, shape: 'circular' }).attributes).not.toHaveProperty('value')
+  })
+
+  it('controls: a disabled switch with no children is dimmed, and follows a change of disabled', () => {
+    const converter = new Converter()
+    const [, full] = converter.convertAll([meta(), snapshot([{ id: 2, type: 'switch', ...box, checked: true, disabled: true }])])
+    const [control] = element((full?.data as { node: SerializedNode }).node, 2).childNodes as ElementNode[]
+    expect(control?.attributes).toMatchObject({ class: 'rrm-widget rrm-switch', disabled: true })
+    // The converter draws the switch itself; the browser does not dim an element with no appearance of its own.
+    expect(styleSheet).toContain('.rrm-switch:disabled:only-child { opacity: 0.38; }')
+    // A switch that holds what the device drew is not dimmed again: its children show the device's colors.
+    expect(styleSheet).not.toMatch(/\.rrm-switch:disabled[^:]/)
+    const [enabled] = converter.convert(change({ attributes: [{ id: 2, attributes: { disabled: null } }] }))
+    expect((enabled?.data as RrwebMutationData).attributes).toEqual([{ id: control?.id, attributes: { disabled: null } }])
   })
 
   it('controls: the box takes the style and holds the children after the form element', () => {

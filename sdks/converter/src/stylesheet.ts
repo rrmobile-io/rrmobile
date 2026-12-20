@@ -6,6 +6,11 @@
 // (specs/format/rrweb-mapping.md#web-views). A round progress indicator that shows no
 // amount and holds what the device drew turns (specs/format/rrweb-mapping.md#controls):
 // the individual `rotate` property adds to the box's own `transform`.
+// Each line of a justified text is a block, and a line that is not the last of
+// its paragraph is stretched to the box (specs/format/rrweb-mapping.md#text).
+// A disabled switch is dimmed as Material and iOS dim one; the browser already
+// dims a disabled checkbox, radio button and slider of its own
+// (specs/format/rrweb-mapping.md#controls).
 
 import { familyCss } from './style.ts'
 import type { FontTable } from './style.ts'
@@ -17,6 +22,8 @@ body.rrm-root { position: relative; margin: 0; padding: 0; overflow: hidden; box
 .rrm { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0 solid #000000; }
 .rrm-text { font: 400 14px/normal sans-serif; color: #000000; text-align: left; white-space: pre-wrap; overflow-wrap: break-word; }
 .rrm-text.rrm-lines { white-space: pre; overflow-wrap: normal; }
+.rrm-line { display: block; }
+.rrm-justify { text-align-last: justify; }
 .rrm-link { text-decoration: underline; }
 .rrm-control { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: inherit; outline: 0; background: transparent; resize: none; -webkit-appearance: none; appearance: none; font: 400 14px/normal sans-serif; color: #000000; text-align: left; }
 .rrm-control:disabled { opacity: 1; }
@@ -33,6 +40,7 @@ body.rrm-root { position: relative; margin: 0; padding: 0; overflow: hidden; box
 .rrm-switch::before { content: ""; position: absolute; top: 12%; left: 6%; height: 76%; aspect-ratio: 1; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 .rrm-switch:checked { background: #3b82f6; }
 .rrm-switch:checked::before { left: auto; right: 6%; }
+.rrm-switch:disabled:only-child { opacity: 0.38; }
 .rrm-slider { accent-color: #3b82f6; }
 .rrm-progress { accent-color: #3b82f6; }
 .rrm-progress-circular { -webkit-appearance: none; appearance: none; border: 3px solid rgba(127, 127, 127, 0.3); border-top-color: #3b82f6; border-radius: 50%; background: transparent; }

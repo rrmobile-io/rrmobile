@@ -145,29 +145,66 @@ function isOneLine(wireframe: Wireframe): boolean {
  * The nodes inside a text element. Spans may overlap, so the text is cut at
  * every span edge and each piece gets the style of all spans over it, later
  * spans winning. That way the elements always nest.
+ *
+ * A justified text whose lines are known is written one line to an element, so
+ * that every line but the last of a paragraph can be stretched to the box, as
+ * the device stretched it (specs/format/rrweb-mapping.md#text). A browser does
+ * not stretch a line that ends at a line break of its own.
  */
 function textInner(wireframe: Wireframe, fonts: FontTable): { inner: InnerSpec[]; linesKnown: boolean } {
   const text = typeof wireframe.text === 'string' ? wireframe.text : ''
   if (!text) return { inner: [], linesKnown: false }
+  // A list, even an empty one, says the SDK read the lines: the text breaks at its offsets and nowhere else.
+  const linesKnown = Array.isArray(wireframe.lineBreaks)
   const breaks = validBreaks(wireframe.lineBreaks, text.length)
   const spans = validSpans(wireframe.spans, text.length)
   const boxes = validInline(wireframe.inline, text)
-  const edges = new Set<number>([0, text.length])
+  if (!linesKnown || !breaks.length || wireframe.style?.textAlign !== 'justify') {
+    return { inner: textPieces(text, 0, text.length, breaks, spans, boxes, fonts), linesKnown }
+  }
+  const starts = [0, ...breaks]
+  const inner = starts.map((start, index): InnerSpec => {
+    const next = starts[index + 1] ?? text.length
+    const endsParagraph = next === text.length || text[next - 1] === '\n'
+    let end = next
+    // The newline, or the space the device broke at, is not drawn: a stretched line ends at its last letter.
+    if (end > start && (text[end - 1] === '\n' || (next < text.length && text[end - 1] === ' '))) end -= 1
+    if (end > start && text[end - 1] === '\r') end -= 1
+    const children = textPieces(text, start, end, [], spans, boxes, fonts)
+    // An empty line keeps its height.
+    if (!children.length) children.push({ kind: 'element', tagName: 'br', attributes: {}, children: [] })
+    return { kind: 'element', tagName: 'span', attributes: { class: endsParagraph ? 'rrm-line' : 'rrm-line rrm-justify' }, children }
+  })
+  return { inner, linesKnown }
+}
+
+/** The nodes for the text from `from` to `to`, with a newline wherever one of `breaks` falls. */
+function textPieces(
+  text: string,
+  from: number,
+  to: number,
+  breaks: number[],
+  spans: TextSpan[],
+  boxes: Map<number, InlineBox>,
+  fonts: FontTable,
+): InnerSpec[] {
+  const edges = new Set<number>([from, to])
+  const inside = (offset: number) => offset > from && offset < to
   for (const span of spans) {
-    edges.add(span.start)
-    edges.add(span.end)
+    if (inside(span.start)) edges.add(span.start)
+    if (inside(span.end)) edges.add(span.end)
   }
   for (const offset of boxes.keys()) {
-    edges.add(offset)
-    edges.add(offset + 1)
+    if (inside(offset)) edges.add(offset)
+    if (inside(offset + 1)) edges.add(offset + 1)
   }
   const points = [...edges].sort((a, b) => a - b)
   const inner: InnerSpec[] = []
   for (let i = 0; i + 1 < points.length; i++) {
-    const from = points[i] as number
-    const to = points[i + 1] as number
-    const piece = withBreaks(text, from, to, breaks)
-    const box = to === from + 1 ? boxes.get(from) : undefined
+    const start = points[i] as number
+    const end = points[i + 1] as number
+    const piece = withBreaks(text, start, end, breaks)
+    const box = end === start + 1 ? boxes.get(start) : undefined
     if (box) {
       // A line that begins with the box.
       if (piece.startsWith('\n')) {
@@ -178,7 +215,7 @@ function textInner(wireframe: Wireframe, fonts: FontTable): { inner: InnerSpec[]
       inner.push(inlineBox(box, fonts))
       continue
     }
-    const over = spans.filter((span) => span.start <= from && span.end >= to)
+    const over = spans.filter((span) => span.start <= start && span.end >= end)
     if (!over.length) {
       const last = inner[inner.length - 1]
       if (last?.kind === 'text') last.text += piece
@@ -192,8 +229,7 @@ function textInner(wireframe: Wireframe, fonts: FontTable): { inner: InnerSpec[]
     if (declarations) attributes.style = declarations
     inner.push({ kind: 'element', tagName: 'span', attributes, children: [{ kind: 'text', text: piece }] })
   }
-  // A list, even an empty one, says the SDK read the lines: the text breaks at its offsets and nowhere else.
-  return { inner, linesKnown: Array.isArray(wireframe.lineBreaks) }
+  return inner
 }
 
 // ------------------------------------------------------------ controls -----
