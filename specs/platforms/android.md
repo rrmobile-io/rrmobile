@@ -336,6 +336,8 @@ searchField.rrIgnore()
 1. `android:tag` may hold several words, separated by spaces. A keyed tag with the value `false` is no marker.
 2. Each function takes `false` to take its marker off again. That takes off what code or a keyed tag set; a word in `android:tag` stays.
 3. From Java the functions are static methods of `RRViews`.
+4. Ignore, by marker or by `ignoreSelector`, holds for a view that takes input: an editor, a `Spinner`, a view that can be checked (`Checkable`: a check box, a radio button, a switch, a toggle button, a chip, a `CheckedTextView`, a checkable Material button or card), a bar the user can set, any of Material's sliders, `RangeSlider` included, and a `NumberPicker`, `DatePicker`, `TimePicker` or `CalendarView`, each one input with everything inside it. Ignore on the editor of a Material `TextInputLayout` holds for the whole field, whose label, counter, icons and messages change with what is typed. On any other view it has no effect.
+5. Once an ignored input is recorded, everything it was recorded with stays as it was until the next full snapshot ([Ignore](/api/privacy#ignore), rule 5): its value, its track, thumb and marks, its texts and what is inside it. Its place and size follow the view, and focus is still recorded.
 
 #### Identifier of a view
 
@@ -378,6 +380,8 @@ TextField(query, onQueryChange, Modifier.rrIgnore())
 | `rrUnmask()` | Unmask  |
 
 The names follow rrweb's class names `rr-block`, `rr-ignore` and `rr-mask`.
+
+`rrIgnore()` on a text field or a control keeps everything recorded of it, what is inside it included, as it was until the next full snapshot ([Ignore](/api/privacy#ignore), rule 5).
 
 ### Inputs
 

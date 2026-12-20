@@ -170,11 +170,25 @@ internal class TreeWalker(
         // What a view of this class shows. The reading is shared with every view, so it is
         // filled in here and not looked at again once the views inside have been read.
         val trait = traits.of(view)
+        val ignores = (markers and ViewMarks.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0) && Inputs.takesInput(view, trait) ||
+            trait and ViewTraits.TEXT_FIELD != 0 && Inputs.fieldIgnored(view, marks, rules)
         reading.scope = scope
         reading.markers = markers
         reading.flags = flags
         reading.identifier = identifier
         reading.trait = trait
+        val recorded = content(view, wireframe, trait, scope, identifier, alpha, window) ?: return null
+        // An ignored input keeps the look it was recorded with, all of it, what is inside it
+        // included (specs/api/privacy.md, "Ignore"): the pipeline holds it as it was until the
+        // next full snapshot ([Ignored]).
+        if (ignores) recorded.ignored = true
+        return recorded
+    }
+
+    /** What [view] shows, and the views inside it: the rest of [view], for a view that is recorded. */
+    private fun content(view: View, wireframe: Wireframe, trait: Int, scope: Int, identifier: String?, alpha: Float, window: Boolean): Wireframe? {
+        val width = view.width
+        val height = view.height
         var parts: ViewParts? = null
         for (widget in widgets) {
             parts = widget.read(view, wireframe, reading)

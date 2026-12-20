@@ -64,7 +64,8 @@ internal class Pipeline(
      */
     fun update(root: Wireframe, timestamp: Long, toolkit: String) {
         val old = tree ?: return
-        val node = masker.node(root)
+        // An ignored input stays as it was recorded until the next full snapshot.
+        val node = Ignored.freeze(old, masker.node(root))
         val changes = Differ.diff(old, node)
         tree = node
         ids = changes.ids

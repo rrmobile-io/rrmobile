@@ -64,6 +64,7 @@ photo.rrImageUrl(product.imageUrl)
 ## Privacy
 
 - The four controls work as everywhere: block, ignore, mask and unmask, by marker or by selector.
+- Ignore works on every view that takes input: editors, spinners, check boxes, switches, chips, sliders, rating bars and pickers. An ignored input replays as it looked when it was first recorded, its thumb, marks and texts included, until the next full snapshot. Ignore on the editor of a Material text field holds for the whole field, label and counter included.
 - A marker on a view holds for the composables inside it, and a marker on a composable for the Android views inside it.
 - A view that Android marks as sensitive (`setContentSensitivity`, Android 15 and newer) is masked.
 - A custom view's drawing is recorded as its shapes. Block a view that draws something private, such as a signature pad.

@@ -214,3 +214,95 @@ internal object Differ {
         return changed
     }
 }
+
+/**
+ * Keeps an ignored input as it was recorded (specs/api/privacy.md, "Ignore"). Changes to the value
+ * of an ignored input are not recorded, and its value shows in more than its `value`: a slider's
+ * thumb sits where the value puts it, a switch's thumb and a check box's mark change with it, a
+ * toggle button's text and background do, a hint goes when something is typed. So an ignored
+ * wireframe that was in the last tree keeps everything it was recorded with, inside it included,
+ * and takes only its new place and size, and the focus of what is inside it. A full snapshot
+ * records it as it is then. It knows nothing about Android, so it is tested on the JVM.
+ */
+internal object Ignored {
+    private val PLACE = arrayOf("x", "y", "width", "height")
+
+    /** [new], with each ignored wireframe that [old] has, of the same type, as it is in [old]. */
+    fun freeze(old: Node, new: Node): Node {
+        val was = HashMap<Int, Node>()
+        collect(old, was)
+        if (was.isEmpty()) return new
+        val keep = HashMap<Int, Node>()
+        val elsewhere = HashSet<Int>()
+        scan(new, was, keep, elsewhere)
+        if (keep.isEmpty()) return new
+        return rebuild(new, keep, elsewhere)
+    }
+
+    private fun collect(node: Node, into: HashMap<Int, Node>) {
+        if (node.ignored) into[node.id] = node
+        for (child in node.children) collect(child, into)
+    }
+
+    /**
+     * Finds the wireframes of [node] that are kept as they were, and the IDs of every other
+     * wireframe of the new tree: a part kept from before must not stand beside one of those.
+     */
+    private fun scan(node: Node, was: HashMap<Int, Node>, keep: HashMap<Int, Node>, elsewhere: HashSet<Int>) {
+        val before = was[node.id]
+        if (node.ignored && before != null && before.type == node.type) {
+            keep[node.id] = before
+            return
+        }
+        elsewhere.add(node.id)
+        for (child in node.children) scan(child, was, keep, elsewhere)
+    }
+
+    private fun rebuild(node: Node, keep: HashMap<Int, Node>, elsewhere: HashSet<Int>): Node {
+        keep[node.id]?.let { return kept(node, it, elsewhere) }
+        var children: ArrayList<Node>? = null
+        for ((index, child) in node.children.withIndex()) {
+            val next = rebuild(child, keep, elsewhere)
+            if (next !== child) (children ?: ArrayList(node.children).also { children = it })[index] = next
+        }
+        return if (children == null) node else Node(node.id, node.type, node.props, children!!, node.ignored, node.focused)
+    }
+
+    /** [before] in the place of [now], with the focus of what is inside [now]. */
+    private fun kept(now: Node, before: Node, elsewhere: HashSet<Int>): Node {
+        val props = LinkedHashMap(before.props)
+        for (key in PLACE) {
+            val value = now.props[key]
+            if (value != null) props[key] = value else props.remove(key)
+        }
+        val focused = HashMap<Int, Boolean>()
+        focus(now, focused)
+        val children = before.children.mapNotNull { child -> if (anyIn(child, elsewhere)) null else refocus(child, focused) }
+        return Node(now.id, now.type, props, children, true, now.focused)
+    }
+
+    private fun focus(node: Node, into: HashMap<Int, Boolean>) {
+        for (child in node.children) {
+            if (child.focused) into[child.id] = true
+            focus(child, into)
+        }
+    }
+
+    /** [node] with the focus the new reading gives each wireframe in it. */
+    private fun refocus(node: Node, focused: HashMap<Int, Boolean>): Node {
+        val now = focused[node.id] == true
+        var children: ArrayList<Node>? = null
+        for ((index, child) in node.children.withIndex()) {
+            val next = refocus(child, focused)
+            if (next !== child) (children ?: ArrayList(node.children).also { children = it })[index] = next
+        }
+        if (now == node.focused && children == null) return node
+        return Node(node.id, node.type, node.props, children ?: node.children, node.ignored, now)
+    }
+
+    private fun anyIn(node: Node, ids: HashSet<Int>): Boolean {
+        if (node.id in ids) return true
+        for (child in node.children) if (anyIn(child, ids)) return true
+        return false
+    }
+}

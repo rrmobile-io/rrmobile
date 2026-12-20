@@ -103,7 +103,8 @@ abstract class RecorderTest {
     /**
      * The strongest check there is on incremental events: takes a full snapshot now, and expects
      * the snapshot before it, with every event since applied the way a player applies them, to
-     * be the same tree. [unrecorded] are the IDs of ignored inputs, whose changes are not events.
+     * be the same tree. [unrecorded] are the IDs of ignored inputs, whose changes are not events:
+     * each is taken from the new snapshot, with everything inside it.
      */
     protected fun assertReplayMatches(name: String, unrecorded: Set<Any?> = emptySet()) {
         settle()
@@ -116,7 +117,7 @@ abstract class RecorderTest {
         val replay = Replay(all[from].data["node"] as Map<*, *>)
         for (event in now.subList(from + 1, now.size - 1)) replay.apply(event)
         for (wireframe in flatten(expected)) {
-            if (wireframe["id"] in unrecorded) replay.wireframe(wireframe["id"])["value"] = wireframe["value"]
+            if (wireframe["id"] in unrecorded) replay.replace(wireframe)
         }
         val want = canonical(expected)
         val got = canonical(replay.root)
@@ -155,6 +156,15 @@ abstract class RecorderTest {
             map["children"] = children(source).map { copy(it) }.toMutableList()
             if (byId.put(map["id"], map) != null) throw AssertionError("Wireframe ${map["id"]} is in the tree twice")
             return map
+        }
+
+        /** Makes the wireframe with the ID of [source] the same as [source], inside it too. */
+        fun replace(source: Map<*, *>) {
+            val target = wireframe(source["id"])
+            kids(target).forEach { forget(it) }
+            target.clear()
+            for ((key, value) in source) if (key != "children") target[key.toString()] = if (value is Map<*, *>) LinkedHashMap(value) else value
+            target["children"] = children(source).map { copy(it) }.toMutableList()
         }
 
         private fun forget(wireframe: MutableMap<String, Any?>) {

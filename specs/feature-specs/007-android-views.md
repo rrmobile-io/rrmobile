@@ -119,6 +119,9 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
     - in Kotlin or Java: `view.rrBlock()`, `view.rrIgnore()`, `view.rrMask()`, `view.rrUnmask()`. Each takes `false` to take off again what code or a keyed tag set; a word in `android:tag` stays a marker;
     - in XML, as a word of the view's tag: `android:tag="rr-block"`, `rr-ignore`, `rr-mask` or `rr-unmask`. A tag may hold several words, separated by spaces;
     - in XML, as a keyed tag inside the view: `<tag android:id="@id/rr_block" android:value="true" />`, and `rr_ignore`, `rr_mask`, `rr_unmask`. A value of `false` is no marker.
+
+    Ignore, by marker or by `ignoreSelector`, holds for a view that takes input: an editor, a `Spinner`, a view that can be checked (`Checkable`, which a `CompoundButton`, a `Chip`, a `CheckedTextView` and Material's checkable button and card are), a bar the user can set, any of Material's sliders (`BaseSlider`, so `RangeSlider` too), and a `NumberPicker`, `DatePicker`, `TimePicker` or `CalendarView`, each one input with everything inside it. Ignore on the editor of a Material `TextInputLayout` holds for the whole field: its label, counter, icons and messages change with what is typed. Once such a view is recorded, its wireframe and everything inside it stay as they were until the next full snapshot, apart from their place and size and the focus ([Privacy](/api/privacy#ignore), rule 5): a value shows in the drawables, the drawing code and the texts the recorder reads too.
+
 36. `view.rrImageUrl(url)` is the image URL marker of an `ImageView`. A `null` takes it off.
 37. A view's identifier is the name of its `android:id` in the app's resources, such as `account_number` for `@+id/account_number`. An ID that a library brings into the app's resources is such a name too, such as AppCompat's `search_src_text`. An ID of the platform itself, such as `android:id/content`, and an ID with no name are no identifier.
 38. `view.rrIdentifier(name)`, or the keyed tag `@id/rr_identifier` in XML, gives a view an identifier that wins over its `android:id`.
@@ -153,7 +156,7 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 - A text or drawable that changes while nothing else does is found at the next reading, as in Compose ([How the UI is observed](/platforms/android#how-the-ui-is-observed)).
 - A dialog, a popup window and a menu are windows of their own, recorded like any other. The dimming behind a dialog is drawn by the system and is not recorded.
 - A shader's gradient is read only up to Android 9 (rule 43). From Android 10 on, a text whose letters a shader fills keeps the color of its text, a span the color it would have, and a shape filled with a gradient that is not a `GradientDrawable`'s is recorded with no fill. A gradient that repeats or mirrors itself past its ends is recorded as one that does not.
-- A `RangeSlider` is recorded as its drawing, not as sliders: moving a thumb is a UI change.
+- A `RangeSlider` is recorded as its drawing, not as sliders: moving a thumb is a UI change. An ignored one keeps the drawing it was first recorded with (rule 35).
 - What an app's own paragraph span draws beside a text is not recorded; the room it takes is. A tab stop (`TabStopSpan`) and a line background (`LineBackgroundSpan`) are not recorded either: tabs replay at the replay's own stops.
 - Superscript and subscript letters (`SuperscriptSpan`, `SubscriptSpan`, `<sup>` and `<sub>` in HTML) are recorded at their size, on the line: a span has no place in the format for a shift of the baseline.
 - A paragraph with a `LineHeightSpan` replays its letters in the middle of each line. Android may put them lower in the line, as `LineHeightSpan.Standard` does.
@@ -183,6 +186,7 @@ Each check maps to a conformance scenario.
 - [ ] Given a keyed tag `rr_mask` on a layout, every text and input value inside it is masked, and `view.rrUnmask()` on a view inside it records that view's text as it is.
 - [ ] Given an `EditText` with a password input type, the SDK emits an `input` with `inputType: "password"` whose value is masked, also with `maskAllInputs` off.
 - [ ] Given an `EditText` with an email input type, typing emits input events with the masked value, and `view.rrIgnore()` stops them.
+- [ ] Given `rrIgnore()` on a `SeekBar`, a Material `Slider`, a `RangeSlider`, a `Switch`, a `MaterialSwitch`, a `CheckBox`, a `ToggleButton`, a checkable `Chip`, a `CheckedTextView`, a `Spinner`, a `NumberPicker` and the editor of a `TextInputLayout`, changing each of them emits nothing about it, not in its drawables, its drawing or its texts, while the same views with no marker emit the change.
 - [ ] Given a `CheckBox` with a label, the SDK emits a `view` holding a `checkbox` and a `text`, and a tap emits an input event with `checked`.
 - [ ] Given a `CheckedTextView` with `?android:attr/listChoiceIndicatorMultiple` as its check mark, the SDK emits a `view` holding the text and an image with the mark's PNG at the view's end, and checking it emits a UI change with the PNG of the checked mark.
 - [ ] Given a `TextView` whose paint has a `LinearGradient` on Android 9 or older, the SDK emits a text with `colorGradient`: the shader's colors, places and ends. On Android 10 or newer it emits the text in its text color, and reports nothing.
