@@ -14,13 +14,13 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
   android: {
     facts: [
       { label: 'Language', value: 'Kotlin' },
-      { label: 'Records', value: 'Jetpack Compose' },
-      { label: 'Also in v1', value: 'Android Views' },
+      { label: 'Records', value: 'Jetpack Compose and Android Views' },
       { label: 'Runs on', value: 'Android 7 (API 24) and up' },
       { label: 'Compose tested', value: '1.10, 1.12 and 1.13' },
     ],
     records: [
       'Every view on a Compose screen, in draw order: its position, size, background, border and shape.',
+      'Screens built with Android Views and XML layouts, AppCompat and Material Components included, alone or mixed with Compose.',
       'Text with its font, size, weight, color and line breaks.',
       'Icons and vector drawings as their paths, and controls such as switches, sliders and progress indicators as they look.',
       'Drawings an app makes in code, as paths.',
@@ -29,20 +29,20 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
     ],
     doesNot: [
       'Screenshots, bitmaps or video of the screen. Content with no structure to read, such as a map or a video, becomes a labelled placeholder.',
-      'Screens built with Android Views, until the SDK records them. They are part of v1, in the same SDK.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'Version 0.1.0 is on Maven Central, as io.rrmobile.android:recorder and io.rrmobile.android:uploader. Its API can still change before 1.0.',
+    note: 'Version 0.1.0 is on Maven Central, as io.rrmobile.android:recorder and io.rrmobile.android:uploader. It records Jetpack Compose; Android Views come in the next release. Its API can still change before 1.0.',
   },
   ios: {
     facts: [
       { label: 'Language', value: 'Swift' },
-      { label: 'Records', value: 'SwiftUI, with the UIKit views in it' },
+      { label: 'Records', value: 'SwiftUI and UIKit' },
       { label: 'Runs on', value: 'iOS 17 and up' },
       { label: 'Tested on', value: 'Simulators of iOS 17.5, 18.5 and 26.5' },
     ],
     records: [
       'Every text, shape, color and effect a SwiftUI screen draws, in draw order, and the UIKit views among them.',
+      'Screens built with UIKit, in code, storyboards or XIBs, with the shape, gradient and text layers you add, alone or mixed with SwiftUI.',
       'Text with its font, size, weight, color and line breaks.',
       'Text fields, switches, sliders and progress indicators as inputs and controls.',
       'A small picture drawn in one color, such as most icons, with its pixels: SwiftUI keeps no path for it.',
@@ -55,7 +55,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'What an app draws in a Canvas, until the SDK records it. It is a labelled placeholder.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'Version 0.1.0 is released as a Swift package from the GitHub repo. It is tested in simulators and has not been checked on a device yet, and its API can still change before 1.0.',
+    note: 'Version 0.1.0 is released as a Swift package from the GitHub repo. An app\'s own UIKit screens come in the next release. It is tested in simulators and has not been checked on a device yet, and its API can still change before 1.0.',
   },
   flutter: {
     facts: [
@@ -82,7 +82,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'The same wireframe format and privacy rules as every other SDK.',
     ],
     doesNot: ['Screenshots, bitmaps or video of the screen.'],
-    note: 'Planned. React Native draws its screens with Android Views and UIKit, so this SDK comes after the native SDKs record those, both of which are part of v1.',
+    note: 'Planned. React Native draws its screens with Android Views and UIKit, which the Android and iOS SDKs record, so this SDK wraps them.',
   },
 }
 

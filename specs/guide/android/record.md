@@ -82,7 +82,7 @@ RRMobile.recordAsFlow(application, RecordOptions()).collect { (event, isCheckout
 
 ## Name screens
 
-By default a screen is named after the activity in front, such as `CheckoutActivity`. The SDK does not see navigation inside an activity, so an app with Compose navigation names each screen itself:
+By default a screen is named after the activity in front, such as `CheckoutActivity`. The SDK does not see navigation inside an activity, so an app with Compose navigation, or with fragments, names each screen itself:
 
 ```kotlin
 navController.addOnDestinationChangedListener { _, destination, _ ->
@@ -132,7 +132,9 @@ TextField(query, onQueryChange, Modifier.rrIgnore())
 | `rrUnmask()` | The view, with text and values as they are                  |
 | `rrIgnore()` | An input, but not what is typed into it                     |
 
-Block wins over the others. The same controls apply by test tag, set with `Modifier.testTag`, without touching the view's code:
+Block wins over the others. A screen built with Views takes the same four as functions on the view, or as tags in XML: see [Views and XML on Android](/guide/android/views#privacy).
+
+The same controls apply by test tag, set with `Modifier.testTag`, or by the name of a View's `android:id`, without touching the view's code:
 
 ```kotlin
 RecordOptions(
@@ -158,7 +160,9 @@ An address that carries a token can be cut before it is recorded:
 RecordOptions(transformImageUrlFn = { url, _ -> url.substringBefore('?') })
 ```
 
-Icons and other vector drawings need nothing: they are recorded by their paths ([Vector drawings](/features/001-vector-drawings)). A module that reads the address from Coil's `AsyncImage` by itself is pending.
+In Views, call `rrImageUrl` on the image view: `photo.rrImageUrl(product.imageUrl)`.
+
+Icons and other vector drawings in Compose need nothing: they are recorded by their paths ([Vector drawings](/features/001-vector-drawings)). In Views, a vector drawable in one color, up to 36 points, is recorded with its pixels ([Images](/guide/android/views#images)). A module that reads the address from Coil's `AsyncImage` by itself is pending.
 
 ## Web pages
 
