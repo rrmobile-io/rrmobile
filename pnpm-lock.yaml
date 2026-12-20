@@ -175,6 +175,9 @@ importers:
       react-native:
         specifier: 0.87.1
         version: 0.87.1(@babel/core@7.29.17(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.9)(supports-color@8.1.1)
+      react-native-webview:
+        specifier: 14.0.1
+        version: 14.0.1(react-native@0.87.1(@babel/core@7.29.17(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.9)(supports-color@8.1.1))(react@19.2.9)
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -2406,6 +2409,12 @@ packages:
 
   react-is@18.3.1:
     resolution: {integrity: sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==}
+
+  react-native-webview@14.0.1:
+    resolution: {integrity: sha512-lBUuvFk459Mo+5vUNqwzGvn+I8rDJE6zvOulG2hWWudeEOJfWTsQwOfuYnRu+27djUIXrESFfC+EQE3PGu+FWA==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
 
   react-native@0.87.1:
     resolution: {integrity: sha512-DJKG6ANoD7BtrE4z9DewiSD7/RxCX73lK5Pu49aUr85P3333Dm2roTiP0rRjQNDZdVizHSOmstWfwF/o9EjCRA==}
@@ -5247,6 +5256,13 @@ snapshots:
       scheduler: 0.28.0
 
   react-is@18.3.1: {}
+
+  react-native-webview@14.0.1(react-native@0.87.1(@babel/core@7.29.17(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.9)(supports-color@8.1.1))(react@19.2.9):
+    dependencies:
+      escape-string-regexp: 4.0.0
+      invariant: 2.2.4
+      react: 19.2.9
+      react-native: 0.87.1(@babel/core@7.29.17(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.9)(supports-color@8.1.1)
 
   react-native@0.87.1(@babel/core@7.29.17(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.9)(supports-color@8.1.1):
     dependencies:

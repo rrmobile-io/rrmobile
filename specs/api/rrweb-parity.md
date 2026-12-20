@@ -144,14 +144,14 @@ All five fields of `RecordPlugin`.
 
 The React Native SDK wraps the native SDKs, and leaves out what would make the native SDK wait for JavaScript while it reads the screen ([decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges)). These differ there from the rows above.
 
-| rrweb or rrmobile     | Status in React Native | Why                                                                                                                                                                  |
-| --------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `maskInputFn`         | Not applicable         | Called for each input as the screen is read, on the main thread. Masked values are the native default. [React Native](/platforms/react-native#options-in-typescript) |
-| `maskTextFn`          | Not applicable         | The same, for each masked text                                                                                                                                       |
-| `transformImageUrlFn` | Not applicable         | The same, for each image URL                                                                                                                                         |
-| `eventProcessor`      | Not applicable         | Called for each event before `emit`. A record plugin has an observer only. [React Native](/platforms/react-native#record-plugins)                                    |
-| `errorHandler`        | Adapted                | Called in JavaScript after the error, so it cannot stop anything the native SDK does next                                                                            |
-| `recordWebView`       | Later                  | A React Native web view loads its first page before the app can hand it over. [React Native](/platforms/react-native#to-be-decided)                                  |
+| rrweb or rrmobile     | Status in React Native | Why                                                                                                                                                                             |
+| --------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maskInputFn`         | Not applicable         | Called for each input as the screen is read, on the main thread. Masked values are the native default. [React Native](/platforms/react-native#options-in-typescript)            |
+| `maskTextFn`          | Not applicable         | The same, for each masked text                                                                                                                                                  |
+| `transformImageUrlFn` | Not applicable         | The same, for each image URL                                                                                                                                                    |
+| `eventProcessor`      | Not applicable         | Called for each event before `emit`. A record plugin has an observer only. [React Native](/platforms/react-native#record-plugins)                                               |
+| `errorHandler`        | Adapted                | Called in JavaScript after the error, so it cannot stop anything the native SDK does next                                                                                       |
+| `recordWebView`       | Adapted                | A component, `RRWebView`, in place of the call: a React Native web view loads its first page before the app can hand it over. [React Native](/platforms/react-native#web-views) |
 
 ## Added by rrmobile
 

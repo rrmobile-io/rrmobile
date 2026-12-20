@@ -1,5 +1,7 @@
 #import "RRMobileRNRecorderModule.h"
 
+#import <React/RCTBridgeModule.h>
+
 #import "RRMobileRNSwift.h"
 
 @implementation RRMobileRNRecorderModule {
@@ -8,6 +10,9 @@
 }
 
 RCT_EXPORT_MODULE(RRMobileReactNativeRecorder)
+
+// React Native sets it: the views it mounted, by their React tag. RRWebView names its view by one.
+@synthesize viewRegistry_DEPRECATED = _viewRegistry_DEPRECATED;
 
 + (BOOL)requiresMainQueueSetup
 {
@@ -93,6 +98,28 @@ RCT_EXPORT_MODULE(RRMobileReactNativeRecorder)
 - (void)addPluginEvent:(NSInteger)recording plugin:(NSInteger)plugin payload:(NSString *)payload
 {
   [[self recorderBridge] addPluginEvent:recording plugin:plugin payload:payload];
+}
+
+- (void)recordWebView:(NSInteger)viewTag
+              options:(NSString *)options
+              resolve:(RCTPromiseResolveBlock)resolve
+               reject:(RCTPromiseRejectBlock)reject
+{
+  __weak RCTViewRegistry *registry = self.viewRegistry_DEPRECATED;
+  NSNumber *tag = @(viewTag);
+  [[self recorderBridge]
+      recordWebViewIn:^UIView *_Nullable {
+        return [registry viewForReactTag:tag];
+      }
+      options:options
+      resolve:^(NSInteger handle) {
+        resolve(@(handle));
+      }];
+}
+
+- (void)stopWebView:(NSInteger)handle
+{
+  [[self recorderBridge] stopWebView:handle];
 }
 
 @end

@@ -2,11 +2,13 @@ package io.rrmobile.reactnative.recorder
 
 import android.app.Application
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.module.annotations.ReactModule
 import io.rrmobile.android.Annotation
 import io.rrmobile.android.RRMobile
 import io.rrmobile.android.StopHandle
+import io.rrmobile.android.WebViewHandle
 import org.json.JSONObject
 
 /**
@@ -28,6 +30,10 @@ class RRMobileReactNativeRecorderModule(context: ReactApplicationContext) :
 
     /** The recording started last, whose errorHandler gets the errors of calls made during it. Main thread only. */
     private var current = 0
+
+    /** The web views of `RRWebView` whose pages are recorded, by the number JavaScript has. Main thread only. */
+    private val webViews = HashMap<Int, WebViewHandle>()
+    private var nextWebView = 1
 
     /** Set when React Native tears this module down. Nothing is sent to JavaScript after it. */
     @Volatile
@@ -82,6 +88,42 @@ class RRMobileReactNativeRecorderModule(context: ReactApplicationContext) :
     }
 
     /**
+     * Records the pages of the WebView inside the view [viewTag] (specs/platforms/react-native.md,
+     * "Web views", rule 3). Resolves once the SDK has it, with a number for [stopWebView], or with
+     * 0 when the options cannot be read or no WebView came in time: `RRWebView` loads its page
+     * all the same.
+     */
+    override fun recordWebView(viewTag: Double, options: String, promise: Promise) {
+        val tag = viewTag.toInt()
+        MainThread.post({ error ->
+            sendError(current, RecordOptionsReader.message(error))
+            promise.resolve(0)
+        }) {
+            val webViewOptions = try {
+                WebViewFinder.options(options)
+            } catch (error: Throwable) {
+                sendError(current, "rrmobile: the options of RRWebView could not be read, so its pages are not recorded: ${RecordOptionsReader.message(error)}")
+                promise.resolve(0)
+                return@post
+            }
+            WebViewFinder.find(reactApplicationContext, tag) { webView ->
+                if (webView == null || invalidated) {
+                    if (webView == null) sendError(current, "rrmobile: RRWebView found no web view to record, so its pages are not recorded.")
+                    promise.resolve(0)
+                } else {
+                    val number = nextWebView++
+                    webViews[number] = RRMobile.recordWebView(webView, webViewOptions)
+                    promise.resolve(number)
+                }
+            }
+        }
+    }
+
+    override fun stopWebView(handle: Double) {
+        post { webViews.remove(handle.toInt())?.stop() }
+    }
+
+    /**
      * React Native is tearing this module down, as on a reload of the JavaScript. Its recordings
      * stop: their events have nowhere to go, and a new recording could not start beside them.
      */
@@ -91,6 +133,8 @@ class RRMobileReactNativeRecorderModule(context: ReactApplicationContext) :
             stops.keys.forEach(RecordPlugins::forget)
             stops.values.forEach { it() }
             stops.clear()
+            webViews.values.forEach(WebViewHandle::stop)
+            webViews.clear()
         }
         super.invalidate()
     }

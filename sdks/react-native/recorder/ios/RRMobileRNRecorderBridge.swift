@@ -1,6 +1,7 @@
 import Foundation
 import RRMobileRecorder
 import UIKit
+import WebKit
 
 /// Between the Turbo Module, `RRMobileRNRecorderModule.mm`, and the iOS SDK's Swift API
 /// (decision 0032, point 3). The module runs every call on the main thread, in the order JavaScript
@@ -23,6 +24,9 @@ public final class RRMobileRNRecorderBridge: NSObject {
     private var stops: [Int: StopHandle] = [:]
     /// The recording started last, which a payload that cannot be read is reported to.
     private var latest: Int?
+    /// The web views of `RRWebView` whose pages are recorded, by the number JavaScript has.
+    private var webViews: [Int: WebViewHandle] = [:]
+    private var nextWebView = 1
 
     @objc(initWithOnEvent:onError:)
     public init(onEvent: @escaping EventSink, onError: @escaping ErrorSink) {
@@ -64,6 +68,59 @@ public final class RRMobileRNRecorderBridge: NSObject {
     @objc
     public func stopAll() {
         for recording in Array(stops.keys) { stop(recording) }
+        for handle in webViews.values { handle.stop() }
+        webViews.removeAll()
+    }
+
+    /// Records the pages of the `WKWebView` inside the view `find` returns
+    /// (specs/platforms/react-native.md, "Web views", rule 3). JavaScript names the view as soon as
+    /// it is mounted, and react-native-webview makes its `WKWebView` once its view is in a window, so
+    /// this looks again on each frame for a while. `resolve` gets a number for `stopWebView`, or 0
+    /// when the options cannot be read or no web view came in time: `RRWebView` loads its page all
+    /// the same.
+    @objc(recordWebViewIn:options:resolve:)
+    public func recordWebView(in find: @escaping () -> UIView?, options json: String, resolve: @escaping (Int) -> Void) {
+        guard let options = RRMobileRNOptions.webViewOptions(json: json) else {
+            report("rrmobile: the options of RRWebView could not be read, so its pages are not recorded.")
+            resolve(0)
+            return
+        }
+        let until = Date().addingTimeInterval(2)
+        func look() {
+            if let webView = Self.webView(in: find()) {
+                let number = nextWebView
+                nextWebView += 1
+                webViews[number] = RRMobile.recordWebView(webView, options: options)
+                resolve(number)
+            } else if Date() >= until {
+                report("rrmobile: RRWebView found no web view to record, so its pages are not recorded.")
+                resolve(0)
+            } else {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.016) { MainActor.assumeIsolated { look() } }
+            }
+        }
+        look()
+    }
+
+    @objc
+    public func stopWebView(_ handle: Int) {
+        webViews.removeValue(forKey: handle)?.stop()
+    }
+
+    /// The first `WKWebView` in `view` or under it, breadth first.
+    private static func webView(in view: UIView?) -> WKWebView? {
+        var queue = view.map { [$0] } ?? []
+        while !queue.isEmpty {
+            let next = queue.removeFirst()
+            if let webView = next as? WKWebView { return webView }
+            queue.append(contentsOf: next.subviews)
+        }
+        return nil
+    }
+
+    /// An error of a call made outside a recording's own, for the recording started last.
+    private func report(_ message: String) {
+        if let latest { onError(latest, message) }
     }
 
     @objc

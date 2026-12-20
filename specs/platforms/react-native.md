@@ -195,6 +195,28 @@ The identifier that [selectors](/api/privacy#selectors) and [keywords](/api/priv
 1. An `Image` of React Native's records the URL of its `source` when the native SDK finds it ([feature spec 010](/feature-specs/010-react-native-views)).
 2. The React Native SDK has no image URL marker yet, and no `transformImageUrlFn` ([Options in TypeScript](#options-in-typescript), rule 2): the URL is recorded in full.
 
+### Web views
+
+[Web views](/api/web-views) in React Native. [Feature spec 004](/feature-specs/004-web-views) has the rules.
+
+```tsx
+import { RRWebView } from "@rrmobile/react-native-recorder/webview";
+
+<RRWebView
+  recordOptions={{ allowedOrigins: ["https://help.example.com"] }}
+  source={{ uri: "https://help.example.com/returns" }}
+/>;
+```
+
+1. `RRWebView` is the `WebView` of react-native-webview with one more prop, `recordOptions`: the [options](/api/web-views#options) of `recordWebView`, as an object with `allowedOrigins` and, when wanted, `scriptUrl`, `scriptIntegrity` and `keepDataUrls`. It takes every prop of `WebView`, and its ref is the `WebView`'s.
+2. It comes from its own path, `@rrmobile/react-native-recorder/webview`. react-native-webview 14 or later is an optional peer dependency of the recorder package: an app that does not import that path does not need it.
+3. React Native loads a web view's first page as the view is mounted, before JavaScript can reach the native view. `RRWebView` mounts the `WebView` without its `source`, hands the native view to the native SDK's `recordWebView`, and passes the `source` on once the native SDK has it: the first page is recorded. It starts loading a moment later than in a plain `WebView`.
+4. `RRWebView` lays the `WebView` out inside a view of its own, which takes the `WebView`'s `containerStyle`, or `{ flex: 1, overflow: 'hidden' }` when there is none.
+5. When the native module is missing, or the native SDK cannot record the web view, `RRWebView` passes the `source` on all the same, and the page is not recorded. An error of the native SDK, such as an origin that cannot be read, goes where [Web views](/api/web-views#calls), rule 4, says. When no web view comes inside `RRWebView`'s view within two seconds, that is reported to the `errorHandler` of the recording started last, if there is one.
+6. A change of `recordOptions` records the web view again with the new options ([Web views](/api/web-views#calls), rule 2). When `RRWebView` unmounts, the recording of its pages stops.
+7. The React Native SDK has no `recordWebView` function in TypeScript: a `WebView` mounted without `RRWebView` has loaded its first page by the time JavaScript can name it. Such a web view is a placeholder labelled `web`.
+8. On iOS react-native-webview takes every user script off its web view when some of its props change, such as `injectedJavaScript` or `onMessage`. The iOS SDK adds its own again the next time it reads the screen ([iOS](/platforms/ios#web-views), rule 8), and the next page is recorded.
+
 ### Expo
 
 ```json
@@ -224,7 +246,6 @@ The identifier that [selectors](/api/privacy#selectors) and [keywords](/api/priv
 
 ## To be decided
 
-- **Web views.** A React Native `<WebView>` loads its first page as it is mounted, before the app can hand it to `recordWebView`. The native SDKs record a page that is already loaded only from the next one ([Web views](/api/web-views)). A component of the SDK's own around the web view, or a prop that reaches the native web view before it loads, is not chosen. Until then the React Native SDK has no `recordWebView`.
 - An image URL marker for React Native, so that an app can cut a URL that carries a token, or give one to an image the native SDK does not read. With no `transformImageUrlFn`, it is the only way to keep a token out of a recording.
 - React Native's experimental Swift Package Manager mode, with no CocoaPods ([decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges)).
 - Whether the time each event costs on the JavaScript thread with `emit` needs events sent in batches. Each crosses alone today.

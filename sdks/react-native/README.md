@@ -35,7 +35,6 @@ pnpm --filter @rrmobile/react-native-recorder --filter @rrmobile/react-native-up
 ## Not done yet
 
 - Nothing is published. The first release waits for native 0.2.0, which records Android Views and UIKit, and pins it.
-- Web views: no `recordWebView` yet ([React Native](../../specs/platforms/react-native.md#to-be-decided)).
 - React Native's Swift Package Manager mode, with no CocoaPods.
 - A build of the packages for npm. Today `main` points at the TypeScript sources, which Metro reads.
 - A release: both packages are tagged `react-native-v<version>`, which the podspecs' `source` names, but how a release is made is not written yet.

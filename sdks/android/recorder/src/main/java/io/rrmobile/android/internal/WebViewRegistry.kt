@@ -43,6 +43,13 @@ internal object WebViewRegistry {
         /** The top frame of the page the web view shows, once its script said hello. */
         var top: JavaScriptReplyProxy? = null
 
+        /**
+         * The web view's URL when the top frame last said hello. Only a page of a listed origin
+         * says hello, so this URL counts as listed until it changes: a page loaded from a string
+         * with a listed base URL has the URL `about:blank` (specs/platforms/android.md#web-views, rule 6).
+         */
+        var helloUrl: String? = null
+
         /** The top frame's page has sent events since its script said hello, during this recording. */
         var started = false
 
@@ -196,7 +203,7 @@ internal object WebViewRegistry {
                 entry.held.clear()
             }
             // The web view went to a page whose origin is not listed, or it was destroyed.
-            if (entry.shown && !entry.origins.matches(urlOf(view))) left(recorder, view, entry)
+            if (entry.shown && !listed(view, entry)) left(recorder, view, entry)
         }
     }
 
@@ -209,7 +216,7 @@ internal object WebViewRegistry {
         val message = Json.read(data) as? Map<*, *> ?: return
         when (message["t"]) {
             // A frame with a page of another origin around it is not recorded (feature spec 004, rule 4).
-            "hello" -> if (isMainFrame) hello(entry, proxy) else if (entry.origins.matchesAll(message["a"])) frame(entry, proxy)
+            "hello" -> if (isMainFrame) hello(view, entry, proxy) else if (entry.origins.matchesAll(message["a"])) frame(entry, proxy)
             "error" -> {
                 val text = message["m"] as? String ?: "A recorded page reported an error"
                 if (entry.reported.add(text)) report(IllegalStateException(text))
@@ -219,8 +226,9 @@ internal object WebViewRegistry {
     }
 
     /** A new document in the top frame. Frames of the page before it are gone. */
-    private fun hello(entry: Entry, proxy: JavaScriptReplyProxy) {
+    private fun hello(view: WebView, entry: Entry, proxy: JavaScriptReplyProxy) {
         entry.top = proxy
+        entry.helloUrl = urlOf(view)
         entry.started = false
         entry.frames.clear()
         entry.waiting.clear()
@@ -293,6 +301,12 @@ internal object WebViewRegistry {
         for (frame in entry.frames) send(frame, WebPageOptions.STOP)
         val recorder = recorder
         if (recorder != null && entry.blocked != true) left(recorder, view, entry)
+    }
+
+    /** Whether the web view shows a page of a listed origin, or the page that last said hello. */
+    private fun listed(view: WebView, entry: Entry): Boolean {
+        val url = urlOf(view)
+        return entry.origins.matches(url) || (url != null && url == entry.helloUrl)
     }
 
     private fun urlOf(view: WebView): String? = try {

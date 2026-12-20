@@ -105,6 +105,19 @@ public enum RRMobileRNOptions {
         }
     }
 
+    /// The options of `RRWebView`'s `recordOptions`, as `src/webview.tsx` writes them, or nil when the
+    /// JSON is not an object. The SDK checks the origins.
+    public static func webViewOptions(json: String) -> WebViewOptions? {
+        guard let object = jsonObject(json) as? [String: Any] else { return nil }
+        let text = { (key: String) in (object[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
+        return WebViewOptions(
+            allowedOrigins: (object["allowedOrigins"] as? [Any])?.compactMap { $0 as? String } ?? [],
+            scriptUrl: text("scriptUrl"),
+            scriptIntegrity: text("scriptIntegrity"),
+            keepDataUrls: bool(object["keepDataUrls"]) ?? false
+        )
+    }
+
     /// The object or array JSON holds, or nil.
     public static func jsonObject(_ json: String) -> Any? {
         guard let data = json.data(using: .utf8) else { return nil }

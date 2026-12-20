@@ -13,6 +13,18 @@
   "types": "src/index.ts",
   "react-native": "src/index.ts",
   "source": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./webview": {
+      "types": "./src/webview.tsx",
+      "default": "./src/webview.tsx"
+    },
+    "./app.plugin.js": "./app.plugin.js",
+    "./package.json": "./package.json"
+  },
   "files": [
     "src",
     "android/build.gradle",
@@ -28,13 +40,20 @@
   },
   "peerDependencies": {
     "react": "*",
-    "react-native": ">=0.87.0"
+    "react-native": ">=0.87.0",
+    "react-native-webview": ">=14.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native-webview": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/react": "^19.2.0",
     "react": "19.2.9",
     "react-native": "0.87.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "react-native-webview": "14.0.1"
   },
   "codegenConfig": {
     "name": "RRMobileReactNativeRecorderSpec",

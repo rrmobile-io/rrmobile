@@ -34,6 +34,14 @@ export interface Spec extends TurboModule {
   takeFullSnapshot(isCheckout: boolean): void;
   /** A plugin event of plugin number `plugin` of the recording `recording`. `payload` is JSON. */
   addPluginEvent(recording: CodegenTypes.Int32, plugin: CodegenTypes.Int32, payload: string): void;
+  /**
+   * Records the pages of the web view inside the view `viewTag`, with `options` the JSON of
+   * webview.tsx's record options. Resolves once the native SDK has the web view, with a number for
+   * stopWebView, or with 0 when no web view was found in time or it cannot be recorded.
+   */
+  recordWebView(viewTag: CodegenTypes.Int32, options: string): Promise<CodegenTypes.Int32>;
+  /** Stops recording the web view of `handle`, a number recordWebView resolved with. */
+  stopWebView(handle: CodegenTypes.Int32): void;
 
   readonly onEvent: CodegenTypes.EventEmitter<NativeEvent>;
   readonly onError: CodegenTypes.EventEmitter<NativeError>;
