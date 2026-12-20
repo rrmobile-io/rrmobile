@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-V06: a view the app adds to the WindowManager itself. See Popups.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_v06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-V06"
+    app:elementNote="A small panel added with WindowManager.addView as a sub-window of the activity. It is not a dialog and not a popup: touches and Back pass it by, and only the app takes it away. This page removes it when it leaves the screen."
+    app:elementTitle="A view added to the WindowManager">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_v06_add"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Add the panel" />
+
+        <Button
+            android:id="@+id/ovl_v06_remove"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Remove the panel" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_v06_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="The panel is not shown" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-V01: pictures that belong to a text view. They are drawn by the view and are not child
+     views. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/txt_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-V01"
+    app:elementNote="Each picture is a drawable of the text view, with drawablePadding between it and the text and drawableTint for its color."
+    app:elementTitle="TextView: compound drawables">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="drawableStart" />
+
+    <TextView
+        android:id="@+id/txt_v01_start"
+        style="@style/Widget.Rrmobile.Txt.Compound"
+        android:drawableStart="@drawable/ic_local_shipping"
+        android:text="Free delivery" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="drawableEnd" />
+
+    <TextView
+        android:id="@+id/txt_v01_end"
+        style="@style/Widget.Rrmobile.Txt.Compound"
+        android:drawableEnd="@drawable/ic_chevron_right"
+        android:text="All sizes" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Txt.Caption"
+                android:text="drawableTop" />
+
+            <TextView
+                android:id="@+id/txt_v01_top"
+                style="@style/Widget.Rrmobile.Txt.Compound"
+                android:drawableTop="@drawable/ic_store"
+                android:text="Stores" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="32dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Txt.Caption"
+                android:text="drawableBottom" />
+
+            <TextView
+                android:id="@+id/txt_v01_bottom"
+                style="@style/Widget.Rrmobile.Txt.Compound"
+                android:drawableBottom="@drawable/ic_keyboard_arrow_down"
+                android:text="More" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="All four, with a drawablePadding of 4 dp and the primary color" />
+
+    <TextView
+        android:id="@+id/txt_v01_all"
+        style="@style/Widget.Rrmobile.Txt.Compound"
+        android:drawableStart="@drawable/ic_local_shipping"
+        android:drawableTop="@drawable/ic_store"
+        android:drawableEnd="@drawable/ic_chevron_right"
+        android:drawableBottom="@drawable/ic_keyboard_arrow_down"
+        android:drawablePadding="4dp"
+        android:drawableTint="?attr/colorPrimary"
+        android:text="All four sides" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="drawableStart and drawableEnd in a right-to-left view: the two swap sides" />
+
+    <TextView
+        android:id="@+id/txt_v01_rtl"
+        style="@style/Widget.Rrmobile.Txt.Compound"
+        android:drawableStart="@drawable/ic_local_shipping"
+        android:drawableEnd="@drawable/ic_chevron_right"
+        android:layoutDirection="rtl"
+        android:text="Free delivery" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

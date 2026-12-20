@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SRF-V05: list rows from the platform's own layouts, as old apps use them. Each box here gets
+     one row, which the section inflates from the platform's layout: the texts inside keep the
+     platform's IDs, android:id/text1 and android:id/text2. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/srf_v05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SRF-V05"
+    app:elementNote="Rows whose layout and IDs belong to the platform."
+    app:elementTitle="Platform list rows, TwoLineListItem (deprecated)">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android.R.layout.simple_list_item_1" />
+
+    <FrameLayout
+        android:id="@+id/srf_v05_item_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:layout="@android:layout/simple_list_item_1" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android.R.layout.simple_list_item_2: a TwoLineListItem" />
+
+    <FrameLayout
+        android:id="@+id/srf_v05_item_2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:layout="@android:layout/simple_list_item_2" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android.R.layout.simple_list_item_activated_1: tap it, and its background shows that it is activated" />
+
+    <FrameLayout
+        android:id="@+id/srf_v05_activated"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:layout="@android:layout/simple_list_item_activated_1" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android.R.layout.two_line_list_item" />
+
+    <FrameLayout
+        android:id="@+id/srf_v05_two_line"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:layout="@android:layout/two_line_list_item" />
+
+    <TextView
+        android:id="@+id/srf_v05_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Activated: no" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

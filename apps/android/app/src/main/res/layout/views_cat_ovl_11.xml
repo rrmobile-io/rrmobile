@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-11: the platform's tooltip, set in code, in XML, and by a toolbar for its action. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/ovl_11"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-11"
+    app:elementNote="Long-press an icon to see its tooltip, or use the button beside it. A tooltip is a short-lived popup in a window of its own; it leaves by itself."
+    app:elementTitle="TooltipCompat">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- The section gives this one its tooltip with TooltipCompat.setTooltipText. -->
+        <Button
+            android:id="@+id/ovl_11_plain_anchor"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Add to favorites"
+            app:icon="@drawable/ic_favorite_border" />
+
+        <Button
+            android:id="@+id/ovl_11_plain_show"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:layout_marginStart="8dp"
+            android:text="Show the tooltip set in code" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/ovl_11_xml_anchor"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Size guide"
+            android:tooltipText="Size guide"
+            app:icon="@drawable/ic_straighten"
+            tools:targetApi="o" />
+
+        <Button
+            android:id="@+id/ovl_11_xml_show"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:layout_marginStart="8dp"
+            android:text="Show the tooltip set in XML" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Caption"
+        android:text="A toolbar action has a tooltip by itself: its title" />
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/ovl_11_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/views_bg_outlined"
+        app:menu="@menu/views_cat_ovl_11"
+        app:title="Linen shirt" />
+
+    <Button
+        android:id="@+id/ovl_11_action_show"
+        style="@style/Widget.Rrmobile.Ovl.Open"
+        android:layout_marginTop="4dp"
+        android:text="Show the action's tooltip" />
+
+    <TextView
+        android:id="@+id/ovl_11_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="No tooltip shown yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

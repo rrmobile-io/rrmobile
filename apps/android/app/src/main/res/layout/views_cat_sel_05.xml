@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-05: RangeSlider, a slider with two thumbs. The smallest distance between the thumbs of
+     the third one is set in code, as a value: in a layout it can only be a length. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-05"
+    app:elementTitle="RangeSlider">
+
+    <TextView
+        android:id="@+id/sel_05_price_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Two thumbs: $40 to $160" />
+
+    <com.google.android.material.slider.RangeSlider
+        android:id="@+id/sel_05_price"
+        style="@style/Widget.Rrmobile.Sel.Wide"
+        android:contentDescription="Price"
+        android:valueFrom="0.0"
+        android:valueTo="300.0"
+        app:values="@array/views_cat_sel_price_range" />
+
+    <TextView
+        android:id="@+id/sel_05_sizes_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Stepped: sizes 38 to 42" />
+
+    <com.google.android.material.slider.RangeSlider
+        android:id="@+id/sel_05_sizes"
+        style="@style/Widget.Rrmobile.Sel.Wide"
+        android:contentDescription="Shoe sizes"
+        android:stepSize="1.0"
+        android:valueFrom="36.0"
+        android:valueTo="44.0"
+        app:values="@array/views_cat_sel_size_range" />
+
+    <TextView
+        android:id="@+id/sel_05_apart_value"
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Thumbs that stay 20 apart (setMinSeparationValue): 30 to 70" />
+
+    <com.google.android.material.slider.RangeSlider
+        android:id="@+id/sel_05_apart"
+        style="@style/Widget.Rrmobile.Sel.Wide"
+        android:contentDescription="Range with a smallest size"
+        android:valueFrom="0.0"
+        android:valueTo="100.0"
+        app:values="@array/views_cat_sel_apart_range" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

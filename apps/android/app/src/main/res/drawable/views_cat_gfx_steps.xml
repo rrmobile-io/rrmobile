@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V04: an AnimationDrawable: six pictures shown one after the other, 150 ms each. -->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android" android:oneshot="true">
+    <item
+        android:drawable="@drawable/views_cat_gfx_step_1"
+        android:duration="150" />
+    <item
+        android:drawable="@drawable/views_cat_gfx_step_2"
+        android:duration="150" />
+    <item
+        android:drawable="@drawable/views_cat_gfx_step_3"
+        android:duration="150" />
+    <item
+        android:drawable="@drawable/views_cat_gfx_step_4"
+        android:duration="150" />
+    <item
+        android:drawable="@drawable/views_cat_gfx_step_5"
+        android:duration="150" />
+    <item
+        android:drawable="@drawable/views_cat_gfx_step_6"
+        android:duration="150" />
+</animation-list>

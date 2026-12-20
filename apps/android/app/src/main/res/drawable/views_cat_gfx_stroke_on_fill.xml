@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-11: a stroke on a filled shape. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/views_cat_gfx_cream" />
+    <stroke android:width="3dp" android:color="@color/views_cat_gfx_navy" />
+    <corners android:radius="16dp" />
+</shape>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Buttons section of the Views catalog (BTN) needs beside the shared styles. -->
+<resources>
+
+    <!-- A row of buttons that wraps to a second line when the page is narrow: FlowRow in the
+         Compose section. -->
+    <style name="Widget.Rrmobile.Btn.Flow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="flexWrap">wrap</item>
+        <item name="alignItems">center</item>
+        <item name="showDivider">middle</item>
+        <item name="dividerDrawable">@drawable/views_cat_btn_gap</item>
+    </style>
+
+    <!-- A box that leaves room around its buttons, so their shadows are not cut off. -->
+    <style name="Widget.Rrmobile.Btn.Shadows" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:clipToPadding">false</item>
+    </style>
+
+    <!-- A platform button whose look is all written by hand: a state list drawable behind it
+         and a color state list for its text (BTN-V03). -->
+    <style name="Widget.Rrmobile.Btn.StateList" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:background">@drawable/views_cat_btn_state_bg</item>
+        <item name="android:textColor">@color/views_cat_btn_state_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- A platform button that a state list animator raises while it is pressed (BTN-V03). -->
+    <style name="Widget.Rrmobile.Btn.Raise" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:background">@drawable/views_cat_btn_raise_bg</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:elevation">2dp</item>
+        <item name="android:stateListAnimator">@animator/views_cat_btn_raise</item>
+    </style>
+</resources>

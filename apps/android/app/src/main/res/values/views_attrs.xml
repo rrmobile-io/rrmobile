@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One catalog row: ElementView puts the row's ID, title and note above what it holds. -->
+    <declare-styleable name="ElementView">
+        <attr name="elementId" format="string" />
+        <attr name="elementTitle" format="string" />
+        <attr name="elementNote" format="string" />
+    </declare-styleable>
+    <!-- A colored block with a label. The tone picks one of four colors, as Block does in Compose. -->
+    <declare-styleable name="BlockView">
+        <attr name="tone" format="integer" />
+    </declare-styleable>
+</resources>

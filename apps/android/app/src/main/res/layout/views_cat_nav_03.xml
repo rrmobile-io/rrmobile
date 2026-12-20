@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-03: a list under a bar, in a frame. The chips pick the bar's scroll flags or collapse
+     mode; the section puts the chosen layout (views_cat_nav_03_*) into the frame. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-03"
+    app:elementNote="Scroll the list. Pinned: the bar stays and changes color once rows pass under it. Enter always: the bar leaves on the way down and returns at the first drag up; with snap it never stops half way. Exit until collapsed: a medium bar shrinks to a small one. Photo: a large bar with a photo that moves slower than the list, a scrim that fades in over it, and a title that scales or fades."
+    app:elementTitle="Scroll flags and collapse modes">
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/nav_03_behavior"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_03_behavior_pinned"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Pinned" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_03_behavior_enter_always"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enter always" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_03_behavior_snap"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enter always, snap" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_03_behavior_exit"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Exit until collapsed" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_03_behavior_photo_scale"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Photo, title scales" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_03_behavior_photo_fade"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Photo, title fades" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_03_frame"
+        android:layout_width="match_parent"
+        android:layout_height="360dp"
+        android:layout_marginTop="8dp" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

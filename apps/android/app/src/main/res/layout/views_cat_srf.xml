@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalog section SRF, Surfaces and containers: one row per element, each in a file of its own. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:divider="@drawable/views_cat_srf_divider"
+    android:orientation="vertical"
+    android:showDividers="middle">
+
+    <include
+        android:id="@+id/srf_01"
+        layout="@layout/views_cat_srf_01" />
+
+    <include
+        android:id="@+id/srf_02"
+        layout="@layout/views_cat_srf_02" />
+
+    <include
+        android:id="@+id/srf_03"
+        layout="@layout/views_cat_srf_03" />
+
+    <include
+        android:id="@+id/srf_04"
+        layout="@layout/views_cat_srf_04" />
+
+    <include
+        android:id="@+id/srf_05"
+        layout="@layout/views_cat_srf_05" />
+
+    <include
+        android:id="@+id/srf_06"
+        layout="@layout/views_cat_srf_06" />
+
+    <include
+        android:id="@+id/srf_07"
+        layout="@layout/views_cat_srf_07" />
+
+    <include
+        android:id="@+id/srf_08"
+        layout="@layout/views_cat_srf_08" />
+
+    <include
+        android:id="@+id/srf_09"
+        layout="@layout/views_cat_srf_09" />
+
+    <include
+        android:id="@+id/srf_10"
+        layout="@layout/views_cat_srf_10" />
+
+    <include
+        android:id="@+id/srf_11"
+        layout="@layout/views_cat_srf_11" />
+
+    <include
+        android:id="@+id/srf_v01"
+        layout="@layout/views_cat_srf_v01" />
+
+    <include
+        android:id="@+id/srf_v02"
+        layout="@layout/views_cat_srf_v02" />
+
+    <include
+        android:id="@+id/srf_v03"
+        layout="@layout/views_cat_srf_v03" />
+
+    <include
+        android:id="@+id/srf_v04"
+        layout="@layout/views_cat_srf_v04" />
+
+    <include
+        android:id="@+id/srf_v05"
+        layout="@layout/views_cat_srf_v05" />
+</LinearLayout>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-V07: AbsoluteLayout, deprecated since the first versions of Android and still in old apps. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/lay_v07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-V07"
+    app:elementTitle="AbsoluteLayout (deprecated)"
+    app:elementNote="The oldest way to place children: each one has a fixed layout_x and layout_y. It knows nothing of the layout direction.">
+
+    <AbsoluteLayout
+        android:id="@+id/lay_v07_layout"
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:background="@drawable/views_bg_outlined"
+        tools:ignore="Deprecated"
+        tools:viewBindingType="android.view.ViewGroup">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="88dp"
+            android:layout_height="40dp"
+            android:layout_x="8dp"
+            android:layout_y="8dp"
+            android:text="8, 8"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="88dp"
+            android:layout_height="40dp"
+            android:layout_x="72dp"
+            android:layout_y="36dp"
+            android:text="72, 36"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="88dp"
+            android:layout_height="40dp"
+            android:layout_x="160dp"
+            android:layout_y="72dp"
+            android:text="160, 72"
+            app:tone="3" />
+    </AbsoluteLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

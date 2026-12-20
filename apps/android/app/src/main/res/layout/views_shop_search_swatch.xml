@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One colour group of the filter sheet: a round swatch in a ring, with a check when it is
+     chosen, and its name under it. The sheet gives the swatch its ID and its colour. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="12dp"
+    android:layout_marginBottom="8dp"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/shp_06_swatch"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/views_shop_search_swatch_ring"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:padding="4dp">
+
+        <View
+            android:id="@+id/shp_06_swatch_fill"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/views_shop_search_swatch_fill" />
+
+        <ImageView
+            android:id="@+id/shp_06_swatch_check"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_check" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/shp_06_swatch_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:textAppearance="?attr/textAppearanceLabelSmall" />
+</LinearLayout>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a SwitchRowView holds. The row itself is the control: the switch only shows its state. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <ImageView
+        android:id="@+id/profile_row_icon"
+        style="@style/Widget.Rrmobile.Profile.RowIcon" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Profile.RowTexts">
+
+        <TextView
+            android:id="@+id/profile_row_title"
+            style="@style/Widget.Rrmobile.Profile.RowTitle" />
+
+        <TextView
+            android:id="@+id/profile_row_subtitle"
+            style="@style/Widget.Rrmobile.Profile.RowSupporting"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/profile_row_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no"
+        android:saveEnabled="false" />
+</merge>

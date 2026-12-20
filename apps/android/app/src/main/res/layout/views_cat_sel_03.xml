@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-03: MaterialSwitch, the Material 3 switch. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-03"
+    app:elementTitle="MaterialSwitch">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="On and off" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sel_03_first"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:checked="true"
+            android:contentDescription="First switch" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sel_03_second"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:contentDescription="Second switch" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="With an icon in the thumb (app:thumbIcon)" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/sel_03_icon"
+        style="@style/Widget.Rrmobile.Sel.Bare"
+        android:checked="true"
+        android:contentDescription="Switch with an icon"
+        app:thumbIcon="@drawable/views_cat_sel_switch_icon" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Disabled: on and off" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sel_03_disabled_on"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:checked="true"
+            android:enabled="false" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sel_03_disabled_off"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:enabled="false" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="With a text: the label is part of the control" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/sel_03_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Order updates"
+        android:textAlignment="viewStart" />
+
+    <TextView
+        android:id="@+id/sel_03_state"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Order updates: off" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

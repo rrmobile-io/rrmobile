@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-03: a popup grows a little and fades in. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="160"
+    android:interpolator="@android:interpolator/decelerate_quad">
+    <alpha android:fromAlpha="0" android:toAlpha="1" />
+    <scale
+        android:fromXScale="0.9"
+        android:fromYScale="0.9"
+        android:pivotX="50%"
+        android:pivotY="0%"
+        android:toXScale="1"
+        android:toYScale="1" />
+</set>

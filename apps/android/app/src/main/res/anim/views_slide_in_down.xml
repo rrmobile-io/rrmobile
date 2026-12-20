@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The number of a quantity stepper sliding as it changes (ANI-02). -->
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:duration="180">
+    <translate android:fromYDelta="-100%" android:toYDelta="0" />
+    <alpha android:fromAlpha="0" android:toAlpha="1" />
+</set>

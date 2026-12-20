@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SDK-02: the box with no marker. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sdk_02_view"
+    style="@style/Widget.Rrmobile.Sdk.Box">
+
+    <include layout="@layout/views_cat_sdk_02_body" />
+</LinearLayout>

@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-13 on a screen of its own. The tinted area is the whole window, edge to edge; the outlined
+     area is the content, kept clear of the insets chosen with the chips. The ProtectionLayout puts
+     a gradient behind the status bar. -->
+<androidx.core.view.insets.ProtectionLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_13_window"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorTertiaryContainer">
+
+    <LinearLayout
+        android:id="@+id/lay_13_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="@drawable/views_cat_lay_insets_content">
+
+        <TextView
+            android:id="@+id/lay_13_top_edge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:padding="4dp"
+            android:text="Top edge of the content"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="?attr/colorTertiary" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/lay_13_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:paddingStart="24dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="24dp"
+                android:paddingBottom="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Window insets"
+                    android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="The tinted area is the window. The outlined area is the content, kept clear of the insets chosen below. The field at the bottom rides up with the keyboard."
+                    android:textAlignment="viewStart"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/lay_13_choice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/lay_13_choice_none"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="None" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/lay_13_choice_status"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="statusBars" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/lay_13_choice_navigation"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="navigationBars" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/lay_13_choice_system"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="systemBars" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/lay_13_choice_cutout"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="displayCutout" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/lay_13_choice_ime"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ime" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/lay_13_choice_safe_drawing"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="systemBars, displayCutout, ime" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/lay_13_choice_safe_content"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="The same, and the gestures" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/lay_13_choice_gestures"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="systemGestures" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <GridLayout
+                    android:id="@+id/lay_13_sizes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/views_bg_outlined"
+                    android:columnCount="2"
+                    android:padding="12dp">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Lay.InsetName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Status bar, top" />
+
+                    <TextView
+                        android:id="@+id/lay_13_size_status"
+                        style="@style/Widget.Rrmobile.Lay.InsetSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Lay.InsetName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Navigation bar, bottom" />
+
+                    <TextView
+                        android:id="@+id/lay_13_size_navigation"
+                        style="@style/Widget.Rrmobile.Lay.InsetSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Lay.InsetName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Display cutout, top" />
+
+                    <TextView
+                        android:id="@+id/lay_13_size_cutout"
+                        style="@style/Widget.Rrmobile.Lay.InsetSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Lay.InsetName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Keyboard, bottom" />
+
+                    <TextView
+                        android:id="@+id/lay_13_size_keyboard"
+                        style="@style/Widget.Rrmobile.Lay.InsetSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Lay.InsetName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="System gestures, left" />
+
+                    <TextView
+                        android:id="@+id/lay_13_size_gestures_left"
+                        style="@style/Widget.Rrmobile.Lay.InsetSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Lay.InsetName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="System gestures, right" />
+
+                    <TextView
+                        android:id="@+id/lay_13_size_gestures_right"
+                        style="@style/Widget.Rrmobile.Lay.InsetSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Lay.InsetName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="System gestures, bottom" />
+
+                    <TextView
+                        android:id="@+id/lay_13_size_gestures_bottom"
+                        style="@style/Widget.Rrmobile.Lay.InsetSize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </GridLayout>
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="A frame with android:fitsSystemWindows: the system gives it the bars and the keyboard as padding" />
+
+                <FrameLayout
+                    android:id="@+id/lay_13_fits"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/views_cat_lay_tertiary"
+                    android:fitsSystemWindows="true">
+
+                    <io.rrmobile.demo.views.catalog.components.BlockView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="fitsSystemWindows"
+                        app:tone="3" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/lay_13_back"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Back" />
+
+                    <Button
+                        android:id="@+id/lay_13_settings"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="Settings" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/lay_13_field_layout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:hint="Tap to open the keyboard">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/lay_13_field"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionDone"
+                android:inputType="text" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <Space
+            android:id="@+id/lay_13_keyboard_space"
+            android:layout_width="match_parent"
+            android:layout_height="0dp" />
+
+        <TextView
+            android:id="@+id/lay_13_bottom_edge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:padding="4dp"
+            android:text="Bottom edge of the content"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="?attr/colorTertiary" />
+    </LinearLayout>
+</androidx.core.view.insets.ProtectionLayout>

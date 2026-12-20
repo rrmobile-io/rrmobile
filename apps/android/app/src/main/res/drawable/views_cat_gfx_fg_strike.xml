@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-08: a line from corner to corner, used as a view's foreground. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <path
+        android:pathData="M2,54L54,2"
+        android:strokeColor="?attr/colorError"
+        android:strokeWidth="4" />
+</vector>

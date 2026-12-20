@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-02 in the dark theme: the same names as in values/views_cat_thm.xml, other values. -->
+<resources>
+    <color name="views_cat_thm_02_ink">#F2B8B5</color>
+    <string name="views_cat_thm_02_from">This color comes from values-night/, and the moon from drawable-night/</string>
+</resources>

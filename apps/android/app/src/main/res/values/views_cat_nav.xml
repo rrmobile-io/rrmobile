@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Navigation and app bars section of the Views catalog (NAV) needs beside the shared
+     styles: IDs given in code, a few strings, styles and the theme of its action bar activity. -->
+<resources>
+
+    <!-- IDs given in code to views a widget makes itself or names itself: the navigation button
+         of a toolbar, the action view of a menu item and the tabs of a TabLayout. -->
+    <item name="nav_10_menu" type="id" />
+    <item name="nav_10_bag_count" type="id" />
+    <item name="nav_11_bag_count" type="id" />
+    <item name="nav_12_bag_count" type="id" />
+    <item name="nav_11_menu" type="id" />
+    <item name="nav_13_primary_women" type="id" />
+    <item name="nav_13_primary_men" type="id" />
+    <item name="nav_13_primary_sale" type="id" />
+    <item name="nav_13_secondary_women" type="id" />
+    <item name="nav_13_secondary_men" type="id" />
+    <item name="nav_13_secondary_sale" type="id" />
+    <item name="nav_21_close_icon" type="id" />
+    <item name="nav_v04_appcompat_menu" type="id" />
+    <item name="nav_v04_centered_back" type="id" />
+
+    <!-- NAV-10: what ActionBarDrawerToggle says for the menu button. -->
+    <string name="views_cat_nav_drawer_open">Open the drawer</string>
+    <string name="views_cat_nav_drawer_close">Close the drawer</string>
+
+    <!-- NAV-V04: the choices of the spinner inside a toolbar. -->
+    <string-array name="views_cat_nav_v04_lists">
+        <item>All orders</item>
+        <item>Delivered</item>
+        <item>Returned</item>
+    </string-array>
+
+    <!-- NAV-17: which form the navigation takes at this window width. 0 is a bar at the bottom,
+         1 a rail at the side, 2 a permanent drawer. The files in values-w600dp and
+         values-w1240dp give the other two. -->
+    <integer name="views_cat_nav_17_form">0</integer>
+    <item name="views_cat_nav_17_suite" type="layout">@layout/views_cat_nav_17_bar</item>
+
+    <!-- NAV-20: the width of the frame its pages are in, and the same to the other side. A page
+         that slides travels exactly this far, so the two pages stay edge to edge. -->
+    <dimen name="views_cat_nav_20_width">312dp</dimen>
+    <dimen name="views_cat_nav_20_width_back">-312dp</dimen>
+
+    <!-- The height of an expressive collapsing bar that has a subtitle (NAV-02). -->
+    <dimen name="views_cat_nav_medium_with_subtitle">136dp</dimen>
+    <dimen name="views_cat_nav_large_with_subtitle">152dp</dimen>
+
+    <!-- A bar shown on its own in the page: as wide as the page, as tall as an action bar. -->
+    <style name="Widget.Rrmobile.Nav.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">?attr/actionBarSize</item>
+        <item name="navigationIconTint">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- The name of the chosen destination, beside or above its navigation. -->
+    <style name="Widget.Rrmobile.Nav.Destination" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">?attr/textAppearanceHeadlineSmall</item>
+    </style>
+
+    <!-- A quiet line of help inside a demo frame. -->
+    <style name="Widget.Rrmobile.Nav.Hint" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- One line of the strip that reports screen changes (NAV-19). It sits on the inverse surface. -->
+    <style name="Widget.Rrmobile.Nav.StripLine" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceInverse</item>
+    </style>
+
+    <!-- A button that takes a page somewhere (NAV-19): outlined, so it stands out on each page color. -->
+    <style name="Widget.Rrmobile.Nav.PageAction" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+    </style>
+
+    <!-- One row of the list a contextual bar works on (NAV-V03). -->
+    <style name="Widget.Rrmobile.Nav.SelectableRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/views_cat_nav_row</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+    </style>
+
+    <!-- NAV-V04: the text appearances a Toolbar is given for its title and subtitle. -->
+    <style name="TextAppearance.Rrmobile.Nav.ToolbarTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">?attr/colorTertiary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Rrmobile.Nav.ToolbarSubtitle" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- The theme of ViewsSecondActivity when it shows the classic action bar (NAV-V01 and the
+         action bar tabs of NAV-15). It is the app's theme with the window's action bar back: the
+         two items below are all that a NoActionBar theme takes away. -->
+    <style name="Theme.RrmobileViews.Nav.ActionBar" parent="Theme.RrmobileViews">
+        <item name="windowActionBar">true</item>
+        <item name="windowNoTitle">false</item>
+    </style>
+
+    <!-- The same for the expressive theme of the settings sheet. -->
+    <style name="Theme.RrmobileViews.Nav.ActionBar.Expressive" parent="Theme.RrmobileViews.Expressive">
+        <item name="windowActionBar">true</item>
+        <item name="windowNoTitle">false</item>
+    </style>
+</resources>

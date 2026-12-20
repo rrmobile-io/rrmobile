@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-10: the platform's magnifier, on selected text and on a picture. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_10"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-10"
+    app:elementNote="The platform's Magnifier shows an enlarged copy of the screen in a window of its own, above the app. Android 9 or newer; older versions show none."
+    app:elementTitle="Magnifier">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Text selection: hold a word, then drag one of the handles" />
+
+    <TextView
+        android:id="@+id/ges_10_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Session replay records the screen as structure: each text, box and picture with its place and size. A magnifier is a copy of pixels, so it is never part of that structure."
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textIsSelectable="true" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The Magnifier widget: hold the picture and move the finger" />
+
+    <io.rrmobile.demo.views.catalog.gestures.GestureFrameLayout
+        android:id="@+id/ges_10_frame"
+        style="@style/Widget.Rrmobile.Ges.Frame"
+        android:layout_height="160dp">
+
+        <ImageView
+            android:id="@+id/ges_10_picture"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="A pattern"
+            android:scaleType="centerCrop"
+            android:src="@drawable/catalog_pattern" />
+    </io.rrmobile.demo.views.catalog.gestures.GestureFrameLayout>
+
+    <TextView
+        android:id="@+id/ges_10_state"
+        style="@style/Widget.Rrmobile.Ges.Result"
+        android:text="Not magnifying" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

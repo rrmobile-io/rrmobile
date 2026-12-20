@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-09: a line too long for its view, which runs through it while the view is selected. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/txt_09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-09"
+    app:elementNote="The line runs without end while the view is selected. The switch selects it; off, the line stands still and is cut at its end."
+    app:elementTitle="TextView: marquee">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Txt.SwitchLabel"
+            android:labelFor="@+id/txt_09_running"
+            android:text="Run the marquee" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/txt_09_running"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Run the marquee" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txt_09_marquee"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:layout_marginTop="8dp"
+        android:ellipsize="marquee"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:singleLine="true"
+        android:text="@string/views_cat_txt_ticker"
+        tools:ignore="Deprecated" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

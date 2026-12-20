@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-01: the same click listener on five blocks with five kinds of touch feedback. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-01"
+    app:elementNote="The same click listener on five blocks: Material's ripple, the borderless ripple, a RippleDrawable of the app with a color and a round mask, a pressed state of the app that draws a thick outline, and no feedback at all."
+    app:elementTitle="Click and RippleDrawable">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ges_01_ripple"
+            style="@style/Widget.Rrmobile.Ges.Target"
+            android:layout_marginEnd="12dp"
+            android:foreground="?attr/selectableItemBackground"
+            android:text="Ripple" />
+
+        <TextView
+            android:id="@+id/ges_01_borderless"
+            style="@style/Widget.Rrmobile.Ges.Target"
+            android:layout_marginEnd="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:text="Borderless"
+            android:textColor="?attr/colorOnSurface" />
+
+        <TextView
+            android:id="@+id/ges_01_masked"
+            style="@style/Widget.Rrmobile.Ges.Target"
+            android:background="@drawable/views_cat_ges_ripple_masked"
+            android:text="Masked ripple" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ges_01_custom"
+            style="@style/Widget.Rrmobile.Ges.Target"
+            android:layout_marginEnd="12dp"
+            android:foreground="@drawable/views_cat_ges_outline_pressed"
+            android:text="Outline" />
+
+        <TextView
+            android:id="@+id/ges_01_none"
+            style="@style/Widget.Rrmobile.Ges.Target"
+            android:text="None" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ges_01_taps"
+        style="@style/Widget.Rrmobile.Ges.Result"
+        android:text="Taps: ripple 0, borderless 0, masked 0, outline 0, none 0" />
+
+    <TextView
+        android:id="@+id/ges_01_last"
+        style="@style/Widget.Rrmobile.Ges.Result"
+        android:paddingTop="0dp"
+        android:text="No tap yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

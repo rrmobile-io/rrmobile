@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-05: a knob with three resting places. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-05"
+    app:elementNote="A knob with three resting places. Let go between two and it slides to the nearer one, or to the next one after a quick flick: a VelocityTracker reads the flick and a SpringAnimation carries the knob."
+    app:elementTitle="Dragging between resting places">
+
+    <io.rrmobile.demo.views.catalog.gestures.SnapKnobTrack
+        android:id="@+id/ges_05_track"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@drawable/views_cat_ges_track"
+        android:paddingStart="0dp"
+        android:paddingEnd="0dp">
+
+        <View
+            android:id="@+id/ges_05_knob"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/views_cat_ges_knob"
+            android:contentDescription="Knob" />
+    </io.rrmobile.demo.views.catalog.gestures.SnapKnobTrack>
+
+    <TextView
+        android:id="@+id/ges_05_state"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

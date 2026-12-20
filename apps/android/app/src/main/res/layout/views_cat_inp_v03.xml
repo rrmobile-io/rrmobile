@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-V03: the error of a plain field, set with TextView.setError. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-V03"
+    app:elementTitle="TextView.setError"
+    app:elementNote="The error of a field with no TextInputLayout: an icon at the end of the field, set as a compound drawable, and the message in a popup window while the field has the focus.">
+
+    <EditText
+        android:id="@+id/inp_v03_field"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Email"
+        android:inputType="textEmailAddress"
+        android:text="robin.ashby@example" />
+
+    <!-- The popup with the message opens under the end of the field. The room here keeps it
+         off the buttons. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="56dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/inp_v03_set"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Set the error" />
+
+        <Button
+            android:id="@+id/inp_v03_clear"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="Clear the error" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/inp_v03_status"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Error: none" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

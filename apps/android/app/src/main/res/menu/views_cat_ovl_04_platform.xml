@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-04: the menu of the platform's PopupMenu. The platform reads its own attributes, so the
+     icon tint only works from Android 8. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <group android:id="@+id/ovl_04_group_order">
+        <item
+            android:id="@+id/ovl_04_track"
+            android:icon="@drawable/ic_local_shipping"
+            android:iconTint="?android:attr/textColorSecondary"
+            android:title="Track"
+            tools:targetApi="o" />
+        <item
+            android:id="@+id/ovl_04_return"
+            android:icon="@drawable/ic_receipt"
+            android:iconTint="?android:attr/textColorSecondary"
+            android:title="Return"
+            tools:targetApi="o">
+            <menu>
+                <item android:id="@+id/ovl_04_by_post" android:title="By post" />
+                <item android:id="@+id/ovl_04_in_store" android:title="In a store" />
+            </menu>
+        </item>
+    </group>
+    <group android:id="@+id/ovl_04_group_user">
+        <item
+            android:id="@+id/ovl_04_addresses"
+            android:icon="@drawable/ic_location_on"
+            android:iconTint="?android:attr/textColorSecondary"
+            android:title="Addresses"
+            tools:targetApi="o" />
+        <item
+            android:id="@+id/ovl_04_log_out"
+            android:icon="@drawable/ic_logout"
+            android:iconTint="?android:attr/textColorSecondary"
+            android:title="Log out"
+            tools:targetApi="o" />
+    </group>
+</menu>

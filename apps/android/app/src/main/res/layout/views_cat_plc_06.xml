@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-06: the camera's live picture in a CameraX PreviewView. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PLC-06"
+    app:elementNote="The camera's live picture in a CameraX PreviewView. It starts only when asked, after the app asks for the camera, and stops when the page goes. The chips pick the view's implementationMode: performance draws on a SurfaceView, compatible on a TextureView. No picture is taken or kept."
+    app:elementTitle="PreviewView">
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/plc_06_mode"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/plc_06_performance"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Performance: SurfaceView" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/plc_06_compatible"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Compatible: TextureView" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <FrameLayout
+        android:id="@+id/plc_06_camera"
+        style="@style/Widget.Rrmobile.Plc.Screen"
+        android:layout_height="240dp"
+        android:layout_marginTop="8dp">
+
+        <androidx.camera.view.PreviewView
+            android:id="@+id/plc_06_preview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/plc_06_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="24dp"
+            android:text="The camera is off"
+            android:textColor="@android:color/white" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/plc_06_start"
+            style="@style/Widget.Rrmobile.Plc.Button"
+            android:text="Start the camera" />
+
+        <Button
+            android:id="@+id/plc_06_stop"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="Stop the camera" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/plc_06_settings"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open the app's settings"
+        android:visibility="gone" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

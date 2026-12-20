@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-07: the expressive style of the navigation bar, with the icon above and beside the label. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-07"
+    app:elementNote="The expressive navigation bar: shorter, and its items can put the icon beside the label."
+    app:elementTitle="BottomNavigationView, expressive">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Icon above the label" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_07_vertical_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/nav_07_vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.Material3Expressive.BottomNavigationView"
+            app:itemIconGravity="top"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/views_cat_nav_07_vertical" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Icon beside the label (itemIconGravity start), items centered. The form for a wider window" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_07_horizontal_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/nav_07_horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.Material3Expressive.BottomNavigationView"
+            app:itemGravity="center"
+            app:itemIconGravity="start"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/views_cat_nav_07_horizontal" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

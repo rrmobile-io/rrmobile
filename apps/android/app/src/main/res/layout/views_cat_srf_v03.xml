@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SRF-V03: elevation and the shadow it casts. A view has an elevation and an outline; the
+     platform draws the shadow from the two. The blocks' backgrounds are plain shape drawables. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/srf_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SRF-V03"
+    app:elementNote="The platform gives a view its elevation and its outline. The shadow is drawn from those two, by the system."
+    app:elementTitle="Elevation and shadows">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android:elevation: 0, 2, 8 and 24 dp" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Srf.Flow.Shadows.Deep">
+
+        <TextView
+            android:id="@+id/srf_v03_elevation_0"
+            style="@style/Widget.Rrmobile.Srf.Raised"
+            android:elevation="0dp"
+            android:text="0 dp" />
+
+        <TextView
+            android:id="@+id/srf_v03_elevation_2"
+            style="@style/Widget.Rrmobile.Srf.Raised"
+            android:elevation="2dp"
+            android:text="2 dp" />
+
+        <TextView
+            android:id="@+id/srf_v03_elevation_8"
+            style="@style/Widget.Rrmobile.Srf.Raised"
+            android:elevation="8dp"
+            android:text="8 dp" />
+
+        <TextView
+            android:id="@+id/srf_v03_elevation_24"
+            style="@style/Widget.Rrmobile.Srf.Raised"
+            android:elevation="24dp"
+            android:text="24 dp" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="translationZ while pressed, from a stateListAnimator. Hold it down" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Srf.Flow.Shadows.Deep">
+
+        <TextView
+            android:id="@+id/srf_v03_press"
+            style="@style/Widget.Rrmobile.Srf.Raised"
+            android:clickable="true"
+            android:elevation="2dp"
+            android:focusable="true"
+            android:stateListAnimator="@animator/views_cat_srf_press"
+            android:text="Hold me" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="outlineSpotShadowColor and outlineAmbientShadowColor: a shadow in a color, on Android 9 and later" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Srf.Flow.Shadows.Deep">
+
+        <TextView
+            android:id="@+id/srf_v03_color_plain"
+            style="@style/Widget.Rrmobile.Srf.Raised"
+            android:elevation="12dp"
+            android:text="default" />
+
+        <TextView
+            android:id="@+id/srf_v03_color_tinted"
+            style="@style/Widget.Rrmobile.Srf.Raised"
+            android:elevation="12dp"
+            android:outlineAmbientShadowColor="?attr/colorTertiary"
+            android:outlineSpotShadowColor="?attr/colorTertiary"
+            android:text="tertiary"
+            tools:targetApi="p" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The shadow follows the outline: a rounded block, a circle, and a block with outlineProvider none, which has no shadow" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Srf.Flow.Shadows.Deep">
+
+        <TextView
+            android:id="@+id/srf_v03_rounded"
+            style="@style/Widget.Rrmobile.Srf.Raised"
+            android:background="@drawable/views_cat_srf_block_round"
+            android:elevation="8dp"
+            android:text="rounded" />
+
+        <TextView
+            android:id="@+id/srf_v03_circle"
+            style="@style/Widget.Rrmobile.Srf.Raised"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/views_cat_srf_block_oval"
+            android:elevation="8dp"
+            android:text="circle" />
+
+        <TextView
+            android:id="@+id/srf_v03_none"
+            style="@style/Widget.Rrmobile.Srf.Raised"
+            android:elevation="8dp"
+            android:outlineProvider="none"
+            android:text="none" />
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

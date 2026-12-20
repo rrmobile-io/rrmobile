@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Subtotal, discount, delivery and total of the order, on the review step of the checkout: the
+     same table as the bag's. TotalsTable fills it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/shp_09_totals"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        style="@style/Widget.Rrmobile.ShopBag.TotalsRow"
+        android:layout_marginTop="0dp">
+
+        <TextView
+            style="@style/Widget.Rrmobile.ShopBag.TotalsLabel"
+            android:text="Subtotal" />
+
+        <TextView
+            android:id="@+id/shp_09_totals_subtotal"
+            style="@style/Widget.Rrmobile.ShopBag.TotalsValue" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/shp_09_totals_discount"
+        style="@style/Widget.Rrmobile.ShopBag.TotalsRow"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/shp_09_totals_discount_label"
+            style="@style/Widget.Rrmobile.ShopBag.TotalsLabel"
+            android:textColor="?attr/colorTertiary" />
+
+        <TextView
+            android:id="@+id/shp_09_totals_discount_value"
+            style="@style/Widget.Rrmobile.ShopBag.TotalsValue"
+            android:textColor="?attr/colorTertiary" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/Widget.Rrmobile.ShopBag.TotalsRow">
+
+        <TextView
+            style="@style/Widget.Rrmobile.ShopBag.TotalsLabel"
+            android:text="Delivery" />
+
+        <TextView
+            android:id="@+id/shp_09_totals_delivery"
+            style="@style/Widget.Rrmobile.ShopBag.TotalsValue" />
+    </LinearLayout>
+
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
+
+    <LinearLayout
+        android:id="@+id/shp_09_totals_total"
+        style="@style/Widget.Rrmobile.ShopBag.TotalsRow">
+
+        <TextView
+            style="@style/Widget.Rrmobile.ShopBag.TotalsLabel"
+            android:text="Total"
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+        <TextView
+            android:id="@+id/shp_09_totals_total_value"
+            style="@style/Widget.Rrmobile.ShopBag.TotalsValue"
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
+    </LinearLayout>
+</LinearLayout>

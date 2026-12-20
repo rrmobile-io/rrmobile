@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-05: menu items that keep a state. The menu is in Menus.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-05"
+    app:elementNote="Two items that switch on and off one by one, and a group where one is chosen. A View menu closes on every tap: open it again to see the state."
+    app:elementTitle="Checkable menu items">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_05_open"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open the menu" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_05_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="Checked: In stock only. Selected: Newest" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

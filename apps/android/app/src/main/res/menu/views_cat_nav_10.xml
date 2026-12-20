@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-10: the drawer's menu. A new group starts with a divider, and an item with a menu of its own is a subheader. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <group android:id="@+id/nav_10_group_shop" android:checkableBehavior="single">
+        <item android:id="@+id/nav_10_home" android:checked="true" android:icon="@drawable/ic_home" android:title="Home" />
+        <item android:id="@+id/nav_10_search" android:icon="@drawable/ic_search" android:title="Search" />
+        <item android:id="@+id/nav_10_saved" android:icon="@drawable/ic_favorite" android:title="Saved" />
+        <item android:id="@+id/nav_10_bag" android:icon="@drawable/ic_shopping_bag" android:title="Bag" app:actionLayout="@layout/views_cat_nav_drawer_badge" />
+    </group>
+    <group android:id="@+id/nav_10_group_help">
+        <item android:id="@+id/nav_10_stores" android:icon="@drawable/ic_store" android:title="Stores" />
+    </group>
+    <item android:id="@+id/nav_10_user" android:title="Account">
+        <menu>
+            <item android:id="@+id/nav_10_profile" android:icon="@drawable/ic_person" android:title="Profile" />
+            <item android:id="@+id/nav_10_orders" android:icon="@drawable/ic_receipt" android:title="Orders" />
+        </menu>
+    </item>
+</menu>

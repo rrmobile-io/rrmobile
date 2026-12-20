@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The payment step of the checkout, laid out with ConstraintLayout (LAY-15): a drawn card on
+     top, the number below it, expiry and CVV on either side of a guideline, then the name and a
+     switch. Every field has an autofill hint (INP-09). The drawn card shows the number as plain
+     text under a "Card number" label (INP-10): the main masking test. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/shp_09_payment_middle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.5" />
+
+    <!-- A drawn card that fills in as the user types. Its text is plain text, not input. -->
+    <LinearLayout
+        android:id="@+id/shp_09_card_preview"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/views_shop_checkout_card"
+        android:orientation="vertical"
+        android:padding="20dp"
+        app:layout_constraintDimensionRatio="1.586"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Shop card"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/views_shop_checkout_card_text" />
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_credit_card"
+                app:tint="@color/views_shop_checkout_card_text" />
+        </LinearLayout>
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.ShopCheckout.CardLabel"
+            android:text="Card number" />
+
+        <TextView
+            android:id="@+id/shp_09_card_preview_number"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="@color/views_shop_checkout_card_text"
+            android:textDirection="ltr" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Widget.Rrmobile.ShopCheckout.CardLabel"
+                    android:text="Cardholder" />
+
+                <TextView
+                    android:id="@+id/shp_09_card_preview_name"
+                    style="@style/Widget.Rrmobile.ShopCheckout.CardValue"
+                    android:textAllCaps="true" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Widget.Rrmobile.ShopCheckout.CardLabel"
+                    android:text="Expires" />
+
+                <TextView
+                    android:id="@+id/shp_09_card_preview_expiry"
+                    style="@style/Widget.Rrmobile.ShopCheckout.CardValue" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/shp_09_test_card"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Use the test card"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/shp_09_card_preview" />
+
+    <!-- INP-08: the number is shown in groups of four as it is typed. -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/shp_09_card_number_layout"
+        style="@style/Widget.Rrmobile.ShopCheckout.Field"
+        android:layout_width="0dp"
+        android:hint="Card number"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/shp_09_test_card"
+        app:startIconDrawable="@drawable/ic_credit_card">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/shp_09_card_number"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="creditCardNumber"
+            android:digits="0123456789 "
+            android:imeOptions="actionNext"
+            android:inputType="number"
+            android:maxLines="1"
+            android:textDirection="ltr" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- INP-03: the expiry is typed as "1234" and shown as "12/34". -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/shp_09_card_expiry_layout"
+        style="@style/Widget.Rrmobile.ShopCheckout.Field"
+        android:layout_width="0dp"
+        android:layout_marginEnd="6dp"
+        android:hint="Expiry (MM/YY)"
+        app:layout_constraintEnd_toStartOf="@id/shp_09_payment_middle"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/shp_09_card_number_layout">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/shp_09_card_expiry"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="creditCardExpirationDate"
+            android:digits="0123456789/"
+            android:imeOptions="actionNext"
+            android:inputType="number"
+            android:maxLines="1"
+            android:textDirection="ltr" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/shp_09_card_cvv_layout"
+        style="@style/Widget.Rrmobile.ShopCheckout.Field"
+        android:layout_width="0dp"
+        android:layout_marginStart="6dp"
+        android:hint="CVV"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/shp_09_payment_middle"
+        app:layout_constraintTop_toBottomOf="@id/shp_09_card_number_layout">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/shp_09_card_cvv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="creditCardSecurityCode"
+            android:imeOptions="actionNext"
+            android:inputType="numberPassword"
+            android:maxLength="4"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- An error under one of the two fields makes it taller than the other. -->
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/shp_09_payment_under_expiry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="shp_09_card_expiry_layout,shp_09_card_cvv_layout" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/shp_09_card_name_layout"
+        style="@style/Widget.Rrmobile.ShopCheckout.Field"
+        android:layout_width="0dp"
+        android:hint="Name on card"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/shp_09_payment_under_expiry">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/shp_09_card_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="personName"
+            android:imeOptions="actionDone"
+            android:inputType="textPersonName|textCapWords"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/shp_09_card_save"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/shp_09_card_name_layout" />
+
+    <TextView
+        android:id="@+id/shp_09_card_save_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="12dp"
+        android:labelFor="@id/shp_09_card_save"
+        android:text="Save this card for next time"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        app:layout_constraintBottom_toBottomOf="@id/shp_09_card_save"
+        app:layout_constraintEnd_toStartOf="@id/shp_09_card_save"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/shp_09_card_save" />
+
+    <ImageView
+        android:id="@+id/shp_09_payment_note_icon"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_lock"
+        app:layout_constraintBottom_toBottomOf="@id/shp_09_payment_note"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/shp_09_payment_note"
+        app:tint="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        android:id="@+id/shp_09_payment_note"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:layout_marginTop="12dp"
+        android:text="Demo only: no card is charged and nothing is sent."
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/shp_09_payment_note_icon"
+        app:layout_constraintTop_toBottomOf="@id/shp_09_card_save" />
+</androidx.constraintlayout.widget.ConstraintLayout>

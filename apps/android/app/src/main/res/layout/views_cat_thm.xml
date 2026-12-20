@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalog section THM of the Views catalog: theme and conditions. Rows THM-01 to THM-07, which
+     the Compose catalog has too, then THM-V01 to THM-V03, which only Views have. Each row is a
+     layout of its own, views_cat_thm_01.xml and so on. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/thm_01"
+        layout="@layout/views_cat_thm_01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Thm.Divider" />
+
+    <include
+        android:id="@+id/thm_02"
+        layout="@layout/views_cat_thm_02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Thm.Divider" />
+
+    <include
+        android:id="@+id/thm_03"
+        layout="@layout/views_cat_thm_03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Thm.Divider" />
+
+    <include
+        android:id="@+id/thm_04"
+        layout="@layout/views_cat_thm_04" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Thm.Divider" />
+
+    <include
+        android:id="@+id/thm_05"
+        layout="@layout/views_cat_thm_05" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Thm.Divider" />
+
+    <include
+        android:id="@+id/thm_06"
+        layout="@layout/views_cat_thm_06" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Thm.Divider" />
+
+    <include
+        android:id="@+id/thm_07"
+        layout="@layout/views_cat_thm_07" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Thm.Divider" />
+
+    <include
+        android:id="@+id/thm_v01"
+        layout="@layout/views_cat_thm_v01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Thm.Divider" />
+
+    <include
+        android:id="@+id/thm_v02"
+        layout="@layout/views_cat_thm_v02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Thm.Divider" />
+
+    <include
+        android:id="@+id/thm_v03"
+        layout="@layout/views_cat_thm_v03" />
+</LinearLayout>

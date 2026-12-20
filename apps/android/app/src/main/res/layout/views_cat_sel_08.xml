@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-08: filter chips. A chip that stays selected, with a check mark that appears. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-08"
+    app:elementTitle="Chip (filter), ChipGroup">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Widget.Material3.Chip.Filter" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/sel_08_plain"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:chipSpacingHorizontal="8dp">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sel_08_dresses"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Dresses" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sel_08_shirts"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Shirts" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Widget.Material3.Chip.Filter.Elevated" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/sel_08_elevated"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:chipSpacingHorizontal="8dp">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sel_08_bags"
+            style="@style/Widget.Material3.Chip.Filter.Elevated"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Bags" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sel_08_shoes"
+            style="@style/Widget.Material3.Chip.Filter.Elevated"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Shoes" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <TextView
+        android:id="@+id/sel_08_selected"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Selected: Dresses, Bags" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="A ChipGroup with singleSelection, which wraps: one chip at a time" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/sel_08_sort"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:checkedChip="@+id/sel_08_sort_newest"
+        app:chipSpacingHorizontal="8dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@id/sel_08_sort_newest"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Newest" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sel_08_sort_low"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Price: low to high" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sel_08_sort_high"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Price: high to low" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sel_08_sort_rated"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Top rated" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <TextView
+        android:id="@+id/sel_08_sorted"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Sorted by: Newest" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

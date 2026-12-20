@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-04: text buttons that stay checked. Their styles are the theme's own, so the expressive
+     theme gives them its shapes. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btn_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-04"
+    app:elementNote="With the expressive theme on, in the settings sheet, a checked button changes both its shape and its color. With the plain Material 3 theme only the outlined button shows that it is checked. The icon is a state list, so it follows the state in both themes."
+    app:elementTitle="MaterialButton, checkable">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Checkable. The styles come from the theme: materialButtonStyle, materialButtonElevatedStyle, materialButtonTonalStyle, materialButtonOutlinedStyle" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_04_filled"
+            style="?attr/materialButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:checked="true"
+            android:text="Filled"
+            app:icon="@drawable/views_cat_btn_heart" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_04_elevated"
+            style="?attr/materialButtonElevatedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="Elevated"
+            app:icon="@drawable/views_cat_btn_heart" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_04_tonal"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:checked="true"
+            android:text="Tonal"
+            app:icon="@drawable/views_cat_btn_heart" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_04_outlined"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="Outlined"
+            app:icon="@drawable/views_cat_btn_heart" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/btn_04_checked"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Checked: yes, no, yes, no" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

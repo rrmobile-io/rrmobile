@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-06: FlexboxLayout, the layout that follows the CSS flexible box model. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-06"
+    app:elementTitle="FlexboxLayout"
+    app:elementNote="A layout that follows the CSS flexible box model.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="grow: a fixed child, then grow 1 and grow 2 share what is left" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/lay_06_grow"
+        style="@style/Widget.Rrmobile.Lay.Gaps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:text="64 dp"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="grow 1"
+            app:tone="0"
+            app:layout_flexGrow="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="grow 2"
+            app:tone="1"
+            app:layout_flexGrow="2" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="shrink: the children want 120, 160 and 160 dp. Only shrink 1 and shrink 2 give way" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/lay_06_shrink"
+        style="@style/Widget.Rrmobile.Lay.Gaps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:flexWrap="nowrap">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="120dp"
+            android:layout_height="40dp"
+            android:text="shrink 0"
+            app:tone="3"
+            app:layout_flexShrink="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="160dp"
+            android:layout_height="40dp"
+            android:text="shrink 1"
+            app:tone="0"
+            app:layout_flexShrink="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="160dp"
+            android:layout_height="40dp"
+            android:text="shrink 2"
+            app:tone="1"
+            app:layout_flexShrink="2" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="wrap: children move to the next line. The 8 dp gap is a divider drawable" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/lay_06_wrap"
+        style="@style/Widget.Rrmobile.Lay.Gaps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:flexWrap="wrap">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="80dp"
+            android:layout_height="36dp"
+            android:text="1"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="80dp"
+            android:layout_height="36dp"
+            android:text="2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="80dp"
+            android:layout_height="36dp"
+            android:text="3"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="80dp"
+            android:layout_height="36dp"
+            android:text="4"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="80dp"
+            android:layout_height="36dp"
+            android:text="5"
+            app:tone="4" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="80dp"
+            android:layout_height="36dp"
+            android:text="6"
+            app:tone="5" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="80dp"
+            android:layout_height="36dp"
+            android:text="7"
+            app:tone="6" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="justifyContent space_between" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/lay_06_justify"
+        style="@style/Widget.Rrmobile.Lay.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:justifyContent="space_between">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="56dp"
+            android:layout_height="32dp"
+            android:text="1"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="56dp"
+            android:layout_height="32dp"
+            android:text="2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="56dp"
+            android:layout_height="32dp"
+            android:text="3"
+            app:tone="2" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="alignItems center, and three children with a layout_alignSelf of their own" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/lay_06_align"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:background="@drawable/views_bg_outlined"
+        android:padding="4dp"
+        app:alignItems="center"
+        app:dividerDrawable="@drawable/views_cat_lay_gap"
+        app:showDivider="middle">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="center"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="flex_start"
+            app:tone="1"
+            app:layout_alignSelf="flex_start" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="flex_end"
+            app:tone="3"
+            app:layout_alignSelf="flex_end" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="stretch"
+            app:tone="2"
+            app:layout_alignSelf="stretch" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="layout_order: written A, B, C and shown C, A, B" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/lay_06_order"
+        style="@style/Widget.Rrmobile.Lay.Gaps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_06_order_a"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:text="A: order 2"
+            app:tone="0"
+            app:layout_order="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_06_order_b"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:text="B: order 3"
+            app:tone="1"
+            app:layout_order="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_06_order_c"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:text="C: order 1"
+            app:tone="3"
+            app:layout_order="1" />
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

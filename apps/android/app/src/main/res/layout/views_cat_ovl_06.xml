@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-06: the bottom sheet in a window of its own. The sheets are in Sheets.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-06"
+    app:elementNote="A sheet in its own window, over a scrim. It follows the finger: drag it up to full height, or down to close it. The first two are fragments and are still open after the activity is made again; the BottomSheetDialog made directly closes with it."
+    app:elementTitle="BottomSheetDialogFragment, BottomSheetDialog, BottomSheetDragHandleView">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_06_open_half"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open at half height" />
+
+        <Button
+            android:id="@+id/ovl_06_open_full"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open at full height" />
+
+        <Button
+            android:id="@+id/ovl_06_open_direct"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open BottomSheetDialog" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_06_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="No sheet opened yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PRG-04: the loading indicator. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/prg_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PRG-04"
+    app:elementNote="One shape that turns and morphs through a list of shapes. The contained one sits on a round container. The view has no value to hold the morph at, so it is shown running only."
+    app:elementTitle="LoadingIndicator">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="Running: plain, and on its container" />
+
+    <io.rrmobile.demo.views.catalog.progress.EndlessPlace
+        android:layout_width="match_parent"
+        android:layout_height="64dp">
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Prg.InPlace"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.loadingindicator.LoadingIndicator
+                android:id="@+id/prg_04_loading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <com.google.android.material.loadingindicator.LoadingIndicator
+                android:id="@+id/prg_04_contained"
+                style="@style/Widget.Material3.LoadingIndicator.Contained"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="32dp" />
+        </LinearLayout>
+    </io.rrmobile.demo.views.catalog.progress.EndlessPlace>
+</io.rrmobile.demo.views.catalog.components.ElementView>

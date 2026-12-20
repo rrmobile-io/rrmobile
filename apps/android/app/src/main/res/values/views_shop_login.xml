@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Styles of the log-in screen. The sign-up and forgot password screens use them too, so the
+     three forms look alike. -->
+<resources>
+
+    <!-- A text field of a form: outlined, with the corners of the form's buttons, and no error
+         icon, so a password field keeps its eye button while it shows an error. -->
+    <style name="Widget.Rrmobile.ShopLogin.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="shapeAppearance">?attr/shapeAppearanceCornerMedium</item>
+        <item name="errorIconDrawable">@null</item>
+    </style>
+
+    <!-- The main button of a form: as wide as the form and 56 dp tall. -->
+    <style name="Widget.Rrmobile.ShopLogin.Button" parent="Widget.Material3.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="shapeAppearance">?attr/shapeAppearanceCornerMedium</item>
+    </style>
+
+    <!-- The second button of a form, outlined. -->
+    <style name="Widget.Rrmobile.ShopLogin.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="shapeAppearance">?attr/shapeAppearanceCornerMedium</item>
+    </style>
+
+    <!-- The spinner that takes the place of a main button's label while the form is sent. -->
+    <style name="Widget.Rrmobile.ShopLogin.ButtonProgress" parent="Widget.Material3.CircularProgressIndicator">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:indeterminate">true</item>
+        <item name="android:visibility">gone</item>
+        <item name="indicatorSize">20dp</item>
+        <item name="indicatorInset">0dp</item>
+        <item name="trackThickness">2dp</item>
+        <item name="indicatorColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- The eye button of the password field. TextInputLayout makes the button itself, so the
+         screen gives it this ID in code. -->
+    <item name="shp_01_password_toggle" type="id" />
+</resources>

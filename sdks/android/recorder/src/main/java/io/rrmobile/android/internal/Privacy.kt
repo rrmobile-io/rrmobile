@@ -202,6 +202,6 @@ internal class Masker(private val options: RecordOptions, private val report: (T
         kind = kind,
         inputKind = if (kind == ViewKind.Input && !wireframe.password) wireframe.inputKind else null,
         isPassword = wireframe.password,
-        identifier = wireframe.identifier,
+        identifier = wireframe.identifier ?: wireframe.ownerIdentifier,
     )
 }

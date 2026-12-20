@@ -46,11 +46,14 @@ dependencies {
     api(project(":recorder"))
     // WebSocket and HTTP. Android has no WebSocket client of its own (decision 0015).
     implementation(libs.okhttp)
-    // The Compose compiler plugin, which the tests need, wants the runtime on every class path.
-    // An app has it already: the recorder depends on Compose.
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.runtime)
+    // The Compose compiler plugin, which the tests need, wants the runtime on the class path it
+    // compiles against. The uploader does not bring Compose into an app (feature spec 007, rule 40).
+    compileOnly(platform(libs.androidx.compose.bom))
+    compileOnly(libs.androidx.compose.runtime)
 
+    // The unit tests are compiled with the plugin too.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.runtime)
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.org.json)

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-15: a FragmentTabHost. Its TabWidget and its content frame carry the two IDs the
+     platform asks for, as in every TabHost. -->
+<androidx.fragment.app.FragmentTabHost xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nav_15_fragment_tab_host"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TabWidget
+            android:id="@android:id/tabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- A TabHost needs this view. The fragments go into the container below it. -->
+        <FrameLayout
+            android:id="@android:id/tabcontent"
+            android:layout_width="0dp"
+            android:layout_height="0dp" />
+
+        <FrameLayout
+            android:id="@+id/nav_15_fragment_tab_content"
+            android:layout_width="match_parent"
+            android:layout_height="96dp" />
+    </LinearLayout>
+</androidx.fragment.app.FragmentTabHost>

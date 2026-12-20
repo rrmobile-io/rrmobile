@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-20: a page slides back in from the left edge of the frame. -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="350"
+    android:propertyName="translationX"
+    android:valueFrom="@dimen/views_cat_nav_20_width_back"
+    android:valueTo="0dp"
+    android:valueType="floatType" />

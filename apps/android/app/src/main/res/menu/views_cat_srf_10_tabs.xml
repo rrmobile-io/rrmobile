@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The three tabs of the bottom bar in the screen frame of SRF-10. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/srf_10_tab_home"
+        android:icon="@drawable/ic_home"
+        android:title="Home" />
+    <item
+        android:id="@+id/srf_10_tab_search"
+        android:icon="@drawable/ic_search"
+        android:title="Search" />
+    <item
+        android:id="@+id/srf_10_tab_bag"
+        android:icon="@drawable/ic_shopping_bag"
+        android:title="Bag" />
+</menu>

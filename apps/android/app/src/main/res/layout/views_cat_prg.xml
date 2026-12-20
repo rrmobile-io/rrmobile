@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalog section PRG of the Views catalog: progress and loading. The controls that set every
+     sample, then rows PRG-01 to PRG-04, which the Compose catalog has too, and PRG-V01 to PRG-V04,
+     which only Views have. Each row is a layout of its own, views_cat_prg_01.xml and so on. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/prg_controls"
+        layout="@layout/views_cat_prg_controls" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Prg.Divider" />
+
+    <include
+        android:id="@+id/prg_01"
+        layout="@layout/views_cat_prg_01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Prg.Divider" />
+
+    <include
+        android:id="@+id/prg_02"
+        layout="@layout/views_cat_prg_02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Prg.Divider" />
+
+    <include
+        android:id="@+id/prg_03"
+        layout="@layout/views_cat_prg_03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Prg.Divider" />
+
+    <include
+        android:id="@+id/prg_04"
+        layout="@layout/views_cat_prg_04" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Prg.Divider" />
+
+    <include
+        android:id="@+id/prg_v01"
+        layout="@layout/views_cat_prg_v01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Prg.Divider" />
+
+    <include
+        android:id="@+id/prg_v02"
+        layout="@layout/views_cat_prg_v02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Prg.Divider" />
+
+    <include
+        android:id="@+id/prg_v03"
+        layout="@layout/views_cat_prg_v03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Prg.Divider" />
+
+    <include
+        android:id="@+id/prg_v04"
+        layout="@layout/views_cat_prg_v04" />
+</LinearLayout>

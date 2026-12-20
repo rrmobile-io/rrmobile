@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-06: several values driven together, and an animation with no end. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-06"
+    app:elementNote="An AnimatorSet runs several animators together from one state to the next. An animator whose repeat count is infinite never reaches an end state."
+    app:elementTitle="AnimatorSet, an endless ObjectAnimator">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="AnimatorSet: width, color, corners and tilt change as one. Tap the block" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="80dp">
+
+        <!-- The section gives the block its shape and colors from the theme. -->
+        <TextView
+            android:id="@+id/ani_06_block"
+            android:layout_width="120dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center_vertical|start"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="Not selected"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorOnSecondary" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/ani_06_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="At rest: not selected" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="An ObjectAnimator with an infinite repeat count: a dot that pulses for as long as it is shown" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Ani.SwitchLabel"
+            android:labelFor="@+id/ani_06_pulsing"
+            android:text="Show the pulsing dot" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/ani_06_pulsing"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Show the pulsing dot" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp">
+
+        <TextView
+            android:id="@+id/ani_06_switched_off"
+            style="@style/Widget.Rrmobile.Result"
+            android:layout_gravity="center_vertical|start"
+            android:paddingTop="0dp"
+            android:text="Switched off" />
+
+        <LinearLayout
+            android:id="@+id/ani_06_live"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|start"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/ani_06_dot"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/views_cat_ani_dot" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:text="Live: 3 people are looking at this"
+                android:textAppearance="?attr/textAppearanceBodyMedium" />
+        </LinearLayout>
+    </FrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V05: vector drawables. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_v05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-V05"
+    app:elementNote="A vector holds paths, not pixels, so it is sharp at any size."
+    app:elementTitle="VectorDrawable">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="What a vector can hold"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_v05_fill"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:contentDescription="Heart"
+                android:src="@drawable/views_cat_gfx_vec_fill" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="A filled path" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_v05_stroke"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:contentDescription="Arrow that points up"
+                android:src="@drawable/views_cat_gfx_vec_stroke" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="A stroked path" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_v05_group"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:contentDescription="Square turned by 45 degrees"
+                android:src="@drawable/views_cat_gfx_vec_group" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="A group, rotated" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_v05_clip"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:contentDescription="Stripes inside a circle"
+                android:src="@drawable/views_cat_gfx_vec_clip" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="A clip path" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_v05_gradient"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:contentDescription="Drop"
+                android:src="@drawable/views_cat_gfx_vec_gradient" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="A gradient fill" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_v05_mirrored"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:contentDescription="Arrow that points to the end of the line"
+                android:src="@drawable/views_cat_gfx_vec_mirrored" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="autoMirrored" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_v05_tint"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:contentDescription="Heart in the accent color"
+                android:src="@drawable/views_cat_gfx_vec_fill"
+                app:tint="?attr/colorTertiary" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Tint" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The same 24 dp vector at 24, 96 and 200 dp"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        style="@style/Widget.Rrmobile.Gfx.Tiles"
+        app:alignItems="flex_end">
+
+        <ImageView
+            android:id="@+id/gfx_v05_size_24"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="Drop, 24 dp"
+            android:src="@drawable/views_cat_gfx_vec_gradient" />
+
+        <ImageView
+            android:id="@+id/gfx_v05_size_96"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="Drop, 96 dp"
+            android:src="@drawable/views_cat_gfx_vec_gradient" />
+
+        <ImageView
+            android:id="@+id/gfx_v05_size_200"
+            android:layout_width="200dp"
+            android:layout_height="200dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="Drop, 200 dp"
+            android:src="@drawable/views_cat_gfx_vec_gradient" />
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-08: properties that change how an ordinary view is drawn. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-08"
+    app:elementNote="Each sample is an ordinary view with one property that changes how it is drawn. Its place in the layout stays the same."
+    app:elementTitle="Effects on a view">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:id="@+id/gfx_08_alpha"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Small"
+                android:alpha="0.4"
+                android:text="Aa"
+                app:tone="1" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="alpha = 0.4" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_08_blur"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="RenderEffect: blur" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <FrameLayout
+                android:id="@+id/gfx_08_clip_to_bounds"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_bg_outlined">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_marginStart="36dp"
+                    android:layout_marginTop="36dp"
+                    android:text="Aa"
+                    app:tone="1" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="The parent clips its child" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:id="@+id/gfx_08_foreground"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Small"
+                android:foreground="@drawable/views_cat_gfx_fg_strike"
+                android:text="Aa"
+                app:tone="1" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="foreground" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_08_background_tint"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/catalog_pattern"
+                android:backgroundTint="@color/views_cat_gfx_tint"
+                android:backgroundTintMode="multiply" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="backgroundTint, multiply" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <ImageView
+                android:id="@+id/gfx_08_layer_gray"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Layer paint: gray" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_08_shadow"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Small"
+                android:background="@drawable/views_cat_gfx_rounded_high"
+                android:elevation="8dp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="elevation = 8 dp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_08_shadow_color"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Small"
+                android:background="@drawable/views_cat_gfx_rounded_high"
+                android:elevation="8dp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Shadow in a color" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.InnerShadowView
+                android:id="@+id/gfx_08_inner_shadow"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Small" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Inner shadow, drawn by the view" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/gfx_08_note"
+        style="@style/Widget.Rrmobile.Caption"
+        android:text=""
+        android:textAlignment="viewStart"
+        android:visibility="gone" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

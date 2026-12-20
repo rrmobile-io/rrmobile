@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the ViewStub of LAY-V04 inflates. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_v04_inflated"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:background="@drawable/views_bg_outlined"
+    android:gravity="center_vertical"
+    android:padding="8dp">
+
+    <io.rrmobile.demo.views.catalog.components.BlockView
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:text="1"
+        app:tone="1" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="12dp"
+        android:text="This layout came out of the stub"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodyMedium" />
+</LinearLayout>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-V02: a tile of the reordered grid. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="72dp"
+    android:padding="4dp">
+
+    <io.rrmobile.demo.views.catalog.components.BlockView
+        android:id="@+id/ges_v02_tile"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-V03 in landscape: the twin of layout/views_cat_thm_v03_orientation.xml. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/thm_v03_layout"
+    style="@style/Widget.Rrmobile.Thm.Readout"
+    android:paddingTop="0dp"
+    android:text="From layout-land/: the window is wider than it is tall" />

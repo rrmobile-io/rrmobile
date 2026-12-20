@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-06: icons whose drawing animates between two states. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-06"
+    app:elementNote="Two animated vectors from res/drawable. Tap one to play it to its other state, or let both play back and forth without end."
+    app:elementTitle="Animated vector drawable">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The check mark is the platform's AnimatedVectorDrawable, the plus is AnimatedVectorDrawableCompat"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile.Wide">
+
+            <ImageView
+                android:id="@+id/gfx_06_check"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Large"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Check mark in a ring"
+                android:padding="8dp"
+                app:tint="?attr/colorOnSurface" />
+
+            <TextView
+                android:id="@+id/gfx_06_check_label"
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Check: empty" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile.Wide">
+
+            <ImageView
+                android:id="@+id/gfx_06_plus"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Large"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Add"
+                android:padding="8dp"
+                app:tint="?attr/colorOnSurface" />
+
+            <TextView
+                android:id="@+id/gfx_06_plus_label"
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Plus" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Gfx.SwitchLabel"
+            android:text="Play back and forth without end" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/gfx_06_loop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Play back and forth without end" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon of a like button: filled while the button is checked (BTN-04). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_favorite" android:state_checked="true" />
+    <item android:drawable="@drawable/ic_favorite_border" />
+</selector>

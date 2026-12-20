@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V09: pictures changed by a filter at draw time. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_v09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-V09"
+    app:elementNote="The image views of ConstraintLayout change their picture while they draw it. The sliders set the same five properties on both."
+    app:elementTitle="ImageFilterView, ImageFilterButton">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile.Wide">
+
+            <androidx.constraintlayout.utils.widget.ImageFilterView
+                android:id="@+id/gfx_v09_view"
+                android:layout_width="150dp"
+                android:layout_height="100dp"
+                android:contentDescription="Striped pattern with an orange disc and a black square"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern"
+                app:altSrc="@drawable/catalog_pattern_b" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="ImageFilterView" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile.Wide">
+
+            <androidx.constraintlayout.utils.widget.ImageFilterButton
+                android:id="@+id/gfx_v09_button"
+                android:layout_width="150dp"
+                android:layout_height="100dp"
+                android:background="@null"
+                android:contentDescription="Picture button"
+                android:scaleType="centerCrop"
+                android:src="@drawable/catalog_pattern"
+                app:altSrc="@drawable/catalog_pattern_b" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="ImageFilterButton" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/gfx_v09_taps"
+        style="@style/Widget.Rrmobile.Result"
+        android:paddingTop="0dp"
+        android:text="Taps on the button: 0"
+        android:textAlignment="viewStart" />
+
+    <TextView
+        android:id="@+id/gfx_v09_saturation_caption"
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="saturation = 1.0"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/gfx_v09_saturation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="saturation"
+        android:stepSize="0.1"
+        android:value="1.0"
+        android:valueFrom="0"
+        android:valueTo="2"
+        app:labelBehavior="gone"
+        app:tickVisible="false" />
+
+    <TextView
+        android:id="@+id/gfx_v09_contrast_caption"
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="contrast = 1.0"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/gfx_v09_contrast"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="contrast"
+        android:stepSize="0.1"
+        android:value="1.0"
+        android:valueFrom="0"
+        android:valueTo="2"
+        app:labelBehavior="gone"
+        app:tickVisible="false" />
+
+    <TextView
+        android:id="@+id/gfx_v09_warmth_caption"
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="warmth = 1.0"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/gfx_v09_warmth"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="warmth"
+        android:stepSize="0.1"
+        android:value="1.0"
+        android:valueFrom="0.5"
+        android:valueTo="2"
+        app:labelBehavior="gone"
+        app:tickVisible="false" />
+
+    <TextView
+        android:id="@+id/gfx_v09_crossfade_caption"
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="crossfade = 0.0"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/gfx_v09_crossfade"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="crossfade"
+        android:stepSize="0.05"
+        android:value="0.0"
+        android:valueFrom="0"
+        android:valueTo="1"
+        app:labelBehavior="gone"
+        app:tickVisible="false" />
+
+    <TextView
+        android:id="@+id/gfx_v09_roundpercent_caption"
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="roundPercent = 0.0"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/gfx_v09_roundpercent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="roundPercent"
+        android:stepSize="0.05"
+        android:value="0.0"
+        android:valueFrom="0"
+        android:valueTo="1"
+        app:labelBehavior="gone"
+        app:tickVisible="false" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

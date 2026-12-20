@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-03: three frames that read the pointer themselves, from raw MotionEvents. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-03"
+    app:elementNote="Three frames that read the pointer themselves in onTouchEvent. A frame keeps every touch that starts in it, so the page does not scroll away under the finger."
+    app:elementTitle="View.OnTouchListener and raw MotionEvents">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A dot where the finger went down" />
+
+    <io.rrmobile.demo.views.catalog.gestures.TapDotFrame
+        android:id="@+id/ges_03_taps"
+        style="@style/Widget.Rrmobile.Ges.Frame"
+        android:layout_height="140dp" />
+
+    <TextView
+        android:id="@+id/ges_03_taps_last"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The finger draws a line, through the points between two events" />
+
+    <io.rrmobile.demo.views.catalog.gestures.DrawLineFrame
+        android:id="@+id/ges_03_draw"
+        style="@style/Widget.Rrmobile.Ges.Frame"
+        android:layout_height="180dp">
+
+        <Button
+            android:id="@+id/ges_03_clear"
+            style="@style/Widget.Rrmobile.Ges.FrameButton"
+            android:text="Clear"
+            android:visibility="gone" />
+    </io.rrmobile.demo.views.catalog.gestures.DrawLineFrame>
+
+    <TextView
+        android:id="@+id/ges_03_lines"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="One finger moves the block, two zoom it (ScaleGestureDetector) and turn it" />
+
+    <io.rrmobile.demo.views.catalog.gestures.TransformFrame
+        android:id="@+id/ges_03_transform"
+        style="@style/Widget.Rrmobile.Ges.Frame"
+        android:layout_height="200dp">
+
+        <TextView
+            android:id="@+id/ges_03_block"
+            android:layout_width="120dp"
+            android:layout_height="72dp"
+            android:layout_gravity="center"
+            android:background="@drawable/views_cat_ges_moved"
+            android:gravity="center"
+            android:text="Block"
+            android:textColor="?attr/colorOnTertiary" />
+
+        <Button
+            android:id="@+id/ges_03_reset"
+            style="@style/Widget.Rrmobile.Ges.FrameButton"
+            android:text="Reset" />
+    </io.rrmobile.demo.views.catalog.gestures.TransformFrame>
+
+    <TextView
+        android:id="@+id/ges_03_transform_state"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

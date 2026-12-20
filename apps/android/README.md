@@ -1,6 +1,6 @@
 # android
 
-The Android example app, for testing `sdks/android`. Its application ID is `io.rrmobile.demo`. It is built with Jetpack Compose; screens built with Views and XML layouts are to join it in this app. It has two parts: a realistic shop flow, and a catalog of every Compose element.
+The Android example app, for testing `sdks/android`. Its application ID is `io.rrmobile.demo`. It has two parts, a realistic shop flow and a catalog of every element, and each part is built twice: with Jetpack Compose, and with Android Views (XML layouts, AppCompat and Material Components). The home screen has a Compose and Views switch that picks the side. See [The Views side](#the-views-side).
 
 **Status: all seven batches and the SDK: the whole shop, all 16 catalog sections, and recording with `sdks/android`.** Builds with no compiler warnings, checked with a build from nothing. Every part listed below was checked on Android 17 (API 37.1) and Android 10 (API 29) emulators: batches 0 to 4 on 2026-12-11, the four sections of batch 5 and the SDK on 2026-12-12, and the three sections of batch 6 on 2026-12-13.
 
@@ -20,6 +20,24 @@ The Android example app, for testing `sdks/android`. Its application ID is `io.r
 | Demo mode      | Started by the website's live demo with a token: the app opens the shop, tags its recording with the token and stops after 30 seconds. See [Demo mode](#demo-mode)                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 Log-in is pretend: any email with an @ and a password of 6 or more characters works, and the shop then shows the same fake customer. The bag starts with two items, so checkout can be tried at once. At payment, "Use the test card" fills the well-known test number 4242 4242 4242 4242. No order is sent anywhere.
+
+## The Views side
+
+The same shop and the same catalog, built with Views, so the SDK's recording of Views can be tried on what View apps really use. It was added on 2026-12-19 and is new: see what was checked at the end of this section.
+
+| Part    | What it has                                                                                                                                                                                                                           |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shop    | The eleven screens, SHP-01 to SHP-11, with the same fake data and the same flow as the Compose shop. It keeps its own bag, favorites and log-in, apart from the Compose shop's                                                        |
+| Catalog | The same 16 sections with 271 rows. A row that is the counterpart of a Compose row has that row's ID, such as `TXT-04`. A row for a widget only Views have has a V in its ID, such as `TXT-V01`. Two Compose rows have no counterpart |
+
+- **Stack:** AppCompat activities with fragments (plain fragment transactions, no Navigation component), Material Components with the Material 3 themes, XML layouts with view binding, `RecyclerView`, `ViewPager2` and `ConstraintLayout`. The catalog also shows the platform's own widgets and the deprecated ones old apps still have.
+- **IDs:** a view's `android:id` is its row or screen ID in lowercase with underscores, such as `shp_01_email` and `txt_04_bold`. The SDK takes that name as the view's identifier.
+- **Markers:** the privacy markers are written in XML as `android:tag="rr-mask"` and the like; row SDK-V03 shows all three ways to set one.
+- **Images:** every network image is loaded by `ImageView.loadImage` in `views/ui/ViewsUi.kt`, which gives the SDK the image's address.
+- **Settings:** the settings sheet is shared with the Compose side. A change of theme, direction or font scale builds the Views activities again, and every screen keeps its state.
+- **Test links:** the Views activities are not exported. `adb shell am start -n io.rrmobile.demo/.MainActivity --es rrmobileOpen views/shop/home` opens a Views screen directly: `views/shop`, `views/shop/<screen>` or `views/catalog/<CODE>`, such as `views/catalog/TXT`. Only the screens in the app's own list are opened. `compose/catalog` and `compose/catalog/<CODE>` open the Compose catalog the same way.
+
+What was checked on 2026-12-19: the app builds with no compiler warnings; every shop screen and catalog section was opened and scrolled through on Android 17 and Android 10 emulators while recording, with no crash and no error from the SDK; each screen was looked at by the one who built it, in light, dark and right-to-left, on one of the two Android versions. Not checked: each screen on both versions by hand, tablets, the map with a real key, and gestures of more than one finger.
 
 ## Open and run
 
@@ -118,7 +136,7 @@ All of it goes through one object, `sdk/Recording.kt`, or is a marker on a view,
 | What                 | Where                                                                                                                                                                                                                                                                                                                                                                                         |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Screen names         | The recorder cannot see navigation inside one activity. `AppNavHost` gives it each route, such as `catalog/text`, and `ShopFlow` gives it each shop screen, such as `shop/bag`. `MainActivity` gives the name again when `SecondActivity` closes                                                                                                                                              |
-| Image addresses      | Every network image carries `rrImageUrl` with the address it was loaded from. The Coil module of the SDK, which would do this by itself, is not built yet                                                                                                                                                                                                                                     |
+| Image addresses      | Every network image carries `rrImageUrl` with the address it was loaded from. On the Views side, `loadImage` takes it off when the load fails, so the replay shows an empty image box and not what the server answers. The Coil module of the SDK, which would do this by itself, is not built yet                                                                                            |
 | Signed image address | `transformImageUrlFn` cuts the query string off every address, so the made-up token of GFX-04 is not recorded                                                                                                                                                                                                                                                                                 |
 | Unmasked input       | The promo code field of the bag carries `rrUnmask` (decision 16). Every other input is masked, which is the SDK's default                                                                                                                                                                                                                                                                     |
 | Masked text          | The address and the card on the review step of the checkout carry `rrMask`. The profile's personal details carry no marker on purpose: only keyword and pattern masking can hide them                                                                                                                                                                                                         |
@@ -201,6 +219,11 @@ app/src/main/java/io/rrmobile/demo/
                                     a fragment, media and the two chart libraries
   catalog/theme/                    the Theme and conditions section
   settings/                         app settings and the settings and SDK sheet
+  views/                            the Views side: its base activity, environment and test links
+  views/ui/                         what its screens share: insets, loadImage, small helpers
+  views/shop/                       the Views shop: one activity, one package per screen
+  views/catalog/                    the Views catalog: one activity, one package per section
+  views/catalog/components/         ElementView (one row), SectionFragment (the page frame)
   ui/theme/, ui/components/         colors, type, shapes, shared components
 ```
 

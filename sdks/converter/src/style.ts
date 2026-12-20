@@ -195,6 +195,14 @@ export function boxDeclarations(wireframe: Wireframe, parentBorderWidth: number,
   return out
 }
 
+/**
+ * How far past its left and right edges a text with `clip` is cut, in percent of its width, and
+ * at most half an em (specs/format/rrweb-mapping.md#text). Roboto in the browser draws a line
+ * up to about 3% wider than Android draws it. The limit keeps a long line that the device did
+ * cut from showing much more than it showed.
+ */
+const TEXT_CLIP_ALLOWANCE = 5
+
 /** The style properties every wireframe can have. */
 export function surfaceDeclarations(wireframe: Wireframe, scrolls: boolean): string[] {
   const style = wireframe.style ?? {}
@@ -212,7 +220,11 @@ export function surfaceDeclarations(wireframe: Wireframe, scrolls: boolean): str
   }
   const radius = borderRadius(style.borderRadius)
   if (radius) out.push(`border-radius: ${radius}`)
-  if (style.clip === true || scrolls) out.push('overflow: hidden')
+  if (style.clip === true && wireframe.type === 'text') {
+    // The replay's font can draw a line a little wider than the device's did, and the device
+    // put its last letter inside the box. The letters are cut a little past the sides.
+    out.push(`clip-path: inset(0 max(-${TEXT_CLIP_ALLOWANCE}%, -0.5em)${radius ? ` round ${radius}` : ''})`)
+  } else if (style.clip === true || scrolls) out.push('overflow: hidden')
   const shadow = boxShadow(style)
   if (shadow) out.push(`box-shadow: ${shadow}`)
   // The format's number is twice the standard deviation, as a shadow's is. CSS `blur()` takes the standard deviation.

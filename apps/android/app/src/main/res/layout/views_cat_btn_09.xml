@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-09: MaterialSplitButton. The leading button does the main thing; the trailing one opens
+     a PopupMenu and stays checked while the menu is open. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btn_09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-09"
+    app:elementNote="Two tap targets in one control: the main action, and an arrow that opens a menu."
+    app:elementTitle="MaterialSplitButton">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Filled: Widget.Material3.SplitButton.LeadingButton.Filled and .SplitButton.IconButton.Filled" />
+
+    <com.google.android.material.button.MaterialSplitButton
+        android:id="@+id/btn_09_filled"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_09_filled_leading"
+            style="?attr/materialSplitButtonLeadingFilledStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Add to bag"
+            app:icon="@drawable/ic_shopping_bag" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_09_filled_trailing"
+            style="?attr/materialSplitButtonIconFilledStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:contentDescription="More ways to add"
+            app:icon="@drawable/m3_split_button_chevron_avd"
+            app:toggleCheckedStateOnClick="false" />
+    </com.google.android.material.button.MaterialSplitButton>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Tonal: Widget.Material3.SplitButton.LeadingButton.Filled.Tonal and .SplitButton.IconButton.Filled.Tonal" />
+
+    <com.google.android.material.button.MaterialSplitButton
+        android:id="@+id/btn_09_tonal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_09_tonal_leading"
+            style="?attr/materialSplitButtonLeadingFilledTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Send" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_09_tonal_trailing"
+            style="?attr/materialSplitButtonIconFilledTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:contentDescription="More ways to send"
+            app:icon="@drawable/m3_split_button_chevron_avd"
+            app:toggleCheckedStateOnClick="false" />
+    </com.google.android.material.button.MaterialSplitButton>
+
+    <TextView
+        android:id="@+id/btn_09_action"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Last action: None yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

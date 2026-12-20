@@ -15,7 +15,6 @@ import android.view.ViewTreeObserver
 import android.view.Window
 import android.view.WindowInsets
 import android.webkit.WebView
-import androidx.compose.ui.geometry.Offset
 import io.rrmobile.android.Annotation
 import io.rrmobile.android.Event
 import io.rrmobile.android.RecordOptions
@@ -369,10 +368,16 @@ internal class Recorder(
         val screen = screenName?.takeIf { screenNameFor?.get() === activity } ?: activity?.javaClass?.simpleName.orEmpty()
 
         val metrics = application.resources.displayMetrics
-        val walker = walker?.takeIf { it.density == metrics.density } ?: TreeWalker(ids, metrics.density, rules).also { walker = it }
+        val walker = walker?.takeIf { it.density == metrics.density } ?: TreeWalker(ids, metrics.density, rules, options.inlineIconSize).also { walker = it }
+        // A full snapshot that was asked for makes every PNG again: a tint set on a drawable
+        // itself, and not through its view, is not seen otherwise (feature spec 005, rule 17).
+        if (force != 0) walker.pictures.forget()
         dirty = false
         lastReadAt = SystemClock.uptimeMillis()
         val root = walker.walk(current, main)
+        // Which toolkits this reading recorded. It goes into the meta event of the snapshot
+        // that holds this tree, also one the pipeline writes later as a checkout.
+        val toolkit = walker.toolkit
         main.getLocationOnScreen(origin)
         lastTree = root
 
@@ -386,13 +391,13 @@ internal class Recorder(
         force = 0
         started = true
         if (!full) {
-            enqueue { timestamp -> pipeline.update(root, timestamp) }
+            enqueue { timestamp -> pipeline.update(root, timestamp, toolkit) }
         } else {
             val meta = linkedMapOf<String, Any?>(
                 "href" to screen,
                 "width" to root.width,
                 "height" to root.height,
-                "rrmobile" to describeRecording(),
+                "rrmobile" to describeRecording(toolkit),
             )
             enqueue { timestamp ->
                 if (resized) {
@@ -425,13 +430,13 @@ internal class Recorder(
     /** Any thread. An error of a recorded web view, for the app's errorHandler. */
     fun reportError(error: Throwable) = report(error)
 
-    /** The `rrmobile` object of a meta event: where the recording was made. */
-    private fun describeRecording(): Map<String, Any?> {
+    /** The `rrmobile` object of a meta event: where the recording was made, and which toolkits the reading recorded. */
+    private fun describeRecording(toolkit: String): Map<String, Any?> {
         val configuration = application.resources.configuration
         val map = linkedMapOf<String, Any?>(
             "version" to FORMAT_VERSION,
             "platform" to "android",
-            "toolkit" to "compose",
+            "toolkit" to toolkit,
             "sdk" to SDK_VERSION,
         )
         try {
@@ -466,23 +471,21 @@ internal class Recorder(
         val windowId = ids.peek(window) ?: return IdRegistry.ROOT_ID
         val wireframe = root.children?.firstOrNull { it.id == windowId } ?: return IdRegistry.ROOT_ID
         return try {
-            under(wireframe, Offset(x, y)) ?: wireframe.id
+            val walker = walker ?: return wireframe.id
+            under(walker, wireframe, x, y) ?: wireframe.id
         } catch (_: Throwable) {
             // The view left between the reading and the touch.
             wireframe.id
         }
     }
 
-    /** The deepest wireframe inside [wireframe] that contains [point], looking at the frontmost child first. */
-    private fun under(wireframe: Wireframe, point: Offset): Int? {
+    /** The deepest wireframe inside [wireframe] that contains the point, looking at the frontmost child first. */
+    private fun under(walker: TreeWalker, wireframe: Wireframe, x: Float, y: Float): Int? {
         val children = wireframe.children ?: return null
         for (index in children.indices.reversed()) {
             val child = children[index]
-            val box = child.box
-            if (box == null || !box.isAttached) continue
-            val local = box.windowToLocal(point)
-            if (local.x < 0f || local.y < 0f || local.x >= box.size.width || local.y >= box.size.height) continue
-            return under(child, point) ?: child.id
+            if (!walker.contains(child.box, x, y)) continue
+            return under(walker, child, x, y) ?: child.id
         }
         return null
     }
@@ -625,6 +628,7 @@ internal class Recorder(
         fun invalid(name: String) = report(IllegalArgumentException("Invalid value for $name; using the default"))
         options.checkoutEveryNth?.let { if (it <= 0) { invalid("checkoutEveryNth"); result = result.copy(checkoutEveryNth = null) } }
         options.checkoutEveryNms?.let { if (it <= 0) { invalid("checkoutEveryNms"); result = result.copy(checkoutEveryNms = null) } }
+        if (options.inlineIconSize < 0) { invalid("inlineIconSize"); result = result.copy(inlineIconSize = RecordOptions().inlineIconSize) }
         val given = options.sampling
         val defaults = Sampling()
         fun positive(name: String, value: Long, default: Long): Long = if (value < 0) default.also { invalid("sampling.$name") } else value

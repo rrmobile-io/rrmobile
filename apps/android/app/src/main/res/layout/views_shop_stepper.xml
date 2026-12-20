@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The parts of QuantityStepperView: minus, the number, plus. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <Button
+        android:id="@+id/stepper_minus"
+        style="?attr/materialIconButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="One less"
+        app:icon="@drawable/ic_remove" />
+
+    <TextSwitcher
+        android:id="@+id/stepper_value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="24dp" />
+
+    <Button
+        android:id="@+id/stepper_plus"
+        style="?attr/materialIconButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="One more"
+        app:icon="@drawable/ic_add" />
+</merge>

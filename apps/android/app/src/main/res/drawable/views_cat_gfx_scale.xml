@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V01: a ScaleDrawable. Its level says how large the oval is drawn, around the middle. -->
+<scale xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/views_cat_gfx_bg_radial_oval"
+    android:scaleGravity="center"
+    android:scaleHeight="100%"
+    android:scaleWidth="100%" />

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-02: the outlined text field of Material, one field for each thing a TextInputLayout can
+     show around the value. The outline is cut open around the label when it floats. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-02"
+    app:elementTitle="TextInputLayout (outlined), TextInputEditText"
+    app:elementNote="Widget.Material3.TextInputLayout.OutlinedBox. The label, the helper text, the error, the counter, the prefix, the suffix and the icons are views of the layout. None of them is the value.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Label and placeholder" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_02_label_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Full name"
+        app:placeholderText="Robin Ashby">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_02_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPersonName|textCapWords"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Start icon and end icon" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_02_icons_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Find a product"
+        app:endIconContentDescription="Search by photo"
+        app:endIconDrawable="@drawable/ic_photo_camera"
+        app:endIconMode="custom"
+        app:startIconDrawable="@drawable/ic_search">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_02_icons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1"
+            android:text="linen" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/inp_02_icons_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="End icon pressed 0 times" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Clear button (endIconMode clear_text): it shows while the field has the focus" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_02_clear_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Promo code"
+        app:endIconMode="clear_text">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_02_clear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapCharacters|textNoSuggestions"
+            android:maxLines="1"
+            android:text="SPRING10" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Prefix and suffix" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_02_prefix_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Gift card amount"
+        app:prefixText="$"
+        app:suffixText=".00">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_02_prefix"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:maxLength="4"
+            android:maxLines="1"
+            android:text="25" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Helper text" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_02_supporting_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Email"
+        app:helperText="Used for your receipt only.">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_02_supporting"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textEmailAddress"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- The section sets the error while the code is shorter than 6 characters. -->
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Error with its icon" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_02_error_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Order code"
+        app:errorEnabled="true"
+        app:helperText="Looks right">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_02_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapCharacters|textNoSuggestions"
+            android:maxLength="6"
+            android:maxLines="1"
+            android:text="AB12" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Counter" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_02_counter_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Name on the gift tag"
+        app:counterEnabled="true"
+        app:counterMaxLength="20">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_02_counter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapWords"
+            android:maxLines="1"
+            android:text="Robin" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Disabled" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_02_disabled_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Delivery"
+        android:enabled="false">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_02_disabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1"
+            android:text="Standard delivery" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Read-only: the text can be selected and copied, and no keyboard opens. -->
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Read-only" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_02_readonly_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Order number">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_02_readonly"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="none"
+            android:maxLines="1"
+            android:text="RR-10482"
+            android:textIsSelectable="true" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Dense" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_02_dense_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Company (optional)">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_02_dense"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapWords"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

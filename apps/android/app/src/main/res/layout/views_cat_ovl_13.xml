@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-13: snackbars, shown in a frame of the page. See Snackbars.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_13"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-13"
+    app:elementNote="A snackbar is added to the page's own tree, over the content, for a short time. Only one shows at a time; this page keeps the others in a queue. Swipe one sideways to dismiss it. A snackbar is gone when the activity is made again."
+    app:elementTitle="Snackbar">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_13_short"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Short message" />
+
+        <Button
+            android:id="@+id/ovl_13_action"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="With an action" />
+
+        <Button
+            android:id="@+id/ovl_13_indefinite"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Until dismissed" />
+
+        <Button
+            android:id="@+id/ovl_13_queue"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Queue three" />
+
+        <Button
+            android:id="@+id/ovl_13_anchored"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Above the button" />
+
+        <Button
+            android:id="@+id/ovl_13_long"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Long text" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:layout_marginTop="8dp">
+
+        <!-- A snackbar can be swiped away only inside a CoordinatorLayout. -->
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/ovl_13_host"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Ovl.Body"
+                android:padding="16dp"
+                android:text="Snackbars from the buttons above show at the bottom of this frame." />
+
+            <!-- The view one snackbar is anchored above. It moves up for the others. -->
+            <Button
+                android:id="@+id/ovl_13_anchor"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="12dp"
+                android:text="Checkout"
+                app:layout_dodgeInsetEdges="bottom" />
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/ovl_13_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="No snackbar shown yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

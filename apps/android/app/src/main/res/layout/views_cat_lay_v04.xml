@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-V04: ViewStub, include and merge. None of them is a view in the finished tree. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_v04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-V04"
+    app:elementTitle="ViewStub, include, merge">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ViewStub: it is in the tree until it inflates its layout. Then the layout takes its place, with the stub\'s inflatedId" />
+
+    <ViewStub
+        android:id="@+id/lay_v04_stub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inflatedId="@+id/lay_v04_inflated"
+        android:layout="@layout/views_cat_lay_v04_stub" />
+
+    <Button
+        android:id="@+id/lay_v04_inflate"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Inflate the stub" />
+
+    <TextView
+        android:id="@+id/lay_v04_result"
+        style="@style/Widget.Rrmobile.Result" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="include: one layout included twice, under two IDs" />
+
+    <include
+        android:id="@+id/lay_v04_first"
+        layout="@layout/views_cat_lay_v04_card" />
+
+    <include
+        android:id="@+id/lay_v04_second"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        layout="@layout/views_cat_lay_v04_card" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="merge: the two blocks of the merged layout are children of this row, beside the row\'s own block" />
+
+    <LinearLayout
+        android:id="@+id/lay_v04_merge_parent"
+        style="@style/Widget.Rrmobile.Lay.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="Own child"
+            app:tone="3" />
+
+        <include
+            layout="@layout/views_cat_lay_v04_merge" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

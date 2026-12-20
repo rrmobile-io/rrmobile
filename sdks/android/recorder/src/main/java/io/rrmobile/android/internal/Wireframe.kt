@@ -1,6 +1,5 @@
 package io.rrmobile.android.internal
 
-import androidx.compose.ui.layout.LayoutCoordinates
 import io.rrmobile.android.InputKind
 
 /**
@@ -40,11 +39,20 @@ internal class Wireframe(
 
     // The rest never reaches an event.
 
-    /** Where the view is. Used on the main thread to find the wireframe under a finger. */
-    var box: LayoutCoordinates? = null
+    /**
+     * Where the view is, for finding the wireframe under a finger on the main thread: an Android
+     * view, a [ViewPart] of one, or the coordinates of a Compose box. [TreeWalker.contains] reads it.
+     */
+    var box: Any? = null
 
-    /** The Compose node this wireframe stands for, where it stands for one. */
+    /** The Android view or Compose node this wireframe stands for, where it stands for one. */
     var source: Any? = null
+
+    /**
+     * The identifier of the view this wireframe is a part of, when the view's own wireframe is
+     * another one: the text of a button belongs to the button. The app's mask functions see it.
+     */
+    var ownerIdentifier: String? = null
 
     /** True for an image whose drawing was made in code, as opposed to a picture. */
     var drawn = false

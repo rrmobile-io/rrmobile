@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-V02: the older search fields, which sit in the page. A SearchView is a group of views:
+     an icon, a text field, a clear button and a submit button. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-V02"
+    app:elementTitle="SearchView (AppCompat), SearchView (platform)"
+    app:elementNote="A search field made of several views. Its text field is a class inside the SearchView, SearchView.SearchAutoComplete. The section gives each of these fields an ID of its own, such as inp_v02_expanded_field.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="androidx.appcompat.widget.SearchView, iconified: tap the icon to open it" />
+
+    <androidx.appcompat.widget.SearchView
+        android:id="@+id/inp_v02_iconified"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:iconifiedByDefault="true"
+        app:queryHint="Search products" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Expanded, with a query hint" />
+
+    <androidx.appcompat.widget.SearchView
+        android:id="@+id/inp_v02_expanded"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined"
+        app:iconifiedByDefault="false"
+        app:queryHint="Search products" />
+
+    <!-- The section turns the submit button on and sets the query. -->
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="With a query, the clear button and a submit button, which shows while the field has the focus" />
+
+    <androidx.appcompat.widget.SearchView
+        android:id="@+id/inp_v02_submit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined"
+        app:iconifiedByDefault="false"
+        app:queryHint="Search products" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="With suggestions: type a letter, such as “l”" />
+
+    <androidx.appcompat.widget.SearchView
+        android:id="@+id/inp_v02_suggestions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined"
+        app:iconifiedByDefault="false"
+        app:queryHint="Search products" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android.widget.SearchView: the platform class" />
+
+    <android.widget.SearchView
+        android:id="@+id/inp_v02_platform"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined"
+        android:iconifiedByDefault="false"
+        android:queryHint="Search products" />
+
+    <TextView
+        android:id="@+id/inp_v02_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:freezesText="true"
+        android:text="Last search sent: None yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

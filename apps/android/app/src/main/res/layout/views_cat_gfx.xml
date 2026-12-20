@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalog section GFX of the Views catalog: images and graphics. Rows GFX-01 to GFX-13, which the
+     Compose catalog has too, then GFX-V01 to GFX-V09, which only Views have. Each row is a layout of its
+     own, views_cat_gfx_01.xml and so on. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/gfx_01"
+        layout="@layout/views_cat_gfx_01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_02"
+        layout="@layout/views_cat_gfx_02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_03"
+        layout="@layout/views_cat_gfx_03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_04"
+        layout="@layout/views_cat_gfx_04" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_05"
+        layout="@layout/views_cat_gfx_05" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_06"
+        layout="@layout/views_cat_gfx_06" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_07"
+        layout="@layout/views_cat_gfx_07" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_08"
+        layout="@layout/views_cat_gfx_08" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_09"
+        layout="@layout/views_cat_gfx_09" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_10"
+        layout="@layout/views_cat_gfx_10" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_11"
+        layout="@layout/views_cat_gfx_11" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_12"
+        layout="@layout/views_cat_gfx_12" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_13"
+        layout="@layout/views_cat_gfx_13" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_v01"
+        layout="@layout/views_cat_gfx_v01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_v02"
+        layout="@layout/views_cat_gfx_v02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_v03"
+        layout="@layout/views_cat_gfx_v03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_v04"
+        layout="@layout/views_cat_gfx_v04" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_v05"
+        layout="@layout/views_cat_gfx_v05" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_v06"
+        layout="@layout/views_cat_gfx_v06" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_v07"
+        layout="@layout/views_cat_gfx_v07" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_v08"
+        layout="@layout/views_cat_gfx_v08" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Gfx.Divider" />
+
+    <include
+        android:id="@+id/gfx_v09"
+        layout="@layout/views_cat_gfx_v09" />
+</LinearLayout>

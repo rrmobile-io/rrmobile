@@ -1,6 +1,5 @@
 package io.rrmobile.android.internal
 
-import android.view.View
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.ModifierInfo
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -15,37 +14,10 @@ import androidx.compose.ui.text.input.ImeOptions
 import androidx.compose.ui.text.input.KeyboardType
 import io.rrmobile.android.InputKind
 
-/** A checkbox, radio button, switch, slider or progress indicator, read from a view's semantics. */
-internal class Control(
-    val type: String,
-    private val checked: Boolean? = null,
-    val value: Float? = null,
-    private val min: Float? = null,
-    private val max: Float? = null,
-) {
-    fun writeTo(wireframe: Wireframe) {
-        wireframe.props?.keys?.removeAll(KEYS)
-        checked?.let { wireframe.put("checked", it) }
-        value?.let { wireframe.put("value", it) }
-        min?.let { wireframe.put("min", it) }
-        max?.let { wireframe.put("max", it) }
-        if (type == Wireframe.TYPE_PROGRESS) {
-            // Compose does not say which kind of indicator this is. A round one is as wide as it is high.
-            val longer = maxOf(wireframe.width, wireframe.height)
-            val round = longer > 0f && Math.abs(wireframe.width - wireframe.height) <= longer * 0.2f
-            wireframe.put("shape", if (round) "circular" else "linear")
-        }
-    }
-
-    private companion object {
-        val KEYS = setOf("checked", "value", "min", "max", "shape")
-    }
-}
-
 /**
- * Tells what a view is, where it is more than a container: an input, a control, an image or
- * content that has no structure. Almost all of it comes from the view's semantics, which are
- * public API. The keyboard type of an input and the scaling of an image sit in private fields.
+ * Tells what a Compose view is, where it is more than a container: an input, a control or an
+ * image. Almost all of it comes from the view's semantics, which are public API. The keyboard
+ * type of an input and the scaling of an image sit in private fields.
  */
 internal class ContentReader(private val reflection: Reflection) {
     /** False once this Compose release turned out not to have the sensitive-data property. */
@@ -140,26 +112,6 @@ internal class ContentReader(private val reflection: Reflection) {
         ContentScale.Crop, ContentScale.FillWidth, ContentScale.FillHeight -> "cover"
         ContentScale.FillBounds -> "fill"
         else -> null
-    }
-
-    /**
-     * The placeholder label for an Android view shown inside Compose. Android views are not
-     * recorded in v1; the class name says what kind of content was there.
-     */
-    fun labelOf(view: View): String {
-        var type: Class<*>? = view.javaClass
-        while (type != null && type != View::class.java) {
-            val name = type.name
-            when {
-                name == "android.webkit.WebView" -> return "web"
-                name == "androidx.camera.view.PreviewView" -> return "camera"
-                name.endsWith(".MapView") -> return "map"
-                name == "android.view.SurfaceView" || name == "android.view.TextureView" ||
-                    name == "android.widget.VideoView" || name.endsWith(".PlayerView") -> return "video"
-            }
-            type = type.superclass
-        }
-        return "view"
     }
 
     private fun round3(value: Float): Float = Math.round(value * 1000f) / 1000f

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-05: a view whose size, or whose place among its neighbors, changes over time. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-05"
+    app:elementNote="animateLayoutChanges gives a layout a LayoutTransition, which animates the size of the card when its text is shown in full. A transition on the row of blocks animates their places when the first one gets wider."
+    app:elementTitle="LayoutTransition, ChangeBounds">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="animateLayoutChanges: tap the card to show the whole text" />
+
+    <!-- The card and the line under it are in a layout of their own, so that what changes
+         size with a LayoutTransition is only this part of the row. -->
+    <LinearLayout
+        android:id="@+id/ani_05_tile_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:animateLayoutChanges="true"
+        android:orientation="vertical">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/ani_05_tile"
+            style="@style/Widget.Rrmobile.Ani.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:id="@+id/ani_05_tile_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:animateLayoutChanges="true"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Ani.CardTitle"
+                    android:text="Care and materials" />
+
+                <TextView
+                    android:id="@+id/ani_05_text"
+                    style="@style/Widget.Rrmobile.Ani.CardBody"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="Woven from pure linen that softens with every wash. Wash cold with like colors, reshape while damp and dry flat in the shade. Iron on the reverse while the fabric is still slightly damp. Do not bleach or tumble dry." />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:id="@+id/ani_05_tile_state"
+            android:layout_width="match_parent"
+            style="@style/Widget.Rrmobile.Result"
+            android:text="The card is folded" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A transition on the row: a wider first block pushes the others to new places" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/ani_05_with"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_05_with_change_bounds"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ChangeBounds" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_05_with_auto"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="AutoTransition" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <Button
+        android:id="@+id/ani_05_toggle"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:text="Make the first block wide" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/ani_05_blocks"
+        android:layout_width="match_parent"
+        android:layout_height="128dp"
+        android:layout_marginTop="8dp"
+        app:flexWrap="wrap">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_05_block_1"
+            android:layout_width="72dp"
+            android:layout_height="56dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:text="Block 1"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_05_block_2"
+            android:layout_width="72dp"
+            android:layout_height="56dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:text="Block 2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_05_block_3"
+            android:layout_width="72dp"
+            android:layout_height="56dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:text="Block 3"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_05_block_4"
+            android:layout_width="72dp"
+            android:layout_height="56dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:text="Block 4"
+            app:tone="3" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ani_05_blocks_state"
+        android:layout_width="match_parent"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="The first block is narrow" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-07: a circle for each finger on the frame. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-07"
+    app:elementNote="Each finger on the frame gets a circle of its own color, drawn in onDraw from the pointers of the MotionEvent."
+    app:elementTitle="Several fingers">
+
+    <io.rrmobile.demo.views.catalog.gestures.FingersFrame
+        android:id="@+id/ges_07_canvas"
+        style="@style/Widget.Rrmobile.Ges.Frame"
+        android:layout_height="240dp">
+
+        <TextView
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:text="Put three fingers or more here"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </io.rrmobile.demo.views.catalog.gestures.FingersFrame>
+
+    <TextView
+        android:id="@+id/ges_07_count"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

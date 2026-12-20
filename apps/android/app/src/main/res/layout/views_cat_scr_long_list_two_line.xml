@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR-01, second kind of row: a block, a title and a second line. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scr_01_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="72dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
+
+    <io.rrmobile.demo.views.catalog.components.BlockView
+        android:id="@+id/scr_01_row_block"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:padding="0dp" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/scr_01_row_title"
+            style="@style/Widget.Rrmobile.Scr.Headline" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.Scr.Supporting"
+            android:text="A row with a leading block and a second line" />
+    </LinearLayout>
+</LinearLayout>

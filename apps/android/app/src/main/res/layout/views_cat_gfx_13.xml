@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-13: areas that something outside the view tree draws into. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_13"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-13"
+    app:elementNote="The view gives a surface and its place on screen; other code fills it, as a video player or a camera preview does. Here a loop paints a color and a moving bar."
+    app:elementTitle="SurfaceView, TextureView">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Gfx.SwitchLabel"
+            android:text="Keep drawing" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/gfx_13_running"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Keep drawing" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="SurfaceView: in a layer of its own under the window"
+        android:textAlignment="viewStart" />
+
+    <SurfaceView
+        android:id="@+id/gfx_13_external"
+        android:layout_width="match_parent"
+        android:layout_height="96dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="TextureView: drawn in the window like any view"
+        android:textAlignment="viewStart" />
+
+    <TextureView
+        android:id="@+id/gfx_13_embedded"
+        android:layout_width="match_parent"
+        android:layout_height="96dp" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

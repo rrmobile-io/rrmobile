@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-V01: RelativeLayout. Each child is placed against the parent or against a sibling. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-V01"
+    app:elementTitle="RelativeLayout">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Children pinned to the edges and the center of the parent" />
+
+    <RelativeLayout
+        android:id="@+id/lay_v01_parent"
+        android:layout_width="match_parent"
+        android:layout_height="152dp"
+        android:background="@drawable/views_bg_outlined"
+        android:padding="8dp">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentTop="true"
+            android:text="start, top"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentEnd="true"
+            android:text="end, top"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:text="centerInParent"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentBottom="true"
+            android:text="start, bottom"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_alignParentBottom="true"
+            android:text="end, bottom"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_centerHorizontal="true"
+            android:text="centerHorizontal"
+            app:tone="1" />
+    </RelativeLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="layout_toEndOf, layout_below and layout_alignBaseline: each child names a sibling" />
+
+    <RelativeLayout
+        android:id="@+id/lay_v01_siblings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined"
+        android:padding="8dp">
+
+        <TextView
+            android:id="@+id/lay_v01_price"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="148"
+            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+
+        <TextView
+            android:id="@+id/lay_v01_currency"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_alignBaseline="@id/lay_v01_price"
+            android:layout_toEndOf="@id/lay_v01_price"
+            android:text="USD, on the baseline"
+            android:textAppearance="?attr/textAppearanceLabelLarge" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v01_below"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_below="@id/lay_v01_price"
+            android:text="below"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v01_to_end"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_alignTop="@id/lay_v01_below"
+            android:layout_toEndOf="@id/lay_v01_below"
+            android:text="toEndOf, alignTop"
+            app:tone="1" />
+    </RelativeLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The anchor is gone. Both blocks have layout_alignEnd with it; only the lower one has layout_alignWithParentIfMissing, and goes to the end of the parent" />
+
+    <RelativeLayout
+        android:id="@+id/lay_v01_missing"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined"
+        android:padding="8dp">
+
+        <View
+            android:id="@+id/lay_v01_anchor"
+            android:layout_width="96dp"
+            android:layout_height="32dp"
+            android:layout_alignParentEnd="true"
+            android:visibility="gone" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v01_no_fallback"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignEnd="@id/lay_v01_anchor"
+            android:text="No fallback"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v01_fallback"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_below="@id/lay_v01_no_fallback"
+            android:layout_alignEnd="@id/lay_v01_anchor"
+            android:layout_alignWithParentIfMissing="true"
+            android:text="alignWithParentIfMissing"
+            app:tone="1" />
+    </RelativeLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Theme and conditions section of the Views catalog (THM) needs beside the shared
+     styles. Some values here have a twin in values-night or values-sw600dp: the rows show which
+     one the device picked. -->
+<resources>
+
+    <!-- THM-02: a color and a line that come from values, and from values-night in the dark. -->
+    <color name="views_cat_thm_02_ink">#B3261E</color>
+    <string name="views_cat_thm_02_from">This color comes from values/, and the sun from drawable/</string>
+
+    <!-- THM-V03: a value that comes from values-sw600dp on a window 600 dp wide or more. -->
+    <string name="views_cat_thm_v03_width">From values/: the smallest width is under 600 dp</string>
+
+    <!-- The line between two rows of the section. -->
+    <style name="Widget.Rrmobile.Thm.Divider" parent="Widget.Material3.MaterialDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- A line that says what a row sees now. -->
+    <style name="Widget.Rrmobile.Thm.Readout" parent="Widget.Rrmobile.Result">
+        <item name="android:layout_width">match_parent</item>
+    </style>
+
+    <!-- A label and a switch on one line. -->
+    <style name="Widget.Rrmobile.Thm.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+    </style>
+
+    <!-- A card of THM-V01 and the samples of THM-03. -->
+    <style name="Widget.Rrmobile.Thm.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+    </style>
+
+    <!-- THM-V01 and THM-V02: the accent colors in place of the primary ones, for the views
+         under it. -->
+    <style name="ThemeOverlay.Rrmobile.Thm.Tertiary" parent="">
+        <item name="colorPrimary">?attr/colorTertiary</item>
+        <item name="colorOnPrimary">?attr/colorOnTertiary</item>
+        <item name="colorPrimaryContainer">?attr/colorTertiaryContainer</item>
+        <item name="colorOnPrimaryContainer">?attr/colorOnTertiaryContainer</item>
+    </style>
+
+    <!-- THM-V01: the error colors in place of the primary ones, for a layout inflated with a
+         ContextThemeWrapper. -->
+    <style name="ThemeOverlay.Rrmobile.Thm.Error" parent="">
+        <item name="colorPrimary">?attr/colorError</item>
+        <item name="colorOnPrimary">?attr/colorOnError</item>
+        <item name="colorSurfaceContainerHighest">?attr/colorErrorContainer</item>
+        <item name="colorOnSurface">?attr/colorOnErrorContainer</item>
+        <item name="colorOnSurfaceVariant">?attr/colorOnErrorContainer</item>
+    </style>
+
+    <!-- THM-V01: a button style that brings a theme overlay of its own. The button's own style
+         has one too, which sets the colors its parts are drawn with: this one extends it. -->
+    <style name="Widget.Rrmobile.Thm.TertiaryButton" parent="Widget.Material3.Button">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Rrmobile.Thm.TertiaryButton</item>
+    </style>
+
+    <style name="ThemeOverlay.Rrmobile.Thm.TertiaryButton" parent="ThemeOverlay.Material3.Button">
+        <item name="colorPrimary">?attr/colorTertiary</item>
+        <item name="colorOnPrimary">?attr/colorOnTertiary</item>
+        <item name="colorContainer">?attr/colorTertiary</item>
+        <item name="colorOnContainer">?attr/colorOnTertiary</item>
+    </style>
+</resources>

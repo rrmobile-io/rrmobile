@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-02: dialogs with the app's own layout. They are in AppDialogs.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-02"
+    app:elementNote="The dialog window with a layout of the app: once as a card, once filling the screen. These two are fragments and are still open after the activity is made again. An AppCompatDialog and a ComponentDialog made directly close with their activity; this page opens them again."
+    app:elementTitle="DialogFragment, AppCompatDialogFragment, AppCompatDialog, ComponentDialog">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_02_open_tile"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open DialogFragment" />
+
+        <Button
+            android:id="@+id/ovl_02_open_full"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open the full-screen dialog" />
+
+        <Button
+            android:id="@+id/ovl_02_open_appcompat"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open AppCompatDialog" />
+
+        <Button
+            android:id="@+id/ovl_02_open_component"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open ComponentDialog" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_02_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="No dialog opened yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

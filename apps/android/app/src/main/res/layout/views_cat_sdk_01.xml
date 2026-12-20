@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SDK-01: start, pause, resume and stop, with the shared recording controls. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sdk_01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SDK-01"
+    app:elementNote="Pause is the uploader's stop(false): the recording is closed for now, and Resume carries on under the same recording ID. Stop is stop(true): the next Start begins a new recording."
+    app:elementTitle="Start, pause, resume, stop">
+
+    <include
+        android:id="@+id/sdk_01_controls"
+        layout="@layout/views_recording_controls" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Recordings are sent to" />
+
+    <TextView
+        android:id="@+id/sdk_01_server"
+        style="@style/Widget.Rrmobile.Sdk.Copyable"
+        android:paddingTop="0dp" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

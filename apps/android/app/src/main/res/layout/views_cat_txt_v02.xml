@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-V02: a line of text that is also a control with a checked state. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/txt_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-V02"
+    app:elementNote="A text with a check mark at its end. The view does not toggle itself: the section does, on a tap."
+    app:elementTitle="CheckedTextView, AppCompatCheckedTextView">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="&lt;android.widget.CheckedTextView&gt;" />
+
+    <android.widget.CheckedTextView
+        android:id="@+id/txt_v02_platform"
+        style="@style/Widget.Rrmobile.Txt.Checked"
+        android:checkMark="?android:attr/listChoiceIndicatorMultiple"
+        android:text="Gift wrap"
+        tools:ignore="AppCompatCustomView" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="&lt;CheckedTextView&gt;, which the inflater makes an AppCompatCheckedTextView" />
+
+    <CheckedTextView
+        android:id="@+id/txt_v02_appcompat"
+        style="@style/Widget.Rrmobile.Txt.Checked"
+        android:checkMark="?android:attr/listChoiceIndicatorMultiple"
+        android:checked="true"
+        android:text="Paper receipt" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="With checkMarkTint, and the mark of a single choice" />
+
+    <CheckedTextView
+        android:id="@+id/txt_v02_tinted"
+        style="@style/Widget.Rrmobile.Txt.Checked"
+        android:checkMark="?android:attr/listChoiceIndicatorSingle"
+        android:text="Carbon-neutral delivery"
+        app:checkMarkTint="?attr/colorTertiary" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Disabled" />
+
+    <CheckedTextView
+        android:id="@+id/txt_v02_disabled"
+        style="@style/Widget.Rrmobile.Txt.Checked"
+        android:checkMark="?android:attr/listChoiceIndicatorMultiple"
+        android:checked="true"
+        android:enabled="false"
+        android:text="Order confirmation by email" />
+
+    <TextView
+        android:id="@+id/txt_v02_result"
+        style="@style/Widget.Rrmobile.Txt.Result"
+        android:text="Checked: Paper receipt, Order confirmation by email" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

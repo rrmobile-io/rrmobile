@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-02: one long text, cut and wrapped in every way a TextView can. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/txt_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-02"
+    app:elementNote="Every sample holds the same long text. The dots of an ellipsis are drawn; the view still holds the whole text."
+    app:elementTitle="TextView: overflow and wrapping">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="One line, ellipsis at the end" />
+
+    <TextView
+        android:id="@+id/txt_02_end"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/views_cat_txt_long" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="One line, ellipsis at the start" />
+
+    <!-- An ellipsis at the start or in the middle needs singleLine: maxLines alone gives an
+         ellipsis at the end only. -->
+    <TextView
+        android:id="@+id/txt_02_start"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:ellipsize="start"
+        android:singleLine="true"
+        android:text="@string/views_cat_txt_long"
+        tools:ignore="Deprecated" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="One line, ellipsis in the middle" />
+
+    <TextView
+        android:id="@+id/txt_02_middle"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:ellipsize="middle"
+        android:singleLine="true"
+        android:text="@string/views_cat_txt_long"
+        tools:ignore="Deprecated" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Two lines, ellipsis" />
+
+    <TextView
+        android:id="@+id/txt_02_two_lines"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="@string/views_cat_txt_long" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="No soft wrap, clipped" />
+
+    <TextView
+        android:id="@+id/txt_02_clipped"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:ellipsize="none"
+        android:singleLine="true"
+        android:text="@string/views_cat_txt_long"
+        tools:ignore="Deprecated" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Full paragraph" />
+
+    <TextView
+        android:id="@+id/txt_02_paragraph"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="@string/views_cat_txt_long" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Surfaces and containers section of the Views catalog (SRF) needs beside the shared
+     styles. -->
+<resources>
+
+    <!-- ShapeSurfaceLayout: a FrameLayout with a MaterialShapeDrawable behind it (SRF-01). The
+         shape and the stroke use the attribute names Material Components uses for them. -->
+    <declare-styleable name="ShapeSurfaceLayout">
+        <!-- The fill. A color state list makes a surface that follows its selected or checked state. -->
+        <attr name="srfColor" format="color" />
+        <!-- A height above the page. When set, SurfaceColors gives the fill for that height. -->
+        <attr name="srfTonalElevation" format="dimension" />
+        <attr name="shapeAppearance" />
+        <attr name="strokeWidth" />
+        <attr name="strokeColor" />
+        <!-- True for a surface that is toggled: it then says so to accessibility services. -->
+        <attr name="android:checkable" />
+        <attr name="android:checked" />
+    </declare-styleable>
+
+    <!-- The choices of the list preferences of SRF-V04, and the values they store. -->
+    <string-array name="views_cat_srf_v04_delivery_names">
+        <item>Standard delivery</item>
+        <item>Express delivery</item>
+        <item>Pick up in store</item>
+    </string-array>
+    <string-array name="views_cat_srf_v04_delivery_values">
+        <item>standard</item>
+        <item>express</item>
+        <item>pickup</item>
+    </string-array>
+    <string-array name="views_cat_srf_v04_sizes">
+        <item>XS</item>
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
+    <string-array name="views_cat_srf_v04_sizes_default">
+        <item>M</item>
+    </string-array>
+    <string-array name="views_cat_srf_v04_languages">
+        <item>English</item>
+        <item>Deutsch</item>
+        <item>Français</item>
+    </string-array>
+    <string-array name="views_cat_srf_v04_language_values">
+        <item>en</item>
+        <item>de</item>
+        <item>fr</item>
+    </string-array>
+
+    <!-- A row of samples that wraps to a second line when the page is narrow: FlowRow in the
+         Compose section. -->
+    <style name="Widget.Rrmobile.Srf.Flow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="flexWrap">wrap</item>
+        <item name="alignItems">center</item>
+        <item name="showDivider">middle</item>
+        <item name="dividerDrawable">@drawable/views_cat_srf_gap</item>
+    </style>
+
+    <!-- The same row with room around it, so the shadows of its samples are not cut off. -->
+    <style name="Widget.Rrmobile.Srf.Flow.Shadows">
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingBottom">28dp</item>
+        <item name="android:clipToPadding">false</item>
+    </style>
+
+    <!-- And with more room, for the shadow of a view 24 dp up. -->
+    <style name="Widget.Rrmobile.Srf.Flow.Shadows.Deep">
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:paddingBottom">56dp</item>
+    </style>
+
+    <!-- A column with room around it for the shadows of what it holds. -->
+    <style name="Widget.Rrmobile.Srf.Shadows" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:clipToPadding">false</item>
+    </style>
+
+    <!-- One small labelled surface, so a row can compare several variants: Swatch in the
+         Compose section. -->
+    <style name="Widget.Rrmobile.Srf.Swatch" parent="">
+        <item name="android:layout_width">96dp</item>
+        <item name="android:layout_height">64dp</item>
+        <item name="shapeAppearance">?attr/shapeAppearanceCornerSmall</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Srf.SwatchLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
+    </style>
+
+    <!-- A line of ordinary text in a sample. -->
+    <style name="Widget.Rrmobile.Srf.Body" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+    </style>
+
+    <!-- The parts of a list row (SRF-03, SRF-04, SRF-V02). The ListItemCardView gives the row
+         its padding; these lay out what is inside, with Material's own styles for the colors. -->
+    <style name="Widget.Rrmobile.Srf.Item.Content" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Srf.Item.Leading" parent="Widget.Material3.ImageView.ListItem.LeadingIcon">
+        <item name="android:layout_width">24dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Srf.Item.Trailing" parent="Widget.Material3.ImageView.ListItem.TrailingIcon">
+        <item name="android:layout_width">24dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:layout_marginStart">16dp</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Srf.Item.Texts" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Srf.Item.Label" parent="Widget.Material3.TextView.ListItem.LabelText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Srf.Item.Supporting" parent="Widget.Material3.TextView.ListItem.SupportingText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Srf.Item.Overline" parent="Widget.Material3.TextView.ListItem.Overline">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Srf.Item.TrailingText" parent="Widget.Material3.TextView.ListItem.TrailingSupportingText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">16dp</item>
+    </style>
+
+    <!-- The row of things a badge sits on (SRF-07). It does not clip: a badge is drawn partly
+         outside its anchor. -->
+    <style name="Widget.Rrmobile.Srf.BadgeRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:clipChildren">false</item>
+        <item name="android:clipToPadding">false</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Srf.BadgeAnchor" parent="">
+        <item name="android:layout_width">24dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:layout_marginEnd">40dp</item>
+        <item name="tint">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Srf.BadgeBlock" parent="">
+        <item name="android:layout_width">64dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:background">@drawable/views_cat_srf_badge_block</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelSmall</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- A CardView as a sample, and the text in it (SRF-V01). -->
+    <style name="Widget.Rrmobile.Srf.OldCard" parent="CardView">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Srf.CardLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">88dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
+    </style>
+
+    <!-- A block that casts a shadow (SRF-V03). -->
+    <style name="Widget.Rrmobile.Srf.Raised" parent="">
+        <item name="android:layout_width">66dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:background">@drawable/views_cat_srf_block</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- The two shapes of SRF-01 the theme does not have. -->
+    <style name="ShapeAppearance.Rrmobile.Srf.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="ShapeAppearance.Rrmobile.Srf.Cut" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+</resources>

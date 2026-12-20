@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the home screen shows above its product grid: the greeting, the carousel, the category
+     chips, the "New in" row, the sale banner and the grid's title. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/shp_04_greeting"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="8dp"
+        android:paddingBottom="12dp"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+
+    <!-- SCR-09: three wide cards that grow and shrink as they scroll. The cards have 4 dp of
+         margin on each side, which makes the 8 dp between them; the negative margin here takes
+         it back at the two ends. -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/shp_04_hero"
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:layout_marginHorizontal="-4dp"
+        android:clipChildren="false"
+        android:clipToPadding="false" />
+
+    <!-- SEL-08: filter chips that narrow the grid below. The fragment adds one per category. -->
+    <HorizontalScrollView
+        android:id="@+id/shp_04_categories"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="16dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/shp_04_category_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/shp_04_category_all"
+                style="@style/Widget.Rrmobile.ShopHome.CategoryChip"
+                android:text="All" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="8dp">
+
+        <TextView
+            style="@style/Widget.Rrmobile.ShopHome.SectionTitle"
+            android:text="New in" />
+
+        <Button
+            android:id="@+id/shp_04_see_new"
+            style="@style/Widget.Rrmobile.ShopHome.SeeAll" />
+    </LinearLayout>
+
+    <!-- SCR-03: a horizontal list inside the vertical grid. -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/shp_04_new_in"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/shp_04_banner"
+        style="?attr/materialCardViewFilledStyle"
+        android:layout_width="match_parent"
+        android:layout_height="150dp"
+        android:layout_marginVertical="16dp"
+        android:clickable="true"
+        android:focusable="true"
+        app:cardBackgroundColor="?attr/colorPrimary"
+        app:shapeAppearance="?attr/shapeAppearanceCornerLarge">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="0dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="MID-SEASON SALE"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorTertiary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Up to 30% off shirts"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textColor="?attr/colorOnPrimary" />
+
+                <Button
+                    android:id="@+id/shp_04_banner_button"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="Shop the sale"
+                    android:textColor="?attr/colorOnTertiary"
+                    app:backgroundTint="?attr/colorTertiary" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="130dp"
+                android:layout_height="match_parent"
+                android:background="?attr/colorSurfaceContainerHigh">
+
+                <ImageView
+                    android:id="@+id/shp_04_banner_photo"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter" />
+            </FrameLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="8dp">
+
+        <TextView
+            android:id="@+id/shp_04_grid_title"
+            style="@style/Widget.Rrmobile.ShopHome.SectionTitle"
+            android:text="For you" />
+
+        <Button
+            android:id="@+id/shp_04_see_grid"
+            style="@style/Widget.Rrmobile.ShopHome.SeeAll" />
+    </LinearLayout>
+</LinearLayout>

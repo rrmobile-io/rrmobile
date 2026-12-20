@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-V03: a signature pad, a view of the app with nothing but onDraw and touch handling. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PLC-V03"
+    app:elementNote="Sign with a finger. The pad is a View of the app that draws the strokes in onDraw; a signature is personal, so the pad is marked rr-block and is never recorded, not even as a drawing."
+    app:elementTitle="A signature pad">
+
+    <io.rrmobile.demo.views.catalog.unstructured.SignaturePadView
+        android:id="@+id/plc_v03_pad"
+        android:layout_width="match_parent"
+        android:layout_height="180dp"
+        android:background="@drawable/views_cat_plc_pad"
+        android:contentDescription="Signature pad"
+        android:tag="rr-block" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/plc_v03_strokes"
+            style="@style/Widget.Rrmobile.Plc.Result"
+            android:layout_width="0dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/plc_v03_clear"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Clear" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

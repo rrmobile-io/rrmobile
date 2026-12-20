@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-07: drawing with code instead of with views. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-07"
+    app:elementNote="Everything in these three frames is drawn with code, in onDraw. To the view tree each frame is one view with no children."
+    app:elementTitle="Custom view: onDraw">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Lines, arcs and a path"
+        android:textAlignment="viewStart" />
+
+    <io.rrmobile.demo.views.catalog.graphics.ShapesDrawingView
+        android:id="@+id/gfx_07_shapes"
+        android:layout_width="match_parent"
+        android:layout_height="140dp"
+        android:background="@drawable/views_bg_outlined"
+        android:contentDescription="Three lines, two arcs and a wave" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Drawn text: it is on screen but it is not a TextView"
+        android:textAlignment="viewStart" />
+
+    <io.rrmobile.demo.views.catalog.graphics.TextDrawingView
+        android:id="@+id/gfx_07_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined"
+        android:contentDescription="The words Drawn on a canvas, a sentence that wraps, and a price tag that reads 49.00" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A small chart: orders on each day of one week"
+        android:textAlignment="viewStart" />
+
+    <io.rrmobile.demo.views.catalog.graphics.ChartDrawingView
+        android:id="@+id/gfx_07_chart"
+        android:layout_width="match_parent"
+        android:layout_height="180dp"
+        android:background="@drawable/views_bg_outlined"
+        android:contentDescription="Bar chart of orders from Monday to Sunday. Saturday is highest with 31, Wednesday lowest with 9." />
+</io.rrmobile.demo.views.catalog.components.ElementView>

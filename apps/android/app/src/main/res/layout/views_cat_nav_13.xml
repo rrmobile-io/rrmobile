@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-13: fixed tabs. The primary tabs get their tabs from the pager; the secondary tabs are
+     written as TabItems, which the TabLayout turns into tabs of its own. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_13"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-13"
+    app:elementTitle="TabLayout, TabItem">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Primary tabs with a ViewPager2 below. A tab turns the page, and a swipe moves the tab. Sale has a badge" />
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/nav_13_primary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/nav_13_pager"
+        android:layout_width="match_parent"
+        android:layout_height="104dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Secondary tabs, tabInlineLabel: the icon sits before the label" />
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/nav_13_secondary"
+        style="@style/Widget.Material3.TabLayout.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:tabInlineLabel="true">
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:icon="@drawable/ic_favorite"
+            android:text="Women" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:icon="@drawable/ic_star"
+            android:text="Men" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:icon="@drawable/ic_local_offer"
+            android:text="Sale" />
+    </com.google.android.material.tabs.TabLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

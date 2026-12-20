@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-04: menus in a popup window. The menus are in Menus.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-04"
+    app:elementNote="PopupMenu is the menu in one piece: icons, two groups with a line between them, an item that is turned off and a submenu. ListPopupWindow is only the window and its list; the rows are the app's. The list under an exposed dropdown menu is a ListPopupWindow too. A menu closes with its activity."
+    app:elementTitle="PopupMenu, ListPopupWindow">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_04_open_menu"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open PopupMenu" />
+
+        <Button
+            android:id="@+id/ovl_04_open_platform"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open the platform's PopupMenu" />
+
+        <Button
+            android:id="@+id/ovl_04_open_list"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open ListPopupWindow" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Caption"
+        android:text="Exposed dropdown menu: tap the field to open its list" />
+
+    <!-- The field does not save its own text: a text that came back by itself would filter the
+         list down to that one choice. The section puts the choice back. -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/ovl_04_dropdown_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:hint="Sort by">
+
+        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+            android:id="@+id/ovl_04_dropdown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="none"
+            android:saveEnabled="false"
+            android:textAlignment="viewStart"
+            app:simpleItems="@array/views_cat_ovl_sorts" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/ovl_04_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="Nothing picked yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

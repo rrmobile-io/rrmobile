@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colors of the Views side of the app: the same values as LightColors in ui/theme/Color.kt.
+     Near-black ink on warm off-white paper, with one strong accent, which is the tertiary color. -->
+<resources>
+    <color name="views_primary">#FF121212</color>
+    <color name="views_on_primary">#FFFFFFFF</color>
+    <color name="views_primary_container">#FFE7E2DA</color>
+    <color name="views_on_primary_container">#FF121212</color>
+    <color name="views_inverse_primary">#FFE9E4DC</color>
+    <color name="views_secondary">#FF5E5A55</color>
+    <color name="views_on_secondary">#FFFFFFFF</color>
+    <color name="views_secondary_container">#FFECE7DF</color>
+    <color name="views_on_secondary_container">#FF1E1C1A</color>
+    <color name="views_tertiary">#FFFF4B1F</color>
+    <color name="views_on_tertiary">#FFFFFFFF</color>
+    <color name="views_tertiary_container">#FFFFE1D6</color>
+    <color name="views_on_tertiary_container">#FF3A0F00</color>
+    <color name="views_background">#FFFAF7F2</color>
+    <color name="views_on_background">#FF121212</color>
+    <color name="views_surface">#FFFAF7F2</color>
+    <color name="views_on_surface">#FF121212</color>
+    <color name="views_surface_variant">#FFECE7DF</color>
+    <color name="views_on_surface_variant">#FF55504A</color>
+    <color name="views_inverse_surface">#FF2B2927</color>
+    <color name="views_inverse_on_surface">#FFF3EFE9</color>
+    <color name="views_error">#FFB3261E</color>
+    <color name="views_on_error">#FFFFFFFF</color>
+    <color name="views_error_container">#FFF9DEDC</color>
+    <color name="views_on_error_container">#FF410E0B</color>
+    <color name="views_outline">#FF8A847C</color>
+    <color name="views_outline_variant">#FFD6D0C7</color>
+    <color name="views_surface_bright">#FFFAF7F2</color>
+    <color name="views_surface_dim">#FFDDD7CE</color>
+    <color name="views_surface_container_lowest">#FFFFFFFF</color>
+    <color name="views_surface_container_low">#FFF5F1EB</color>
+    <color name="views_surface_container">#FFF0EBE4</color>
+    <color name="views_surface_container_high">#FFEAE5DD</color>
+    <color name="views_surface_container_highest">#FFE4DED5</color>
+</resources>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-08: fields that show something other than what they store. Neither input type says the
+     value is hidden or changed: the section sets a transformation method on each field. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-08"
+    app:elementTitle="PasswordTransformationMethod, TransformationMethod"
+    app:elementNote="A transformation method changes what a field shows and leaves what it stores. A recorder must never record the stored value.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Password dots, from PasswordTransformationMethod set in code" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_08_password_layout"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Password">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_08_password"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textNoSuggestions"
+            android:maxLines="1"
+            android:text="demo-pass-3" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Card number grouping, from a TransformationMethod of the app" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_08_card_layout"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Card number">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_08_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:digits="0123456789"
+            android:inputType="number"
+            android:maxLength="16"
+            android:maxLines="1"
+            android:text="4242424242424242" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/inp_08_card_stored"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Stored value has 16 digits and no spaces" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

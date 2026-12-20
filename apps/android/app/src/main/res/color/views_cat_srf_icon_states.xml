@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tint that follows the state of the icon: the accent while it is pressed (SRF-08). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/colorTertiary" android:state_pressed="true" />
+    <item android:color="?attr/colorOnSurfaceVariant" />
+</selector>

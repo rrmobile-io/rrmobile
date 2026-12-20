@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One child of the AdapterViewFlipper of ANI-V07. Every child shares the ID. -->
+<io.rrmobile.demo.views.catalog.components.BlockView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ani_v07_adapter_item"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />

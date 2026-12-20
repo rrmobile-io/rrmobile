@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-14: the same small screen in both layout directions. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_14"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-14"
+    app:elementTitle="Layout direction"
+    app:elementNote="The same small screen twice: forced left-to-right, then forced right-to-left. Start and end swap, and the arrows turn around. The settings sheet turns the whole app.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android:layoutDirection ltr" />
+
+    <FrameLayout
+        android:id="@+id/lay_14_ltr"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layoutDirection="ltr">
+
+        <include
+            layout="@layout/views_cat_lay_14_screen" />
+    </FrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android:layoutDirection rtl" />
+
+    <FrameLayout
+        android:id="@+id/lay_14_rtl"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layoutDirection="rtl">
+
+        <include
+            layout="@layout/views_cat_lay_14_screen" />
+    </FrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

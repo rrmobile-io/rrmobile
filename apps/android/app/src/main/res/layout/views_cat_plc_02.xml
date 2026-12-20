@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-02: a ComposeView in each row of a RecyclerView, and a fragment whose view is a ComposeView. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PLC-02"
+    app:elementNote="A RecyclerView of ten rows, each a ComposeView with a Material 3 ListItem (ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed). A row's composition is reused with its view holder: each row says which holder it is in. Below, a fragment whose whole view is a ComposeView."
+    app:elementTitle="ComposeView in a list row and in a fragment">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="240dp">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/plc_02_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A fragment whose view is a ComposeView" />
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/plc_02_fragment"
+        android:name="io.rrmobile.demo.views.catalog.unstructured.ComposeCounterFragment"
+        style="@style/Widget.Rrmobile.Plc.Frame"
+        android:layout_height="wrap_content" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-V03 on a window whose smallest width is 600 dp or more. -->
+<resources>
+    <string name="views_cat_thm_v03_width">From values-sw600dp/: the smallest width is 600 dp or more</string>
+</resources>

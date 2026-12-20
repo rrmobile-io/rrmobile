@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-V02: the platform's own dialogs. They are in PlatformDialogs.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-V02"
+    app:elementNote="The dialogs of android.app, with the platform's look and views. Each is shown by a DialogFragment. The spinner of a ProgressDialog turns for as long as its dialog is open."
+    app:elementTitle="AlertDialog (platform), DatePickerDialog, TimePickerDialog, ProgressDialog (deprecated)">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_v02_open_alert"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open android.app.AlertDialog" />
+
+        <Button
+            android:id="@+id/ovl_v02_open_date"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open DatePickerDialog" />
+
+        <Button
+            android:id="@+id/ovl_v02_open_time"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open TimePickerDialog" />
+
+        <Button
+            android:id="@+id/ovl_v02_open_spinner"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open ProgressDialog, spinner" />
+
+        <Button
+            android:id="@+id/ovl_v02_open_bar"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open ProgressDialog, bar" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_v02_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="No dialog opened yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

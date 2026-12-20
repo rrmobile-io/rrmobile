@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line FlexboxItemDecoration draws between two tags and between two lines of tags. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/colorTertiary" />
+    <size android:width="2dp" android:height="2dp" />
+</shape>

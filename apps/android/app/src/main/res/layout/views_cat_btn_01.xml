@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-01: the five button styles, enabled, disabled and with an icon; the expressive sizes and
+     shapes; and the platform and AppCompat buttons beside the Material one. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btn_01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-01"
+    app:elementTitle="MaterialButton, Button, AppCompatButton">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Enabled. &lt;Button> becomes a MaterialButton. The styles: Widget.Material3.Button, .Button.ElevatedButton, .Button.TonalButton, .Button.OutlinedButton, .Button.TextButton" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <Button
+            android:id="@+id/btn_01_filled"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Filled" />
+
+        <Button
+            android:id="@+id/btn_01_elevated"
+            style="@style/Widget.Material3.Button.ElevatedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Elevated" />
+
+        <Button
+            android:id="@+id/btn_01_tonal"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tonal" />
+
+        <Button
+            android:id="@+id/btn_01_outlined"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Outlined" />
+
+        <Button
+            android:id="@+id/btn_01_text"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Text" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Disabled" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <Button
+            android:id="@+id/btn_01_filled_disabled"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="Filled" />
+
+        <Button
+            android:id="@+id/btn_01_elevated_disabled"
+            style="@style/Widget.Material3.Button.ElevatedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="Elevated" />
+
+        <Button
+            android:id="@+id/btn_01_tonal_disabled"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="Tonal" />
+
+        <Button
+            android:id="@+id/btn_01_outlined_disabled"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="Outlined" />
+
+        <Button
+            android:id="@+id/btn_01_text_disabled"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="Text" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="With an icon: the .Icon style of each" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <Button
+            android:id="@+id/btn_01_filled_icon"
+            style="@style/Widget.Material3.Button.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Filled"
+            app:icon="@drawable/ic_add" />
+
+        <Button
+            android:id="@+id/btn_01_elevated_icon"
+            style="@style/Widget.Material3.Button.ElevatedButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Elevated"
+            app:icon="@drawable/ic_add" />
+
+        <Button
+            android:id="@+id/btn_01_tonal_icon"
+            style="@style/Widget.Material3.Button.TonalButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tonal"
+            app:icon="@drawable/ic_add" />
+
+        <Button
+            android:id="@+id/btn_01_outlined_icon"
+            style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Outlined"
+            app:icon="@drawable/ic_add" />
+
+        <Button
+            android:id="@+id/btn_01_text_icon"
+            style="@style/Widget.Material3.Button.TextButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Text"
+            app:icon="@drawable/ic_add" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="With the icon at the end: iconGravity end" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <Button
+            android:id="@+id/btn_01_filled_icon_end"
+            style="@style/Widget.Material3.Button.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Filled"
+            app:icon="@drawable/ic_arrow_forward"
+            app:iconGravity="end" />
+
+        <Button
+            android:id="@+id/btn_01_elevated_icon_end"
+            style="@style/Widget.Material3.Button.ElevatedButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Elevated"
+            app:icon="@drawable/ic_arrow_forward"
+            app:iconGravity="end" />
+
+        <Button
+            android:id="@+id/btn_01_tonal_icon_end"
+            style="@style/Widget.Material3.Button.TonalButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tonal"
+            app:icon="@drawable/ic_arrow_forward"
+            app:iconGravity="end" />
+
+        <Button
+            android:id="@+id/btn_01_outlined_icon_end"
+            style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Outlined"
+            app:icon="@drawable/ic_arrow_forward"
+            app:iconGravity="end" />
+
+        <Button
+            android:id="@+id/btn_01_text_icon_end"
+            style="@style/Widget.Material3.Button.TextButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Text"
+            app:icon="@drawable/ic_arrow_forward"
+            app:iconGravity="end" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/btn_01_taps"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Taps: 0" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The five expressive sizes: Widget.Material3Expressive.Button with a materialSizeOverlay, from SizeOverlay.Material3Expressive.Button.Xsmall to .Xlarge" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <Button
+            android:id="@+id/btn_01_size_extra_small"
+            style="@style/Widget.Material3Expressive.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Extra small"
+            app:icon="@drawable/ic_shopping_bag"
+            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Xsmall" />
+
+        <Button
+            android:id="@+id/btn_01_size_small"
+            style="@style/Widget.Material3Expressive.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Small"
+            app:icon="@drawable/ic_shopping_bag"
+            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Small" />
+
+        <Button
+            android:id="@+id/btn_01_size_medium"
+            style="@style/Widget.Material3Expressive.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Medium"
+            app:icon="@drawable/ic_shopping_bag"
+            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Medium" />
+
+        <Button
+            android:id="@+id/btn_01_size_large"
+            style="@style/Widget.Material3Expressive.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Large"
+            app:icon="@drawable/ic_shopping_bag"
+            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Large" />
+
+        <Button
+            android:id="@+id/btn_01_size_extra_large"
+            style="@style/Widget.Material3Expressive.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Extra large"
+            app:icon="@drawable/ic_shopping_bag"
+            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Xlarge" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Round and square. Hold one down: its corners change while it is pressed" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <Button
+            android:id="@+id/btn_01_round"
+            style="@style/Widget.Material3Expressive.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Round" />
+
+        <Button
+            android:id="@+id/btn_01_square"
+            style="@style/Widget.Material3Expressive.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Square"
+            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Small.Square" />
+
+        <Button
+            android:id="@+id/btn_01_square_outlined"
+            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Square"
+            app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Small.Square" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The three classes. &lt;Button> becomes a MaterialButton; &lt;android.widget.Button> and &lt;androidx.appcompat.widget.AppCompatButton>, written with their full names, stay what they are" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <Button
+            android:id="@+id/btn_01_material"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Material" />
+
+        <android.widget.Button
+            android:id="@+id/btn_01_platform"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Platform" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_01_appcompat"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="AppCompat" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The three classes, disabled" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <Button
+            android:id="@+id/btn_01_material_disabled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="Material" />
+
+        <android.widget.Button
+            android:id="@+id/btn_01_platform_disabled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="Platform" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_01_appcompat_disabled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="AppCompat" />
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

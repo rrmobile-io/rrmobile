@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-11: a drawer that shares the width with the page: a side sheet at the start edge whose
+     coplanar sibling is the page. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_11"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-11"
+    app:elementNote="A NavigationView with SideSheetBehavior. The drawer pushes the page aside and has no scrim, so the page stays in use while it is open."
+    app:elementTitle="A drawer that pushes the page">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_11_frame"
+        android:layout_width="match_parent"
+        android:layout_height="380dp">
+
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/nav_11_drawer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:id="@+id/nav_11_page"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <com.google.android.material.appbar.MaterialToolbar
+                    android:id="@+id/nav_11_toolbar"
+                    style="@style/Widget.Rrmobile.Nav.Toolbar"
+                    app:navigationContentDescription="Open or close the drawer"
+                    app:navigationIcon="@drawable/ic_menu"
+                    app:title="Home" />
+
+                <TextView
+                    android:id="@+id/nav_11_hint"
+                    style="@style/Widget.Rrmobile.Nav.Hint"
+                    android:text="The menu button opens and closes the drawer." />
+            </LinearLayout>
+
+            <com.google.android.material.navigation.NavigationView
+                android:id="@+id/nav_11_sheet"
+                android:layout_width="232dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="start"
+                app:coplanarSiblingViewId="@id/nav_11_page"
+                app:headerLayout="@layout/views_cat_nav_drawer_header"
+                app:layout_behavior="com.google.android.material.sidesheet.SideSheetBehavior"
+                app:menu="@menu/views_cat_nav_11" />
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

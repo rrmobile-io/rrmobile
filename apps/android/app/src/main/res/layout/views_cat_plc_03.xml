@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-03: the bundled page in the SDK's RRWebView, and in a plain WebView. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PLC-03"
+    app:elementNote="A bundled HTML page: a heading, a list, two text fields, a part that opens and a frame from a second origin. The SDK's RRWebView records it with rrweb, inside the page; it is made in code, because it takes its options in its constructor. The same page in a plain WebView is not recorded, and has JavaScript off."
+    app:elementTitle="RRWebView, WebView">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="RRWebView, recorded" />
+
+    <io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout
+        android:id="@+id/plc_03_recorded"
+        style="@style/Widget.Rrmobile.Plc.Frame"
+        android:layout_height="340dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="WebView, not recorded" />
+
+    <io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout
+        style="@style/Widget.Rrmobile.Plc.Frame"
+        android:layout_height="340dp">
+
+        <WebView
+            android:id="@+id/plc_03_plain"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

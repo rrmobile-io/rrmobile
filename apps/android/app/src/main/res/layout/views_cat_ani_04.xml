@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-04: one block whose properties run to new values, each with another animation API. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-04"
+    app:elementNote="Tap the block. Its place, scale and angle run with view.animate(), its color with an ObjectAnimator and an ArgbEvaluator, its width and corners with a ValueAnimator. Nothing is added to the tree or taken from it."
+    app:elementTitle="ViewPropertyAnimator, ObjectAnimator, ValueAnimator">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="152dp">
+
+        <!-- The section gives the block its shape and colors from the theme. -->
+        <View
+            android:id="@+id/ani_04_block"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center_vertical|start"
+            android:layout_marginStart="24dp"
+            android:clickable="true"
+            android:contentDescription="Animated block"
+            android:focusable="true" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/ani_04_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="The block is at its first state" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

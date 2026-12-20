@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-10 on a screen of its own: the RRWebView is added to this frame in code. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/plc_10_screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />

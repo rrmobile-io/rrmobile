@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-V01: the three older switch classes. They mean the same as a MaterialSwitch. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-V01"
+    app:elementTitle="SwitchCompat, Switch, SwitchMaterial"
+    app:elementNote="Three classes with one meaning. A switch can draw a text inside its thumb.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;Switch&gt;, the platform's android.widget.Switch, which the inflater leaves alone: off, on, disabled off, disabled on" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <Switch
+            android:id="@+id/sel_v01_platform_off"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:contentDescription="First platform switch" />
+
+        <Switch
+            android:id="@+id/sel_v01_platform_on"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:checked="true"
+            android:contentDescription="Second platform switch" />
+
+        <Switch
+            android:id="@+id/sel_v01_platform_disabled_off"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:enabled="false" />
+
+        <Switch
+            android:id="@+id/sel_v01_platform_disabled_on"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:enabled="false" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;androidx.appcompat.widget.SwitchCompat&gt;: off, on, disabled off, disabled on" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sel_v01_compat_off"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:contentDescription="First SwitchCompat" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sel_v01_compat_on"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:checked="true"
+            android:contentDescription="Second SwitchCompat" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sel_v01_compat_disabled_off"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:enabled="false" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sel_v01_compat_disabled_on"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:enabled="false" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;com.google.android.material.switchmaterial.SwitchMaterial&gt;: off, on, disabled off, disabled on" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/sel_v01_material_off"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:contentDescription="First SwitchMaterial" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/sel_v01_material_on"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:checked="true"
+            android:contentDescription="Second SwitchMaterial" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/sel_v01_material_disabled_off"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:enabled="false" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/sel_v01_material_disabled_on"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:enabled="false" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="SwitchCompat with its on and off texts in the thumb (app:showText), and a label" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/sel_v01_show_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checked="true"
+        android:text="Gift wrap"
+        android:textAlignment="viewStart"
+        android:textOff="NO"
+        android:textOn="YES"
+        app:showText="true"
+        app:switchTextAppearance="@style/TextAppearance.Rrmobile.Sel.SwitchText"
+        app:thumbTextPadding="6dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="The platform's Switch with its texts in the thumb (android:showText)" />
+
+    <Switch
+        android:id="@+id/sel_v01_platform_show_text"
+        style="@style/Widget.Rrmobile.Sel.Bare"
+        android:contentDescription="Platform switch with texts"
+        android:showText="true"
+        android:switchTextAppearance="@style/TextAppearance.Rrmobile.Sel.SwitchText.Platform"
+        android:textOff="NO"
+        android:textOn="YES"
+        android:thumbTextPadding="6dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="SwitchCompat with a thumb and a track of the app (android:thumb, app:track): on, off, disabled" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sel_v01_custom_on"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:checked="true"
+            android:contentDescription="First switch of the app"
+            android:thumb="@drawable/views_cat_sel_switch_thumb"
+            app:thumbTint="@null"
+            app:track="@drawable/views_cat_sel_switch_track"
+            app:trackTint="@null" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sel_v01_custom_off"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:contentDescription="Second switch of the app"
+            android:thumb="@drawable/views_cat_sel_switch_thumb"
+            app:thumbTint="@null"
+            app:track="@drawable/views_cat_sel_switch_track"
+            app:trackTint="@null" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sel_v01_custom_disabled"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:enabled="false"
+            android:thumb="@drawable/views_cat_sel_switch_thumb"
+            app:thumbTint="@null"
+            app:track="@drawable/views_cat_sel_switch_track"
+            app:trackTint="@null" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="SwitchCompat with a gap in the track around the thumb (app:splitTrack): on and off" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sel_v01_split_on"
+            style="@style/Widget.Rrmobile.Sel.Bare.Gap"
+            android:checked="true"
+            android:contentDescription="First switch with a split track"
+            app:splitTrack="true" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sel_v01_split_off"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:contentDescription="Second switch with a split track"
+            app:splitTrack="true" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

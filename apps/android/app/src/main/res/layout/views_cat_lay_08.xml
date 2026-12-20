@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-08: Space, and a plain View used as a spacer. Both take room and draw nothing. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-08"
+    app:elementTitle="Space, View as a spacer">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A 24 dp Space, then a Space with weight 1 that takes the rest of the row" />
+
+    <LinearLayout
+        android:id="@+id/lay_08_row"
+        style="@style/Widget.Rrmobile.Lay.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:text="A"
+            app:tone="0" />
+
+        <Space
+            android:id="@+id/lay_08_space_fixed"
+            android:layout_width="24dp"
+            android:layout_height="1dp" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:text="B"
+            app:tone="1" />
+
+        <Space
+            android:id="@+id/lay_08_space_weight"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:text="C"
+            app:tone="3" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A 24 dp Space between two blocks in a column" />
+
+    <LinearLayout
+        android:id="@+id/lay_08_column"
+        style="@style/Widget.Rrmobile.Lay.Outlined"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="96dp"
+            android:layout_height="28dp"
+            android:text="A"
+            app:tone="0" />
+
+        <Space
+            android:id="@+id/lay_08_space_column"
+            android:layout_width="1dp"
+            android:layout_height="24dp" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="96dp"
+            android:layout_height="28dp"
+            android:text="B"
+            app:tone="1" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A plain View used the same way: 24 dp, then weight 1" />
+
+    <LinearLayout
+        android:id="@+id/lay_08_view"
+        style="@style/Widget.Rrmobile.Lay.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:text="A"
+            app:tone="0" />
+
+        <View
+            android:id="@+id/lay_08_view_fixed"
+            android:layout_width="24dp"
+            android:layout_height="1dp" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:text="B"
+            app:tone="1" />
+
+        <View
+            android:id="@+id/lay_08_view_weight"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:text="C"
+            app:tone="3" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

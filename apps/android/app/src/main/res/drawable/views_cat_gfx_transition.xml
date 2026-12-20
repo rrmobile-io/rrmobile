@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V02: a TransitionDrawable. It fades from its first layer to its second. -->
+<transition xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/views_cat_gfx_bg_linear_rounded" />
+    <item android:drawable="@drawable/views_cat_gfx_bg_solid_rounded" />
+</transition>

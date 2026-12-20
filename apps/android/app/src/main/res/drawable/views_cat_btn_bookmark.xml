@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon of a save button: filled while the button is checked (BTN-03). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_bookmark" android:state_checked="true" />
+    <item android:drawable="@drawable/ic_bookmark_border" />
+</selector>

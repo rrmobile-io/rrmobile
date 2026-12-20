@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SDK-05: the live event log, in a frame that carries rr-block. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sdk_05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SDK-05"
+    app:elementNote="The newest events the recorder emitted, newest first. The log carries rr-block, so it is recorded as a placeholder. Without that, every new line would be a change to record, and the log would record itself without end."
+    app:elementTitle="Live event log">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/sdk_05_frame"
+        android:layout_width="match_parent"
+        android:layout_height="260dp"
+        android:tag="rr-block">
+
+        <LinearLayout
+            android:id="@+id/sdk_05_log"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/sdk_05_total"
+                style="@style/Widget.Rrmobile.Sdk.Log"
+                android:fontFamily="sans-serif-medium"
+                android:textAppearance="?attr/textAppearanceLabelLarge" />
+
+            <!-- One line per event, filled in code: each stays on one line, as in the Compose log. -->
+            <LinearLayout
+                android:id="@+id/sdk_05_lines"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

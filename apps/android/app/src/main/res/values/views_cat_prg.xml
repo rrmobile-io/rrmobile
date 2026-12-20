@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Progress and loading section of the Views catalog (PRG) needs beside the shared styles. -->
+<resources>
+
+    <!-- The three colors of the linear indicator whose bars follow each other (PRG-01). That
+         animation needs at least three. The section sets the theme's own colors over these, so
+         the bar follows dynamic color too. -->
+    <integer-array name="views_cat_prg_contiguous_colors">
+        <item>@color/views_primary</item>
+        <item>@color/views_tertiary</item>
+        <item>@color/views_secondary</item>
+    </integer-array>
+
+    <!-- The shared caption and result line, starting at the start edge in both directions also
+         when they wrap. -->
+    <style name="Widget.Rrmobile.Prg.Caption" parent="Widget.Rrmobile.Caption">
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Prg.Result" parent="Widget.Rrmobile.Result">
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+
+    <!-- The line between two rows of the section. -->
+    <style name="Widget.Rrmobile.Prg.Divider" parent="Widget.Material3.MaterialDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- The text beside the switch. -->
+    <style name="Widget.Rrmobile.Prg.SwitchLabel" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- A column of a row that shows two samples side by side: a caption and the sample. -->
+    <style name="Widget.Rrmobile.Prg.Column" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">32dp</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- A sample that is as wide as the row, with some air above and below it. -->
+    <style name="Widget.Rrmobile.Prg.Bar" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+
+    <!-- A round sample, with some air above it. -->
+    <style name="Widget.Rrmobile.Prg.Round" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+    </style>
+
+    <!-- A sample inside the place of an endless sample: at its start, centered in its height. -->
+    <style name="Widget.Rrmobile.Prg.InPlace" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">center_vertical|start</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Prg.InPlace.Wide">
+        <item name="android:layout_width">match_parent</item>
+    </style>
+</resources>

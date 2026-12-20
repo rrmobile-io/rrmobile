@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The search screen of INP-13 with the expressive app bar with search: the bar sits in a
+     toolbar that holds the buttons beside it, and the SearchView grows out of the bar. -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_13_screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/inp_13_app_bar_layout"
+        style="@style/Widget.Material3Expressive.AppBarLayout.AppBarWithSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?android:attr/colorBackground"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/inp_13_toolbar"
+            style="@style/Widget.Material3Expressive.Toolbar.AppBarWithSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:contentInsetStartWithNavigation="0dp"
+            app:menu="@menu/views_cat_inp_search_screen"
+            app:navigationContentDescription="Back"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="?attr/colorOnSurface">
+
+            <com.google.android.material.search.SearchBar
+                android:id="@+id/inp_13_search_bar"
+                style="@style/Widget.Material3Expressive.SearchBar.AppBarWithSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Search products" />
+        </com.google.android.material.appbar.MaterialToolbar>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/inp_13_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tap the search bar. The search opens over this screen: a field, the suggestions under it and a button that sorts them. Pick a suggestion or press the search key, and the bar shows what you searched for."
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/inp_13_last_search"
+                style="@style/Widget.Rrmobile.Result"
+                android:freezesText="true"
+                android:text="Last search: None yet" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.search.SearchView
+        android:id="@+id/inp_13_search_view"
+        style="@style/Widget.Material3Expressive.SearchView.AppBarWithSearch"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:hint="Search products"
+        app:layout_anchor="@id/inp_13_search_bar">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/inp_13_suggestions"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false" />
+
+        <TextView
+            android:id="@+id/inp_13_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="24dp"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:visibility="gone" />
+    </com.google.android.material.search.SearchView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

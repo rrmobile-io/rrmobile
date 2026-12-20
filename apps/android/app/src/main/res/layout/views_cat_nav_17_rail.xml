@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-17 in a window 600 dp wide or wider: the navigation is a rail at the side, with the
+     action button as its header. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_17_form"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal">
+
+    <com.google.android.material.navigationrail.NavigationRailView
+        android:id="@+id/nav_17_rail"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        app:headerLayout="@layout/views_cat_nav_17_rail_header"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/views_cat_nav_17" />
+
+    <include
+        android:id="@+id/nav_17_content"
+        layout="@layout/views_cat_nav_17_content" />
+</LinearLayout>

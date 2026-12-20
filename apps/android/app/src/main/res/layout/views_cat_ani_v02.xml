@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-V02: an animation started by a change of state, written as a StateListAnimator. The card
+     keeps some room at its sides, so it is not cut off while it grows. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-V02"
+    app:elementNote="Press and hold the card: it rises and grows a little, and settles back when it is let go. The animators come from an animator XML with a selector, set with android:stateListAnimator. Material's buttons rise the same way."
+    app:elementTitle="StateListAnimator">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/ani_v02_tile"
+        style="@style/Widget.Rrmobile.Ani.Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="8dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:stateListAnimator="@animator/views_cat_ani_v02_press">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Ani.CardTitle"
+                android:text="Linen shirt" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Ani.CardBody"
+                android:text="Press and hold this card" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/ani_v02_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Presses: 0" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

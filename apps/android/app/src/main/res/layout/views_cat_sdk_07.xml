@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SDK-07: the stress test, which has a screen of its own. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sdk_07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SDK-07"
+    app:elementNote="A screen where everything moves at once: animations, an endless progress bar and a list that scrolls by itself. It shows how many events and bytes the recorder emits each second."
+    app:elementTitle="Stress test">
+
+    <Button
+        android:id="@+id/sdk_07_open"
+        style="@style/Widget.Rrmobile.OpenDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open the stress test" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

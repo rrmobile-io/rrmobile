@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SDK-V03: three ways a View developer can mark a view. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sdk_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SDK-V03"
+    app:elementNote="A marker can be written in XML, set in code, or kept under a key of its own when the view's tag is already in use."
+    app:elementTitle="Three ways to set a marker">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android:tag=&quot;rr-mask&quot; in XML" />
+
+    <TextView
+        android:id="@+id/sdk_v03_xml"
+        style="@style/Widget.Rrmobile.Sdk.Text"
+        android:tag="rr-mask"
+        android:text="Card ending 4242, expires 09/29" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="view.rrMask() in code" />
+
+    <TextView
+        android:id="@+id/sdk_v03_code"
+        style="@style/Widget.Rrmobile.Sdk.Text"
+        android:text="Card ending 4242, expires 09/29" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A keyed tag, @id/rr_mask, beside the app's own android:tag" />
+
+    <TextView
+        android:id="@+id/sdk_v03_keyed"
+        style="@style/Widget.Rrmobile.Sdk.Text"
+        android:tag="payment-card"
+        android:text="Card ending 4242, expires 09/29">
+
+        <tag
+            android:id="@id/rr_mask"
+            android:value="true" />
+    </TextView>
+</io.rrmobile.demo.views.catalog.components.ElementView>

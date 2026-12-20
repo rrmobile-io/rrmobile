@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-V02: a triangle drawn with OpenGL ES on a GLSurfaceView. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PLC-V02"
+    app:elementNote="A triangle drawn with OpenGL ES 2 on a GLSurfaceView. It turns only while the switch is on; with the switch off the view draws once and waits."
+    app:elementTitle="GLSurfaceView">
+
+    <io.rrmobile.demo.views.catalog.unstructured.TriangleSurfaceView
+        android:id="@+id/plc_v02_surface"
+        android:layout_width="match_parent"
+        android:layout_height="200dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Plc.SwitchLabel"
+            android:labelFor="@id/plc_v02_turn"
+            android:text="Turn the triangle" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/plc_v02_turn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Turn the triangle" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

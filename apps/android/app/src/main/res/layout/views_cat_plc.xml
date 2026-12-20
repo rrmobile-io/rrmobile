@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalog section PLC of the Views catalog: content with no structure. Rows PLC-01 to PLC-10,
+     which the Compose catalog has too, then PLC-V01 to PLC-V03, which only Views have. Each row
+     is a layout of its own, views_cat_plc_01.xml and so on. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/plc_01"
+        layout="@layout/views_cat_plc_01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Plc.Divider" />
+
+    <include
+        android:id="@+id/plc_02"
+        layout="@layout/views_cat_plc_02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Plc.Divider" />
+
+    <include
+        android:id="@+id/plc_03"
+        layout="@layout/views_cat_plc_03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Plc.Divider" />
+
+    <include
+        android:id="@+id/plc_04"
+        layout="@layout/views_cat_plc_04" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Plc.Divider" />
+
+    <include
+        android:id="@+id/plc_05"
+        layout="@layout/views_cat_plc_05" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Plc.Divider" />
+
+    <include
+        android:id="@+id/plc_06"
+        layout="@layout/views_cat_plc_06" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Plc.Divider" />
+
+    <include
+        android:id="@+id/plc_07"
+        layout="@layout/views_cat_plc_07" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Plc.Divider" />
+
+    <include
+        android:id="@+id/plc_08"
+        layout="@layout/views_cat_plc_08" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Plc.Divider" />
+
+    <include
+        android:id="@+id/plc_09"
+        layout="@layout/views_cat_plc_09" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Plc.Divider" />
+
+    <include
+        android:id="@+id/plc_10"
+        layout="@layout/views_cat_plc_10" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Plc.Divider" />
+
+    <include
+        android:id="@+id/plc_v01"
+        layout="@layout/views_cat_plc_v01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Plc.Divider" />
+
+    <include
+        android:id="@+id/plc_v02"
+        layout="@layout/views_cat_plc_v02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Plc.Divider" />
+
+    <include
+        android:id="@+id/plc_v03"
+        layout="@layout/views_cat_plc_v03" />
+</LinearLayout>

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SRF-V02: list rows that slide aside to show buttons behind them. The ListItemRevealLayout
+     is a second child of the ListItemLayout, beside the card that slides. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/srf_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SRF-V02"
+    app:elementNote="Buttons behind a row, which appear while the row slides."
+    app:elementTitle="ListItemRevealLayout">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="primaryActionSwipeMode disabled: the row stops when both buttons show" />
+
+    <com.google.android.material.listitem.ListItemLayout
+        android:id="@+id/srf_v02_disabled"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.listitem.ListItemCardView
+            android:id="@+id/srf_v02_disabled_tile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:swipeEnabled="true">
+
+            <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                <ImageView
+                    style="@style/Widget.Rrmobile.Srf.Item.Leading"
+                    app:srcCompat="@drawable/ic_mail" />
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Label"
+                        android:text="Your order has shipped" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Supporting"
+                        android:text="Swipe this row to the start" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.listitem.ListItemCardView>
+
+        <com.google.android.material.listitem.ListItemRevealLayout
+            android:id="@+id/srf_v02_disabled_actions"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            app:primaryActionSwipeMode="disabled">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/srf_v02_disabled_save"
+                style="?attr/materialIconButtonFilledTonalStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:contentDescription="Save"
+                app:icon="@drawable/ic_bookmark" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/srf_v02_disabled_delete"
+                style="?attr/materialIconButtonFilledStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:contentDescription="Delete"
+                app:icon="@drawable/ic_delete" />
+        </com.google.android.material.listitem.ListItemRevealLayout>
+    </com.google.android.material.listitem.ListItemLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="primaryActionSwipeMode indirect: swipe on, past the buttons, and let go: the last button fills the row and is pressed" />
+
+    <com.google.android.material.listitem.ListItemLayout
+        android:id="@+id/srf_v02_indirect"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.listitem.ListItemCardView
+            android:id="@+id/srf_v02_indirect_tile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:swipeEnabled="true">
+
+            <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                <ImageView
+                    style="@style/Widget.Rrmobile.Srf.Item.Leading"
+                    app:srcCompat="@drawable/ic_mail" />
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Label"
+                        android:text="Back in stock: Linen Button Midi" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Supporting"
+                        android:text="Swipe this row to the start" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.listitem.ListItemCardView>
+
+        <com.google.android.material.listitem.ListItemRevealLayout
+            android:id="@+id/srf_v02_indirect_actions"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            app:primaryActionSwipeMode="indirect">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/srf_v02_indirect_save"
+                style="?attr/materialIconButtonFilledTonalStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:contentDescription="Save"
+                app:icon="@drawable/ic_bookmark" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/srf_v02_indirect_delete"
+                style="?attr/materialIconButtonFilledStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:contentDescription="Delete"
+                app:icon="@drawable/ic_delete" />
+        </com.google.android.material.listitem.ListItemRevealLayout>
+    </com.google.android.material.listitem.ListItemLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="primaryActionSwipeMode direct: one swipe goes all the way and presses the last button" />
+
+    <com.google.android.material.listitem.ListItemLayout
+        android:id="@+id/srf_v02_direct"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.listitem.ListItemCardView
+            android:id="@+id/srf_v02_direct_tile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:swipeEnabled="true">
+
+            <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Content">
+
+                <ImageView
+                    style="@style/Widget.Rrmobile.Srf.Item.Leading"
+                    app:srcCompat="@drawable/ic_mail" />
+
+                <LinearLayout style="@style/Widget.Rrmobile.Srf.Item.Texts">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Label"
+                        android:text="20% off this weekend" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Srf.Item.Supporting"
+                        android:text="Swipe this row to the start" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.listitem.ListItemCardView>
+
+        <com.google.android.material.listitem.ListItemRevealLayout
+            android:id="@+id/srf_v02_direct_actions"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            app:primaryActionSwipeMode="direct">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/srf_v02_direct_save"
+                style="?attr/materialIconButtonFilledTonalStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:contentDescription="Save"
+                app:icon="@drawable/ic_bookmark" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/srf_v02_direct_delete"
+                style="?attr/materialIconButtonFilledStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:contentDescription="Delete"
+                app:icon="@drawable/ic_delete" />
+        </com.google.android.material.listitem.ListItemRevealLayout>
+    </com.google.android.material.listitem.ListItemLayout>
+
+    <TextView
+        android:id="@+id/srf_v02_action"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Last action: None yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

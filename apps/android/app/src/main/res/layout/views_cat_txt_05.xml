@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-05: links inside a text. The code of the section puts the spans on the words. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/txt_05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-05"
+    app:elementNote="Tapping a link updates the line below. Nothing is opened."
+    app:elementTitle="TextView: links">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="URLSpan and ClickableSpan, with LinkMovementMethod" />
+
+    <TextView
+        android:id="@+id/txt_05_spans"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="Read the size guide or the returns policy."
+        android:textColorLink="?attr/colorTertiary" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="android:autoLink for web, email and phone" />
+
+    <!-- The view finds the links itself. The section swaps each one for a link that only
+         reports, so a tap opens no browser, mail app or dialer. -->
+    <TextView
+        android:id="@+id/txt_05_auto"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:autoLink="web|email|phone"
+        android:text="See www.example.com/help, write to help@example.com or call +1 202 555 0143."
+        android:textColorLink="?attr/colorTertiary" />
+
+    <TextView
+        android:id="@+id/txt_05_result"
+        style="@style/Widget.Rrmobile.Txt.Result"
+        android:freezesText="true"
+        android:text="Nothing tapped yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

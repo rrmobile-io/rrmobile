@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-02: light, dark and dynamic color. The switches are the settings sheet's. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/thm_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="THM-02"
+    app:elementNote="Every color of the app changes at once. The theme is AppCompat's night mode for this activity. Dynamic color takes the colors from the wallpaper (DynamicColors) and needs Android 12 or newer; before that its switch is off and cannot be turned on."
+    app:elementTitle="Light, dark and dynamic color">
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/thm_02_mode"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <Button
+            android:id="@+id/thm_02_mode_system"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:saveEnabled="false"
+            android:text="System" />
+
+        <Button
+            android:id="@+id/thm_02_mode_light"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:saveEnabled="false"
+            android:text="Light" />
+
+        <Button
+            android:id="@+id/thm_02_mode_dark"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:saveEnabled="false"
+            android:text="Dark" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/thm_02_wallpaper"
+        style="@style/Widget.Rrmobile.Thm.Switch"
+        android:layout_marginTop="8dp"
+        android:saveEnabled="false"
+        android:text="Dynamic color" />
+
+    <TextView
+        android:id="@+id/thm_02_now"
+        style="@style/Widget.Rrmobile.Thm.Readout" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Some colors of the scheme in use" />
+
+    <LinearLayout
+        android:id="@+id/thm_02_swatches"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A color and a drawable with a night version" />
+
+    <LinearLayout
+        android:id="@+id/thm_02_night"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/thm_02_night_drawable"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/views_cat_thm_02_sky" />
+
+        <TextView
+            android:id="@+id/thm_02_night_color"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:text="@string/views_cat_thm_02_from"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="@color/views_cat_thm_02_ink" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

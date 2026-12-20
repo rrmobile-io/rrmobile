@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-V03: a list whose rows start a contextual action bar, and a text that starts a floating
+     action mode. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-V03"
+    app:elementNote="Long-press an order: a contextual bar opens at the top of the window, with a count, two actions and a close button. While it is there, a tap selects more orders. Long-press the last line for an action mode that floats beside it."
+    app:elementTitle="ActionMode">
+
+    <!-- The frame clips the fill of a selected row to its rounded corners. -->
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_v03_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:id="@+id/nav_v03_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/nav_v03_order_1041"
+                style="@style/Widget.Rrmobile.Nav.SelectableRow"
+                android:text="Order 1041, Linen shirt" />
+
+            <TextView
+                android:id="@+id/nav_v03_order_1042"
+                style="@style/Widget.Rrmobile.Nav.SelectableRow"
+                android:text="Order 1042, Wool coat" />
+
+            <TextView
+                android:id="@+id/nav_v03_order_1043"
+                style="@style/Widget.Rrmobile.Nav.SelectableRow"
+                android:text="Order 1043, Leather belt" />
+
+            <TextView
+                android:id="@+id/nav_v03_order_1044"
+                style="@style/Widget.Rrmobile.Nav.SelectableRow"
+                android:text="Order 1044, Silk scarf" />
+        </LinearLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/nav_v03_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Last action: None yet" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ActionMode.TYPE_FLOATING" />
+
+    <TextView
+        android:id="@+id/nav_v03_floating_text"
+        style="@style/Widget.Rrmobile.Nav.SelectableRow"
+        android:background="@drawable/views_bg_outlined"
+        android:text="Long-press this line for a floating action mode." />
+</io.rrmobile.demo.views.catalog.components.ElementView>

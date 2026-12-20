@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-11: a stroke of 4 dp with rounded corners. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <stroke android:width="4dp" android:color="@color/views_cat_gfx_orange" />
+    <corners android:radius="16dp" />
+</shape>

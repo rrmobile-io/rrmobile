@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SHP-10: profile and settings. The same rows, in the same order, as the Compose shop's profile:
+     the account, the personal details, the orders, the wishlist, the preferences, the stores and
+     the log-out button. ProfileFragment hides what a guest does not have. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/top_bar"
+        layout="@layout/views_top_bar" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/shp_10_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="24dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- What a guest sees in place of the account. -->
+            <LinearLayout
+                android:id="@+id/shp_10_guest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:background="?attr/colorSurfaceVariant"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_person"
+                    app:contentPadding="16dp"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Guest"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Log in to see your orders and details."
+                        android:textAlignment="viewStart"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/shp_10_login"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Log in" />
+            </LinearLayout>
+
+            <!-- The account: the picture is a network image (GFX-03). -->
+            <LinearLayout
+                android:id="@+id/shp_10_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/shp_10_avatar"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:background="@drawable/views_bg_image_backdrop"
+                    android:contentDescription="Profile picture"
+                    android:scaleType="fitCenter"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/shp_10_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+                    <TextView
+                        android:id="@+id/shp_10_member_since"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/profile_details_title"
+                style="@style/Widget.Rrmobile.Profile.SectionTitle"
+                android:text="Personal details" />
+
+            <!-- Personal details are plain text, not input (SRF-03): a label over a value. The
+                 value is what keyword and pattern masking have to find. -->
+            <LinearLayout
+                android:id="@+id/shp_10_details"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/shp_10_detail_full_name"
+                    style="@style/Widget.Rrmobile.Profile.Detail">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Profile.DetailLabel"
+                        android:text="Full name" />
+
+                    <TextView
+                        android:id="@+id/shp_10_detail_full_name_value"
+                        style="@style/Widget.Rrmobile.Profile.RowTitle" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/shp_10_detail_email"
+                    style="@style/Widget.Rrmobile.Profile.Detail">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Profile.DetailLabel"
+                        android:text="Email" />
+
+                    <TextView
+                        android:id="@+id/shp_10_detail_email_value"
+                        style="@style/Widget.Rrmobile.Profile.RowTitle" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/shp_10_detail_phone"
+                    style="@style/Widget.Rrmobile.Profile.Detail">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Profile.DetailLabel"
+                        android:text="Phone" />
+
+                    <TextView
+                        android:id="@+id/shp_10_detail_phone_value"
+                        style="@style/Widget.Rrmobile.Profile.RowTitle" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/shp_10_detail_date_of_birth"
+                    style="@style/Widget.Rrmobile.Profile.Detail">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Profile.DetailLabel"
+                        android:text="Date of birth" />
+
+                    <TextView
+                        android:id="@+id/shp_10_detail_date_of_birth_value"
+                        style="@style/Widget.Rrmobile.Profile.RowTitle" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/shp_10_detail_address"
+                    style="@style/Widget.Rrmobile.Profile.Detail"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Profile.DetailLabel"
+                        android:text="Address" />
+
+                    <TextView
+                        android:id="@+id/shp_10_detail_address_value"
+                        style="@style/Widget.Rrmobile.Profile.RowTitle" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/shp_10_detail_password"
+                    style="@style/Widget.Rrmobile.Profile.Detail">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Profile.DetailLabel"
+                        android:text="Password" />
+
+                    <TextView
+                        android:id="@+id/shp_10_detail_password_value"
+                        style="@style/Widget.Rrmobile.Profile.RowTitle"
+                        android:text="Last changed 2 Sep 2026" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/profile_orders_title"
+                style="@style/Widget.Rrmobile.Profile.SectionTitle"
+                android:text="Orders" />
+
+            <!-- The orders of this visit, then the earlier ones. The page scrolls, not this list. -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/shp_10_orders"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never" />
+
+            <LinearLayout
+                android:id="@+id/shp_10_wishlist"
+                style="@style/Widget.Rrmobile.Profile.Row"
+                android:minHeight="72dp">
+
+                <ImageView
+                    style="@style/Widget.Rrmobile.Profile.RowIcon"
+                    android:src="@drawable/ic_favorite_border" />
+
+                <LinearLayout style="@style/Widget.Rrmobile.Profile.RowTexts">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Profile.RowTitle"
+                        android:text="Wishlist" />
+
+                    <TextView
+                        android:id="@+id/shp_10_wishlist_count"
+                        style="@style/Widget.Rrmobile.Profile.RowSupporting" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Profile.SectionTitle"
+                android:text="Preferences" />
+
+            <LinearLayout
+                android:id="@+id/shp_10_preferences"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- The two theme switches show the app's settings, so they keep no state of their own. -->
+                <io.rrmobile.demo.views.shop.profile.SwitchRowView
+                    android:id="@+id/shp_10_dark"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:saveEnabled="false"
+                    app:profileRowIcon="@drawable/ic_dark_mode"
+                    app:profileRowTitle="Dark theme" />
+
+                <io.rrmobile.demo.views.shop.profile.SwitchRowView
+                    android:id="@+id/shp_10_dynamic"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:saveEnabled="false"
+                    app:profileRowIcon="@drawable/ic_tune"
+                    app:profileRowTitle="Colours from my wallpaper" />
+
+                <LinearLayout
+                    android:id="@+id/shp_10_language"
+                    style="@style/Widget.Rrmobile.Profile.Row.Clickable"
+                    android:minHeight="72dp">
+
+                    <ImageView
+                        style="@style/Widget.Rrmobile.Profile.RowIcon"
+                        android:src="@drawable/ic_language" />
+
+                    <LinearLayout style="@style/Widget.Rrmobile.Profile.RowTexts">
+
+                        <TextView
+                            style="@style/Widget.Rrmobile.Profile.RowTitle"
+                            android:text="Language" />
+
+                        <TextView
+                            android:id="@+id/shp_10_language_value"
+                            style="@style/Widget.Rrmobile.Profile.RowSupporting" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:dividerInsetEnd="16dp"
+                    app:dividerInsetStart="16dp" />
+
+                <io.rrmobile.demo.views.shop.profile.SwitchRowView
+                    android:id="@+id/shp_10_notify_orders"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:profileRowIcon="@drawable/ic_notifications"
+                    app:profileRowTitle="Order updates" />
+
+                <io.rrmobile.demo.views.shop.profile.SwitchRowView
+                    android:id="@+id/shp_10_notify_new"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:profileRowIcon="@drawable/ic_notifications"
+                    app:profileRowTitle="New arrivals" />
+
+                <io.rrmobile.demo.views.shop.profile.SwitchRowView
+                    android:id="@+id/shp_10_notify_offers"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:profileRowIcon="@drawable/ic_local_offer"
+                    app:profileRowTitle="Offers by email" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/shp_10_stores"
+                style="@style/Widget.Rrmobile.Profile.Row.Clickable"
+                android:minHeight="72dp">
+
+                <ImageView
+                    style="@style/Widget.Rrmobile.Profile.RowIcon"
+                    android:src="@drawable/ic_store" />
+
+                <LinearLayout style="@style/Widget.Rrmobile.Profile.RowTexts">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Profile.RowTitle"
+                        android:text="Find a store" />
+
+                    <TextView
+                        android:id="@+id/shp_10_stores_summary"
+                        style="@style/Widget.Rrmobile.Profile.RowSupporting" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/shp_10_logout"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_margin="16dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Log out"
+                android:textColor="?attr/colorError"
+                app:icon="@drawable/ic_logout"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="18dp"
+                app:iconTint="?attr/colorError"
+                app:rippleColor="?attr/colorErrorContainer"
+                app:strokeColor="?attr/colorOutlineVariant" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <include
+        android:id="@+id/shp_tabs"
+        layout="@layout/views_shop_tab_bar" />
+</LinearLayout>

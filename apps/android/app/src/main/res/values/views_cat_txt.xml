@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Text section of the Views catalog (TXT) needs beside the shared styles. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The long text of the section, the same as in the Compose section. -->
+    <string name="views_cat_txt_long">The court sneaker returns in full-grain leather with a stitched cupsole, a padded collar and waxed cotton laces. Made in small batches, numbered by hand.</string>
+
+    <!-- The line of the marquee (TXT-09) and of the text that scrolls sideways (TXT-V06). -->
+    <string name="views_cat_txt_ticker">Free delivery over 80. Free returns within 30 days. New drops every Friday. The court sneaker returns in full-grain leather with a stitched cupsole, a padded collar and waxed cotton laces. Made in small batches, numbered by hand.</string>
+
+    <!-- A text with style tags: Android turns each tag into a span when it reads the resource (TXT-04). -->
+    <string name="views_cat_txt_styled">From a string resource: <b>bold</b>, <i>italic</i> and <u>underlined</u> tags.</string>
+
+    <!-- The source of the text Html.fromHtml builds (TXT-04). -->
+    <string name="views_cat_txt_html"><![CDATA[Built by Html.fromHtml: <b>bold</b>, <i>italic</i>, <u>underlined</u>, <s>struck through</s>, <big>big</big>, <small>small</small>, <tt>monospace</tt>, x<sup><small>2</small></sup> and H<sub><small>2</small></sub>O.<blockquote>A quoted paragraph.</blockquote><ul><li>First item</li><li>Second item</li></ul>]]></string>
+
+    <!-- Several paragraphs, one of them in Arabic, one in Hebrew and one that mixes directions.
+         Each paragraph takes the direction of its first letter (TXT-10, TXT-V06). -->
+    <string name="views_cat_txt_paragraphs">The court sneaker returns in full-grain leather with a stitched cupsole, a padded collar and waxed cotton laces.\n\nمرحبا بك في المتجر. التوصيل مجاني للطلبات التي تزيد على 80.\n\nMade in small batches, numbered by hand. Free returns within 30 days.\n\nברוכים הבאים לחנות. משלוח חינם בהזמנות מעל 80.\n\nSize 42 מידה and مقاس 42 in stock. New drops every Friday.</string>
+
+    <!-- The sizes the auto size sample with preset sizes may pick from (TXT-03). -->
+    <array name="views_cat_txt_preset_sizes">
+        <item>12sp</item>
+        <item>18sp</item>
+        <item>24sp</item>
+        <item>32sp</item>
+    </array>
+
+    <!-- The entry the section adds to the toolbar over a selection (TXT-08). -->
+    <item name="txt_08_add_to_notes" type="id" />
+
+    <!-- The shared caption and result line, starting at the start edge in both directions also
+         when they wrap. -->
+    <style name="Widget.Rrmobile.Txt.Caption" parent="Widget.Rrmobile.Caption">
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Txt.Result" parent="Widget.Rrmobile.Result">
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+
+    <!-- The line between two rows of the section. -->
+    <style name="Widget.Rrmobile.Txt.Divider" parent="Widget.Material3.MaterialDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- One sample text: body text in the ordinary text color, as wide as its words. -->
+    <style name="Widget.Rrmobile.Txt.Line" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- A sample text as wide as the row. It starts at the start edge in both directions. -->
+    <style name="Widget.Rrmobile.Txt.Block" parent="Widget.Rrmobile.Txt.Line">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+
+    <!-- One line of the type scale (TXT-01). The text appearance alone sets how it looks. -->
+    <style name="Widget.Rrmobile.Txt.Scale" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+
+    <!-- A sample with an outline, so the box the text has to fit is visible (TXT-03, TXT-V06). -->
+    <style name="Widget.Rrmobile.Txt.Boxed" parent="Widget.Rrmobile.Txt.Line">
+        <item name="android:background">@drawable/views_cat_txt_box</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+    </style>
+
+    <!-- A line with a switch at its end. -->
+    <style name="Widget.Rrmobile.Txt.SwitchLabel" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- What stands in the place of a sample that moves, while its switch is off. -->
+    <style name="Widget.Rrmobile.Txt.SwitchedOff" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">center_vertical|start</item>
+        <item name="android:text">Switched off</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodySmall</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- A text with a picture on one of its sides (TXT-V01). -->
+    <style name="Widget.Rrmobile.Txt.Compound" parent="Widget.Rrmobile.Txt.Line">
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:drawableTint">?attr/colorTertiary</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <!-- A line of text with a check mark at its end (TXT-V02). -->
+    <style name="Widget.Rrmobile.Txt.Checked" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- TXT-11: a style, and a second one that takes everything from it and changes the weight. -->
+    <style name="Widget.Rrmobile.Txt.Note" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Txt.Note.Strong">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- TXT-11: put on a parent, this changes how the texts inside it look when they set no
+         style of their own. A plain TextView takes the theme's small text appearance, and that
+         one now takes the theme's primary text color, which is the accent here. -->
+    <style name="ThemeOverlay.Rrmobile.Txt.Inherited" parent="">
+        <item name="android:textColorPrimary">?attr/colorTertiary</item>
+        <item name="android:textAppearanceSmall">@style/TextAppearance.Rrmobile.Txt.Inherited</item>
+    </style>
+
+    <style name="TextAppearance.Rrmobile.Txt.Inherited" parent="TextAppearance.Rrmobile.TitleLarge">
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <!-- TXT-04: the look a TextAppearanceSpan gives a part of a text. -->
+    <style name="TextAppearance.Rrmobile.Txt.Span" parent="TextAppearance.Rrmobile.TitleMedium">
+        <item name="android:textColor">?attr/colorTertiary</item>
+    </style>
+
+    <!-- TXT-10: weights of the system's sans-serif family. -->
+    <style name="Widget.Rrmobile.Txt.Weight300" parent="Widget.Rrmobile.Txt.Line">
+        <item name="android:textFontWeight" tools:targetApi="p">300</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Txt.Weight500" parent="Widget.Rrmobile.Txt.Line">
+        <item name="android:textFontWeight" tools:targetApi="p">500</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Txt.Weight900" parent="Widget.Rrmobile.Txt.Line">
+        <item name="android:textFontWeight" tools:targetApi="p">900</item>
+    </style>
+</resources>

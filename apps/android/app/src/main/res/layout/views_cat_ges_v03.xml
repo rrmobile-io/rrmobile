@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-V03: who gets the touch: a card and the page, a frame and its button. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-V03"
+    app:elementNote="Drag the cards sideways with a little up or down in it. The page takes a drag that goes up or down; the second card keeps its drag with requestDisallowInterceptTouchEvent once it moves sideways. Below, a frame lets its button have a tap, but takes a drag from it after the touch slop, in onInterceptTouchEvent."
+    app:elementTitle="Who gets the touch">
+
+    <io.rrmobile.demo.views.catalog.gestures.SideDragCard
+        android:id="@+id/ges_v03_loses"
+        style="@style/Widget.Material3.CardView.Filled"
+        android:layout_width="match_parent"
+        android:layout_height="64dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="Drag sideways: the page may take it" />
+    </io.rrmobile.demo.views.catalog.gestures.SideDragCard>
+
+    <io.rrmobile.demo.views.catalog.gestures.SideDragCard
+        android:id="@+id/ges_v03_keeps"
+        style="@style/Widget.Material3.CardView.Filled"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_marginTop="8dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="Drag sideways: this card keeps it" />
+    </io.rrmobile.demo.views.catalog.gestures.SideDragCard>
+
+    <io.rrmobile.demo.views.catalog.gestures.StealingFrame
+        android:id="@+id/ges_v03_parent"
+        style="@style/Widget.Rrmobile.Ges.Frame"
+        android:layout_height="120dp"
+        android:layout_marginTop="12dp">
+
+        <Button
+            android:id="@+id/ges_v03_child"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="Press or drag me" />
+    </io.rrmobile.demo.views.catalog.gestures.StealingFrame>
+
+    <TextView
+        android:id="@+id/ges_v03_who"
+        style="@style/Widget.Rrmobile.Ges.Result"
+        android:text="Nothing touched yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

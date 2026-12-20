@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One filter that is on. Pressing the chip or its close icon removes the filter. -->
+<com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/shp_06_active_filter"
+    style="@style/Widget.Rrmobile.Search.ActiveFilterChip"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content" />

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-13: window insets. The demo needs the whole window, so the row only opens it. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_13"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-13"
+    app:elementTitle="Window insets"
+    app:elementNote="The app draws edge to edge, behind the status bar and the navigation bar. The screen below takes the whole window and shows what each inset keeps clear.">
+
+    <Button
+        android:id="@+id/lay_13_open"
+        style="@style/Widget.Rrmobile.OpenDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open the window insets screen" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

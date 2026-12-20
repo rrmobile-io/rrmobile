@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-06: pictures and drawn shapes inside a line of text. "[icon]" and "NEW" are the letters
+     the spans draw in place of. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/txt_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-06"
+    app:elementNote="An ImageSpan draws a drawable where the letters [icon] are. A ReplacementSpan of the app draws a rounded tag around a word."
+    app:elementTitle="TextView: ImageSpan and ReplacementSpan">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="ImageSpan on the baseline, in the color of the text" />
+
+    <TextView
+        android:id="@+id/txt_06_baseline"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="Adjust your fit [icon] in settings at any time." />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="ImageSpan centered on the line, in the accent color" />
+
+    <TextView
+        android:id="@+id/txt_06_center"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="Adjust your fit [icon] in settings at any time." />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="ReplacementSpan: a word drawn as a tag" />
+
+    <TextView
+        android:id="@+id/txt_06_tag"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:text="The court sneaker NEW is back in every size." />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-V02: a search field that opens in the bar, a share action from a provider, an action with a layout of the app, and a checkable item and a submenu in the overflow. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/nav_v02_search"
+        android:icon="@drawable/ic_search"
+        android:title="Search"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="collapseActionView|always" />
+    <item
+        android:id="@+id/nav_v02_share"
+        android:title="Share"
+        app:actionProviderClass="androidx.appcompat.widget.ShareActionProvider"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/nav_v02_bag"
+        android:title="Bag"
+        app:actionLayout="@layout/views_cat_nav_v02_action"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/nav_v02_prices"
+        android:checkable="true"
+        android:checked="true"
+        android:title="Show prices"
+        app:showAsAction="never" />
+    <item android:id="@+id/nav_v02_sort" android:title="Sort by" app:showAsAction="never">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item android:id="@+id/nav_v02_sort_newest" android:checked="true" android:title="Newest" />
+                <item android:id="@+id/nav_v02_sort_price" android:title="Price" />
+                <item android:id="@+id/nav_v02_sort_rating" android:title="Rating" />
+            </group>
+        </menu>
+    </item>
+</menu>

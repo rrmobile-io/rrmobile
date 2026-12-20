@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-V05: the platform's old sliding drawer. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_v05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-V05"
+    app:elementNote="A handle at the bottom of a frame: drag it or tap it and a panel slides up over the content. The panel is part of the page's tree and covers its siblings."
+    app:elementTitle="SlidingDrawer (deprecated)">
+
+    <Button
+        android:id="@+id/ovl_v05_toggle"
+        style="@style/Widget.Rrmobile.Ovl.Open"
+        android:text="Open the drawer" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="260dp"
+        android:layout_marginTop="8dp">
+
+        <!-- Keeps a drag that starts on the handle from scrolling the page instead. -->
+        <io.rrmobile.demo.views.catalog.overlays.DragAreaLayout
+            android:id="@+id/ovl_v05_area"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Ovl.Body"
+                android:padding="16dp"
+                android:text="The content of the frame. The open drawer covers it." />
+
+            <SlidingDrawer
+                android:id="@+id/ovl_v05_drawer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:content="@+id/ovl_v05_content"
+                android:handle="@+id/ovl_v05_handle"
+                android:orientation="vertical"
+                android:topOffset="48dp">
+
+                <TextView
+                    android:id="@id/ovl_v05_handle"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:background="@drawable/views_cat_ovl_handle_bg"
+                    android:gravity="center"
+                    android:text="Order 1042: drag or tap"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorOnPrimaryContainer" />
+
+                <LinearLayout
+                    android:id="@id/ovl_v05_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="?attr/colorSurfaceContainerHigh"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Ovl.Title"
+                        android:text="On its way" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Ovl.Body"
+                        android:layout_marginTop="8dp"
+                        android:text="Order 1042 left the warehouse this morning and arrives on Friday."
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+            </SlidingDrawer>
+        </io.rrmobile.demo.views.catalog.overlays.DragAreaLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/ovl_v05_state"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:freezesText="false"
+        android:text="The drawer is closed" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

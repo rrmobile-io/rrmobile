@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V08: what a custom view can do with a Canvas. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_v08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-V08"
+    app:elementNote="One custom view for each feature of Canvas and Paint. However rich the drawing, each is one view with no children."
+    app:elementTitle="Canvas in depth">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.CanvasFeatureView
+                android:id="@+id/gfx_v08_linear_gradient"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="A rounded square filled from orange to navy"
+                app:gfxFeature="linearGradient" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="LinearGradient" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.CanvasFeatureView
+                android:id="@+id/gfx_v08_radial_gradient"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="A disc that goes from cream in the middle to navy at its edge"
+                app:gfxFeature="radialGradient" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="RadialGradient" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.CanvasFeatureView
+                android:id="@+id/gfx_v08_sweep_gradient"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="A disc whose colors go around its middle"
+                app:gfxFeature="sweepGradient" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="SweepGradient" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.CanvasFeatureView
+                android:id="@+id/gfx_v08_bitmap_shader"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="An oval filled with a small repeated picture"
+                app:gfxFeature="bitmapShader" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="BitmapShader" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.CanvasFeatureView
+                android:id="@+id/gfx_v08_clip_path"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="Stripes that show only inside a star"
+                app:gfxFeature="clipPath" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="clipPath" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.CanvasFeatureView
+                android:id="@+id/gfx_v08_save_layer_alpha"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="Two overlapping discs, half clear as one"
+                app:gfxFeature="saveLayerAlpha" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="saveLayerAlpha" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.CanvasFeatureView
+                android:id="@+id/gfx_v08_xfermode"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="A disc and a square; where they overlap, both are gone"
+                app:gfxFeature="xfermode" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Xfermode: XOR" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.CanvasFeatureView
+                android:id="@+id/gfx_v08_bitmap_matrix"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="The striped pattern, turned and slanted"
+                app:gfxFeature="bitmapMatrix" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="drawBitmap with a matrix" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.CanvasFeatureView
+                android:id="@+id/gfx_v08_text_on_path"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="The words Text that follows a curve, drawn along an arc"
+                app:gfxFeature="textOnPath" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="drawTextOnPath" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.CanvasFeatureView
+                android:id="@+id/gfx_v08_dash_path_effect"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="A dashed wave and a dashed circle"
+                app:gfxFeature="dashPathEffect" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="DashPathEffect" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.CanvasFeatureView
+                android:id="@+id/gfx_v08_blur_mask_filter"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="A disc with a soft edge"
+                app:gfxFeature="blurMaskFilter" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="BlurMaskFilter" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <io.rrmobile.demo.views.catalog.graphics.CanvasFeatureView
+                android:id="@+id/gfx_v08_shadow_layer"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Full"
+                android:contentDescription="A rounded square with a shadow under it"
+                app:gfxFeature="shadowLayer" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="setShadowLayer" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

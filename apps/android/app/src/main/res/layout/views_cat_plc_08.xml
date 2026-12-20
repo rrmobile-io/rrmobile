@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-08: six numbers in three MPAndroidChart charts. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PLC-08"
+    app:elementNote="The six numbers of the Compose row in MPAndroidChart's BarChart, LineChart and PieChart, Views that draw everything on their own Canvas. A tap on a bar or a point shows a MarkerView, a view the chart draws and never adds to the tree."
+    app:elementTitle="BarChart, LineChart, PieChart, MarkerView">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="BarChart: tap a bar" />
+
+    <com.github.mikephil.charting.charts.BarChart
+        android:id="@+id/plc_08_bar"
+        android:layout_width="match_parent"
+        android:layout_height="200dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="LineChart" />
+
+    <com.github.mikephil.charting.charts.LineChart
+        android:id="@+id/plc_08_line"
+        android:layout_width="match_parent"
+        android:layout_height="200dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="PieChart" />
+
+    <com.github.mikephil.charting.charts.PieChart
+        android:id="@+id/plc_08_pie"
+        android:layout_width="match_parent"
+        android:layout_height="220dp" />
+
+    <TextView
+        android:id="@+id/plc_08_selected"
+        style="@style/Widget.Rrmobile.Plc.Result"
+        android:text="Nothing tapped yet" />
+
+    <Button
+        android:id="@+id/plc_08_new_numbers"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="New numbers" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

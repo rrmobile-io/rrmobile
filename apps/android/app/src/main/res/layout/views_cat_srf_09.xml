@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SRF-09: the value label of a Slider, in each labelBehavior. Views have no Label: the label
+     belongs to the slider, which draws it above its thumb, outside its own bounds. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/srf_09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SRF-09"
+    app:elementNote="A label attached to a slider thumb. The first one shows while you drag; the second is always shown."
+    app:elementTitle="Slider with a label">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="labelBehavior floating: shown while dragging" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/srf_09_on_drag"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Quantity"
+        android:layout_marginTop="0dp"
+        android:stepSize="1"
+        android:value="40"
+        android:valueFrom="0"
+        android:valueTo="100"
+        app:labelBehavior="floating" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="labelBehavior visible: always shown. A label formatter adds the unit" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/srf_09_persistent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Discount"
+        android:layout_marginTop="36dp"
+        android:stepSize="1"
+        android:value="25"
+        android:valueFrom="0"
+        android:valueTo="50"
+        app:labelBehavior="visible" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="labelBehavior withinBounds: shown while dragging, and kept inside the slider's own bounds" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/srf_09_within"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Volume"
+        android:layout_marginTop="0dp"
+        android:stepSize="1"
+        android:value="0"
+        android:valueFrom="0"
+        android:valueTo="100"
+        app:labelBehavior="withinBounds" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A label formatter that adds a unit, shown while dragging" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/srf_09_formatted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Price limit"
+        android:layout_marginTop="0dp"
+        android:stepSize="1"
+        android:value="60"
+        android:valueFrom="0"
+        android:valueTo="200"
+        app:labelBehavior="floating" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

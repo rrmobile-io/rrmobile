@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SDK-06: export the session to a file for the converter. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sdk_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SDK-06"
+    app:elementNote="Writes the events of the current recording to a file, one wireframe-format event per line. That is what the converter reads. Fetch the file with adb pull."
+    app:elementTitle="Export session">
+
+    <Button
+        android:id="@+id/sdk_06_export"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Export" />
+
+    <TextView
+        android:id="@+id/sdk_06_result"
+        style="@style/Widget.Rrmobile.Sdk.Copyable" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

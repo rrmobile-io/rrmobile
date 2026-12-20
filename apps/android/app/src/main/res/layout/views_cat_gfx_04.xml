@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-04: a picture whose address is itself something to protect. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-04"
+    app:elementNote="The address of this picture carries a token and a user name in its query string, as signed image addresses do. Both are made up, and the server ignores them. The text below is ordinary text and is recorded as it is."
+    app:elementTitle="Network image with a sensitive URL">
+
+    <FrameLayout
+        android:id="@+id/gfx_04_box"
+        android:layout_width="160dp"
+        android:layout_height="120dp"
+        android:background="@drawable/views_cat_gfx_load_box">
+
+        <ImageView
+            android:id="@+id/gfx_04_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="White backpack, second view"
+            android:padding="8dp" />
+    </FrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The address it is loaded from"
+        android:textAlignment="viewStart" />
+
+    <TextView
+        android:id="@+id/gfx_04_url"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textDirection="ltr"
+        android:textIsSelectable="true" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

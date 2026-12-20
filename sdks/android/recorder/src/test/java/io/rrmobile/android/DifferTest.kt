@@ -1,6 +1,7 @@
 package io.rrmobile.android
 
 import io.rrmobile.android.internal.Differ
+import io.rrmobile.android.internal.Ignored
 import io.rrmobile.android.internal.Node
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -117,6 +118,26 @@ class DifferTest {
     }
 
     @Test
+    fun aViewThatBecomesAScrollingWireframeIsAChangeToTheView() {
+        // An Android view is a scrolling wireframe from the first time it scrolls (feature spec 007, rule 31).
+        val before = root(node(2, "view"), node(3, "view", "scrollY" to 4f))
+        val after = root(node(2, "view", "scrollY" to 12f), node(3, "view"))
+        val changes = Differ.diff(before, after)
+        assertTrue(changes.scrolls.isEmpty())
+        assertEquals(
+            listOf(
+                mapOf("id" to 2, "attributes" to mapOf("scrollY" to 12f)),
+                mapOf("id" to 3, "attributes" to mapOf("scrollY" to null)),
+            ),
+            changes.attributes.sortedBy { it["id"] as Int },
+        )
+        // From then on, moving its content is a scroll.
+        val scrolled = Differ.diff(after, root(node(2, "view", "scrollY" to 30f), node(3, "view")))
+        assertFalse(scrolled.hasMutation)
+        assertEquals(listOf(Triple(2, 0f, 30f)), scrolled.scrolls.map { Triple(it.id, it.x, it.y) })
+    }
+
+    @Test
     fun aMoveToAnotherParentIsARemoveAndAnAddWithTheSameId() {
         val old = root(node(2, children = listOf(node(4, "text", "text" to "x"))), node(3))
         val new = root(node(2), node(3, children = listOf(node(4, "text", "text" to "x"))))
@@ -153,5 +174,62 @@ class DifferTest {
         // 4 lost focus by leaving; the pipeline does not emit a blur for a wireframe that is gone.
         assertEquals(setOf(2, 4), changes.blurred.toSet())
         assertEquals(setOf(1, 2, 3), changes.ids)
+    }
+
+    @Test
+    fun anIgnoredInputKeepsWhatItWasRecordedWith() {
+        // Its value, its look and what is inside it stay; only its place and size follow the view
+        // (specs/api/privacy.md, "Ignore").
+        val old = root(
+            node(2, "slider", "x" to 0f, "y" to 0f, "width" to 100f, "height" to 20f, "value" to 1f, children = listOf(node(3, "image", "vector" to "thumb at 1")), ignored = true),
+            node(4, "slider", "x" to 0f, "y" to 30f, "value" to 1f, children = listOf(node(5, "image", "vector" to "thumb at 1"))),
+        )
+        val new = root(
+            node(2, "slider", "x" to 0f, "y" to 8f, "width" to 100f, "height" to 20f, "value" to 9f, children = listOf(node(3, "image", "vector" to "thumb at 9")), ignored = true),
+            node(4, "slider", "x" to 0f, "y" to 30f, "value" to 9f, children = listOf(node(5, "image", "vector" to "thumb at 9"))),
+        )
+        val kept = Ignored.freeze(old, new)
+        val changes = Differ.diff(old, kept)
+        assertEquals(
+            listOf(
+                mapOf("id" to 5, "attributes" to mapOf("vector" to "thumb at 9")),
+                mapOf("id" to 2, "attributes" to mapOf("y" to 8f)),
+            ),
+            changes.attributes,
+        )
+        assertEquals(listOf(4), changes.inputs.map { it.id })
+        // The tree the next change is measured from is what the replay shows.
+        assertEquals(1f, kept.children[0].props["value"])
+        assertEquals("thumb at 1", kept.children[0].children[0].props["vector"])
+    }
+
+    @Test
+    fun anIgnoredInputTakesTheFocusOfWhatIsInsideIt() {
+        val old = root(node(2, children = listOf(node(3, "input", "value" to "a")), ignored = true))
+        val new = root(node(2, children = listOf(node(3, "input", "value" to "ab", focused = true)), ignored = true))
+        val kept = Ignored.freeze(old, new)
+        val changes = Differ.diff(old, kept)
+        assertFalse(changes.hasMutation)
+        assertTrue(changes.inputs.isEmpty())
+        assertEquals(listOf(3), changes.focused)
+    }
+
+    @Test
+    fun anInputIsKeptOnlyWhileItIsIgnoredAndOfTheSameType() {
+        val old = root(node(2, "checkbox", "checked" to false, ignored = true), node(3, "checkbox", "checked" to false, ignored = true))
+        // The marker came off one; the other is now something else.
+        val new = root(node(2, "checkbox", "checked" to true), node(3, "view", ignored = true))
+        val kept = Ignored.freeze(old, new)
+        assertEquals(true, kept.children[0].props["checked"])
+        assertEquals("view", kept.children[1].type)
+    }
+
+    @Test
+    fun aPartThatMovedOutOfAnIgnoredInputIsNotKeptTwice() {
+        val old = root(node(2, children = listOf(node(3, "text"), node(4, "text")), ignored = true))
+        val new = root(node(2, children = listOf(node(3, "text")), ignored = true), node(4, "text"))
+        val kept = Ignored.freeze(old, new)
+        assertEquals(listOf(3), kept.children[0].children.map { it.id })
+        assertEquals(4, kept.children[1].id)
     }
 }

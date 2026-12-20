@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V05: a group that turns what it holds: a square, rotated 45 degrees around the middle, over the same square unturned. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M6,6h12v12h-12z"
+        android:strokeColor="?attr/colorOutline"
+        android:strokeWidth="1" />
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:rotation="45">
+        <path
+            android:fillColor="@color/views_cat_gfx_orange"
+            android:pathData="M6,6h12v12h-12z" />
+    </group>
+</vector>

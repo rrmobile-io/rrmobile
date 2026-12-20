@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR-V07: the one row of the header adapter, and the title of each group. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scr_v07_header"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="16dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="4dp"
+    android:textAlignment="viewStart"
+    android:textAppearance="?attr/textAppearanceTitleSmall" />

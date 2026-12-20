@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-03: network images, with what shows while one loads and when it fails. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-03"
+    app:elementNote="Coil loads each picture into an ImageView. The two slow samples ask for a picture the server holds back for 3 seconds, and Coil's caches forget it first, so their loading state shows every time."
+    app:elementTitle="Network image">
+
+    <Button
+        android:id="@+id/gfx_03_reload"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Load all five again" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="12dp" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile.Wide"
+            android:gravity="start">
+
+            <FrameLayout
+                android:layout_width="160dp"
+                android:layout_height="120dp"
+                android:background="@drawable/views_cat_gfx_load_box">
+
+                <ImageView
+                    android:id="@+id/gfx_03_success"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="White backpack"
+                    android:padding="8dp" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Success, with a crossfade"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceLabelMedium" />
+
+            <TextView
+                android:id="@+id/gfx_03_success_state"
+                style="@style/Widget.Rrmobile.Result"
+                android:paddingTop="0dp"
+                android:text="State: not started"
+                android:textAlignment="viewStart" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile.Wide"
+            android:gravity="start">
+
+            <FrameLayout
+                android:layout_width="160dp"
+                android:layout_height="120dp"
+                android:background="@drawable/views_cat_gfx_load_box">
+
+                <ImageView
+                    android:id="@+id/gfx_03_loading"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Grey picture with the words Slow image"
+                    android:scaleType="centerCrop" />
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/gfx_03_loading_spinner"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Loading: a spinner until it arrives"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceLabelMedium" />
+
+            <TextView
+                android:id="@+id/gfx_03_loading_state"
+                style="@style/Widget.Rrmobile.Result"
+                android:paddingTop="0dp"
+                android:text="State: not started"
+                android:textAlignment="viewStart" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile.Wide"
+            android:gravity="start">
+
+            <FrameLayout
+                android:layout_width="160dp"
+                android:layout_height="120dp"
+                android:background="@drawable/views_cat_gfx_load_box">
+
+                <ImageView
+                    android:id="@+id/gfx_03_placeholder_picture"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/catalog_pattern" />
+
+                <ImageView
+                    android:id="@+id/gfx_03_placeholder"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Grey picture with the words Slow image"
+                    android:scaleType="centerCrop" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Placeholder: a bundled picture until it arrives"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceLabelMedium" />
+
+            <TextView
+                android:id="@+id/gfx_03_placeholder_state"
+                style="@style/Widget.Rrmobile.Result"
+                android:paddingTop="0dp"
+                android:text="State: not started"
+                android:textAlignment="viewStart" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile.Wide"
+            android:gravity="start">
+
+            <FrameLayout
+                android:layout_width="160dp"
+                android:layout_height="120dp"
+                android:background="@drawable/views_cat_gfx_load_box">
+
+                <ImageView
+                    android:id="@+id/gfx_03_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="A picture that cannot be loaded" />
+
+                <LinearLayout
+                    android:id="@+id/gfx_03_error_message"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_error"
+                        app:tint="?attr/colorError" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Could not load"
+                        android:textAppearance="?attr/textAppearanceLabelMedium" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Error: the address does not exist"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceLabelMedium" />
+
+            <TextView
+                android:id="@+id/gfx_03_error_state"
+                style="@style/Widget.Rrmobile.Result"
+                android:paddingTop="0dp"
+                android:text="State: not started"
+                android:textAlignment="viewStart" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Rrmobile.Gfx.Tile.Wide"
+            android:gravity="start">
+
+            <FrameLayout
+                android:layout_width="160dp"
+                android:layout_height="120dp"
+                android:background="@drawable/views_cat_gfx_load_box">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/gfx_03_circle"
+                    android:layout_width="104dp"
+                    android:layout_height="104dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/views_cat_gfx_avatar_disc"
+                    android:contentDescription="Avatar of the demo customer"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Rrmobile.Gfx.Circle" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Circle crop: the view cuts the picture"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceLabelMedium" />
+
+            <TextView
+                android:id="@+id/gfx_03_circle_state"
+                style="@style/Widget.Rrmobile.Result"
+                android:paddingTop="0dp"
+                android:text="State: not started"
+                android:textAlignment="viewStart" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

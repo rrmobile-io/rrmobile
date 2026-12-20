@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-V05: clipping. What a group cuts at its own edge or at its padding, and what it lets
+     through. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_v05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-V05"
+    app:elementTitle="Clipping">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android:clipChildren true, the default: the 72 dp box cuts its 176 dp child" />
+
+    <FrameLayout
+        android:id="@+id/lay_v05_clip_on"
+        android:layout_width="match_parent"
+        android:layout_height="64dp">
+
+        <FrameLayout
+            android:id="@+id/lay_v05_clip_on_box"
+            android:layout_width="72dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:background="@drawable/views_bg_outlined">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="176dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:text="176 dp wide in 72 dp"
+                app:tone="0" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android:clipChildren false on the group around the box: the child sticks out of the box" />
+
+    <FrameLayout
+        android:id="@+id/lay_v05_clip_off"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:clipChildren="false">
+
+        <FrameLayout
+            android:id="@+id/lay_v05_clip_off_box"
+            android:layout_width="72dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:background="@drawable/views_bg_outlined">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="176dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:text="176 dp wide in 72 dp"
+                app:tone="1" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android:clipToPadding true, the default: the scrolled list cuts its items at its 32 dp padding" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/lay_v05_padding_on"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined"
+        android:orientation="horizontal"
+        android:paddingStart="32dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="32dp"
+        android:paddingBottom="8dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android:clipToPadding false: the items are drawn in the padding too" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/lay_v05_padding_off"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:paddingStart="32dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="32dp"
+        android:paddingBottom="8dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="setClipBounds: the slider sets how much of the block is drawn" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/lay_v05_bounds_slider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Width of the clip bounds"
+        android:value="60"
+        android:valueFrom="0"
+        android:valueTo="100" />
+
+    <io.rrmobile.demo.views.catalog.components.BlockView
+        android:id="@+id/lay_v05_bounds"
+        android:layout_width="240dp"
+        android:layout_height="48dp"
+        android:text="clipBounds cut this block"
+        app:tone="3" />
+
+    <TextView
+        android:id="@+id/lay_v05_bounds_result"
+        style="@style/Widget.Rrmobile.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

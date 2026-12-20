@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-10: what can fill the area behind a view. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_10"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-10"
+    app:elementNote="A solid color or a gradient behind a view, as a rectangle or in a shape. Every gradient is a shape drawable written in XML."
+    app:elementTitle="ColorDrawable, GradientDrawable">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="As a rectangle"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_solid"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@color/views_cat_gfx_orange" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Solid: a ColorDrawable" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_linear"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_linear_0" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Linear, angle 0" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_linear_270"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_linear_270" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Linear, angle 270" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_linear_315"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_linear_315" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Linear, angle 315, three colors" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_stops"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_stops" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Three stops, the middle one at 0.2" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_radial"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_radial" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Radial" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_sweep"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_sweep" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Sweep" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="With rounded corners"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_solid_shape"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_solid_rounded" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Solid" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_linear_rounded"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_linear_rounded" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Linear" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_radial_rounded"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_radial_rounded" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Radial" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_sweep_rounded"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_sweep_rounded" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Sweep" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_corners"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_corners" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="A radius for each corner" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="As an oval"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_solid_oval"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_solid_oval" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Solid" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_gradient_shape"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_linear_oval" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Linear" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_radial_oval"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_radial_oval" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Radial" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_sweep_oval"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_sweep_oval" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Sweep" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="As a ring, and a color that is partly clear"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_ring"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_ring" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Ring" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_10_ring_sweep"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_bg_ring_sweep" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Ring, sweep" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <FrameLayout
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/catalog_pattern"
+                android:padding="12dp">
+
+                <View
+                    android:id="@+id/gfx_10_half_clear"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/views_cat_gfx_bg_half_clear" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Half clear, over a picture" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

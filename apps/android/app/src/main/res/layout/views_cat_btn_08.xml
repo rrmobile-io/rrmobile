@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-08: MaterialButtonGroup, standard and connected, and what it does with too many buttons. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btn_08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-08"
+    app:elementNote="Press a button in the first group: it grows and its neighbors shrink."
+    app:elementTitle="MaterialButtonGroup">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Standard" />
+
+    <com.google.android.material.button.MaterialButtonGroup
+        android:id="@+id/btn_08_standard"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_reply"
+            style="?attr/materialButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reply" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_forward"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Forward" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_star"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="Star" />
+    </com.google.android.material.button.MaterialButtonGroup>
+
+    <TextView
+        android:id="@+id/btn_08_taps"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Taps: 0" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Connected, with Widget.Material3.MaterialButtonGroup.Connected: one choice at a time. The buttons have the expressive tonal style, which shows the chosen one in any theme" />
+
+    <com.google.android.material.button.MaterialButtonGroup
+        android:id="@+id/btn_08_connected"
+        style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_size_s"
+            style="@style/Widget.Material3Expressive.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:layout_weight="1"
+            android:text="S"
+            app:toggleCheckedStateOnClick="false" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_size_m"
+            style="@style/Widget.Material3Expressive.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:checked="true"
+            android:layout_weight="1"
+            android:text="M"
+            app:toggleCheckedStateOnClick="false" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_size_l"
+            style="@style/Widget.Material3Expressive.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:layout_weight="1"
+            android:text="L"
+            app:toggleCheckedStateOnClick="false" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_size_xl"
+            style="@style/Widget.Material3Expressive.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:layout_weight="1"
+            android:text="XL"
+            app:toggleCheckedStateOnClick="false" />
+    </com.google.android.material.button.MaterialButtonGroup>
+
+    <TextView
+        android:id="@+id/btn_08_selected"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Selected size: M" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Too wide for its box, with overflowMode menu: the buttons with no room go into a menu" />
+
+    <com.google.android.material.button.MaterialButtonGroup
+        android:id="@+id/btn_08_overflow_menu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:overflowMode="menu">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_menu_reply"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reply"
+            app:layout_overflowText="Reply" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_menu_reply_all"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reply all"
+            app:layout_overflowText="Reply all" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_menu_forward"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Forward"
+            app:layout_overflowText="Forward" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_menu_archive"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Archive"
+            app:layout_overflowText="Archive" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_menu_print"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Print"
+            app:layout_overflowText="Print" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_menu_delete"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Delete"
+            app:layout_overflowText="Delete" />
+    </com.google.android.material.button.MaterialButtonGroup>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Too wide for its box, with overflowMode wrap: the buttons go on in a second line" />
+
+    <com.google.android.material.button.MaterialButtonGroup
+        android:id="@+id/btn_08_overflow_wrap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:overflowMode="wrap">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_wrap_reply"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reply" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_wrap_reply_all"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reply all" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_wrap_forward"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Forward" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_wrap_archive"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Archive" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_wrap_print"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Print" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_08_wrap_delete"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Delete" />
+    </com.google.android.material.button.MaterialButtonGroup>
+
+    <TextView
+        android:id="@+id/btn_08_overflow_taps"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Last pressed: None yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

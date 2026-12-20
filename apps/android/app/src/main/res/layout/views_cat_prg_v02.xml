@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PRG-V02: a bar that waits before it shows, so a short load never flashes it. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/prg_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PRG-V02"
+    app:elementNote="The bar waits 500 ms before it shows, so the short load never shows it. Once it shows, it stays at least 500 ms."
+    app:elementTitle="ContentLoadingProgressBar">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/prg_v02_short"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Load for 200 ms" />
+
+        <Button
+            android:id="@+id/prg_v02_long"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="Load for 2 s" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="24dp">
+
+        <androidx.core.widget.ContentLoadingProgressBar
+            android:id="@+id/prg_v02_bar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:contentDescription="Loading"
+            android:indeterminate="true"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/prg_v02_result"
+        style="@style/Widget.Rrmobile.Prg.Result"
+        android:paddingTop="0dp"
+        android:text="Nothing loaded yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

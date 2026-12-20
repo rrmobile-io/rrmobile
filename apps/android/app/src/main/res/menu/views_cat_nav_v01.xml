@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-V01: the options menu of the action bar: two actions and an overflow. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/nav_v01_search"
+        android:icon="@drawable/ic_search"
+        android:title="Search"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/nav_v01_share"
+        android:icon="@drawable/ic_share"
+        android:title="Share"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="always" />
+    <item android:id="@+id/nav_v01_settings" android:title="Settings and SDK panel" app:showAsAction="never" />
+    <item android:id="@+id/nav_v01_help" android:title="Help" app:showAsAction="never" />
+</menu>

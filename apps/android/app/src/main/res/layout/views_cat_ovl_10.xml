@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-10: values on wheels, in the page. See Pickers.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_10"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-10"
+    app:elementNote="Wheels of values: drag one up or down and it settles on a value. The widget draws the values itself; the one in the middle is an EditText."
+    app:elementTitle="NumberPicker, TimePicker and DatePicker as wheels">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Ovl.Caption"
+                android:text="NumberPicker: shoe sizes from 34 to 48, as displayed values" />
+
+            <NumberPicker
+                android:id="@+id/ovl_10_sizes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/ovl_10_size_result"
+                style="@style/Widget.Rrmobile.Ovl.Result"
+                android:freezesText="false"
+                android:text="Size: 38" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Ovl.Caption"
+                android:text="NumberPicker that wraps around: 1 to 12" />
+
+            <NumberPicker
+                android:id="@+id/ovl_10_wrap"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/ovl_10_wrap_result"
+                style="@style/Widget.Rrmobile.Ovl.Result"
+                android:freezesText="false"
+                android:text="Quantity: 1" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Caption"
+        android:text="TimePicker with timePickerMode spinner" />
+
+    <TimePicker
+        android:id="@+id/ovl_10_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:timePickerMode="spinner" />
+
+    <TextView
+        android:id="@+id/ovl_10_time_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:freezesText="false"
+        android:text="Wheels: 7:45 am" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Caption"
+        android:text="DatePicker with datePickerMode spinner" />
+
+    <DatePicker
+        android:id="@+id/ovl_10_date"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:calendarViewShown="false"
+        android:datePickerMode="spinner" />
+
+    <TextView
+        android:id="@+id/ovl_10_date_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:freezesText="false"
+        android:text="Date: 24 December 2026" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

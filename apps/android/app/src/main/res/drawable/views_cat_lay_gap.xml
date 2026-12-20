@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A divider that draws nothing: the 8 dp gap between the children of a FlexboxLayout. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <size android:width="8dp" android:height="8dp" />
+</shape>

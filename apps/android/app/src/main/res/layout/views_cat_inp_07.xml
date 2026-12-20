@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-07: a field that grows with its text, from two lines to six, and then scrolls inside. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-07"
+    app:elementTitle="Multi-line input"
+    app:elementNote="The field starts two lines tall and grows to six while you type. After that the text scrolls inside the field.">
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_07_note_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Delivery note"
+        app:counterEnabled="true"
+        app:counterMaxLength="200"
+        app:placeholderText="Leave it with the neighbour at number 29">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_07_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top|start"
+            android:inputType="textMultiLine|textCapSentences"
+            android:maxLength="200"
+            android:maxLines="6"
+            android:minLines="2" />
+    </com.google.android.material.textfield.TextInputLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

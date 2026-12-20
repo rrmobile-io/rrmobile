@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-V01: the fields of the platform and of AppCompat that suggest words while you type. The
+     section gives each one its list of fabrics. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-V01"
+    app:elementTitle="AutoCompleteTextView, MultiAutoCompleteTextView"
+    app:elementNote="Type a letter, such as “c” or “l”: the suggestions open in a popup window, with a hint under them. A tap on a suggestion puts its text in the field.">
+
+    <!-- Written with their full names, so the layout inflater leaves the classes alone. -->
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="&lt;android.widget.AutoCompleteTextView&gt;" />
+
+    <android.widget.AutoCompleteTextView
+        android:id="@+id/inp_v01_platform"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:completionHint="Fabrics we stock"
+        android:completionThreshold="1"
+        android:hint="Fabric"
+        android:inputType="text" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="&lt;androidx.appcompat.widget.AppCompatAutoCompleteTextView&gt;" />
+
+    <androidx.appcompat.widget.AppCompatAutoCompleteTextView
+        android:id="@+id/inp_v01_appcompat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:completionHint="Fabrics we stock"
+        android:completionThreshold="1"
+        android:hint="Fabric"
+        android:inputType="text" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="&lt;android.widget.MultiAutoCompleteTextView&gt;: several values, separated by commas" />
+
+    <android.widget.MultiAutoCompleteTextView
+        android:id="@+id/inp_v01_multi_platform"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:completionHint="Fabrics we stock"
+        android:completionThreshold="1"
+        android:hint="Fabrics"
+        android:inputType="text"
+        android:text="Linen, " />
+
+    <!-- The layout inflater of AppCompat makes this an AppCompatMultiAutoCompleteTextView. -->
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="&lt;MultiAutoCompleteTextView&gt;: an AppCompatMultiAutoCompleteTextView" />
+
+    <MultiAutoCompleteTextView
+        android:id="@+id/inp_v01_multi_appcompat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:completionHint="Fabrics we stock"
+        android:completionThreshold="1"
+        android:hint="Fabrics"
+        android:inputType="text"
+        android:text="Linen, " />
+
+    <TextView
+        android:id="@+id/inp_v01_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:freezesText="true"
+        android:text="Last suggestion picked: None yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

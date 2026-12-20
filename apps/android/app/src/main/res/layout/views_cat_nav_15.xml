@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-15: the tabs of older apps: a TabHost with its TabWidget, a FragmentTabHost, a TabLayout
+     tied to the old ViewPager, and a button for the action bar's own tabs. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_15"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-15"
+    app:elementNote="The tabs old apps have. Material's TabLayout with a ViewPager2 replaces them all."
+    app:elementTitle="TabHost, TabWidget, FragmentTabHost (deprecated)">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="TabHost with a TabWidget and three content views" />
+
+    <TabHost
+        android:id="@+id/nav_15_tab_host"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TabWidget
+                android:id="@android:id/tabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <FrameLayout
+                android:id="@android:id/tabcontent"
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                android:paddingTop="8dp">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/nav_15_tab_host_women"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:text="The Women page"
+                    app:tone="0" />
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/nav_15_tab_host_men"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:text="The Men page"
+                    app:tone="1" />
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/nav_15_tab_host_sale"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:text="The Sale page"
+                    app:tone="2" />
+            </FrameLayout>
+        </LinearLayout>
+    </TabHost>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="FragmentTabHost: each tab is a fragment" />
+
+    <!-- In a layout of its own: it has the same two platform IDs as the TabHost above. -->
+    <include
+        android:id="@+id/nav_15_fragment_tab_host"
+        layout="@layout/views_cat_nav_15_fragment_tabs" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="TabLayout tied to the old ViewPager with setupWithViewPager" />
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/nav_15_tabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <androidx.viewpager.widget.ViewPager
+        android:id="@+id/nav_15_pager"
+        android:layout_width="match_parent"
+        android:layout_height="96dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The tabs of the action bar itself (ActionBar.newTab). They belong to the window, so they have an activity of their own" />
+
+    <Button
+        android:id="@+id/nav_15_open_action_bar_tabs"
+        style="@style/Widget.Rrmobile.OpenDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open the action bar tabs" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

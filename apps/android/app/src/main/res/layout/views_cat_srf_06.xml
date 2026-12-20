@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SRF-06: the dividers apps had before MaterialDivider: a thin view, and the lines a
+     LinearLayout draws between its children. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/srf_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SRF-06"
+    app:elementNote="A divider that is a plain view, and dividers that are no view at all."
+    app:elementTitle="Dividers the old way">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A View 1 dp high with ?android:attr/listDivider as its background" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Srf.Body"
+        android:text="Above the divider" />
+
+    <View
+        android:id="@+id/srf_06_view"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?android:attr/listDivider"
+        android:layout_marginBottom="8dp"
+        android:layout_marginTop="8dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Srf.Body"
+        android:text="Below the divider" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A LinearLayout draws its own dividers: showDividers middle, divider and dividerPadding. There is no view for them" />
+
+    <LinearLayout
+        android:id="@+id/srf_06_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:divider="@drawable/views_cat_srf_line"
+        android:dividerPadding="16dp"
+        android:orientation="vertical"
+        android:showDividers="middle">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Srf.Body"
+            android:paddingBottom="10dp"
+            android:paddingTop="10dp"
+            android:text="Orders" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.Srf.Body"
+            android:paddingBottom="10dp"
+            android:paddingTop="10dp"
+            android:text="Returns" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.Srf.Body"
+            android:paddingBottom="10dp"
+            android:paddingTop="10dp"
+            android:text="Help" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the search field holds at its end: a button that empties it, shown while it has text,
+     and the way to search by photo. The search bar and the search view show the same two. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/shp_06_clear"
+        android:icon="@drawable/ic_close"
+        android:title="Clear"
+        android:visible="false"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/shp_06_photo"
+        android:icon="@drawable/ic_photo_camera"
+        android:title="Search by photo"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="always" />
+</menu>

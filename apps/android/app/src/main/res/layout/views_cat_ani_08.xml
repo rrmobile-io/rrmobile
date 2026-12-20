@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-08: transitions that know their target and wait, moved by hand with a seek controller. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-08"
+    app:elementNote="TransitionManager.controlDelayedTransition starts a transition to a known end state and waits: the app moves it by hand, as a back gesture does, and on release it runs to the end or back to the start. Here a slider stands in for the gesture: past the middle it completes, before the middle it is cancelled."
+    app:elementTitle="TransitionSeekController">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Fade and Slide: drag the slider to pull the card away" />
+
+    <FrameLayout
+        android:id="@+id/ani_08_visibility_frame"
+        android:layout_width="match_parent"
+        android:layout_height="88dp">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/ani_08_visibility_tile"
+            style="@style/Widget.Material3.CardView.Filled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|start"
+            app:cardBackgroundColor="?attr/colorTertiaryContainer">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="20dp"
+                android:paddingTop="24dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="24dp"
+                android:text="A card that can be pulled away"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textColor="?attr/colorOnTertiaryContainer" />
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
+    <!-- Sliders that stand in for a gesture start at 0 every time: they keep no state. -->
+    <com.google.android.material.slider.Slider
+        android:id="@+id/ani_08_visibility_gesture"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Progress of the stand-in back gesture"
+        android:saveEnabled="false"
+        android:valueFrom="0"
+        android:valueTo="1"
+        app:labelBehavior="gone" />
+
+    <Button
+        android:id="@+id/ani_08_visibility_show"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:enabled="false"
+        android:text="Show the card again" />
+
+    <TextView
+        android:id="@+id/ani_08_visibility_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="The card is shown" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Slide: drag the slider to go back from the detail screen" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/ani_08_content_frame"
+        android:layout_width="match_parent"
+        android:layout_height="176dp">
+
+        <LinearLayout
+            android:id="@+id/ani_08_content_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    app:tone="0" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="List screen: order 1041"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    app:tone="1" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="List screen: order 1042"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    app:tone="2" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="List screen: order 1043"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ani_08_content_detail"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/colorTertiaryContainer"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Detail screen"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="?attr/colorOnTertiaryContainer" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Order 1042. Drag the slider under this frame to go back to the list."
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnTertiaryContainer" />
+        </LinearLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/ani_08_content_gesture"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Progress of the stand-in back gesture"
+        android:saveEnabled="false"
+        android:valueFrom="0"
+        android:valueTo="1"
+        app:labelBehavior="gone" />
+
+    <Button
+        android:id="@+id/ani_08_content_open"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:enabled="false"
+        android:text="Open the detail screen again" />
+
+    <TextView
+        android:id="@+id/ani_08_content_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="The detail screen is shown" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

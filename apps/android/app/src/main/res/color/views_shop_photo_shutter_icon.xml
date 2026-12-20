@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon on the shutter: black on white, and faint white while the search runs. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.38" android:color="@color/views_shop_photo_text" android:state_enabled="false" />
+    <item android:color="@color/views_shop_photo_background" />
+</selector>

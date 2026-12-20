@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-01: Compose inside a View screen, in two ComposeViews of this layout. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PLC-01"
+    app:elementNote="Compose inside a View screen: two ComposeViews written in this XML layout. The first holds a Compose Text, the second a Compose Canvas with five circles; a tap moves their colors along. Inside a ComposeView there are no Views to read."
+    app:elementTitle="ComposeView">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A ComposeView with a Text" />
+
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/plc_01_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A ComposeView with a Canvas" />
+
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/plc_01_canvas"
+        android:layout_width="match_parent"
+        android:layout_height="64dp" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

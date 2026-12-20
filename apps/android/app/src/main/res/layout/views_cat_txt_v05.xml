@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-V05: text views that show something else than the text they hold. The code of the
+     section sets the transformation methods and writes each stored text under its sample. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/txt_v05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-V05"
+    app:elementNote="What is on the screen differs from what getText() returns. The line under each sample is the stored text. The code and the card number are made up."
+    app:elementTitle="Transformation methods">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="textAllCaps" />
+
+    <TextView
+        android:id="@+id/txt_v05_all_caps"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Free returns within 30 days"
+        android:textAllCaps="true" />
+
+    <TextView
+        android:id="@+id/txt_v05_all_caps_stored"
+        style="@style/Widget.Rrmobile.Txt.Result"
+        android:paddingTop="0dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="PasswordTransformationMethod on a TextView" />
+
+    <TextView
+        android:id="@+id/txt_v05_password"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="DEMO-4821" />
+
+    <TextView
+        android:id="@+id/txt_v05_password_stored"
+        style="@style/Widget.Rrmobile.Txt.Result"
+        android:paddingTop="0dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="SingleLineTransformationMethod: the line breaks are shown as spaces" />
+
+    <TextView
+        android:id="@+id/txt_v05_single_line"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Leather upper\nRubber sole\nCotton laces" />
+
+    <TextView
+        android:id="@+id/txt_v05_single_line_stored"
+        style="@style/Widget.Rrmobile.Txt.Result"
+        android:paddingTop="0dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="A method of the app: only the last four digits of a card number" />
+
+    <TextView
+        android:id="@+id/txt_v05_last_four"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:fontFamily="monospace"
+        android:text="4242 4242 4242 4242" />
+
+    <TextView
+        android:id="@+id/txt_v05_last_four_stored"
+        style="@style/Widget.Rrmobile.Txt.Result"
+        android:paddingTop="0dp" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

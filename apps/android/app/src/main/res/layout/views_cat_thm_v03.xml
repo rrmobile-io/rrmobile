@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-V03: which resources the device picked, and what one dp is here. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/thm_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="THM-V03"
+    app:elementNote="The same names resolve to other resources on another device or in another window: a bitmap per density, a value per width, a layout per orientation. Pixels per dp differ between devices."
+    app:elementTitle="Resource qualifiers">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A bitmap from drawable-mdpi to drawable-xxxhdpi, each a color of its own" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/thm_v03_bitmap"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/views_cat_thm_v03_bucket" />
+
+        <TextView
+            android:id="@+id/thm_v03_bucket"
+            style="@style/Widget.Rrmobile.Thm.Readout"
+            android:layout_width="0dp"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:paddingTop="0dp" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A value from values-sw600dp" />
+
+    <TextView
+        android:id="@+id/thm_v03_width"
+        style="@style/Widget.Rrmobile.Thm.Readout"
+        android:paddingTop="0dp"
+        android:text="@string/views_cat_thm_v03_width" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A layout from layout-land" />
+
+    <include layout="@layout/views_cat_thm_v03_orientation" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The numbers" />
+
+    <TextView
+        android:id="@+id/thm_v03_density"
+        style="@style/Widget.Rrmobile.Thm.Readout"
+        android:paddingTop="0dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A line 1 dp high, and a line 1 px high" />
+
+    <View
+        android:id="@+id/thm_v03_dp_line"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="4dp"
+        android:background="?attr/colorOnSurface" />
+
+    <View
+        android:id="@+id/thm_v03_px_line"
+        android:layout_width="match_parent"
+        android:layout_height="1px"
+        android:layout_marginTop="8dp"
+        android:background="?attr/colorOnSurface" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

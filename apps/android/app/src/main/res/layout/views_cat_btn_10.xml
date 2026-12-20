@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-10: MaterialButtonToggleGroup, the segmented button of Views: one choice or several. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btn_10"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-10"
+    app:elementTitle="MaterialButtonToggleGroup">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="One choice, no icons: singleSelection and selectionRequired" />
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/btn_10_single"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_10_day"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:layout_weight="1"
+            android:text="Day" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_10_week"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Week" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_10_month"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Month" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="One choice, with the check icon" />
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/btn_10_single_icon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_10_newest"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Newest" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_10_price"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:layout_weight="1"
+            android:text="Price" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_10_rating"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Rating" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Several choices, with icons" />
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/btn_10_multi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_10_sale"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:layout_weight="1"
+            android:paddingEnd="8dp"
+            android:paddingStart="8dp"
+            android:text="Sale"
+            app:icon="@drawable/ic_local_offer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_10_new"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingEnd="8dp"
+            android:paddingStart="8dp"
+            android:text="New"
+            app:icon="@drawable/ic_star" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_10_in_stock"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:layout_weight="1"
+            android:paddingEnd="8dp"
+            android:paddingStart="8dp"
+            android:text="In stock"
+            app:icon="@drawable/ic_store" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <TextView
+        android:id="@+id/btn_10_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="View: Day · Sort: Price · Filters: Sale, In stock" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

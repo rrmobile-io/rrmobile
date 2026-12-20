@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-11: where a view is drawn, as against where its parent put it. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/lay_11"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-11"
+    app:elementTitle="Positions">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="padding 16 dp, and padding by side: 24 dp at start and end, 4 dp at top and bottom" />
+
+    <LinearLayout
+        android:id="@+id/lay_11_padding"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/views_bg_outlined"
+            android:padding="16dp">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="16 dp"
+                app:tone="0" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/views_bg_outlined"
+            android:paddingStart="24dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="4dp">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="24 and 4 dp"
+                app:tone="1" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="paddingStart 40 dp follows the layout direction. paddingLeft 40 dp does not" />
+
+    <LinearLayout
+        android:id="@+id/lay_11_absolute_padding"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/views_bg_outlined"
+            android:paddingStart="40dp">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="paddingStart 40 dp"
+                app:tone="0" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/views_bg_outlined"
+            android:paddingLeft="40dp"
+            tools:ignore="RtlHardcoded,RtlSymmetry">
+
+            <io.rrmobile.demo.views.catalog.components.BlockView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="paddingLeft 40 dp"
+                app:tone="1" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Margins: 16 dp before B, and a negative one, -12 dp, that pulls C over B" />
+
+    <LinearLayout
+        android:id="@+id/lay_11_margin"
+        style="@style/Widget.Rrmobile.Lay.Outlined"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:text="A"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="16dp"
+            android:text="B"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="-12dp"
+            android:text="C"
+            app:tone="3" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="firstBaselineToTopHeight 40 dp and lastBaselineToBottomHeight 16 dp" />
+
+    <TextView
+        android:id="@+id/lay_11_baseline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:text="The baseline of this text is 40 dp below the top"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        app:firstBaselineToTopHeight="40dp"
+        app:lastBaselineToBottomHeight="16dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="translationX 24 dp and translationY 12 dp move the drawing out of its slot. The outline is the slot. translationX always moves right" />
+
+    <!-- The padding makes room for the moved block, and a group cuts its children at its padding
+         unless it is told not to. -->
+    <FrameLayout
+        android:id="@+id/lay_11_offset"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingEnd="24dp"
+        android:paddingBottom="12dp"
+        tools:ignore="RtlSymmetry">
+
+        <View
+            android:layout_width="96dp"
+            android:layout_height="40dp"
+            android:background="@drawable/views_bg_outlined" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_11_offset_block"
+            android:layout_width="96dp"
+            android:layout_height="40dp"
+            android:translationX="24dp"
+            android:translationY="12dp"
+            android:text="translation"
+            app:tone="0" />
+    </FrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="translationZ 4 dp: the first child is drawn over the two after it" />
+
+    <FrameLayout
+        android:id="@+id/lay_11_zindex"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp"
+        android:clipToPadding="false"
+        tools:ignore="RtlSymmetry">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:translationZ="4dp"
+            android:text="1: translationZ"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_marginStart="36dp"
+            android:layout_marginTop="28dp"
+            android:text="2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_marginStart="72dp"
+            android:layout_marginTop="56dp"
+            android:text="3"
+            app:tone="3" />
+    </FrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

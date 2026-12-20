@@ -1,0 +1,1258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalog section SCR: lists, grids, pagers and everything else that scrolls. The page itself
+     scrolls, so every list in it sits in a frame of a fixed height and scrolls inside it. A list
+     that cannot share a drag with the page sits in a KeepDragLayout, which keeps the drag. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_01"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-01"
+        app:elementNote="1,000 rows of five kinds in groups of 50, with sticky headers that an ItemDecoration draws, and padding the rows scroll through. A chip reverses the layout. Only the rows on screen exist at any time."
+        app:elementTitle="RecyclerView, LinearLayoutManager">
+
+        <Button
+            android:id="@+id/scr_01_open"
+            style="@style/Widget.Rrmobile.OpenDemoButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Open the list of 1,000 rows" />
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_02"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-02"
+        app:elementNote="Every row has an identity, so rows fade in, fade out and slide to their new place."
+        app:elementTitle="ListAdapter, DiffUtil, DefaultItemAnimator">
+
+        <com.google.android.flexbox.FlexboxLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:flexWrap="wrap">
+
+            <Button
+                android:id="@+id/scr_02_add"
+                style="@style/Widget.Rrmobile.Scr.Button"
+                android:text="Add" />
+
+            <Button
+                android:id="@+id/scr_02_shuffle"
+                style="@style/Widget.Rrmobile.Scr.Button"
+                android:text="Shuffle" />
+
+            <Button
+                android:id="@+id/scr_02_reset"
+                style="@style/Widget.Rrmobile.Scr.Button"
+                android:text="Reset" />
+        </com.google.android.flexbox.FlexboxLayout>
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="264dp"
+            android:layout_marginTop="8dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_02_list"
+                style="@style/Widget.Rrmobile.Scr.List"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_03"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-03"
+        app:elementNote="Each shelf scrolls sideways on its own, and the list of shelves scrolls up and down."
+        app:elementTitle="A RecyclerView in a RecyclerView">
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="300dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_03_list"
+                style="@style/Widget.Rrmobile.Scr.List"
+                android:paddingTop="12dp"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_04"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-04"
+        app:elementTitle="GridLayoutManager">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="Three columns. The header spans the line, and cell 4 spans two columns" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="232dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_04_fixed"
+                style="@style/Widget.Rrmobile.Scr.List"
+                android:padding="8dp"
+                app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+                app:spanCount="3" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="As many columns as fit at 72 dp each, counted from the width" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="168dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_04_adaptive"
+                style="@style/Widget.Rrmobile.Scr.List"
+                android:padding="8dp"
+                app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+                app:spanCount="3" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="Horizontal: two rows that scroll sideways" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="148dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_04_horizontal"
+                style="@style/Widget.Rrmobile.Scr.List"
+                android:orientation="horizontal"
+                android:padding="8dp"
+                app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+                app:spanCount="2" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_05"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-05"
+        app:elementNote="Cells keep their own length, and each new cell goes to the shortest lane."
+        app:elementTitle="StaggeredGridLayoutManager">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="Two columns of uneven cells. Cell 6 spans the full line" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="280dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_05_vertical"
+                style="@style/Widget.Rrmobile.Scr.List"
+                android:orientation="vertical"
+                android:padding="8dp"
+                app:layoutManager="androidx.recyclerview.widget.StaggeredGridLayoutManager"
+                app:spanCount="2" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="Horizontal: two rows of uneven cells" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="148dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_05_horizontal"
+                style="@style/Widget.Rrmobile.Scr.List"
+                android:orientation="horizontal"
+                android:padding="8dp"
+                app:layoutManager="androidx.recyclerview.widget.StaggeredGridLayoutManager"
+                app:spanCount="2" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_06"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-06"
+        app:elementNote="Not lazy: every child exists, on screen or not."
+        app:elementTitle="ScrollView, HorizontalScrollView, NestedScrollView">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="HorizontalScrollView over a row of 20 blocks" />
+
+        <HorizontalScrollView
+            android:id="@+id/scr_06_horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/scr_06_horizontal_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="ScrollView over a column of 30 lines" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="168dp">
+
+            <ScrollView
+                android:id="@+id/scr_06_vertical"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:nestedScrollingEnabled="true">
+
+                <LinearLayout
+                    android:id="@+id/scr_06_vertical_column"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="8dp" />
+            </ScrollView>
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="NestedScrollView over the same column" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="168dp">
+
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/scr_06_nested"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <LinearLayout
+                    android:id="@+id/scr_06_nested_column"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="8dp" />
+            </androidx.core.widget.NestedScrollView>
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_07"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-07"
+        app:elementNote="One drag is shared: it first collapses a large top bar, then shrinks a banner, and only then moves the list."
+        app:elementTitle="Nested scroll in a CoordinatorLayout">
+
+        <Button
+            android:id="@+id/scr_07_open"
+            style="@style/Widget.Rrmobile.OpenDemoButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Open the collapsing top bar" />
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_08"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-08"
+        app:elementNote="The pager is a RecyclerView inside. The first one's pages are views, the second one's are fragments."
+        app:elementTitle="ViewPager2">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="Horizontal: one page at a time, with the edges of its neighbors showing. Dots from a TabLayout" />
+
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/scr_08_horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="120dp" />
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/scr_08_horizontal_dots"
+            android:layout_width="wrap_content"
+            android:layout_height="24dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:background="@android:color/transparent"
+            app:tabBackground="@drawable/views_cat_scr_dot"
+            app:tabGravity="center"
+            app:tabIndicatorHeight="0dp"
+            app:tabMaxWidth="14dp"
+            app:tabMinWidth="14dp"
+            app:tabMode="fixed"
+            app:tabPaddingEnd="0dp"
+            app:tabPaddingStart="0dp"
+            app:tabRippleColor="@null" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="Vertical, with its dots at the side. The pages are fragments (FragmentStateAdapter)" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="168dp">
+
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/scr_08_vertical"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical" />
+
+            <LinearLayout
+                android:id="@+id/scr_08_vertical_dots"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical|end"
+                android:layout_marginEnd="24dp"
+                android:orientation="vertical">
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/views_cat_scr_dot_plain" />
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/views_cat_scr_dot_plain" />
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/views_cat_scr_dot_plain" />
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/views_cat_scr_dot_plain" />
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:background="@drawable/views_cat_scr_dot_plain" />
+            </LinearLayout>
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_09"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-09"
+        app:elementNote="The photos are the shop's product photos, loaded from the network. Each one sits in a MaskableFrameLayout, which the carousel cuts to size as it scrolls."
+        app:elementTitle="CarouselLayoutManager, MaskableFrameLayout">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="MultiBrowseCarouselStrategy: large, medium and small items" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/scr_09_multi_browse"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            app:layoutManager="com.google.android.material.carousel.CarouselLayoutManager" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="UncontainedCarouselStrategy: every item keeps its width and the last one runs off the edge" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/scr_09_uncontained"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            app:layoutManager="com.google.android.material.carousel.CarouselLayoutManager" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="HeroCarouselStrategy, aligned to the center: one large item between two small ones. A CarouselSnapHelper stops it on an item" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/scr_09_hero"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            app:carousel_alignment="center"
+            app:layoutManager="com.google.android.material.carousel.CarouselLayoutManager" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="FullScreenCarouselStrategy: one item fills the carousel" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/scr_09_full_screen"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            app:layoutManager="com.google.android.material.carousel.CarouselLayoutManager" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.Result"
+            android:text="Drag any of the four sideways." />
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_10"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-10"
+        app:elementNote="Pull the list down from its top. The refresh takes two seconds and adds a row. The button does the same without the gesture."
+        app:elementTitle="SwipeRefreshLayout">
+
+        <Button
+            android:id="@+id/scr_10_refresh"
+            style="@style/Widget.Rrmobile.Scr.Button"
+            android:text="Refresh" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="248dp"
+            android:layout_marginTop="8dp">
+
+            <io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                    android:id="@+id/scr_10_box"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/scr_10_list"
+                        style="@style/Widget.Rrmobile.Scr.List"
+                        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+                </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+            </io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout>
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_11"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-11"
+        app:elementNote="Swipe a row toward the end to archive it, or toward the start to delete it. Either way the row leaves the list. The color and the icon behind the row are drawn by the list; they are not a view."
+        app:elementTitle="ItemTouchHelper swipe, SwipeDismissBehavior">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/scr_11_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+        <TextView
+            android:id="@+id/scr_11_last"
+            style="@style/Widget.Rrmobile.Result"
+            android:paddingTop="0dp" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="SwipeDismissBehavior in a CoordinatorLayout: throw the card away to either side" />
+
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/scr_11_coordinator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/scr_11_tile"
+                style="@style/Widget.Material3.CardView.Filled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="12dp">
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Scr.Headline"
+                        android:text="A note about your order" />
+
+                    <TextView
+                        style="@style/Widget.Rrmobile.Scr.Supporting"
+                        android:text="Throw me away" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+        <TextView
+            android:id="@+id/scr_11_tile_last"
+            style="@style/Widget.Rrmobile.Result" />
+
+        <Button
+            android:id="@+id/scr_11_reset"
+            style="@style/Widget.Rrmobile.Scr.Button"
+            android:layout_marginTop="8dp"
+            android:text="Bring the rows back" />
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_12"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-12"
+        app:elementNote="A scroll bar is drawn by the view that scrolls. It is not a child view."
+        app:elementTitle="Scroll bars and the fast scroller">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="A vertical scroll bar that stays visible (fadeScrollbars=&quot;false&quot;)" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="200dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_12_vertical"
+                style="@style/Widget.Rrmobile.Scr.List"
+                android:fadeScrollbars="false"
+                android:scrollbars="vertical"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="A horizontal scroll bar that fades out when the row stops" />
+
+        <HorizontalScrollView
+            android:id="@+id/scr_12_horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="12dp"
+            android:scrollbarStyle="outsideOverlay"
+            android:scrollbars="horizontal">
+
+            <LinearLayout
+                android:id="@+id/scr_12_horizontal_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="A thumb drawable of the app (scrollbarThumbVertical)" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="144dp">
+
+            <ScrollView
+                android:id="@+id/scr_12_thumb"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fadeScrollbars="false"
+                android:nestedScrollingEnabled="true"
+                android:scrollbarSize="8dp"
+                android:scrollbarThumbVertical="@drawable/views_cat_scr_thumb"
+                android:scrollbars="vertical">
+
+                <LinearLayout
+                    android:id="@+id/scr_12_thumb_column"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="8dp" />
+            </ScrollView>
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="RecyclerView with app:fastScrollEnabled: scroll the list, then drag the thumb" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="200dp">
+
+            <io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/scr_12_fast"
+                    style="@style/Widget.Rrmobile.Scr.List"
+                    app:fastScrollEnabled="true"
+                    app:fastScrollHorizontalThumbDrawable="@drawable/views_cat_scr_fast_thumb"
+                    app:fastScrollHorizontalTrackDrawable="@drawable/views_cat_scr_fast_track"
+                    app:fastScrollVerticalThumbDrawable="@drawable/views_cat_scr_fast_thumb"
+                    app:fastScrollVerticalTrackDrawable="@drawable/views_cat_scr_fast_track"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+            </io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout>
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="scrollIndicators=&quot;top|bottom&quot;: a line at each end where there is more to see" />
+
+        <ScrollView
+            android:id="@+id/scr_12_indicators"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:nestedScrollingEnabled="true"
+            android:scrollIndicators="top|bottom"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/scr_12_indicators_column"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp" />
+        </ScrollView>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_13"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-13"
+        app:elementNote="Drag the list past either end to see the overscroll effect: a stretch on Android 12 and later, a glow before that. The list's own effect, from an EdgeEffectFactory, moves the rows and lets them spring back. Flick the list to fling it."
+        app:elementTitle="Overscroll and fling">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="Overscroll" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/scr_13_overscroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/scr_13_overscroll_platform_effect"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Platform effect" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/scr_13_overscroll_no_effect"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="No effect" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/scr_13_overscroll_own_effect"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Own effect" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="Fling" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/scr_13_fling"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/scr_13_fling_default"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Default" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/scr_13_fling_snap_to_a_row"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Snap to a row" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/scr_13_fling_no_fling"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="No fling" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="232dp"
+            android:layout_marginTop="8dp">
+
+            <io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/scr_13_list"
+                    style="@style/Widget.Rrmobile.Scr.List"
+                    android:nestedScrollingEnabled="false"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+            </io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout>
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_14"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-14"
+        app:elementNote="The buttons move a list of 1,000 rows. A jump (scrollToPosition) lands at once. A smooth scroll passes through the rows on its way."
+        app:elementTitle="Programmatic scroll">
+
+        <com.google.android.flexbox.FlexboxLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:flexWrap="wrap">
+
+            <Button
+                android:id="@+id/scr_14_jump"
+                style="@style/Widget.Rrmobile.Scr.Button"
+                android:text="Jump to item 500" />
+
+            <Button
+                android:id="@+id/scr_14_by"
+                style="@style/Widget.Rrmobile.Scr.Button"
+                android:text="Scroll down 300 dp" />
+
+            <Button
+                android:id="@+id/scr_14_top"
+                style="@style/Widget.Rrmobile.Scr.Button"
+                android:text="Animate to item 1" />
+        </com.google.android.flexbox.FlexboxLayout>
+
+        <TextView
+            android:id="@+id/scr_14_position"
+            style="@style/Widget.Rrmobile.Result"
+            android:paddingBottom="8dp" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="232dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_14_list"
+                style="@style/Widget.Rrmobile.Scr.List"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_15"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-15"
+        app:elementNote="A sheet of 160 cells that scrolls up and down and sideways, built twice."
+        app:elementTitle="Scrolling in two directions">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="A HorizontalScrollView inside a ScrollView: one direction at a time" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="248dp">
+
+            <ScrollView
+                android:id="@+id/scr_15_nested"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:nestedScrollingEnabled="true">
+
+                <HorizontalScrollView
+                    android:id="@+id/scr_15_nested_across"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <GridLayout
+                        android:id="@+id/scr_15_nested_sheet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:columnCount="10"
+                        android:padding="4dp" />
+                </HorizontalScrollView>
+            </ScrollView>
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="One view that scrolls itself in both directions (scrollTo, OverScroller, GestureDetector)" />
+
+        <TextView
+            android:id="@+id/scr_15_position"
+            style="@style/Widget.Rrmobile.Result"
+            android:paddingTop="0dp"
+            android:paddingBottom="8dp" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="248dp">
+
+            <io.rrmobile.demo.views.catalog.scrolling.TwoWayScrollLayout
+                android:id="@+id/scr_15_area"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <GridLayout
+                    android:id="@+id/scr_15_area_sheet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:columnCount="10"
+                    android:padding="4dp" />
+            </io.rrmobile.demo.views.catalog.scrolling.TwoWayScrollLayout>
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_v01"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-V01"
+        app:elementNote="The older list. It reuses row views too, and its header and footer are rows of the list. Rows of two kinds from an ArrayAdapter, dividers, a selector under the finger, a fast scroll thumb, and an empty view."
+        app:elementTitle="ListView">
+
+        <com.google.android.flexbox.FlexboxLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:flexWrap="wrap">
+
+            <Button
+                android:id="@+id/scr_v01_clear"
+                style="@style/Widget.Rrmobile.Scr.Button"
+                android:text="Clear the list" />
+
+            <Button
+                android:id="@+id/scr_v01_fill"
+                style="@style/Widget.Rrmobile.Scr.Button"
+                android:text="Fill the list" />
+        </com.google.android.flexbox.FlexboxLayout>
+
+        <TextView
+            android:id="@+id/scr_v01_result"
+            style="@style/Widget.Rrmobile.Result"
+            android:paddingBottom="8dp" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="248dp">
+
+            <ListView
+                android:id="@+id/scr_v01_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:divider="@drawable/views_cat_scr_list_divider"
+                android:dividerHeight="1dp"
+                android:fastScrollEnabled="true"
+                android:listSelector="@drawable/views_cat_scr_list_selector"
+                android:nestedScrollingEnabled="true" />
+
+            <TextView
+                android:id="@+id/scr_v01_empty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="The list is empty. This is its empty view."
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_v02"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-V02"
+        app:elementNote="A grid and a list of two levels from the family of the ListView."
+        app:elementTitle="GridView, ExpandableListView">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="GridView: numColumns=&quot;auto_fit&quot;, columnWidth and spacing" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="168dp">
+
+            <GridView
+                android:id="@+id/scr_v02_grid"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:columnWidth="72dp"
+                android:horizontalSpacing="8dp"
+                android:nestedScrollingEnabled="true"
+                android:numColumns="auto_fit"
+                android:padding="12dp"
+                android:stretchMode="columnWidth"
+                android:verticalSpacing="8dp" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="ExpandableListView: tap a group to open it" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="248dp">
+
+            <ExpandableListView
+                android:id="@+id/scr_v02_expandable"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:childDivider="@drawable/views_cat_scr_list_divider"
+                android:divider="@drawable/views_cat_scr_list_divider"
+                android:dividerHeight="1dp"
+                android:nestedScrollingEnabled="true" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            android:id="@+id/scr_v02_result"
+            style="@style/Widget.Rrmobile.Result" />
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_v03"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-V03"
+        app:elementNote="The first pager: three pages from a PagerAdapter of views. The strip's titles slide with the pages. This pager does not turn around in a right-to-left layout."
+        app:elementTitle="ViewPager, PagerTitleStrip, PagerTabStrip">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="With a PagerTitleStrip" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="148dp">
+
+            <androidx.viewpager.widget.ViewPager
+                android:id="@+id/scr_v03_title_pager"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <androidx.viewpager.widget.PagerTitleStrip
+                    android:id="@+id/scr_v03_title_strip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp" />
+            </androidx.viewpager.widget.ViewPager>
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="With a PagerTabStrip: its titles can be tapped, and a line marks the page in front" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="148dp">
+
+            <androidx.viewpager.widget.ViewPager
+                android:id="@+id/scr_v03_tab_pager"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <androidx.viewpager.widget.PagerTabStrip
+                    android:id="@+id/scr_v03_tab_strip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp" />
+            </androidx.viewpager.widget.ViewPager>
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_v04"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-V04"
+        app:elementNote="Lines and backgrounds the list draws itself. None of them is a view."
+        app:elementTitle="DividerItemDecoration, MaterialDividerItemDecoration, FlexboxItemDecoration">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="DividerItemDecoration: a line under every row" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="168dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_v04_divider"
+                style="@style/Widget.Rrmobile.Scr.List"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="MaterialDividerItemDecoration: an inset at the start, and no line after the last row" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="168dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_v04_material"
+                style="@style/Widget.Rrmobile.Scr.List"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="A decoration of the app: a colored band behind every second group of three rows, and space above each group" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="200dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_v04_bands"
+                style="@style/Widget.Rrmobile.Scr.List"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="FlexboxItemDecoration: lines between wrapped tags" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="144dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_v04_flexbox"
+                style="@style/Widget.Rrmobile.Scr.List"
+                android:orientation="horizontal"
+                android:padding="8dp"
+                app:layoutManager="com.google.android.flexbox.FlexboxLayoutManager" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_v05"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-V05"
+        app:elementNote="A lazy list that wraps: a wall of tags of different widths, each growing to fill its line."
+        app:elementTitle="FlexboxLayoutManager">
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="200dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_v05_wall"
+                style="@style/Widget.Rrmobile.Scr.List"
+                android:orientation="horizontal"
+                android:padding="8dp"
+                app:layoutManager="com.google.android.flexbox.FlexboxLayoutManager" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_v06"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-V06"
+        app:elementNote="The list settles on a card after the finger lifts."
+        app:elementTitle="PagerSnapHelper, LinearSnapHelper">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="PagerSnapHelper: one card at a time" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/scr_v06_pager"
+            android:layout_width="match_parent"
+            android:layout_height="104dp"
+            android:orientation="horizontal"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="LinearSnapHelper: the nearest card stops in the center" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/scr_v06_linear"
+            android:layout_width="match_parent"
+            android:layout_height="104dp"
+            android:orientation="horizontal"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_v07"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-V07"
+        app:elementNote="One list from four adapters: a header, two groups of rows, and a footer with a progress indicator. The button puts ten more rows in place of the footer."
+        app:elementTitle="ConcatAdapter">
+
+        <com.google.android.flexbox.FlexboxLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:flexWrap="wrap">
+
+            <Button
+                android:id="@+id/scr_v07_load"
+                style="@style/Widget.Rrmobile.Scr.Button"
+                android:text="Load more" />
+
+            <Button
+                android:id="@+id/scr_v07_reset"
+                style="@style/Widget.Rrmobile.Scr.Button"
+                android:text="Reset" />
+        </com.google.android.flexbox.FlexboxLayout>
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="264dp"
+            android:layout_marginTop="8dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scr_v07_list"
+                style="@style/Widget.Rrmobile.Scr.List"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Scr.RowDivider" />
+
+    <io.rrmobile.demo.views.catalog.components.ElementView
+        android:id="@+id/scr_v08"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elementId="SCR-V08"
+        app:elementNote="Two old widgets that draw their children scaled, shifted and on top of each other."
+        app:elementTitle="Gallery (deprecated), StackView">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="Gallery: six cards that scroll sideways. The chosen one stops in the center" />
+
+        <Gallery
+            android:id="@+id/scr_v08_gallery"
+            android:layout_width="match_parent"
+            android:layout_height="96dp"
+            android:spacing="8dp"
+            android:unselectedAlpha="0.5" />
+
+        <TextView
+            android:id="@+id/scr_v08_gallery_result"
+            style="@style/Widget.Rrmobile.Result" />
+
+        <TextView
+            style="@style/Widget.Rrmobile.Caption"
+            android:text="StackView: five cards. Throw the top one off, up or down" />
+
+        <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="232dp">
+
+            <io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="16dp">
+
+                <StackView
+                    android:id="@+id/scr_v08_stack"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:loopViews="true" />
+            </io.rrmobile.demo.views.catalog.scrolling.KeepDragLayout>
+        </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+    </io.rrmobile.demo.views.catalog.components.ElementView>
+</LinearLayout>

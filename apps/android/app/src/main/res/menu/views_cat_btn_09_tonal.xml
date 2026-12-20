@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the arrow of the tonal split button offers (BTN-09). -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/btn_09_send_later"
+        android:title="Send later" />
+    <item
+        android:id="@+id/btn_09_save_as_draft"
+        android:title="Save as draft" />
+</menu>

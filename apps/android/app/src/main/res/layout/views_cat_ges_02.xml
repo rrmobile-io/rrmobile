@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-02: one view with a click listener, a long-click listener and a GestureDetector. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-02"
+    app:elementNote="One view with three gestures: an OnClickListener for the tap, an OnLongClickListener for the long press and a GestureDetector for the double tap. A tap is reported only once a second tap has not come, so a double tap is not also two taps."
+    app:elementTitle="Click, double tap and long press">
+
+    <TextView
+        android:id="@+id/ges_02_target"
+        style="@style/Widget.Rrmobile.Ges.Target"
+        android:layout_width="match_parent"
+        android:layout_weight="0"
+        android:background="@drawable/views_cat_ges_block"
+        android:backgroundTint="?attr/colorTertiaryContainer"
+        android:foreground="?attr/selectableItemBackground"
+        android:longClickable="true"
+        android:text="Tap, double tap or hold"
+        android:textColor="?attr/colorOnTertiaryContainer" />
+
+    <TextView
+        android:id="@+id/ges_02_last"
+        style="@style/Widget.Rrmobile.Ges.Result"
+        android:text="Last gesture: nothing yet. Gestures in all: 0" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

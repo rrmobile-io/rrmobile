@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-V03: children that their parent animates when they arrive. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-V03"
+    app:elementNote="android:layoutAnimation gives a layout a LayoutAnimationController, which starts the same view animation on each child a little after the one before. The grid is a GridView with a GridLayoutAnimationController, which delays by column and by row. They run only when the button refills them."
+    app:elementTitle="LayoutAnimationController, GridLayoutAnimationController">
+
+    <Button
+        android:id="@+id/ani_v03_refill"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:text="Refill the list and the grid" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A list with layoutAnimation" />
+
+    <LinearLayout
+        android:id="@+id/ani_v03_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layoutAnimation="@anim/views_cat_ani_v03_list"
+        android:orientation="vertical">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v03_row_1"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginBottom="6dp"
+            android:text="Row 1"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v03_row_2"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginBottom="6dp"
+            android:text="Row 2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v03_row_3"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginBottom="6dp"
+            android:text="Row 3"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v03_row_4"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginBottom="6dp"
+            android:text="Row 4"
+            app:tone="3" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A GridView with a gridLayoutAnimation" />
+
+    <GridView
+        android:id="@+id/ani_v03_grid"
+        android:layout_width="match_parent"
+        android:layout_height="128dp"
+        android:horizontalSpacing="8dp"
+        android:layoutAnimation="@anim/views_cat_ani_v03_grid"
+        android:numColumns="3"
+        android:scrollbars="none"
+        android:stretchMode="columnWidth"
+        android:verticalSpacing="8dp" />
+
+    <TextView
+        android:id="@+id/ani_v03_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Filled once, with no animation" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

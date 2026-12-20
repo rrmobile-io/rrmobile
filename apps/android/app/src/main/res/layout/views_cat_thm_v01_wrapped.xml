@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-V01: inflated in code with a ContextThemeWrapper around the error colors. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/thm_v01_wrapped_tile"
+    style="@style/Widget.Rrmobile.Thm.Card">
+
+    <include layout="@layout/views_cat_thm_v01_card" />
+</com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the catalog section "Selection controls" (SEL) adds of its own. -->
+<resources>
+
+    <!-- SEL-05: where the two thumbs of each range slider start. -->
+    <array name="views_cat_sel_price_range">
+        <item>40.0</item>
+        <item>160.0</item>
+    </array>
+    <array name="views_cat_sel_size_range">
+        <item>38.0</item>
+        <item>42.0</item>
+    </array>
+    <array name="views_cat_sel_apart_range">
+        <item>30.0</item>
+        <item>70.0</item>
+    </array>
+
+    <!-- SEL-V04: what the spinners offer, and the title of the one that opens a dialog. -->
+    <string-array name="views_cat_sel_sizes">
+        <item>Extra small</item>
+        <item>Small</item>
+        <item>Medium</item>
+        <item>Large</item>
+        <item>Extra large</item>
+    </string-array>
+    <string-array name="views_cat_sel_colors">
+        <item>Black</item>
+        <item>Sand</item>
+        <item>Olive</item>
+        <item>Navy</item>
+    </string-array>
+    <string name="views_cat_sel_color_prompt">Choose a color</string>
+
+    <!-- SEL-V07: the direction that is not the screen's, which puts a check box's box at the end. -->
+    <integer name="views_cat_sel_opposite_direction">1</integer>
+
+    <!-- The caption and the result line of the catalog. Here both start at the start edge when the
+         screen runs right to left, also when they are several lines long. -->
+    <style name="Widget.Rrmobile.Sel.Caption" parent="Widget.Rrmobile.Caption">
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Sel.Result" parent="Widget.Rrmobile.Result">
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+
+    <!-- A line of samples side by side, such as off, on, disabled off, disabled on. -->
+    <style name="Widget.Rrmobile.Sel.Line" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <!-- A control with nothing beside it: as big as it needs to be. -->
+    <style name="Widget.Rrmobile.Sel.Bare" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- A switch in a line of switches: a gap after it. -->
+    <style name="Widget.Rrmobile.Sel.Bare.Gap">
+        <item name="android:layout_marginEnd">16dp</item>
+    </style>
+
+    <!-- A row that toggles the bare control in it: the control and a separate text. -->
+    <style name="Widget.Rrmobile.Sel.ToggleRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- The text of such a row. -->
+    <style name="Widget.Rrmobile.Sel.ToggleRowText" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+    </style>
+
+    <!-- A slider or seek bar: as wide as the row. -->
+    <style name="Widget.Rrmobile.Sel.Wide" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- SEL-V01: the text a switch draws in its thumb. The thumb of a SwitchCompat is dark in the
+         light theme and light in the dark one; the platform's thumb is light until it is on. -->
+    <style name="TextAppearance.Rrmobile.Sel.SwitchText" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+    </style>
+
+    <style name="TextAppearance.Rrmobile.Sel.SwitchText.Platform">
+        <item name="android:textColor">@color/views_cat_sel_switch_text</item>
+    </style>
+
+    <!-- SEL-V02: a seek bar is as tall as its thumb. The padding makes it easy to touch. -->
+    <style name="Widget.Rrmobile.Sel.Wide.Seek">
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <!-- SEL-V07: a check box with no box. Its background says whether it is checked. -->
+    <style name="Widget.Rrmobile.Sel.Pill" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:minWidth">56dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:button">@null</item>
+        <item name="buttonCompat">@null</item>
+        <item name="buttonIcon">@null</item>
+        <item name="android:background">@drawable/views_cat_sel_pill</item>
+        <item name="android:textColor">@color/views_cat_sel_pill_text</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+    </style>
+
+    <!-- SEL-V05: a CalendarView with this theme over it is the older kind, a list of weeks. Only
+         that kind shows week numbers. Its colors are the app's. -->
+    <style name="ThemeOverlay.Rrmobile.Sel.OldCalendar" parent="">
+        <item name="android:calendarViewStyle">@style/Widget.Rrmobile.Sel.OldCalendar</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Sel.OldCalendar" parent="@android:style/Widget.CalendarView">
+        <item name="android:focusedMonthDateColor">?attr/colorOnSurface</item>
+        <item name="android:unfocusedMonthDateColor">?attr/colorOutline</item>
+        <item name="android:weekNumberColor">?attr/colorTertiary</item>
+        <item name="android:weekSeparatorLineColor">?attr/colorOutlineVariant</item>
+        <item name="android:selectedWeekBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="android:selectedDateVerticalBar">@drawable/views_cat_sel_calendar_bar</item>
+        <item name="android:dateTextAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:weekDayTextAppearance">?attr/textAppearanceLabelSmall</item>
+    </style>
+
+    <!-- SEL-V06: a ListView of three rows, as tall as its rows. -->
+    <style name="Widget.Rrmobile.Sel.ChoiceList" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">146dp</item>
+        <item name="android:background">@drawable/views_bg_outlined</item>
+        <item name="android:divider">?attr/colorOutlineVariant</item>
+        <item name="android:dividerHeight">1dp</item>
+        <item name="android:nestedScrollingEnabled">true</item>
+    </style>
+</resources>

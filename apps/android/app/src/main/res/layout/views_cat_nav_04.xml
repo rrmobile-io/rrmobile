@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-04: actions that move into an overflow menu when there is no room for them: in a toolbar,
+     in an ActionMenuView on its own, and in an OverflowLinearLayout as a row and as a column. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-04"
+    app:elementNote="Five actions and room for fewer: the ones that do not fit move into a menu behind the overflow button."
+    app:elementTitle="ActionMenuView, OverflowLinearLayout">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Toolbar with five actions marked ifRoom. A phone shows two and the overflow button: the count follows the width of the screen, not of the bar" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_04_toolbar_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/nav_04_toolbar"
+            style="@style/Widget.Rrmobile.Nav.Toolbar"
+            app:menu="@menu/views_cat_nav_04_toolbar"
+            app:title="Order" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ActionMenuView on its own, with the same menu" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_04_view_frame"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <androidx.appcompat.widget.ActionMenuView
+            android:id="@+id/nav_04_menu_view"
+            android:layout_width="wrap_content"
+            android:layout_height="?attr/actionBarSize" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/nav_04_last"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Last action: None yet" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="OverflowLinearLayout: the same actions as buttons. The chips give it room for two, three or all five" />
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/nav_04_max"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_04_max_2"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Room for 2" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_04_max_3"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Room for 3" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_04_max_5"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Room for 5" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="As a row" />
+
+    <com.google.android.material.overflow.OverflowLinearLayout
+        android:id="@+id/nav_04_row"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_cat_nav_rounded"
+        android:orientation="horizontal"
+        android:padding="4dp">
+
+        <Button
+            android:id="@+id/nav_04_row_edit"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Edit"
+            app:icon="@drawable/ic_edit"
+            app:layout_overflowIcon="@drawable/ic_edit"
+            app:layout_overflowText="Edit" />
+
+        <Button
+            android:id="@+id/nav_04_row_share"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share"
+            app:icon="@drawable/ic_share"
+            app:layout_overflowIcon="@drawable/ic_share"
+            app:layout_overflowText="Share" />
+
+        <Button
+            android:id="@+id/nav_04_row_send"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Send"
+            app:icon="@drawable/ic_send"
+            app:layout_overflowIcon="@drawable/ic_send"
+            app:layout_overflowText="Send" />
+
+        <Button
+            android:id="@+id/nav_04_row_delete"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Delete"
+            app:icon="@drawable/ic_delete"
+            app:layout_overflowIcon="@drawable/ic_delete"
+            app:layout_overflowText="Delete" />
+
+        <Button
+            android:id="@+id/nav_04_row_save"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Save"
+            app:icon="@drawable/ic_bookmark_border"
+            app:layout_overflowIcon="@drawable/ic_bookmark_border"
+            app:layout_overflowText="Save" />
+    </com.google.android.material.overflow.OverflowLinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="As a column" />
+
+    <com.google.android.material.overflow.OverflowLinearLayout
+        android:id="@+id/nav_04_column"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_cat_nav_rounded"
+        android:orientation="vertical"
+        android:padding="4dp">
+
+        <Button
+            android:id="@+id/nav_04_column_edit"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Edit"
+            app:icon="@drawable/ic_edit"
+            app:layout_overflowIcon="@drawable/ic_edit"
+            app:layout_overflowText="Edit" />
+
+        <Button
+            android:id="@+id/nav_04_column_share"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Share"
+            app:icon="@drawable/ic_share"
+            app:layout_overflowIcon="@drawable/ic_share"
+            app:layout_overflowText="Share" />
+
+        <Button
+            android:id="@+id/nav_04_column_send"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Send"
+            app:icon="@drawable/ic_send"
+            app:layout_overflowIcon="@drawable/ic_send"
+            app:layout_overflowText="Send" />
+
+        <Button
+            android:id="@+id/nav_04_column_delete"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Delete"
+            app:icon="@drawable/ic_delete"
+            app:layout_overflowIcon="@drawable/ic_delete"
+            app:layout_overflowText="Delete" />
+
+        <Button
+            android:id="@+id/nav_04_column_save"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Save"
+            app:icon="@drawable/ic_bookmark_border"
+            app:layout_overflowIcon="@drawable/ic_bookmark_border"
+            app:layout_overflowText="Save" />
+    </com.google.android.material.overflow.OverflowLinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

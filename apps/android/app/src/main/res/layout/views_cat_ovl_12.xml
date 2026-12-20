@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-12: a tooltip the app builds itself from a PopupWindow. See Popups.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_12"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-12"
+    app:elementNote="The platform has no rich tooltip. This one is a PopupWindow with a card, placed by the app above its anchor. It stays until its button or a tap outside dismisses it, and it closes with its activity."
+    app:elementTitle="A tooltip of the app's own">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ovl_12_anchor"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Long-press me"
+            app:tone="1" />
+
+        <Button
+            android:id="@+id/ovl_12_show"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:layout_marginStart="12dp"
+            android:text="Show the tooltip" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ovl_12_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="Tooltip: hidden" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

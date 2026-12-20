@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-V01: the clip in the platform's VideoView, with a MediaController. The VideoView is
+     made in code, see MediaRows.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="PLC-V01"
+    app:elementNote="The same clip in the platform's VideoView, a SurfaceView. A tap on it shows a MediaController, a window of its own that the controller adds to the window manager, with play and pause. It starts paused and pauses when the page goes."
+    app:elementTitle="VideoView, MediaController">
+
+    <FrameLayout
+        android:id="@+id/plc_v01_frame"
+        style="@style/Widget.Rrmobile.Plc.Screen"
+        android:layout_height="200dp" />
+
+    <TextView
+        android:id="@+id/plc_v01_state"
+        style="@style/Widget.Rrmobile.Plc.Result"
+        android:text="Tap the picture for the controls. It plays only from their play button." />
+</io.rrmobile.demo.views.catalog.components.ElementView>

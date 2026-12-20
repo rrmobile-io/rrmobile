@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-V04: the logo of a toolbar, a made-up mark in the accent color. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="?attr/colorTertiary"
+        android:pathData="M12,2L22,12L12,22L2,12Z" />
+    <path
+        android:fillColor="?attr/colorOnTertiary"
+        android:pathData="M8,8.5h2l2,4.6l2,-4.6h2l-3.1,7h-1.8z" />
+</vector>

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-09: boxes that take the focus, in two groups, and a box that answers a mouse pointer. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-09"
+    app:elementNote="Six boxes that take the focus, in two groups that are keyboard navigation clusters. With a hardware keyboard, Tab moves through them, Meta and Tab jumps from one group to the other, and the arrow keys move inside a group; nextFocusDown and nextFocusUp link each box to the one under it. A tap gives a box the focus too. B3 answers a mouse pointer (View.OnHoverListener) and shows a hand (PointerIcon)."
+    app:elementTitle="Focus and hover">
+
+    <LinearLayout
+        android:id="@+id/ges_09_group_a"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:keyboardNavigationCluster="true"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ges_09_a1"
+            style="@style/Widget.Rrmobile.Ges.FocusBox"
+            android:nextFocusDown="@id/ges_09_b1"
+            android:text="A1" />
+
+        <TextView
+            android:id="@+id/ges_09_a2"
+            style="@style/Widget.Rrmobile.Ges.FocusBox"
+            android:nextFocusDown="@id/ges_09_b2"
+            android:text="A2" />
+
+        <TextView
+            android:id="@+id/ges_09_a3"
+            style="@style/Widget.Rrmobile.Ges.FocusBox"
+            android:nextFocusDown="@id/ges_09_b3"
+            android:layout_marginEnd="0dp"
+            android:text="A3" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/ges_09_group_b"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:keyboardNavigationCluster="true"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ges_09_b1"
+            style="@style/Widget.Rrmobile.Ges.FocusBox"
+            android:nextFocusUp="@id/ges_09_a1"
+            android:text="B1" />
+
+        <TextView
+            android:id="@+id/ges_09_b2"
+            style="@style/Widget.Rrmobile.Ges.FocusBox"
+            android:nextFocusUp="@id/ges_09_a2"
+            android:text="B2" />
+
+        <TextView
+            android:id="@+id/ges_09_b3"
+            style="@style/Widget.Rrmobile.Ges.FocusBox"
+            android:nextFocusUp="@id/ges_09_a3"
+            android:layout_marginEnd="0dp"
+            android:text="B3" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ges_09_focused"
+            style="@style/Widget.Rrmobile.Ges.Result"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="Focused: none" />
+
+        <Button
+            android:id="@+id/ges_09_focus_first"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Focus A1" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ges_09_hover"
+        style="@style/Widget.Rrmobile.Ges.Result"
+        android:paddingTop="0dp"
+        android:text="No pointer over B3" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The same boxes with Material's focus rings (the overlay that Theme.Material3.DayNight.NoActionBar.FocusRings adds)" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:theme="@style/ThemeOverlay.Material.FocusRings">
+
+    <LinearLayout
+        android:id="@+id/ges_09_ring_group_a"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:keyboardNavigationCluster="true"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ges_09_ring_a1"
+            style="@style/Widget.Rrmobile.Ges.FocusBox.Ring"
+            android:nextFocusDown="@id/ges_09_ring_b1"
+            android:text="A1" />
+
+        <TextView
+            android:id="@+id/ges_09_ring_a2"
+            style="@style/Widget.Rrmobile.Ges.FocusBox.Ring"
+            android:nextFocusDown="@id/ges_09_ring_b2"
+            android:text="A2" />
+
+        <TextView
+            android:id="@+id/ges_09_ring_a3"
+            style="@style/Widget.Rrmobile.Ges.FocusBox.Ring"
+            android:nextFocusDown="@id/ges_09_ring_b3"
+            android:layout_marginEnd="0dp"
+            android:text="A3" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/ges_09_ring_group_b"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:keyboardNavigationCluster="true"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ges_09_ring_b1"
+            style="@style/Widget.Rrmobile.Ges.FocusBox.Ring"
+            android:nextFocusUp="@id/ges_09_ring_a1"
+            android:text="B1" />
+
+        <TextView
+            android:id="@+id/ges_09_ring_b2"
+            style="@style/Widget.Rrmobile.Ges.FocusBox.Ring"
+            android:nextFocusUp="@id/ges_09_ring_a2"
+            android:text="B2" />
+
+        <TextView
+            android:id="@+id/ges_09_ring_b3"
+            style="@style/Widget.Rrmobile.Ges.FocusBox.Ring"
+            android:nextFocusUp="@id/ges_09_ring_a3"
+            android:layout_marginEnd="0dp"
+            android:text="B3" />
+    </LinearLayout>
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

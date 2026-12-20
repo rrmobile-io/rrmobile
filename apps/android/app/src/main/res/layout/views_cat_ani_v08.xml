@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-V08: the Carousel helper of ConstraintLayout. Five views in a MotionLayout show any number
+     of items: after each move the helper jumps back to the start set and fills the views with
+     the next items. The scene is xml/views_cat_ani_v08_scene.xml. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_v08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-V08"
+    app:elementNote="Swipe the cards sideways, or use the buttons. Five views take turns showing eight products: a Carousel.Adapter fills them, and a forward and a backward transition move them between the sets of the scene."
+    app:elementTitle="Carousel (MotionLayout)">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="180dp">
+
+        <androidx.constraintlayout.motion.widget.MotionLayout
+            android:id="@+id/ani_v08_motion"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layoutDescription="@xml/views_cat_ani_v08_scene">
+
+            <TextView
+                android:id="@+id/ani_v08_tile_1"
+                android:layout_width="88dp"
+                android:layout_height="80dp"
+                android:background="@drawable/views_cat_ani_v08_card"
+                android:gravity="center"
+                android:padding="8dp"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorOnPrimaryContainer" />
+
+            <TextView
+                android:id="@+id/ani_v08_tile_2"
+                android:layout_width="88dp"
+                android:layout_height="80dp"
+                android:background="@drawable/views_cat_ani_v08_card"
+                android:gravity="center"
+                android:padding="8dp"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorOnPrimaryContainer" />
+
+            <TextView
+                android:id="@+id/ani_v08_tile_3"
+                android:layout_width="88dp"
+                android:layout_height="80dp"
+                android:background="@drawable/views_cat_ani_v08_card"
+                android:gravity="center"
+                android:padding="8dp"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorOnPrimaryContainer" />
+
+            <TextView
+                android:id="@+id/ani_v08_tile_4"
+                android:layout_width="88dp"
+                android:layout_height="80dp"
+                android:background="@drawable/views_cat_ani_v08_card"
+                android:gravity="center"
+                android:padding="8dp"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorOnPrimaryContainer" />
+
+            <TextView
+                android:id="@+id/ani_v08_tile_5"
+                android:layout_width="88dp"
+                android:layout_height="80dp"
+                android:background="@drawable/views_cat_ani_v08_card"
+                android:gravity="center"
+                android:padding="8dp"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorOnPrimaryContainer" />
+
+            <androidx.constraintlayout.helper.widget.Carousel
+                android:id="@+id/ani_v08_carousel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:carousel_backwardTransition="@id/ani_v08_backward"
+                app:carousel_firstView="@id/ani_v08_tile_3"
+                app:carousel_forwardTransition="@id/ani_v08_forward"
+                app:carousel_infinite="false"
+                app:carousel_nextState="@id/ani_v08_next"
+                app:carousel_previousState="@id/ani_v08_previous"
+                app:constraint_referenced_ids="ani_v08_tile_1,ani_v08_tile_2,ani_v08_tile_3,ani_v08_tile_4,ani_v08_tile_5" />
+        </androidx.constraintlayout.motion.widget.MotionLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <LinearLayout style="@style/Widget.Rrmobile.Ani.Buttons">
+
+        <Button
+            android:id="@+id/ani_v08_previous_item"
+            style="@style/Widget.Rrmobile.Ani.Button"
+            android:text="Previous" />
+
+        <Button
+            android:id="@+id/ani_v08_next_item"
+            style="@style/Widget.Rrmobile.Ani.Button"
+            android:text="Next" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ani_v08_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Item 1 of 8" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Layout section of the Views catalog (LAY) adds: one attribute and a few styles. -->
+<resources>
+
+    <!-- StaircaseLayout of LAY-09: how far each child starts after the one above it. -->
+    <declare-styleable name="StaircaseLayout">
+        <attr name="staircaseStep" format="dimension" />
+    </declare-styleable>
+
+    <!-- A thin outline around a layout, so the space it takes is visible. -->
+    <style name="Widget.Rrmobile.Lay.Outlined" parent="">
+        <item name="android:background">@drawable/views_bg_outlined</item>
+        <item name="android:padding">4dp</item>
+    </style>
+
+    <!-- A FlexboxLayout with a gap of 8 dp between its children and between its lines. A
+         FlexboxLayout has no gap of its own: the gap is a divider that draws nothing. -->
+    <style name="Widget.Rrmobile.Lay.Gaps" parent="">
+        <item name="dividerDrawable">@drawable/views_cat_lay_gap</item>
+        <item name="showDivider">middle</item>
+    </style>
+
+    <!-- A cell of the price table of LAY-V02, and a cell of its header. -->
+    <style name="Widget.Rrmobile.Lay.Cell" parent="">
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Lay.Cell.Head">
+        <item name="android:textAppearance">?attr/textAppearanceLabelSmall</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- A line of the table of inset sizes of LAY-13: the name takes the room, the size is at the end. -->
+    <style name="Widget.Rrmobile.Lay.InsetName" parent="">
+        <item name="android:layout_columnWeight">1</item>
+        <item name="android:layout_gravity">fill_horizontal</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodySmall</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Lay.InsetSize" parent="">
+        <item name="android:layout_gravity">end</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodySmall</item>
+    </style>
+</resources>

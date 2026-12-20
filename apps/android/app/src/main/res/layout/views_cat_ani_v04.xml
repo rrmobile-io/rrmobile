@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-V04: Material's motion between views of one screen, each run with
+     TransitionManager.beginDelayedTransition. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_v04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-V04"
+    app:elementNote="A container transform draws one drawable in the overlay of its frame that stands in for both views while it morphs one into the other. The shared axis, the fade through and the fade are transitions of views that come and go."
+    app:elementTitle="MaterialContainerTransform, MaterialSharedAxis, MaterialFadeThrough, MaterialFade, MaterialElevationScale, Hold">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="MaterialContainerTransform: the button opens into a card. What is behind it leaves with" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/ani_v04_behind_with"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_v04_behind_with_scale"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="MaterialElevationScale" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_v04_behind_with_hold"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Hold" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/ani_v04_container_frame"
+        android:layout_width="match_parent"
+        android:layout_height="220dp">
+
+        <LinearLayout
+            android:id="@+id/ani_v04_behind"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    app:tone="0" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="Order 1041"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    app:tone="1" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="Order 1042"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    app:tone="2" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="Order 1043"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/ani_v04_fab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:contentDescription="Write a note"
+            app:srcCompat="@drawable/ic_edit" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/ani_v04_tile"
+            style="@style/Widget.Rrmobile.Ani.Card"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="12dp"
+            android:visibility="invisible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Ani.CardTitle"
+                    android:text="A note for order 1042" />
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Ani.CardBody"
+                    android:layout_marginTop="8dp"
+                    android:text="Please leave the parcel with the neighbor at number 12." />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/ani_v04_close"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:text="Close" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/ani_v04_tile_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="The button is shown" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="MaterialSharedAxis: two panels along one axis" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/ani_v04_axis"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_v04_axis_x"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="X" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_v04_axis_y"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Y" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ani_v04_axis_z"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Z" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/ani_v04_axis_frame"
+        android:layout_width="match_parent"
+        android:layout_height="112dp"
+        android:layout_marginTop="8dp">
+
+        <TextView
+            android:id="@+id/ani_v04_panel_1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/colorPrimaryContainer"
+            android:gravity="center"
+            android:text="Step 1 of 2: delivery"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorOnPrimaryContainer" />
+
+        <TextView
+            android:id="@+id/ani_v04_panel_2"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/colorTertiaryContainer"
+            android:gravity="center"
+            android:text="Step 2 of 2: payment"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorOnTertiaryContainer"
+            android:visibility="invisible" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <Button
+        android:id="@+id/ani_v04_axis_next"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:text="Next step" />
+
+    <TextView
+        android:id="@+id/ani_v04_axis_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Step 1 is shown" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="MaterialFadeThrough: one panel fades out, then the other fades in" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/ani_v04_fade_frame"
+        android:layout_width="match_parent"
+        android:layout_height="112dp"
+        android:layout_marginTop="8dp">
+
+        <TextView
+            android:id="@+id/ani_v04_fade_a"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/colorSecondaryContainer"
+            android:gravity="center"
+            android:text="Orders"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorOnSecondaryContainer" />
+
+        <TextView
+            android:id="@+id/ani_v04_fade_b"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/colorSurfaceContainerHighest"
+            android:gravity="center"
+            android:text="Wishlist"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorOnSurface"
+            android:visibility="invisible" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <Button
+        android:id="@+id/ani_v04_fade_switch"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:text="Show the wishlist" />
+
+    <TextView
+        android:id="@+id/ani_v04_fade_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Orders are shown" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="MaterialFade: a banner that fades and grows in, and fades out" />
+
+    <Button
+        android:id="@+id/ani_v04_banner_toggle"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:text="Show the banner" />
+
+    <FrameLayout
+        android:id="@+id/ani_v04_banner_frame"
+        android:layout_width="match_parent"
+        android:layout_height="72dp">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/ani_v04_banner"
+            style="@style/Widget.Material3.CardView.Filled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:visibility="invisible"
+            app:cardBackgroundColor="?attr/colorTertiaryContainer">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="16dp"
+                android:text="Free delivery on orders over 50 dollars"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnTertiaryContainer" />
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/ani_v04_banner_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="The banner is hidden" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

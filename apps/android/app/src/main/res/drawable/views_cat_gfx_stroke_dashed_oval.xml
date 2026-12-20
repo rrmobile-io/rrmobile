@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-11: a dashed stroke around an oval. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <stroke android:width="3dp" android:color="@color/views_cat_gfx_blue"
+        android:dashGap="4dp"
+        android:dashWidth="6dp" />
+</shape>

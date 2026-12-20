@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-16: floating toolbars: a horizontal one that leaves when its list scrolls down, and a
+     vertical one whose actions sit in an OverflowLinearLayout. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_16"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-16"
+    app:elementNote="A toolbar that floats over the content."
+    app:elementTitle="FloatingToolbarLayout">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Horizontal, the vibrant style, beside a floating button. Scroll the list down and it leaves; scroll up or tap the button and it returns" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_16_frame"
+        android:layout_width="match_parent"
+        android:layout_height="300dp">
+
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/nav_16_coordinator"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/nav_16_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="88dp"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+            <com.google.android.material.floatingtoolbar.FloatingToolbarLayout
+                android:id="@+id/nav_16_horizontal"
+                style="?attr/floatingToolbarVibrantStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="88dp"
+                android:layout_marginBottom="16dp"
+                app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/nav_16_edit"
+                        style="?attr/materialIconButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="Edit"
+                        app:icon="@drawable/ic_edit" />
+
+                    <Button
+                        android:id="@+id/nav_16_share"
+                        style="?attr/materialIconButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="Share"
+                        app:icon="@drawable/ic_share" />
+
+                    <Button
+                        android:id="@+id/nav_16_delete"
+                        style="?attr/materialIconButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="Delete"
+                        app:icon="@drawable/ic_delete" />
+                </LinearLayout>
+            </com.google.android.material.floatingtoolbar.FloatingToolbarLayout>
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/nav_16_fab"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="20dp"
+                android:contentDescription="Add, and show or hide the toolbar"
+                app:srcCompat="@drawable/ic_add" />
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Vertical, at the end edge, with a vertical OverflowLinearLayout inside. Expanded, it has more actions than the frame has room for" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_16_vertical_frame"
+        android:layout_width="match_parent"
+        android:layout_height="280dp">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_16_vertical_expanded"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:checkable="true"
+            android:text="Expanded" />
+
+        <com.google.android.material.floatingtoolbar.FloatingToolbarLayout
+            android:id="@+id/nav_16_vertical"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|end"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp">
+
+            <com.google.android.material.overflow.OverflowLinearLayout
+                android:id="@+id/nav_16_vertical_actions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:orientation="vertical">
+
+                <Button
+                    android:id="@+id/nav_16_vertical_edit"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Edit"
+                    app:icon="@drawable/ic_edit"
+                    app:layout_overflowIcon="@drawable/ic_edit"
+                    app:layout_overflowText="Edit" />
+
+                <Button
+                    android:id="@+id/nav_16_vertical_share"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Share"
+                    app:icon="@drawable/ic_share"
+                    app:layout_overflowIcon="@drawable/ic_share"
+                    app:layout_overflowText="Share" />
+
+                <Button
+                    android:id="@+id/nav_16_vertical_add"
+                    style="?attr/materialIconButtonFilledStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Add"
+                    app:icon="@drawable/ic_add"
+                    app:layout_overflowIcon="@drawable/ic_add"
+                    app:layout_overflowText="Add" />
+
+                <Button
+                    android:id="@+id/nav_16_vertical_send"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Send"
+                    app:icon="@drawable/ic_send"
+                    app:layout_overflowIcon="@drawable/ic_send"
+                    app:layout_overflowText="Send" />
+
+                <Button
+                    android:id="@+id/nav_16_vertical_save"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Save"
+                    app:icon="@drawable/ic_bookmark_border"
+                    app:layout_overflowIcon="@drawable/ic_bookmark_border"
+                    app:layout_overflowText="Save" />
+
+                <Button
+                    android:id="@+id/nav_16_vertical_delete"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Delete"
+                    app:icon="@drawable/ic_delete"
+                    app:layout_overflowIcon="@drawable/ic_delete"
+                    app:layout_overflowText="Delete" />
+            </com.google.android.material.overflow.OverflowLinearLayout>
+        </com.google.android.material.floatingtoolbar.FloatingToolbarLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V02: a RippleDrawable with a color, a layer that is always drawn and a mask that bounds the ripple. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/views_cat_gfx_orange">
+    <item android:drawable="@drawable/views_cat_gfx_stroke_on_fill" />
+    <item
+        android:id="@android:id/mask"
+        android:drawable="@drawable/views_cat_gfx_bg_solid_rounded" />
+</ripple>

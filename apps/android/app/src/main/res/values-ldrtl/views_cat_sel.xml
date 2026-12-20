@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Selection controls section of the catalog, when the screen runs right to left. -->
+<resources>
+
+    <!-- SEL-V07: the direction that is not the screen's. -->
+    <integer name="views_cat_sel_opposite_direction">0</integer>
+</resources>

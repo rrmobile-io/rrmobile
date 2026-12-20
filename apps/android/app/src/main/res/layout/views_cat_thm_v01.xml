@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-V01: a theme for one view. Two themes on one screen, each view with the colors of its own. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/thm_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="THM-V01"
+    app:elementNote="android:theme on a view gives it and everything inside it a theme overlay. A dark card sits on a light screen and a light one on a dark screen, whatever the app's theme is."
+    app:elementTitle="A theme for one view">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android:theme=&quot;@style/ThemeOverlay.Material3.Dark&quot;" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/thm_v01_dark"
+        style="@style/Widget.Rrmobile.Thm.Card"
+        android:theme="@style/ThemeOverlay.Material3.Dark">
+
+        <include layout="@layout/views_cat_thm_v01_card" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="android:theme=&quot;@style/ThemeOverlay.Material3.Light&quot;" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/thm_v01_light"
+        style="@style/Widget.Rrmobile.Thm.Card"
+        android:theme="@style/ThemeOverlay.Material3.Light">
+
+        <include layout="@layout/views_cat_thm_v01_card" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A style with materialThemeOverlay: the accent colors for this button only" />
+
+    <Button
+        android:id="@+id/thm_v01_overlay_button"
+        style="@style/Widget.Rrmobile.Thm.TertiaryButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Accent button" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Inflated in code with a ContextThemeWrapper: the error colors" />
+
+    <FrameLayout
+        android:id="@+id/thm_v01_wrapped"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-02: bars with a subtitle. Two toolbars, then the expressive collapsing bars, which draw
+     a subtitle under the title. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-02"
+    app:elementNote="A title with a subtitle under it, aligned to the start or the center."
+    app:elementTitle="Bars with a subtitle">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="MaterialToolbar with a subtitle" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_02_start"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/nav_02_start_toolbar"
+            style="@style/Widget.Rrmobile.Nav.Toolbar"
+            app:menu="@menu/views_cat_nav_bar_actions"
+            app:navigationContentDescription="Back"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:subtitle="12 this year"
+            app:title="Orders" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="MaterialToolbar, titleCentered and subtitleCentered" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_02_centered"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/nav_02_centered_toolbar"
+            style="@style/Widget.Rrmobile.Nav.Toolbar"
+            app:menu="@menu/views_cat_nav_bar_actions"
+            app:navigationContentDescription="Back"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:subtitle="12 this year"
+            app:subtitleCentered="true"
+            app:title="Orders"
+            app:titleCentered="true" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Expressive CollapsingToolbarLayout, medium, with a subtitle" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_02_medium"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/nav_02_medium_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface"
+            app:elevation="0dp">
+
+            <com.google.android.material.appbar.CollapsingToolbarLayout
+                android:id="@+id/nav_02_medium_collapsing"
+                style="@style/Widget.Material3Expressive.CollapsingToolbar.Medium"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/views_cat_nav_medium_with_subtitle"
+                app:subtitle="12 this year"
+                app:title="Orders">
+
+                <com.google.android.material.appbar.MaterialToolbar
+                    android:id="@+id/nav_02_medium_toolbar"
+                    style="@style/Widget.Rrmobile.Nav.Toolbar"
+                    app:layout_collapseMode="pin"
+                    app:menu="@menu/views_cat_nav_bar_actions"
+                    app:navigationContentDescription="Back"
+                    app:navigationIcon="@drawable/ic_arrow_back" />
+            </com.google.android.material.appbar.CollapsingToolbarLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Expressive CollapsingToolbarLayout, large, with a subtitle, centered" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_02_large"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/nav_02_large_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface"
+            app:elevation="0dp">
+
+            <com.google.android.material.appbar.CollapsingToolbarLayout
+                android:id="@+id/nav_02_large_collapsing"
+                style="@style/Widget.Material3Expressive.CollapsingToolbar.Large"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/views_cat_nav_large_with_subtitle"
+                app:expandedTitleGravity="bottom|center_horizontal"
+                app:subtitle="12 this year"
+                app:title="Orders">
+
+                <com.google.android.material.appbar.MaterialToolbar
+                    android:id="@+id/nav_02_large_toolbar"
+                    style="@style/Widget.Rrmobile.Nav.Toolbar"
+                    app:layout_collapseMode="pin"
+                    app:menu="@menu/views_cat_nav_bar_actions"
+                    app:navigationContentDescription="Back"
+                    app:navigationIcon="@drawable/ic_arrow_back" />
+            </com.google.android.material.appbar.CollapsingToolbarLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

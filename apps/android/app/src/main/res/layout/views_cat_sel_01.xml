@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-01: check boxes. The three classes an app can have, in every state. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-01"
+    app:elementTitle="MaterialCheckBox, CheckBox, AppCompatCheckBox">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;CheckBox&gt;, which the inflater makes a MaterialCheckBox. Checked and unchecked. A checkbox alone has no text, only a state" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <CheckBox
+            android:id="@+id/sel_01_first"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:contentDescription="First checkbox" />
+
+        <CheckBox
+            android:id="@+id/sel_01_second"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:contentDescription="Second checkbox" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Disabled: checked, unchecked, indeterminate" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <CheckBox
+            android:id="@+id/sel_01_disabled_on"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:enabled="false" />
+
+        <CheckBox
+            android:id="@+id/sel_01_disabled_off"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:enabled="false" />
+
+        <CheckBox
+            android:id="@+id/sel_01_disabled_indeterminate"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:enabled="false"
+            app:checkedState="indeterminate" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="A parent that follows two children (app:checkedState). Each has its text: the label is part of the control" />
+
+    <CheckBox
+        android:id="@+id/sel_01_parent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="All order updates"
+        android:textAlignment="viewStart"
+        app:checkedState="indeterminate" />
+
+    <CheckBox
+        android:id="@+id/sel_01_by_mail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:checked="true"
+        android:text="By email"
+        android:textAlignment="viewStart" />
+
+    <CheckBox
+        android:id="@+id/sel_01_texts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:text="By text message"
+        android:textAlignment="viewStart" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="A bare checkbox beside a separate TextView. The row toggles it" />
+
+    <LinearLayout
+        android:id="@+id/sel_01_row"
+        style="@style/Widget.Rrmobile.Sel.ToggleRow">
+
+        <CheckBox
+            android:id="@+id/sel_01_row_box"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:clickable="false"
+            android:focusable="false" />
+
+        <TextView
+            android:id="@+id/sel_01_row_text"
+            style="@style/Widget.Rrmobile.Sel.ToggleRowText"
+            android:text="Gift wrap this order" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="With an error (app:errorShown), until it is checked" />
+
+    <CheckBox
+        android:id="@+id/sel_01_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="I accept the terms"
+        android:textAlignment="viewStart"
+        app:errorAccessibilityLabel="Required"
+        app:errorShown="true" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;android.widget.CheckBox&gt;, the platform's class: off, on, disabled off, disabled on, and one with a text" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <android.widget.CheckBox
+            android:id="@+id/sel_01_platform_off"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:contentDescription="First platform checkbox" />
+
+        <android.widget.CheckBox
+            android:id="@+id/sel_01_platform_on"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:contentDescription="Second platform checkbox" />
+
+        <android.widget.CheckBox
+            android:id="@+id/sel_01_platform_disabled_off"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:enabled="false" />
+
+        <android.widget.CheckBox
+            android:id="@+id/sel_01_platform_disabled_on"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:enabled="false" />
+
+        <android.widget.CheckBox
+            android:id="@+id/sel_01_platform_text"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:layout_marginStart="8dp"
+            android:text="Platform" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;androidx.appcompat.widget.AppCompatCheckBox&gt;: off, on, disabled off, disabled on, and one with a text" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/sel_01_appcompat_off"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:contentDescription="First AppCompat checkbox" />
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/sel_01_appcompat_on"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:contentDescription="Second AppCompat checkbox" />
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/sel_01_appcompat_disabled_off"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:enabled="false" />
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/sel_01_appcompat_disabled_on"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:enabled="false" />
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/sel_01_appcompat_text"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:layout_marginStart="8dp"
+            android:text="AppCompat" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

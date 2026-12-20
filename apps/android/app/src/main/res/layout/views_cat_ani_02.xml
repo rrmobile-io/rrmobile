@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-02: content that swaps, the old content leaving while the new comes in. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-02"
+    app:elementNote="When the state changes, the old content leaves while the new content enters. For a moment both are in the tree and on screen."
+    app:elementTitle="Content that swaps: ViewSwitcher, MaterialFadeThrough">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ViewSwitcher counter: a higher number comes up from below, a lower one comes down from above" />
+
+    <LinearLayout
+        style="@style/Widget.Rrmobile.Ani.Buttons"
+        android:layout_width="wrap_content">
+
+        <Button
+            android:id="@+id/ani_02_minus"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="One less"
+            app:icon="@drawable/ic_remove" />
+
+        <!-- Clipped, so that a number on its way in or out does not cross the captions. The
+             section makes its two numbers from a factory. -->
+        <ViewSwitcher
+            android:id="@+id/ani_02_counter"
+            android:layout_width="72dp"
+            android:layout_height="56dp"
+            android:clipChildren="true" />
+
+        <Button
+            android:id="@+id/ani_02_plus"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="One more"
+            app:icon="@drawable/ic_add" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="MaterialFadeThrough: a short and a long version of one card. Tap the card" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/ani_02_tile"
+        style="@style/Widget.Rrmobile.Ani.Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checkable="false"
+        android:clickable="true"
+        android:focusable="true">
+
+        <FrameLayout
+            android:id="@+id/ani_02_tile_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/ani_02_short"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Ani.CardTitle"
+                    android:text="Order 1042" />
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Ani.CardBody"
+                    android:text="Three items, arrives on Friday" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/ani_02_long"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Ani.CardTitle"
+                    android:text="Order 1042" />
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Ani.CardBody"
+                    android:layout_marginTop="8dp"
+                    android:text="Three items: a linen shirt, a pair of sunglasses and a tote bag.\nPaid with the card ending in 4242.\nArrives on Friday." />
+            </LinearLayout>
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/ani_02_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="The card shows the short version" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

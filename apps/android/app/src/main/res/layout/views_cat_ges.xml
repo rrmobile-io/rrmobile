@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Catalog section GES of the Views catalog: gestures and input. Rows GES-01 to GES-11, which
+     the Compose catalog has too, then GES-V01 to GES-V04, which only Views have. Each row is a
+     layout of its own, views_cat_ges_01.xml and so on.
+
+     The column reaches past the page's side margins and keeps them as its own padding, so that
+     GES-11 can reach the screen edges. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="-24dp"
+    android:layout_marginEnd="-24dp"
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp">
+
+    <include
+        android:id="@+id/ges_01"
+        layout="@layout/views_cat_ges_01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_02"
+        layout="@layout/views_cat_ges_02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_03"
+        layout="@layout/views_cat_ges_03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_04"
+        layout="@layout/views_cat_ges_04" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_05"
+        layout="@layout/views_cat_ges_05" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_06"
+        layout="@layout/views_cat_ges_06" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_07"
+        layout="@layout/views_cat_ges_07" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_08"
+        layout="@layout/views_cat_ges_08" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_09"
+        layout="@layout/views_cat_ges_09" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_10"
+        layout="@layout/views_cat_ges_10" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_11"
+        layout="@layout/views_cat_ges_11" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_v01"
+        layout="@layout/views_cat_ges_v01" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_v02"
+        layout="@layout/views_cat_ges_v02" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_v03"
+        layout="@layout/views_cat_ges_v03" />
+
+    <com.google.android.material.divider.MaterialDivider style="@style/Widget.Rrmobile.Ges.Divider" />
+
+    <include
+        android:id="@+id/ges_v04"
+        layout="@layout/views_cat_ges_v04" />
+</LinearLayout>

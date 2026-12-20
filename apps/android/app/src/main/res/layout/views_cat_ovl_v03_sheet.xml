@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-V03: what the modal side sheet shows. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ovl_v03_modal"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/ovl_v03_modal_title"
+        style="@style/Widget.Rrmobile.Ovl.Title"
+        android:text="Filters"
+        android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Ovl.Body"
+        android:layout_marginTop="12dp"
+        android:text="A side sheet in a window of its own. Swipe it to the side, tap the scrim, go back or use the button to close it."
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/ovl_v03_modal_stock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:checked="true"
+        android:text="In stock only"
+        android:textAlignment="viewStart" />
+
+    <Button
+        android:id="@+id/ovl_v03_modal_close"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Close" />
+</LinearLayout>

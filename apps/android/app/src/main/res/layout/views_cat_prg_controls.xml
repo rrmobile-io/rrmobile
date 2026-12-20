@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The controls of the PRG section: one slider sets the value of every determinate sample, and
+     one switch brings the endless samples to the page. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/prg_controls"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="16dp"
+    android:paddingBottom="16dp">
+
+    <TextView
+        android:id="@+id/prg_value"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Value of the determinate samples: 40 percent"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurface" />
+
+    <!-- Steps of 5 percent. -->
+    <com.google.android.material.slider.Slider
+        android:id="@+id/prg_slider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Value of the determinate samples"
+        android:stepSize="5"
+        android:value="40"
+        android:valueFrom="0"
+        android:valueTo="100"
+        app:tickVisible="false" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Widget.Rrmobile.Prg.SwitchLabel"
+            android:labelFor="@+id/prg_running"
+            android:text="Show the endless samples" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/prg_running"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Show the endless samples" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Prg.Caption"
+        android:text="Off: the endless samples leave the page and the waves stand still, so nothing moves" />
+</LinearLayout>

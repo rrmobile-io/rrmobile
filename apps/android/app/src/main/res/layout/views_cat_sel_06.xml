@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-06: sliders that stand upright. The first has no label above its thumb: the label is
+     drawn outside the slider and would not turn with it. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-06"
+    app:elementTitle="Slider, vertical"
+    app:elementNote="Drag up and down. A vertical slider is filled from the bottom. The first one is turned upside down (android:rotation), so it is filled from the top.">
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/sel_06_top_down"
+            android:layout_width="wrap_content"
+            android:layout_height="200dp"
+            android:contentDescription="Vertical slider, top down"
+            android:orientation="vertical"
+            android:rotation="180"
+            android:value="0.3"
+            android:valueFrom="0.0"
+            android:valueTo="1.0"
+            app:labelBehavior="gone" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/sel_06_bottom_up"
+            android:layout_width="wrap_content"
+            android:layout_height="200dp"
+            android:layout_marginStart="32dp"
+            android:contentDescription="Vertical slider with steps"
+            android:orientation="vertical"
+            android:stepSize="20.0"
+            android:value="60.0"
+            android:valueFrom="0.0"
+            android:valueTo="100.0" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/sel_06_top_down_value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Top down: 30%"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+            <TextView
+                android:id="@+id/sel_06_bottom_up_value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Bottom up, stepped: 60"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
+        </LinearLayout>
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

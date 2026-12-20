@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-01: the four top app bars, each on its own in an outline. The collapsing bars are shown
+     expanded; NAV-03 collapses them. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-01"
+    app:elementTitle="Top app bars">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="MaterialToolbar" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_01_small"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/nav_01_small_toolbar"
+            style="@style/Widget.Rrmobile.Nav.Toolbar"
+            app:menu="@menu/views_cat_nav_bar_actions"
+            app:navigationContentDescription="Menu"
+            app:navigationIcon="@drawable/ic_menu"
+            app:title="Orders" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="MaterialToolbar, titleCentered" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_01_center"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/nav_01_center_toolbar"
+            style="@style/Widget.Rrmobile.Nav.Toolbar"
+            app:menu="@menu/views_cat_nav_bar_actions"
+            app:navigationContentDescription="Back"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:title="Orders"
+            app:titleCentered="true" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="CollapsingToolbarLayout, medium" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_01_medium"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/nav_01_medium_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface"
+            app:elevation="0dp">
+
+            <com.google.android.material.appbar.CollapsingToolbarLayout
+                android:id="@+id/nav_01_medium_collapsing"
+                style="?attr/collapsingToolbarLayoutMediumStyle"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/collapsingToolbarLayoutMediumSize"
+                app:title="Orders">
+
+                <com.google.android.material.appbar.MaterialToolbar
+                    android:id="@+id/nav_01_medium_toolbar"
+                    style="@style/Widget.Rrmobile.Nav.Toolbar"
+                    app:layout_collapseMode="pin"
+                    app:menu="@menu/views_cat_nav_bar_actions"
+                    app:navigationContentDescription="Back"
+                    app:navigationIcon="@drawable/ic_arrow_back" />
+            </com.google.android.material.appbar.CollapsingToolbarLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="CollapsingToolbarLayout, large" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_01_large"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/nav_01_large_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface"
+            app:elevation="0dp">
+
+            <com.google.android.material.appbar.CollapsingToolbarLayout
+                android:id="@+id/nav_01_large_collapsing"
+                style="?attr/collapsingToolbarLayoutLargeStyle"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/collapsingToolbarLayoutLargeSize"
+                app:title="Orders">
+
+                <com.google.android.material.appbar.MaterialToolbar
+                    android:id="@+id/nav_01_large_toolbar"
+                    style="@style/Widget.Rrmobile.Nav.Toolbar"
+                    app:layout_collapseMode="pin"
+                    app:menu="@menu/views_cat_nav_bar_actions"
+                    app:navigationContentDescription="Back"
+                    app:navigationIcon="@drawable/ic_arrow_back" />
+            </com.google.android.material.appbar.CollapsingToolbarLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

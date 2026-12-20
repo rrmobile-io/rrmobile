@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Overlays section of the Views catalog (OVL) needs beside the shared styles. -->
+<resources>
+
+    <!-- The choices of the exposed dropdown menu (OVL-04) and of the items dialog (OVL-V01). -->
+    <string-array name="views_cat_ovl_sorts">
+        <item>Newest</item>
+        <item>Price</item>
+        <item>Rating</item>
+    </string-array>
+
+    <!-- IDs of views a dialog makes itself, given to them in code: the two buttons of the first
+         alert dialog (OVL-01) and the close button of the full-screen dialog's toolbar (OVL-02). -->
+    <item name="ovl_01_confirm" type="id" />
+    <item name="ovl_01_dismiss" type="id" />
+    <item name="ovl_02_full_close" type="id" />
+
+    <!-- The line between two rows of the section. -->
+    <style name="Widget.Rrmobile.Ovl.Divider" parent="Widget.Material3.MaterialDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- A caption that is as wide as the row, so it wraps and starts at the start edge. -->
+    <style name="Widget.Rrmobile.Ovl.Caption" parent="Widget.Rrmobile.Caption">
+        <item name="android:layout_width">match_parent</item>
+    </style>
+
+    <!-- The line that says what happened last. It keeps its text when the page is made again,
+         since the window that it reports on is gone by then. -->
+    <style name="Widget.Rrmobile.Ovl.Result" parent="Widget.Rrmobile.Result">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:freezesText">true</item>
+    </style>
+
+    <!-- A row of buttons that wraps to the next line. -->
+    <style name="Widget.Rrmobile.Ovl.Buttons" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="flexWrap">wrap</item>
+    </style>
+
+    <!-- A button that opens an overlay. -->
+    <style name="Widget.Rrmobile.Ovl.Open" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">8dp</item>
+    </style>
+
+    <!-- Text inside a frame, a sheet or a window of the app. -->
+    <style name="Widget.Rrmobile.Ovl.Body" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- The title of a sheet or a window of the app. -->
+    <style name="Widget.Rrmobile.Ovl.Title" parent="Widget.Rrmobile.Ovl.Body">
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+    </style>
+
+    <!-- A row of a list in a sheet, a popup or a dialog: an optional icon and one line. -->
+    <style name="Widget.Rrmobile.Ovl.ListRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- A row of the sheet in the page (OVL-07): a colored block and a name. -->
+    <style name="Widget.Rrmobile.Ovl.StoreRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <style name="Widget.Rrmobile.Ovl.StoreRow.Text" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- The full-screen dialog (OVL-02): a dialog window that is not floating, with no title of
+         the platform and the page's background. -->
+    <style name="ThemeOverlay.Rrmobile.Ovl.FullScreenDialog" parent="ThemeOverlay.Material3.Dialog">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- The modal side sheet that floats clear of the screen's edges (OVL-V03). -->
+    <style name="ThemeOverlay.Rrmobile.Ovl.DetachedSideSheet" parent="ThemeOverlay.Material3.SideSheetDialog">
+        <item name="sideSheetModalStyle">@style/Widget.Material3.SideSheet.Modal.Detached</item>
+    </style>
+
+    <!-- How a PopupWindow of the page comes and goes (OVL-03). -->
+    <style name="Animation.Rrmobile.Ovl.Popup" parent="">
+        <item name="android:windowEnterAnimation">@anim/views_cat_ovl_popup_enter</item>
+        <item name="android:windowExitAnimation">@anim/views_cat_ovl_popup_exit</item>
+    </style>
+</resources>

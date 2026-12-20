@@ -10,10 +10,18 @@ import android.view.inspector.WindowInspector
  * Compose tree, so following activities alone would miss them.
  */
 internal object WindowRoots {
-    /** From back to front, in the order the windows were added. Main thread only. */
+    /**
+     * From back to front, in the order the windows were added. Main thread only.
+     *
+     * Only the windows the user can see: the window of an activity that is stopped, such as one
+     * that another activity covers, is still in the app's list, and Android says it is gone. An
+     * activity under a dialog, a popup or a see-through activity is not stopped, and stays.
+     */
     fun list(): List<View> {
         val all = if (Build.VERSION.SDK_INT >= 29) WindowInspector.getGlobalWindowViews() else legacy()
-        return all.filter { it.isAttachedToWindow && it.visibility == View.VISIBLE && it.width > 0 && it.height > 0 }
+        return all.filter {
+            it.isAttachedToWindow && it.visibility == View.VISIBLE && it.windowVisibility == View.VISIBLE && it.width > 0 && it.height > 0
+        }
     }
 
     /**

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-V06: views revealed in a growing circle: Material's circular reveal layouts, which clip
+     themselves, and the platform's reveal of a plain view. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_v06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-V06"
+    app:elementNote="CircularRevealCompat.createCircularReveal grows a circle from the button that opens the panel; a CircularReveal layout clips its own drawing to that circle. ViewAnimationUtils.createCircularReveal does the same for any view, in the renderer."
+    app:elementTitle="CircularRevealFrameLayout, CircularRevealLinearLayout, CircularRevealRelativeLayout, CircularRevealGridLayout, CircularRevealCardView, CircularRevealCoordinatorLayout">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A CircularRevealCardView revealed from its button" />
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="200dp">
+
+        <com.google.android.material.circularreveal.cardview.CircularRevealCardView
+            android:id="@+id/ani_v06_tile"
+            style="@style/Widget.Material3.CardView.Filled"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="12dp"
+            android:visibility="invisible"
+            app:cardBackgroundColor="?attr/colorSecondaryContainer">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Ani.CardTitle"
+                    android:text="Filters"
+                    android:textColor="?attr/colorOnSecondaryContainer" />
+
+                <TextView
+                    style="@style/Widget.Rrmobile.Ani.CardBody"
+                    android:layout_marginTop="8dp"
+                    android:text="Size: M. Color: sand. Price: up to 80 dollars."
+                    android:textColor="?attr/colorOnSecondaryContainer" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/ani_v06_close"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:text="Close" />
+            </LinearLayout>
+        </com.google.android.material.circularreveal.cardview.CircularRevealCardView>
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/ani_v06_open"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:contentDescription="Open the filters"
+            app:srcCompat="@drawable/ic_filter_list" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The other five layouts, revealed from their middles" />
+
+    <Button
+        android:id="@+id/ani_v06_samples"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:text="Hide the five" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:flexWrap="wrap">
+
+        <com.google.android.material.circularreveal.CircularRevealFrameLayout
+            android:id="@+id/ani_v06_frame_layout"
+            android:layout_width="112dp"
+            android:layout_height="56dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="?attr/colorPrimaryContainer">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="6dp"
+                android:text="FrameLayout"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorOnPrimaryContainer" />
+        </com.google.android.material.circularreveal.CircularRevealFrameLayout>
+
+        <com.google.android.material.circularreveal.CircularRevealLinearLayout
+            android:id="@+id/ani_v06_linear"
+            android:layout_width="112dp"
+            android:layout_height="56dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="?attr/colorTertiaryContainer">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="6dp"
+                android:text="LinearLayout"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorOnTertiaryContainer" />
+        </com.google.android.material.circularreveal.CircularRevealLinearLayout>
+
+        <com.google.android.material.circularreveal.CircularRevealRelativeLayout
+            android:id="@+id/ani_v06_relative"
+            android:layout_width="112dp"
+            android:layout_height="56dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="?attr/colorSecondaryContainer">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="6dp"
+                android:text="RelativeLayout"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorOnSecondaryContainer" />
+        </com.google.android.material.circularreveal.CircularRevealRelativeLayout>
+
+        <com.google.android.material.circularreveal.CircularRevealGridLayout
+            android:id="@+id/ani_v06_grid"
+            android:layout_width="112dp"
+            android:layout_height="56dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="?attr/colorPrimaryContainer">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="6dp"
+                android:text="GridLayout"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorOnPrimaryContainer" />
+        </com.google.android.material.circularreveal.CircularRevealGridLayout>
+
+        <com.google.android.material.circularreveal.coordinatorlayout.CircularRevealCoordinatorLayout
+            android:id="@+id/ani_v06_coordinator"
+            android:layout_width="112dp"
+            android:layout_height="56dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="?attr/colorTertiaryContainer">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="6dp"
+                android:text="CoordinatorLayout"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorOnTertiaryContainer" />
+        </com.google.android.material.circularreveal.coordinatorlayout.CircularRevealCoordinatorLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ViewAnimationUtils.createCircularReveal on a plain view" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Ani.Buttons">
+
+        <Button
+            android:id="@+id/ani_v06_plain_toggle"
+            style="@style/Widget.Rrmobile.Ani.Button"
+            android:text="Hide the view" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/ani_v06_plain"
+            android:layout_width="112dp"
+            android:layout_height="56dp"
+            android:text="A plain view"
+            app:tone="2" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ani_v06_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="The card is closed. The five are shown. The plain view is shown" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

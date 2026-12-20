@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Styles of the forgot password screen. -->
+<resources>
+
+    <!-- The heading of a step. Display text needs its color named: its text appearance comes
+         with the quiet one. -->
+    <style name="Widget.Rrmobile.ShopForgot.StepTitle" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceDisplaySmall</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- The line under a step's heading that says what to do. -->
+    <style name="Widget.Rrmobile.ShopForgot.StepBody" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- One box of the six-digit code. The boxes share the width of the screen. -->
+    <style name="Widget.Rrmobile.ShopForgot.CodeDigit" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:background">@drawable/views_shop_forgot_code_box</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">?attr/textAppearanceHeadlineMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="layout_constraintDimensionRatio">H,17:20</item>
+        <item name="layout_constraintTop_toTopOf">parent</item>
+    </style>
+</resources>

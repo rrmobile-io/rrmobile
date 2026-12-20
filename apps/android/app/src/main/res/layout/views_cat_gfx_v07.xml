@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V07: outlines: the shape of a shadow, and of a clip. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_v07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-V07"
+    app:elementNote="A view's outline is the shape of its shadow, and a view can cut its children to it."
+    app:elementTitle="ViewOutlineProvider, clipToOutline">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="clipToOutline: a picture and a label in a frame, cut to the outline of the frame's background"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <FrameLayout
+                android:id="@+id/gfx_v07_rounded"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Large"
+                android:background="@drawable/views_cat_gfx_bg_solid_rounded">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Striped pattern with a blue disc and a navy square"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/catalog_pattern_b" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:background="@color/views_cat_gfx_navy_60"
+                    android:gravity="center"
+                    android:paddingBottom="6dp"
+                    android:paddingTop="2dp"
+                    android:text="Photo"
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="@android:color/white" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Rounded rectangle" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <FrameLayout
+                android:id="@+id/gfx_v07_circle"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Large"
+                android:background="@drawable/views_cat_gfx_bg_solid_oval">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Striped pattern with a blue disc and a navy square"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/catalog_pattern_b" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:background="@color/views_cat_gfx_navy_60"
+                    android:gravity="center"
+                    android:paddingBottom="6dp"
+                    android:paddingTop="2dp"
+                    android:text="Photo"
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="@android:color/white" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Oval" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The outline casts the shadow. Each block is 6 dp up"
+        android:textAlignment="viewStart" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_v07_background"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Small"
+                android:background="@drawable/views_cat_gfx_rounded_high"
+                android:elevation="6dp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="BACKGROUND" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_v07_bounds"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Small"
+                android:background="@drawable/views_cat_gfx_rounded_high"
+                android:elevation="6dp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="BOUNDS" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile.Wide">
+
+            <View
+                android:id="@+id/gfx_v07_padded_bounds"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Small"
+                android:background="@drawable/views_cat_gfx_padded_block"
+                android:elevation="6dp"
+                android:padding="12dp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="PADDED_BOUNDS, padding 12 dp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_v07_custom"
+                style="@style/Widget.Rrmobile.Gfx.Sample.Small"
+                android:background="@drawable/views_cat_gfx_rounded_high"
+                android:elevation="6dp" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="A provider of the app: an oval" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

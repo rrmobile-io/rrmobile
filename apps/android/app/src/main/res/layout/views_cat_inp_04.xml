@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-04: password fields in a TextInputLayout. Every password here is made up. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-04"
+    app:elementTitle="TextInputLayout with a password"
+    app:elementNote="Fake passwords. A recorder must mask these fields even when masking is turned off around them. Each typed character shows for a moment before it turns into a dot, when the system setting “Show passwords” is on.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Hidden (textPassword)" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_04_hidden_layout"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Password">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_04_hidden"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPassword"
+            android:maxLines="1"
+            android:text="demo-pass-1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Empty: type to see the last character before it is hidden" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_04_reveal_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="New password">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_04_reveal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPassword"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- The eye button is TextInputLayout's own. The section gives it the ID inp_04_toggle_button. -->
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="With a show and hide button (endIconMode password_toggle)" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_04_toggle_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Password"
+        app:endIconMode="password_toggle">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_04_toggle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPassword"
+            android:maxLines="1"
+            android:text="demo-pass-2" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Digits (numberPassword)" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_04_number_layout"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="PIN">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_04_number"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberPassword"
+            android:maxLength="6"
+            android:maxLines="1"
+            android:text="0000" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Never hidden (textVisiblePassword)" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_04_visible_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Password">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_04_visible"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textVisiblePassword"
+            android:maxLines="1"
+            android:text="demo-pass-5" />
+    </com.google.android.material.textfield.TextInputLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

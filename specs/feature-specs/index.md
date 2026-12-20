@@ -10,14 +10,16 @@ Each feature has two pages with the same number and name. Its page in [Features]
 
 The specs are internal, like the decisions: they are in the repo and the local preview, and the published docs leave them out. Code and tests cite a rule as "feature spec 004, rule 19".
 
-| No.                                                | Spec                                                                                             |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [001](/feature-specs/001-vector-drawings)          | Vector drawings: icons recorded as their paths, also inside text                                 |
-| [002](/feature-specs/002-controls-as-they-look)    | Controls as they look: checkboxes, switches and sliders replayed in the app's colours and shapes |
-| [003](/feature-specs/003-drawings-made-in-code)    | Drawings made in code: dividers, control parts and charts recorded as paths                      |
-| [004](/feature-specs/004-web-views)                | Web pages in web views: recorded with rrweb in the page, replayed in the app's screen            |
-| [005](/feature-specs/005-small-one-color-pictures) | Small one-color pictures: on iOS, most icons recorded as a PNG in a data URL                     |
-| [006](/feature-specs/006-blur)                     | Blur: a bar's blurred background and a blurred view recorded with the strength of the blur       |
+| No.                                                  | Spec                                                                                                      |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [001](/feature-specs/001-vector-drawings)            | Vector drawings: icons recorded as their paths, also inside text                                          |
+| [002](/feature-specs/002-controls-as-they-look)      | Controls as they look: checkboxes, switches and sliders replayed in the app's colours and shapes          |
+| [003](/feature-specs/003-drawings-made-in-code)      | Drawings made in code: dividers, control parts and charts recorded as paths                               |
+| [004](/feature-specs/004-web-views)                  | Web pages in web views: recorded with rrweb in the page, replayed in the app's screen                     |
+| [005](/feature-specs/005-small-one-color-pictures)   | Small one-color pictures: on iOS, most icons recorded as a PNG in a data URL                              |
+| [006](/feature-specs/006-blur)                       | Blur: a bar's blurred background and a blurred view recorded with the strength of the blur                |
+| [007](/feature-specs/007-android-views)              | Android Views: screens built with XML layouts, AppCompat and Material Components, recorded beside Compose |
+| [008](/feature-specs/008-raised-and-lowered-letters) | Raised and lowered letters: a superscript or subscript drawn above or below its line. Planned, not built  |
 
 ## Writing a feature
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-V05: a CalendarView of the older kind, a list of weeks. The theme over it picks that kind,
+     the only one that shows week numbers. Its first and last day are set in code: this kind
+     cannot take them here when today is outside them. -->
+<CalendarView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sel_v05_weeks"
+    android:layout_width="match_parent"
+    android:layout_height="300dp"
+    android:firstDayOfWeek="2"
+    android:showWeekNumber="true"
+    android:shownWeekCount="5"
+    android:theme="@style/ThemeOverlay.Rrmobile.Sel.OldCalendar" />

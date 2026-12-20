@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings screen of SRF-V04: one row of each kind of preference the library has, in two
+     categories. The values are kept in a preference file of their own, apart from the app's
+     settings. All of it is made up. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        app:key="srf_v04_account"
+        app:title="Account">
+
+        <Preference
+            app:icon="@drawable/ic_person"
+            app:key="srf_v04_profile"
+            app:summary="Robin Ashby. Tap to count."
+            app:title="Preference" />
+
+        <EditTextPreference
+            app:defaultValue="Robin"
+            app:dialogTitle="Nickname"
+            app:icon="@drawable/ic_edit"
+            app:key="srf_v04_nickname"
+            app:title="EditTextPreference"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:defaultValue="standard"
+            app:dialogTitle="Default delivery"
+            app:entries="@array/views_cat_srf_v04_delivery_names"
+            app:entryValues="@array/views_cat_srf_v04_delivery_values"
+            app:icon="@drawable/ic_local_shipping"
+            app:key="srf_v04_delivery"
+            app:title="ListPreference"
+            app:useSimpleSummaryProvider="true" />
+
+        <MultiSelectListPreference
+            app:defaultValue="@array/views_cat_srf_v04_sizes_default"
+            app:dialogTitle="My sizes"
+            app:entries="@array/views_cat_srf_v04_sizes"
+            app:entryValues="@array/views_cat_srf_v04_sizes"
+            app:icon="@drawable/ic_straighten"
+            app:key="srf_v04_sizes"
+            app:title="MultiSelectListPreference" />
+
+        <DropDownPreference
+            app:defaultValue="en"
+            app:entries="@array/views_cat_srf_v04_languages"
+            app:entryValues="@array/views_cat_srf_v04_language_values"
+            app:icon="@drawable/ic_language"
+            app:key="srf_v04_language"
+            app:title="DropDownPreference"
+            app:useSimpleSummaryProvider="true" />
+
+        <Preference
+            android:enabled="false"
+            app:icon="@drawable/ic_credit_card"
+            app:key="srf_v04_membership"
+            app:summary="A disabled row"
+            app:title="Membership" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="srf_v04_notifications"
+        app:title="Notifications">
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:icon="@drawable/ic_notifications"
+            app:key="srf_v04_updates"
+            app:summaryOff="Order updates are off"
+            app:summaryOn="Order updates are on"
+            app:title="SwitchPreferenceCompat" />
+
+        <CheckBoxPreference
+            app:defaultValue="false"
+            app:dependency="srf_v04_updates"
+            app:icon="@drawable/ic_mail"
+            app:key="srf_v04_offers"
+            app:summary="Depends on the switch above: off with it"
+            app:title="CheckBoxPreference" />
+
+        <SwitchPreference
+            app:defaultValue="false"
+            app:icon="@drawable/ic_dark_mode"
+            app:key="srf_v04_quiet"
+            app:summary="The switch older apps use"
+            app:title="SwitchPreference" />
+
+        <SeekBarPreference
+            android:max="10"
+            app:defaultValue="6"
+            app:icon="@drawable/ic_tune"
+            app:key="srf_v04_volume"
+            app:min="0"
+            app:showSeekBarValue="true"
+            app:title="SeekBarPreference" />
+    </PreferenceCategory>
+</PreferenceScreen>

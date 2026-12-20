@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Forgot password, step 1: the email the code goes to. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Widget.Rrmobile.ShopForgot.StepTitle"
+        android:text="Forgot your\npassword?" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.ShopForgot.StepBody"
+        android:text="Enter the email you signed up with and we'll send you a six-digit code." />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/shp_03_email_layout"
+        style="@style/Widget.Rrmobile.ShopLogin.TextField"
+        android:layout_marginTop="28dp"
+        android:hint="Email">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/shp_03_email"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="emailAddress"
+            android:imeOptions="actionDone"
+            android:inputType="textEmailAddress"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <Button
+        android:id="@+id/shp_03_send"
+        style="@style/Widget.Rrmobile.ShopLogin.Button"
+        android:layout_marginTop="16dp"
+        android:text="Send code" />
+</LinearLayout>

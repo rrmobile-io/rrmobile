@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-01: the type scale, colors, alignment, a hint, and the three classes a text can have. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/txt_01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-01"
+    app:elementNote="Each line takes one text appearance of the theme and nothing else: the 15 of the type scale, then their emphasized ones."
+    app:elementTitle="TextView: type scale, color, alignment">
+
+    <TextView
+        android:id="@+id/txt_01_display_large"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="displayLarge"
+        android:textAppearance="?attr/textAppearanceDisplayLarge" />
+
+    <TextView
+        android:id="@+id/txt_01_display_medium"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="displayMedium"
+        android:textAppearance="?attr/textAppearanceDisplayMedium" />
+
+    <TextView
+        android:id="@+id/txt_01_display_small"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="displaySmall"
+        android:textAppearance="?attr/textAppearanceDisplaySmall" />
+
+    <TextView
+        android:id="@+id/txt_01_headline_large"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="headlineLarge"
+        android:textAppearance="?attr/textAppearanceHeadlineLarge" />
+
+    <TextView
+        android:id="@+id/txt_01_headline_medium"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="headlineMedium"
+        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+
+    <TextView
+        android:id="@+id/txt_01_headline_small"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="headlineSmall"
+        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+    <TextView
+        android:id="@+id/txt_01_title_large"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="titleLarge"
+        android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+    <TextView
+        android:id="@+id/txt_01_title_medium"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="titleMedium"
+        android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+    <TextView
+        android:id="@+id/txt_01_title_small"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="titleSmall"
+        android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+    <TextView
+        android:id="@+id/txt_01_body_large"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="bodyLarge"
+        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+    <TextView
+        android:id="@+id/txt_01_body_medium"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="bodyMedium"
+        android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+    <TextView
+        android:id="@+id/txt_01_body_small"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="bodySmall"
+        android:textAppearance="?attr/textAppearanceBodySmall" />
+
+    <TextView
+        android:id="@+id/txt_01_label_large"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="labelLarge"
+        android:textAppearance="?attr/textAppearanceLabelLarge" />
+
+    <TextView
+        android:id="@+id/txt_01_label_medium"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="labelMedium"
+        android:textAppearance="?attr/textAppearanceLabelMedium" />
+
+    <TextView
+        android:id="@+id/txt_01_label_small"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="labelSmall"
+        android:textAppearance="?attr/textAppearanceLabelSmall" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Emphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_display_large_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="displayLargeEmphasized"
+        android:textAppearance="?attr/textAppearanceDisplayLargeEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_display_medium_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="displayMediumEmphasized"
+        android:textAppearance="?attr/textAppearanceDisplayMediumEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_display_small_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="displaySmallEmphasized"
+        android:textAppearance="?attr/textAppearanceDisplaySmallEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_headline_large_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="headlineLargeEmphasized"
+        android:textAppearance="?attr/textAppearanceHeadlineLargeEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_headline_medium_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="headlineMediumEmphasized"
+        android:textAppearance="?attr/textAppearanceHeadlineMediumEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_headline_small_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="headlineSmallEmphasized"
+        android:textAppearance="?attr/textAppearanceHeadlineSmallEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_title_large_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="titleLargeEmphasized"
+        android:textAppearance="?attr/textAppearanceTitleLargeEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_title_medium_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="titleMediumEmphasized"
+        android:textAppearance="?attr/textAppearanceTitleMediumEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_title_small_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="titleSmallEmphasized"
+        android:textAppearance="?attr/textAppearanceTitleSmallEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_body_large_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="bodyLargeEmphasized"
+        android:textAppearance="?attr/textAppearanceBodyLargeEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_body_medium_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="bodyMediumEmphasized"
+        android:textAppearance="?attr/textAppearanceBodyMediumEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_body_small_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="bodySmallEmphasized"
+        android:textAppearance="?attr/textAppearanceBodySmallEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_label_large_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="labelLargeEmphasized"
+        android:textAppearance="?attr/textAppearanceLabelLargeEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_label_medium_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="labelMediumEmphasized"
+        android:textAppearance="?attr/textAppearanceLabelMediumEmphasized" />
+
+    <TextView
+        android:id="@+id/txt_01_label_small_emphasized"
+        style="@style/Widget.Rrmobile.Txt.Scale"
+        android:text="labelSmallEmphasized"
+        android:textAppearance="?attr/textAppearanceLabelSmallEmphasized" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Colors" />
+
+    <TextView
+        android:id="@+id/txt_01_color_on_surface"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="On surface" />
+
+    <TextView
+        android:id="@+id/txt_01_color_primary"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Primary"
+        android:textColor="?attr/colorPrimary" />
+
+    <TextView
+        android:id="@+id/txt_01_color_accent"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Accent"
+        android:textColor="?attr/colorTertiary" />
+
+    <TextView
+        android:id="@+id/txt_01_color_muted"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Muted"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        android:id="@+id/txt_01_color_error"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="Error"
+        android:textColor="?attr/colorError" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="Alignment" />
+
+    <TextView
+        android:id="@+id/txt_01_align_start"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:layout_width="match_parent"
+        android:text="Start"
+        android:textAlignment="viewStart" />
+
+    <TextView
+        android:id="@+id/txt_01_align_center"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:layout_width="match_parent"
+        android:text="Center"
+        android:textAlignment="center" />
+
+    <TextView
+        android:id="@+id/txt_01_align_end"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:layout_width="match_parent"
+        android:text="End"
+        android:textAlignment="viewEnd" />
+
+    <TextView
+        android:id="@+id/txt_01_align_justify"
+        style="@style/Widget.Rrmobile.Txt.Block"
+        android:justificationMode="inter_word"
+        android:text="@string/views_cat_txt_long"
+        tools:targetApi="o" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="A hint, shown while the view has no text" />
+
+    <TextView
+        android:id="@+id/txt_01_hint"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:hint="No delivery note yet"
+        android:textColorHint="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="&lt;android.widget.TextView&gt;" />
+
+    <android.widget.TextView
+        android:id="@+id/txt_01_platform"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="The platform's class"
+        tools:ignore="AppCompatCustomView" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="&lt;androidx.appcompat.widget.AppCompatTextView&gt;" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/txt_01_appcompat"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="The AppCompat class" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="&lt;TextView&gt;, which the inflater makes a MaterialTextView" />
+
+    <TextView
+        android:id="@+id/txt_01_material"
+        style="@style/Widget.Rrmobile.Txt.Line"
+        android:text="The Material class" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

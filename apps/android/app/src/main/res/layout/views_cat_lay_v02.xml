@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-V02: TableLayout and TableRow. A table is nested layouts: a column of rows, and the table
+     sets the width of each column. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-V02"
+    app:elementTitle="TableLayout, TableRow"
+    app:elementNote="A price table. The first column stretches when there is room and shrinks when there is not, so the long name wraps. The Stock column starts collapsed.">
+
+    <TableLayout
+        android:id="@+id/lay_v02_table"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined"
+        android:padding="8dp"
+        android:collapseColumns="2"
+        android:shrinkColumns="0"
+        android:stretchColumns="0">
+
+        <TableRow
+            android:id="@+id/lay_v02_header"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell.Head"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Product" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell.Head"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Color" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell.Head"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Stock" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell.Head"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Price" />
+        </TableRow>
+
+        <TableRow
+            android:id="@+id/lay_v02_row_1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Polka Bloom Dress" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cornflower" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="12" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="$89.00" />
+        </TableRow>
+
+        <TableRow
+            android:id="@+id/lay_v02_row_2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Palm Shadow Maxi Dress, off the shoulder, with a tie waist" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Monochrome" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="3" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="$119.00" />
+        </TableRow>
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v02_full"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:text="Not a TableRow: it takes the full width"
+            app:tone="1" />
+
+        <TableRow
+            android:id="@+id/lay_v02_total"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_span="2"
+                android:text="Total: layout_span 2" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="15" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Lay.Cell"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="$208.00" />
+        </TableRow>
+    </TableLayout>
+
+    <Button
+        android:id="@+id/lay_v02_toggle"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

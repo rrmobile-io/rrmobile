@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-08: drag and drop, with startDragAndDrop and a View.OnDragListener. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_08"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-08"
+    app:elementNote="Hold a fruit, then drag it into the basket. While it moves, the dragged copy is drawn by the system above every window, not by the app."
+    app:elementTitle="Drag and drop">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ges_08_apple"
+            style="@style/Widget.Rrmobile.Ges.Fruit"
+            android:text="Apple" />
+
+        <TextView
+            android:id="@+id/ges_08_pear"
+            style="@style/Widget.Rrmobile.Ges.Fruit"
+            android:text="Pear" />
+
+        <TextView
+            android:id="@+id/ges_08_plum"
+            style="@style/Widget.Rrmobile.Ges.Fruit"
+            android:layout_marginEnd="0dp"
+            android:text="Plum" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The plum draws its own dragged copy, a plain circle (View.DragShadowBuilder); the others are copied as they look" />
+
+    <FrameLayout
+        android:id="@+id/ges_08_basket"
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/views_cat_ges_basket">
+
+        <TextView
+            android:id="@+id/ges_08_basket_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="Basket"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ges_08_count"
+            style="@style/Widget.Rrmobile.Ges.Result"
+            android:layout_width="0dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/ges_08_empty"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Empty the basket" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

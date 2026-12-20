@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SDK-02: mask this view, unmask this view. The chips put one of three boxes in the host: the
+     same views with no marker, with rr-mask and with rr-unmask, each written in its layout. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sdk_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SDK-02"
+    app:elementNote="With no marker, the text is recorded as it is and the typed value is masked. rr-mask masks both. rr-unmask records both as they are. Each chip shows the box written with that marker in XML."
+    app:elementTitle="Mask this view, unmask this view">
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/sdk_02_marker"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sdk_02_marker_none"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No marker" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sdk_02_marker_mask"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="rr-mask" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/sdk_02_marker_unmask"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="rr-unmask" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <FrameLayout
+        android:id="@+id/sdk_02_host"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

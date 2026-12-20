@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SCR-V01: the second kind of row of the ListView, with a quiet line under the first. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scr_v01_row_note"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:id="@+id/scr_v01_row_note_title"
+        style="@style/Widget.Rrmobile.Scr.Headline" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Scr.Supporting"
+        android:text="Every fifth row is of a second kind" />
+</LinearLayout>

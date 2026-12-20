@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-05: what the window is now, and buttons that hold the orientation. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/thm_05"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="THM-05"
+    app:elementNote="What the window is now. Turn the phone, put the app in split screen or open it on a foldable, and the lines change mid-session. The chips hold the orientation of this activity until the page is left."
+    app:elementTitle="Rotation and window size">
+
+    <TextView
+        android:id="@+id/thm_05_window"
+        style="@style/Widget.Rrmobile.Thm.Readout" />
+
+    <TextView
+        android:id="@+id/thm_05_smallest"
+        style="@style/Widget.Rrmobile.Thm.Readout" />
+
+    <TextView
+        android:id="@+id/thm_05_class"
+        style="@style/Widget.Rrmobile.Thm.Readout" />
+
+    <TextView
+        android:id="@+id/thm_05_multi_window"
+        style="@style/Widget.Rrmobile.Thm.Readout" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/thm_05_orientation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:checkedChip="@+id/thm_05_device"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/thm_05_device"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Follow the phone" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/thm_05_portrait"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Portrait" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/thm_05_landscape"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Landscape" />
+    </com.google.android.material.chip.ChipGroup>
+</io.rrmobile.demo.views.catalog.components.ElementView>

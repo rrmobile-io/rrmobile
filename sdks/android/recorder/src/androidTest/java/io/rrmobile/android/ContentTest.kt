@@ -280,10 +280,13 @@ class ContentTest : RecorderTest() {
         assertEquals(20f, canvas["width"] as Float, 0.3f)
         assertEquals(4f, canvas["x"] as Float, 0.3f)
 
-        assertEquals("placeholder", all.tagged("native")["type"])
-        assertEquals("view", all.tagged("native")["label"])
+        // An Android view inside Compose is recorded in its place, by the rules for views
+        // (feature spec 007, rule 2): a text view is a text, with the composable's identifier.
+        assertEquals("text", all.tagged("native")["type"])
+        assertEquals("native", all.tagged("native")["text"])
+        // A web view whose page is not recorded is content with no structure.
+        assertEquals("placeholder", all.tagged("web")["type"])
         assertEquals("web", all.tagged("web")["label"])
-        assertFalse(events[1].toJson().contains("\"text\":\"native\""))
     }
 
     @Test

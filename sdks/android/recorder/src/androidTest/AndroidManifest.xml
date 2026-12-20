@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application>
+    <!-- Right to left as an app has it: ViewsCheckedTextTest lays a view out from the right. -->
+    <application android:supportsRtl="true">
         <!-- The second activity of InteractionTest.screenNameAfterAnotherActivity. -->
         <activity android:name="io.rrmobile.android.OtherActivity" android:exported="false" />
+        <!-- An activity the one below shows through, of WindowsTest. -->
+        <activity
+            android:name="io.rrmobile.android.SeeThroughActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>

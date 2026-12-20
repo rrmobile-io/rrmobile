@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ANI-01: views that come and go with a transition. Each frame is the scene root of its own
+     transition, so a block that leaves is cut off at the edge of its frame. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ani_01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="ANI-01"
+    app:elementNote="One button shows and hides four blocks with TransitionManager.beginDelayedTransition, each with another transition. A block that is taken out of its frame is drawn in the frame's overlay until its exit has finished. Grow changes the block's height, so it stays in its frame."
+    app:elementTitle="TransitionManager, Fade, Slide, ChangeBounds, Explode">
+
+    <Button
+        android:id="@+id/ani_01_toggle"
+        style="@style/Widget.Rrmobile.Ani.Button"
+        android:text="Hide the blocks" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        app:flexWrap="wrap">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Caption"
+                android:text="Fade" />
+
+            <FrameLayout
+                android:id="@+id/ani_01_fade_frame"
+                style="@style/Widget.Rrmobile.Ani.SampleFrame">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/ani_01_fade"
+                    style="@style/Widget.Rrmobile.Ani.SampleBlock"
+                    android:text="Fade"
+                    app:tone="1" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Caption"
+                android:text="Slide" />
+
+            <FrameLayout
+                android:id="@+id/ani_01_slide_frame"
+                style="@style/Widget.Rrmobile.Ani.SampleFrame">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/ani_01_slide"
+                    style="@style/Widget.Rrmobile.Ani.SampleBlock"
+                    android:text="Slide"
+                    app:tone="1" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Caption"
+                android:text="Grow" />
+
+            <FrameLayout
+                android:id="@+id/ani_01_grow_frame"
+                style="@style/Widget.Rrmobile.Ani.SampleFrame">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/ani_01_grow"
+                    style="@style/Widget.Rrmobile.Ani.SampleBlock"
+                    android:text="Grow"
+                    app:tone="1" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.Rrmobile.Caption"
+                android:text="Explode" />
+
+            <FrameLayout
+                android:id="@+id/ani_01_explode_frame"
+                style="@style/Widget.Rrmobile.Ani.SampleFrame">
+
+                <io.rrmobile.demo.views.catalog.components.BlockView
+                    android:id="@+id/ani_01_explode"
+                    style="@style/Widget.Rrmobile.Ani.SampleBlock"
+                    android:text="Explode"
+                    app:tone="1" />
+            </FrameLayout>
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ani_01_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="The blocks are shown" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

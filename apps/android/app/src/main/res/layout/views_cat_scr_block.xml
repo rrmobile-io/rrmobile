@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One block of a list, a grid or a row of blocks. The code that makes it gives it its ID, its
+     size, its label and its color. The margin makes the gap between two blocks. -->
+<io.rrmobile.demo.views.catalog.components.BlockView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_margin="4dp" />

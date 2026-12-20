@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SHP-09: the checkout. Four steps (address, delivery, payment and review) under a step
+     indicator, with one button that moves on; then the confirmation. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/top_bar"
+        layout="@layout/views_top_bar" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- The steps, while there is something to check out. -->
+        <LinearLayout
+            android:id="@+id/shp_09_flow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <!-- Numbered circles for the four steps. A finished step shows a check and can be
+                 tapped to go back. -->
+            <LinearLayout
+                android:id="@+id/shp_09_steps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp">
+
+                <include
+                    android:id="@+id/shp_09_step_address"
+                    layout="@layout/views_shop_checkout_step"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <include
+                    android:id="@+id/shp_09_step_delivery"
+                    layout="@layout/views_shop_checkout_step"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <include
+                    android:id="@+id/shp_09_step_payment"
+                    layout="@layout/views_shop_checkout_step"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <include
+                    android:id="@+id/shp_09_step_review"
+                    layout="@layout/views_shop_checkout_step"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
+            <!-- One page per step, in the order of the steps. All four stay in the layout, so
+                 each keeps what was typed in it. -->
+            <ViewAnimator
+                android:id="@+id/shp_09_pages"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <ScrollView
+                    android:id="@+id/shp_09_address_page"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:padding="16dp"
+                    android:scrollbarStyle="outsideOverlay">
+
+                    <include
+                        android:id="@+id/shp_09_address"
+                        layout="@layout/views_shop_checkout_address" />
+                </ScrollView>
+
+                <ScrollView
+                    android:id="@+id/shp_09_delivery_page"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:padding="16dp"
+                    android:scrollbarStyle="outsideOverlay">
+
+                    <include
+                        android:id="@+id/shp_09_delivery_step"
+                        layout="@layout/views_shop_checkout_delivery" />
+                </ScrollView>
+
+                <ScrollView
+                    android:id="@+id/shp_09_payment_page"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:padding="16dp"
+                    android:scrollbarStyle="outsideOverlay">
+
+                    <include
+                        android:id="@+id/shp_09_payment"
+                        layout="@layout/views_shop_checkout_payment" />
+                </ScrollView>
+
+                <ScrollView
+                    android:id="@+id/shp_09_review_page"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:padding="16dp"
+                    android:scrollbarStyle="outsideOverlay">
+
+                    <include
+                        android:id="@+id/shp_09_review"
+                        layout="@layout/views_shop_checkout_review" />
+                </ScrollView>
+            </ViewAnimator>
+
+            <FrameLayout
+                android:id="@+id/shp_09_bottom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/colorSurfaceContainer"
+                android:elevation="6dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp">
+
+                <Button
+                    android:id="@+id/shp_09_continue"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <include
+            android:id="@+id/shp_09_confirmation"
+            layout="@layout/views_shop_checkout_confirmation"
+            android:visibility="gone" />
+
+        <!-- The bag is empty and no order was placed here: there is nothing to check out. -->
+        <ScrollView
+            android:id="@+id/shp_09_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="32dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Nothing to check out"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="Your bag is empty."
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <Button
+                    android:id="@+id/shp_09_empty_back"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="Back" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Covers the steps and takes every touch while the order is being placed. -->
+        <FrameLayout
+            android:id="@+id/shp_09_placing"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/views_shop_checkout_scrim"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone">
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Material3.CardView.Filled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                app:cardBackgroundColor="?attr/colorSurface"
+                app:shapeAppearance="?attr/shapeAppearanceCornerLarge">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="24dp">
+
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:indeterminate="true"
+                        app:indicatorSize="28dp"
+                        app:trackThickness="3dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:text="Placing your order…"
+                        android:textAppearance="?attr/textAppearanceBodyLarge" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
+    </FrameLayout>
+</LinearLayout>

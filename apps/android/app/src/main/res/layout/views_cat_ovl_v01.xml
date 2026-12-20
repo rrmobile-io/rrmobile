@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-V01: a list or a field inside an AlertDialog. The dialogs are in AlertDialogs.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_v01"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-V01"
+    app:elementNote="MaterialAlertDialogBuilder with a list or a view inside: plain items, one choice, several choices, a field of the app, and rows of the app from an adapter."
+    app:elementTitle="List dialogs">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_v01_open_items"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open setItems" />
+
+        <Button
+            android:id="@+id/ovl_v01_open_single"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open setSingleChoiceItems" />
+
+        <Button
+            android:id="@+id/ovl_v01_open_multi"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open setMultiChoiceItems" />
+
+        <Button
+            android:id="@+id/ovl_v01_open_input"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open setView" />
+
+        <Button
+            android:id="@+id/ovl_v01_open_adapter"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open setAdapter" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_v01_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="No dialog opened yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

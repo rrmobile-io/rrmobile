@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-V03: the app's icon as it is before Android 8, which has no adaptive icons: the two layers, uncut. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/views_cat_gfx_adaptive_bg" />
+    <item android:drawable="@drawable/views_cat_gfx_adaptive_fg" />
+</layer-list>

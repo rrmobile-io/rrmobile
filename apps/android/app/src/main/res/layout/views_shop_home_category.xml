@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A category chip with a small photo (SEL-08). A chip draws its own icon and cannot hold an
+     ImageView, so the photo is an ImageView laid over the place the chip keeps free for it.
+     The chip's ID is set in code (shp_04_category_shoes and so on). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="8dp">
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/shp_04_category"
+        style="@style/Widget.Rrmobile.ShopHome.CategoryChip"
+        app:textStartPadding="34dp" />
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/shp_04_category_photo"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="8dp"
+        android:background="?attr/colorSurfaceContainerHighest"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
+</FrameLayout>

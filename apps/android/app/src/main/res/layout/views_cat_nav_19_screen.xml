@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-19, on a screen of its own: the frame of the small app: the page in front, a strip that
+     reports the screen and every screen change, and the three tabs. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_19_app"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/nav_19_host"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/nav_19_strip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurfaceInverse"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/nav_19_screen"
+            style="@style/Widget.Rrmobile.Nav.StripLine"
+            android:textAppearance="?attr/textAppearanceLabelLarge" />
+
+        <TextView
+            android:id="@+id/nav_19_recorder"
+            style="@style/Widget.Rrmobile.Nav.StripLine" />
+
+        <TextView
+            android:id="@+id/nav_19_under"
+            style="@style/Widget.Rrmobile.Nav.StripLine" />
+
+        <TextView
+            android:id="@+id/nav_19_changes"
+            style="@style/Widget.Rrmobile.Nav.StripLine" />
+    </LinearLayout>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/nav_19_tabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/views_cat_nav_19_tabs" />
+</LinearLayout>

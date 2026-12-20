@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-06: an ExtendedFloatingActionButton that shrinks to its icon while its list is scrolled
+     down, and the other sizes of the button. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/btn_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-06"
+    app:elementNote="Scroll the list down: the button loses its text and gets narrower. Scroll back to the top: it widens again."
+    app:elementTitle="ExtendedFloatingActionButton">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/btn_06_frame"
+        android:layout_width="match_parent"
+        android:layout_height="260dp">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/btn_06_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/views_cat_btn_order_row" />
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/btn_06_animated"
+            style="@style/Widget.Material3.ExtendedFloatingActionButton.Icon.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="New order"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="12dp"
+            android:text="New order"
+            app:icon="@drawable/ic_edit" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/btn_06_state"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Expanded" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="The three other sizes: Widget.Material3.ExtendedFloatingActionButton.Small, .Medium and .Large" />
+
+    <LinearLayout
+        style="@style/Widget.Rrmobile.Btn.Shadows"
+        android:orientation="vertical">
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/btn_06_small"
+            style="@style/Widget.Material3.ExtendedFloatingActionButton.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Small"
+            app:icon="@drawable/ic_edit" />
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/btn_06_medium"
+            style="@style/Widget.Material3.ExtendedFloatingActionButton.Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Medium"
+            app:icon="@drawable/ic_edit" />
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/btn_06_large"
+            style="@style/Widget.Material3.ExtendedFloatingActionButton.Large"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Large"
+            app:icon="@drawable/ic_edit" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Without an icon: Widget.Material3.ExtendedFloatingActionButton.Primary" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Btn.Shadows">
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/btn_06_no_icon"
+            style="@style/Widget.Material3.ExtendedFloatingActionButton.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No icon" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

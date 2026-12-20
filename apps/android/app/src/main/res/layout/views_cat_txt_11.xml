@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TXT-11: texts whose look comes from somewhere else: the theme, a theme overlay on a parent,
+     a style with a parent style, a text appearance. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/txt_11"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="TXT-11"
+    app:elementNote="The first two texts set no style and no color. Both come from the theme, or from the theme overlay of a parent."
+    app:elementTitle="Inherited style">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="No style and no color: the theme decides" />
+
+    <TextView
+        android:id="@+id/txt_11_theme"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Styled by the theme alone" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="The same view under a parent with android:theme" />
+
+    <FrameLayout
+        android:id="@+id/txt_11_overlay_parent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:theme="@style/ThemeOverlay.Rrmobile.Txt.Inherited">
+
+        <TextView
+            android:id="@+id/txt_11_overlay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Styled by a theme overlay on its parent" />
+    </FrameLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="A style" />
+
+    <TextView
+        android:id="@+id/txt_11_style"
+        style="@style/Widget.Rrmobile.Txt.Note"
+        android:text="Styled by a style" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="A style whose parent is that style: it adds the weight" />
+
+    <TextView
+        android:id="@+id/txt_11_child_style"
+        style="@style/Widget.Rrmobile.Txt.Note.Strong"
+        android:text="Styled by a style and its parent" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Txt.Caption"
+        android:text="A text appearance, with the color set over it on the view" />
+
+    <TextView
+        android:id="@+id/txt_11_appearance"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Text appearance titleLarge, accent color"
+        android:textAppearance="?attr/textAppearanceTitleLarge"
+        android:textColor="?attr/colorTertiary" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

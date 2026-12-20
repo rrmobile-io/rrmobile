@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GFX-11: lines around a view. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/gfx_11"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GFX-11"
+    app:elementNote="A border has a width, a color or a gradient, and a shape. It is drawn inside the view's edge."
+    app:elementTitle="Borders">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Gfx.Tiles">
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_11_thin"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_stroke_thin" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="1 dp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_11_rounded"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_stroke_rounded" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="4 dp, rounded" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_11_dashed"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_stroke_dashed" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Dashed" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_11_dashed_oval"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_stroke_dashed_oval" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Dashed, oval" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_11_on_background"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_stroke_on_fill" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="On a background" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <FrameLayout
+                android:id="@+id/gfx_11_two"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_stroke_outer"
+                android:padding="6dp">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/views_cat_gfx_stroke_inner" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Two borders" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_11_line"
+                style="@style/Widget.Rrmobile.Gfx.Sample"
+                android:background="@drawable/views_cat_gfx_line_dashed" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="The line shape, dashed" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile.Wide">
+
+            <View
+                android:id="@+id/gfx_11_material"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="MaterialShapeDrawable, cut corners" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.Rrmobile.Gfx.Tile">
+
+            <View
+                android:id="@+id/gfx_11_gradient"
+                style="@style/Widget.Rrmobile.Gfx.Sample" />
+
+            <TextView
+                style="@style/Widget.Rrmobile.Gfx.Label"
+                android:text="Gradient: a drawable of the app" />
+        </LinearLayout>
+    </com.google.android.flexbox.FlexboxLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

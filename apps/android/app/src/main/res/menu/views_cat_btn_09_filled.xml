@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the arrow of the filled split button offers (BTN-09). -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/btn_09_add_to_wishlist"
+        android:title="Add to wishlist" />
+    <item
+        android:id="@+id/btn_09_add_as_a_gift"
+        android:title="Add as a gift" />
+</menu>

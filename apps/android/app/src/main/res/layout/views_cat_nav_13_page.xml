@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One page under a row of tabs (NAV-13, NAV-15): a block that names the page. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingTop="8dp">
+
+    <io.rrmobile.demo.views.catalog.components.BlockView
+        android:id="@+id/nav_tab_page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:tone="0" />
+</FrameLayout>

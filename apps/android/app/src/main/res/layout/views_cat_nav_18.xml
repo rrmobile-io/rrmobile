@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-18: opens the screen with the two-pane layouts. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_18"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-18"
+    app:elementNote="One pane at a time on a phone, two side by side when both fit. A switch on the screen narrows the panes so a phone has room for two."
+    app:elementTitle="SlidingPaneLayout">
+
+    <Button
+        android:id="@+id/nav_18_open"
+        style="@style/Widget.Rrmobile.OpenDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open the sliding panes" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

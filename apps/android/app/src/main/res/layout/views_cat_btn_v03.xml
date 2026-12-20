@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BTN-V03: the looks a button had before Material: backgrounds and colors that follow the
+     pressed state, the AppCompat styles, and elevation that follows the pressed state. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btn_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="BTN-V03"
+    app:elementTitle="Platform and AppCompat button looks">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="&lt;android.widget.Button> with a state list drawable as its background and a color state list for its text: normal, pressed, focused, disabled" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <android.widget.Button
+            android:id="@+id/btn_v03_state"
+            style="@style/Widget.Rrmobile.Btn.StateList"
+            android:text="Hold me" />
+
+        <android.widget.Button
+            android:id="@+id/btn_v03_state_disabled"
+            style="@style/Widget.Rrmobile.Btn.StateList"
+            android:enabled="false"
+            android:text="Disabled" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="AppCompatButton with Widget.AppCompat.Button.Colored, .Button.Borderless and .Button.Small" />
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Btn.Flow">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_v03_colored"
+            style="@style/Widget.AppCompat.Button.Colored"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Colored" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_v03_borderless"
+            style="@style/Widget.AppCompat.Button.Borderless"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Borderless" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_v03_small"
+            style="@style/Widget.AppCompat.Button.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Small" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A stateListAnimator raises this one while it is pressed: its shadow grows" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Btn.Shadows">
+
+        <android.widget.Button
+            android:id="@+id/btn_v03_raise"
+            style="@style/Widget.Rrmobile.Btn.Raise"
+            android:text="Hold me" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/btn_v03_taps"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Taps: 0" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

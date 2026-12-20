@@ -24,3 +24,5 @@ dependencyResolutionManagement {
 rootProject.name = "rrmobile-android"
 include(":recorder")
 include(":uploader")
+// Not released: runs the recorder in an APK with no Compose (feature spec 007, rule 40).
+include(":views-only")

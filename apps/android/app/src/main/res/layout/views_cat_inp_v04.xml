@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INP-V04: a field that draws each finished word as a chip. The chip is a ChipDrawable in an
+     ImageSpan; the section puts one over every word that ends with a comma. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inp_v04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="INP-V04"
+    app:elementTitle="ChipDrawable in a text field"
+    app:elementNote="Type an address and a comma: the address turns into a chip. The chip is a drawable that stands for the text; the text is still in the field's value. One backspace deletes a whole chip.">
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/inp_v04_to_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="To">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/inp_v04_to"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textEmailAddress|textMultiLine|textNoSuggestions"
+            android:lineSpacingExtra="4dp"
+            android:text="robin.ashby@example.com, sam.fielding@example.com, " />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/inp_v04_stored"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Stored text: “robin.ashby@example.com, sam.fielding@example.com, ”" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

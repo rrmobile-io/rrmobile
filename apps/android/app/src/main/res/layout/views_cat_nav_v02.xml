@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-V02: a toolbar whose menu has an action view, an action provider, an action layout, a
+     checkable item and a submenu. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-V02"
+    app:elementNote="Search opens a field in the bar's place and the arrow closes it. Share comes from a ShareActionProvider. The bag is a layout of the app. The overflow has a checkable item and a submenu."
+    app:elementTitle="Menus and action views in a bar">
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_v02_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/nav_v02_toolbar"
+            style="@style/Widget.Rrmobile.Nav.Toolbar"
+            app:menu="@menu/views_cat_nav_v02"
+            app:title="Orders" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+
+    <TextView
+        android:id="@+id/nav_v02_result"
+        style="@style/Widget.Rrmobile.Result"
+        android:text="Last action: None yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

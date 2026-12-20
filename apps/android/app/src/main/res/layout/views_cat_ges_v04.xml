@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-V04: a GestureOverlayView that draws the finger's stroke over a card. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_v04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-V04"
+    app:elementNote="Draw a stroke over the card: the overlay draws it in a color of its own, above the card, then fades it out."
+    app:elementTitle="GestureOverlayView">
+
+    <io.rrmobile.demo.views.catalog.gestures.GestureFrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="160dp">
+
+        <android.gesture.GestureOverlayView
+            android:id="@+id/ges_v04_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:eventsInterceptionEnabled="true"
+            android:fadeOffset="800"
+            android:gestureColor="?attr/colorPrimary"
+            android:gestureStrokeType="single"
+            android:gestureStrokeWidth="8"
+            android:uncertainGestureColor="?attr/colorTertiary">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/ges_v04_tile"
+                style="@style/Widget.Material3.CardView.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:padding="16dp"
+                    android:text="Draw a stroke over this card" />
+            </com.google.android.material.card.MaterialCardView>
+        </android.gesture.GestureOverlayView>
+    </io.rrmobile.demo.views.catalog.gestures.GestureFrameLayout>
+
+    <TextView
+        android:id="@+id/ges_v04_strokes"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

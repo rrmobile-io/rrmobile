@@ -75,10 +75,72 @@
 -keepclassmembers class androidx.compose.ui.draw.DrawResult { <fields>; }
 -keepnames class androidx.compose.ui.draw.DrawWithContentElement
 -keepclassmembers class androidx.compose.ui.draw.DrawWithContentElement { <fields>; }
-# Android views inside Compose are recorded as a placeholder that is labelled by class name.
+
+# The recorder is built against Compose and does not bring it into an app
+# (specs/feature-specs/007-android-views.md, rule 40). In an app with no Compose, R8 must not
+# stop at the Compose classes the recorder names and never loads there.
+-dontwarn androidx.compose.**
+# Whether the app has Compose is found out by looking this class up by name.
+-keepnames class androidx.compose.ui.platform.AndroidComposeView
+
+# Android Views (specs/feature-specs/007-android-views.md, rules 41 and 42). The recorder does
+# not depend on AndroidX's view libraries, AppCompat or Material Components: it knows these
+# classes by name, up the classes a view or a drawable extends, so the names must stay.
+# Content with no structure: a placeholder that is labelled by class name.
 -keepnames class androidx.camera.view.PreviewView
--keepnames class androidx.media3.ui.PlayerView
--keepnames class com.google.android.gms.maps.MapView
+-keepnames class **.MapView
+# Views that scroll their content, and lists that make their items as they come into view.
+-keepnames class androidx.core.widget.NestedScrollView
+-keepnames class androidx.recyclerview.widget.RecyclerView
+# The text field of AppCompat's SearchView is a search input.
+-keepnames class androidx.appcompat.widget.SearchView$SearchAutoComplete
+# Pictures, which are never drawn or read for their pixels.
+-keepnames class androidx.vectordrawable.graphics.drawable.VectorDrawableCompat
+-keepnames class androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
+# AppCompat's wrapper drawable is opened to read the drawable inside it, by its getDrawable().
+-keepnames class androidx.appcompat.graphics.drawable.DrawableWrapperCompat
+-keepclassmembers class androidx.appcompat.graphics.drawable.DrawableWrapperCompat { android.graphics.drawable.Drawable getDrawable(); }
+# Controls and the two layouts of Material that draw a text in code (rules 24 to 30) are told by
+# class name in the same way.
+-keepnames class androidx.appcompat.widget.SwitchCompat
+-keepnames class com.google.android.material.materialswitch.MaterialSwitch
+-keepnames class com.google.android.material.checkbox.MaterialCheckBox
+-keepnames class com.google.android.material.chip.Chip
+-keepnames class com.google.android.material.slider.Slider
+-keepnames class com.google.android.material.progressindicator.BaseProgressIndicator
+-keepnames class androidx.appcompat.widget.AppCompatSeekBar
+-keepnames class com.google.android.material.textfield.TextInputLayout
+-keepnames class com.google.android.material.appbar.CollapsingToolbarLayout
+# What those two layouts draw in code is in fields that are not public, read by name
+# (internal/MaterialLayoutWidget.kt): the helper that draws the label or the title, the lines
+# under a filled text field, how much of the scrim shows and whether the title is drawn. The
+# title's helper had another name before Material 1.13. Tried in a release build shrunk by R8 in
+# full mode, with Material 1.14.0: with these rules the label, the line, the title and the scrim
+# are recorded as in the unshrunk build, and without them they are left out.
+-keepclassmembers class com.google.android.material.textfield.TextInputLayout {
+    com.google.android.material.internal.CollapsingTextHelper collapsingTextHelper;
+    com.google.android.material.shape.MaterialShapeDrawable boxUnderlineDefault;
+    com.google.android.material.shape.MaterialShapeDrawable boxUnderlineFocused;
+}
+-keepclassmembers class com.google.android.material.appbar.CollapsingToolbarLayout {
+    com.google.android.material.internal.CollapsingTextHelper collapsingTitleHelper;
+    com.google.android.material.internal.CollapsingTextHelper collapsingSubtitleHelper;
+    com.google.android.material.internal.CollapsingTextHelper collapsingTextHelper;
+    boolean drawCollapsingTitle;
+    int scrimAlpha;
+}
+# The recorder is built against AppCompat and Material Components and brings neither (rule 41).
+# In an app without them, R8 must not stop at the classes the recorder names in
+# internal/LibraryViews.kt and never loads there.
+-dontwarn androidx.appcompat.widget.SwitchCompat
+-dontwarn androidx.appcompat.widget.Toolbar
+-dontwarn com.google.android.material.appbar.CollapsingToolbarLayout
+-dontwarn com.google.android.material.checkbox.MaterialCheckBox
+-dontwarn com.google.android.material.chip.Chip
+-dontwarn com.google.android.material.internal.CollapsingTextHelper
+-dontwarn com.google.android.material.materialswitch.MaterialSwitch
+-dontwarn com.google.android.material.slider.Slider
+-dontwarn com.google.android.material.textfield.TextInputLayout
 # The keyboard type of a text field. The modifier is found by these field names.
 -keepclassmembers class androidx.compose.foundation.text.input.internal.CoreTextFieldSemanticsModifier { <fields>; }
 -keepclassmembers class androidx.compose.foundation.text.input.internal.TextFieldDecoratorModifier { <fields>; }

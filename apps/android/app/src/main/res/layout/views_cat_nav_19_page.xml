@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-19: one page of the small app: its name, what it was opened with, and a button for each
+     move it offers. The page shows the buttons it needs. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nav_19_page"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/nav_19_page_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+        <TextView
+            android:id="@+id/nav_19_page_detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <Button
+            android:id="@+id/nav_19_push"
+            style="@style/Widget.Rrmobile.Nav.PageAction"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/nav_19_replace"
+            style="@style/Widget.Rrmobile.Nav.PageAction"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/nav_19_nested"
+            style="@style/Widget.Rrmobile.Nav.PageAction"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/nav_19_deep_link"
+            style="@style/Widget.Rrmobile.Nav.PageAction"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/nav_19_leave"
+            style="@style/Widget.Rrmobile.Nav.PageAction"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/nav_19_pop"
+            style="@style/Widget.Rrmobile.Nav.PageAction"
+            android:visibility="gone" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

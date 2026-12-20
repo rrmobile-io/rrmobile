@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-V02: a list and a grid reordered with an ItemTouchHelper. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-V02"
+    app:elementNote="A list reordered by its drag handles, and a grid reordered after a long press. The item under the finger is raised while the others make room."
+    app:elementTitle="Drag to reorder with ItemTouchHelper">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A list: drag a row by its handle" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/ges_v02_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:nestedScrollingEnabled="false"
+        android:overScrollMode="never" />
+
+    <TextView
+        android:id="@+id/ges_v02_list_order"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A grid: hold a tile, then drag it" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/ges_v02_grid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:nestedScrollingEnabled="false"
+        android:overScrollMode="never" />
+
+    <TextView
+        android:id="@+id/ges_v02_grid_order"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

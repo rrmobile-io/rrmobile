@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-02: radio buttons. A RadioGroup keeps one of its buttons selected. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-02"
+    app:elementTitle="MaterialRadioButton, RadioButton, AppCompatRadioButton, RadioGroup">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;RadioButton&gt;, which the inflater makes a MaterialRadioButton, in a RadioGroup. A group: one of three" />
+
+    <RadioGroup
+        android:id="@+id/sel_02_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checkedButton="@+id/sel_02_option_0">
+
+        <RadioButton
+            android:id="@id/sel_02_option_0"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Standard delivery"
+            android:textAlignment="viewStart" />
+
+        <RadioButton
+            android:id="@+id/sel_02_option_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Express delivery"
+            android:textAlignment="viewStart" />
+
+        <RadioButton
+            android:id="@+id/sel_02_option_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Pick up in store"
+            android:textAlignment="viewStart" />
+    </RadioGroup>
+
+    <TextView
+        android:id="@+id/sel_02_selected"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Selected: Standard delivery" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Disabled: selected and unselected" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <RadioButton
+            android:id="@+id/sel_02_disabled_on"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:enabled="false" />
+
+        <RadioButton
+            android:id="@+id/sel_02_disabled_off"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:enabled="false" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="A horizontal group" />
+
+    <RadioGroup
+        android:id="@+id/sel_02_sizes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checkedButton="@+id/sel_02_size_m"
+        android:orientation="horizontal">
+
+        <RadioButton
+            android:id="@+id/sel_02_size_s"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:layout_marginEnd="16dp"
+            android:text="Small" />
+
+        <RadioButton
+            android:id="@id/sel_02_size_m"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:layout_marginEnd="16dp"
+            android:text="Medium" />
+
+        <RadioButton
+            android:id="@+id/sel_02_size_l"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:text="Large" />
+    </RadioGroup>
+
+    <TextView
+        android:id="@+id/sel_02_size"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Size: Medium" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Bare radio buttons beside separate TextViews, with no RadioGroup. The rows keep one of them selected" />
+
+    <LinearLayout
+        android:id="@+id/sel_02_row_0"
+        style="@style/Widget.Rrmobile.Sel.ToggleRow">
+
+        <RadioButton
+            android:id="@+id/sel_02_row_0_radio"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:clickable="false"
+            android:focusable="false" />
+
+        <TextView
+            android:id="@+id/sel_02_row_0_text"
+            style="@style/Widget.Rrmobile.Sel.ToggleRowText"
+            android:text="Pay by card" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/sel_02_row_1"
+        style="@style/Widget.Rrmobile.Sel.ToggleRow">
+
+        <RadioButton
+            android:id="@+id/sel_02_row_1_radio"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:clickable="false"
+            android:focusable="false" />
+
+        <TextView
+            android:id="@+id/sel_02_row_1_text"
+            style="@style/Widget.Rrmobile.Sel.ToggleRowText"
+            android:text="Pay on delivery" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/sel_02_payment"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Payment: Pay by card" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;android.widget.RadioButton&gt;, the platform's class: a group of off and on, then disabled off and disabled on" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <RadioGroup
+            android:id="@+id/sel_02_platform_group"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checkedButton="@+id/sel_02_platform_two"
+            android:orientation="horizontal">
+
+            <android.widget.RadioButton
+                android:id="@+id/sel_02_platform_one"
+                style="@style/Widget.Rrmobile.Sel.Bare"
+                android:text="One" />
+
+            <android.widget.RadioButton
+                android:id="@id/sel_02_platform_two"
+                style="@style/Widget.Rrmobile.Sel.Bare"
+                android:layout_marginStart="8dp"
+                android:text="Two" />
+        </RadioGroup>
+
+        <android.widget.RadioButton
+            android:id="@+id/sel_02_platform_disabled_off"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:layout_marginStart="16dp"
+            android:enabled="false" />
+
+        <android.widget.RadioButton
+            android:id="@+id/sel_02_platform_disabled_on"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:enabled="false" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;androidx.appcompat.widget.AppCompatRadioButton&gt;: a group of off and on, then disabled off and disabled on" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <RadioGroup
+            android:id="@+id/sel_02_appcompat_group"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checkedButton="@+id/sel_02_appcompat_two"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatRadioButton
+                android:id="@+id/sel_02_appcompat_one"
+                style="@style/Widget.Rrmobile.Sel.Bare"
+                android:text="One" />
+
+            <androidx.appcompat.widget.AppCompatRadioButton
+                android:id="@id/sel_02_appcompat_two"
+                style="@style/Widget.Rrmobile.Sel.Bare"
+                android:layout_marginStart="8dp"
+                android:text="Two" />
+        </RadioGroup>
+
+        <androidx.appcompat.widget.AppCompatRadioButton
+            android:id="@+id/sel_02_appcompat_disabled_off"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:layout_marginStart="16dp"
+            android:enabled="false" />
+
+        <androidx.appcompat.widget.AppCompatRadioButton
+            android:id="@+id/sel_02_appcompat_disabled_on"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:checked="true"
+            android:enabled="false" />
+    </LinearLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

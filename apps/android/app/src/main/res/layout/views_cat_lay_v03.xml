@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LAY-V03: the helpers of ConstraintLayout. A helper places or transforms other views and is not
+     their parent. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lay_v03"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="LAY-V03"
+    app:elementTitle="Flow, Layer, Grid, CircularFlow, Placeholder, ReactiveGuide, Constraints, MockView"
+    app:elementNote="The helpers of ConstraintLayout. Each one places or changes views that are its siblings, not its children.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Flow, wrapMode chain: each line is a chain of its own" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/lay_v03_flow_chain"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_chain_1"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Linen"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_chain_2"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Cotton poplin"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_chain_3"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Wool"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_chain_4"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Cashmere blend"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_chain_5"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Silk"
+            app:tone="4" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_chain_6"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Corduroy"
+            app:tone="5" />
+
+        <androidx.constraintlayout.helper.widget.Flow
+            android:id="@+id/lay_v03_flow_chain_helper"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:constraint_referenced_ids="lay_v03_chain_1,lay_v03_chain_2,lay_v03_chain_3,lay_v03_chain_4,lay_v03_chain_5,lay_v03_chain_6"
+            app:flow_horizontalGap="8dp"
+            app:flow_horizontalStyle="spread_inside"
+            app:flow_verticalGap="8dp"
+            app:flow_wrapMode="chain" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Flow, wrapMode aligned: the lines share their columns" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/lay_v03_flow_aligned"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_aligned_1"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Linen"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_aligned_2"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Cotton poplin"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_aligned_3"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Wool"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_aligned_4"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Cashmere blend"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_aligned_5"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Silk"
+            app:tone="4" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_aligned_6"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Corduroy"
+            app:tone="5" />
+
+        <androidx.constraintlayout.helper.widget.Flow
+            android:id="@+id/lay_v03_flow_aligned_helper"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:constraint_referenced_ids="lay_v03_aligned_1,lay_v03_aligned_2,lay_v03_aligned_3,lay_v03_aligned_4,lay_v03_aligned_5,lay_v03_aligned_6"
+            app:flow_horizontalAlign="start"
+            app:flow_horizontalBias="0"
+            app:flow_horizontalGap="8dp"
+            app:flow_horizontalStyle="packed"
+            app:flow_verticalGap="8dp"
+            app:flow_wrapMode="aligned" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Layer: one background behind three views, and one rotation that turns them together" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/lay_v03_layer_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:checked="true"
+        android:text="Turn the layer" />
+
+    <!-- The turned views and the layer's background reach into the padding. -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/lay_v03_layer_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingTop="20dp"
+        android:paddingBottom="20dp">
+
+        <androidx.constraintlayout.helper.widget.Layer
+            android:id="@+id/lay_v03_layer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/views_cat_lay_tertiary"
+            android:padding="8dp"
+            app:constraint_referenced_ids="lay_v03_layer_1,lay_v03_layer_2,lay_v03_layer_3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_layer_1"
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="24dp"
+            android:text="1"
+            app:tone="0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_layer_2"
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:text="2"
+            app:tone="3"
+            app:layout_constraintStart_toEndOf="@id/lay_v03_layer_1"
+            app:layout_constraintTop_toTopOf="@id/lay_v03_layer_1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_layer_3"
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:text="3"
+            app:tone="2"
+            app:layout_constraintStart_toEndOf="@id/lay_v03_layer_2"
+            app:layout_constraintTop_toTopOf="@id/lay_v03_layer_1" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Grid: 3 by 3, and the first view spans two columns" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/lay_v03_grid_layout"
+        android:layout_width="match_parent"
+        android:layout_height="128dp">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_grid_1"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="1: two columns"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_grid_2"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_grid_3"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="3"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_grid_4"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="4"
+            app:tone="3" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_grid_5"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="5"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_grid_6"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="6"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_grid_7"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="7"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_grid_8"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="8"
+            app:tone="3" />
+
+        <androidx.constraintlayout.helper.widget.Grid
+            android:id="@+id/lay_v03_grid"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:constraint_referenced_ids="lay_v03_grid_1,lay_v03_grid_2,lay_v03_grid_3,lay_v03_grid_4,lay_v03_grid_5,lay_v03_grid_6,lay_v03_grid_7,lay_v03_grid_8"
+            app:grid_columns="3"
+            app:grid_horizontalGaps="8dp"
+            app:grid_rows="3"
+            app:grid_spans="0:1x2"
+            app:grid_verticalGaps="8dp" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="CircularFlow: five views on a circle around a sixth" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/lay_v03_circular_layout"
+        android:layout_width="match_parent"
+        android:layout_height="124dp">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_circular_center"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:padding="1dp"
+            android:text="C"
+            app:tone="3"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_circular_1"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:padding="1dp"
+            android:text="1"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_circular_2"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:padding="1dp"
+            android:text="2"
+            app:tone="1" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_circular_3"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:padding="1dp"
+            android:text="3"
+            app:tone="2" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_circular_4"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:padding="1dp"
+            android:text="4"
+            app:tone="0" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_circular_5"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:padding="1dp"
+            android:text="5"
+            app:tone="1" />
+
+        <androidx.constraintlayout.helper.widget.CircularFlow
+            android:id="@+id/lay_v03_circular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:circularflow_angles="0,72,144,216,288"
+            app:circularflow_radiusInDP="44,44,44,44,44"
+            app:circularflow_viewCenter="@id/lay_v03_circular_center"
+            app:constraint_referenced_ids="lay_v03_circular_1,lay_v03_circular_2,lay_v03_circular_3,lay_v03_circular_4,lay_v03_circular_5" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Placeholder: tap A, B or C and it moves to the outlined place. Tap it again and it goes back" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/lay_v03_placeholder_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <!-- The three blocks take their size from their content: a view in a placeholder is laid
+             out at the size it measured itself, and a block with a fixed height would draw its text
+             off centre there. -->
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_place_a"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="56dp"
+            android:minHeight="40dp"
+            android:layout_marginTop="4dp"
+            android:text="A"
+            app:tone="0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_place_b"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="56dp"
+            android:minHeight="40dp"
+            android:layout_marginStart="64dp"
+            android:layout_marginTop="4dp"
+            android:text="B"
+            app:tone="1"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_place_c"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="56dp"
+            android:minHeight="40dp"
+            android:layout_marginStart="128dp"
+            android:layout_marginTop="4dp"
+            android:text="C"
+            app:tone="3"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <View
+            android:id="@+id/lay_v03_place_slot"
+            android:layout_width="64dp"
+            android:layout_height="48dp"
+            android:background="@drawable/views_bg_outlined"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.constraintlayout.widget.Placeholder
+            android:id="@+id/lay_v03_placeholder"
+            android:layout_width="56dp"
+            android:layout_height="40dp"
+            app:layout_constraintBottom_toBottomOf="@id/lay_v03_place_slot"
+            app:layout_constraintEnd_toEndOf="@id/lay_v03_place_slot"
+            app:layout_constraintStart_toStartOf="@id/lay_v03_place_slot"
+            app:layout_constraintTop_toTopOf="@id/lay_v03_place_slot" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        android:id="@+id/lay_v03_placeholder_result"
+        style="@style/Widget.Rrmobile.Result" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="ReactiveGuide: a guideline that follows a shared value. The slider sets the value" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/lay_v03_guide_slider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Position of the guide"
+        android:value="96"
+        android:valueFrom="0"
+        android:valueTo="200" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/lay_v03_guide_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/views_bg_outlined">
+
+        <androidx.constraintlayout.widget.ReactiveGuide
+            android:id="@+id/lay_v03_guide"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_begin="96dp"
+            app:reactiveGuide_animateChange="false"
+            app:reactiveGuide_valueId="@+id/lay_v03_guide_value" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_guide_block"
+            android:layout_width="128dp"
+            android:layout_height="40dp"
+            android:text="After the guide"
+            app:tone="0"
+            app:layout_constraintStart_toEndOf="@id/lay_v03_guide"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="A ConstraintSet read from a Constraints element. The button applies it to the three blocks" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/lay_v03_set_layout"
+        android:layout_width="match_parent"
+        android:layout_height="112dp"
+        android:background="@drawable/views_bg_outlined"
+        android:padding="8dp">
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_set_a"
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:text="A"
+            app:tone="0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_set_b"
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:text="B"
+            app:tone="1"
+            app:layout_constraintStart_toEndOf="@id/lay_v03_set_a"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <io.rrmobile.demo.views.catalog.components.BlockView
+            android:id="@+id/lay_v03_set_c"
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:text="C"
+            app:tone="3"
+            app:layout_constraintStart_toEndOf="@id/lay_v03_set_b"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <Button
+        android:id="@+id/lay_v03_set_apply"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="MockView: a stand-in that draws its own label and diagonals" />
+
+    <androidx.constraintlayout.utils.widget.MockView
+        android:id="@+id/lay_v03_mock"
+        android:layout_width="160dp"
+        android:layout_height="64dp"
+        app:mock_diagonalsColor="?attr/colorOutline"
+        app:mock_label="MockView"
+        app:mock_labelBackgroundColor="?attr/colorPrimary"
+        app:mock_labelColor="?attr/colorOnPrimary" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

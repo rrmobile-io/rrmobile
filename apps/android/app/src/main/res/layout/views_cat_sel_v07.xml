@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-V07: check boxes and radio buttons that do not look like what they are. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_v07"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-V07"
+    app:elementTitle="Compound buttons with their own drawable"
+    app:elementNote="The look of a control says nothing about its kind: each of these is a check box or a radio button.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="A MaterialCheckBox whose button is a heart (android:button)" />
+
+    <CheckBox
+        android:id="@+id/sel_v07_heart"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:button="@drawable/views_cat_sel_heart"
+        android:minHeight="48dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:text="Save to my wishlist"
+        app:buttonIcon="@null"
+        app:buttonTint="@color/views_cat_sel_accent_tint" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="MaterialRadioButtons in the accent color (app:buttonTint)" />
+
+    <RadioGroup
+        android:id="@+id/sel_v07_wrap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checkedButton="@+id/sel_v07_wrap_bag"
+        android:orientation="horizontal">
+
+        <RadioButton
+            android:id="@id/sel_v07_wrap_bag"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:layout_marginEnd="16dp"
+            android:text="Paper bag"
+            app:buttonTint="@color/views_cat_sel_accent_tint" />
+
+        <RadioButton
+            android:id="@+id/sel_v07_wrap_box"
+            style="@style/Widget.Rrmobile.Sel.Bare"
+            android:text="Gift box"
+            app:buttonTint="@color/views_cat_sel_accent_tint" />
+    </RadioGroup>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Check boxes with no box and a state list background: they look like pills" />
+
+    <LinearLayout style="@style/Widget.Rrmobile.Sel.Line">
+
+        <CheckBox
+            android:id="@+id/sel_v07_pill_s"
+            style="@style/Widget.Rrmobile.Sel.Pill"
+            android:text="S" />
+
+        <CheckBox
+            android:id="@+id/sel_v07_pill_m"
+            style="@style/Widget.Rrmobile.Sel.Pill"
+            android:checked="true"
+            android:text="M" />
+
+        <CheckBox
+            android:id="@+id/sel_v07_pill_l"
+            style="@style/Widget.Rrmobile.Sel.Pill"
+            android:text="L" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="A MaterialCheckBox with its box at the end (android:layoutDirection)" />
+
+    <CheckBox
+        android:id="@+id/sel_v07_end"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layoutDirection="@integer/views_cat_sel_opposite_direction"
+        android:text="Email me the receipt"
+        android:textAlignment="viewEnd" />
+
+    <TextView
+        android:id="@+id/sel_v07_state"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Wishlist: no. Wrapping: Paper bag. Sizes: M. Receipt: no" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

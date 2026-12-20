@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GES-06: two fingers zoom, turn and move a card; buttons do the same. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ges_06"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="GES-06"
+    app:elementNote="Two fingers zoom, turn and move the card; one finger moves it. The buttons do the same in a short animation, for when no second finger is at hand."
+    app:elementTitle="Zoom, turn and move">
+
+    <io.rrmobile.demo.views.catalog.gestures.TransformFrame
+        android:id="@+id/ges_06_frame"
+        style="@style/Widget.Rrmobile.Ges.Frame"
+        android:layout_height="240dp">
+
+        <TextView
+            android:id="@+id/ges_06_tile"
+            android:layout_width="160dp"
+            android:layout_height="100dp"
+            android:layout_gravity="center"
+            android:background="@drawable/views_cat_ges_moved"
+            android:backgroundTint="?attr/colorSecondary"
+            android:gravity="center"
+            android:text="Pinch me"
+            android:textColor="?attr/colorOnSecondary" />
+    </io.rrmobile.demo.views.catalog.gestures.TransformFrame>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/ges_06_zoom"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="Zoom" />
+
+        <Button
+            android:id="@+id/ges_06_turn"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="Turn" />
+
+        <Button
+            android:id="@+id/ges_06_reset"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reset" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ges_06_state"
+        style="@style/Widget.Rrmobile.Ges.Result" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

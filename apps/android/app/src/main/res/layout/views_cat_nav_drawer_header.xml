@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The header of every drawer of the section: the shop's made-up name. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nav_drawer_title"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="28dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="28dp"
+    android:paddingBottom="20dp"
+    android:text="Velloro"
+    android:textAlignment="viewStart"
+    android:textAppearance="?attr/textAppearanceTitleMedium" />

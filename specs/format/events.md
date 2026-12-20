@@ -83,20 +83,20 @@ Says which screen is showing, how large the app's window is and where the record
 
 The fields of `rrmobile`:
 
-| Field             | Type   | Required | Meaning                                                              |
-| ----------------- | ------ | -------- | -------------------------------------------------------------------- |
-| `version`         | number | yes      | The [format version](/format/versioning)                             |
-| `platform`        | string | yes      | `android`, `ios`, `flutter` or `react-native`                        |
-| `toolkit`         | string | yes      | The toolkit that was recorded, such as `compose`                     |
-| `sdk`             | string | yes      | The version of the SDK that made the recording                       |
-| `appVersion`      | string | yes      | The app's version, as its users see it                               |
-| `appBuild`        | string | yes      | The app's build number, written as text                              |
-| `osVersion`       | string | yes      | The version of the operating system                                  |
-| `density`         | number | yes      | Screen pixels per point                                              |
-| `layoutDirection` | string | yes      | `ltr` or `rtl`                                                       |
-| `deviceModel`     | string | no       | The model of the device, such as `Pixel 9`                           |
-| `locale`          | string | no       | The user's language, as a BCP 47 tag such as `en-US`                 |
-| `fonts`           | object | no       | The font the device draws each font family with. See [Fonts](#fonts) |
+| Field             | Type   | Required | Meaning                                                                                                            |
+| ----------------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `version`         | number | yes      | The [format version](/format/versioning)                                                                           |
+| `platform`        | string | yes      | `android`, `ios`, `flutter` or `react-native`                                                                      |
+| `toolkit`         | string | yes      | The toolkit that was recorded, such as `compose`. A screen built with two has both, joined by `+`: `compose+views` |
+| `sdk`             | string | yes      | The version of the SDK that made the recording                                                                     |
+| `appVersion`      | string | yes      | The app's version, as its users see it                                                                             |
+| `appBuild`        | string | yes      | The app's build number, written as text                                                                            |
+| `osVersion`       | string | yes      | The version of the operating system                                                                                |
+| `density`         | number | yes      | Screen pixels per point                                                                                            |
+| `layoutDirection` | string | yes      | `ltr` or `rtl`                                                                                                     |
+| `deviceModel`     | string | no       | The model of the device, such as `Pixel 9`                                                                         |
+| `locale`          | string | no       | The user's language, as a BCP 47 tag such as `en-US`                                                               |
+| `fonts`           | object | no       | The font the device draws each font family with. See [Fonts](#fonts)                                               |
 
 1. `deviceModel` is personal data. An SDK MUST leave it out unless the `includePii` [option](/api/options#metadata) is on. `locale` is sent with and without it.
 2. The meta event carries nothing that identifies the user. A user ID is the uploader's business ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)).

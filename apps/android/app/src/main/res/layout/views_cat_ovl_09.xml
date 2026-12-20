@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OVL-09: the Material time picker, which is a dialog fragment. See Pickers.kt. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ovl_09"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="OVL-09"
+    app:elementNote="The dial is drawn with custom graphics: the numbers sit on a circle and a hand points at the chosen one. The keyboard mode is the same time as two typed fields. The button in the dialog's corner switches between them."
+    app:elementTitle="MaterialTimePicker">
+
+    <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
+
+        <Button
+            android:id="@+id/ovl_09_open_dialog"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open the clock, 12-hour" />
+
+        <Button
+            android:id="@+id/ovl_09_open_keyboard"
+            style="@style/Widget.Rrmobile.Ovl.Open"
+            android:text="Open the keyboard, 24-hour" />
+    </com.google.android.flexbox.FlexboxLayout>
+
+    <TextView
+        android:id="@+id/ovl_09_result"
+        style="@style/Widget.Rrmobile.Ovl.Result"
+        android:text="No time picked in a dialog yet" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

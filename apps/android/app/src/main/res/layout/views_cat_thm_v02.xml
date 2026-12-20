@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- THM-V02: the same button, its look from four places. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/thm_v02"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="THM-V02"
+    app:elementNote="A view's look is resolved from its attributes, its style, the theme's default style and the theme, in that order. The line under each button names where its look comes from."
+    app:elementTitle="Where a view's look comes from">
+
+    <Button
+        android:id="@+id/thm_v02_default"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Add to bag" />
+
+    <TextView
+        android:id="@+id/thm_v02_default_source"
+        style="@style/Widget.Rrmobile.Thm.Readout"
+        android:paddingTop="0dp"
+        android:text="The theme's default style: ?attr/materialButtonStyle" />
+
+    <Button
+        android:id="@+id/thm_v02_style"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Add to bag" />
+
+    <TextView
+        android:id="@+id/thm_v02_style_source"
+        style="@style/Widget.Rrmobile.Thm.Readout"
+        android:paddingTop="0dp"
+        android:text="A style attribute: @style/Widget.Material3.Button.OutlinedButton" />
+
+    <Button
+        android:id="@+id/thm_v02_attribute"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Add to bag"
+        app:strokeColor="?attr/colorTertiary" />
+
+    <TextView
+        android:id="@+id/thm_v02_attribute_source"
+        style="@style/Widget.Rrmobile.Thm.Readout"
+        android:paddingTop="0dp"
+        android:text="The same style, with app:strokeColor set over it" />
+
+    <Button
+        android:id="@+id/thm_v02_overlay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Add to bag"
+        android:theme="@style/ThemeOverlay.Rrmobile.Thm.Tertiary" />
+
+    <TextView
+        android:id="@+id/thm_v02_overlay_source"
+        style="@style/Widget.Rrmobile.Thm.Readout"
+        android:paddingTop="0dp"
+        android:text="The theme's default style, under a theme overlay (android:theme) that swaps the primary colors" />
+</io.rrmobile.demo.views.catalog.components.ElementView>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-20: pages in a frame, each a fragment. The chips pick the transition between them. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_20"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="NAV-20"
+    app:elementNote="Open a few pages, then go back with the Back button or with the system's back gesture. On Android 14 and later a slow drag in from the screen edge moves the page with the finger before it lets go: predictive back."
+    app:elementTitle="Fragment transitions">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Caption"
+        android:text="Transition" />
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/nav_20_transition"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_20_transition_none"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="None" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_20_transition_slide"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Slide" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_20_transition_fade"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Fade" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_20_transition_shared_axis"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Shared axis" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/nav_20_transition_fade_through"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Fade through" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <io.rrmobile.demo.views.catalog.components.DemoFrameLayout
+        android:id="@+id/nav_20_frame"
+        android:layout_width="@dimen/views_cat_nav_20_width"
+        android:layout_height="240dp"
+        android:layout_marginTop="8dp">
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/nav_20_host"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
+</io.rrmobile.demo.views.catalog.components.ElementView>

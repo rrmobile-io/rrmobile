@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SEL-V04: Spinner. The chosen row is a child view of the spinner; the list opens in a popup window or in a dialog. The disabled one is disabled in code: a Spinner does not read android:enabled. -->
+<io.rrmobile.demo.views.catalog.components.ElementView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sel_v04"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:elementId="SEL-V04"
+    app:elementTitle="Spinner, AppCompatSpinner"
+    app:elementNote="A picker. The chosen row is a view inside the spinner; the list is a popup window or a dialog.">
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;Spinner&gt;, which the inflater makes an AppCompatSpinner. The list drops down (spinnerMode dropdown)" />
+
+    <Spinner
+        android:id="@+id/sel_v04_dropdown"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Size"
+        android:entries="@array/views_cat_sel_sizes"
+        android:spinnerMode="dropdown"
+        android:minHeight="48dp" />
+
+    <TextView
+        android:id="@+id/sel_v04_dropdown_selected"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Selected: Medium" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="The list opens in a dialog, with a prompt (spinnerMode dialog)" />
+
+    <Spinner
+        android:id="@+id/sel_v04_dialog"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Color"
+        android:entries="@array/views_cat_sel_colors"
+        android:prompt="@string/views_cat_sel_color_prompt"
+        android:spinnerMode="dialog"
+        android:minHeight="48dp" />
+
+    <TextView
+        android:id="@+id/sel_v04_dialog_selected"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Selected: Sand" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="A row layout of the app, with an icon" />
+
+    <Spinner
+        android:id="@+id/sel_v04_icons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Delivery"
+        android:spinnerMode="dropdown"
+        android:minHeight="48dp" />
+
+    <TextView
+        android:id="@+id/sel_v04_icons_selected"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Selected: Standard delivery" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Disabled" />
+
+    <Spinner
+        android:id="@+id/sel_v04_disabled"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:entries="@array/views_cat_sel_sizes"
+        android:minHeight="48dp" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="Widget.AppCompat.Spinner.Underlined" />
+
+    <Spinner
+        android:id="@+id/sel_v04_underlined"
+        style="@style/Widget.AppCompat.Spinner.Underlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="Color, underlined"
+        android:entries="@array/views_cat_sel_colors"
+        android:minHeight="48dp" />
+
+    <TextView
+        android:id="@+id/sel_v04_underlined_selected"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Selected: Black" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;android.widget.Spinner&gt;, the platform's class. The list drops down" />
+
+    <android.widget.Spinner
+        android:id="@+id/sel_v04_platform"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Size, platform spinner"
+        android:entries="@array/views_cat_sel_sizes"
+        android:spinnerMode="dropdown"
+        android:minHeight="48dp" />
+
+    <TextView
+        android:id="@+id/sel_v04_platform_selected"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Selected: Small" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="The platform's class. The list opens in a dialog" />
+
+    <android.widget.Spinner
+        android:id="@+id/sel_v04_platform_dialog"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Color, platform spinner"
+        android:entries="@array/views_cat_sel_colors"
+        android:prompt="@string/views_cat_sel_color_prompt"
+        android:spinnerMode="dialog"
+        android:minHeight="48dp" />
+
+    <TextView
+        android:id="@+id/sel_v04_platform_dialog_selected"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Selected: Olive" />
+
+    <TextView
+        style="@style/Widget.Rrmobile.Sel.Caption"
+        android:text="&lt;androidx.appcompat.widget.AppCompatSpinner&gt;" />
+
+    <androidx.appcompat.widget.AppCompatSpinner
+        android:id="@+id/sel_v04_appcompat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Size, AppCompat spinner"
+        android:entries="@array/views_cat_sel_sizes"
+        android:minHeight="48dp" />
+
+    <TextView
+        android:id="@+id/sel_v04_appcompat_selected"
+        style="@style/Widget.Rrmobile.Sel.Result"
+        android:text="Selected: Large" />
+</io.rrmobile.demo.views.catalog.components.ElementView>
