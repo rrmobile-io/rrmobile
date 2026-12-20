@@ -8,7 +8,7 @@ Example apps for trying and testing the SDKs. Each app is a small, real app on o
 | -------------- | -------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `android`      | Android, Jetpack Compose and Android Views (XML layouts) | `sdks/android`      | A catalog of every element plus a realistic shop flow, each built with Compose and with Views. Its release build is shrunk by R8. |
 | `ios`          | iOS, SwiftUI and UIKit                                   | `sdks/ios`          | The same shop and catalog as `android`, each built with SwiftUI and with UIKit.                                                   |
-| `react-native` | React Native, bare (Community CLI)                       | `sdks/react-native` | The shop and all 16 catalog sections, checked on Android; iOS builds but has not been run yet.                                    |
+| `react-native` | React Native, bare (Community CLI)                       | `sdks/react-native` | The shop and all 16 catalog sections, checked on Android and iOS.                                                                 |
 | `flutter`      | Flutter                                                  | `sdks/flutter`      |                                                                                                                                   |
 
 ## Services

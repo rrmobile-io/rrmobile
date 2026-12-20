@@ -7,10 +7,17 @@ import { RootNavigator } from './navigation/RootNavigator';
 import { Recording } from './sdk/Recording';
 import { SettingsProvider, useSettings } from './settings/Settings';
 
-// @gorhom/bottom-sheet passes dependency arrays to Reanimated's hooks, which Reanimated 4 warns
-// about many times a second. The warning is the library's, not the app's, and its banner covers
-// the bottom of every screen in a debug build.
-LogBox.ignoreLogs(['[Reanimated] Dependencies should only be used on the web']);
+// Warnings the app expects, hidden so their banner does not cover the bottom of the screen in a
+// debug build:
+// - @gorhom/bottom-sheet passes dependency arrays to Reanimated's hooks, which Reanimated 4
+//   warns about many times a second. The warning is the library's, not the app's.
+// - Catalog rows show deprecated components on purpose: InputAccessoryView (INP-52) and
+//   ImageBackground.
+LogBox.ignoreLogs([
+  '[Reanimated] Dependencies should only be used on the web',
+  'InputAccessoryView is deprecated',
+  'ImageBackground is deprecated',
+]);
 
 export default function App() {
   useEffect(() => {

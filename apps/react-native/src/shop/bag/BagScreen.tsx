@@ -164,41 +164,46 @@ export function BagScreen({ navigation }: TabScreenProps<'Bag'>) {
           </View>
         }
       />
-      {/* The bar above the tabs, with the snackbar right above it. */}
-      <View
-        style={[
-          styles.bar,
-          {
-            backgroundColor: colors.surfaceContainerLow,
-            borderTopColor: colors.outlineVariant,
-          },
-        ]}
-      >
+      {/* The bar above the tabs, with the snackbar right above it. The snackbar is a sibling of
+          the bar, after it, so that 100% is the whole bar and the bar never draws over it. */}
+      <View>
+        <View
+          style={[
+            styles.bar,
+            {
+              backgroundColor: colors.surfaceContainerLow,
+              borderTopColor: colors.outlineVariant,
+            },
+          ]}
+        >
+          <View style={styles.barTotal}>
+            <Text
+              style={[type.labelMedium, { color: colors.onSurfaceVariant }]}
+            >
+              Total
+            </Text>
+            <Text
+              testID="SHP-08-bar-total"
+              style={[
+                type.titleLarge,
+                styles.tabular,
+                { color: colors.onSurface },
+              ]}
+            >
+              {formatPrice(totals.total)}
+            </Text>
+          </View>
+          <PrimaryButton
+            testID="SHP-08-checkout"
+            title="Check out"
+            icon="lock-closed-outline"
+            onPress={() => navigation.push('Checkout')}
+            style={styles.checkout}
+          />
+        </View>
         <View style={styles.snackbarSlot} pointerEvents="box-none">
           {snackbarView}
         </View>
-        <View style={styles.barTotal}>
-          <Text style={[type.labelMedium, { color: colors.onSurfaceVariant }]}>
-            Total
-          </Text>
-          <Text
-            testID="SHP-08-bar-total"
-            style={[
-              type.titleLarge,
-              styles.tabular,
-              { color: colors.onSurface },
-            ]}
-          >
-            {formatPrice(totals.total)}
-          </Text>
-        </View>
-        <PrimaryButton
-          testID="SHP-08-checkout"
-          title="Check out"
-          icon="lock-closed-outline"
-          onPress={() => navigation.push('Checkout')}
-          style={styles.checkout}
-        />
       </View>
     </View>
   );

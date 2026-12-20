@@ -386,51 +386,57 @@ export function ProductDetailsScreen({
       </ScrollView>
 
       {/* A bar of the screen's own, fixed at the bottom above the safe area (NAV-05). */}
-      <View
-        testID="SHP-07-bottom-bar"
-        style={[
-          styles.bottomBar,
-          {
-            paddingBottom: 10 + insets.bottom,
-            backgroundColor: colors.surfaceContainerLow,
-            borderTopColor: colors.outlineVariant,
-          },
-        ]}
-      >
-        {/* The snackbar sits right above the bar, so the page does not move for it. */}
+      <View>
+        <View
+          testID="SHP-07-bottom-bar"
+          style={[
+            styles.bottomBar,
+            {
+              paddingBottom: 10 + insets.bottom,
+              backgroundColor: colors.surfaceContainerLow,
+              borderTopColor: colors.outlineVariant,
+            },
+          ]}
+        >
+          <View style={styles.barTotal}>
+            <Text
+              style={[type.labelMedium, { color: colors.onSurfaceVariant }]}
+            >
+              Total
+            </Text>
+            <Text
+              style={[
+                type.titleLarge,
+                styles.tabular,
+                { color: colors.onSurface },
+              ]}
+            >
+              {formatPrice(product.price * quantity)}
+            </Text>
+          </View>
+          <Pressable
+            testID="SHP-07-add"
+            accessibilityRole="button"
+            accessibilityLabel="Add to bag"
+            onPress={addToBag}
+            style={({ pressed }) => [
+              styles.addButton,
+              { backgroundColor: colors.primary },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Ionicons name="bag-outline" size={18} color={colors.onPrimary} />
+            <Text style={[type.labelLarge, { color: colors.onPrimary }]}>
+              Add to bag
+            </Text>
+          </Pressable>
+        </View>
+        {/* The snackbar sits right above the bar, so the page does not move for it. It is a
+          sibling of the bar, after it, so that 100% is the whole bar, its padding included, and
+          the bar's button never draws over it. */}
         <View style={styles.snackbarSlot} pointerEvents="box-none">
           <ShopSnackbar notice={snackbar.notice} onClear={snackbar.clear} />
         </View>
-        <View style={styles.barTotal}>
-          <Text style={[type.labelMedium, { color: colors.onSurfaceVariant }]}>
-            Total
-          </Text>
-          <Text
-            style={[
-              type.titleLarge,
-              styles.tabular,
-              { color: colors.onSurface },
-            ]}
-          >
-            {formatPrice(product.price * quantity)}
-          </Text>
-        </View>
-        <Pressable
-          testID="SHP-07-add"
-          accessibilityRole="button"
-          accessibilityLabel="Add to bag"
-          onPress={addToBag}
-          style={({ pressed }) => [
-            styles.addButton,
-            { backgroundColor: colors.primary },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Ionicons name="bag-outline" size={18} color={colors.onPrimary} />
-          <Text style={[type.labelLarge, { color: colors.onPrimary }]}>
-            Add to bag
-          </Text>
-        </Pressable>
       </View>
     </View>
   );
