@@ -7,7 +7,7 @@ platforms: [ios]
 
 # UIKit
 
-A replay shows the screens an iOS app builds with UIKit, in code or in storyboards. A screen that mixes UIKit and SwiftUI replays as one screen. The app adds nothing for it: the same recorder records both. Its rules are in its spec, `specs/feature-specs/008-uikit.md`.
+A replay shows the screens an iOS app builds with UIKit, in code or in storyboards. A screen that mixes UIKit and SwiftUI replays as one screen. The app adds nothing for it: the same recorder records both. Its rules are in its spec, `specs/feature-specs/009-uikit.md`.
 
 ## How it works
 

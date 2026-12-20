@@ -3,7 +3,7 @@ import UIKit
 import XCTest
 @testable import RRMobileRecorder
 
-/// An app's own UIKit screens (specs/feature-specs/008-uikit.md): markers and identifiers on UIKit
+/// An app's own UIKit screens (specs/feature-specs/009-uikit.md): markers and identifiers on UIKit
 /// views, the layers an app adds, what a view draws in `draw(_:)`, and the toolkit of a screen.
 @MainActor
 final class UIKitTests: XCTestCase {

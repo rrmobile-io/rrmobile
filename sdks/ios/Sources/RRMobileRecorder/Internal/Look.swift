@@ -90,11 +90,11 @@ enum Look {
         // A layer for video or for the camera makes the view a placeholder.
         hasher.combine(layer.sublayers?.count ?? 0)
         if let identifier = view.accessibilityIdentifier { hasher.combine(identifier) }
-        // The markers of a UIKit view, and the layers the app gave it (specs/feature-specs/008-uikit.md).
+        // The markers of a UIKit view, and the layers the app gave it (specs/feature-specs/009-uikit.md).
         if let words = view.rrClass { hasher.combine(words) }
         if let picture = view as? UIImageView, let url = UIKitMarkers.imageUrl(of: picture) { hasher.combine(url) }
         if let mask = layer.mask { addLayer(mask, to: &hasher) }
-        // A label as a mask is not in the view tree (specs/feature-specs/008-uikit.md, rule 15).
+        // A label as a mask is not in the view tree (specs/feature-specs/009-uikit.md, rule 15).
         if let label = layer.mask?.delegate as? UILabel {
             hasher.combine(label.attributedText)
             hasher.combine(label.font)
@@ -135,7 +135,7 @@ enum Look {
             } else {
                 hasher.combine(text.attributedText)
                 hasher.combine(text.textContainer.maximumNumberOfLines)
-                // Where the text lies in the view (specs/feature-specs/008-uikit.md, rules 26 to 28).
+                // Where the text lies in the view (specs/feature-specs/009-uikit.md, rules 26 to 28).
                 let container = text.textContainer
                 for edge in [text.textContainerInset.top, text.textContainerInset.left, text.textContainerInset.bottom, text.textContainerInset.right] {
                     hasher.combine(edge)

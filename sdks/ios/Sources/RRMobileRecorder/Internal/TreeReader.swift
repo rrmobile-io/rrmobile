@@ -33,7 +33,7 @@ final class TreeReader {
         /// Inside a wheel: its rows are read where they are on the screen, and fade as the wheel fades them.
         var wheel: UIPickerView?
         /// Inside one of UIKit's controls, pickers or bars, and not in a view of the app's inside it: a
-        /// plain view there is UIKit's, and so are its layers (specs/feature-specs/008-uikit.md, rule 12).
+        /// plain view there is UIKit's, and so are its layers (specs/feature-specs/009-uikit.md, rule 12).
         var insideUIKitPart = false
         /// Inside effects of SwiftUI's that change the color of what is drawn in them, from the outside in.
         var filters: [DrawnText.Filter] = []
@@ -53,7 +53,7 @@ final class TreeReader {
     /// Whether the hosting view that is being read is in the dark appearance.
     private var dark = false
     /// The hosting views of the app's SwiftUI that the last reading met: the meta event's toolkit
-    /// (specs/feature-specs/008-uikit.md, rule 22). Held weakly, so a screen that has gone is not kept.
+    /// (specs/feature-specs/009-uikit.md, rule 22). Held weakly, so a screen that has gone is not kept.
     private let swiftUIHosts = NSHashTable<UIView>.weakObjects()
 
     /// Whether the last reading met a hosting view of the app's SwiftUI.
@@ -149,7 +149,7 @@ final class TreeReader {
             context.insideUIKitPart = true
         }
 
-        // The markers of a UIKit view are words on the view itself (specs/feature-specs/008-uikit.md, rules 5 to 8).
+        // The markers of a UIKit view are words on the view itself (specs/feature-specs/009-uikit.md, rules 5 to 8).
         let words = UIKitMarkers.words(of: view)
         if words.contains(.block) {
             node.type = .placeholder
@@ -387,7 +387,7 @@ final class TreeReader {
             if template, context.mask != true, let mask = image.cgImage, let tint = Colors.hex(color, in: traits) {
                 node.src = picture(mask: mask, tint: color.resolvedColor(with: traits).cgColor, tintHex: tint, box: size)
             } else if !template, let url = UIKitMarkers.imageUrl(of: imageView), let address = TreeReader.networkAddress(url) {
-                // The image URL marker of a UIKit image view (specs/feature-specs/008-uikit.md, rule 11).
+                // The image URL marker of a UIKit image view (specs/feature-specs/009-uikit.md, rule 11).
                 node.src = address
                 node.hasNetworkSrc = true
             }
@@ -410,11 +410,11 @@ final class TreeReader {
             node.children = items
         } else {
             // A view of its own: what its layer draws, its drawing in code, and the layers the app added
-            // among its subviews (specs/feature-specs/008-uikit.md, rules 12 to 21).
+            // among its subviews (specs/feature-specs/009-uikit.md, rules 12 to 21).
             try ownLayer(of: view, node: node, context: context)
             if node.children.isEmpty, let mask = view.layer.mask, TreeReader.holdsNothing(view.layer),
                let letters = letters(of: mask, filling: node, box: view.bounds, context: context, traits: context.appearance ?? view.traitCollection) {
-                // A view cut to the letters of a text (specs/feature-specs/008-uikit.md, rule 15).
+                // A view cut to the letters of a text (specs/feature-specs/009-uikit.md, rule 15).
                 node.children = [letters]
             } else {
                 node.children += try children(of: view, context: context, layers: Layers.isApps(view) && !context.insideUIKitPart)
@@ -425,7 +425,7 @@ final class TreeReader {
 
     /// A text view that shows text is a view that scrolls. Its text lies inside the insets of its text
     /// container, and the views the app put in the text view lie over the text
-    /// (specs/feature-specs/008-uikit.md, rules 26 to 29).
+    /// (specs/feature-specs/009-uikit.md, rules 26 to 29).
     private func shownText(of textView: UITextView, string full: NSAttributedString, node: Node, context: Context) throws -> Node {
         let inset = textView.adjustedContentInset
         let content = CGPoint(x: inset.left, y: inset.top)
@@ -590,7 +590,7 @@ final class TreeReader {
 
     /// What a view's own layer draws, when its class is one the app chose (`layerClass`), and a
     /// placeholder for what the view draws in code. They lie behind the view's subviews
-    /// (specs/feature-specs/008-uikit.md, rules 14, 18 and 19).
+    /// (specs/feature-specs/009-uikit.md, rules 14, 18 and 19).
     private func ownLayer(of view: UIView, node: Node, context: Context) throws {
         let layer = view.layer
         let traits = context.appearance ?? view.traitCollection
@@ -633,7 +633,7 @@ final class TreeReader {
     }
 
     /// The subviews of a view and the layers the app added among them, in the order Core Animation
-    /// draws them (specs/feature-specs/008-uikit.md, rules 3 and 12).
+    /// draws them (specs/feature-specs/009-uikit.md, rules 3 and 12).
     private func childrenAndLayers(of view: UIView, sublayers: [CALayer], context: Context) throws -> [Node] {
         var nodes: [Node] = []
         let bounds = view.bounds.origin
@@ -1405,7 +1405,7 @@ final class TreeReader {
         }
         if view.alpha < 1 { node.style.opacity = Double(view.alpha) }
         if view.clipsToBounds { node.style.clip = true }
-        // A view cut by a mask (specs/feature-specs/008-uikit.md, rule 15).
+        // A view cut by a mask (specs/feature-specs/009-uikit.md, rule 15).
         clip(by: layer.mask, size: view.bounds.size, into: node)
         if layer.shadowOpacity > 0, let color = layer.shadowColor, let hex = Colors.hex(color, opacity: CGFloat(layer.shadowOpacity)),
            Colors.alpha(of: hex) > 0 {

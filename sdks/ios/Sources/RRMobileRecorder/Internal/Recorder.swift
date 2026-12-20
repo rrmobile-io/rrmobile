@@ -334,7 +334,7 @@ final class Recorder: @unchecked Sendable {
         recording.emittedName = name
         recording.size = key.bounds.size
         recording.signature = signature
-        // The toolkit of the screen in front (specs/feature-specs/008-uikit.md, rule 22): a screen
+        // The toolkit of the screen in front (specs/feature-specs/009-uikit.md, rule 22): a screen
         // that is leaving, such as a SwiftUI screen popped off a UIKit one, does not count.
         let front = Recorder.frontController(in: key)?.viewIfLoaded
         let toolkit = recording.reader.sawSwiftUI(inside: front) ? "swiftui" : "uikit"

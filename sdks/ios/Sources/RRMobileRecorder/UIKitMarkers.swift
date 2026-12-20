@@ -2,7 +2,7 @@ import ObjectiveC
 import UIKit
 
 /// The privacy markers, the identifier and the image URL marker of a UIKit view
-/// (specs/feature-specs/008-uikit.md, rules 5 to 11).
+/// (specs/feature-specs/009-uikit.md, rules 5 to 11).
 ///
 /// A marker is a word of rrweb's on the view: `rr-block`, `rr-ignore`, `rr-mask` or `rr-unmask`. The
 /// methods and Interface Builder's field set the same words.

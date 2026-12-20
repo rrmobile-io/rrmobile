@@ -432,7 +432,7 @@ The UIKit views that SwiftUI puts on the screen, and the views inside them, are 
 
 ### UIKit screens
 
-An app's own UIKit screens, made in code, in storyboards or in XIBs, are recorded by the rules above for UIKit views and by the rules below. [UIKit](/features/008-uikit) is their page for developers.
+An app's own UIKit screens, made in code, in storyboards or in XIBs, are recorded by the rules above for UIKit views and by the rules below. [UIKit](/features/009-uikit) is their page for developers.
 
 #### One tree
 

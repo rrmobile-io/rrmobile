@@ -4,7 +4,7 @@ import QuartzCore
 import UIKit
 
 /// What a layer is to the reader: the layers an app adds to its views, and what a view or a layer draws
-/// in code (specs/feature-specs/008-uikit.md, rules 12 to 21). Main thread only.
+/// in code (specs/feature-specs/009-uikit.md, rules 12 to 21). Main thread only.
 enum Layers {
     enum Kind: Equatable {
         /// A layer that is recorded as a view, with its sublayers as children.
@@ -313,7 +313,7 @@ extension TreeReader {
     }
 
     /// A mask cuts what it masks at its box, and rounds the corners where the mask has round ones
-    /// (specs/feature-specs/008-uikit.md, rule 15).
+    /// (specs/feature-specs/009-uikit.md, rule 15).
     func clip(by mask: CALayer?, size: CGSize, into node: Node) {
         guard let mask else { return }
         node.style.clip = true
@@ -324,7 +324,7 @@ extension TreeReader {
 
     /// A mask that is a text, a label's or a text layer's, cuts what it masks to the text's letters.
     /// A view or a layer that shows only a fill, one color or an axial or radial gradient, is recorded
-    /// as that text, filled with the color or the gradient (specs/feature-specs/008-uikit.md, rule 15).
+    /// as that text, filled with the color or the gradient (specs/feature-specs/009-uikit.md, rule 15).
     /// Returns the text, and leaves the node only what does not show through the letters: its opacity,
     /// its transform and its blur. Nil for any other mask or fill, which clips at the box.
     func letters(of mask: CALayer, filling node: Node, box: CGRect, context: Context, traits: UITraitCollection) -> Node? {
