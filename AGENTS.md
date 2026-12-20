@@ -60,7 +60,7 @@ specs/          source of truth, and the source of the docs site (VitePress)
   conformance/              shared test scenarios
 sdks/           android/  ios/  flutter/  react-native/  and converter/ (wireframe format -> rrweb events)
 apps/           example apps for testing the SDKs, one folder per platform or <platform>-<variant>, plus collector-service/ and website/
-.agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/security-review checks every commit, skills/rrweb-sync follows rrweb releases, skills/catalog-audit compares the Android app's catalog with its replay
+.agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/security-review checks every commit, skills/rrweb-sync follows rrweb releases, skills/catalog-audit compares the Android app's catalog with its replay, skills/ios-catalog-audit compares every row of the iOS app's catalog with its replay
 .githooks/      local git hooks that format Markdown and run the repo check: pre-commit, post-commit, pre-push
 .github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, the rrweb check once a week, deploys the website, publishes the Android SDK on an android-v tag, tests the iOS SDK, builds its XCFrameworks for a GitHub release on a plain version tag, and stages the converter on npm on a converter-v tag
 ```

@@ -116,6 +116,8 @@ To see a recording:
 2. Start the app in a simulator, which reaches the service at `localhost`, and use it.
 3. Open `http://localhost:4100` and pick the recording.
 
+To compare every row of the catalog with its replay, on both sides and in light, dark and right-to-left, follow [`ios-catalog-audit`](../../.agents/skills/ios-catalog-audit/SKILL.md).
+
 Without the collector service the app works as before: the uploader keeps up to 10 MB of events in memory, writes a warning to the unified log under the subsystem `rrmobile`, and drops what does not fit.
 
 A phone does not reach the development machine at `localhost`. Give the app the machine's address on the local network with one line in `Secrets.xcconfig`, written with `/$()/` because two slashes start a comment in that file:
