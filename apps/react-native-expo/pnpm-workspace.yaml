@@ -1,0 +1,8 @@
+# The Expo example app is a pnpm project of its own, apart from the repo's workspace, like
+# apps/react-native: React Native's and Expo's tools find native code in node_modules by plain
+# paths, so its packages are hoisted.
+nodeLinker: hoisted
+
+# Supply chain: pnpm installs no version published less than a day (1440 minutes) ago, as in the
+# repo's own pnpm-workspace.yaml.
+minimumReleaseAge: 1440

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's colors for its native screens (catalog rows PLC-09 and NAV-21), the same values as
+     src/theme/colors.ts. values-night has the dark ones. -->
+<resources>
+    <color name="rr_background">#FAF7F2</color>
+    <color name="rr_on_surface">#121212</color>
+    <color name="rr_on_surface_variant">#55504A</color>
+    <color name="rr_primary">#121212</color>
+    <color name="rr_on_primary">#FFFFFF</color>
+    <color name="rr_outline">#8A847C</color>
+    <color name="rr_outline_variant">#D6D0C7</color>
+</resources>

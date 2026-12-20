@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "rrmobile Expo",
+    "slug": "rrmobile-react-native-expo",
+    "version": "1.0.0",
+    "scheme": "rrmobiledemoexpo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "io.rrmobile.demo.reactnative.expo",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "The search by photo and one catalog row show the camera's picture. No picture is taken or saved."
+      },
+      "deploymentTarget": "17.0"
+    },
+    "android": {
+      "package": "io.rrmobile.demo.reactnative.expo",
+      "predictiveBackGestureEnabled": false,
+      "permissions": ["android.permission.CAMERA"]
+    },
+    "plugins": [
+      [
+        "expo-dev-client",
+        {
+          "toolsButton": false,
+          "skipOnboarding": true,
+          "showMenuAtLaunch": false
+        }
+      ],
+      "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-video",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "The search by photo and one catalog row show the camera's picture. No picture is taken or saved.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": ["arm64-v8a"]
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
