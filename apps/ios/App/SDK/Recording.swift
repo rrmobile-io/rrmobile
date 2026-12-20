@@ -301,14 +301,20 @@ extension UIView {
     /// Gives a UIKit view the identifier that the recording carries, and that UI tests find it by:
     /// its accessibility identifier.
     func recordingIdentifier(_ identifier: String) {
-        accessibilityIdentifier = identifier
+        rrIdentifier(identifier)
     }
 
-    /// Will tell the recorder the address a network picture in this image view was loaded from.
-    /// The iOS SDK has no UIKit form of the image URL marker yet, so this marks nothing.
-    func recordingImageURL(_ url: URL?) {}
+    /// Tells the recorder the address a network picture in this image view was loaded from. The
+    /// recorder never reads pixels. On any other view it marks nothing.
+    func recordingImageURL(_ url: URL?) {
+        (self as? UIImageView)?.rrImageUrl(url)
+    }
 
-    /// Will put the SDK's marker on a UIKit view. The iOS SDK has no UIKit markers yet, so this
-    /// marks nothing. The UIKit side's marker rows (SDK-02, SDK-03) call it already.
-    func recordingMarker(_ marker: RecordingMarker) {}
+    /// Puts the SDK's marker on a UIKit view, in place of the one it had. The same words can be set
+    /// in a storyboard, in the view's Rr Class field (SDK-U01).
+    func recordingMarker(_ marker: RecordingMarker) {
+        rrMask(marker == .mask)
+        rrUnmask(marker == .unmask)
+        rrBlock(marker == .block)
+    }
 }

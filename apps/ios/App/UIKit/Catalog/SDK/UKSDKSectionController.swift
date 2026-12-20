@@ -5,13 +5,12 @@ import UIKit
 /// event log; the export of a recording; and a stress test.
 ///
 /// Rows SDK-01 to SDK-07 mirror the SwiftUI section's rows, and call `Recording` as they do:
-/// it is the one file that talks to the SDK. SDK-U01, markers set in a storyboard, waits for the
-/// SDK's UIKit markers. Until then `recordingMarker(_:)` on a UIKit view marks nothing, so the
-/// markers of SDK-02, SDK-03 and SDK-05 are in place but have no effect yet.
+/// it is the one file that talks to the SDK. SDK-U01 is UIKit's own: markers set in a storyboard,
+/// in each view's Rr Class field.
 final class UKSDKSectionController: UKSectionController, UKCatalogSection {
     static let code = "SDK"
     static let title = "SDK controls"
-    static let elementCount = 7
+    static let elementCount = 8
     static let built = true
 
     static var demos: [String: () -> UIViewController] {
@@ -33,6 +32,7 @@ final class UKSDKSectionController: UKSectionController, UKCatalogSection {
         add(eventLogRow())
         add(exportRow())
         add(stressRow())
+        add(storyboardMarkersRow())
     }
 
     // MARK: - SDK-01
@@ -77,7 +77,7 @@ final class UKSDKSectionController: UKSectionController, UKCatalogSection {
         let row = UKElementRow(
             id: "SDK-02",
             title: "Mask this view, unmask this view",
-            note: "A marker tells the recorder what to do with one view and everything in it: Mask hides its text and what is typed, Unmask records both as they are. On UIKit views the markers mark nothing yet: the SDK has no UIKit markers."
+            note: "A marker tells the recorder what to do with one view and everything in it: Mask hides its text and what is typed, Unmask records both as they are."
         )
         let markers: [RecordingMarker] = [.none, .mask, .unmask]
         let picker = UISegmentedControl(items: markers.map(\.rawValue))
