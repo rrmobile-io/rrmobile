@@ -972,6 +972,21 @@ final class ControlLookTests: XCTestCase {
         XCTAssertTrue(texts.allSatisfy(\.masked))
     }
 
+    func testAMaskedTokenKeepsNoPictureOfItsText() {
+        // Masked as a value, the token's U+FFFC becomes a star like every other character.
+        let token = Node(id: 2, type: .text, frame: CGRect(x: 0, y: 0, width: 80, height: 20))
+        token.text = "Plant\u{FFFC}"
+        token.inputKind = .search
+        let picture = Node(id: 3, type: .image, frame: CGRect(x: 0, y: 0, width: 12, height: 12))
+        picture.src = "data:image/png;base64,AAAA"
+        token.inline = [InlineBox(offset: 5, size: CGSize(width: 12, height: 12), verticalAlign: nil, children: [picture])]
+
+        Privacy(options: RecordOptions()).apply(to: token)
+        XCTAssertEqual(token.text, "******")
+        XCTAssertTrue(token.masked)
+        XCTAssertNil(token.inline)
+    }
+
     func testTheTokensFollowTheInputsOptionsAndFunction() throws {
         let field = tokens()
         show(field)

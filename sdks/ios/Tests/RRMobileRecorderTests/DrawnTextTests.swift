@@ -116,8 +116,10 @@ final class DrawnTextTests: XCTestCase {
         XCTAssertEqual(node.lineBreaks, [])
         XCTAssertEqual(node.style.textAlign, "left")
         XCTAssertEqual(node.style.fontWeight, 600)
-        XCTAssertEqual(node.spans?.count, 2)
-        XCTAssertEqual(node.spans?.first?.style.fontFamily, "monospace")
+        // The runs are not spaced alike, and a span cannot take spacing away: no run's spacing is the text's
+        // (specs/format/wireframes.md#spans, rule 3).
+        XCTAssertNil(node.style.letterSpacing)
+        XCTAssertEqual(node.spans?.first(where: { $0.start == 5 })?.style.fontFamily, "monospace")
     }
 
     func testLetterSpacingIsTheDistanceTheGlyphsAreMovedApart() throws {

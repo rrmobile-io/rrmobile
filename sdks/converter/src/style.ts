@@ -2,12 +2,15 @@
 // Every value is checked before it is written, so a recording cannot put
 // CSS of its own into the replay.
 
-import type { Gradient, Shadow, Wireframe, WireframeStyle } from './types.ts'
+import type { Gradient, Shadow, TextStroke, Wireframe, WireframeStyle } from './types.ts'
 
 const COLOR = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i
 const GENERIC_FONTS = new Set(['sans-serif', 'serif', 'monospace', 'cursive'])
 const TEXT_ALIGN = new Set(['left', 'center', 'right', 'justify'])
 const TEXT_DECORATION = new Set(['underline', 'line-through'])
+// `solid` is how CSS draws the lines when it is not told otherwise.
+const TEXT_DECORATION_STYLE = new Set(['double', 'dotted', 'dashed', 'wavy'])
+const FONT_VARIANT = new Set(['small-caps', 'all-small-caps'])
 
 export const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value)
@@ -237,14 +240,25 @@ export function surfaceDeclarations(wireframe: Wireframe, scrolls: boolean): str
   return out
 }
 
-/** The style properties of text and inputs. Also used for a span, which may add a background. */
+/** An outline along the edge of every letter, as `-webkit-text-stroke` writes it. */
+function textStrokeCss(stroke: unknown): string | null {
+  if (!stroke || typeof stroke !== 'object') return null
+  const { width, color: strokeColor } = stroke as TextStroke
+  const written = color(strokeColor)
+  return written && isNumber(width) && width > 0 ? `${px(width)} ${written}` : null
+}
+
 /**
+ * The style properties of text and inputs.
+ *
+ * @param span true for the style of a span, which may add a background and
+ *   raise its letters, and has no paragraphs of its own
  * @param fill the text's box, when the letters may be filled with the text's
  *   `colorGradient`. Without it a gradient is drawn as its first color.
  */
 export function textDeclarations(
   style: WireframeStyle | undefined,
-  withBackground = false,
+  span = false,
   fonts: FontTable = NO_FONTS,
   fill?: { width?: unknown; height?: unknown },
 ): string[] {
@@ -270,13 +284,61 @@ export function textDeclarations(
     const lines = style.textDecoration.split(/\s+/).filter((line) => TEXT_DECORATION.has(line))
     if (lines.length) out.push(`text-decoration: ${[...new Set(lines)].join(' ')}`)
   }
+  // After `text-decoration`, which as a shorthand sets them back. CSS does not
+  // pass them on to a span, so they draw the lines of the same style only, as the format says.
+  if (typeof style.textDecorationStyle === 'string' && TEXT_DECORATION_STYLE.has(style.textDecorationStyle))
+    out.push(`text-decoration-style: ${style.textDecorationStyle}`)
+  const decorationColor = color(style.textDecorationColor)
+  if (decorationColor) out.push(`text-decoration-color: ${decorationColor}`)
+  if (isNumber(style.textDecorationThickness) && style.textDecorationThickness > 0)
+    out.push(`text-decoration-thickness: ${px(style.textDecorationThickness)}`)
   const textShadow = shadowCss(style.textShadow)
   if (textShadow) out.push(`text-shadow: ${textShadow}`)
-  if (withBackground) {
+  // Drawn over the letters' fill, which a `color` with no alpha leaves out.
+  const stroke = textStrokeCss(style.textStroke)
+  if (stroke) out.push(`-webkit-text-stroke: ${stroke}`)
+  // Written also at 100, so a span can bring back the normal width.
+  if (isNumber(style.fontStretch) && style.fontStretch > 0) out.push(`font-stretch: ${num(style.fontStretch)}%`)
+  if (typeof style.fontVariant === 'string' && FONT_VARIANT.has(style.fontVariant)) out.push(`font-variant-caps: ${style.fontVariant}`)
+  if (span) {
+    // CSS raises a box for a positive length, as the format does.
+    if (isNumber(style.baselineShift) && style.baselineShift !== 0) out.push(`vertical-align: ${px(style.baselineShift)}`)
     const background = color(style.backgroundColor)
     if (background) out.push(`background-color: ${background}`)
+  } else {
+    // On a text, every paragraph's element takes it from the text's element (render.ts).
+    const indent = textIndentOf(style)
+    if (indent) out.push(`text-indent: ${px(indent)}`)
   }
   return out
+}
+
+/** How far the first line of each paragraph is indented; 0 when it is not. */
+export function textIndentOf(style: WireframeStyle | undefined): number {
+  return isNumber(style?.textIndent) ? style.textIndent : 0
+}
+
+/** The space after each paragraph; 0 when there is none. */
+export function paragraphSpacingOf(style: WireframeStyle | undefined): number {
+  return isNumber(style?.paragraphSpacing) && style.paragraphSpacing > 0 ? style.paragraphSpacing : 0
+}
+
+/**
+ * How far a scrolling view's content reaches, as the custom properties the
+ * style sheet sizes the view's `::before` with (specs/format/rrweb-mapping.md#the-page).
+ * The box starts where a child at the start of the content would, so it is
+ * moved back by the view's border, like its children. Empty when the
+ * wireframe says neither size.
+ */
+export function contentSizeDeclarations(wireframe: Wireframe): string[] {
+  const size = (value: unknown) => (isNumber(value) && value > 0 ? value : null)
+  const width = size(wireframe.contentWidth)
+  const height = size(wireframe.contentHeight)
+  if (width === null && height === null) return []
+  const border = borderWidthOf(wireframe)
+  // Both are always written: a custom property is passed on to the views inside.
+  const extent = (value: number | null) => px(value === null ? 0 : Math.max(0, value - border))
+  return [`--rrm-content-width: ${extent(width)}`, `--rrm-content-height: ${extent(height)}`]
 }
 
 export const css = (declarations: string[]): string => declarations.join('; ')

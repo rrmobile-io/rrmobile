@@ -38,9 +38,12 @@ struct Privacy {
         if masked.utf16.count != text.utf16.count {
             node.lineBreaks = nil
             node.spans = nil
+            node.inline = nil
         }
         node.text = masked
         node.masked = true
+        // A picture among masked letters is an empty box, as a picture in a masked view is.
+        node.inline?.forEach { box in box.children.forEach { $0.src = nil } }
     }
 
     /// A network picture's URL can carry a token. The app's function sees it before it is recorded
@@ -77,6 +80,8 @@ struct Privacy {
             node.lineBreaks = nil
             node.spans = nil
         }
+        // A value is masked whole, the characters that hold pictures included, so no picture is kept.
+        node.inline = nil
         node.text = masked
         node.masked = true
     }

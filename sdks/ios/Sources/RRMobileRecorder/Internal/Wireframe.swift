@@ -68,6 +68,14 @@ struct Transform: Equatable {
     }
 }
 
+/// A line along the edge of every letter (specs/format/wireframes.md#outlined-letters).
+struct TextStroke: Equatable {
+    var width: CGFloat
+    var color: String
+
+    var json: JSONValue { .object(["width": .number(r2(width)), "color": .string(color)]) }
+}
+
 /// The style of a wireframe (specs/format/wireframes.md#style). A property that is nil is left out.
 struct Style: Equatable {
     var backgroundColor: String?
@@ -96,13 +104,29 @@ struct Style: Equatable {
     var lineHeight: CGFloat?
     var letterSpacing: CGFloat?
     var textDecoration: String?
+    /// `double`, `dotted`, `dashed` or `wavy`; nil for solid lines.
+    var textDecorationStyle: String?
+    var textDecorationColor: String?
+    var textDecorationThickness: CGFloat?
     var textShadow: Shadow?
+    var textStroke: TextStroke?
+    /// How wide the letters are, as a percentage of their normal width.
+    var fontStretch: CGFloat?
+    /// `small-caps` or `all-small-caps`.
+    var fontVariant: String?
+    /// How far the letters are raised above their baseline. Only in a span.
+    var baselineShift: CGFloat?
+    var textIndent: CGFloat?
+    var paragraphSpacing: CGFloat?
 
     var isEmpty: Bool { self == Style() }
 
-    /// - Parameter whole: the style of a whole wireframe, where a value equal to the format's default is left out.
-    ///   A span names every property it changes.
-    func json(whole: Bool = true) -> JSONValue? {
+    /// - Parameters:
+    ///   - whole: true for the style of a whole wireframe, where a value equal to the format's default is
+    ///     left out, and false for a span, which names every property it changes.
+    ///   - paragraphs: false for an input, which has one paragraph and no space after it
+    ///     (specs/format/wireframes.md#for-text-and-inputs, rule 1).
+    func json(whole: Bool = true, paragraphs: Bool = true) -> JSONValue? {
         var out: [String: JSONValue] = [:]
         if let backgroundColor { out["backgroundColor"] = .string(backgroundColor) }
         if let opacity, opacity < 1 { out["opacity"] = .number((opacity * 100).rounded() / 100) }
@@ -132,7 +156,16 @@ struct Style: Equatable {
         if let lineHeight, lineHeight > 0 { out["lineHeight"] = .number(r1(lineHeight)) }
         if let letterSpacing, letterSpacing != 0 { out["letterSpacing"] = .number(r2(letterSpacing)) }
         if let textDecoration { out["textDecoration"] = .string(textDecoration) }
+        if let textDecorationStyle, !(whole && textDecorationStyle == "solid") { out["textDecorationStyle"] = .string(textDecorationStyle) }
+        if let textDecorationColor { out["textDecorationColor"] = .string(textDecorationColor) }
+        if let textDecorationThickness, textDecorationThickness > 0 { out["textDecorationThickness"] = .number(r1(textDecorationThickness)) }
         if let textShadow { out["textShadow"] = textShadow.json }
+        if let textStroke, textStroke.width > 0 { out["textStroke"] = textStroke.json }
+        if let fontStretch, fontStretch > 0, !(whole && abs(fontStretch - 100) < 0.5) { out["fontStretch"] = .number(r1(fontStretch)) }
+        if let fontVariant { out["fontVariant"] = .string(fontVariant) }
+        if let baselineShift, !whole, baselineShift != 0 { out["baselineShift"] = .number(r1(baselineShift)) }
+        if let textIndent, whole, textIndent != 0 { out["textIndent"] = .number(r1(textIndent)) }
+        if let paragraphSpacing, whole, paragraphs, paragraphSpacing > 0 { out["paragraphSpacing"] = .number(r1(paragraphSpacing)) }
         return out.isEmpty ? nil : .object(out)
     }
 }
@@ -147,6 +180,25 @@ struct Span: Equatable {
         var out: [String: JSONValue] = ["start": .number(Double(start)), "end": .number(Double(end))]
         if let style = style.json(whole: false) { out["style"] = style }
         if link { out["link"] = true }
+        return .object(out)
+    }
+}
+
+/// Room among the letters of a text that holds other wireframes, such as a picture in a sentence
+/// (specs/format/wireframes.md#inline-content).
+struct InlineBox {
+    /// The offset of the box's U+FFFC character in the text.
+    var offset: Int
+    var size: CGSize
+    var verticalAlign: String?
+    var children: [Node]
+
+    var json: JSONValue {
+        var out: [String: JSONValue] = [
+            "offset": .number(Double(offset)), "width": .number(r1(size.width)), "height": .number(r1(size.height)),
+        ]
+        if let verticalAlign, verticalAlign != "baseline" { out["verticalAlign"] = .string(verticalAlign) }
+        if !children.isEmpty { out["children"] = .array(children.map(\.json)) }
         return .object(out)
     }
 }
@@ -169,10 +221,14 @@ final class Node: @unchecked Sendable {
     var children: [Node] = []
     /// How far a scrolling wireframe's content has moved. Nil for a wireframe that does not scroll.
     var scroll: CGPoint?
+    /// How far a scrolling wireframe's content reaches, the room the platform keeps at its ends included.
+    var contentSize: CGSize?
 
     var text: String?
     var lineBreaks: [Int]?
     var spans: [Span]?
+    /// Boxes among the letters of a text, each on a U+FFFC character.
+    var inline: [InlineBox]?
     var masked = false
 
     var inputKind: InputKind?
@@ -251,11 +307,15 @@ final class Node: @unchecked Sendable {
             out["y"] = .number(r1(frame.minY))
         }
         if let identifier { out["identifier"] = .string(identifier) }
-        if let style = style.json() { out["style"] = style }
+        if let style = style.json(paragraphs: type != .input) { out["style"] = style }
         if disabled { out["disabled"] = true }
         if let scroll {
             out["scrollX"] = .number(r1(scroll.x))
             out["scrollY"] = .number(r1(scroll.y))
+            if let contentSize, contentSize.width > 0, contentSize.height > 0 {
+                out["contentWidth"] = .number(r1(contentSize.width))
+                out["contentHeight"] = .number(r1(contentSize.height))
+            }
         }
         switch type {
         case .text:
@@ -263,6 +323,7 @@ final class Node: @unchecked Sendable {
             // An empty list says the text was on one line; no list says the lines are not known.
             if let lineBreaks { out["lineBreaks"] = .array(lineBreaks.map { .number(Double($0)) }) }
             if let spans, !spans.isEmpty { out["spans"] = .array(spans.map(\.json)) }
+            if let inline, !inline.isEmpty { out["inline"] = .array(inline.map(\.json)) }
         case .input:
             out["inputType"] = .string(isPassword ? "password" : (inputKind ?? .text).rawValue)
             out["value"] = .string(value ?? "")
@@ -290,13 +351,24 @@ final class Node: @unchecked Sendable {
     /// True when the other wireframe says the same about itself. Children are not compared.
     func hasSameProperties(as other: Node) -> Bool {
         id == other.id && type == other.type && frame == other.frame && identifier == other.identifier && style == other.style
-            && disabled == other.disabled && scroll == other.scroll && text == other.text && lineBreaks == other.lineBreaks
+            && disabled == other.disabled && scroll == other.scroll && contentSize == other.contentSize && text == other.text && lineBreaks == other.lineBreaks
             && spans == other.spans && masked == other.masked && inputKind == other.inputKind && isPassword == other.isPassword
             && value == other.value && checked == other.checked && number == other.number && minimum == other.minimum
             && maximum == other.maximum && shape == other.shape && src == other.src && fit == other.fit && vector == other.vector
-            && label == other.label
+            && label == other.label && TreeReaderInline.same(inline, other.inline)
     }
 
-    /// How many wireframes this one and everything in it are.
+    /// How many wireframes this one and everything in it are. The wireframes in inline boxes belong to their text.
     var count: Int { children.reduce(1) { $0 + $1.count } }
+}
+
+/// Compares the inline boxes of two readings of a text by what they record.
+enum TreeReaderInline {
+    static func same(_ one: [InlineBox]?, _ other: [InlineBox]?) -> Bool {
+        switch (one, other) {
+        case (nil, nil): return true
+        case let (one?, other?): return one.count == other.count && zip(one, other).allSatisfy { $0.json == $1.json }
+        default: return false
+        }
+    }
 }

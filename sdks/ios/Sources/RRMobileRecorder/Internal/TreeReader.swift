@@ -270,12 +270,14 @@ final class TreeReader {
                     if scale > label.minimumScaleFactor + 0.001 { fit.cut = false }
                 }
                 // A color with a light and a dark value is read as it is in the label's own appearance.
-                (context.appearance ?? view.traitCollection).performAsCurrent {
-                    TextReader.fill(
+                let traits = context.appearance ?? view.traitCollection
+                traits.performAsCurrent {
+                    let shown = TextReader.fill(
                         node, from: string, lineLimit: label.numberOfLines == 0 ? nil : label.numberOfLines,
                         rightToLeft: rightToLeft, alignment: label.textAlignment == .natural ? nil : label.textAlignment,
                         fit: fit, cache: texts
                     )
+                    if let shown { node.inline = inlineBoxes(in: shown, context: context, traits: traits) }
                 }
                 return node
             }
@@ -298,7 +300,7 @@ final class TreeReader {
                 return node
             }
             if let string = textView.attributedText, string.length > 0 {
-                return try shownText(of: textView, string: string, node: node, context: context)
+                return try shownText(of: textView, string: TreeReader.withLinkLook(string, of: textView), node: node, context: context)
             }
         } else if let toggle = view as? UISwitch {
             node.type = .switchControl
@@ -394,6 +396,7 @@ final class TreeReader {
             let inset = scroll.adjustedContentInset
             let position = CGPoint(x: max(0, scroll.contentOffset.x + inset.left), y: max(0, scroll.contentOffset.y + inset.top))
             node.scroll = position
+            node.contentSize = TreeReader.contentSize(of: scroll)
             // The bars that show how far the view has scrolled lie over its content.
             var bars: [Node] = []
             node.children = try children(of: view, context: context, content: CGPoint(x: inset.left, y: inset.top), bars: &bars)
@@ -428,6 +431,7 @@ final class TreeReader {
         let content = CGPoint(x: inset.left, y: inset.top)
         let position = CGPoint(x: max(0, textView.contentOffset.x + inset.left), y: max(0, textView.contentOffset.y + inset.top))
         node.scroll = position
+        node.contentSize = TreeReader.contentSize(of: textView)
         let container = textView.textContainer
         let margins = textView.textContainerInset
         let padding = container.lineFragmentPadding
@@ -459,7 +463,9 @@ final class TreeReader {
                 // A text view scrolls what does not fit its height. It cuts the text only at a number of lines.
                 let fit = TextReader.Fit(truncation: container.lineBreakMode, cutsAtHeight: false)
                 traits.performAsCurrent {
-                    TextReader.fill(text, from: string, lineLimit: limit == 0 ? nil : limit, rightToLeft: rightToLeft, fit: fit, cache: texts)
+                    let shown = TextReader.fill(text, from: string, lineLimit: limit == 0 ? nil : limit, rightToLeft: rightToLeft, fit: fit, cache: texts)
+                    if let shown { text.inline = inlineBoxes(in: shown, context: context, traits: traits) }
+                    TextReader.addLeading(to: text, of: string)
                 }
                 node.children.append(text)
             } else {
@@ -472,7 +478,10 @@ final class TreeReader {
                     let paragraph = string.attribute(.paragraphStyle, at: block.range.location, effectiveRange: nil) as? NSParagraphStyle
                     let side = paragraph.map { TextReader.side($0.alignment, rightToLeft: rightToLeft) }
                     traits.performAsCurrent {
-                        TextReader.fill(text, shown: string.attributedSubstring(from: block.range), lineBreaks: block.lineBreaks, side: side, rightToLeft: rightToLeft)
+                        let shown = string.attributedSubstring(from: block.range)
+                        TextReader.fill(text, shown: shown, lineBreaks: block.lineBreaks, side: side, rightToLeft: rightToLeft)
+                        text.inline = inlineBoxes(in: shown, context: context, traits: traits)
+                        TextReader.addLeading(to: text, of: shown)
                     }
                     node.children.append(text)
                 }
@@ -487,6 +496,87 @@ final class TreeReader {
             bar.frame.origin.y -= position.y
         }
         return bars.isEmpty ? node : TreeReader.held(node, with: bars)
+    }
+
+    /// The pictures a text holds among its letters as text attachments, each in an inline box on its
+    /// U+FFFC character (specs/platforms/ios.md#text, rule 19). A picture in one color, such as a
+    /// symbol, is drawn in the color of the text around it; any other picture is an empty image box.
+    func inlineBoxes(in shown: NSAttributedString, context: Context, traits: UITraitCollection) -> [InlineBox]? {
+        var boxes: [InlineBox] = []
+        let characters = shown.string as NSString
+        shown.enumerateAttribute(.attachment, in: NSRange(location: 0, length: shown.length)) { value, range, _ in
+            guard let attachment = value as? NSTextAttachment else { return }
+            for offset in range.location..<NSMaxRange(range) where characters.character(at: offset) == 0xFFFC {
+                var size = attachment.bounds.size
+                var oneColor = false
+                var mask: CGImage?
+                var tint: (color: CGColor, hex: String)?
+                if let image = attachment.image {
+                    if size.width <= 0 || size.height <= 0 { size = image.size }
+                    oneColor = image.renderingMode == .alwaysTemplate || (image.renderingMode == .automatic && image.isSymbolImage)
+                    mask = image.cgImage
+                    // A symbol is drawn in the color of the letters around it.
+                    let color = (shown.attribute(.foregroundColor, at: offset, effectiveRange: nil) as? UIColor) ?? .label
+                    if let hex = Colors.hex(color, in: traits) { tint = (color.resolvedColor(with: traits).cgColor, hex) }
+                } else if let graphics = Reflect.child(attachment, "graphicsImage") {
+                    // SwiftUI's own attachment holds the picture as SwiftUI's image items do.
+                    let scale = Reflect.child(graphics, "scale") as? CGFloat ?? 0
+                    if size.width <= 0 || size.height <= 0, scale > 0, let pixels = Reflect.child(graphics, "unrotatedPixelSize") as? CGSize {
+                        size = CGSize(width: pixels.width / scale, height: pixels.height / scale)
+                    }
+                    if let resolved = Colors.resolved(Reflect.child(graphics, "maskColor")) {
+                        oneColor = true
+                        let tone = DrawnText.tinted(
+                            DrawnText.Tone(red: CGFloat(resolved.red), green: CGFloat(resolved.green), blue: CGFloat(resolved.blue), alpha: CGFloat(resolved.opacity)),
+                            by: context.filters, dark: dark
+                        )
+                        tint = (CGColor(srgbRed: tone.red, green: tone.green, blue: tone.blue, alpha: tone.alpha), tone.hex)
+                        mask = Reflect.child(graphics, "contents").flatMap { TreeReader.cgImage(Reflect.enumCase($0).payload) }
+                    }
+                }
+                guard size.width > 0, size.height > 0, size.width.isFinite, size.height.isFinite else { continue }
+                let picture = Node(id: ids.id(for: attachment), type: .image, frame: CGRect(origin: .zero, size: size))
+                picture.fit = "fill"
+                picture.maskDecision = context.mask
+                picture.isOneColor = oneColor
+                if oneColor, context.mask != true, let mask, let tint {
+                    picture.src = self.picture(mask: mask, tint: tint.color, tintHex: tint.hex, box: size)
+                }
+                // A picture that hangs below the baseline as far as the letters do sits on their bottom.
+                let font = shown.attribute(.font, at: offset, effectiveRange: nil) as? UIFont
+                let low = font.map { attachment.bounds.minY < 0 && abs(attachment.bounds.minY - $0.descender) < 1 } ?? false
+                boxes.append(InlineBox(offset: offset, size: size, verticalAlign: low ? "textBottom" : nil, children: [picture]))
+            }
+        }
+        return boxes.isEmpty ? nil : boxes
+    }
+
+    /// How far a scrolling view's content reaches from where its scroll position is counted: the
+    /// content, and the room the insets keep at both ends (specs/format/wireframes.md#scrolling, rule 5).
+    static func contentSize(of scroll: UIScrollView) -> CGSize? {
+        let inset = scroll.adjustedContentInset
+        let size = CGSize(
+            width: max(scroll.contentSize.width, 0) + inset.left + inset.right,
+            height: max(scroll.contentSize.height, 0) + inset.top + inset.bottom
+        )
+        guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return nil }
+        return size
+    }
+
+    /// A text view draws its links in its own link attributes, and in its tint color where those name
+    /// none, whatever the string says (specs/platforms/ios.md#text, rule 18).
+    static func withLinkLook(_ string: NSAttributedString, of textView: UITextView) -> NSAttributedString {
+        var links: [NSRange] = []
+        string.enumerateAttribute(.link, in: NSRange(location: 0, length: string.length)) { value, range, _ in
+            if value != nil { links.append(range) }
+        }
+        guard !links.isEmpty else { return string }
+        var look = textView.linkTextAttributes ?? [:]
+        if look[.foregroundColor] == nil, let tint = textView.tintColor { look[.foregroundColor] = tint }
+        guard !look.isEmpty else { return string }
+        let out = NSMutableAttributedString(attributedString: string)
+        for range in links { out.addAttributes(look, range: range) }
+        return out
     }
 
     /// True for a view UIKit puts inside a text view to draw its text, its selection and the like. A
@@ -1849,7 +1939,9 @@ final class TreeReader {
             var fit = TextReader.Fit(measured: true, cut: TreeReader.textMeasure(inner, size: frame.size)?.cut)
             if fit.cut == nil, whole == true { fit.cut = false }
             fit.tightens = (string.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)?.allowsDefaultTighteningForTruncation ?? false
-            TextReader.fill(node, from: string, lineLimit: lineLimit, rightToLeft: rightToLeft, fit: fit, cache: texts)
+            if let shown = TextReader.fill(node, from: string, lineLimit: lineLimit, rightToLeft: rightToLeft, fit: fit, cache: texts) {
+                node.inline = inlineBoxes(in: shown, context: context, traits: UITraitCollection.current)
+            }
             return node
         case "image":
             guard frame.width > 0, frame.height > 0 else { return nil }
@@ -1883,7 +1975,8 @@ final class TreeReader {
         case "drawing":
             guard frame.width > 0, frame.height > 0 else { return nil }
             let id = id()
-            // A text in a style that takes its color from what is behind it is handed over as a drawing.
+            // A text in a style that takes its color from what is behind it, and a picture in one color
+            // such as a symbol in a glass button, are handed over as drawings.
             if let text = drawnText(inner, frame: frame, id: id, context: context) { return text }
             let node = Node(id: id, type: .placeholder, frame: frame)
             node.label = "drawing"
@@ -1907,11 +2000,14 @@ final class TreeReader {
         let filters: [DrawnText.Filter]
         let dark: Bool
         let read: DrawnText.Read?
+        /// The drawing as paths, for one that is not a text.
+        let picture: DrawnPaths.Picture?
 
-        init(filters: [DrawnText.Filter], dark: Bool, read: DrawnText.Read?) {
+        init(filters: [DrawnText.Filter], dark: Bool, read: DrawnText.Read?, picture: DrawnPaths.Picture?) {
             self.filters = filters
             self.dark = dark
             self.read = read
+            self.picture = picture
         }
     }
 
@@ -1938,15 +2034,84 @@ final class TreeReader {
             let filters = context.filters
             let dark = dark
             let read = DrawnText.read(description) { DrawnText.tinted($0, by: filters, dark: dark) }
-            let fresh = DrawnRead(filters: filters, dark: dark, read: read)
+            // A drawing that is no text may be a picture in one color, drawn as paths.
+            let picture = read != nil ? nil
+                : DrawnPaths.picture(description, size: box.size) { DrawnText.tinted($0, by: filters, dark: dark) }
+            let fresh = DrawnRead(filters: filters, dark: dark, read: read, picture: picture)
             drawings.setObject(fresh, forKey: object)
             kept = fresh
+        }
+        if let picture = kept?.picture {
+            let node = Node(id: id, type: .image, frame: box)
+            node.fit = "fill"
+            node.isOneColor = true
+            node.maskDecision = context.mask
+            // In a masked view a picture is an empty image box, as an icon is there.
+            if context.mask != true { node.vector = picture.vector }
+            return node
         }
         guard let read = kept?.read else { return nil }
         let node = Node(id: id, type: .text, frame: box)
         node.maskDecision = context.mask
         TextReader.fill(node, shown: read.string, lineBreaks: read.lineBreaks, side: read.side, rightToLeft: rightToLeft)
         return node
+    }
+
+    /// The texts of a mask filled with what the mask cuts, when that is one fill of a color or a
+    /// gradient and the mask holds texts and nothing else that draws. Nil otherwise.
+    static func filledLetters(content: [Node], mask: [Node]) -> [Node]? {
+        guard content.count == 1, let fill = content.first, fill.type == .view, fill.children.isEmpty,
+              fill.style.transform == nil, fill.frame.width > 0, fill.frame.height > 0 else { return nil }
+        let gradient = fill.style.backgroundGradient
+        guard let color = fill.style.backgroundColor ?? gradient?.stops.first?.color else { return nil }
+        var texts: [Node] = []
+        func collect(_ node: Node, at origin: CGPoint) -> Bool {
+            let frame = node.frame.offsetBy(dx: origin.x, dy: origin.y)
+            switch node.type {
+            case .text:
+                node.frame = frame
+                texts.append(node)
+                return true
+            case .view:
+                // A view around the texts that draws nothing itself.
+                var drawn = node.style
+                drawn.clip = false
+                drawn.opacity = nil
+                guard drawn.isEmpty else { return false }
+                return node.children.allSatisfy { collect($0, at: frame.origin) }
+            default:
+                return false
+            }
+        }
+        guard mask.allSatisfy({ collect($0, at: .zero) }), !texts.isEmpty else { return nil }
+        for text in texts {
+            text.style.color = color
+            text.style.colorGradient = gradient.map { TreeReader.gradient($0, from: fill.frame, to: text.frame) }
+            // The colors of the letters of a mask only say where it cuts.
+            text.spans = text.spans?.compactMap { span in
+                var span = span
+                span.style.color = nil
+                return span.style.isEmpty && !span.link ? nil : span
+            }
+            if text.spans?.isEmpty == true { text.spans = nil }
+        }
+        return texts
+    }
+
+    /// A gradient placed in one box, as fractions of another (specs/format/wireframes.md#gradients, rule 1).
+    static func gradient(_ gradient: Gradient, from box: CGRect, to other: CGRect) -> Gradient {
+        guard other.width > 0, other.height > 0 else { return gradient }
+        func place(_ point: CGPoint) -> CGPoint {
+            CGPoint(x: (box.minX + point.x * box.width - other.minX) / other.width, y: (box.minY + point.y * box.height - other.minY) / other.height)
+        }
+        var out = gradient
+        if out.linear {
+            out.from = place(out.from)
+            out.to = place(out.to)
+        } else {
+            out.center = place(out.center)
+        }
+        return out
     }
 
     /// The twenty numbers of a color matrix of SwiftUI's, row by row.
@@ -2144,6 +2309,7 @@ final class TreeReader {
                 let inset = scroll.adjustedContentInset
                 node.id = ids.id(for: scroll)
                 node.scroll = CGPoint(x: max(0, scroll.contentOffset.x + inset.left), y: max(0, scroll.contentOffset.y + inset.top))
+                node.contentSize = TreeReader.contentSize(of: scroll)
                 shift = CGPoint(x: inset.left, y: inset.top)
                 for edge in Blur.scrollEdges(in: scroll) {
                     // An edge that is not shown now is shown once the view scrolls. The view is held from
@@ -2160,6 +2326,12 @@ final class TreeReader {
         }
 
         if let list { node.children = try items(of: list, host: host, parent: id, context: context) }
+        // A fill cut to the letters of a text, as `foregroundStyle` with a gradient draws a text
+        // (specs/platforms/ios.md#text, rule 21).
+        if name == "mask", let mask = inner.flatMap({ Reflect.child($0, ".0") }),
+           let letters = TreeReader.filledLetters(content: node.children, mask: try items(of: mask, host: host, parent: id, context: context)) {
+            node.children = letters
+        }
         if name == "clip", node.children.count == 1, let material = node.children.first, material.type == .view,
            material.children.isEmpty, let strength = material.style.backdropBlur, material.frame.origin == .zero, material.frame.size == frame.size {
             // A material that fills the shape it is cut to is one wireframe: the shape, which blurs what is behind it.

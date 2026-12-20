@@ -58,11 +58,13 @@ function trimDashes(trim: unknown): { dasharray: string; dashoffset: string } | 
 class Builder {
   private clips = 0
   readonly defs: SvgSpec[] = []
+  private readonly prefix: string
+  private readonly tint: string | null
 
-  constructor(
-    private readonly prefix: string,
-    private readonly tint: string | null,
-  ) {}
+  constructor(prefix: string, tint: string | null) {
+    this.prefix = prefix
+    this.tint = tint
+  }
 
   nodes(list: unknown): SvgSpec[] {
     if (!Array.isArray(list)) return []
@@ -85,7 +87,10 @@ class Builder {
     }
     if (typeof group.clip === 'string' && group.clip) {
       const id = `${this.prefix}-clip-${++this.clips}`
-      this.defs.push(element('clipPath', { id }, [element('path', { d: group.clip })]))
+      // `clip-rule` applies to the shapes inside a clip path, not to the clip path itself.
+      const clipAttributes: Attributes = { d: group.clip }
+      if (group.clipRule === 'evenodd') clipAttributes['clip-rule'] = 'evenodd'
+      this.defs.push(element('clipPath', { id }, [element('path', clipAttributes)]))
       attributes['clip-path'] = `url(#${id})`
     }
     return element('g', attributes, children)

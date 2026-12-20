@@ -81,6 +81,37 @@ private struct AppEnvironmentModifier: ViewModifier {
             .environment(\.layoutDirection, settings.rightToLeft ? .rightToLeft : systemDirection)
             .environment(\.dynamicTypeSize, settings.textSize ?? systemTextSize)
             .preferredColorScheme(settings.themeMode.colorScheme)
+            .background(WindowDirection(rightToLeft: settings.rightToLeft))
+    }
+}
+
+/// Marks the window right to left while the settings ask for it, as the window of an app that runs in
+/// a right-to-left language is. SwiftUI lays out from its environment; the window says the direction
+/// to what reads the app from UIKit, such as a recording's description of the screen.
+private struct WindowDirection: UIViewRepresentable {
+    var rightToLeft: Bool
+
+    func makeUIView(context: Context) -> Marker { Marker() }
+
+    func updateUIView(_ view: Marker, context: Context) {
+        view.rightToLeft = rightToLeft
+    }
+
+    final class Marker: UIView {
+        var rightToLeft = false {
+            didSet { apply() }
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            apply()
+        }
+
+        private func apply() {
+            guard let window else { return }
+            let attribute: UISemanticContentAttribute = rightToLeft ? .forceRightToLeft : .unspecified
+            if window.semanticContentAttribute != attribute { window.semanticContentAttribute = attribute }
+        }
     }
 }
 
