@@ -4,3 +4,13 @@ extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autoli
 rootProject.name = 'io.rrmobile.demo.reactnative'
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')
+
+// The rrmobile packages depend on io.rrmobile.android:recorder and :uploader. In this repo they
+// come from the SDK's sources, so a change React Native needs in the SDK is built with the app
+// (specs/platforms/react-native.md, "Name and package", rule 3).
+includeBuild('../../../sdks/android') {
+    dependencySubstitution {
+        substitute(module('io.rrmobile.android:recorder')).using(project(':recorder'))
+        substitute(module('io.rrmobile.android:uploader')).using(project(':uploader'))
+    }
+}

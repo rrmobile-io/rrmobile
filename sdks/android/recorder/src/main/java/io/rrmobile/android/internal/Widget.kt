@@ -108,6 +108,8 @@ internal class ViewReading(
     val traits: ViewTraits,
     /** The recorded web views this reading found, and whether each one is blocked. */
     val webViews: MutableMap<WebView, Boolean>,
+    /** Reads React Native's own views (feature spec 010). */
+    val react: ReactNativeViews,
 ) {
     /** What holds for this view about masking: its own marker, or the nearest one around it. */
     var scope = Wireframe.MASK_DEFAULT
@@ -303,7 +305,12 @@ internal class ViewTraits {
                 name == "com.google.android.material.textfield.TextInputLayout" -> traits = traits or TEXT_FIELD
                 name == "com.google.android.material.appbar.CollapsingToolbarLayout" -> traits = traits or COLLAPSING
                 name == "com.google.android.material.imageview.ShapeableImageView" || name == "com.google.android.material.carousel.MaskableFrameLayout" -> traits = traits or SHAPED
+                // React Native's own views (feature spec 010, rule 1).
+                name == ReactNativeViews.PREPARED_TEXT -> traits = traits or REACT_TEXT
+                name == ReactNativeViews.VIEW_GROUP -> traits = traits or REACT_GROUP
+                name == ReactNativeViews.IMAGE -> traits = traits or REACT_IMAGE
             }
+            if (name.startsWith(ReactNativeViews.PACKAGE)) traits = traits or REACT
             current = current.superclass
         }
         return traits
@@ -355,6 +362,18 @@ internal class ViewTraits {
 
         /** A Material view that cuts what it shows to its shape: `ShapeableImageView` and the carousel's `MaskableFrameLayout` (rule 9). */
         const val SHAPED = 524288
+
+        /** A view of React Native's own, or one that extends one: it has a React tag as its `id` (feature spec 010, rule 21). */
+        const val REACT = 1 shl 20
+
+        /** React Native's text view of 0.89, `PreparedLayoutTextView`, which draws its text itself (feature spec 010, rule 5). */
+        const val REACT_TEXT = 1 shl 21
+
+        /** React Native's `ReactViewGroup`, which clips its children by its overflow (feature spec 010, rule 17). */
+        const val REACT_GROUP = 1 shl 22
+
+        /** React Native's `ReactImageView`, whose pictures are not read (feature spec 010, rule 18). */
+        const val REACT_IMAGE = 1 shl 23
     }
 }
 
@@ -385,6 +404,7 @@ internal object Inputs {
         } catch (_: Throwable) {
             null
         } ?: return false
-        return marks.markers(editor) and ViewMarks.IGNORE != 0 || rules.flags(marks.identifier(editor)) and PrivacyRules.IGNORE != 0
+        val identifier = marks.identifier(editor)
+        return marks.markers(editor) and ViewMarks.IGNORE != 0 || (rules.flags(identifier) or marks.otherFlags(editor, identifier, rules)) and PrivacyRules.IGNORE != 0
     }
 }

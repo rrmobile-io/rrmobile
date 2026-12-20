@@ -140,7 +140,8 @@ final class TreeReader {
         var context = context
         var unmaskedItself = context.unmaskedItself
         context.unmaskedItself = false
-        let id = ids.id(for: view)
+        // A React Native view that was handed out again for another element is a new view (feature spec 010, rule 22).
+        let id = ReactNative.tag(of: view).map { ids.id(for: view, tag: $0) } ?? ids.id(for: view)
         let node = Node(id: id, type: .view, frame: CGRect(origin: origin, size: size))
 
         if !Layers.isApples(type(of: view)) {
@@ -167,21 +168,21 @@ final class TreeReader {
             unmaskedItself = true
         }
 
-        var identifier = view.accessibilityIdentifier.flatMap { $0.isEmpty ? nil : $0 }
-        // UIKit gives the view of a symbol the symbol's name. That is not an identifier of the developer's.
-        if let image = (view as? UIImageView)?.image, image.accessibilityIdentifier == identifier { identifier = nil }
-        // SwiftUI gives some of its UIKit views the name of a class of its own.
-        if identifier?.hasPrefix("_Tt") == true { identifier = nil }
+        let (identifier, otherIdentifier) = TreeReader.identifiers(of: view)
         if let identifier {
-            if options.blockSelector.contains(where: { $0.matches(identifier) }) {
+            // A selector matches a React Native view when it matches either of its identifiers (feature spec 010, rule 12).
+            let both = [identifier] + (otherIdentifier.map { [$0] } ?? [])
+            func matched(_ selector: [IdentifierMatcher]) -> Bool { selector.contains { matcher in both.contains { matcher.matches($0) } } }
+            if matched(options.blockSelector) {
                 node.type = .placeholder
                 node.label = "blocked"
                 blockWebViews(in: view)
                 return node
             }
-            if !unmaskedItself, options.maskTextSelector.contains(where: { $0.matches(identifier) }) { context.mask = true }
-            if options.ignoreSelector.contains(where: { $0.matches(identifier) }) { context.ignore = true }
+            if !unmaskedItself, matched(options.maskTextSelector) { context.mask = true }
+            if matched(options.ignoreSelector) { context.ignore = true }
             node.identifier = identifier
+            node.otherIdentifier = otherIdentifier
         }
 
         if let webView = view as? WKWebView, WebViewRegistry.shared.isRecorded(webView) {
@@ -406,6 +407,11 @@ final class TreeReader {
             }
             let over = staying(in: node) + bars
             if !over.isEmpty { return TreeReader.held(node, with: over) }
+        } else if let paragraph = ReactNative.paragraph(of: view), let string = ReactNative.attributedText(of: paragraph) {
+            // The text of a React Native <Text>, which this content view draws in code: a text, and no
+            // drawing (feature spec 010, rules 9 to 11). An empty one shows nothing.
+            guard string.length > 0 else { return nil }
+            return paragraphText(string, of: paragraph, in: view, node: node, context: context)
         } else if let items = try tabBarItems(of: view, node: node, context: context) {
             node.children = items
         } else {
@@ -419,8 +425,58 @@ final class TreeReader {
             } else {
                 node.children += try children(of: view, context: context, layers: Layers.isApps(view) && !context.insideUIKitPart)
             }
+            // The identifiers of a React Native <Text> are its text's, on which a keyword masks it
+            // (specs/platforms/ios.md#identifiers, rule 7).
+            if node.identifier != nil, ReactNative.isParagraph(view),
+               node.children.contains(where: { $0.type == .text && $0.identifier == node.identifier }) {
+                node.identifier = nil
+                node.otherIdentifier = nil
+            }
         }
         return collapse ? TreeReader.passing(node) : node
+    }
+
+    /// The identifier of a view that selectors and keywords are matched against, and for a React Native
+    /// view its second one: its `accessibilityIdentifier`, which is its `testID` and what the SDK's own
+    /// identifier marker sets, then its `nativeID` (specs/platforms/ios.md#identifiers, feature spec 010,
+    /// rules 15 and 16). The second is nil when the view has one identifier, or two that are equal.
+    static func identifiers(of view: UIView) -> (String?, String?) {
+        var identifier = view.accessibilityIdentifier.flatMap { $0.isEmpty ? nil : $0 }
+        // UIKit gives the view of a symbol the symbol's name. That is not an identifier of the developer's.
+        if let image = (view as? UIImageView)?.image, image.accessibilityIdentifier == identifier { identifier = nil }
+        // SwiftUI gives some of its UIKit views the name of a class of its own.
+        if identifier?.hasPrefix("_Tt") == true { identifier = nil }
+        guard let nativeId = ReactNative.nativeId(of: view), nativeId != identifier else { return (identifier, nil) }
+        guard let identifier else { return (nativeId, nil) }
+        return (identifier, nativeId)
+    }
+
+    /// The text of a React Native paragraph, read from its `attributedText` and laid out again in the
+    /// box its content view draws it in: inside the paragraph's padding, as large as React Native laid
+    /// it out (feature spec 010, rule 9). React Native keeps the number of lines and how a text is cut
+    /// short where they cannot be read: the box holds only the lines React Native showed, and a text
+    /// that does not fit is cut at its end with an ellipsis, as React Native cuts it unless told otherwise.
+    /// A view inside the text keeps its room among the letters, and is read as one of the paragraph's
+    /// subviews (rule 10).
+    private func paragraphText(_ string: NSAttributedString, of paragraph: UIView, in textView: UIView, node: Node, context: Context) -> Node {
+        let box = ReactNative.drawingFrame(of: textView) ?? CGRect(origin: .zero, size: textView.bounds.size)
+        node.type = .text
+        node.frame = CGRect(x: node.frame.minX + box.minX, y: node.frame.minY + box.minY, width: box.width, height: box.height)
+        node.maskDecision = context.mask
+        // A keyword masks the text when it is a word of one of the paragraph's identifiers (rules 11 and 12).
+        let (identifier, otherIdentifier) = TreeReader.identifiers(of: paragraph)
+        if node.identifier == nil, let identifier {
+            node.identifier = identifier
+            node.otherIdentifier = otherIdentifier
+        }
+        let traits = context.appearance ?? textView.traitCollection
+        traits.performAsCurrent {
+            let shown = TextReader.fill(
+                node, from: string, lineLimit: nil, rightToLeft: rightToLeft, fit: TextReader.Fit(truncation: .byTruncatingTail), cache: texts
+            )
+            if let shown { node.inline = ReactNative.inlineRoom(in: shown) }
+        }
+        return node
     }
 
     /// A text view that shows text is a view that scrolls. Its text lies inside the insets of its text
@@ -643,6 +699,9 @@ final class TreeReader {
             if let sub = sublayer.delegate as? UIView, sub.layer === sublayer {
                 guard sub.superview === view, let node = try self.view(sub, at: origin, context: context) else { continue }
                 TreeReader.append(node, to: &nodes)
+            } else if ReactNative.isBorderLayer(sublayer, of: view) {
+                // React Native's picture of a border that is not the same all around is no image (feature spec 010, rule 20).
+                continue
             } else if let node = layer(sublayer, at: origin, context: context, traits: traits) {
                 nodes.append(node)
             }

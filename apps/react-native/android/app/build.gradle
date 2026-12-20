@@ -75,7 +75,13 @@ def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
-    compileSdk rootProject.ext.compileSdkVersion
+    // 37.1, not rootProject.ext.compileSdkVersion: the rrmobile Android SDK is compiled against
+    // Android 37.1 and requires an app that uses it to be too.
+    compileSdk {
+        version = release(rootProject.ext.compileSdkVersion) {
+            minorApiLevel = 1
+        }
+    }
 
     namespace "io.rrmobile.demo.reactnative"
     defaultConfig {

@@ -12,6 +12,7 @@ import android.text.style.CharacterStyle
 import android.text.style.ClickableSpan
 import android.text.style.DynamicDrawableSpan
 import android.text.style.ReplacementSpan
+import android.view.View
 import android.widget.TextView
 import java.util.WeakHashMap
 
@@ -41,6 +42,127 @@ internal class ViewTextReader(private val density: Float) {
         val most = view.maxLines
         val cut = most in 1 until lines
         if (cut) lines = most
+        val laid = laid(layout, source, lines)
+        val end = laid.end
+        val replaced = laid.replaced
+        val boxes = laid.boxes
+        val offsets = laid.offsets
+
+        wireframe.text = boxes?.text(laid.shown) ?: laid.shown
+        // A text that was cut short is matched against the patterns in full (specs/api/privacy.md).
+        if (cut || laid.cutShort || anyEllipsis(layout, lines)) wireframe.wholeText = view.text?.toString()
+        wireframe.lineBreaks = lineBreaks(layout, lines, offsets)
+
+        val style = LinkedHashMap<String, Any?>()
+        style(view, view.currentTextColor, layout, lines, style)
+        place(view, layout, layout.getLineBottom(lines - 1), lines, wireframe, style)
+        val gradient = gradient(view, wireframe, style)
+        if (source is Spanned) {
+            val spans = spans(view.paint, view.currentTextColor, source, end, offsets)
+            // React Native's text view of 0.88 is a TextView: it is recorded as the text view of
+            // 0.89 is, what every letter shares in the text's style (feature spec 010, rules 4 and 5).
+            wireframe.spans = if (reading.trait and ViewTraits.REACT != 0) SharedSpanStyle.hoist(spans, wireframe.text?.length ?: 0, style) else spans
+            if (replaced != null && boxes != null) wireframe.inline = inline(view, view.paint, layout, source, replaced, boxes, reading)
+        }
+        if (style.isNotEmpty()) wireframe.style = style
+        // A text with paragraph styles is recorded paragraph by paragraph (rule 17), and so is a
+        // text whose paragraphs sit on different sides, as each paragraph in the direction of its
+        // own script does.
+        val spanned = source as? Spanned
+        if ((spanned != null && paragraphs.styled(spanned, end)) || paragraphs.sides(view, layout, source, lines)) {
+            paragraphs.split(view, layout, spanned ?: SpannedString(source), lines, offsets::start, wireframe, reading, gradient)
+        }
+        return true
+    }
+
+    /**
+     * Fills [wireframe] with the text a React Native `PreparedLayoutTextView`, [view], draws: as a
+     * `TextView` with the same layout is read, with the paint and the spans of [prepared]'s layout
+     * (feature spec 010, rules 5 to 7). The view draws the layout at its padding, moved down by
+     * the prepared layout's vertical offset, and the text's box is that of its lines. False when
+     * it shows no letters.
+     */
+    fun prepared(view: View, prepared: PreparedText, wireframe: Wireframe, reading: ViewReading): Boolean {
+        val layout = prepared.layout
+        val source = layout.text ?: return false
+        if (source.isEmpty()) return false
+        var lines = layout.lineCount
+        if (lines <= 0) return false
+        val cut = prepared.maxLines in 1 until lines
+        if (cut) lines = prepared.maxLines
+        val laid = laid(layout, source, lines)
+        val offsets = laid.offsets
+        val shown = laid.boxes?.text(laid.shown) ?: laid.shown
+        wireframe.text = shown
+        // The whole text is the one getText() returns (rule 5), and the layout's where that cannot be read.
+        if (cut || laid.cutShort || anyEllipsis(layout, lines)) wireframe.wholeText = (prepared.whole ?: source).toString()
+        wireframe.lineBreaks = lineBreaks(layout, lines, offsets)
+
+        // React Native gives the layout's paint the text's base attributes, and every letter its
+        // color and the rest in spans.
+        val paint = layout.paint
+        val style = LinkedHashMap<String, Any?>()
+        val color = paint.color
+        if (color != Color.BLACK) style["color"] = PathData.hex(color)
+        val size = paint.textSize
+        points(size).takeIf { it != DEFAULT_FONT_SIZE }?.let { style["fontSize"] = it }
+        weight(paint).takeIf { it != 400 }?.let { style["fontWeight"] = it }
+        if (italic(paint)) style["fontStyle"] = "italic"
+        SystemTypefaces.family(paint.typeface)?.takeIf { it != "sans-serif" }?.let { style["fontFamily"] = it }
+        textSide(layout, 0, prepared.justified)?.let { style["textAlign"] = it }
+        val lineHeight = if (lines == 1) {
+            (layout.getLineBottom(0) - layout.getLineTop(0)).toFloat()
+        } else {
+            (layout.getLineBaseline(lines - 1) - layout.getLineBaseline(0)).toFloat() / (lines - 1)
+        }
+        if (lineHeight > 0f) style["lineHeight"] = points(lineHeight)
+        round2(paint.letterSpacing * size / density).takeIf { it != 0f }?.let { style["letterSpacing"] = it }
+        decoration(paint)?.let { style["textDecoration"] = it }
+
+        // The box of the lines, at the padding and the offset (rule 7). Letters that reach past
+        // the room inside the padding are cut off there only when the view's overflow says so.
+        val left = view.paddingLeft
+        val top = view.paddingTop + prepared.verticalOffset
+        var width = layout.width
+        var height = layout.getLineBottom(lines - 1)
+        if (prepared.clips) {
+            val roomWidth = view.width - left - view.paddingRight
+            val roomHeight = (view.height - top - view.paddingBottom).toInt()
+            if (width > roomWidth && roomWidth > 0) {
+                width = roomWidth
+                for (line in 0 until lines) {
+                    if (layout.getLineLeft(line) < -EDGE || layout.getLineRight(line) > roomWidth + EDGE) style["clip"] = true
+                }
+            }
+            if (height > roomHeight + 1 && roomHeight > 0) {
+                height = roomHeight
+                style["clip"] = true
+            }
+        }
+        wireframe.x = points(left.toFloat())
+        wireframe.y = points(top)
+        wireframe.width = points(width.toFloat())
+        wireframe.height = points(height.toFloat())
+
+        if (source is Spanned) {
+            val spans = spans(paint, color, source, laid.end, offsets)
+            // What every letter of the text shares is the text's style, not a span's.
+            wireframe.spans = SharedSpanStyle.hoist(spans, shown.length, style)
+            val replaced = laid.replaced
+            val boxes = laid.boxes
+            if (replaced != null && boxes != null) wireframe.inline = inline(view, paint, layout, source, replaced, boxes, reading)
+        }
+        if (style.isNotEmpty()) wireframe.style = style
+        return true
+    }
+
+    /**
+     * What the first [lines] lines of [layout] show of [source]: the letters, without those an
+     * ellipsis stands for, and the spans that draw in place of letters.
+     */
+    private class Laid(val end: Int, val shown: String, val cutShort: Boolean, val replaced: List<Replaced>?, val boxes: InlineText?, val offsets: Offsets)
+
+    private fun laid(layout: Layout, source: CharSequence, lines: Int): Laid {
         val end = layout.getLineEnd(lines - 1).coerceIn(0, source.length)
 
         // Where an ellipsis is, Android keeps the letters it stands for in the text, as zero-width
@@ -79,30 +201,12 @@ internal class ViewTextReader(private val density: Float) {
         val boxes = if (replaced == null) null else InlineText(replaced.map { it.shownFrom to it.shownTo })
         val offsets = Offsets(gone, boxes)
 
-        wireframe.text = boxes?.text(shown) ?: shown
-        // A text that was cut short is matched against the patterns in full (specs/api/privacy.md).
-        if (cut || removed != null || anyEllipsis(layout, lines)) wireframe.wholeText = view.text?.toString()
-        // An empty list says the text was on one line (specs/format/wireframes.md#line-breaks).
-        wireframe.lineBreaks = if (lines == 1) emptyList() else ArrayList<Int>(lines - 1).also { for (line in 1 until lines) it.add(offsets.start(layout.getLineStart(line))) }
-
-        val style = LinkedHashMap<String, Any?>()
-        style(view, view.currentTextColor, layout, lines, style)
-        place(view, layout, layout.getLineBottom(lines - 1), lines, wireframe, style)
-        val gradient = gradient(view, wireframe, style)
-        if (source is Spanned) {
-            spans(view, source, end, offsets)?.let { wireframe.spans = it }
-            if (replaced != null && boxes != null) wireframe.inline = inline(view, layout, source, replaced, boxes, reading)
-        }
-        if (style.isNotEmpty()) wireframe.style = style
-        // A text with paragraph styles is recorded paragraph by paragraph (rule 17), and so is a
-        // text whose paragraphs sit on different sides, as each paragraph in the direction of its
-        // own script does.
-        val spanned = source as? Spanned
-        if ((spanned != null && paragraphs.styled(spanned, end)) || paragraphs.sides(view, layout, source, lines)) {
-            paragraphs.split(view, layout, spanned ?: SpannedString(source), lines, offsets::start, wireframe, reading, gradient)
-        }
-        return true
+        return Laid(end, shown, removed != null, replaced, boxes, offsets)
     }
+
+    /** Where each line after the first begins. An empty list says the text was on one line (specs/format/wireframes.md#line-breaks). */
+    private fun lineBreaks(layout: Layout, lines: Int, offsets: Offsets): List<Int> =
+        if (lines == 1) emptyList() else ArrayList<Int>(lines - 1).also { for (line in 1 until lines) it.add(offsets.start(layout.getLineStart(line))) }
 
     /**
      * Gives [style] the gradient the view fills its letters with, a shader on its paint, where
@@ -154,13 +258,13 @@ internal class ViewTextReader(private val density: Float) {
      * The inline boxes of a text (rule 18): each as large as its span says, and a span that
      * shows a drawable, such as an `ImageSpan`, holds an image of the drawable.
      */
-    private fun inline(view: TextView, layout: Layout, text: Spanned, replaced: List<Replaced>, boxes: InlineText, reading: ViewReading): List<InlineBox> {
+    private fun inline(view: View, paint: TextPaint, layout: Layout, text: Spanned, replaced: List<Replaced>, boxes: InlineText, reading: ViewReading): List<InlineBox> {
         val list = ArrayList<InlineBox>(replaced.size)
         // The wireframes in the boxes are parts of the view, counted through the text.
         var slot = ViewSlots.INLINE
         for (item in replaced) {
             val span = item.span
-            work.set(view.paint)
+            work.set(paint)
             metrics.ascent = 0
             metrics.descent = 0
             val width = try {
@@ -198,7 +302,7 @@ internal class ViewTextReader(private val density: Float) {
             }
             // Any other span draws in code, which is run as a view's drawing code is (rule 18).
             if (span !is DynamicDrawableSpan && width > 0 && height > 0 && slot < ViewSlots.INLINE + ViewSlots.MOST_INLINE) {
-                drawn(view, span, text, item.from, item.to, width, height, baseline, slot, reading)?.let {
+                drawn(view, paint, span, text, item.from, item.to, width, height, baseline, slot, reading)?.let {
                     children = listOf(it)
                     slot++
                 }
@@ -217,10 +321,10 @@ internal class ViewTextReader(private val density: Float) {
      * draws are left out, as in any drawing made in code. The span draws with a copy of the
      * view's paint.
      */
-    private fun drawn(view: TextView, span: ReplacementSpan, text: Spanned, from: Int, to: Int, width: Int, height: Int, baseline: Int, slot: Int, reading: ViewReading): Wireframe? {
+    private fun drawn(view: View, paint: TextPaint, span: ReplacementSpan, text: Spanned, from: Int, to: Int, width: Int, height: Int, baseline: Int, slot: Int, reading: ViewReading): Wireframe? {
         val canvas = spanCanvas ?: RecordingCanvas(PlatformPaths).also { spanCanvas = it }
         canvas.reset(density, width, height, tints = true, ofView = true)
-        work.set(view.paint)
+        work.set(paint)
         try {
             span.draw(canvas, text, from, to, 0f, 0, baseline, height, work)
         } catch (_: Throwable) {
@@ -238,7 +342,7 @@ internal class ViewTextReader(private val density: Float) {
     /** What the drawable of a span shows, read once for each span: some spans load their picture every time they are asked for it. */
     private class SpanLook(val height: Int, val pieces: List<Piece>, val inline: Boolean) {
         /** The wireframes of the drawable, placed in the span's box. Their IDs are the slots of [view] from [slot] on. */
-        fun wireframes(view: TextView, slot: Int, reading: ViewReading): List<Wireframe> {
+        fun wireframes(view: View, slot: Int, reading: ViewReading): List<Wireframe> {
             if (pieces.isEmpty()) return emptyList()
             val list = ArrayList<Wireframe>(pieces.size)
             for ((index, piece) in pieces.withIndex()) {
@@ -490,7 +594,7 @@ internal class ViewTextReader(private val density: Float) {
      * its character styles change. Each piece is drawn the way Android draws it: every style of
      * the piece changes a copy of the view's paint, and the span says how the copy differs.
      */
-    private fun spans(view: TextView, text: Spanned, end: Int, offsets: Offsets): List<Map<String, Any?>>? {
+    private fun spans(paint: TextPaint, color: Int, text: Spanned, end: Int, offsets: Offsets): List<Map<String, Any?>>? {
         var spans: ArrayList<Map<String, Any?>>? = null
         var from = 0
         while (from < end) {
@@ -499,8 +603,8 @@ internal class ViewTextReader(private val density: Float) {
             val styles = text.getSpans(from, to, CharacterStyle::class.java)
             if (styles.isNotEmpty()) {
                 if (spans == null) {
-                    base.set(view.paint)
-                    base.color = view.currentTextColor
+                    base.set(paint)
+                    base.color = color
                 }
                 work.set(base)
                 var link = false
@@ -594,8 +698,12 @@ internal class ViewTextReader(private val density: Float) {
  * alignment and direction (feature spec 007, rule 16). Null for the left, which is the format's
  * default.
  */
-internal fun textSide(view: TextView, layout: Layout, line: Int): String? {
-    if (Build.VERSION.SDK_INT >= 26 && view.justificationMode == Layout.JUSTIFICATION_MODE_INTER_WORD) return "justify"
+internal fun textSide(view: TextView, layout: Layout, line: Int): String? =
+    textSide(layout, line, Build.VERSION.SDK_INT >= 26 && view.justificationMode == Layout.JUSTIFICATION_MODE_INTER_WORD)
+
+/** The same, for a [layout] that is drawn with no `TextView`: [justified] says that its lines are justified. */
+internal fun textSide(layout: Layout, line: Int, justified: Boolean): String? {
+    if (justified) return "justify"
     val alignment = try {
         layout.getParagraphAlignment(line)
     } catch (_: RuntimeException) {
@@ -608,6 +716,40 @@ internal fun textSide(view: TextView, layout: Layout, line: Int): String? {
     // Android has two more alignments that are not part of the SDK: a side, whatever the direction.
     else if (alignment.name == "ALIGN_RIGHT") "right"
     else null
+}
+
+/**
+ * Moves what every letter of a text shares from its spans to its style. React Native gives each
+ * piece of a text its color, its size and its font in spans of its own, also where the whole text
+ * has one (feature spec 010, rule 5): a key that each span has with the same value, where the
+ * spans cover the text without a gap, is the text's style. A background is not, since it colors
+ * the letters and not the text's box. A span left with no style and no link is dropped.
+ */
+internal object SharedSpanStyle {
+    fun hoist(spans: List<Map<String, Any?>>?, length: Int, style: MutableMap<String, Any?>): List<Map<String, Any?>>? {
+        if (spans.isNullOrEmpty() || length <= 0) return spans
+        // The spans are in the order of the text, one after the other.
+        var at = 0
+        for (span in spans) {
+            if (span["start"] != at) return spans
+            at = span["end"] as? Int ?: return spans
+        }
+        if (at != length) return spans
+        @Suppress("UNCHECKED_CAST")
+        val first = spans[0]["style"] as? Map<String, Any?> ?: return spans
+        val shared = first.filter { (key, value) -> key != "backgroundColor" && spans.all { (it["style"] as? Map<*, *>)?.get(key) == value } }
+        if (shared.isEmpty()) return spans
+        style.putAll(shared)
+        val left = ArrayList<Map<String, Any?>>(spans.size)
+        for (span in spans) {
+            val own = (span["style"] as Map<*, *>).filterKeys { it !is String || !shared.containsKey(it) }
+            if (own.isEmpty() && span["link"] != true) continue
+            val copy = LinkedHashMap<String, Any?>(span)
+            if (own.isEmpty()) copy.remove("style") else copy["style"] = own
+            left.add(copy)
+        }
+        return left.takeIf { it.isNotEmpty() }
+    }
 }
 
 /**

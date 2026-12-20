@@ -1,0 +1,178 @@
+package io.rrmobile.android.internal
+
+import android.text.Layout
+import android.view.View
+import java.lang.reflect.Field
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
+import java.util.WeakHashMap
+
+/**
+ * Reads the views React Native draws itself (feature spec 010): its text view of 0.89, whose
+ * text is no `TextView`, the overflow of its view group, and the tag it gives every view.
+ *
+ * The recorder does not depend on React Native and does not link to it (rule 1). Its views are
+ * told by class name ([ViewTraits]), and what is read of them is read through reflection, looked
+ * up once for each class. A class that lacks a member, and any failure, makes the view one that
+ * is read by the native rules (rule 2). Main thread only.
+ */
+internal class ReactNativeViews {
+    private val texts = HashMap<Class<*>, PreparedAccess?>()
+    private val overflows = HashMap<Class<*>, Method?>()
+
+    /** The tag each React Native view had at the last reading (rules 21 and 22). */
+    private val tags = WeakHashMap<View, Int>()
+
+    /**
+     * True when [view], a React Native view, has another tag than at the last reading: React
+     * Native handed it out again for another element, and it is recorded as a new view (rule 22).
+     */
+    fun retagged(view: View): Boolean {
+        val now = view.id
+        val before = tags[view]
+        if (before == now) return false
+        tags[view] = now
+        return before != null
+    }
+
+    /**
+     * True when [view], a `ReactViewGroup`, clips its children to its box: its `getOverflow()`
+     * says `hidden` or `scroll` (rule 17). False when it cannot be read.
+     */
+    fun clipsChildren(view: View): Boolean = clips(view, overflows)
+
+    /**
+     * How [view], a `PreparedLayoutTextView`, keeps the text it draws (rules 5 and 6). Null when
+     * its class lacks what these rules read: the view is then read by the native rules (rule 1).
+     */
+    fun access(view: View): PreparedAccess? = texts.getOrPut(view.javaClass) { PreparedAccess.of(view.javaClass) }
+
+    /**
+     * The text [view] draws, read with [access]. Null when it has no prepared layout yet. A
+     * failure is thrown, for the caller to read the view by the native rules (rule 2).
+     */
+    fun prepared(view: View, access: PreparedAccess): PreparedText? = access.read(view) { clips(view, overflows) }
+
+    companion object {
+        const val PREPARED_TEXT = "com.facebook.react.views.text.PreparedLayoutTextView"
+        const val PREPARED_LAYOUT = "com.facebook.react.views.text.PreparedLayout"
+        const val VIEW_GROUP = "com.facebook.react.views.view.ReactViewGroup"
+        const val IMAGE = "com.facebook.react.views.image.ReactImageView"
+
+        /** Every class of React Native's own is in this package. */
+        const val PACKAGE = "com.facebook.react."
+
+        private fun clips(view: Any, cache: HashMap<Class<*>, Method?>): Boolean {
+            val type = view.javaClass
+            val method = if (cache.containsKey(type)) cache[type] else method(type, "getOverflow").also { cache[type] = it }
+            return try {
+                overflowClips(method?.invoke(view))
+            } catch (_: Throwable) {
+                false
+            }
+        }
+
+        /**
+         * Whether an overflow value clips: `hidden` or `scroll`. `ReactViewGroup` answers with a
+         * string, and `PreparedLayoutTextView` with an enum whose names are the same.
+         */
+        fun overflowClips(value: Any?): Boolean {
+            val name = value?.toString() ?: return false
+            return name.equals("hidden", ignoreCase = true) || name.equals("scroll", ignoreCase = true)
+        }
+
+        /** A public method of [type] with no parameters, or null. */
+        fun method(type: Class<*>, name: String): Method? = try {
+            type.getMethod(name).apply { isAccessible = true }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+}
+
+/**
+ * The text a `PreparedLayoutTextView` draws: the [layout] it draws, [verticalOffset] pixels
+ * below its padding (rule 7), and the whole text its `getText()` returns.
+ */
+internal class PreparedText(
+    val layout: Layout,
+    val verticalOffset: Float,
+    /** The most lines the text may have, or 0 for any number. */
+    val maxLines: Int,
+    /** True when the text is justified. */
+    val justified: Boolean,
+    val whole: CharSequence?,
+    /** True when the view's overflow cuts the text off at its padding. */
+    val clips: Boolean,
+)
+
+/**
+ * Where a class of `PreparedLayoutTextView` keeps its `PreparedLayout`, and where that keeps
+ * its `Layout`. Both are found by their types, not by their names: an app that is shrunk may
+ * rename the members but keeps the two classes (rule 6). The few members that are found by
+ * name are details that are left out where they are missing.
+ */
+internal class PreparedAccess private constructor(
+    private val holder: Field,
+    private val layout: Field,
+    private val offset: Field?,
+    private val maxLines: Field?,
+    private val justification: Field?,
+    private val text: Method?,
+) {
+    /** Reads [view]. Null when it holds no prepared layout yet. */
+    fun read(view: Any, clips: () -> Boolean): PreparedText? {
+        val prepared = holder.get(view) ?: return null
+        val layout = layout.get(prepared) as? Layout ?: return null
+        val offset = (offset?.get(prepared) as? Float)?.takeIf { !it.isNaN() } ?: 0f
+        val most = (maxLines?.get(prepared) as? Int)?.takeIf { it > 0 } ?: 0
+        // Android's justification mode for justified text, LineBreaker.JUSTIFICATION_MODE_INTER_WORD, is 1.
+        val justified = (justification?.get(prepared) as? Int) == 1
+        val whole = try {
+            text?.invoke(view) as? CharSequence
+        } catch (_: Throwable) {
+            null
+        }
+        return PreparedText(layout, offset, most, justified, whole, clips())
+    }
+
+    companion object {
+        /** How [type] keeps its text, or null when it lacks what these rules need (rule 1). */
+        fun of(type: Class<*>): PreparedAccess? = try {
+            find(type)
+        } catch (_: Throwable) {
+            null
+        }
+
+        private fun find(type: Class<*>): PreparedAccess? {
+            val holder = fieldOf(type) { it.type.name == ReactNativeViews.PREPARED_LAYOUT } ?: return null
+            val prepared = holder.type
+            val layout = fieldOf(prepared) { Layout::class.java.isAssignableFrom(it.type) } ?: return null
+            // Each is found by name, and the offset also as the one float the class has.
+            val offset = named(prepared, "verticalOffset") ?: only(prepared, java.lang.Float.TYPE)
+            return PreparedAccess(holder, layout, offset, named(prepared, "maximumNumberOfLines"), named(prepared, "justificationMode"), ReactNativeViews.method(type, "getText"))
+        }
+
+        /** The first field of [type] or a class it extends that [matches], made readable. */
+        private fun fieldOf(type: Class<*>, matches: (Field) -> Boolean): Field? {
+            var current: Class<*>? = type
+            while (current != null && current != Any::class.java) {
+                for (field in current.declaredFields) {
+                    if (Modifier.isStatic(field.modifiers) || !matches(field)) continue
+                    field.isAccessible = true
+                    return field
+                }
+                current = current.superclass
+            }
+            return null
+        }
+
+        private fun named(type: Class<*>, name: String): Field? = fieldOf(type) { it.name == name }
+
+        /** The one field of [type] of the primitive [kind], or null when there is none or more than one. */
+        private fun only(type: Class<*>, kind: Class<*>): Field? {
+            val found = type.declaredFields.filter { !Modifier.isStatic(it.modifiers) && it.type == kind }
+            return found.singleOrNull()?.apply { isAccessible = true }
+        }
+    }
+}

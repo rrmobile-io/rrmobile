@@ -1,0 +1,51 @@
+// The Android side of @rrmobile/react-native-recorder: a Turbo Module and a Fabric component made
+// with React Native's codegen, over the Android SDK (decision 0032). It is built by the app that
+// links it, so the Android Gradle plugin, Kotlin and React Native come from the app's build.
+
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+def safeExtGet(name, fallback) {
+    return rootProject.ext.has(name) ? rootProject.ext.get(name) : fallback
+}
+
+// The native SDK this package was released with (specs/platforms/react-native.md, "Name and
+// package", rule 1). The same version is in the podspec and in package.json. In this repo the app's
+// settings.gradle includes sdks/android as a build, which takes the artifact's place (rule 3).
+def rrmobileAndroidVersion = "0.2.0"
+
+android {
+    namespace "io.rrmobile.reactnative.recorder"
+    compileSdk safeExtGet("compileSdkVersion", 37)
+
+    defaultConfig {
+        minSdkVersion safeExtGet("minSdkVersion", 24)
+    }
+    // Java 17, as React Native's Gradle plugin sets for every library of the app.
+}
+
+// Codegen reads the specs in src/native, the codegenConfig of package.json. The names must match
+// it: autolinking registers the generated C++ under the same library name.
+react {
+    jsRootDir = file("../src/native")
+    libraryName = "RRMobileReactNativeRecorderSpec"
+    codegenJavaPackageName = "io.rrmobile.reactnative.recorder"
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+dependencies {
+    implementation "com.facebook.react:react-android"
+    // api: the uploader package uses the recorder's options from its own module.
+    api("io.rrmobile.android:recorder:${rrmobileAndroidVersion}") {
+        // The SDK's debug variant has Compose's test manifest and BOM for the SDK's own tests. An app
+        // that builds the SDK from its sources (settings.gradle) would get both in its debug build;
+        // the published artifact has neither.
+        exclude group: "androidx.compose.ui", module: "ui-test-manifest"
+        exclude group: "androidx.compose", module: "compose-bom"
+    }
+}

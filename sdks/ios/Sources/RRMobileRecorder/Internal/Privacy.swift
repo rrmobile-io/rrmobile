@@ -30,7 +30,7 @@ struct Privacy {
             maskToken(node, text: text, kind: kind)
             return
         }
-        let masks = node.maskDecision ?? (matchesKeyword(node.identifier) || matchesPattern(whole ?? text))
+        let masks = node.maskDecision ?? (matchesKeyword(node.identifier) || matchesKeyword(node.otherIdentifier) || matchesPattern(whole ?? text))
         guard masks else { return }
         let info = ViewInfo(kind: .text, inputKind: nil, isPassword: false, identifier: node.identifier)
         let masked = options.maskTextFn?(text, info) ?? Privacy.maskText(text)

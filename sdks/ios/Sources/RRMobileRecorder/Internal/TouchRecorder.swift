@@ -29,10 +29,24 @@ final class TouchObserver: UIGestureRecognizer, UIGestureRecognizerDelegate {
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
         onTouches?(touches, .ended)
+        failWhenAllTouchesAreGone(event)
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
         onTouches?(touches, .cancelled)
+        failWhenAllTouchesAreGone(event)
+    }
+
+    /// Fails once the last finger is up or taken away: by then every touch has been seen. A recognizer
+    /// that requires this one to fail, as React Native's touch handler requires of every recognizer
+    /// outside its view, would otherwise wait for it. After a cancelled touch UIKit does not always fail
+    /// a recognizer left possible, and the one waiting is never reset and takes no touch again.
+    private func failWhenAllTouchesAreGone(_ event: UIEvent) {
+        guard state == .possible else { return }
+        let touches = event.allTouches?.filter { $0.gestureRecognizers?.contains(self) == true } ?? []
+        if touches.allSatisfy({ $0.phase == .ended || $0.phase == .cancelled }) {
+            state = .failed
+        }
     }
 
     override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }

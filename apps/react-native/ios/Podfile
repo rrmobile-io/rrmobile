@@ -6,6 +6,11 @@ require Pod::Executable.execute_command('node', ['-p',
   )', __dir__]).strip
 
 platform :ios, '17.0'
+
+# While the SDK is built in this repo, the pods of @rrmobile/react-native-recorder and -uploader add
+# the iOS SDK from its sources at the repo's root, not from GitHub (specs/platforms/react-native.md,
+# "Name and package", rule 3).
+ENV['RRMOBILE_IOS_SDK_PATH'] ||= File.expand_path('../../..', __dir__)
 prepare_react_native_project!
 
 linkage = ENV['USE_FRAMEWORKS']

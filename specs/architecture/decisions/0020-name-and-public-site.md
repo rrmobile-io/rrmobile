@@ -7,7 +7,7 @@ date: 2026-12-13
 
 # 0020: The name rrmobile, and a public site at rrmobile.io
 
-For the Android SDK, point 2 is replaced by [decision 0025](/architecture/decisions/0025-android-names-and-maven-central): its names are chosen, and it is published to Maven Central. For the iOS SDK, it is replaced by [decision 0026](/architecture/decisions/0026-ios-names-and-releases), a draft.
+For the Android SDK, point 2 is replaced by [decision 0025](/architecture/decisions/0025-android-names-and-maven-central): its names are chosen, and it is published to Maven Central. For the iOS SDK, it is replaced by [decision 0026](/architecture/decisions/0026-ios-names-and-releases), a draft. For the React Native SDK, it is replaced by [decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges), a draft.
 
 ## Context
 

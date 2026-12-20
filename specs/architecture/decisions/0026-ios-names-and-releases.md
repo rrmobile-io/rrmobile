@@ -7,7 +7,7 @@ date: 2026-12-18
 
 # 0026: The iOS SDK's names, and its releases
 
-For the iOS SDK, this record replaces point 2 of [decision 0020](/architecture/decisions/0020-name-and-public-site). The package names of the Flutter and React Native SDKs are still open.
+For the iOS SDK, this record replaces point 2 of [decision 0020](/architecture/decisions/0020-name-and-public-site). The package names of the Flutter SDK are still open; those of the React Native SDK are chosen in [decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges).
 
 ## Context
 

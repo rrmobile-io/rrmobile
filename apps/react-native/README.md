@@ -2,7 +2,7 @@
 
 A bare React Native example app, for testing `sdks/react-native`. It is made with the Community CLI, not Expo; [`react-native-expo`](../react-native-expo/README.md) is the same app made the Expo way. Like [`android`](../android/README.md) and [`ios`](../ios/README.md), it has two parts: a realistic shop flow and a catalog of every element, with the same screens, sections and element IDs wherever React Native has an element with the same job.
 
-**Status:** the shop's eleven screens, SHP-01 to SHP-11, and all 16 sections of the catalog, 213 elements, are built and checked on Android and on iOS 26, the three rows that need native code of the app's own included. The app does not record: `sdks/react-native` is not built, and `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` stand in for it.
+**Status:** the shop's eleven screens, SHP-01 to SHP-11, and all 16 sections of the catalog, 213 elements, are built and checked on Android and on iOS 26, the three rows that need native code of the app's own included. The app records itself with the React Native SDK, from `sdks/react-native` by local path, and sends each recording to the [collector service](../collector-service/README.md).
 
 - Spec: [`specs/platforms/react-native.md`](../../specs/platforms/react-native.md)
 - Rules for example apps: [`apps/README.md`](../README.md)
@@ -76,6 +76,15 @@ adb shell am start -a android.intent.action.VIEW -d rrmobiledemo://catalog/TXT
 xcrun simctl openurl booted rrmobiledemo://catalog/TXT
 ```
 
+## The SDK from this repo
+
+The app uses the React Native SDK's two packages, `@rrmobile/react-native-recorder` and `@rrmobile/react-native-uploader`, by local path (`link:` in `package.json`), and through them the Android and iOS SDKs from their sources:
+
+- `metro.config.js` watches `sdks/react-native` and resolves the packages' imports, such as `react-native`, from the app's own `node_modules`.
+- `android/settings.gradle` includes `sdks/android` as a build, in place of the published `io.rrmobile.android` artifacts. Gradle allows one version of the Android Gradle plugin in a build, so the app takes the SDK's, 9.5.3, with Gradle 9.6.0, and compiles against Android 37.1, as the SDK asks.
+- `ios/Podfile` sets `RRMOBILE_IOS_SDK_PATH` to the repo's root, so the SDK's pods add the Swift package from there.
+- The collector service is reached at `http://localhost:4100`: the iOS simulator reaches it as it is, and an Android emulator through `adb reverse tcp:4100 tcp:4100`.
+
 ## How the app is organized
 
 - `src/App.tsx` sets up the providers and the navigation. `src/navigation/RootNavigator.tsx` holds the root stack, the links and the screen names.
@@ -83,10 +92,10 @@ xcrun simctl openurl booted rrmobiledemo://catalog/TXT
 - `src/shop/` holds the shop: its navigators, its links and screen names, its fake data in `data/`, and one folder per screen.
 - `src/data/demoImages.ts` holds every photo's URL, by the same slots as the Android and iOS apps.
 - `src/settings/` holds the settings: theme, right to left, and the state of the recording.
-- `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` are the only files that will talk to the SDK. Until it exists, the markers `RRBlock`, `RRIgnore`, `RRMask` and `RRUnmask` are plain views.
+- `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` are the only files that talk to the SDK. `Recording.ts` starts the uploader, which sends each recording to the collector service at `http://localhost:4100`, and counts the events for the SDK section. `Markers.tsx` passes on the SDK's `RRBlock`, `RRIgnore`, `RRMask` and `RRUnmask`.
 - `src/native/` holds the specs of the app's own native code, which codegen reads through `codegenConfig` in `package.json`: two components for PLC-01, a text view and a view that draws itself, and a Turbo Module that opens the native screens of PLC-09 and NAV-21. The native side is in `android/app/src/main/java/io/rrmobile/demo/reactnative/nativerows/` and `ios/RRMobileDemo/NativeRows/`. PLC-09's screen starts a second React Native root, `RRMobileDemoEmbedded`, which `index.js` registers.
 - Every catalog row carries its ID as its `testID`, such as `TXT-04`, and shows it in a small chip.
-- Each screen has a name, which the recording will carry: `home`, `catalog`, `catalog/TXT`, `catalog/TXT/<ID>` for a row's own screen, followed by the route a navigator inside it shows, `shop/<screen>` with the iOS app's names, and `settings`.
+- Each screen has a name, which the recording carries: `home`, `catalog`, `catalog/TXT`, `catalog/TXT/<ID>` for a row's own screen, followed by the route a navigator inside it shows, `shop/<screen>` with the iOS app's names, and `settings`.
 
 ## Settings
 

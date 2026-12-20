@@ -2,7 +2,7 @@
 
 An Expo example app, for testing `sdks/react-native` in an app made the Expo way. It is the same app as the bare [`react-native`](../react-native/README.md) app, a realistic shop flow and a catalog of every element, with the same screens, sections and element IDs. The difference is how it is made: Expo's development build and continuous native generation, Expo Router for the navigation, and Expo's own libraries wherever one does the job. The SDK meets the native views those libraries draw, which are not the same as the community libraries' in the bare app.
 
-**Status:** the shop's eleven screens and all 16 sections of the catalog are built, with the rows that need native code of the app's own. The app does not record: `sdks/react-native` is not built, and `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` stand in for it.
+**Status:** the shop's eleven screens and all 16 sections of the catalog are built, with the rows that need native code of the app's own. The app records itself with the React Native SDK, from `sdks/react-native` by local path, and sends each recording to the [collector service](../collector-service/README.md).
 
 - Spec: [`specs/platforms/react-native.md`](../../specs/platforms/react-native.md)
 - Rules for example apps: [`apps/README.md`](../README.md)
@@ -80,15 +80,25 @@ adb shell am start -a android.intent.action.VIEW -d rrmobiledemoexpo://catalog/T
 xcrun simctl openurl booted rrmobiledemoexpo://catalog/TXT
 ```
 
+## The SDK from this repo
+
+The app uses the React Native SDK's two packages, `@rrmobile/react-native-recorder` and `@rrmobile/react-native-uploader`, by local path (`link:` in `package.json`), and through them the Android and iOS SDKs from their sources:
+
+- `app.json` lists the SDK's config plugin, `@rrmobile/react-native-recorder`, which sets the iOS deployment target to 17.
+- `plugins/withLocalRRMobileSdk.js`, a config plugin of the app's own, points the native builds at the sources. On Android it includes `sdks/android` as a build in `settings.gradle`, and takes the SDK's Android Gradle plugin and Gradle, read from `sdks/android`, and its compile SDK, Android 37.1. On iOS it sets `RRMOBILE_IOS_SDK_PATH` to the repo's root in the `Podfile`. Run `npx expo prebuild` after changing it.
+- `expo-build-properties` sets Kotlin 2.4.10: the Android SDK is compiled with Kotlin 2.4, which Expo SDK 58's own Kotlin, 2.2, cannot read.
+- `metro.config.js` watches `sdks/react-native` and resolves the packages' imports, such as `react-native`, from the app's own `node_modules`.
+- The collector service is reached at `http://localhost:4100`: the iOS simulator reaches it as it is, and an Android emulator through `adb reverse tcp:4100 tcp:4100`.
+
 ## How the app is organized
 
 - `src/app/` holds the routes, one file each, as Expo Router reads them. `_layout.tsx` sets up the providers, the root stack and the screen names. The shop's routes are in `src/app/shop/`: a stack for signing in, then four tabs, each with a stack of its own. A route file only names its screen, which lives in `src/catalog/` or `src/shop/`, as in the bare app. A row's screen with a navigator inside, such as NAV-06's tabs or NAV-10's drawer, is a folder of its own, `src/app/demo/<ID>/`, with a `_layout.tsx` for the navigator and a file for each of its screens: Expo Router takes a navigator's screens from files only.
 - `index.ts` is the app's entry. It loads Expo Router and registers the second React Native root of PLC-09, `RRMobileDemoEmbedded`.
 - `src/catalog/` and `src/shop/` hold the same screens as the bare app's, with links in place of React Navigation's calls: `src/navigation/routes.ts` for the catalog and `src/shop/navigation.ts` for the shop.
 - `modules/demo-native/` is a local Expo module, written with the Expo Modules API, which autolinking finds by itself: two views for PLC-01, a text view and a view that draws itself, and a module that opens the native screens of PLC-09 and NAV-21. Its Kotlin is in `android/`, its Swift in `ios/`.
-- `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` are the only files that will talk to the SDK. Until it exists, the markers `RRBlock`, `RRIgnore`, `RRMask` and `RRUnmask` are plain views.
+- `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` are the only files that talk to the SDK. `Recording.ts` starts the uploader, which sends each recording to the collector service at `http://localhost:4100`, and counts the events for the SDK section. `Markers.tsx` passes on the SDK's `RRBlock`, `RRIgnore`, `RRMask` and `RRUnmask`.
 - Every catalog row carries its ID as its `testID`, such as `TXT-04`, and shows it in a small chip.
-- Each screen has a name, which the recording will carry, the same as the bare app's: `home`, `catalog`, `catalog/TXT`, `catalog/TXT/<ID>` for a row's own screen, followed by the route a navigator inside it shows, `shop/<screen>`, and `settings`.
+- Each screen has a name, which the recording carries, the same as the bare app's: `home`, `catalog`, `catalog/TXT`, `catalog/TXT/<ID>` for a row's own screen, followed by the route a navigator inside it shows, `shop/<screen>`, and `settings`.
 
 ## The header on iOS 26
 

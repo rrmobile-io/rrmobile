@@ -348,6 +348,7 @@ searchField.rrIgnore()
 1. A view's identifier is the name of its `android:id` in the app's resources, such as `account_number` for `@+id/account_number`. An ID that a library brings into the app's resources counts, such as AppCompat's `search_src_text`.
 2. An ID of the platform itself, such as `android:id/content`, and an ID with no name are no identifier.
 3. `view.rrIdentifier(name)`, or the keyed tag `@id/rr_identifier` in XML, gives a view an identifier that wins over its `android:id`.
+4. A view of React Native has its `testID` and its `nativeID` as identifiers, after the one `rrIdentifier` gives, and its `android:id` is React Native's tag for it, not a resource. How these, React Native's text, its clipping and its images are read is [feature spec 010](/feature-specs/010-react-native-views).
 
 #### The recorder and the toolkits
 

@@ -74,7 +74,7 @@ export function HomeScreen() {
           { color: colors.onSurfaceVariant },
         ]}
       >
-        {`${built.length} of ${catalogSections.length} catalog sections are built. The app does not record yet: the React Native SDK is not built.`}
+        {`${built.length} of ${catalogSections.length} catalog sections are built. The app records itself with the React Native SDK.`}
       </Text>
     </ScrollView>
   );

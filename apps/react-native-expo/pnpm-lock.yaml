@@ -29,6 +29,12 @@ importers:
       '@react-native-segmented-control/segmented-control':
         specifier: 2.8.1
         version: 2.8.1(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      '@rrmobile/react-native-recorder':
+        specifier: link:../../sdks/react-native/recorder
+        version: link:../../sdks/react-native/recorder
+      '@rrmobile/react-native-uploader':
+        specifier: link:../../sdks/react-native/uploader
+        version: link:../../sdks/react-native/uploader
       '@shopify/flash-list':
         specifier: ~2.3.3
         version: 2.3.3(@babel/runtime@7.29.20)(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)

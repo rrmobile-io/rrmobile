@@ -7,7 +7,8 @@ import io.rrmobile.android.R
 
 /**
  * Reads what a developer put on an Android view for the recorder: the four privacy markers, the
- * identifier and the image URL (feature spec 007, rules 35 to 39). Main thread only.
+ * identifier and the image URL (feature spec 007, rules 35 to 39), and the identifiers React
+ * Native gives a view (feature spec 010, rules 12 to 16). Main thread only.
  */
 internal class ViewMarks {
     /** The name of each resource ID that was looked up. An empty name is an ID with none. */
@@ -27,7 +28,9 @@ internal class ViewMarks {
         if (keyed(view, R.id.rr_mask)) markers = markers or MASK
         if (keyed(view, R.id.rr_unmask)) markers = markers or UNMASK
         val tag = view.tag
-        if (tag is String && tag.indexOf("rr-") >= 0) markers = markers or words.getOrPut(tag) { wordsOf(tag) }
+        // React Native sets the plain tag to the view's testID too: that one holds no markers
+        // (feature spec 010, rule 14).
+        if (tag is String && tag.indexOf("rr-") >= 0 && tag != testId(view)) markers = markers or words.getOrPut(tag) { wordsOf(tag) }
         return markers
     }
 
@@ -40,12 +43,18 @@ internal class ViewMarks {
 
     /**
      * The view's identifier: the one given with `rrIdentifier` or the keyed tag `rr_identifier`
-     * (rule 38), or else the name of its `android:id` in the app's resources (rule 37). An ID of
+     * (rule 38), or else a React Native view's `testID`, or else its `nativeID` (feature spec
+     * 010, rule 16), or else the name of its `android:id` in the app's resources (rule 37). An ID of
      * the platform itself, such as `android:id/content`, and an ID with no name are none.
      */
     fun identifier(view: View): String? {
         val given = view.getTag(R.id.rr_identifier)
         if (given is CharSequence && given.isNotEmpty()) return given.toString()
+        // A React Native view's identifiers come after the SDK's own (feature spec 010, rule 16).
+        // Its `id` is React Native's tag for it, a small number that is no resource ID: the
+        // check below leaves it out without asking the resources.
+        testId(view)?.let { return it }
+        nativeId(view)?.let { return it }
         val id = view.id
         // An ID from resources carries its package in the top byte: 1 is Android itself, and 0 is
         // an ID made at run time, which has no name.
@@ -61,6 +70,53 @@ internal class ViewMarks {
         }
         names.put(id, name)
         return name.ifEmpty { null }
+    }
+
+    /**
+     * What the selectors and keywords say about every identifier of [view] but [first], the one
+     * [identifier] gave: a React Native view has its `testID` and its `nativeID`, and a selector
+     * or a keyword that matches either one holds for the view (feature spec 010, rules 12 and
+     * 16). Bits of [PrivacyRules]; 0 in an app with no React Native.
+     */
+    fun otherFlags(view: View, first: String?, rules: PrivacyRules): Int {
+        if (!react(view)) return 0
+        var flags = 0
+        val test = testId(view)
+        if (test != null && test != first) flags = flags or rules.flags(test)
+        val native = nativeId(view)
+        if (native != null && native != first && native != test) flags = flags or rules.flags(native)
+        return flags
+    }
+
+    /** The keys of React Native's two identifiers in the app's resources, 0 for one it lacks (feature spec 010, rule 13). */
+    private var testIdKey = UNKNOWN
+    private var nativeIdKey = UNKNOWN
+
+    /** True in an app that has React Native: its resources hold the keys of the two identifiers. */
+    private fun react(view: View): Boolean {
+        if (testIdKey == UNKNOWN) {
+            testIdKey = key(view, "react_test_id")
+            nativeIdKey = key(view, "view_tag_native_id")
+        }
+        return testIdKey != 0 || nativeIdKey != 0
+    }
+
+    /** The view's `testID`: its tag under React Native's ID `react_test_id` (feature spec 010, rule 13). */
+    fun testId(view: View): String? = if (react(view) && testIdKey != 0) (view.getTag(testIdKey) as? CharSequence)?.toString()?.ifEmpty { null } else null
+
+    /** The view's `nativeID`: its tag under `view_tag_native_id`. */
+    fun nativeId(view: View): String? = if (react(view) && nativeIdKey != 0) (view.getTag(nativeIdKey) as? CharSequence)?.toString()?.ifEmpty { null } else null
+
+    /**
+     * The ID of the resource [name] of the type `id`, or 0. React Native's resources are merged
+     * into the app's, in the package the recorder's own resources are in.
+     */
+    private fun key(view: View, name: String): Int = try {
+        val resources = view.resources
+        val app = resources.getResourcePackageName(R.id.rr_identifier)
+        resources.getIdentifier(name, "id", app).takeIf { it != 0 } ?: resources.getIdentifier(name, "id", view.context.packageName)
+    } catch (_: Throwable) {
+        0
     }
 
     /** The address the image URL marker gives (rule 36), or null. */
@@ -84,6 +140,8 @@ internal class ViewMarks {
             }
             return markers
         }
+
+        private const val UNKNOWN = -1
 
         const val BLOCK = 1
         const val IGNORE = 2

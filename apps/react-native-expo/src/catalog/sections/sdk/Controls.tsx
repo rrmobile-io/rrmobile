@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, View, ViewProps } from 'react-native';
 import SegmentedControl from '@react-native-segmented-control/segmented-control';
-import { Recording, useRecording } from '../../../sdk/Recording';
+import { Recording, serverUrl, useRecording } from '../../../sdk/Recording';
 import { RRBlock, RRMask, RRUnmask } from '../../../sdk/Markers';
 import { useColors } from '../../../settings/Settings';
 import { radius } from '../../../theme/colors';
@@ -105,11 +105,11 @@ export function SessionControl() {
         />
       </SampleRow>
       <Caption>Recordings are sent to</Caption>
-      <Readout testID="SDK-01-server">
-        nowhere yet: the SDK is not built
-      </Readout>
+      <Readout testID="SDK-01-server">{serverUrl}</Readout>
       <Caption>Recording ID</Caption>
-      <Readout testID="SDK-01-recording-id">none yet</Readout>
+      <Readout testID="SDK-01-recording-id">
+        {recording.recordingId || 'none yet'}
+      </Readout>
       <Caption>Screen name</Caption>
       <Readout testID="SDK-01-screen">{recording.screenName || '—'}</Readout>
     </Element>
@@ -136,7 +136,7 @@ export function MarkerOnOneView() {
     <Element
       id="SDK-02"
       title="Mask this view, unmask this view"
-      note="A marker tells the recorder what to do with one view and everything in it: RRMask hides its text and what is typed, RRUnmask records both as they are. The markers mark nothing until the React Native SDK has them."
+      note="A marker tells the recorder what to do with one view and everything in it: RRMask hides its text and what is typed, RRUnmask records both as they are."
     >
       <SegmentedControl
         testID="SDK-02-marker"
@@ -310,11 +310,11 @@ export function ExportSession() {
     <Element
       id="SDK-06"
       title="Export session"
-      note="Writes the events of the current recording to a file, one wireframe-format event per line. That is what the converter reads. Waits for the SDK: Recording.ts has no export yet."
+      note="Writes the events of the current recording to a file, one wireframe-format event per line. That is what the converter reads. Not built in this app: the React Native SDK keeps no events in JavaScript, and every recording is in the collector service."
     >
       <DemoButton testID="SDK-06-export" label="Export" filled disabled />
       <Readout testID="SDK-06-result">
-        Not exported: the SDK is not built yet
+        Not exported: see the recording in the collector service
       </Readout>
     </Element>
   );

@@ -12,7 +12,9 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath("com.android.tools.build:gradle")
+        // The version of sdks/android, which settings.gradle includes as a build: Gradle allows
+        // one version of the Android Gradle plugin in a build. React Native 0.89 brings 9.2.1.
+        classpath("com.android.tools.build:gradle:9.5.3")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
     }

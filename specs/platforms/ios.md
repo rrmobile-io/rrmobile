@@ -253,7 +253,7 @@ CheckoutView()
 
 ### Touches
 
-1. The SDK adds a gesture recognizer of its own to each of the app's windows. It never recognizes a gesture, cancels and delays no touch, and runs alongside every other recognizer. It is taken out when the recording stops.
+1. The SDK adds a gesture recognizer of its own to each of the app's windows. It never recognizes a gesture, cancels and delays no touch, and runs alongside every other recognizer. It fails once the last finger is up or taken away, so that a recognizer that waits for it to fail, as React Native's touch handler waits for every recognizer outside its view, is never kept waiting. It is taken out when the recording stops.
 2. A touch that lands outside the app's windows is not seen: on the keyboard, on a system alert, or in a screen that another process draws, such as the photo picker.
 3. `pointerId` is the lowest number that no finger on the screen has, so the first finger is `0`. A pencil has `pointerType` 1, and a pointer moved by a mouse or a trackpad 0.
 4. The wireframe under a finger is looked up in the last reading of the UI: the topmost wireframe whose box holds the point, looked for in a scrolling view's content at its scroll position, and never in what a view clips away.
@@ -303,6 +303,7 @@ The identifier that [selectors](/api/privacy#selectors) and [keywords](/api/priv
 5. An accessibility identifier that the system set is not an identifier: the name of a symbol, which UIKit gives the view that shows it, and the name of a class of SwiftUI's own, which SwiftUI gives some of its UIKit views.
 6. `rrIdentifier(_:)` finds its view as a [marker](#markers) does. When the view is one wireframe, that wireframe has the identifier; for a text field that is a `view` holding the `input`, the input has it. When the view is more than one wireframe, or one that has an identifier of its own, they are recorded inside a `view` with the marked view's box, and that `view` has the identifier.
 7. A keyword masks a text when the identifier is on the text itself, not on a `view` around it. A selector holds for everything inside the view it matches.
+8. A view of React Native has two identifiers: its `testID`, which is its accessibility identifier and so the one `rrIdentifier(_:)` sets, and after it its `nativeID`. A selector matches either one, and a keyword masks the text of a `<Text>` when it is a word of either. How these, React Native's text, its borders, its images and the views it hands out again are read is [feature spec 010](/feature-specs/010-react-native-views).
 
 ```swift
 Text(account.number)

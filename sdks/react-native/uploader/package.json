@@ -1,0 +1,53 @@
+{
+  "name": "@rrmobile/react-native-uploader",
+  "version": "0.1.0",
+  "description": "Sends rrmobile recordings of a React Native app to a backend, through the rrmobile Android and iOS uploaders.",
+  "license": "MIT",
+  "homepage": "https://www.rrmobile.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rrmobile-io/rrmobile.git",
+    "directory": "sdks/react-native/uploader"
+  },
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "react-native": "src/index.ts",
+  "source": "src/index.ts",
+  "files": [
+    "src",
+    "android/build.gradle",
+    "android/src",
+    "ios",
+    "RRMobileReactNativeUploader.podspec",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "peerDependencies": {
+    "@rrmobile/react-native-recorder": "0.1.0",
+    "react": "*",
+    "react-native": ">=0.87.0"
+  },
+  "devDependencies": {
+    "@rrmobile/react-native-recorder": "workspace:*",
+    "@types/react": "^19.2.0",
+    "react": "19.2.9",
+    "react-native": "0.87.1",
+    "typescript": "^6.0.3"
+  },
+  "codegenConfig": {
+    "name": "RRMobileReactNativeUploaderSpec",
+    "type": "modules",
+    "jsSrcsDir": "src/native",
+    "android": {
+      "javaPackageName": "io.rrmobile.reactnative.uploader"
+    },
+    "ios": {
+      "modulesProvider": {
+        "RRMobileReactNativeUploader": "RRMobileRNUploaderModule"
+      }
+    }
+  }
+}
