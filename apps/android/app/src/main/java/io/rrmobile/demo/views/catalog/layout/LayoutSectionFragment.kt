@@ -248,9 +248,9 @@ class LayoutSectionFragment : SectionFragment(title = "Layout", route = "layout"
                 inflate()
             }
         }
-        row.layV04Second.layV04CardBlock.tone = 1
-        row.layV04Second.layV04CardTitle.text = "Order 1043"
-        row.layV04Second.layV04CardText.text = "One item. Arrives on Monday"
+        row.layV04Second.layV04TileBlock.tone = 1
+        row.layV04Second.layV04TileTitle.text = "Order 1043"
+        row.layV04Second.layV04TileText.text = "One item. Arrives on Monday"
     }
 
     /** LAY-V05: the two lists start scrolled, and the slider sets the clip bounds of the block. */

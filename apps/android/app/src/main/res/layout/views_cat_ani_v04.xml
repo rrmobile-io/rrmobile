@@ -125,7 +125,7 @@
             app:srcCompat="@drawable/ic_edit" />
 
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/ani_v04_card"
+            android:id="@+id/ani_v04_tile"
             style="@style/Widget.Rrmobile.Ani.Card"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -164,7 +164,7 @@
     </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
 
     <TextView
-        android:id="@+id/ani_v04_card_state"
+        android:id="@+id/ani_v04_tile_state"
         style="@style/Widget.Rrmobile.Result"
         android:text="The button is shown" />
 

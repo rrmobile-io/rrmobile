@@ -2,7 +2,7 @@
 <!-- The layout LAY-V04 includes twice. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/lay_v04_card"
+    android:id="@+id/lay_v04_tile"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
@@ -11,7 +11,7 @@
     android:padding="8dp">
 
     <io.rrmobile.demo.views.catalog.components.BlockView
-        android:id="@+id/lay_v04_card_block"
+        android:id="@+id/lay_v04_tile_block"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:text="AL"
@@ -25,7 +25,7 @@
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/lay_v04_card_title"
+            android:id="@+id/lay_v04_tile_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Order 1042"
@@ -33,7 +33,7 @@
             android:textAppearance="?attr/textAppearanceBodyLarge" />
 
         <TextView
-            android:id="@+id/lay_v04_card_text"
+            android:id="@+id/lay_v04_tile_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Two items. Arrives on Friday"

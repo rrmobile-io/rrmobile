@@ -29,7 +29,7 @@ private const val KEY_V04_AXIS = "ani_v04_axis"
 private const val KEY_V04_STEP = "ani_v04_step"
 private const val KEY_V04_FADE = "ani_v04_fade"
 private const val KEY_V04_BANNER = "ani_v04_banner"
-private const val KEY_V06_CARD = "ani_v06_card"
+private const val KEY_V06_CARD = "ani_v06_tile"
 private const val KEY_V06_FIVE = "ani_v06_five"
 private const val KEY_V06_PLAIN = "ani_v06_plain"
 
@@ -91,7 +91,7 @@ internal class MaterialMotionRow(private val row: ViewsCatAniV04Binding, saved: 
 
     private fun toggleCard() {
         open = !open
-        val (from, to) = if (open) row.aniV04Fab to row.aniV04Card else row.aniV04Card to row.aniV04Fab
+        val (from, to) = if (open) row.aniV04Fab to row.aniV04Tile else row.aniV04Tile to row.aniV04Fab
         val transform = MaterialContainerTransform().apply {
             startView = from
             endView = to
@@ -111,9 +111,9 @@ internal class MaterialMotionRow(private val row: ViewsCatAniV04Binding, saved: 
 
     private fun showCard() {
         row.aniV04Fab.isInvisible = open
-        row.aniV04Card.isInvisible = !open
+        row.aniV04Tile.isInvisible = !open
         row.aniV04Behind.isInvisible = open
-        row.aniV04CardState.text = if (open) "The card is open" else "The button is shown"
+        row.aniV04TileState.text = if (open) "The card is open" else "The button is shown"
     }
 
     private fun showStep() {
@@ -154,7 +154,7 @@ internal class CircularRevealRow(private val row: ViewsCatAniV06Binding, saved: 
     private val five: List<View> = listOf(row.aniV06FrameLayout, row.aniV06Linear, row.aniV06Relative, row.aniV06Grid, row.aniV06Coordinator)
 
     init {
-        row.aniV06Card.isInvisible = !cardOpen
+        row.aniV06Tile.isInvisible = !cardOpen
         if (cardOpen) row.aniV06Open.hide() else row.aniV06Open.show()
         five.forEach { it.isInvisible = !fiveShown }
         row.aniV06Plain.isInvisible = !plainShown
@@ -194,7 +194,7 @@ internal class CircularRevealRow(private val row: ViewsCatAniV06Binding, saved: 
     /** Opens the card in a circle that grows from the middle of its button, or closes it into it. */
     private fun revealCard(open: Boolean) {
         cardOpen = open
-        val card = row.aniV06Card
+        val card = row.aniV06Tile
         val button = row.aniV06Open
         val x = button.left + button.width / 2f - card.left
         val y = button.top + button.height / 2f - card.top

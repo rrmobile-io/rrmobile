@@ -60,14 +60,14 @@ internal fun setUpSurfaces(row: ViewsCatSrf01Binding, state: Bundle) {
 internal fun setUpCards(row: ViewsCatSrf02Binding, state: Bundle) {
     fun show() {
         val taps = "Taps on any card: ${state.getInt(KEY_CARD_TAPS)}"
-        row.srf02CardTaps.text = taps
+        row.srf02TileTaps.text = taps
         row.srf02ElevatedTaps.text = taps
         row.srf02OutlinedTaps.text = taps
         val checked = state.getBoolean(KEY_CARD_CHECKED)
         row.srf02Checkable.isChecked = checked
         row.srf02CheckableState.text = if (checked) "Checked. Tap to uncheck." else "Not checked. Tap to check."
     }
-    listOf(row.srf02Card, row.srf02Elevated, row.srf02Outlined).forEach { card ->
+    listOf(row.srf02Tile, row.srf02Elevated, row.srf02Outlined).forEach { card ->
         card.setOnClickListener {
             state.addOne(KEY_CARD_TAPS)
             show()

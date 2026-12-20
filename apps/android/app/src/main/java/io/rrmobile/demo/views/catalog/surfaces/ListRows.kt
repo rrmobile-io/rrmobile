@@ -60,7 +60,7 @@ internal fun setUpListItems(row: ViewsCatSrf03Binding, state: Bundle) {
  */
 internal fun setUpSegmentedList(row: ViewsCatSrf04Binding, state: Bundle) {
     val items = listOf(row.srf04Item0, row.srf04Item1, row.srf04Item2, row.srf04Item3)
-    val cards = listOf(row.srf04Card0, row.srf04Card1, row.srf04Card2, row.srf04Card3)
+    val cards = listOf(row.srf04Tile0, row.srf04Tile1, row.srf04Tile2, row.srf04Tile3)
     val names = listOf("Standard delivery", "Express delivery", "Pick up in store", "Parcel locker")
     items.forEachIndexed { index, item -> item.updateAppearance(index, items.size) }
     fun select(index: Int) {
@@ -104,9 +104,9 @@ internal fun setUpSwipeRows(row: ViewsCatSrfV02Binding, state: Bundle) {
             }
         })
     }
-    setUp(row.srfV02Disabled, row.srfV02DisabledCard, row.srfV02DisabledSave, row.srfV02DisabledDelete, "disabled")
-    setUp(row.srfV02Indirect, row.srfV02IndirectCard, row.srfV02IndirectSave, row.srfV02IndirectDelete, "indirect")
-    setUp(row.srfV02Direct, row.srfV02DirectCard, row.srfV02DirectSave, row.srfV02DirectDelete, "direct")
+    setUp(row.srfV02Disabled, row.srfV02DisabledTile, row.srfV02DisabledSave, row.srfV02DisabledDelete, "disabled")
+    setUp(row.srfV02Indirect, row.srfV02IndirectTile, row.srfV02IndirectSave, row.srfV02IndirectDelete, "indirect")
+    setUp(row.srfV02Direct, row.srfV02DirectTile, row.srfV02DirectSave, row.srfV02DirectDelete, "direct")
 }
 
 /**

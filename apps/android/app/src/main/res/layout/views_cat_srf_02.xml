@@ -57,7 +57,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/srf_02_card"
+            android:id="@+id/srf_02_tile"
             style="@style/Widget.Material3.CardView.Filled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -94,7 +94,7 @@
                         android:textAppearance="?attr/textAppearanceTitleMedium" />
 
                     <TextView
-                        android:id="@+id/srf_02_card_taps"
+                        android:id="@+id/srf_02_tile_taps"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Taps on any card: 0"

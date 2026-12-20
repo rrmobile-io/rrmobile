@@ -515,7 +515,7 @@
             android:layout_height="wrap_content">
 
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/scr_11_card"
+                android:id="@+id/scr_11_tile"
                 style="@style/Widget.Material3.CardView.Filled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -541,7 +541,7 @@
         </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
         <TextView
-            android:id="@+id/scr_11_card_last"
+            android:id="@+id/scr_11_tile_last"
             style="@style/Widget.Rrmobile.Result" />
 
         <Button

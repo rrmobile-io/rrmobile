@@ -65,7 +65,7 @@
         android:padding="8dp">
 
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/ges_04_card"
+            android:id="@+id/ges_04_tile"
             style="@style/Widget.Material3.CardView.Filled"
             android:layout_width="120dp"
             android:layout_height="72dp">
@@ -79,6 +79,6 @@
     </io.rrmobile.demo.views.catalog.gestures.DragHelperFrame>
 
     <TextView
-        android:id="@+id/ges_04_card_state"
+        android:id="@+id/ges_04_tile_state"
         style="@style/Widget.Rrmobile.Ges.Result" />
 </io.rrmobile.demo.views.catalog.components.ElementView>

@@ -25,7 +25,7 @@ internal class MotionLayoutRow(private val row: ViewsCatAniV05Binding, saved: Bu
 
     init {
         val motion = row.aniV05Motion
-        row.aniV05Card.keepFromBackGesture()
+        row.aniV05Tile.keepFromBackGesture()
         motion.addTransitionListener(object : TransitionAdapter() {
             override fun onTransitionChange(motionLayout: MotionLayout, startId: Int, endId: Int, progress: Float) = show(progress)
             override fun onTransitionCompleted(motionLayout: MotionLayout, currentId: Int) = show(motionLayout.progress)
@@ -74,7 +74,7 @@ internal class CarouselRow(private val row: ViewsCatAniV08Binding, saved: Bundle
                 show()
             }
         })
-        listOf(row.aniV08Card1, row.aniV08Card2, row.aniV08Card3, row.aniV08Card4, row.aniV08Card5).forEach { it.keepFromBackGesture() }
+        listOf(row.aniV08Tile1, row.aniV08Tile2, row.aniV08Tile3, row.aniV08Tile4, row.aniV08Tile5).forEach { it.keepFromBackGesture() }
         if (index > 0) carousel.jumpToIndex(index)
         show()
         row.aniV08PreviousItem.setOnClickListener { if (index > 0) carousel.transitionToIndex(index - 1, SLOW.toInt()) }

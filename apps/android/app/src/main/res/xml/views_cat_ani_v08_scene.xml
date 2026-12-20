@@ -13,7 +13,7 @@
         motion:duration="@integer/views_cat_ani_slow">
         <OnSwipe
             motion:dragDirection="dragStart"
-            motion:touchAnchorId="@id/ani_v08_card_3"
+            motion:touchAnchorId="@id/ani_v08_tile_3"
             motion:touchAnchorSide="start" />
     </Transition>
 
@@ -24,30 +24,30 @@
         motion:duration="@integer/views_cat_ani_slow">
         <OnSwipe
             motion:dragDirection="dragEnd"
-            motion:touchAnchorId="@id/ani_v08_card_3"
+            motion:touchAnchorId="@id/ani_v08_tile_3"
             motion:touchAnchorSide="end" />
     </Transition>
 
     <ConstraintSet android:id="@+id/ani_v08_start">
         <Constraint
-            android:id="@id/ani_v08_card_1"
+            android:id="@id/ani_v08_tile_1"
             android:layout_width="88dp"
             android:layout_height="80dp"
             android:layout_marginEnd="10dp"
             android:alpha="0.6"
             motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintEnd_toStartOf="@id/ani_v08_card_2"
+            motion:layout_constraintEnd_toStartOf="@id/ani_v08_tile_2"
             motion:layout_constraintTop_toTopOf="parent" />
         <Constraint
-            android:id="@id/ani_v08_card_2"
+            android:id="@id/ani_v08_tile_2"
             android:layout_width="88dp"
             android:layout_height="80dp"
             android:layout_marginEnd="10dp"
             motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintEnd_toStartOf="@id/ani_v08_card_3"
+            motion:layout_constraintEnd_toStartOf="@id/ani_v08_tile_3"
             motion:layout_constraintTop_toTopOf="parent" />
         <Constraint
-            android:id="@id/ani_v08_card_3"
+            android:id="@id/ani_v08_tile_3"
             android:layout_width="140dp"
             android:layout_height="120dp"
             motion:layout_constraintBottom_toBottomOf="parent"
@@ -55,53 +55,53 @@
             motion:layout_constraintStart_toStartOf="parent"
             motion:layout_constraintTop_toTopOf="parent" />
         <Constraint
-            android:id="@id/ani_v08_card_4"
+            android:id="@id/ani_v08_tile_4"
             android:layout_width="88dp"
             android:layout_height="80dp"
             android:layout_marginStart="10dp"
             motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintStart_toEndOf="@id/ani_v08_card_3"
+            motion:layout_constraintStart_toEndOf="@id/ani_v08_tile_3"
             motion:layout_constraintTop_toTopOf="parent" />
         <Constraint
-            android:id="@id/ani_v08_card_5"
+            android:id="@id/ani_v08_tile_5"
             android:layout_width="88dp"
             android:layout_height="80dp"
             android:layout_marginStart="10dp"
             android:alpha="0.6"
             motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintStart_toEndOf="@id/ani_v08_card_4"
+            motion:layout_constraintStart_toEndOf="@id/ani_v08_tile_4"
             motion:layout_constraintTop_toTopOf="parent" />
     </ConstraintSet>
 
     <ConstraintSet android:id="@+id/ani_v08_next">
         <Constraint
-            android:id="@id/ani_v08_card_1"
+            android:id="@id/ani_v08_tile_1"
             android:layout_width="88dp"
             android:layout_height="80dp"
             android:layout_marginEnd="10dp"
             android:alpha="0"
             motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintEnd_toStartOf="@id/ani_v08_card_2"
+            motion:layout_constraintEnd_toStartOf="@id/ani_v08_tile_2"
             motion:layout_constraintTop_toTopOf="parent" />
         <Constraint
-            android:id="@id/ani_v08_card_2"
+            android:id="@id/ani_v08_tile_2"
             android:layout_width="88dp"
             android:layout_height="80dp"
             android:layout_marginEnd="10dp"
             android:alpha="0.6"
             motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintEnd_toStartOf="@id/ani_v08_card_3"
+            motion:layout_constraintEnd_toStartOf="@id/ani_v08_tile_3"
             motion:layout_constraintTop_toTopOf="parent" />
         <Constraint
-            android:id="@id/ani_v08_card_3"
+            android:id="@id/ani_v08_tile_3"
             android:layout_width="88dp"
             android:layout_height="80dp"
             android:layout_marginEnd="10dp"
             motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintEnd_toStartOf="@id/ani_v08_card_4"
+            motion:layout_constraintEnd_toStartOf="@id/ani_v08_tile_4"
             motion:layout_constraintTop_toTopOf="parent" />
         <Constraint
-            android:id="@id/ani_v08_card_4"
+            android:id="@id/ani_v08_tile_4"
             android:layout_width="140dp"
             android:layout_height="120dp"
             motion:layout_constraintBottom_toBottomOf="parent"
@@ -109,26 +109,26 @@
             motion:layout_constraintStart_toStartOf="parent"
             motion:layout_constraintTop_toTopOf="parent" />
         <Constraint
-            android:id="@id/ani_v08_card_5"
+            android:id="@id/ani_v08_tile_5"
             android:layout_width="88dp"
             android:layout_height="80dp"
             android:layout_marginStart="10dp"
             motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintStart_toEndOf="@id/ani_v08_card_4"
+            motion:layout_constraintStart_toEndOf="@id/ani_v08_tile_4"
             motion:layout_constraintTop_toTopOf="parent" />
     </ConstraintSet>
 
     <ConstraintSet android:id="@+id/ani_v08_previous">
         <Constraint
-            android:id="@id/ani_v08_card_1"
+            android:id="@id/ani_v08_tile_1"
             android:layout_width="88dp"
             android:layout_height="80dp"
             android:layout_marginEnd="10dp"
             motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintEnd_toStartOf="@id/ani_v08_card_2"
+            motion:layout_constraintEnd_toStartOf="@id/ani_v08_tile_2"
             motion:layout_constraintTop_toTopOf="parent" />
         <Constraint
-            android:id="@id/ani_v08_card_2"
+            android:id="@id/ani_v08_tile_2"
             android:layout_width="140dp"
             android:layout_height="120dp"
             motion:layout_constraintBottom_toBottomOf="parent"
@@ -136,30 +136,30 @@
             motion:layout_constraintStart_toStartOf="parent"
             motion:layout_constraintTop_toTopOf="parent" />
         <Constraint
-            android:id="@id/ani_v08_card_3"
+            android:id="@id/ani_v08_tile_3"
             android:layout_width="88dp"
             android:layout_height="80dp"
             android:layout_marginStart="10dp"
             motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintStart_toEndOf="@id/ani_v08_card_2"
+            motion:layout_constraintStart_toEndOf="@id/ani_v08_tile_2"
             motion:layout_constraintTop_toTopOf="parent" />
         <Constraint
-            android:id="@id/ani_v08_card_4"
+            android:id="@id/ani_v08_tile_4"
             android:layout_width="88dp"
             android:layout_height="80dp"
             android:layout_marginStart="10dp"
             android:alpha="0.6"
             motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintStart_toEndOf="@id/ani_v08_card_3"
+            motion:layout_constraintStart_toEndOf="@id/ani_v08_tile_3"
             motion:layout_constraintTop_toTopOf="parent" />
         <Constraint
-            android:id="@id/ani_v08_card_5"
+            android:id="@id/ani_v08_tile_5"
             android:layout_width="88dp"
             android:layout_height="80dp"
             android:layout_marginStart="10dp"
             android:alpha="0"
             motion:layout_constraintBottom_toBottomOf="parent"
-            motion:layout_constraintStart_toEndOf="@id/ani_v08_card_4"
+            motion:layout_constraintStart_toEndOf="@id/ani_v08_tile_4"
             motion:layout_constraintTop_toTopOf="parent" />
     </ConstraintSet>
 </MotionScene>

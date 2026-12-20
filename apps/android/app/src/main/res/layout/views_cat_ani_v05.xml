@@ -62,7 +62,7 @@
                 app:motionEffect_strict="false" />
 
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/ani_v05_card"
+                android:id="@+id/ani_v05_tile"
                 style="@style/Widget.Material3.CardView.Filled"
                 android:layout_width="96dp"
                 android:layout_height="64dp"

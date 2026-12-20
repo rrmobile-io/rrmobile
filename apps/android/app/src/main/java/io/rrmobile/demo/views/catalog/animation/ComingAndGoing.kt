@@ -122,7 +122,7 @@ internal class ContentSwapRow(private val row: ViewsCatAni02Binding, saved: Bund
         row.ani02Plus.setOnClickListener { step(1) }
 
         showCard()
-        row.ani02Card.setOnClickListener {
+        row.ani02Tile.setOnClickListener {
             long = !long
             val swap = TransitionSet()
                 .setOrdering(TransitionSet.ORDERING_TOGETHER)

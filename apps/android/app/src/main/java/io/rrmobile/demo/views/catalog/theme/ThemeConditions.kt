@@ -28,7 +28,7 @@ private const val KEY_READ = "thm_07_read"
 
 /** The orientations THM-05 can hold, in the order of its chips. */
 private enum class Orientation(val button: Int, val request: Int) {
-    Phone(R.id.thm_05_phone, ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED),
+    Phone(R.id.thm_05_device, ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED),
     Portrait(R.id.thm_05_portrait, ActivityInfo.SCREEN_ORIENTATION_PORTRAIT),
     Landscape(R.id.thm_05_landscape, ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE),
 }

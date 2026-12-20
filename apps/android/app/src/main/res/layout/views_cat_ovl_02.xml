@@ -12,7 +12,7 @@
     <com.google.android.flexbox.FlexboxLayout style="@style/Widget.Rrmobile.Ovl.Buttons">
 
         <Button
-            android:id="@+id/ovl_02_open_card"
+            android:id="@+id/ovl_02_open_tile"
             style="@style/Widget.Rrmobile.Ovl.Open"
             android:text="Open DialogFragment" />
 

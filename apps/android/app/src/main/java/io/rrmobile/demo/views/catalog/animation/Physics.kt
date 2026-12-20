@@ -35,7 +35,7 @@ internal class PhysicsRow(private val row: ViewsCatAni09Binding, saved: Bundle) 
     private var flingDp = saved.getFloat(KEY_FLING_DP, 0f)
     private var held = false
 
-    private val card = row.ani09Card
+    private val card = row.ani09Tile
     private val springX = SpringAnimation(card, DynamicAnimation.TRANSLATION_X, 0f)
     private val springY = SpringAnimation(card, DynamicAnimation.TRANSLATION_Y, 0f)
     private val fling = FlingAnimation(row.ani09Fling, DynamicAnimation.TRANSLATION_X)

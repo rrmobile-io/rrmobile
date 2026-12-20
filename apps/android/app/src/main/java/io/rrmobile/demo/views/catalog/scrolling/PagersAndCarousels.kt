@@ -213,9 +213,9 @@ internal fun setUpFirstPagers(binding: ViewsCatScrBinding) {
 
 internal fun setUpSnapping(binding: ViewsCatScrBinding) {
     // Each card is as wide as the list, so the list moves one card at a time.
-    binding.scrV06Pager.adapter = BlocksAdapter(itemId = R.id.scr_v06_card, count = 10, label = { "Card ${it + 1}" })
+    binding.scrV06Pager.adapter = BlocksAdapter(itemId = R.id.scr_v06_tile, count = 10, label = { "Card ${it + 1}" })
     PagerSnapHelper().attachToRecyclerView(binding.scrV06Pager)
 
-    binding.scrV06Linear.adapter = BlocksAdapter(itemId = R.id.scr_v06_card, count = 10, width = { 160 }, label = { "Card ${it + 1}" })
+    binding.scrV06Linear.adapter = BlocksAdapter(itemId = R.id.scr_v06_tile, count = 10, width = { 160 }, label = { "Card ${it + 1}" })
     LinearSnapHelper().attachToRecyclerView(binding.scrV06Linear)
 }

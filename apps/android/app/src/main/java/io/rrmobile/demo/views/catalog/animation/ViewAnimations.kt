@@ -152,7 +152,7 @@ internal class StateListAnimatorRow(private val row: ViewsCatAniV02Binding, save
 
     init {
         show()
-        row.aniV02Card.setOnClickListener {
+        row.aniV02Tile.setOnClickListener {
             presses++
             show()
         }

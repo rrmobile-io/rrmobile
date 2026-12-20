@@ -15,7 +15,7 @@
         android:layout_height="240dp">
 
         <TextView
-            android:id="@+id/ges_06_card"
+            android:id="@+id/ges_06_tile"
             android:layout_width="160dp"
             android:layout_height="100dp"
             android:layout_gravity="center"

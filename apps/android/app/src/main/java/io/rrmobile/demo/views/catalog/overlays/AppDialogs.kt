@@ -39,13 +39,13 @@ private const val KEY_DIRECT = "ovl_02_direct"
 private const val DIRECT_APPCOMPAT = "appcompat"
 private const val DIRECT_COMPONENT = "component"
 
-private const val TAG_CARD = "ovl_02_card"
+private const val TAG_CARD = "ovl_02_tile"
 private const val TAG_FULL = "ovl_02_full"
 
 /** OVL-02: the buttons that open a dialog with a layout of the app. */
 internal fun OverlayRows.setUpAppDialogs() {
     val row = binding.ovl02
-    row.ovl02OpenCard.setOnClickListener {
+    row.ovl02OpenTile.setOnClickListener {
         if (dialogs.isStateSaved || dialogs.findFragmentByTag(TAG_CARD) != null) return@setOnClickListener
         DeliveryOptionsDialogFragment()
             .apply { arguments = Bundle().apply { putBoolean(KEY_GIFT, state.getBoolean(KEY_GIFT)) } }

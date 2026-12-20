@@ -19,7 +19,7 @@
         android:layout_height="200dp">
 
         <com.google.android.material.circularreveal.cardview.CircularRevealCardView
-            android:id="@+id/ani_v06_card"
+            android:id="@+id/ani_v06_tile"
             style="@style/Widget.Material3.CardView.Filled"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

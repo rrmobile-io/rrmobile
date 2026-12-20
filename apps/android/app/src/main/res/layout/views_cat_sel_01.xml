@@ -63,7 +63,7 @@
         app:checkedState="indeterminate" />
 
     <CheckBox
-        android:id="@+id/sel_01_email"
+        android:id="@+id/sel_01_by_mail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="32dp"

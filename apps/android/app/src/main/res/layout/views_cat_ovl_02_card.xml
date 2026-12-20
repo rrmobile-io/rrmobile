@@ -2,7 +2,7 @@
 <!-- OVL-02: the layout of the DialogFragment: a card of the app in the dialog's window. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/ovl_02_card"
+    android:id="@+id/ovl_02_tile"
     style="@style/Widget.Material3.CardView.Filled"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

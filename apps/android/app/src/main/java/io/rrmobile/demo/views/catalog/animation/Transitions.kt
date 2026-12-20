@@ -43,7 +43,7 @@ internal class LayoutChangesRow(private val row: ViewsCatAni05Binding, saved: Bu
 
     init {
         showCard()
-        row.ani05Card.setOnClickListener {
+        row.ani05Tile.setOnClickListener {
             animateSizes()
             expanded = !expanded
             showCard()
@@ -75,7 +75,7 @@ internal class LayoutChangesRow(private val row: ViewsCatAni05Binding, saved: Bu
      */
     private fun animateSizes() {
         val column = row.root.parent as? ViewGroup
-        listOfNotNull<ViewGroup>(row.ani05CardContent, row.ani05CardLayout, row.root, column).forEach { layout ->
+        listOfNotNull<ViewGroup>(row.ani05TileContent, row.ani05TileLayout, row.root, column).forEach { layout ->
             val transition = layout.layoutTransition ?: LayoutTransition().also { layout.layoutTransition = it }
             transition.enableTransitionType(LayoutTransition.CHANGING)
             transition.setDuration(SLOW)
@@ -84,7 +84,7 @@ internal class LayoutChangesRow(private val row: ViewsCatAni05Binding, saved: Bu
 
     private fun showCard() {
         row.ani05Text.maxLines = if (expanded) Int.MAX_VALUE else 2
-        row.ani05CardState.text = if (expanded) "The card is expanded" else "The card is folded"
+        row.ani05TileState.text = if (expanded) "The card is expanded" else "The card is folded"
     }
 
     private fun showBlocks() {
@@ -104,7 +104,7 @@ internal class SeekRow(private val row: ViewsCatAni08Binding, saved: Bundle) : A
 
     private val card = PulledAway(
         frame = row.ani08VisibilityFrame,
-        target = row.ani08VisibilityCard,
+        target = row.ani08VisibilityTile,
         gesture = row.ani08VisibilityGesture,
         again = row.ani08VisibilityShow,
         state = row.ani08VisibilityState,

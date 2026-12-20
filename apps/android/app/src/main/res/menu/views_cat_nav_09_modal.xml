@@ -5,7 +5,7 @@
     <item android:id="@+id/nav_09_modal_search" android:icon="@drawable/ic_search" android:title="Search" />
     <item android:id="@+id/nav_09_modal_saved" android:icon="@drawable/ic_favorite" android:title="Saved" />
     <item android:id="@+id/nav_09_modal_bag" android:icon="@drawable/ic_shopping_bag" android:title="Bag" />
-    <item android:id="@+id/nav_09_modal_account" android:title="Account">
+    <item android:id="@+id/nav_09_modal_user" android:title="Account">
         <menu>
             <item android:id="@+id/nav_09_modal_profile" android:icon="@drawable/ic_person" android:title="Profile" />
             <item android:id="@+id/nav_09_modal_orders" android:icon="@drawable/ic_receipt" android:title="Orders" />

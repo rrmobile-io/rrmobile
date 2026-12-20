@@ -70,7 +70,7 @@ internal class DeliveryOptions(
             card.root.strokeColor =
                 context.themeColor(if (isSelected) AppCompatR.attr.colorPrimary else MaterialR.attr.colorOutlineVariant)
         }
-        binding.shp09StoreCard.isVisible = selected == DeliveryOption.PickUp
+        binding.shp09StoreTile.isVisible = selected == DeliveryOption.PickUp
         binding.shp09Store.text = storeName ?: "No store chosen yet"
         binding.shp09Store.setTextColor(
             context.themeColor(if (storeName == null && showErrors) AppCompatR.attr.colorError else MaterialR.attr.colorOnSurface),

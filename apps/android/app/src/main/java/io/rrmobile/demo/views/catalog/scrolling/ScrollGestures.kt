@@ -159,12 +159,12 @@ private class SwipeAwayCallback(
 internal fun setUpSwipeToDismiss(binding: ViewsCatScrBinding, state: ScrollingState) {
     val rows = SwipeRowsAdapter()
     binding.scr11List.adapter = rows
-    val card = binding.scr11Card
+    val card = binding.scr11Tile
 
     val show = {
         rows.submitList(state.swipeRows)
         binding.scr11Last.text = state.swipeLast
-        binding.scr11CardLast.text = if (state.cardThrownAway) "Card thrown away" else "Card in place"
+        binding.scr11TileLast.text = if (state.cardThrownAway) "Card thrown away" else "Card in place"
         if (state.cardThrownAway) {
             card.visibility = View.INVISIBLE
         } else {

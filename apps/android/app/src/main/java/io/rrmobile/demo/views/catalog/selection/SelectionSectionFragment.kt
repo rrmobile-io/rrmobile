@@ -141,7 +141,7 @@ class SelectionSectionFragment :
         // <CheckBox> in the layout is a MaterialCheckBox on the screen: only that class has a
         // third state and an error.
         val parent = row.sel01Parent as MaterialCheckBox
-        val children = listOf(row.sel01Email, row.sel01Texts)
+        val children = listOf(row.sel01ByMail, row.sel01Texts)
         // True while one side is being set from the other, so the two do not answer each other.
         var following = false
         val parentFollows = shown {

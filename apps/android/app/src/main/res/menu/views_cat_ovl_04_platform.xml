@@ -22,7 +22,7 @@
             </menu>
         </item>
     </group>
-    <group android:id="@+id/ovl_04_group_account">
+    <group android:id="@+id/ovl_04_group_user">
         <item
             android:id="@+id/ovl_04_addresses"
             android:icon="@drawable/ic_location_on"

@@ -166,7 +166,7 @@ internal fun setUpGridAndExpandableList(binding: ViewsCatScrBinding, state: Scro
 internal fun setUpGalleryAndStack(binding: ViewsCatScrBinding) {
     val gallery = binding.scrV08Gallery
     gallery.adapter =
-        BlockItemsAdapter(itemId = R.id.scr_v08_card, count = 6, widthDp = 120, heightDp = 80, label = { "Card ${it + 1}" })
+        BlockItemsAdapter(itemId = R.id.scr_v08_tile, count = 6, widthDp = 120, heightDp = 80, label = { "Card ${it + 1}" })
     // The gallery chooses the card nearest its center, also while it is dragged.
     gallery.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
         override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -177,5 +177,5 @@ internal fun setUpGalleryAndStack(binding: ViewsCatScrBinding) {
     }
 
     binding.scrV08Stack.adapter =
-        BlockItemsAdapter(itemId = R.id.scr_v08_stack_card, count = 5, widthDp = 200, heightDp = 120, label = { "Card ${it + 1}" })
+        BlockItemsAdapter(itemId = R.id.scr_v08_stack_tile, count = 5, widthDp = 200, heightDp = 120, label = { "Card ${it + 1}" })
 }

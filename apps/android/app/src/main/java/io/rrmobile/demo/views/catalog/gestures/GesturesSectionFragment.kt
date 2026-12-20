@@ -152,7 +152,7 @@ class GesturesSectionFragment : SectionFragment(title = "Gestures and input", ro
                 ViewDragHelper.STATE_SETTLING -> "settling"
                 else -> "idle"
             }
-            row.ges04CardState.text = "Card moved ${frame.dpText(frame.moveX, frame.moveY)} from the middle; the helper is $helper"
+            row.ges04TileState.text = "Card moved ${frame.dpText(frame.moveX, frame.moveY)} from the middle; the helper is $helper"
         }
         val stops = listOf("start", "middle", "end")
         binding.ges05.ges05Track.onChange = { track ->

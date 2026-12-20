@@ -22,7 +22,7 @@
             app:layoutDescription="@xml/views_cat_ani_v08_scene">
 
             <TextView
-                android:id="@+id/ani_v08_card_1"
+                android:id="@+id/ani_v08_tile_1"
                 android:layout_width="88dp"
                 android:layout_height="80dp"
                 android:background="@drawable/views_cat_ani_v08_card"
@@ -32,7 +32,7 @@
                 android:textColor="?attr/colorOnPrimaryContainer" />
 
             <TextView
-                android:id="@+id/ani_v08_card_2"
+                android:id="@+id/ani_v08_tile_2"
                 android:layout_width="88dp"
                 android:layout_height="80dp"
                 android:background="@drawable/views_cat_ani_v08_card"
@@ -42,7 +42,7 @@
                 android:textColor="?attr/colorOnPrimaryContainer" />
 
             <TextView
-                android:id="@+id/ani_v08_card_3"
+                android:id="@+id/ani_v08_tile_3"
                 android:layout_width="88dp"
                 android:layout_height="80dp"
                 android:background="@drawable/views_cat_ani_v08_card"
@@ -52,7 +52,7 @@
                 android:textColor="?attr/colorOnPrimaryContainer" />
 
             <TextView
-                android:id="@+id/ani_v08_card_4"
+                android:id="@+id/ani_v08_tile_4"
                 android:layout_width="88dp"
                 android:layout_height="80dp"
                 android:background="@drawable/views_cat_ani_v08_card"
@@ -62,7 +62,7 @@
                 android:textColor="?attr/colorOnPrimaryContainer" />
 
             <TextView
-                android:id="@+id/ani_v08_card_5"
+                android:id="@+id/ani_v08_tile_5"
                 android:layout_width="88dp"
                 android:layout_height="80dp"
                 android:background="@drawable/views_cat_ani_v08_card"
@@ -76,12 +76,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:carousel_backwardTransition="@id/ani_v08_backward"
-                app:carousel_firstView="@id/ani_v08_card_3"
+                app:carousel_firstView="@id/ani_v08_tile_3"
                 app:carousel_forwardTransition="@id/ani_v08_forward"
                 app:carousel_infinite="false"
                 app:carousel_nextState="@id/ani_v08_next"
                 app:carousel_previousState="@id/ani_v08_previous"
-                app:constraint_referenced_ids="ani_v08_card_1,ani_v08_card_2,ani_v08_card_3,ani_v08_card_4,ani_v08_card_5" />
+                app:constraint_referenced_ids="ani_v08_tile_1,ani_v08_tile_2,ani_v08_tile_3,ani_v08_tile_4,ani_v08_tile_5" />
         </androidx.constraintlayout.motion.widget.MotionLayout>
     </io.rrmobile.demo.views.catalog.components.DemoFrameLayout>
 

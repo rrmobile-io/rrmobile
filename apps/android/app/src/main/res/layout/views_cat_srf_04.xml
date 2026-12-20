@@ -24,7 +24,7 @@
             android:layout_height="wrap_content">
 
             <com.google.android.material.listitem.ListItemCardView
-                android:id="@+id/srf_04_card_0"
+                android:id="@+id/srf_04_tile_0"
                 style="?attr/listItemCardViewSegmentedStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -59,7 +59,7 @@
             android:layout_height="wrap_content">
 
             <com.google.android.material.listitem.ListItemCardView
-                android:id="@+id/srf_04_card_1"
+                android:id="@+id/srf_04_tile_1"
                 style="?attr/listItemCardViewSegmentedStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -94,7 +94,7 @@
             android:layout_height="wrap_content">
 
             <com.google.android.material.listitem.ListItemCardView
-                android:id="@+id/srf_04_card_2"
+                android:id="@+id/srf_04_tile_2"
                 style="?attr/listItemCardViewSegmentedStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -129,7 +129,7 @@
             android:layout_height="wrap_content">
 
             <com.google.android.material.listitem.ListItemCardView
-                android:id="@+id/srf_04_card_3"
+                android:id="@+id/srf_04_tile_3"
                 style="?attr/listItemCardViewSegmentedStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

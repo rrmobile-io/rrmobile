@@ -11,7 +11,7 @@
     app:elementTitle="StateListAnimator">
 
     <com.google.android.material.card.MaterialCardView
-        android:id="@+id/ani_v02_card"
+        android:id="@+id/ani_v02_tile"
         style="@style/Widget.Rrmobile.Ani.Card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
