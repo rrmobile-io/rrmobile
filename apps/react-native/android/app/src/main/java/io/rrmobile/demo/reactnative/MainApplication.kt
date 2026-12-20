@@ -6,6 +6,7 @@ import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
+import io.rrmobile.demo.reactnative.nativerows.DemoNativePackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -14,8 +15,9 @@ class MainApplication : Application(), ReactApplication {
       context = applicationContext,
       packageList =
         PackageList(this).packages.apply {
-          // Packages that cannot be autolinked yet can be added manually here, for example:
-          // add(MyReactNativePackage())
+          // The app's own native code (catalog rows PLC-01, PLC-09 and NAV-21), which autolinking
+          // does not find: it links libraries only.
+          add(DemoNativePackage())
         },
     )
   }

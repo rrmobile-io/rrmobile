@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
 import { Platform, StatusBar, StatusBarStyle, Text } from 'react-native';
-import { Caption, Element, OtherPlatformOnly } from '../../components/Element';
+import {
+  Caption,
+  Element,
+  OtherPlatformOnly,
+  Readout,
+} from '../../components/Element';
+import DemoNativeScreens from '../../../native/NativeDemoNativeScreens';
 import { useColors } from '../../../settings/Settings';
 import { type } from '../../../theme/type';
+import { DemoButton } from '../gfx/parts';
 import { Choice, LabeledSwitch, OpenDemo } from '../scr/kit';
 
 // The rows of section NAV. Almost nothing here fits in a row: each row opens a screen on the root
@@ -179,12 +186,34 @@ export function Transitions() {
 }
 
 export function ForeignScreen() {
+  const [result, setResult] = useState('Not opened yet.');
+  const screen =
+    Platform.OS === 'android' ? 'SecondActivity' : 'SecondViewController';
+  const open = async () => {
+    const closed = await DemoNativeScreens.openSecondScreen();
+    setResult(
+      `Closed by ${closed.closedBy}, after ${closed.taps} ${
+        closed.taps === 1 ? 'tap' : 'taps'
+      }.`,
+    );
+  };
   return (
     <Element
       id="NAV-21"
       title="A screen React Native does not own"
-      note="Waits for native code of the app's own: an Activity in Kotlin and a UIViewController in Swift, opened by a small native module of the app's own. React Navigation would know nothing about them."
-    />
+      note={
+        Platform.OS === 'android'
+          ? "An Activity written in Kotlin, with a window of its own, opened by a Turbo Module of the app's own. React Navigation knows nothing about it: its screen does not change while the activity shows. The module reports how it was closed."
+          : "A UIViewController written in Swift, presented over the app by a Turbo Module of the app's own. React Navigation knows nothing about it: its screen does not change while the controller shows. The module reports how it was closed."
+      }
+    >
+      <DemoButton
+        testID="NAV-21-open"
+        title={`Open ${screen}`}
+        onPress={open}
+      />
+      <Readout testID="NAV-21-result">{result}</Readout>
+    </Element>
   );
 }
 

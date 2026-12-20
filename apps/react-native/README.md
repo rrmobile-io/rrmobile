@@ -2,7 +2,7 @@
 
 A bare React Native example app, for testing `sdks/react-native`. It is made with the Community CLI, not Expo; `apps/react-native-expo` will test the same SDK in an Expo app. Like [`android`](../android/README.md) and [`ios`](../ios/README.md), it has two parts: a realistic shop flow and a catalog of every element, with the same screens, sections and element IDs wherever React Native has an element with the same job.
 
-**Status:** the shop's eleven screens, SHP-01 to SHP-11, and all 16 sections of the catalog, 213 elements, are built and checked on Android and on iOS 26. Three rows wait for native code of the app's own and are notes for now: PLC-01, PLC-09 and NAV-21. The app does not record: `sdks/react-native` is not built, and `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` stand in for it.
+**Status:** the shop's eleven screens, SHP-01 to SHP-11, and all 16 sections of the catalog, 213 elements, are built and checked on Android and on iOS 26, the three rows that need native code of the app's own included. The app does not record: `sdks/react-native` is not built, and `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` stand in for it.
 
 - Spec: [`specs/platforms/react-native.md`](../../specs/platforms/react-native.md)
 - Rules for example apps: [`apps/README.md`](../README.md)
@@ -84,6 +84,7 @@ xcrun simctl openurl booted rrmobiledemo://catalog/TXT
 - `src/data/demoImages.ts` holds every photo's URL, by the same slots as the Android and iOS apps.
 - `src/settings/` holds the settings: theme, right to left, and the state of the recording.
 - `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` are the only files that will talk to the SDK. Until it exists, the markers `RRBlock`, `RRIgnore`, `RRMask` and `RRUnmask` are plain views.
+- `src/native/` holds the specs of the app's own native code, which codegen reads through `codegenConfig` in `package.json`: two components for PLC-01, a text view and a view that draws itself, and a Turbo Module that opens the native screens of PLC-09 and NAV-21. The native side is in `android/app/src/main/java/io/rrmobile/demo/reactnative/nativerows/` and `ios/RRMobileDemo/NativeRows/`. PLC-09's screen starts a second React Native root, `RRMobileDemoEmbedded`, which `index.js` registers.
 - Every catalog row carries its ID as its `testID`, such as `TXT-04`, and shows it in a small chip.
 - Each screen has a name, which the recording will carry: `home`, `catalog`, `catalog/TXT`, `catalog/TXT/<ID>` for a row's own screen, followed by the route a navigator inside it shows, `shop/<screen>` with the iOS app's names, and `settings`.
 

@@ -1,7 +1,8 @@
 import React from 'react';
 import type { BuiltSection } from '../sections';
-import { Element, SectionPage } from '../components/Element';
+import { SectionPage } from '../components/Element';
 import { CameraRow, ChartsRow, LottieRow, MapRow, VideoRow } from './plc/media';
+import { EmbeddingRow, NativeViewsRow } from './plc/native';
 import { BundledWebView, WebsiteRow, WebsiteScreen } from './plc/web';
 
 // The PLC section of the catalog: content with no structure, which a recording shows as a
@@ -13,22 +14,14 @@ import { BundledWebView, WebsiteRow, WebsiteScreen } from './plc/web';
 function UnstructuredScreen() {
   return (
     <SectionPage testID="PLC">
-      <Element
-        id="PLC-01"
-        title="AndroidView"
-        note="Waits for native code of the app's own: a Fabric component used from TypeScript through codegen, written twice, as a TextView and a View that overrides onDraw on Android, and as a UILabel and a UIView that overrides draw(_:) on iOS."
-      />
+      <NativeViewsRow />
       <BundledWebView />
       <MapRow />
       <VideoRow />
       <CameraRow />
       <LottieRow />
       <ChartsRow />
-      <Element
-        id="PLC-09"
-        title="React Native inside a native screen"
-        note="Waits for native code of the app's own: a native screen, written for each platform, with native views around a second React Native root."
-      />
+      <EmbeddingRow />
       <WebsiteRow />
     </SectionPage>
   );

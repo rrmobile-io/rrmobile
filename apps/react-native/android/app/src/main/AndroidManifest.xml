@@ -38,5 +38,14 @@
             <data android:scheme="rrmobiledemo" />
         </intent-filter>
       </activity>
+      <!-- The app's own native screens: SecondActivity for catalog row NAV-21, EmbeddingActivity
+           for PLC-09. Only this app starts them. -->
+      <activity
+        android:name=".nativerows.SecondActivity"
+        android:exported="false" />
+      <activity
+        android:name=".nativerows.EmbeddingActivity"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
+        android:exported="false" />
     </application>
 </manifest>

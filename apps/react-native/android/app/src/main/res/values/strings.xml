@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">RRMobileDemo</string>
+    <string name="native_taps">taps: %1$d</string>
 </resources>

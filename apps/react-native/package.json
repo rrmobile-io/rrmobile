@@ -71,5 +71,22 @@
   },
   "engines": {
     "node": ">= 22.11.0"
+  },
+  "codegenConfig": {
+    "name": "RRMobileDemoSpec",
+    "type": "all",
+    "jsSrcsDir": "src/native",
+    "android": {
+      "javaPackageName": "io.rrmobile.demo.reactnative.specs"
+    },
+    "ios": {
+      "componentProvider": {
+        "DemoNativeLabel": "DemoNativeLabelComponentView",
+        "DemoNativeCircles": "DemoNativeCirclesComponentView"
+      },
+      "modulesProvider": {
+        "DemoNativeScreens": "DemoNativeScreensModule"
+      }
+    }
   }
 }
