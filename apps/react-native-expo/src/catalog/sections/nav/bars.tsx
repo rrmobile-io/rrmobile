@@ -206,6 +206,13 @@ function TwoLineTitleDemo() {
   );
 }
 
+// On iOS 26 the system blurs the rows under the bar by itself, and a headerBlurEffect over that
+// hides the large title. The large titles of NAV-02 and NAV-03 get the blur only before iOS 26.
+const largeTitleBlur: NativeStackNavigationOptions['headerBlurEffect'] =
+  Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) < 26
+    ? 'systemChromeMaterial'
+    : undefined;
+
 function LargeTitleDemo() {
   const navigation = useDemoNavigation();
   useLayoutEffect(() => {
@@ -213,7 +220,7 @@ function LargeTitleDemo() {
       title: 'Large title',
       headerLargeTitleEnabled: true,
       headerTransparent: Platform.OS === 'ios',
-      headerBlurEffect: 'systemChromeMaterial',
+      headerBlurEffect: largeTitleBlur,
       headerLargeTitleShadowVisible: false,
     });
   }, [navigation]);
@@ -237,7 +244,7 @@ function CollapsingTitleDemo() {
       title: 'Orders',
       headerLargeTitleEnabled: true,
       headerTransparent: Platform.OS === 'ios',
-      headerBlurEffect: 'systemChromeMaterial',
+      headerBlurEffect: largeTitleBlur,
     });
   }, [navigation]);
   return (
