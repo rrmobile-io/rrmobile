@@ -52,8 +52,10 @@ internal class ViewParagraphs(private val density: Float) {
      * The first [lines] lines of [layout] are shown, and [start] moves an offset into [text], the
      * text the layout laid out, to the text that is recorded. A text of one paragraph that fills
      * the box and has nothing drawn beside it stays one text, with its paragraph's style.
+     * [gradient] is the one the view fills its letters with, if it was read: each paragraph
+     * holds its own part of it.
      */
-    fun split(view: TextView, layout: Layout, text: Spanned, lines: Int, start: (Int) -> Int, whole: Wireframe, reading: ViewReading) {
+    fun split(view: TextView, layout: Layout, text: Spanned, lines: Int, start: (Int) -> Int, whole: Wireframe, reading: ViewReading, gradient: PaintGradient? = null) {
         val recorded = whole.text ?: return
         runs.clear()
         marks.clear()
@@ -121,6 +123,8 @@ internal class ViewParagraphs(private val density: Float) {
             part.inline = whole.inline?.let { inline(it, from, to) }
             val own = if (style == null) LinkedHashMap() else LinkedHashMap(style)
             restyle(view, layout, text, run, own)
+            // The gradient is spread over the box of the whole text.
+            if (own.containsKey("colorGradient")) gradient?.format(run.left.toFloat(), top.toFloat(), (run.right - run.left).toFloat(), (bottom - top).toFloat(), density)?.let { own["colorGradient"] = it }
             if (own.isNotEmpty()) part.style = own
             children.add(part)
         }

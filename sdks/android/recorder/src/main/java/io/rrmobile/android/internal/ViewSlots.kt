@@ -53,8 +53,12 @@ internal object ViewSlots {
     const val SCRIM = 159
     const val MOST_SCRIM = 4
 
+    /** The check mark of a `CheckedTextView` (feature spec 007, rule 24). */
+    const val CHECK_MARK = 163
+    const val MOST_CHECK_MARK = 4
+
     /** The first slot that is free for a part these do not cover. */
-    const val FREE = 163
+    const val FREE = 167
 
     /** How many wireframes a background, a foreground or an image may be. More are left out. */
     const val MOST_LAYERS = 16

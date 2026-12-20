@@ -47,14 +47,19 @@ internal class DrawnShape(
     val radius: Float,
     val fills: Boolean,
     val strokes: Boolean,
-    /** The color it was drawn in, with its transparency. Not set for a shape with a shader. */
+    /**
+     * The color it was drawn in, with its transparency. For a shape with a shader, the first
+     * color of its [gradient], and not set when the gradient cannot be read.
+     */
     val color: Int,
     /** The width of its outline, in pixels. */
     val strokeWidth: Float,
     /** A clip was in force. */
     val clipped: Boolean,
-    /** Filled by a shader, which the canvas cannot read: the shape itself was left out. */
+    /** Filled by a shader. Unless the canvas could read its [gradient], the shape itself was left out. */
     val shader: Boolean,
+    /** The gradient of the shader, in the drawing's own space, with the shape's transparency. */
+    val gradient: PaintGradient? = null,
 ) {
     companion object {
         const val RECT = 0
@@ -660,12 +665,23 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         val style = paint.style
         val fills = dot || (!line && style != Paint.Style.STROKE)
         val strokes = !dot && (line || style != Paint.Style.FILL)
-        if (paint.shader != null) {
-            leftOut = true
-            note(kind, fills, strokes, 0, paint, shader = true)
-            return
-        }
         var color = paint.color
+        var gradient: PaintGradient? = null
+        val shader = paint.shader
+        if (shader != null) {
+            // The drawing code of a view may fill a shape with a gradient, which is recorded with
+            // its first color (specs/format/wireframes.md#drawings, rule 4) where Android lets the
+            // shader be read (feature spec 007, rules 29 and 43). A Compose drawing leaves it out,
+            // as it always has.
+            gradient = if (tints || ofView) PaintGradients.of(shader) else null
+            if (gradient == null) {
+                leftOut = true
+                note(kind, fills, strokes, 0, paint, shader = true)
+                return
+            }
+            // The paint's own color is not drawn, but its transparency is.
+            color = (gradient.first and 0xFFFFFF) or (((gradient.first ushr 24) * paint.alpha + 127) / 255 shl 24)
+        }
         if (tints) {
             val filter = paint.colorFilter
             if (filter != null) {
@@ -676,13 +692,17 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
                     return
                 }
                 color = tinted
+                // A tint over a gradient draws it in the tint's color.
+                gradient = null
             }
         }
         val opacity = Color.alpha(color) / 255f * alpha
         val a = Math.round(opacity * 255f).coerceIn(0, 255)
         if (a == 0) return
         val hex = PathData.hex(color, a)
-        note(kind, fills, strokes, (color and 0xFFFFFF) or (a shl 24), paint, shader = false)
+        // The gradient in the drawing's own space, as see-through as the paint and the layers around it draw it.
+        val drawn = gradient?.faded(paint.alpha / 255f * alpha)?.mapped(matrix)
+        note(kind, fills, strokes, (color and 0xFFFFFF) or (a shl 24), paint, shader = gradient != null, gradient = drawn)
         val path = linkedMapOf<String, Any?>("type" to "path", "d" to d)
         if (fills) {
             path["fill"] = hex
@@ -709,7 +729,7 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
     }
 
     /** Keeps the shape that was just drawn, in the drawing's own space, for [shapes]. */
-    private fun note(kind: Int, fills: Boolean, strokes: Boolean, color: Int, paint: Paint, shader: Boolean) {
+    private fun note(kind: Int, fills: Boolean, strokes: Boolean, color: Int, paint: Paint, shader: Boolean, gradient: PaintGradient? = null) {
         val list = shapes ?: return
         var shape = kind
         val bounds = RectF(boxBounds)
@@ -731,7 +751,7 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         }
         // Both at once is a box that is filled and outlined in one color: its outline reaches past it.
         if (fills && strokes) shape = DrawnShape.OTHER
-        list.add(DrawnShape(shape, bounds, radius, fills, strokes, color, strokeWidth, clips.isNotEmpty(), shader))
+        list.add(DrawnShape(shape, bounds, radius, fills, strokes, color, strokeWidth, clips.isNotEmpty(), shader, gradient))
     }
 
     /** Puts [path] into the groups for the clips and transform in force, reusing the last ones when they are the same. */

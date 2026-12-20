@@ -52,15 +52,16 @@ internal class DrawableReader(private val density: Float, private val icons: One
 
     /**
      * True when the last call of [read] found something that drew and left nothing to record,
-     * such as a shape filled by a shader or a drawable that draws only a bitmap.
+     * such as a shape filled by a shader that cannot be read, or a drawable that draws only a
+     * bitmap.
      */
     var leftOut = false
         private set
 
     /**
      * True when the last call of [read] met anything that is not recorded: a picture, a shape
-     * filled by a shader, a text, drawing code that failed. What it added may then be less than
-     * the drawable shows.
+     * filled by a shader that cannot be read, a text, drawing code that failed. What it added
+     * may then be less than the drawable shows.
      */
     var incomplete = false
         private set
@@ -227,14 +228,22 @@ internal class DrawableReader(private val density: Float, private val icons: One
         val style = LinkedHashMap<String, Any?>()
         if (fill != null) {
             if (fill.shader) {
-                // Only a shape drawable says which colors its shader has.
-                if (gradient == null || !gradient(gradient, width, height, style)) return null
+                // A shape drawable says itself which colors its shader has. Any other drawable's
+                // shader is read where Android lets it be (rules 11 and 43).
+                if (gradient != null) {
+                    if (!gradient(gradient, width, height, style)) return null
+                } else {
+                    val read = fill.gradient ?: return null
+                    val format = read.format(0f, 0f, width, height, density)
+                    if (format != null) style["backgroundGradient"] = format else style["backgroundColor"] = PathData.hex(fill.color)
+                }
             } else {
                 style["backgroundColor"] = PathData.hex(fill.color)
             }
         }
         if (stroke != null) {
-            if (stroke.shader) return null
+            // An outline has one color: a gradient's first (specs/format/wireframes.md#gradients, rule 3).
+            if (stroke.shader && stroke.gradient == null) return null
             style["borderWidth"] = points(strokeWidth)
             style["borderColor"] = PathData.hex(stroke.color)
         }
@@ -281,7 +290,7 @@ internal class DrawableReader(private val density: Float, private val icons: One
 
     /**
      * The gradient a shape drawable is filled with, from what the drawable says about itself
-     * (rule 11): Android does not say which colors a shader has. False for a fill it cannot give.
+     * (rule 11), which every Android version gives. False for a fill it cannot give.
      */
     private fun gradient(drawable: GradientDrawable, width: Float, height: Float, style: MutableMap<String, Any?>): Boolean {
         val colors = drawable.colors ?: return false

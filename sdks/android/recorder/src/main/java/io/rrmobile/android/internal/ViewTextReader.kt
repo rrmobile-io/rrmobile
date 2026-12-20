@@ -87,14 +87,37 @@ internal class ViewTextReader(private val density: Float) {
         val style = LinkedHashMap<String, Any?>()
         style(view, view.currentTextColor, layout, lines, style)
         place(view, layout, layout.getLineBottom(lines - 1), wireframe, style)
+        val gradient = gradient(view, wireframe, style)
         if (source is Spanned) {
             spans(view, source, end, offsets)?.let { wireframe.spans = it }
             if (replaced != null && boxes != null) wireframe.inline = inline(view, layout, source, replaced, boxes, reading)
         }
         if (style.isNotEmpty()) wireframe.style = style
         // A text with paragraph styles is recorded paragraph by paragraph (rule 17).
-        if (source is Spanned && paragraphs.styled(source, end)) paragraphs.split(view, layout, source, lines, offsets::start, wireframe, reading)
+        if (source is Spanned && paragraphs.styled(source, end)) paragraphs.split(view, layout, source, lines, offsets::start, wireframe, reading, gradient)
         return true
+    }
+
+    /**
+     * Gives [style] the gradient the view fills its letters with, a shader on its paint, where
+     * Android lets the shader be read (rules 16 and 43): a linear or radial one as
+     * `colorGradient`, in place of the color, and any other kind as its first color. [wireframe]
+     * has the text's box already. The view draws its layout at the top left corner of that box,
+     * and the shader is in the layout's space. Returns the gradient, faded as the view draws it,
+     * or null.
+     */
+    private fun gradient(view: TextView, wireframe: Wireframe, style: MutableMap<String, Any?>): PaintGradient? {
+        val shader = view.paint.shader ?: return null
+        // The text color's own transparency fades the gradient; its color is not drawn.
+        val gradient = PaintGradients.of(shader)?.faded(Color.alpha(view.currentTextColor) / 255f) ?: return null
+        val format = gradient.format(0f, 0f, wireframe.width * density, wireframe.height * density, density)
+        if (format != null) {
+            style.remove("color")
+            style["colorGradient"] = format
+        } else {
+            style["color"] = PathData.hex(gradient.first)
+        }
+        return gradient
     }
 
     /** One span that draws in place of the letters from [from] to [to], which the recorded text has at [shownFrom] to [shownTo]. */
@@ -450,7 +473,12 @@ internal class ViewTextReader(private val density: Float) {
     /** How [work] differs from [base], as the style of a span. Null when it does not. */
     private fun difference(): Map<String, Any?>? {
         val map = LinkedHashMap<String, Any?>()
-        if (work.color != base.color) map["color"] = PathData.hex(work.color)
+        // A piece whose letters a gradient of its own fills has that gradient's first color
+        // (specs/format/wireframes.md#gradients, rule 4), where Android lets it be read.
+        val shader = work.shader
+        val gradient = if (shader != null && shader !== base.shader) PaintGradients.of(shader) else null
+        if (gradient != null) map["color"] = PathData.hex(gradient.first)
+        else if (work.color != base.color) map["color"] = PathData.hex(work.color)
         if (work.textSize != base.textSize) map["fontSize"] = points(work.textSize)
         val weight = weight(work)
         if (weight != weight(base)) map["fontWeight"] = weight

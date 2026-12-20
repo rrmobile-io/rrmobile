@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.webkit.WebView
+import android.widget.CheckedTextView
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.Spinner
@@ -189,7 +190,10 @@ internal class EditorWidget : Widget {
     }
 }
 
-/** A `TextView`: its text or its hint, and the drawables beside it (feature spec 007, rules 15 to 20). */
+/**
+ * A `TextView`: its text or its hint, the drawables beside it, and the check mark of a
+ * `CheckedTextView` (feature spec 007, rules 15 to 20 and 24).
+ */
 internal object TextWidget : Widget {
     override fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts? {
         if (view !is TextView) return null
@@ -213,7 +217,22 @@ internal object TextWidget : Widget {
             }
         }
         parts.behind = compound(view, reading)
+        if (view is CheckedTextView) parts.over = checkMark(view, reading)
         return parts
+    }
+
+    /**
+     * The check mark of a `CheckedTextView`, which is a text and not a control (rule 24): its
+     * drawable, read like a drawable beside a text (rule 19), where the view draws it. The view
+     * places the mark each time it draws, by its gravity, padding and direction, so its bounds are
+     * where it was last drawn, moved by the view's scroll position. Null when there is none.
+     */
+    private fun checkMark(view: CheckedTextView, reading: ViewReading): ArrayList<Wireframe>? {
+        val drawable = view.checkMarkDrawable ?: return null
+        if (drawable.bounds.isEmpty) return null
+        val list = ArrayList<Wireframe>(1)
+        reading.drawable(view, drawable, true, ViewSlots.CHECK_MARK, ViewSlots.MOST_CHECK_MARK, -view.scrollX.toFloat(), 0f, 1f, 1f, list, view.checkMarkTintList)
+        return list.takeIf { it.isNotEmpty() }
     }
 
     /**
