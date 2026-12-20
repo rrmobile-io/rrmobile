@@ -104,6 +104,11 @@ fun Fragment.setUpTopBar(bar: ViewsTopBarBinding, title: CharSequence, onBack: (
  * The product renders have transparent backgrounds: give the ImageView the backdrop
  * `@drawable/views_bg_image_backdrop` as its background, which also shows while the picture
  * loads or when it fails.
+ *
+ * When the load fails the marker comes off, because the view no longer shows the picture at
+ * that address: the recorder then records an image with no address, which a replay shows as an
+ * empty image box. Left on, the replay would load the address itself and show whatever the
+ * server answers, such as a "not found" picture of its own.
  */
 fun ImageView.loadImage(url: String) {
     // Coil keeps the address to itself, so the recorder is told it here.
@@ -113,5 +118,6 @@ fun ImageView.loadImage(url: String) {
         crossfade(true)
         placeholder(backdrop)
         error(backdrop)
+        listener(onError = { _, _ -> rrImageUrl(null) })
     }
 }
