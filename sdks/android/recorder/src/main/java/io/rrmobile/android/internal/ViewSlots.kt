@@ -57,8 +57,11 @@ internal object ViewSlots {
     const val CHECK_MARK = 163
     const val MOST_CHECK_MARK = 4
 
+    /** The empty view that marks where the content of a scroll view ends (feature spec 007, rule 31). */
+    const val SCROLL_END = 167
+
     /** The first slot that is free for a part these do not cover. */
-    const val FREE = 167
+    const val FREE = 168
 
     /** How many wireframes a background, a foreground or an image may be. More are left out. */
     const val MOST_LAYERS = 16

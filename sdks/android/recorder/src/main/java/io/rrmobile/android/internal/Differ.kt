@@ -265,7 +265,8 @@ internal object Ignored {
             val next = rebuild(child, keep, elsewhere)
             if (next !== child) (children ?: ArrayList(node.children).also { children = it })[index] = next
         }
-        return if (children == null) node else Node(node.id, node.type, node.props, children!!, node.ignored, node.focused)
+        val changed = children ?: return node
+        return Node(node.id, node.type, node.props, changed, node.ignored, node.focused)
     }
 
     /** [before] in the place of [now], with the focus of what is inside [now]. */

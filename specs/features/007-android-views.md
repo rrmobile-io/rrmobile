@@ -56,7 +56,8 @@ photo.rrImageUrl(product.imageUrl)
 - Paragraphs with their indents, alignment and line height, and the dots of bullets and the bars of quotes.
 - Inputs with their kind and their value, masked by default. A password input is always masked.
 - Checkboxes, radio buttons, switches, sliders and progress indicators as controls. Material's slider and progress indicators look as they did on the device, and so do controls whose marks are small icons in one color.
-- Icons that are vector drawables in one color, up to 36 points, in their colors ([Small one-color pictures](/features/005-small-one-color-pictures)).
+- Icons that are vector drawables in one color, up to 36 points, in their colors ([Small one-color pictures](/features/005-small-one-color-pictures)), the icons and check marks of Material's chips included.
+- Scroll views that scroll as far as on the device, also when their content shows under a system bar's inset.
 - Dialogs, bottom sheets, menus and popups, each a window of its own.
 - Custom views and charts as their drawing, without text they draw in code.
 - The label of Material's text field and the title of a collapsing toolbar.
@@ -73,7 +74,8 @@ photo.rrImageUrl(product.imageUrl)
 
 - An icon that is a vector drawable in several colors, or larger than `inlineIconSize`, is an empty box. Android does not let an app read a vector drawable's paths.
 - A picture that is bundled in the app, such as a PNG, is an empty image box, as in Compose. So is a picture background, such as the line under an AppCompat `EditText`.
-- A control with a part that cannot be recorded, such as a switch whose thumb is a picture in several colors, is drawn by the replay itself, in the right place and state.
+- A control with a part that cannot be recorded, such as a switch whose thumb is a picture in several colors, is drawn by the replay itself, in the right place and state. Material's `MaterialSwitch` is one: its track is larger than 36 points, so it replays as the replay's own switch, without the icon on its thumb.
+- An icon that a view draws itself in code is left out, such as the track icons of Material's slider and a thumb picture an app gives it.
 - Text that a view draws in code is left out.
 - A gradient that an app's code puts on the letters of a text, or on a shape it draws, replays as one color on Android 10 and newer. Android does not let an app read such a gradient's colors there. A gradient of a shape drawable is recorded on every version.
 - What an app's own paragraph span draws beside a text is left out; the room it takes is kept. Superscript and subscript letters replay at their size, on the line.

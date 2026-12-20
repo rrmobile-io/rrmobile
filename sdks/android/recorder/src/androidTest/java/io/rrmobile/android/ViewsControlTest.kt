@@ -32,6 +32,7 @@ import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.android.material.slider.RangeSlider
 import com.google.android.material.slider.Slider
 import com.google.android.material.switchmaterial.SwitchMaterial
+import io.rrmobile.android.test.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -361,6 +362,42 @@ class ViewsControlTest : ViewsRecorderTest() {
         assertEquals("checkbox", chip["type"])
         assertEquals(false, chip["checked"])
         assertEquals(listOf("Filter"), flatten(chip).texts())
+    }
+
+    @Test
+    fun aChipHoldsTheIconsItsDrawableDraws() {
+        val screen = showLayout(R.layout.views_chips)
+        val all = recorded("views-control-chip-icons")
+        fun icons(name: String) = children(all.tagged(name)).filter { it["type"] == "image" }
+        fun text(name: String) = children(all.tagged(name)).single { it["type"] == "text" }
+        fun right(part: Map<*, *>) = part.float("x") + part.float("width")
+        fun middle(part: Map<*, *>) = part.float("y") + part.float("height") / 2f
+        for (icon in listOf("chip_assist", "chip_filter", "chip_input", "chip_rtl").flatMap(::icons)) {
+            assertTrue((icon["src"] as String).startsWith("data:image/png;base64,"))
+        }
+        // The icon at the start, after the chip's padding, in the middle of the chip, drawn before the text.
+        val assist = all.tagged("chip_assist")
+        assertEquals(listOf("view", "image", "text"), children(assist).map { it["type"] })
+        val shape = children(assist)[0]
+        val icon = icons("chip_assist").single()
+        assertEquals(middle(shape), middle(icon), 0.5f)
+        assertTrue(icon.float("x") > shape.float("x") && right(icon) <= text("chip_assist").float("x") + 0.5f)
+        // The check mark of a checked chip, in the same place.
+        assertTrue(right(icons("chip_filter").single()) <= text("chip_filter").float("x") + 0.5f)
+        // The close icon at the end, inside the chip; in a right-to-left layout the two change sides.
+        val (start, close) = icons("chip_input")
+        assertTrue(right(start) <= text("chip_input").float("x") + 0.5f)
+        assertTrue(close.float("x") >= right(text("chip_input")) - 0.5f && right(close) < all.tagged("chip_input").float("width"))
+        assertEquals(middle(start), middle(close), 0.5f)
+        val (rtlStart, rtlClose) = icons("chip_rtl")
+        assertTrue(rtlStart.float("x") >= right(text("chip_rtl")) - 0.5f)
+        assertTrue(right(rtlClose) <= text("chip_rtl").float("x") + 0.5f && rtlClose.float("x") > 0f)
+
+        // A chip that is no longer checked shows no check mark.
+        onUi(screen) { screen.findViewById<Chip>(R.id.chip_filter).isChecked = false }
+        settle()
+        assertTrue(children(again("views-control-chip-unchecked").tagged("chip_filter")).none { it["type"] == "image" })
+        assertReplayMatches("views-control-chip-icons")
     }
 
     @Test

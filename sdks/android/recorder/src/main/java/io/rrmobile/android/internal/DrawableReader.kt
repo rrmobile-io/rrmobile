@@ -34,6 +34,28 @@ internal class Piece(val left: Float, val top: Float, val right: Float, val bott
 
     val width get() = right - left
     val height get() = bottom - top
+
+    /** The same piece, [dx] and [dy] pixels further right and down. */
+    fun moved(dx: Float, dy: Float): Piece {
+        if (dx == 0f && dy == 0f) return this
+        val piece = Piece(left + dx, top + dy, right + dx, bottom + dy)
+        piece.style = style
+        piece.vector = vector
+        piece.picture = picture
+        piece.src = src
+        return piece
+    }
+}
+
+/** A drawable that another one draws in its drawing code, with the top left corner of its bounds at [left], [top] of the other's space. */
+internal class Inside(val drawable: Drawable, val left: Float, val top: Float)
+
+/**
+ * Says which drawables [of]'s drawable draws inside itself, in its own drawing code, where the
+ * recorder's canvas cannot see them: Android draws a vector drawable without asking the canvas.
+ */
+internal fun interface InsideDrawables {
+    fun of(drawable: Drawable, out: MutableList<Inside>)
 }
 
 /**
@@ -47,6 +69,13 @@ internal class Piece(val left: Float, val top: Float, val right: Float, val bott
  */
 internal class DrawableReader(private val density: Float, private val icons: OneColorPictures? = null) {
     private val canvas = RecordingCanvas(PlatformPaths)
+
+    /**
+     * The drawables that a library's drawable draws inside itself, such as the icons of a
+     * Material chip (rule 10). Set once; dropped when its library is not in the app.
+     */
+    var inside: InsideDrawables? = null
+    private val found = ArrayList<Inside>(2)
     private val kinds = HashMap<Class<*>, Int>()
     private val wrapped = HashMap<Class<*>, Method?>()
 
@@ -135,13 +164,13 @@ internal class DrawableReader(private val density: Float, private val icons: One
             COMPAT_WRAPPER -> wrappedBy(drawable)?.let { open(it, out, pictures, depth + 1) }
             // A drawable that changes how the one inside it draws, such as a clip, draws itself:
             // unless a picture is inside, which must not draw. Then it is a picture as a whole.
-            CHANGES_CHILD -> if (!holdsPicture(drawable, 0)) draw(drawable, bounds, out) else if (pictures) picture(bounds, out)
+            CHANGES_CHILD -> if (!holdsPicture(drawable, 0)) draw(drawable, bounds, out, pictures, depth) else if (pictures) picture(bounds, out)
             else -> {
                 // A state list, a level list and the like show one drawable at a time.
                 val current = drawable.current
                 if (current !== drawable) open(current, out, pictures, depth + 1)
                 else if (drawable is ColorDrawable && drawable.colorFilter == null) color(drawable, bounds, out)
-                else draw(drawable, bounds, out)
+                else draw(drawable, bounds, out, pictures, depth)
             }
         }
     }
@@ -163,7 +192,7 @@ internal class DrawableReader(private val density: Float, private val icons: One
     }
 
     /** Runs the drawing code of [drawable] into the recording canvas (rule 10). */
-    private fun draw(drawable: Drawable, bounds: Rect, out: MutableList<Piece>) {
+    private fun draw(drawable: Drawable, bounds: Rect, out: MutableList<Piece>, pictures: Boolean, depth: Int) {
         val width = bounds.width()
         val height = bounds.height()
         canvas.reset(density, width, height, bounds.left.toFloat(), bounds.top.toFloat(), tints = true, boxes = true)
@@ -180,16 +209,46 @@ internal class DrawableReader(private val density: Float, private val icons: One
         if (box != null) {
             piece.style = box
             out.add(piece)
-            return
+        } else {
+            val drawn = canvas.result()
+            if (drawn.leftOut) incomplete = true
+            val drawing = drawn.behind
+            if (drawing != null) {
+                piece.vector = drawing
+                out.add(piece)
+            } else if (drawn.leftOut) {
+                leftOut = true
+            }
         }
-        val drawn = canvas.result()
-        if (drawn.leftOut) incomplete = true
-        val drawing = drawn.behind
-        if (drawing != null) {
-            piece.vector = drawing
-            out.add(piece)
-        } else if (drawn.leftOut) {
-            leftOut = true
+        insides(drawable, out, pictures, depth)
+    }
+
+    /**
+     * Adds what [drawable] drew inside itself where the canvas could not see it, read as any
+     * drawable is, each where it was drawn, over what [drawable] drew itself.
+     */
+    private fun insides(drawable: Drawable, out: MutableList<Piece>, pictures: Boolean, depth: Int) {
+        val finder = inside ?: return
+        found.clear()
+        try {
+            finder.of(drawable, found)
+        } catch (_: LinkageError) {
+            // The library is not in the app, or is a release without these methods.
+            inside = null
+            return
+        } catch (_: Throwable) {
+            found.clear()
+        }
+        if (found.isEmpty()) return
+        val each = ArrayList(found)
+        found.clear()
+        for (item in each) {
+            val from = out.size
+            open(item.drawable, out, pictures, depth + 1)
+            val bounds = item.drawable.bounds
+            val dx = item.left - bounds.left
+            val dy = item.top - bounds.top
+            for (index in from until out.size) out[index] = out[index].moved(dx, dy)
         }
     }
 

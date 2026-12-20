@@ -227,7 +227,7 @@ A background, a foreground, a compound drawable of a text and the parts of a con
 
 1. A drawable that draws one rectangle, rounded rectangle or oval that fills its bounds, with at most one outline along the same edge, is style: `backgroundColor`, `borderRadius`, `borderWidth`, `borderColor`. A `GradientDrawable` filled with a linear or radial gradient is `backgroundGradient`, and so is a box of another drawable whose paint has a gradient shader, where Android lets the shader be read ([Gradients of a shader](#gradients-of-a-shader)).
 2. Any other drawable that draws shapes is an image with [`vector`](/format/wireframes#drawings), in the drawable's bounds.
-3. A drawable made of others (a layer list, an inset, a state list, a ripple) is read part by part: the state that is showing of a state list, the layers of a ripple without its mask.
+3. A drawable made of others (a layer list, an inset, a state list, a ripple) is read part by part: the state that is showing of a state list, the layers of a ripple without its mask. Android draws a vector drawable without a call to the canvas, so one that another drawable or a view's drawing code draws is not seen. Material's `ChipDrawable` is read for the icon, check mark and close icon it draws, each where the chip draws it.
 4. A tint that fills a shape with one color (`SRC_IN` or `SRC_ATOP`) is recorded as that color.
 5. A picture (a bitmap, a nine-patch, a vector drawable, an animated vector drawable) is never drawn into that canvas: see [What Views do not give](#what-views-do-not-give).
 6. A vector drawable (`VectorDrawable`, `AnimatedVectorDrawable`, and AndroidX's `VectorDrawableCompat` and `AnimatedVectorDrawableCompat`, not a class that extends one) that is drawn in one color and no larger than `inlineIconSize` points on either side is recorded with its pixels ([Small one-color pictures](/features/005-small-one-color-pictures)). The SDK draws a copy of that one drawable, which its constant state makes, with the drawable's state, level, transparency, layout direction, color filter and tint, into a bitmap of its own, as large as the view draws it. When every pixel that is not fully transparent has the same color, the bitmap is the PNG of an image's `src`; otherwise it is thrown away. The app's drawable is never drawn, sized or tinted. It is never done inside a masked or a blocked view.
@@ -237,7 +237,7 @@ A background, a foreground, a compound drawable of a text and the parts of a con
 
 #### Text of a view
 
-1. A `TextView` is a text in the box its letters were laid out in. `text` is the text as shown, after a transformation such as all caps and with the ellipsis the device put in. `lineBreaks` are where the device began each line.
+1. A `TextView` is a text in the box its letters were laid out in. `text` is the text as shown, after a transformation such as all caps and with the ellipsis the device put in. `lineBreaks` are where the device began each line. A text has `clip` only when its letters reach outside the room inside the view's padding, or it has more lines than the room shows.
 2. Its style is the color, size, weight, slant, family, alignment, line height, letter spacing, underline, strike-through and shadow the view draws with. Letters that a linear or radial gradient shader on the view's paint fills are `colorGradient`, where Android lets the shader be read ([Gradients of a shader](#gradients-of-a-shader)).
 3. Spans come from the text's character styles (`CharacterStyle`), whatever their class: the text is cut where they change, and each piece that differs from the whole is a span with what differs. A piece under a `ClickableSpan` has `link`. A piece whose style gives the paint a gradient shader has the gradient's first color.
 4. A span that draws in place of letters (`ReplacementSpan`, such as `ImageSpan`) is an [inline box](/format/wireframes#inline-content).
@@ -301,7 +301,8 @@ A control is found by its class:
 #### Scrolling views
 
 1. A `ScrollView`, a `HorizontalScrollView` and a `NestedScrollView` are [scrolling wireframes](/format/wireframes#scrolling). Any other view becomes one when its scroll position first leaves 0.
-2. A `RecyclerView`, a `ListView`, a `GridView` and a `ViewPager2` are ordinary clipped `view`s. Their items come, move and go as UI changes. A recycled item view keeps its `id`.
+2. When one of these three scrolls past the end of its child, by its padding at the end while it does not clip to its padding or by a margin of the child of a `NestedScrollView`, it holds an empty `view` from the end of the child to the end of its content, so that a replay scrolls as far.
+3. A `RecyclerView`, a `ListView`, a `GridView` and a `ViewPager2` are ordinary clipped `view`s. Their items come, move and go as UI changes. A recycled item view keeps its `id`.
 
 #### Views with no structure
 

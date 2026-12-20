@@ -25,6 +25,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.android.material.chip.Chip
 import io.rrmobile.android.test.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -111,6 +112,34 @@ class ViewsTextTest : ViewsRecorderTest() {
         assertTrue(wrappedBreaks.toString(), wrappedBreaks.isNotEmpty() && wrappedBreaks == wrappedBreaks.sorted())
         for (offset in wrappedBreaks) assertEquals(' ', wrappedText[offset - 1])
         assertEquals(listOf(6), all.tagged("broken")["lineBreaks"])
+    }
+
+    @Test
+    fun onlyLettersThatReachOutOfTheirRoomAreCutOff() {
+        showView { context ->
+            fun sized(view: TextView, width: Float) = view.also { it.layoutParams = ViewGroup.LayoutParams(px(width), ViewGroup.LayoutParams.WRAP_CONTENT) }
+            column(
+                context,
+                // A text on one line is laid out in a box far wider than the view, and its letters fit.
+                Chip(context).named("chip").also { it.text = "Fits" },
+                text(context, "one_line", "Fits on one line").also { it.setSingleLine() },
+                sized(text(context, "centered", "Fits"), 200f).also {
+                    it.setSingleLine()
+                    it.gravity = Gravity.CENTER
+                },
+                // Letters that run on past the view's padding are cut off there.
+                sized(text(context, "runs_on", long), 120f).also {
+                    it.setSingleLine()
+                    it.ellipsize = null
+                },
+            )
+        }
+        val all = recorded("views-text-clip")
+        fun letters(name: String) = flatten(all.tagged(name)).first { it["type"] == "text" }
+        for (name in listOf("chip", "one_line", "centered")) assertNull(name, letters(name).style()["clip"])
+        assertEquals("center", letters("centered").style()["textAlign"])
+        assertEquals(true, letters("runs_on").style()["clip"])
+        assertEquals(120f, letters("runs_on").float("width"), 0.5f)
     }
 
     @Test

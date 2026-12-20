@@ -8,7 +8,9 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
+import android.widget.ScrollView
 import android.widget.TextView
 import java.util.WeakHashMap
 
@@ -42,7 +44,14 @@ internal class TreeWalker(
 
     /** The PNGs of small one-color vector drawables (feature spec 005, rules 11 to 20). */
     val pictures = OneColorPictures(density, inlineIconSize)
-    private val reading = ViewReading(ids, density, rules, marks, DrawableReader(density, pictures), ViewTextReader(density), drawings, traits, webViews)
+    private val reading = ViewReading(ids, density, rules, marks, drawableReader(), ViewTextReader(density), drawings, traits, webViews)
+
+    /** Reads drawables, and the icons that Material's chips draw inside theirs (rule 10). */
+    private fun drawableReader(): DrawableReader {
+        val reader = DrawableReader(density, pictures)
+        reader.inside = InsideDrawables { drawable, out -> MaterialChips.icons(drawable, out) }
+        return reader
+    }
 
     /**
      * Which toolkits the last reading recorded, for the meta event's `toolkit`: `views` when its
@@ -442,12 +451,60 @@ internal class TreeWalker(
         }
         if (axes and ViewTraits.SCROLLS_ACROSS != 0) holder.put("scrollX", points(scrollX.toFloat()))
         if (axes and ViewTraits.SCROLLS_DOWN != 0) holder.put("scrollY", points(scrollY.toFloat()))
+        if (trait and SCROLLS != 0) {
+            val boxed = holder !== wireframe
+            end(group, trait, holder, if (boxed) holder.children else shown.subList(start, shown.size), boxed)
+        }
 
         // A view that makes its items as they come into view is a view that cuts them off
         // (rule 32). Any other view cuts off the views that reach outside it when the view around
         // it clips its children, which is what Android does unless told otherwise (rule 9). A
         // scrolling wireframe cuts its children off as it is.
         if (lazy || (axes == 0 && outside && clipped(group))) style(wireframe)["clip"] = true
+    }
+
+    /**
+     * Marks where the content of [group], a scroll view of Android's or of AndroidX, ends (rule
+     * 31). The replay scrolls a wireframe as far as what it holds reaches, but Android scrolls a
+     * scroll view on until the end of its child, its padding and, in AndroidX's scroll view, its
+     * child's margins come into view. A view that does not clip to its padding shows its content
+     * in the padding, so [holder] is the view itself and the padding at the end lies past the
+     * child. When the end is further than what [holder] holds reaches, an empty `view` at the
+     * end of the content takes up the rest. [content] is what [holder] holds: the views inside it,
+     * and [boxed] says that [holder] is the box of the padding.
+     */
+    private fun end(group: ViewGroup, trait: Int, holder: Wireframe, content: MutableList<Wireframe>?, boxed: Boolean) {
+        if (group.childCount != 1) return
+        val child = group.getChildAt(0) ?: return
+        if (child.visibility == View.GONE) return
+        val down = trait and ViewTraits.SCROLLS_DOWN != 0
+        // Android's own scroll views leave the child's margins out of how far they scroll.
+        val params = if (group is ScrollView || group is HorizontalScrollView) null else child.layoutParams as? ViewGroup.MarginLayoutParams
+        val length: Int
+        val size: Int
+        val padding: Int
+        if (down) {
+            length = child.height + (params?.let { it.topMargin + it.bottomMargin } ?: 0)
+            size = group.height
+            padding = group.paddingTop + group.paddingBottom
+        } else {
+            length = child.width + (params?.let { it.leftMargin + it.rightMargin } ?: 0)
+            size = group.width
+            padding = group.paddingLeft + group.paddingRight
+        }
+        if (size <= padding) return
+        // How far Android scrolls, and so where the content ends, counted from the holder's start.
+        val range = maxOf(0, length - (size - padding))
+        val far = points((range + if (boxed) size - padding else size).toFloat())
+        var reach = 0f
+        content?.forEach { reach = maxOf(reach, if (down) it.y + it.height else it.x + it.width) }
+        if (far <= reach + END_EDGE) return
+        val spacer = if (down) {
+            Wireframe(ids.part(group, ViewSlots.SCROLL_END), Wireframe.TYPE_VIEW, 0f, reach, holder.width, round1(far - reach))
+        } else {
+            Wireframe(ids.part(group, ViewSlots.SCROLL_END), Wireframe.TYPE_VIEW, reach, 0f, round1(far - reach), holder.height)
+        }
+        if (content == null) holder.add(spacer) else content.add(spacer)
     }
 
     /** True when what [view] holds is cut off at its bounds: by the view around it, or by the window. */
@@ -549,6 +606,9 @@ internal class TreeWalker(
     companion object {
         /** How far apart, in pixels, two edges may be and still count as the same. */
         private const val EDGE = 0.75f
+
+        /** How far, in points, the end of the content may lie past what a scroll view holds and still count as reached. */
+        private const val END_EDGE = 0.5f
         private const val SCROLLS = ViewTraits.SCROLLS_DOWN or ViewTraits.SCROLLS_ACROSS
 
         private const val TOOLKIT_VIEWS = "views"

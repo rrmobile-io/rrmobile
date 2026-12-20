@@ -86,7 +86,7 @@ internal class ViewTextReader(private val density: Float) {
 
         val style = LinkedHashMap<String, Any?>()
         style(view, view.currentTextColor, layout, lines, style)
-        place(view, layout, layout.getLineBottom(lines - 1), wireframe, style)
+        place(view, layout, layout.getLineBottom(lines - 1), lines, wireframe, style)
         val gradient = gradient(view, wireframe, style)
         if (source is Spanned) {
             spans(view, source, end, offsets)?.let { wireframe.spans = it }
@@ -270,7 +270,7 @@ internal class ViewTextReader(private val density: Float) {
         style(view, view.currentHintTextColor, layout, 1, style)
         // The text area, which is at least the one line the empty text takes.
         val area = view.height - view.totalPaddingTop - view.totalPaddingBottom
-        place(view, layout, maxOf(layout.height, area), wireframe, style)
+        place(view, layout, maxOf(layout.height, area), 1, wireframe, style)
         style.remove("clip")
         if (style.isNotEmpty()) wireframe.style = style
         return true
@@ -364,19 +364,21 @@ internal class ViewTextReader(private val density: Float) {
 
     /**
      * Places [wireframe] in the box the letters were laid out in, inside the view's padding
-     * (rule 15). A text that is larger than the room the view has for it is cut off there.
+     * (rule 15). A text whose letters reach outside the room the view has for them is cut off
+     * there; one whose letters fit is not, however wide the box it was laid out in.
      */
-    private fun place(view: TextView, layout: Layout, textHeight: Int, wireframe: Wireframe, style: MutableMap<String, Any?>) {
+    private fun place(view: TextView, layout: Layout, textHeight: Int, lines: Int, wireframe: Wireframe, style: MutableMap<String, Any?>) {
         val left = view.totalPaddingLeft
         val top = view.totalPaddingTop
         var width = layout.width
         var height = textHeight
         val roomWidth = view.width - left - view.totalPaddingRight
         val roomHeight = view.height - top - view.extendedPaddingBottom
-        // A text that scrolls sideways is laid out in a box as wide as Android can make one.
+        // A text that scrolls sideways, such as any text on one line, is laid out in a box as
+        // wide as Android can make one, and its letters may still fit.
         if (width > roomWidth && roomWidth > 0) {
             width = roomWidth
-            style["clip"] = true
+            if (sticksOut(view, layout, lines, roomWidth)) style["clip"] = true
         }
         if (height > roomHeight + 1 && roomHeight > 0) {
             height = roomHeight
@@ -386,6 +388,19 @@ internal class ViewTextReader(private val density: Float) {
         wireframe.y = points(top.toFloat())
         wireframe.width = points(width.toFloat())
         wireframe.height = points(height.toFloat())
+    }
+
+    /**
+     * True when the letters of one of the first [lines] lines of [layout] reach outside the
+     * [room] the view has for them across. The view draws its layout moved back by its scroll
+     * position and cuts it off at its padding.
+     */
+    private fun sticksOut(view: TextView, layout: Layout, lines: Int, room: Int): Boolean {
+        val scroll = view.scrollX
+        for (line in 0 until lines) {
+            if (layout.getLineLeft(line) - scroll < -EDGE || layout.getLineRight(line) - scroll > room + EDGE) return true
+        }
+        return false
     }
 
     private fun anyEllipsis(layout: Layout, lines: Int): Boolean {
@@ -526,6 +541,9 @@ internal class ViewTextReader(private val density: Float) {
 
         /** How many wireframes the drawable of one span may be. More are left out. */
         const val MOST_PIECES = 4
+
+        /** How far, in pixels, letters may reach past an edge and still count as inside it. */
+        const val EDGE = 0.5f
     }
 }
 

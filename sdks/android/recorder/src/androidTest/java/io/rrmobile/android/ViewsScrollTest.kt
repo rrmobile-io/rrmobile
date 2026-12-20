@@ -147,6 +147,89 @@ class ViewsScrollTest : ViewsRecorderTest() {
     }
 
     @Test
+    fun theReplayScrollsAsFarAsTheDevice() {
+        var open: NestedScrollView? = null
+        var plain: ScrollView? = null
+        val screen = showView { context ->
+            fun size(view: View, height: Float = 100f): View = view.also { it.layoutParams = LinearLayout.LayoutParams(px(120f), px(height)) }
+            column(
+                context,
+                // Content that shows in the padding: the padding at the end lies past the child.
+                size(NestedScrollView(context).named("open").also {
+                    it.clipToPadding = false
+                    it.setPadding(0, px(8f), 0, px(40f))
+                    it.addView(rows(context, 20))
+                    open = it
+                }),
+                size(ScrollView(context).named("plain_open").also {
+                    it.clipToPadding = false
+                    it.setPadding(0, 0, 0, px(40f))
+                    it.addView(rows(context, 20))
+                    plain = it
+                }),
+                size(HorizontalScrollView(context).named("across_open").also {
+                    it.clipToPadding = false
+                    it.setPadding(0, 0, px(30f), 0)
+                    it.addView(rows(context, 10, across = true))
+                }, 40f),
+                // AndroidX's scroll view scrolls on past its child's margins too.
+                size(NestedScrollView(context).named("margins").also {
+                    val params = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    params.topMargin = px(8f)
+                    params.bottomMargin = px(24f)
+                    it.addView(rows(context, 20), params)
+                }),
+                // Content cut off at the padding scrolls inside the box of the padding, as far as the child reaches.
+                size(ScrollView(context).named("boxed").also {
+                    it.setPadding(0, px(10f), 0, px(10f))
+                    it.addView(rows(context, 20))
+                }),
+                size(ScrollView(context).named("plain").also { it.addView(rows(context, 20)) }),
+            )
+        }
+        val all = recorded("views-scroll-end")
+        // An empty view takes the content from the end of the child to where the device stops scrolling.
+        fun end(name: String): Map<*, *> {
+            val box = all.tagged(name)
+            val parts = children(box)
+            assertEquals(name, 2, parts.size)
+            val spacer = parts.last()
+            assertEquals("view", spacer["type"])
+            assertNull(spacer["style"])
+            assertNull(spacer["children"])
+            return spacer
+        }
+        val openEnd = end("open")
+        assertEquals(808f, openEnd.float("y"), 0.5f)
+        assertEquals(40f, openEnd.float("height"), 0.5f)
+        val plainEnd = end("plain_open")
+        assertEquals(800f, plainEnd.float("y"), 0.5f)
+        assertEquals(40f, plainEnd.float("height"), 0.5f)
+        val acrossEnd = end("across_open")
+        assertEquals(children(all.tagged("across_open"))[0].float("width"), acrossEnd.float("x"), 0.2f)
+        assertEquals(30f, acrossEnd.float("width"), 0.5f)
+        val marginsEnd = end("margins")
+        assertEquals(808f, marginsEnd.float("y"), 0.5f)
+        assertEquals(24f, marginsEnd.float("height"), 0.5f)
+        // Where the child reaches as far as the device scrolls, nothing is added.
+        assertEquals(1, children(children(all.tagged("boxed")).single()).size)
+        assertEquals(1, children(all.tagged("plain")).size)
+
+        // Scrolled to the end, the device shows the end of the content at the bottom of the view.
+        val mark = events.size
+        onUi(screen) {
+            open!!.scrollTo(0, px(10_000f))
+            plain!!.scrollTo(0, px(10_000f))
+        }
+        settle()
+        val scrolls = since(mark).incremental(3)
+        fun last(name: String) = (scrolls.last { it["id"] == all.tagged(name)["id"] }["y"] as Number).toFloat()
+        assertEquals(openEnd.float("y") + openEnd.float("height") - 100f, last("open"), 0.5f)
+        assertEquals(plainEnd.float("y") + plainEnd.float("height") - 100f, last("plain_open"), 0.5f)
+        assertReplayMatches("views-scroll-end")
+    }
+
+    @Test
     fun listsMakeTheirItemsAsTheyCome() {
         var recycler: RecyclerView? = null
         val screen = showView { context ->

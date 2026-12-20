@@ -10,6 +10,7 @@ import androidx.appcompat.widget.Toolbar
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipDrawable
 import com.google.android.material.internal.CollapsingTextHelper
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.slider.Slider
@@ -59,6 +60,36 @@ internal object MaterialChecks {
 /** Material's `Chip`. */
 internal object MaterialChips {
     fun checkable(view: View): Boolean = (view as Chip).isCheckable
+
+    /**
+     * The icons a `ChipDrawable` draws inside itself (feature spec 007, rule 10): its icon, the
+     * check mark of a checked chip, and the close icon, each where `ChipDrawable.draw` puts it.
+     * The drawable gives each icon the size it draws it at when it draws.
+     */
+    fun icons(drawable: Drawable, out: MutableList<Inside>) {
+        val chip = drawable as? ChipDrawable ?: return
+        val bounds = chip.bounds
+        val rtl = chip.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val middle = bounds.exactCenterY()
+        // The icon and the check mark share one place at the start, after the chip's padding.
+        val start = chip.chipStartPadding + chip.iconStartPadding
+        val checked = chip.isCheckable && chip.state.contains(android.R.attr.state_checked)
+        fun atStart(icon: Drawable) {
+            val size = icon.bounds
+            val left = if (rtl) bounds.right - start - size.width() else bounds.left + start
+            out.add(Inside(icon, left, middle - size.height() / 2f))
+        }
+        if (chip.isChipIconVisible) chip.chipIcon?.let(::atStart)
+        if (checked && chip.isCheckedIconVisible) chip.checkedIcon?.let(::atStart)
+        // The close icon is a square at the end, before the chip's padding.
+        if (chip.isCloseIconVisible) {
+            val icon = chip.closeIcon ?: return
+            val end = chip.chipEndPadding + chip.closeIconEndPadding
+            val size = chip.closeIconSize
+            val left = if (rtl) bounds.left + end else bounds.right - end - size
+            out.add(Inside(icon, left, middle - size / 2f))
+        }
+    }
 }
 
 /** Material's `Slider`, the one with one thumb. */
