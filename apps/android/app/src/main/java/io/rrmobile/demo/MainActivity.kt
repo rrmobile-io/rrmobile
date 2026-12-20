@@ -16,8 +16,10 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         // The website's live demo starts the app with a token in its launch intent.
         val demo = DemoMode.begin(intent)
+        // A test can name a section of the Compose catalog in the launch intent.
+        val route = if (savedInstanceState == null && !demo) ViewsLink.composeRoute(intent) else null
         setContent {
-            RrmobileApp(openShop = demo)
+            RrmobileApp(openShop = demo, openRoute = route)
         }
         // A test can name a screen of the Views side in the launch intent.
         if (savedInstanceState == null) ViewsLink.open(this, intent)

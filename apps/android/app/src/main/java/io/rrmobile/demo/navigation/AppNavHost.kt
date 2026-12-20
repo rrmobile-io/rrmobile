@@ -1,6 +1,7 @@
 package io.rrmobile.demo.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,8 +84,18 @@ object Routes {
  * to it as the screen name. The shop names its own screens (see ShopFlow).
  */
 @Composable
-fun AppNavHost(openShop: Boolean = false) {
+fun AppNavHost(openShop: Boolean = false, openRoute: String? = null) {
     val navController = rememberNavController()
+    // A test can name a catalog section in the launch intent (ViewsLink). It is opened once, over
+    // the section list, so Back works as if a person had tapped their way there.
+    var opened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(openRoute) {
+        if (openRoute != null && !opened) {
+            opened = true
+            navController.navigate(Routes.Catalog)
+            if (openRoute != Routes.Catalog) navController.navigate(openRoute)
+        }
+    }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val openSettings = { showSettings = true }
     val goBack: () -> Unit = { navController.popBackStack() }

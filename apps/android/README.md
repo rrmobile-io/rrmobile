@@ -35,7 +35,7 @@ The same shop and the same catalog, built with Views, so the SDK's recording of 
 - **Markers:** the privacy markers are written in XML as `android:tag="rr-mask"` and the like; row SDK-V03 shows all three ways to set one.
 - **Images:** every network image is loaded by `ImageView.loadImage` in `views/ui/ViewsUi.kt`, which gives the SDK the image's address.
 - **Settings:** the settings sheet is shared with the Compose side. A change of theme, direction or font scale builds the Views activities again, and every screen keeps its state.
-- **Test links:** the Views activities are not exported. `adb shell am start -n io.rrmobile.demo/.MainActivity --es rrmobileOpen views/shop/home` opens a Views screen directly: `views/shop`, `views/shop/<screen>` or `views/catalog/<CODE>`, such as `views/catalog/TXT`. Only the screens in the app's own list are opened.
+- **Test links:** the Views activities are not exported. `adb shell am start -n io.rrmobile.demo/.MainActivity --es rrmobileOpen views/shop/home` opens a Views screen directly: `views/shop`, `views/shop/<screen>` or `views/catalog/<CODE>`, such as `views/catalog/TXT`. Only the screens in the app's own list are opened. `compose/catalog` and `compose/catalog/<CODE>` open the Compose catalog the same way.
 
 What was checked on 2026-12-19: the app builds with no compiler warnings; every shop screen and catalog section was opened and scrolled through on Android 17 and Android 10 emulators while recording, with no crash and no error from the SDK; each screen was looked at by the one who built it, in light, dark and right-to-left, on one of the two Android versions. Not checked: each screen on both versions by hand, tablets, the map with a real key, and gestures of more than one finger.
 

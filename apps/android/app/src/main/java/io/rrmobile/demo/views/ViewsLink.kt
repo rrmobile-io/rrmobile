@@ -2,6 +2,8 @@ package io.rrmobile.demo.views
 
 import android.app.Activity
 import android.content.Intent
+import io.rrmobile.demo.catalog.CatalogSections
+import io.rrmobile.demo.navigation.Routes
 import io.rrmobile.demo.views.catalog.ViewsCatalogActivity
 import io.rrmobile.demo.views.shop.ViewsShopActivity
 
@@ -19,7 +21,8 @@ import io.rrmobile.demo.views.shop.ViewsShopActivity
  *   `listing/shoes` (a category), `details/7` (a product number), `search`, `photo-search`, `bag`,
  *   `checkout`, `profile` or `store-locator`; or, signed out, at `sign-up` or `forgot-password`;
  * - `views/catalog`: the section list;
- * - `views/catalog/` and a section code, such as `TXT`.
+ * - `views/catalog/` and a section code, such as `TXT`;
+ * - `compose/catalog`, or `compose/catalog/` and a section code: the same in the Compose catalog.
  *
  * Any other value is ignored.
  */
@@ -34,6 +37,15 @@ object ViewsLink {
 
     private val SECTION = Regex("[A-Z]{3}")
     private val SCREEN = Regex("[a-z-]+(/[a-z0-9-]+)?")
+
+    /** The route of the Compose catalog screen the launch intent names, or null when it names none. */
+    fun composeRoute(intent: Intent?): String? {
+        val value = intent?.getStringExtra(EXTRA) ?: return null
+        if (value == "compose/catalog") return Routes.Catalog
+        val code = value.removePrefix("compose/catalog/")
+        if (code == value || !SECTION.matches(code)) return null
+        return CatalogSections.firstOrNull { it.code == code }?.route
+    }
 
     /** Starts the screen the launch intent of [activity] names. Returns true when it named one. */
     fun open(activity: Activity, intent: Intent?): Boolean {

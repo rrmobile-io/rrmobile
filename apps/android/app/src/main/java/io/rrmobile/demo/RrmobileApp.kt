@@ -14,9 +14,9 @@ import io.rrmobile.demo.ui.theme.AppTheme
 
 /** The whole app: settings, theme, then navigation. [openShop] opens the shop at once, for the website's demo. */
 @Composable
-fun RrmobileApp(openShop: Boolean = false) {
+fun RrmobileApp(openShop: Boolean = false, openRoute: String? = null) {
     AppFrame {
-        AppNavHost(openShop = openShop)
+        AppNavHost(openShop = openShop, openRoute = openRoute)
         DemoTimeUpDialog()
     }
 }
