@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 export type RootStackParamList = {
   Home: undefined;
   Catalog: undefined;
-  CatalogSection: { code: string };
+  CatalogSection: { code: string; row?: string };
   CatalogDemo: { id: string };
   Shop: undefined;
   Settings: undefined;

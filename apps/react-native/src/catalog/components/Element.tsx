@@ -1,5 +1,12 @@
-import React from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+} from 'react';
 import { ScrollView, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '../../settings/Settings';
 import { radius } from '../../theme/colors';
@@ -22,10 +29,16 @@ export function Element({
   children?: React.ReactNode;
 }) {
   const colors = useColors();
+  const target = useContext(RowTarget);
+  const self = useRef<React.ComponentRef<typeof View>>(null);
   return (
     <View
+      ref={self}
       testID={id}
       collapsable={false}
+      onLayout={
+        target?.row === id ? () => target.found(self.current) : undefined
+      }
       style={[styles.row, { borderBottomColor: colors.outlineVariant }]}
     >
       <View style={styles.header}>
@@ -124,6 +137,22 @@ export function SampleRow({
   return <View style={[styles.sampleRow, style]}>{children}</View>;
 }
 
+/**
+ * The row a link names, such as rrmobiledemo://catalog/TXT/TXT-04, and what scrolls the page to it.
+ * The audit of .agents/skills/react-native-catalog-audit opens every row this way, as the iOS app's
+ * "-startRoute catalog/TXT/TXT-04" does.
+ */
+const RowTarget = createContext<{
+  row: string;
+  found: (view: React.ComponentRef<typeof View> | null) => void;
+} | null>(null);
+
+/**
+ * How long after its row first lays out the page follows it, while the rows above it still change
+ * size. A long page can take seconds to lay its rows out, so the time starts at the row.
+ */
+const FOLLOW_MS = 2000;
+
 /** The page of one section: its rows, one under another, in a scroll view. */
 export function SectionPage({
   testID,
@@ -134,8 +163,44 @@ export function SectionPage({
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const row = (useRoute().params as { row?: string } | undefined)?.row;
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const content = useRef<React.ComponentRef<typeof View>>(null);
+  const target = useRef<React.ComponentRef<typeof View> | null>(null);
+  const found = useRef<number | null>(null);
+
+  // Puts the row at the top of the page.
+  const follow = useCallback(() => {
+    const view = target.current;
+    if (
+      !view ||
+      !content.current ||
+      found.current === null ||
+      Date.now() - found.current > FOLLOW_MS
+    )
+      return;
+    view.measureLayout(content.current, (_x, y) =>
+      scroll.current?.scrollTo({ y, animated: false }),
+    );
+  }, []);
+  const value = useMemo(
+    () =>
+      row
+        ? {
+            row,
+            found: (view: React.ComponentRef<typeof View> | null) => {
+              target.current = view;
+              found.current ??= Date.now();
+              follow();
+            },
+          }
+        : null,
+    [row, follow],
+  );
+
   return (
     <ScrollView
+      ref={scroll}
       testID={testID}
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={[
@@ -143,8 +208,11 @@ export function SectionPage({
         { paddingBottom: 48 + insets.bottom },
       ]}
       contentInsetAdjustmentBehavior="automatic"
+      onContentSizeChange={row ? follow : undefined}
     >
-      {children}
+      <View ref={content} collapsable={false}>
+        <RowTarget.Provider value={value}>{children}</RowTarget.Provider>
+      </View>
     </ScrollView>
   );
 }

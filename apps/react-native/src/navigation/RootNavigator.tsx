@@ -9,6 +9,7 @@ import {
   PartialState,
   Theme,
   useNavigation,
+  useNavigationContainerRef,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
@@ -40,7 +41,7 @@ const linking: LinkingOptions<RootStackParamList> = {
     screens: {
       Home: '',
       Catalog: 'catalog',
-      CatalogSection: 'catalog/:code',
+      CatalogSection: 'catalog/:code/:row?',
       CatalogDemo: 'demo/:id',
       Shop: shopLinking,
       Settings: 'settings',
@@ -120,6 +121,7 @@ function SettingsButton() {
 const renderSettingsButton = () => <SettingsButton />;
 
 export function RootNavigator() {
+  const navigation = useNavigationContainerRef<RootStackParamList>();
   const { colors, isDark } = useSettings();
   const base = isDark ? DarkTheme : DefaultTheme;
   const theme: Theme = {
@@ -137,9 +139,13 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer
+      ref={navigation}
       theme={theme}
       linking={linking}
-      onReady={() => Recording.setScreenName('home')}
+      // A link can open the app on any screen, and no state change follows the first state.
+      onReady={() =>
+        Recording.setScreenName(screenName(navigation.getRootState()))
+      }
       onStateChange={state => Recording.setScreenName(screenName(state))}
     >
       <Stack.Navigator

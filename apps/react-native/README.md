@@ -66,7 +66,7 @@ A debug build loads its JavaScript from Metro, which `run-android` and `run-ios`
 
 ## Links that open a screen
 
-So that a check does not have to tap its way there, the scheme `rrmobiledemo` opens a screen directly: `rrmobiledemo://catalog`, `rrmobiledemo://catalog/TXT`, `rrmobiledemo://demo/<ID>` for a row's own screen, such as `demo/SCR-01-list`, `rrmobiledemo://shop`, a shop screen such as `rrmobiledemo://shop/details/7` (the list is in `src/shop/linking.ts`), and `rrmobiledemo://settings`.
+So that a check does not have to tap its way there, the scheme `rrmobiledemo` opens a screen directly: `rrmobiledemo://catalog`, `rrmobiledemo://catalog/TXT`, `rrmobiledemo://catalog/TXT/TXT-04`, which scrolls that row to the top, `rrmobiledemo://demo/<ID>` for a row's own screen, such as `demo/SCR-01-list`, `rrmobiledemo://shop`, a shop screen such as `rrmobiledemo://shop/details/7` (the list is in `src/shop/linking.ts`), and `rrmobiledemo://settings`.
 
 ```bash
 adb shell am start -a android.intent.action.VIEW -d rrmobiledemo://catalog/TXT
@@ -75,6 +75,8 @@ adb shell am start -a android.intent.action.VIEW -d rrmobiledemo://catalog/TXT
 ```bash
 xcrun simctl openurl booted rrmobiledemo://catalog/TXT
 ```
+
+To compare every row of the catalog with its replay, on Android and iOS and in light, dark and right-to-left, follow [`react-native-catalog-audit`](../../.agents/skills/react-native-catalog-audit/SKILL.md).
 
 ## The SDK from this repo
 
