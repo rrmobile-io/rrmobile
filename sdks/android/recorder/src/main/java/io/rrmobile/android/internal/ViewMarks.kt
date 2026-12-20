@@ -104,8 +104,15 @@ internal class ViewMarks {
     /** The view's `testID`: its tag under React Native's ID `react_test_id` (feature spec 010, rule 13). */
     fun testId(view: View): String? = if (react(view) && testIdKey != 0) (view.getTag(testIdKey) as? CharSequence)?.toString()?.ifEmpty { null } else null
 
-    /** The view's `nativeID`: its tag under `view_tag_native_id`. */
-    fun nativeId(view: View): String? = if (react(view) && nativeIdKey != 0) (view.getTag(nativeIdKey) as? CharSequence)?.toString()?.ifEmpty { null } else null
+    /**
+     * The view's `nativeID`: its tag under `view_tag_native_id`. One made only of digits is not read:
+     * Reanimated gives its animated views a number of its own as their `nativeID` (feature spec 010, rule 12).
+     */
+    fun nativeId(view: View): String? {
+        if (!react(view) || nativeIdKey == 0) return null
+        val id = (view.getTag(nativeIdKey) as? CharSequence)?.toString() ?: return null
+        return id.takeUnless { it.all { char -> char in '0'..'9' } }
+    }
 
     /**
      * The ID of the resource [name] of the type `id`, or 0. React Native's resources are merged

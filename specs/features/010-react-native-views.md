@@ -14,7 +14,7 @@ React Native draws its screens with Android and iOS views, so the native SDKs re
 The Android and iOS SDKs find React Native's views by the names of their classes. They do not depend on React Native: an app without it is not changed.
 
 - **Text.** A `<Text>` is recorded as a text, with its spans, its lines and its box. On Android, React Native 0.88 draws it with a `TextView`, and 0.89 with a view of its own that the SDK reads too. On iOS the SDK reads the text React Native lays out, and lays it out again.
-- **Identifiers.** A view's `testID` and its `nativeID` are both its identifiers. A selector matches either, and a keyword in either masks the view's text.
+- **Identifiers.** A view's `testID` and its `nativeID` are both its identifiers. A selector matches either, and a keyword in either masks the view's text. A `nativeID` made only of digits is left out, since Reanimated gives its animated views numbers of its own: give a view a `testID`, or a `nativeID` with a letter in it.
 - **Clipping.** On Android, a view with `overflow: 'hidden'` clips what is inside it in the replay, as it does on the screen.
 - **Images.** An `<Image>` is recorded as an image with its box.
 - **Lists.** React Native hands a view out again for another element, as a list scrolls. The SDK records it as a new view each time.

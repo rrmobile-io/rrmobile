@@ -34,7 +34,7 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 
 ### Identifiers
 
-12. A React Native view has two identifiers: its `testID` and its `nativeID`. A selector matches the view when it matches either one, and a keyword masks its text when the keyword is a word of either one ([React Native](/platforms/react-native#identifiers)).
+12. A React Native view has two identifiers: its `testID` and its `nativeID`. A selector matches the view when it matches either one, and a keyword masks its text when the keyword is a word of either one ([React Native](/platforms/react-native#identifiers)). A `nativeID` made only of the digits 0 to 9 is not read: Reanimated gives every animated view that has no `nativeID` a number of its own, counted from 0 at launch, which the developer did not choose and which can differ from one launch to the next. A developer's own such `nativeID` is not read either.
 13. On Android, the `testID` is the view's tag under the ID resource `react_test_id`, and the `nativeID` its tag under `view_tag_native_id`. The SDK finds both IDs by their names in the app's resources.
 14. On Android, React Native also sets a view's plain tag to its `testID`. A plain tag that equals the view's `testID` is not read for the words of a [marker](/platforms/android): a `testID` that contains `rr-mask` is not a mask marker.
 15. On iOS, the `testID` is the view's `accessibilityIdentifier`, which is already its identifier ([iOS](/platforms/ios#identifiers)), and the `nativeID` is the `nativeId` of an `RCTViewComponentView`, read by key-value coding.
@@ -72,7 +72,6 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 - The number of lines, the ellipsize mode and the shrinking of a paragraph are not readable by key-value coding. The SDK keeps the lines that fit the height React Native laid the text out in, and a cut text ends with an ellipsis: a text cut at its start or its middle, or shrunk to fit, is recorded as cut at its end and at its full size.
 - React Native's border layer is told by its place: a plain `CALayer` with a picture, just above the background layer, at a `zPosition` of -1023. A release of React Native that moves it records the border as a picture again.
 - A `testID` and a `nativeID` that are equal are one identifier.
-- Not decided: Reanimated gives every animated view without a `nativeID` one of its own, a number counted from 0 at launch, such as `"0"`. The SDKs record it as the view's identifier, though the developer did not choose it and it can differ from one launch to the next. Leaving out a `nativeID` made only of digits would drop it, and with it a developer's own such `nativeID`.
 
 ## Out of scope
 

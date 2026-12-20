@@ -189,6 +189,15 @@ final class ReactNativeTests: XCTestCase {
         XCTAssertEqual(wireframe.text, "********")
     }
 
+    func testANativeIDOfDigitsOnlyIsNotRead() throws {
+        // Feature spec 010, rule 12: Reanimated gives its animated views a nativeID such as "0".
+        let view = paragraph(string("Zero"))
+        view.nativeId = "0"
+        XCTAssertNil(ReactNative.nativeId(of: view))
+        view.nativeId = "shelf7"
+        XCTAssertEqual(ReactNative.nativeId(of: view), "shelf7")
+    }
+
     func testANativeIDThatHoldsAKeywordMasksTheText() throws {
         // Feature spec 010, rule 12: a keyword that is a word of either identifier masks the text.
         let view = paragraph(string("Jane Doe"))

@@ -41,11 +41,5 @@ repositories {
 dependencies {
     implementation "com.facebook.react:react-android"
     // api: the uploader package uses the recorder's options from its own module.
-    api("io.rrmobile.android:recorder:${rrmobileAndroidVersion}") {
-        // The SDK's debug variant has Compose's test manifest and BOM for the SDK's own tests. An app
-        // that builds the SDK from its sources (settings.gradle) would get both in its debug build;
-        // the published artifact has neither.
-        exclude group: "androidx.compose.ui", module: "ui-test-manifest"
-        exclude group: "androidx.compose", module: "compose-bom"
-    }
+    api("io.rrmobile.android:recorder:${rrmobileAndroidVersion}")
 }

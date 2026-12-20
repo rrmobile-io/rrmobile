@@ -38,8 +38,7 @@ pnpm --filter @rrmobile/react-native-recorder --filter @rrmobile/react-native-up
 - Web views: no `recordWebView` yet ([React Native](../../specs/platforms/react-native.md#to-be-decided)).
 - React Native's Swift Package Manager mode, with no CocoaPods.
 - A build of the packages for npm. Today `main` points at the TypeScript sources, which Metro reads.
-- A tag for a React Native release. The podspecs' `source` names `react-native-v<version>`, which no release uses yet.
+- A release: both packages are tagged `react-native-v<version>`, which the podspecs' `source` names, but how a release is made is not written yet.
 - The pods are built and run only in debug, on React Native 0.89 (the bare app) and 0.88 (the Expo app). Release builds, archives and `USE_FRAMEWORKS=dynamic` are not tried.
 - On iOS, React Native builds each pod with a Swift package in one shared folder, where two such pods clash, so the uploader's pod adds its Swift product to the recorder's pod, through React Native's `spm_dependency`. The recorder's pod also writes a module map where pods that depend on it look for one. Both lean on how React Native 0.88 and 0.89 move pods.
-- On Android, the Android SDK's Compose test libraries, which it adds to its own debug build, come along when it is built from source. The packages leave them out for now; the Android SDK should keep them to its tests.
 - Calls to the recorder's module while the uploader records report their errors under no recording, and JavaScript drops them.

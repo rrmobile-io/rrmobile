@@ -14,6 +14,8 @@ order: 1
 | Code                    | `sdks/android`                    |
 | Language                | Kotlin                            |
 | Minimum Android version | Android 7 (API 24)                |
+| Kotlin of an app        | 2.2 or newer                      |
+| Compile SDK of an app   | Android 37.1                      |
 | Compose releases tested | 1.10, 1.12 and 1.13               |
 | View libraries tested   | AppCompat 1.8 and Material 1.14   |
 | v1 toolkits             | Jetpack Compose and Android Views |

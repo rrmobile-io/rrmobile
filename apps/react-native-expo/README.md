@@ -86,7 +86,6 @@ The app uses the React Native SDK's two packages, `@rrmobile/react-native-record
 
 - `app.json` lists the SDK's config plugin, `@rrmobile/react-native-recorder`, which sets the iOS deployment target to 17.
 - `plugins/withLocalRRMobileSdk.js`, a config plugin of the app's own, points the native builds at the sources. On Android it includes `sdks/android` as a build in `settings.gradle`, and takes the SDK's Android Gradle plugin and Gradle, read from `sdks/android`, and its compile SDK, Android 37.1. On iOS it sets `RRMOBILE_IOS_SDK_PATH` to the repo's root in the `Podfile`. Run `npx expo prebuild` after changing it.
-- `expo-build-properties` sets Kotlin 2.4.10: the Android SDK is compiled with Kotlin 2.4, which Expo SDK 58's own Kotlin, 2.2, cannot read.
 - `metro.config.js` watches `sdks/react-native` and resolves the packages' imports, such as `react-native`, from the app's own `node_modules`.
 - The collector service is reached at `http://localhost:4100`: the iOS simulator reaches it as it is, and an Android emulator through `adb reverse tcp:4100 tcp:4100`.
 

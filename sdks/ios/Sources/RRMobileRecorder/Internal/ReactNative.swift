@@ -78,8 +78,10 @@ enum ReactNative {
 
     /// The `nativeID` of a React Native view, or nil when it has none (feature spec 010, rule 15).
     static func nativeId(of view: UIView) -> String? {
-        guard isView(view), let id = property(ReactNativeNames.nativeId, of: view) as? String, !id.isEmpty else { return nil }
-        return id
+        guard isView(view), let id = property(ReactNativeNames.nativeId, of: view) as? String else { return nil }
+        // One made only of digits is not read: Reanimated gives its animated views a number of its own
+        // as their `nativeID` (feature spec 010, rule 12). An empty one is none.
+        return id.allSatisfy({ ("0"..."9").contains($0) }) ? nil : id
     }
 
     /// The tag React Native gave a view of its own, or nil for any other view (feature spec 010, rule 21).

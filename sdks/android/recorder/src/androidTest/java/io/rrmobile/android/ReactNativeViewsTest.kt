@@ -165,6 +165,15 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
     }
 
     @Test
+    fun aNativeIdOfDigitsOnlyIsNoIdentifier() {
+        // Feature spec 010, rule 12: Reanimated's nativeID "0" is not read; "shelf7" is.
+        showView { context -> column(context, reactText(context, null, "Zero").react(nativeId = "0"), reactText(context, null, "Shelf").react(nativeId = "shelf7")) }
+        val all = recorded("react-native-native-id-digits")
+        assertTrue(all.none { it["identifier"] == "0" })
+        assertEquals("Shelf", all.tagged("shelf7")["text"])
+    }
+
+    @Test
     fun aTestIdIsNoMarker() {
         // Feature spec 010, rule 14: <View testID="rr-mask"> does not mask its text.
         showView { context -> column(context, group(context, null, "visible", 100f, 40f, reactText(context, "shown", "Shown")).react(testId = "rr-mask")) }
