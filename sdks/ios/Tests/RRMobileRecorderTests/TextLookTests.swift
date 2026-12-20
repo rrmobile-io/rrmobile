@@ -54,11 +54,38 @@ final class TextLookTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(style.textDecorationThickness ?? 0, 2)
     }
 
-    func testARaisedPartIsASpanWithABaselineShift() {
+    /// Feature spec 008, rules 1 to 3: the shift is a part of the size the letters are drawn at.
+    func testARaisedPartIsASpanWithABaselineShiftThatIsAPartOfItsSize() {
         let string = NSMutableAttributedString(string: "x2", attributes: [.font: body])
         string.addAttributes([.baselineOffset: 6, .font: UIFont.systemFont(ofSize: 11)], range: NSRange(location: 1, length: 1))
         let node = filled(string)
-        XCTAssertEqual(node.spans?.map(\.json), [["start": 1, "end": 2, "style": ["fontSize": 11, "baselineShift": 6]]])
+        XCTAssertNil(node.style.baselineShift)
+        XCTAssertEqual(node.spans?.map(\.json), [["start": 1, "end": 2, "style": ["fontSize": 11, "baselineShift": 0.545]]])
+        let lowered = NSMutableAttributedString(string: "H2O", attributes: [.font: body])
+        lowered.addAttributes([.baselineOffset: -4, .font: UIFont.systemFont(ofSize: 10)], range: NSRange(location: 1, length: 1))
+        XCTAssertEqual(filled(lowered).spans?.map(\.json), [["start": 1, "end": 2, "style": ["fontSize": 10, "baselineShift": -0.4]]])
+    }
+
+    /// Feature spec 008: iOS makes a line taller for the letters it shifts, and the text says so.
+    func testATextWithAShiftSaysItsLinesGrow() throws {
+        let string = NSMutableAttributedString(string: "x2", attributes: [.font: body])
+        string.addAttributes([.baselineOffset: 6], range: NSRange(location: 1, length: 1))
+        guard case .object(let shifted) = filled(string).json else { return XCTFail("not an object") }
+        XCTAssertEqual(shifted["shiftGrowsLines"], true)
+        guard case .object(let plain) = filled(NSAttributedString(string: "x2", attributes: [.font: body])).json else { return XCTFail("not an object") }
+        XCTAssertNil(plain["shiftGrowsLines"])
+    }
+
+    /// Feature spec 008: a whole text that is shifted has the shift in its own style, and no span.
+    func testAWholeRaisedTextHasTheShiftInItsOwnStyle() {
+        let node = filled(NSAttributedString(string: "Raised", attributes: [.font: UIFont.systemFont(ofSize: 20), .baselineOffset: 5]))
+        XCTAssertEqual(node.style.json(), ["fontSize": 20, "baselineShift": 0.25])
+        XCTAssertNil(node.spans)
+    }
+
+    /// Feature spec 008: with no font there is no size, and no shift is recorded.
+    func testAShiftWithNoFontIsLeftOut() {
+        XCTAssertNil(TextReader.style(of: [.baselineOffset: 4]).baselineShift)
     }
 
     func testAnOutlinedTextHasAStrokeAndNoFill() {

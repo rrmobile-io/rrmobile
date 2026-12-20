@@ -372,7 +372,7 @@ SwiftUI draws a background as an item of its own, not as a property of a view. T
 17. Beyond the attributes of rule 1, the SDK reads these from a string:
     - `tracking` is added to the kerning as `letterSpacing`.
     - The style of an underline or a strikethrough is `textDecorationStyle`: `double`, `dotted` for a dotted pattern and `dashed` for the other patterns. A thick one has `textDecorationThickness`, twice the font's own. Its color is `textDecorationColor`. An underline by word is drawn under the spaces too.
-    - `baselineOffset` is `baselineShift`, and a part raised or lowered so, such as a superscript, is a span.
+    - `baselineOffset`, divided by the size of the font it is drawn in, is `baselineShift`. A part raised or lowered so, such as a superscript, is a span, and a text raised or lowered all over has it in its own style. With no font there is no size, and nothing is recorded. UIKit and SwiftUI make a line taller for the letters they raise or lower in it, so such a text has `shiftGrowsLines`.
     - `strokeWidth` and `strokeColor` are `textStroke`, as wide as the percentage of the font's size that `strokeWidth` says. A positive width outlines the letters and does not fill them: their `color` has an alpha of 0.
     - A part drawn at a text scale, as SwiftUI's `textScale(.secondary)` draws it, is recorded in the font Core Text draws it in, which is smaller than the font in the string.
     - `obliqueness` slants the letters, which are recorded as italic. `expansion` and the width of the system font are `fontStretch`, and a font whose features draw small capitals has `fontVariant`.

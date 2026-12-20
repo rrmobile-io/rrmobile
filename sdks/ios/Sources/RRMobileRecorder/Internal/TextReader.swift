@@ -186,7 +186,8 @@ enum TextReader {
         if !shared(\.textStroke) { base.textStroke = nil }
         if !shared(\.fontStretch) { base.fontStretch = nil }
         if !shared(\.fontVariant) { base.fontVariant = nil }
-        base.baselineShift = nil
+        // A whole text raised or lowered has the shift in its own style (feature spec 008).
+        if !shared(\.baselineShift) { base.baselineShift = nil }
         // A highlight is drawn by a span, so the box keeps its own background.
         base.backgroundColor = nil
         return base
@@ -252,8 +253,10 @@ enum TextReader {
         if let shadow = attributes[.shadow] as? NSShadow, let color = (shadow.shadowColor as? UIColor).flatMap({ Colors.hex($0) }) {
             style.textShadow = Shadow(color: color, offsetX: shadow.shadowOffset.width, offsetY: shadow.shadowOffset.height, blur: shadow.shadowBlurRadius)
         }
+        // The shift is a part of the size the letters are drawn at (feature spec 008, rule 2). With no
+        // font there is no size, and the shift is left out.
         let shift = number(attributes[.baselineOffset])
-        if shift != 0 { style.baselineShift = shift }
+        if shift != 0, let size = font?.pointSize, size > 0 { style.baselineShift = shift / size }
         // A stroke width is a percentage of the font's size: above 0 the letters are only outlined, below 0 filled too.
         let stroke = number(attributes[.strokeWidth])
         if stroke != 0, let size = font?.pointSize {

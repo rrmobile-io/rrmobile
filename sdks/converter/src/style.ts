@@ -301,8 +301,11 @@ export function textDeclarations(
   if (isNumber(style.fontStretch) && style.fontStretch > 0) out.push(`font-stretch: ${num(style.fontStretch)}%`)
   if (typeof style.fontVariant === 'string' && FONT_VARIANT.has(style.fontVariant)) out.push(`font-variant-caps: ${style.fontVariant}`)
   if (span) {
-    // CSS raises a box for a positive length, as the format does.
-    if (isNumber(style.baselineShift) && style.baselineShift !== 0) out.push(`vertical-align: ${px(style.baselineShift)}`)
+    // A part of the letters' own size, which `em` is in a span. CSS raises a box
+    // for a positive length, as the format does. Whether the line grows is the
+    // text's to say (render.ts).
+    const shift = baselineShiftOf(style)
+    if (shift) out.push(`vertical-align: ${num(shift)}em`)
     const background = color(style.backgroundColor)
     if (background) out.push(`background-color: ${background}`)
   } else {
@@ -311,6 +314,11 @@ export function textDeclarations(
     if (indent) out.push(`text-indent: ${px(indent)}`)
   }
   return out
+}
+
+/** How far the letters are raised from the baseline, as a part of their size; 0 when they are not. */
+export function baselineShiftOf(style: WireframeStyle | undefined): number {
+  return isNumber(style?.baselineShift) && num(style.baselineShift) !== '0' ? style.baselineShift : 0
 }
 
 /** How far the first line of each paragraph is indented; 0 when it is not. */

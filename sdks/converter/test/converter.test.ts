@@ -423,6 +423,38 @@ describe('wireframe types', () => {
     expect(styleSheet).toContain('.rrm-justify { text-align-last: justify; }')
   })
 
+  it('text: a justified text in paragraphs stretches its lines inside each paragraph', () => {
+    const text = one({
+      id: 2,
+      type: 'text',
+      x: 0,
+      y: 0,
+      width: 120,
+      height: 96,
+      style: { textAlign: 'justify', paragraphSpacing: 6 },
+      text: 'One two\nThree four',
+      lineBreaks: [4, 8, 14],
+    })
+    const paragraphs = text.childNodes as ElementNode[]
+    expect(paragraphs.map((paragraph) => [paragraph.attributes.class, paragraph.attributes.style])).toEqual([
+      ['rrm-paragraph', 'margin-bottom: 6px'],
+      ['rrm-paragraph', undefined],
+    ])
+    const lines = paragraphs.map((paragraph) =>
+      (paragraph.childNodes as ElementNode[]).map((line) => [line.attributes.class, (line.childNodes[0] as { textContent: string }).textContent]),
+    )
+    expect(lines).toEqual([
+      [
+        ['rrm-line rrm-justify', 'One'],
+        ['rrm-line', 'two'],
+      ],
+      [
+        ['rrm-line rrm-justify', 'Three'],
+        ['rrm-line', 'four'],
+      ],
+    ])
+  })
+
   it('text: a justified text whose lines are not known, or that has one line, is written as before', () => {
     const wraps = one({ id: 2, type: 'text', x: 0, y: 0, width: 120, height: 96, style: { textAlign: 'justify' }, text: 'Several words that wrap' })
     expect(wraps.childNodes[0]).toMatchObject({ type: 3, textContent: 'Several words that wrap' })
@@ -999,11 +1031,62 @@ describe('style', () => {
     expect(span).toBe('font-stretch: 100%; font-variant-caps: all-small-caps')
   })
 
-  it('a span raised or lowered from the baseline, which the whole text never is', () => {
-    expect(texted({}, { baselineShift: 4 }).span).toBe('vertical-align: 4px')
-    expect(texted({}, { baselineShift: -2.5 }).span).toBe('vertical-align: -2.5px')
+  it('a span raised or lowered from the baseline, by a part of its size, that keeps its line as high', () => {
+    expect(texted({}, { baselineShift: 0.5 }).span).toBe('vertical-align: 0.5em; line-height: 0')
+    expect(texted({}, { baselineShift: -0.25 }).span).toBe('vertical-align: -0.25em; line-height: 0')
     expect(texted({}, { baselineShift: 0 }).span).toBe('')
-    expect(texted({ baselineShift: 4 }).whole).not.toContain('vertical-align')
+    expect(texted({}, { baselineShift: 0.001 }).span).toBe('')
+  })
+
+  it('a whole text raised or lowered, drawn by a span over all of it, which a span of its own overrides', () => {
+    const text = element(
+      documentOf([
+        meta(),
+        snapshot([
+          {
+            id: 2,
+            type: 'text',
+            x: 0,
+            y: 0,
+            width: 200,
+            height: 20,
+            text: 'H2O',
+            style: { baselineShift: 0.3 },
+            spans: [{ start: 1, end: 2, style: { baselineShift: -0.2 } }],
+          },
+        ]),
+      ]),
+      2,
+    )
+    expect(style(text)).not.toContain('vertical-align')
+    expect(text.childNodes).toMatchObject([
+      { attributes: { style: 'vertical-align: 0.3em; line-height: 0' }, childNodes: [{ textContent: 'H' }] },
+      { attributes: { style: 'vertical-align: -0.2em; line-height: 0' }, childNodes: [{ textContent: '2' }] },
+      { attributes: { style: 'vertical-align: 0.3em; line-height: 0' }, childNodes: [{ textContent: 'O' }] },
+    ])
+  })
+
+  it('raised letters in a text whose device made their line taller have no line height of their own', () => {
+    const text = element(
+      documentOf([
+        meta(),
+        snapshot([
+          {
+            id: 2,
+            type: 'text',
+            x: 0,
+            y: 0,
+            width: 200,
+            height: 36,
+            text: 'm2',
+            shiftGrowsLines: true,
+            spans: [{ start: 1, end: 2, style: { baselineShift: 0.5, backgroundColor: '#ffff00' } }],
+          },
+        ]),
+      ]),
+      2,
+    )
+    expect((text.childNodes[1] as ElementNode).attributes.style).toBe('vertical-align: 0.5em; background-color: #ffff00')
   })
 
   it('a new text style value that is not what the format allows is left out', () => {

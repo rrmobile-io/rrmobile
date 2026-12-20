@@ -163,7 +163,7 @@ struct Style: Equatable {
         if let textStroke, textStroke.width > 0 { out["textStroke"] = textStroke.json }
         if let fontStretch, fontStretch > 0, !(whole && abs(fontStretch - 100) < 0.5) { out["fontStretch"] = .number(r1(fontStretch)) }
         if let fontVariant { out["fontVariant"] = .string(fontVariant) }
-        if let baselineShift, !whole, baselineShift != 0 { out["baselineShift"] = .number(r1(baselineShift)) }
+        if let baselineShift, r3(Double(baselineShift)) != 0 { out["baselineShift"] = .number(r3(Double(baselineShift))) }
         if let textIndent, whole, textIndent != 0 { out["textIndent"] = .number(r1(textIndent)) }
         if let paragraphSpacing, whole, paragraphs, paragraphSpacing > 0 { out["paragraphSpacing"] = .number(r1(paragraphSpacing)) }
         return out.isEmpty ? nil : .object(out)
@@ -324,6 +324,9 @@ final class Node: @unchecked Sendable {
             if let lineBreaks { out["lineBreaks"] = .array(lineBreaks.map { .number(Double($0)) }) }
             if let spans, !spans.isEmpty { out["spans"] = .array(spans.map(\.json)) }
             if let inline, !inline.isEmpty { out["inline"] = .array(inline.map(\.json)) }
+            // UIKit and SwiftUI make a line taller for the letters they raise or lower in it (feature spec 008).
+            let shifted = { (style: Style) in style.baselineShift.map { r3(Double($0)) != 0 } ?? false }
+            if shifted(style) || spans?.contains(where: { shifted($0.style) }) == true { out["shiftGrowsLines"] = true }
         case .input:
             out["inputType"] = .string(isPassword ? "password" : (inputKind ?? .text).rawValue)
             out["value"] = .string(value ?? "")

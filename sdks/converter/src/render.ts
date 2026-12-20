@@ -10,6 +10,7 @@ import {
   css,
   isNumber,
   num,
+  baselineShiftOf,
   paragraphSpacingOf,
   surfaceDeclarations,
   textDeclarations,
@@ -183,11 +184,18 @@ function textInner(wireframe: Wireframe, fonts: FontTable): { inner: InnerSpec[]
   // A list, even an empty one, says the SDK read the lines: the text breaks at its offsets and nowhere else.
   const linesKnown = Array.isArray(wireframe.lineBreaks)
   const breaks = validBreaks(wireframe.lineBreaks, text.length)
-  const spans = validSpans(wireframe.spans, text.length)
+  // A whole text raised or lowered is drawn as a span over all of it, since
+  // `vertical-align` moves only what is inline. A span of its own that sets a
+  // shift wins, as a later span does.
+  const shift = baselineShiftOf(wireframe.style)
+  const spans = [...(shift ? [{ start: 0, end: text.length, style: { baselineShift: shift } }] : []), ...validSpans(wireframe.spans, text.length)]
   const boxes = validInline(wireframe.inline, text)
+  const linesGrow = wireframe.shiftGrowsLines === true
   const justified = linesKnown && breaks.length > 0 && wireframe.style?.textAlign === 'justify'
   const pieces = (from: number, to: number) =>
-    justified ? justifiedLines(text, from, to, breaks, spans, boxes, fonts) : textPieces(text, from, to, breaks, spans, boxes, fonts)
+    justified
+      ? justifiedLines(text, from, to, breaks, spans, boxes, fonts, linesGrow)
+      : textPieces(text, from, to, breaks, spans, boxes, fonts, linesGrow)
   const spacing = paragraphSpacingOf(wireframe.style)
   if (spacing <= 0 && textIndentOf(wireframe.style) === 0) return { inner: pieces(0, text.length), linesKnown }
   // A paragraph ends just after a newline character (specs/format/wireframes.md#for-text-and-inputs). A
@@ -213,6 +221,7 @@ function justifiedLines(
   spans: TextSpan[],
   boxes: Map<number, InlineBox>,
   fonts: FontTable,
+  linesGrow: boolean,
 ): InnerSpec[] {
   const starts = [from, ...breaks.filter((offset) => offset > from && offset < to)]
   return starts.map((start, index): InnerSpec => {
@@ -222,14 +231,18 @@ function justifiedLines(
     // The newline, or the space the device broke at, is not drawn: a stretched line ends at its last letter.
     if (end > start && (text[end - 1] === '\n' || (next < to && text[end - 1] === ' '))) end -= 1
     if (end > start && text[end - 1] === '\r') end -= 1
-    const children = textPieces(text, start, end, [], spans, boxes, fonts)
+    const children = textPieces(text, start, end, [], spans, boxes, fonts, linesGrow)
     // An empty line keeps its height.
     if (!children.length) children.push({ kind: 'element', tagName: 'br', attributes: {}, children: [] })
     return { kind: 'element', tagName: 'span', attributes: { class: endsParagraph ? 'rrm-line' : 'rrm-line rrm-justify' }, children }
   })
 }
 
-/** The nodes for the text from `from` to `to`, with a newline wherever one of `breaks` falls. */
+/**
+ * The nodes for the text from `from` to `to`, with a newline wherever one of
+ * `breaks` falls. `linesGrow` says that the device made a line taller for the
+ * letters it raised or lowered in it.
+ */
 function textPieces(
   text: string,
   from: number,
@@ -238,6 +251,7 @@ function textPieces(
   spans: TextSpan[],
   boxes: Map<number, InlineBox>,
   fonts: FontTable,
+  linesGrow: boolean,
 ): InnerSpec[] {
   const edges = new Set<number>([from, to])
   const inside = (offset: number) => offset > from && offset < to
@@ -276,7 +290,11 @@ function textPieces(
     const style: WireframeStyle = Object.assign({}, ...over.map((span) => span.style ?? {}))
     const attributes: Attributes = {}
     if (over.some((span) => span.link === true)) attributes.class = 'rrm-link'
-    const declarations = css(textDeclarations(style, true, fonts))
+    const list = textDeclarations(style, true, fonts)
+    // Raised or lowered letters with no line height of their own do not make
+    // their line taller, unless the device made it taller (feature spec 008).
+    if (baselineShiftOf(style) && !linesGrow) list.push('line-height: 0')
+    const declarations = css(list)
     if (declarations) attributes.style = declarations
     inner.push({ kind: 'element', tagName: 'span', attributes, children: [{ kind: 'text', text: piece }] })
   }

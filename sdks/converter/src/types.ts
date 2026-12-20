@@ -141,6 +141,8 @@ export interface Wireframe {
   masked?: boolean
   lineBreaks?: number[]
   spans?: TextSpan[]
+  /** The device made a line taller for the letters it raised or lowered in it. */
+  shiftGrowsLines?: boolean
   inputType?: string
   value?: string | number
   checked?: boolean
