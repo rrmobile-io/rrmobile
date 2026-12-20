@@ -3,7 +3,7 @@ title: Android API
 sidebarTitle: API
 description: Every public call, option and type of the Android SDK 0.1.0, with its signature and default.
 status: accepted
-order: 4
+order: 5
 ---
 
 # Android API
@@ -95,25 +95,26 @@ object RRMobile {
 
 Every option has a default. `copy(...)` returns the options with some of them changed.
 
-| Option                | Type                               | Default      | What it does                                                                                |
-| --------------------- | ---------------------------------- | ------------ | ------------------------------------------------------------------------------------------- |
-| `plugins`             | `List<RecordPlugin>`               | empty        | Plugins that add events or change them before `emit`: see [RecordPlugin](#recordplugin)     |
-| `errorHandler`        | `((Throwable) -> Unit)?`           | `null`       | Gets every error the recorder catches                                                       |
-| `checkoutEveryNth`    | `Int?`                             | `null`       | Takes a full snapshot after this many incremental events                                    |
-| `checkoutEveryNms`    | `Long?`                            | `null`       | Takes a full snapshot when this many milliseconds have passed since the last one            |
-| `maskAllInputs`       | `Boolean`                          | `true`       | Masks the value of every input                                                              |
-| `maskInputOptions`    | `Map<InputKind, Boolean>`          | empty        | Which kinds of input are masked, when `maskAllInputs` is `false`                            |
-| `maskInputFn`         | `((String, ViewInfo) -> String)?`  | `null`       | Makes an input's masked value. Without it, one `*` per character                            |
-| `maskTextFn`          | `((String, ViewInfo) -> String)?`  | `null`       | Makes the masked form of other text. Without it, a `*` for each character but white space   |
-| `maskTextKeywords`    | `List<String>`                     | built-in     | Masks a text when a word of its view's test tag is in the list. Empty turns this off        |
-| `maskTextPatterns`    | `List<Regex>`                      | built-in     | Masks a text that matches: email addresses, card numbers, phone numbers. Empty turns it off |
-| `blockSelector`       | `List<Any>`                        | empty        | Blocks every view whose test tag matches: a `String` equal to it, or a `Regex`              |
-| `ignoreSelector`      | `List<Any>`                        | empty        | Ignores every input whose test tag matches                                                  |
-| `maskTextSelector`    | `List<Any>`                        | empty        | Masks every view whose test tag matches, and every view inside it                           |
-| `transformImageUrlFn` | `((String, ViewInfo) -> String?)?` | `null`       | Changes the address recorded for a network image. `null` records a placeholder              |
-| `includePii`          | `Boolean`                          | `false`      | Puts the device model and the user's language in every meta event                           |
-| `sampling`            | `Sampling`                         | `Sampling()` | How often each kind of event is recorded                                                    |
-| `emitExecutor`        | `Executor?`                        | `null`       | Where `emit` is called. Without it, on the recorder's background thread                     |
+| Option                | Type                               | Default      | What it does                                                                                                             |
+| --------------------- | ---------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `plugins`             | `List<RecordPlugin>`               | empty        | Plugins that add events or change them before `emit`: see [RecordPlugin](#recordplugin)                                  |
+| `errorHandler`        | `((Throwable) -> Unit)?`           | `null`       | Gets every error the recorder catches                                                                                    |
+| `checkoutEveryNth`    | `Int?`                             | `null`       | Takes a full snapshot after this many incremental events                                                                 |
+| `checkoutEveryNms`    | `Long?`                            | `null`       | Takes a full snapshot when this many milliseconds have passed since the last one                                         |
+| `maskAllInputs`       | `Boolean`                          | `true`       | Masks the value of every input                                                                                           |
+| `maskInputOptions`    | `Map<InputKind, Boolean>`          | empty        | Which kinds of input are masked, when `maskAllInputs` is `false`                                                         |
+| `maskInputFn`         | `((String, ViewInfo) -> String)?`  | `null`       | Makes an input's masked value. Without it, one `*` per character                                                         |
+| `maskTextFn`          | `((String, ViewInfo) -> String)?`  | `null`       | Makes the masked form of other text. Without it, a `*` for each character but white space                                |
+| `maskTextKeywords`    | `List<String>`                     | built-in     | Masks a text when a word of its view's test tag is in the list. Empty turns this off                                     |
+| `maskTextPatterns`    | `List<Regex>`                      | built-in     | Masks a text that matches: email addresses, card numbers, phone numbers. Empty turns it off                              |
+| `blockSelector`       | `List<Any>`                        | empty        | Blocks every view whose test tag matches: a `String` equal to it, or a `Regex`                                           |
+| `ignoreSelector`      | `List<Any>`                        | empty        | Ignores every input whose test tag matches                                                                               |
+| `maskTextSelector`    | `List<Any>`                        | empty        | Masks every view whose test tag matches, and every view inside it                                                        |
+| `transformImageUrlFn` | `((String, ViewInfo) -> String?)?` | `null`       | Changes the address recorded for a network image. `null` records a placeholder                                           |
+| `includePii`          | `Boolean`                          | `false`      | Puts the device model and the user's language in every meta event                                                        |
+| `inlineIconSize`      | `Int`                              | `36`         | A vector drawable in one color in a View, no larger than this many points, is recorded with its pixels. `0` records none |
+| `sampling`            | `Sampling`                         | `Sampling()` | How often each kind of event is recorded                                                                                 |
+| `emitExecutor`        | `Executor?`                        | `null`       | Where `emit` is called. Without it, on the recorder's background thread                                                  |
 
 The built-in lists are `RecordOptions.DefaultMaskTextKeywords`, with words such as `password`, `card`, `email`, `phone` and `address`, and `RecordOptions.DefaultMaskTextPatterns`.
 
@@ -151,7 +152,28 @@ fun Modifier.rrImageUrl(url: String?): Modifier
 | `rrIgnore`   | An input, but not the changes to its value                                                                 |
 | `rrImageUrl` | The network image the view shows, by its address. Without it an image is an empty box. `null` does nothing |
 
-Selectors and keywords match a view's test tag, set with Compose's `Modifier.testTag`.
+Selectors and keywords match a view's test tag, set with Compose's `Modifier.testTag`, or a View's identifier.
+
+## Views
+
+Functions on `View`, from the version after 0.1.0. Java calls them as static methods of `RRViews`, such as `RRViews.rrBlock(view)`:
+
+```kotlin
+fun View.rrBlock(on: Boolean = true)
+fun View.rrMask(on: Boolean = true)
+fun View.rrUnmask(on: Boolean = true)
+fun View.rrIgnore(on: Boolean = true)
+fun View.rrImageUrl(url: String?)
+fun View.rrIdentifier(name: String?)
+```
+
+| Function       | What it does                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `rrBlock`      | What the `rrBlock` modifier does. `false` takes the marker off. The same holds for `rrMask`, `rrUnmask` and `rrIgnore` |
+| `rrImageUrl`   | The network image the view shows, by its address. `null` takes it off                                                  |
+| `rrIdentifier` | The identifier that selectors and keywords match, in place of the name of the view's `android:id`. `null` takes it off |
+
+In XML, the same markers are words of `android:tag` (`rr-block`, `rr-mask`, `rr-unmask`, `rr-ignore`), or keyed tags inside the view with the resource IDs `rr_block`, `rr_mask`, `rr_unmask`, `rr_ignore`, `rr_identifier` and `rr_image_url`. A marker on a View holds for the composables inside it, and one on a composable for the Views inside it. [Views and XML on Android](/guide/android/views) shows them in use.
 
 ## Events
 

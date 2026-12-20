@@ -12,13 +12,15 @@ The Android SDK is published to Maven Central: its first version is 0.1.0.
 
 ## Requirements
 
-| Requires        | Android 7 (API 24) and later                                                            |
-| --------------- | --------------------------------------------------------------------------------------- |
-| Jetpack Compose | Tested with Compose 1.10, 1.12 and 1.13. The minimum version is pending                 |
-| Android Views   | Recorded by the same SDK in its first version. Not built yet                            |
-| Web pages       | Pages inside a `WebView` are recorded with rrweb ([Web views](/features/004-web-views)) |
+| Requires        | Android 7 (API 24) and later                                                                  |
+| --------------- | --------------------------------------------------------------------------------------------- |
+| Jetpack Compose | Tested with Compose 1.10, 1.12 and 1.13. The minimum version is pending                       |
+| Android Views   | Recorded by the same SDK from the version after 0.1.0 ([Views and XML](/guide/android/views)) |
+| Web pages       | Pages inside a `WebView` are recorded with rrweb ([Web views](/features/004-web-views))       |
 
-Until Android Views are built, a View inside a Compose screen is recorded as a placeholder of its size, labelled with what it is, such as `map` or `video`.
+In 0.1.0, a View inside a Compose screen is recorded as a placeholder of its size, labelled with what it is, such as `map` or `video`. From the next version, Views are recorded as they are, and a screen that mixes Views and Compose is one screen.
+
+The SDK brings no Compose, AppCompat or Material Components into an app: an app built with Views alone gets none of them.
 
 ## Add the SDK
 

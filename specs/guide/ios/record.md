@@ -162,7 +162,7 @@ searchField.rrIgnore()
 | `rrUnmask()` | `rr-unmask`          |
 | `rrIgnore()` | `rr-ignore`          |
 
-`rrMask(false)` takes a marker off again, however it was set.
+`rrMask(false)` takes a marker off again, however it was set. [UIKit on iOS](/guide/ios/uikit) shows the UIKit side in full.
 
 ### Identifiers
 

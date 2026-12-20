@@ -108,14 +108,14 @@ export const platforms: Platform[] = [
   {
     slug: 'android',
     name: 'Android',
-    summary: 'Records Jetpack Compose screens, in Kotlin.',
+    summary: 'Records Jetpack Compose and Android Views screens, in Kotlin.',
     status: 'recording',
     statusLabel: 'Recording now',
   },
   {
     slug: 'ios',
     name: 'iOS',
-    summary: 'Records SwiftUI screens, with the UIKit views in them, in Swift.',
+    summary: 'Records SwiftUI and UIKit screens, in Swift.',
     status: 'recording',
     statusLabel: 'In simulators',
   },
