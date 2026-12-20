@@ -9,13 +9,13 @@ platforms: [android, ios]
 
 A replay shows a superscript or a subscript where the app drew it: the 2 of "m²" above the line, the 2 of "H₂O" below it. Its rules are in its spec, `specs/feature-specs/008-raised-and-lowered-letters.md`.
 
-This feature is planned and not built yet. Today a replay shows such letters smaller, on the line.
+This feature is built on iOS. On Android it is planned and not built yet: there a replay shows such letters smaller, on the line.
 
 ## How it works
 
 1. The app raises or lowers some letters of a text with a style of its toolkit.
 2. The SDK records how far those letters are moved, as a part of their font size, beside the size they are drawn at.
-3. The replay draws them that far above or below the line. The line keeps its height.
+3. The replay draws them that far above or below the line. The line keeps its height where the app's did, and grows where the app's grew: iOS makes a line taller for the letters it raises or lowers in it.
 
 ## Set it up
 

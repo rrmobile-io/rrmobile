@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Catalog row SDK-U01 of the UIKit side: views from a storyboard, each with rrweb's class names
+  in its Rr Class field, the inspectable property rrClass of the iOS SDK. UKSDKStoryboardMarkers.swift
+  embeds the scene in the row as a child controller.
+-->
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24127" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="Sdk-Vc-001">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24063"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--Storyboard Markers-->
+        <scene sceneID="Sdk-Sc-001">
+            <objects>
+                <viewController storyboardIdentifier="UKSDKStoryboardMarkers" id="Sdk-Vc-001" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Sdk-Vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="345" height="420"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-St-001">
+                                <rect key="frame" x="0.0" y="0.0" width="345" height="420"/>
+                                <subviews>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-Bx-001">
+                                        <rect key="frame" x="0.0" y="0.0" width="313" height="60"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-St-002">
+                                                <rect key="frame" x="12" y="12" width="289" height="36"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" text="Rr Class: rr-block" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-La-003">
+                                                        <rect key="frame" x="0.0" y="0.0" width="289" height="16"/>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleCaption1"/>
+                                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" text="Card 4242 4242 4242 4242" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-Co-004">
+                                                <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
+                                                <accessibility key="accessibilityConfiguration" identifier="SDK-U01-block-text"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                <nil key="textColor"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                                </subviews>
+                                            </stackView>
+                                        </subviews>
+                                        <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="SDK-U01-block"/>
+                                        <constraints>
+                                            <constraint firstItem="Sdk-St-002" firstAttribute="leading" secondItem="Sdk-Bx-001" secondAttribute="leading" constant="12" id="Sdk-Cn-005"/>
+                                            <constraint firstAttribute="trailing" secondItem="Sdk-St-002" secondAttribute="trailing" constant="12" id="Sdk-Cn-006"/>
+                                            <constraint firstItem="Sdk-St-002" firstAttribute="top" secondItem="Sdk-Bx-001" secondAttribute="top" constant="12" id="Sdk-Cn-007"/>
+                                            <constraint firstAttribute="bottom" secondItem="Sdk-St-002" secondAttribute="bottom" constant="12" id="Sdk-Cn-008"/>
+                                        </constraints>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="string" keyPath="rrClass" value="rr-block"/>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <real key="value" value="12"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </view>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-Bx-009">
+                                        <rect key="frame" x="0.0" y="0.0" width="313" height="60"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-St-010">
+                                                <rect key="frame" x="12" y="12" width="289" height="36"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" text="Rr Class: rr-mask" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-La-011">
+                                                        <rect key="frame" x="0.0" y="0.0" width="289" height="16"/>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleCaption1"/>
+                                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" text="Jane Appleseed, 1 Main Street" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-Co-012">
+                                                <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
+                                                <accessibility key="accessibilityConfiguration" identifier="SDK-U01-mask-text"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                <nil key="textColor"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                                </subviews>
+                                            </stackView>
+                                        </subviews>
+                                        <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="SDK-U01-mask"/>
+                                        <constraints>
+                                            <constraint firstItem="Sdk-St-010" firstAttribute="leading" secondItem="Sdk-Bx-009" secondAttribute="leading" constant="12" id="Sdk-Cn-013"/>
+                                            <constraint firstAttribute="trailing" secondItem="Sdk-St-010" secondAttribute="trailing" constant="12" id="Sdk-Cn-014"/>
+                                            <constraint firstItem="Sdk-St-010" firstAttribute="top" secondItem="Sdk-Bx-009" secondAttribute="top" constant="12" id="Sdk-Cn-015"/>
+                                            <constraint firstAttribute="bottom" secondItem="Sdk-St-010" secondAttribute="bottom" constant="12" id="Sdk-Cn-016"/>
+                                        </constraints>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="string" keyPath="rrClass" value="rr-mask"/>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <real key="value" value="12"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </view>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-Bx-017">
+                                        <rect key="frame" x="0.0" y="0.0" width="313" height="60"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-St-018">
+                                                <rect key="frame" x="12" y="12" width="289" height="36"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" text="Rr Class: rr-unmask" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-La-019">
+                                                        <rect key="frame" x="0.0" y="0.0" width="289" height="16"/>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleCaption1"/>
+                                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <textField opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" text="Order 1042" borderStyle="roundedRect" textAlignment="natural" adjustsFontForContentSizeCategory="YES" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-Co-020">
+                                                <rect key="frame" x="0.0" y="0.0" width="100" height="34"/>
+                                                <accessibility key="accessibilityConfiguration" identifier="SDK-U01-unmask-field"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                <textInputTraits key="textInputTraits" autocorrectionType="no" spellCheckingType="no"/>
+                                            </textField>
+                                                </subviews>
+                                            </stackView>
+                                        </subviews>
+                                        <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="SDK-U01-unmask"/>
+                                        <constraints>
+                                            <constraint firstItem="Sdk-St-018" firstAttribute="leading" secondItem="Sdk-Bx-017" secondAttribute="leading" constant="12" id="Sdk-Cn-021"/>
+                                            <constraint firstAttribute="trailing" secondItem="Sdk-St-018" secondAttribute="trailing" constant="12" id="Sdk-Cn-022"/>
+                                            <constraint firstItem="Sdk-St-018" firstAttribute="top" secondItem="Sdk-Bx-017" secondAttribute="top" constant="12" id="Sdk-Cn-023"/>
+                                            <constraint firstAttribute="bottom" secondItem="Sdk-St-018" secondAttribute="bottom" constant="12" id="Sdk-Cn-024"/>
+                                        </constraints>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="string" keyPath="rrClass" value="rr-unmask"/>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <real key="value" value="12"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </view>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-Bx-025">
+                                        <rect key="frame" x="0.0" y="0.0" width="313" height="60"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-St-026">
+                                                <rect key="frame" x="12" y="12" width="289" height="36"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" text="Rr Class: rr-ignore" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-La-027">
+                                                        <rect key="frame" x="0.0" y="0.0" width="289" height="16"/>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleCaption1"/>
+                                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <textField opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Typing here is not recorded" textAlignment="natural" adjustsFontForContentSizeCategory="YES" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-Co-028">
+                                                <rect key="frame" x="0.0" y="0.0" width="100" height="34"/>
+                                                <accessibility key="accessibilityConfiguration" identifier="SDK-U01-ignore-field"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                <textInputTraits key="textInputTraits" autocorrectionType="no" spellCheckingType="no"/>
+                                            </textField>
+                                                </subviews>
+                                            </stackView>
+                                        </subviews>
+                                        <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="SDK-U01-ignore"/>
+                                        <constraints>
+                                            <constraint firstItem="Sdk-St-026" firstAttribute="leading" secondItem="Sdk-Bx-025" secondAttribute="leading" constant="12" id="Sdk-Cn-029"/>
+                                            <constraint firstAttribute="trailing" secondItem="Sdk-St-026" secondAttribute="trailing" constant="12" id="Sdk-Cn-030"/>
+                                            <constraint firstItem="Sdk-St-026" firstAttribute="top" secondItem="Sdk-Bx-025" secondAttribute="top" constant="12" id="Sdk-Cn-031"/>
+                                            <constraint firstAttribute="bottom" secondItem="Sdk-St-026" secondAttribute="bottom" constant="12" id="Sdk-Cn-032"/>
+                                        </constraints>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="string" keyPath="rrClass" value="rr-ignore"/>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <real key="value" value="12"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </view>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-Bx-033">
+                                        <rect key="frame" x="0.0" y="0.0" width="313" height="60"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-St-034">
+                                                <rect key="frame" x="12" y="12" width="289" height="36"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" text="Rr Class: rr-block rr-ignore" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-La-035">
+                                                        <rect key="frame" x="0.0" y="0.0" width="289" height="16"/>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleCaption1"/>
+                                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" text="Blocked, and ignored as well" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Sdk-Co-036">
+                                                <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
+                                                <accessibility key="accessibilityConfiguration" identifier="SDK-U01-both-text"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                <nil key="textColor"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                                </subviews>
+                                            </stackView>
+                                        </subviews>
+                                        <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="SDK-U01-both"/>
+                                        <constraints>
+                                            <constraint firstItem="Sdk-St-034" firstAttribute="leading" secondItem="Sdk-Bx-033" secondAttribute="leading" constant="12" id="Sdk-Cn-037"/>
+                                            <constraint firstAttribute="trailing" secondItem="Sdk-St-034" secondAttribute="trailing" constant="12" id="Sdk-Cn-038"/>
+                                            <constraint firstItem="Sdk-St-034" firstAttribute="top" secondItem="Sdk-Bx-033" secondAttribute="top" constant="12" id="Sdk-Cn-039"/>
+                                            <constraint firstAttribute="bottom" secondItem="Sdk-St-034" secondAttribute="bottom" constant="12" id="Sdk-Cn-040"/>
+                                        </constraints>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="string" keyPath="rrClass" value="rr-block rr-ignore"/>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <real key="value" value="12"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </view>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Sdk-Sa-001"/>
+                        <accessibility key="accessibilityConfiguration" identifier="SDK-U01-storyboard"/>
+                        <constraints>
+                            <constraint firstItem="Sdk-St-001" firstAttribute="leading" secondItem="Sdk-Vw-001" secondAttribute="leading" id="Sdk-Cn-901"/>
+                            <constraint firstAttribute="trailing" secondItem="Sdk-St-001" secondAttribute="trailing" id="Sdk-Cn-902"/>
+                            <constraint firstItem="Sdk-St-001" firstAttribute="top" secondItem="Sdk-Vw-001" secondAttribute="top" id="Sdk-Cn-903"/>
+                            <constraint firstAttribute="bottom" secondItem="Sdk-St-001" secondAttribute="bottom" id="Sdk-Cn-904"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Sdk-Fr-001" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="0.0"/>
+        </scene>
+    </scenes>
+    <resources>
+        <systemColor name="secondaryLabelColor">
+            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="secondarySystemBackgroundColor">
+            <color red="0.94901960784313721" green="0.94901960784313721" blue="0.96862745098039216" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+    </resources>
+</document>

@@ -146,6 +146,24 @@ TextField("Search", text: $query).rrIgnore()
 
 Block wins over the others. `rrUnmask()` on a view also wins over `privacySensitive()` on it.
 
+A UIKit view takes the same four as methods, or in Interface Builder, where its **Rr Class** field in the Attributes inspector holds rrweb's class names, separated by spaces:
+
+```swift
+accountMap.rrBlock()
+cardNumberLabel.rrMask()
+cityField.rrUnmask()
+searchField.rrIgnore()
+```
+
+| Method       | In Interface Builder |
+| ------------ | -------------------- |
+| `rrBlock()`  | `rr-block`           |
+| `rrMask()`   | `rr-mask`            |
+| `rrUnmask()` | `rr-unmask`          |
+| `rrIgnore()` | `rr-ignore`          |
+
+`rrMask(false)` takes a marker off again, however it was set.
+
 ### Identifiers
 
 The same controls apply by identifier, without touching the view's code:
@@ -177,6 +195,7 @@ AsyncImage(url: product.imageUrl)
 ```
 
 - `rrImageUrl` works with SwiftUI's own `AsyncImage` and with any image library. Only an `http` or `https` address is recorded.
+- In UIKit, call it on the image view: `photoView.rrImageUrl(product.imageUrl)`.
 - A picture inside a masked view is recorded without its address.
 - A small picture drawn in one color, such as most icons, is recorded with its pixels, because SwiftUI keeps no path for it ([Small one-color pictures](/features/005-small-one-color-pictures)). No other picture is.
 

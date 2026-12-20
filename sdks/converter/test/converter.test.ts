@@ -263,6 +263,33 @@ describe('wireframe types', () => {
     expect(view.attributes.rr_scrollLeft).toBeUndefined()
   })
 
+  it('scrolling view: reaches as far as its content, the room after its last child included', () => {
+    const view = one({ id: 2, type: 'view', ...box, scrollY: 480, contentWidth: 100, contentHeight: 1066 })
+    expect(view.attributes.class).toBe('rrm rrm-view rrm-content-size')
+    expect(style(view)).toBe('left: 0px; top: 0px; width: 100px; height: 40px; overflow: hidden; --rrm-content-width: 100px; --rrm-content-height: 1066px')
+    // The style sheet sizes an invisible box at the start of the content, at least 1 pixel each way.
+    expect(styleSheet).toContain(
+      '.rrm-content-size::before { content: ""; position: absolute; left: 0; top: 0; width: max(1px, var(--rrm-content-width)); height: max(1px, var(--rrm-content-height)); visibility: hidden; pointer-events: none; }',
+    )
+    // A missing one is 0, so a view inside does not take the size of the view around it.
+    expect(style(one({ id: 2, type: 'view', ...box, scrollY: 0, contentHeight: 1066 }))).toContain('--rrm-content-width: 0px; --rrm-content-height: 1066px')
+    // Moved back by the border, like the view's children.
+    expect(style(one({ id: 2, type: 'view', ...box, scrollX: 10, contentWidth: 640, style: { borderWidth: 2 } }))).toContain(
+      '--rrm-content-width: 638px; --rrm-content-height: 0px',
+    )
+  })
+
+  it('scrolling view: without a content size, or with one that cannot be used, it is drawn as before', () => {
+    const plain = one({ id: 2, type: 'view', ...box, scrollY: 480 })
+    for (const size of [{}, { contentWidth: 0, contentHeight: -5 }, { contentWidth: 'wide', contentHeight: null }] as Partial<Wireframe>[]) {
+      expect(one({ id: 2, type: 'view', ...box, scrollY: 480, ...size })).toEqual(plain)
+    }
+    // A view that does not scroll has no content to reach.
+    const still = one({ id: 2, type: 'view', ...box, contentHeight: 1066 })
+    expect(still.attributes.class).toBe('rrm rrm-view')
+    expect(style(still)).not.toContain('--rrm')
+  })
+
   it('text: breaks lines where the device did and nowhere else', () => {
     const text = one({ id: 2, type: 'text', ...box, text: 'Hello wide world', lineBreaks: [6, 11] })
     expect(text.attributes.class).toBe('rrm rrm-text rrm-lines')
@@ -394,6 +421,38 @@ describe('wireframe types', () => {
     expect(JSON.stringify(lines[1])).toContain('font-weight: 700')
     expect(styleSheet).toContain('.rrm-line { display: block; }')
     expect(styleSheet).toContain('.rrm-justify { text-align-last: justify; }')
+  })
+
+  it('text: a justified text in paragraphs stretches its lines inside each paragraph', () => {
+    const text = one({
+      id: 2,
+      type: 'text',
+      x: 0,
+      y: 0,
+      width: 120,
+      height: 96,
+      style: { textAlign: 'justify', paragraphSpacing: 6 },
+      text: 'One two\nThree four',
+      lineBreaks: [4, 8, 14],
+    })
+    const paragraphs = text.childNodes as ElementNode[]
+    expect(paragraphs.map((paragraph) => [paragraph.attributes.class, paragraph.attributes.style])).toEqual([
+      ['rrm-paragraph', 'margin-bottom: 6px'],
+      ['rrm-paragraph', undefined],
+    ])
+    const lines = paragraphs.map((paragraph) =>
+      (paragraph.childNodes as ElementNode[]).map((line) => [line.attributes.class, (line.childNodes[0] as { textContent: string }).textContent]),
+    )
+    expect(lines).toEqual([
+      [
+        ['rrm-line rrm-justify', 'One'],
+        ['rrm-line', 'two'],
+      ],
+      [
+        ['rrm-line rrm-justify', 'Three'],
+        ['rrm-line', 'four'],
+      ],
+    ])
   })
 
   it('text: a justified text whose lines are not known, or that has one line, is written as before', () => {
@@ -644,6 +703,27 @@ describe('wireframe types', () => {
     expect((image.childNodes[0] as ElementNode).attributes.preserveAspectRatio).toBe('xMidYMid meet')
   })
 
+  it('image: a clip whose even-odd parts count as inside cuts a hole', () => {
+    const clipped = (clipRule: unknown) => {
+      const image = one({
+        id: 2,
+        type: 'image',
+        ...box,
+        vector: {
+          width: 24,
+          height: 24,
+          children: [{ type: 'group', clip: 'M-1 -1H25V25H-1Z M12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8Z', clipRule, children: [{ type: 'path', d: 'M0 0H24V24H0Z', fill: '#000000' }] }],
+        } as Drawing,
+      })
+      const defs = (image.childNodes[0] as ElementNode).childNodes[0] as ElementNode
+      expect(defs).toMatchObject({ tagName: 'defs', childNodes: [{ tagName: 'clipPath', attributes: { id: 'rrm-2-clip-1' } }] })
+      return ((defs.childNodes[0] as ElementNode).childNodes[0] as ElementNode).attributes
+    }
+    expect(clipped('evenodd')).toEqual({ d: 'M-1 -1H25V25H-1Z M12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8Z', 'clip-rule': 'evenodd' })
+    // `nonzero` is how SVG counts anyway, and any other value is left out.
+    for (const other of [undefined, 'nonzero', 'evenodd; fill: red']) expect(clipped(other)['clip-rule']).toBeUndefined()
+  })
+
   it('image: a drawing with no size is an empty box', () => {
     const image = one({ id: 2, type: 'image', ...box, vector: { width: 0, height: 24, children: [] } })
     expect(image.attributes.class).toBe('rrm rrm-image rrm-image-empty')
@@ -685,6 +765,105 @@ describe('wireframe types', () => {
     // The line that begins with the second box.
     expect(middle).toMatchObject({ type: 3, textContent: ' now\n' })
     expect(style(last as ElementNode)).toContain('vertical-align: top')
+  })
+
+  /** What each paragraph of a text holds: its text, a span as [text, style], an inline box as 'box', an empty line as 'br'. */
+  const paragraphsOf = (text: ElementNode) =>
+    (text.childNodes as ElementNode[]).map((paragraph) => {
+      expect(paragraph).toMatchObject({ tagName: 'div', attributes: { class: 'rrm-paragraph' } })
+      return paragraph.childNodes.map((node) => {
+        if (node.type === 3) return node.textContent
+        if (node.type !== 2) return node.type
+        if (node.tagName === 'br') return 'br'
+        if (node.attributes.class === 'rrm-inline') return 'box'
+        return [(node.childNodes[0] as { textContent: string }).textContent, node.attributes.style]
+      })
+    })
+  const spacingOf = (text: ElementNode) => (text.childNodes as ElementNode[]).map((paragraph) => paragraph.attributes.style)
+
+  it('text: with an indent or space after paragraphs, each paragraph is an element of its own', () => {
+    const text = one({ id: 2, type: 'text', x: 0, y: 0, width: 200, height: 120, text: 'First one\nSecond\n\nFourth', style: { textIndent: 20, paragraphSpacing: 8 } })
+    // Every paragraph takes the indent from the text.
+    expect(style(text)).toContain('text-indent: 20px')
+    // The newline that ends a paragraph is left out: the element ends the line. An empty paragraph keeps its line.
+    expect(paragraphsOf(text)).toEqual([['First one'], ['Second'], ['br'], ['Fourth']])
+    // Space after every paragraph but the last, where the text's box ends.
+    expect(spacingOf(text)).toEqual(['margin-bottom: 8px', 'margin-bottom: 8px', 'margin-bottom: 8px', undefined])
+    // A newline at the very end starts no paragraph.
+    const ending = one({ id: 2, type: 'text', ...box, text: 'One\n', style: { paragraphSpacing: 8 } })
+    expect(paragraphsOf(ending)).toEqual([['One']])
+    expect(style(ending)).not.toContain('text-indent')
+    // An indent alone: no space between the paragraphs.
+    expect(spacingOf(one({ id: 2, type: 'text', ...box, text: 'a\nb', style: { textIndent: -12 } }))).toEqual([undefined, undefined])
+    expect(style(one({ id: 2, type: 'text', ...box, text: 'a\nb', style: { textIndent: -12 } }))).toContain('text-indent: -12px')
+    // An inline box does not pass the indent on to what it holds.
+    expect(styleSheet).toContain('.rrm-inline { text-indent: 0; }')
+  })
+
+  it('text: paragraphs break their lines where the device did, and do not double the break at their end', () => {
+    // 11 starts the line after the newline, which lineBreaks lists as well.
+    const text = one({ id: 2, type: 'text', ...box, text: 'Hello wide\nworld again', lineBreaks: [6, 11, 17], style: { paragraphSpacing: 4 } })
+    expect(text.attributes.class).toBe('rrm rrm-text rrm-lines')
+    expect(paragraphsOf(text)).toEqual([['Hello\nwide'], ['world\nagain']])
+  })
+
+  it('text: a span across the end of a paragraph is cut there, and one on the newline alone leaves nothing', () => {
+    const bold = 'font-weight: 700'
+    const text = one({
+      id: 2,
+      type: 'text',
+      ...box,
+      text: 'abc def\nghi\njk',
+      style: { paragraphSpacing: 6 },
+      spans: [
+        { start: 4, end: 10, style: { fontWeight: 700 } },
+        { start: 11, end: 12, style: { color: '#ff0000' } },
+      ],
+    })
+    expect(paragraphsOf(text)).toEqual([['abc ', ['def', bold]], [['gh', bold], 'i'], ['jk']])
+    // A span that ends on the newline, and one that begins after it.
+    const touching = one({ id: 2, type: 'text', ...box, text: 'ab\ncd', style: { textIndent: 8 }, spans: [{ start: 0, end: 3, link: true }, { start: 3, end: 5, style: { fontStyle: 'italic' } }] })
+    expect(paragraphsOf(touching)).toEqual([[['ab', undefined]], [['cd', 'font-style: italic']]])
+    expect((touching.childNodes[0] as ElementNode).childNodes[0]).toMatchObject({ attributes: { class: 'rrm-link' } })
+  })
+
+  it('text: an inline box at either end of a paragraph stays in its paragraph', () => {
+    const icon = { width: 16, height: 16 }
+    const text = one({
+      id: 2,
+      type: 'text',
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 60,
+      text: '\uFFFC Title\nBody \uFFFC\nAdjust now \uFFFC\nok',
+      // 26 begins a line with the third box; 28 follows a newline.
+      lineBreaks: [8, 15, 26, 28],
+      style: { textIndent: 10 },
+      inline: [
+        { offset: 0, ...icon },
+        { offset: 13, ...icon },
+        { offset: 26, ...icon },
+      ],
+    })
+    expect(paragraphsOf(text)).toEqual([['box', ' Title'], ['Body ', 'box'], ['Adjust now \n', 'box'], ['ok']])
+  })
+
+  it('text: an indent or a space after paragraphs that cannot be used changes nothing', () => {
+    const wireframe: Wireframe = { id: 2, type: 'text', ...box, text: 'a b\nc', lineBreaks: [4], spans: [{ start: 2, end: 5, style: { fontWeight: 700 } }] }
+    const plain = one(wireframe)
+    for (const extra of [{ textIndent: 0, paragraphSpacing: 0 }, { paragraphSpacing: -4 }, { textIndent: 'wide', paragraphSpacing: null }]) {
+      expect(one({ ...wireframe, style: extra as Wireframe['style'] })).toEqual(plain)
+    }
+    // Neither is drawn from a span: a paragraph belongs to the whole text.
+    const spanned = one({ ...wireframe, spans: [{ start: 0, end: 3, style: { textIndent: 20, paragraphSpacing: 8 } }] })
+    expect(JSON.stringify(spanned)).not.toContain('rrm-paragraph')
+    expect(JSON.stringify(spanned)).not.toContain('text-indent')
+  })
+
+  it('input: the control takes the indent', () => {
+    const control = one({ id: 2, type: 'input', ...box, inputType: 'text', value: 'x', style: { textIndent: 6, paragraphSpacing: 8 } }).childNodes[0] as ElementNode
+    expect(style(control)).toBe('text-indent: 6px')
   })
 
   it('placeholder: a labelled box, also for a type the converter does not know', () => {
@@ -817,6 +996,116 @@ describe('style', () => {
     )
   })
 
+  /** A text with this style, and a span over its first letter with the other. */
+  const texted = (whole: Wireframe['style'], span: Wireframe['style'] = {}) => {
+    const text = element(
+      documentOf([meta(), snapshot([{ id: 2, type: 'text', x: 0, y: 0, width: 200, height: 20, text: 'Outlined', style: whole, spans: [{ start: 0, end: 1, style: span }] }])]),
+      2,
+    )
+    return { whole: style(text), span: String((text.childNodes[0] as ElementNode).attributes.style ?? '') }
+  }
+
+  it('lines drawn in their own style, color and thickness, after the lines', () => {
+    const { whole, span } = texted(
+      { textDecoration: 'underline', textDecorationStyle: 'wavy', textDecorationColor: '#FF0000', textDecorationThickness: 1.5 },
+      { textDecoration: 'line-through', textDecorationStyle: 'double', textDecorationColor: '#0000ff80', textDecorationThickness: 3 },
+    )
+    expect(whole).toContain('text-decoration: underline; text-decoration-style: wavy; text-decoration-color: #ff0000; text-decoration-thickness: 1.5px')
+    expect(span).toBe('text-decoration: line-through; text-decoration-style: double; text-decoration-color: #0000ff80; text-decoration-thickness: 3px')
+    for (const lineStyle of ['dotted', 'dashed']) expect(texted({ textDecorationStyle: lineStyle }).whole).toContain(`text-decoration-style: ${lineStyle}`)
+    // Solid is how CSS draws them anyway.
+    expect(texted({ textDecoration: 'underline', textDecorationStyle: 'solid' }).whole).not.toContain('text-decoration-style')
+  })
+
+  it('outlined letters, with the fill left out by a color with no alpha', () => {
+    const { whole, span } = texted({ color: '#00000000', textStroke: { width: 1.5, color: '#FF5533' } }, { textStroke: { width: 0.75, color: '#000000' } })
+    expect(whole).toContain('color: #00000000')
+    expect(whole).toContain('-webkit-text-stroke: 1.5px #ff5533')
+    expect(span).toBe('-webkit-text-stroke: 0.75px #000000')
+  })
+
+  it('letter width and small capitals, for the whole text and for a span', () => {
+    const { whole, span } = texted({ fontStretch: 75, fontVariant: 'small-caps' }, { fontStretch: 100, fontVariant: 'all-small-caps' })
+    expect(whole).toContain('font-stretch: 75%; font-variant-caps: small-caps')
+    // A span can bring back the normal width.
+    expect(span).toBe('font-stretch: 100%; font-variant-caps: all-small-caps')
+  })
+
+  it('a span raised or lowered from the baseline, by a part of its size, that keeps its line as high', () => {
+    expect(texted({}, { baselineShift: 0.5 }).span).toBe('vertical-align: 0.5em; line-height: 0')
+    expect(texted({}, { baselineShift: -0.25 }).span).toBe('vertical-align: -0.25em; line-height: 0')
+    expect(texted({}, { baselineShift: 0 }).span).toBe('')
+    expect(texted({}, { baselineShift: 0.001 }).span).toBe('')
+  })
+
+  it('a whole text raised or lowered, drawn by a span over all of it, which a span of its own overrides', () => {
+    const text = element(
+      documentOf([
+        meta(),
+        snapshot([
+          {
+            id: 2,
+            type: 'text',
+            x: 0,
+            y: 0,
+            width: 200,
+            height: 20,
+            text: 'H2O',
+            style: { baselineShift: 0.3 },
+            spans: [{ start: 1, end: 2, style: { baselineShift: -0.2 } }],
+          },
+        ]),
+      ]),
+      2,
+    )
+    expect(style(text)).not.toContain('vertical-align')
+    expect(text.childNodes).toMatchObject([
+      { attributes: { style: 'vertical-align: 0.3em; line-height: 0' }, childNodes: [{ textContent: 'H' }] },
+      { attributes: { style: 'vertical-align: -0.2em; line-height: 0' }, childNodes: [{ textContent: '2' }] },
+      { attributes: { style: 'vertical-align: 0.3em; line-height: 0' }, childNodes: [{ textContent: 'O' }] },
+    ])
+  })
+
+  it('raised letters in a text whose device made their line taller have no line height of their own', () => {
+    const text = element(
+      documentOf([
+        meta(),
+        snapshot([
+          {
+            id: 2,
+            type: 'text',
+            x: 0,
+            y: 0,
+            width: 200,
+            height: 36,
+            text: 'm2',
+            shiftGrowsLines: true,
+            spans: [{ start: 1, end: 2, style: { baselineShift: 0.5, backgroundColor: '#ffff00' } }],
+          },
+        ]),
+      ]),
+      2,
+    )
+    expect((text.childNodes[1] as ElementNode).attributes.style).toBe('vertical-align: 0.5em; background-color: #ffff00')
+  })
+
+  it('a new text style value that is not what the format allows is left out', () => {
+    const { whole, span } = texted(
+      {
+        textDecorationStyle: 'groove',
+        textDecorationColor: 'red',
+        textDecorationThickness: 0,
+        textStroke: { width: 0, color: '#000000' },
+        fontStretch: -50,
+        fontVariant: 'petite-caps',
+      } as Wireframe['style'],
+      { textStroke: { width: 2, color: 'url(x)' }, baselineShift: 'up', fontStretch: '75%', textDecorationThickness: -1 } as unknown as Wireframe['style'],
+    )
+    expect(whole).toBe('left: 0px; top: 0px; width: 200px; height: 20px')
+    expect(span).toBe('')
+    expect(texted({ textStroke: { color: '#000000' } } as Wireframe['style']).whole).not.toContain('stroke')
+  })
+
   it('a value that is not what the format allows is left out', () => {
     const css = styled({ backgroundColor: 'red; background: url(x)', fontFamily: 'a"; color: red' } as Wireframe['style'])
     expect(css).not.toContain('url(')
@@ -946,6 +1235,37 @@ describe('UI change', () => {
     )
     expect(events).toHaveLength(2)
     expect(events[1]).toMatchObject({ type: 3, data: { source: 3, id: rrwebIdOf(70), x: 0, y: 30 } })
+  })
+
+  it('a scrolling view whose content changes size gets the new size, and loses it with null', () => {
+    const converter = new Converter()
+    converter.convertAll([meta(), snapshot([{ id: 2, type: 'view', x: 0, y: 0, width: 100, height: 200, scrollY: 300, contentHeight: 800 }])])
+    const grown = mutation(converter, { attributes: [{ id: 2, attributes: { contentHeight: 1266, contentWidth: 100 } }] })
+    expect(grown.attributes).toEqual([
+      {
+        id: rrwebIdOf(2),
+        attributes: { style: 'left: 0px; top: 0px; width: 100px; height: 200px; overflow: hidden; --rrm-content-width: 100px; --rrm-content-height: 1266px' },
+      },
+    ])
+    const gone = mutation(converter, { attributes: [{ id: 2, attributes: { contentHeight: null, contentWidth: null } }] })
+    expect(gone.attributes).toEqual([
+      { id: rrwebIdOf(2), attributes: { class: 'rrm rrm-view', style: 'left: 0px; top: 0px; width: 100px; height: 200px; overflow: hidden' } },
+    ])
+    const back = mutation(converter, { attributes: [{ id: 2, attributes: { contentHeight: 900 } }] })
+    expect(back.attributes[0]?.attributes).toMatchObject({ class: 'rrm rrm-view rrm-content-size' })
+  })
+
+  it('a text that gets a space after its paragraphs is written again in paragraphs', () => {
+    const converter = new Converter()
+    converter.convertAll([meta(), snapshot([{ id: 2, type: 'text', x: 0, y: 0, width: 100, height: 60, text: 'One\nTwo', lineBreaks: [4] }])])
+    const added = (out: RrwebMutationData) => out.adds.map(({ node }) => (node.type === 2 ? node.tagName : node.type === 3 ? node.textContent : node.type))
+    const out = mutation(converter, { attributes: [{ id: 2, attributes: { style: { paragraphSpacing: 10 } } }] })
+    expect(out.removes).toHaveLength(1)
+    expect(added(out)).toEqual(['div', 'One', 'div', 'Two'])
+    expect(out.adds[0]).toMatchObject({ parentId: rrwebIdOf(2), node: { attributes: { class: 'rrm-paragraph', style: 'margin-bottom: 10px' } } })
+    // A new text in the same paragraphs is written again too.
+    const changed = mutation(converter, { texts: [{ id: 2, value: 'One\nThree' }] })
+    expect(added(changed)).toEqual(['div', 'One', 'div', 'Three'])
   })
 
   it('an image that gets a URL becomes another element', () => {

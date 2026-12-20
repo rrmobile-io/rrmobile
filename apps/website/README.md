@@ -47,4 +47,4 @@ Everything the site can be told lives in [`src/site.config.ts`](src/site.config.
 4. [`scripts/check-links.mjs`](scripts/check-links.mjs) fails the build when a link or asset of the website leads nowhere, `/docs` included.
 5. [`.github/workflows/website.yml`](../../.github/workflows/website.yml) runs that build on a push to `main` that changes the site or `specs/`, and deploys `dist/client` with GitHub's own Pages actions.
 
-The sample replays are recordings of the shop flow, converted to rrweb events: `public/sample-replay.json` of `apps/android`, and `public/sample-replay-ios.json` of `apps/ios-swiftui`. To replace one, record a new one with the collector service and save its events with `?format=rrweb`.
+The sample replays are recordings of the shop flow, converted to rrweb events: `public/sample-replay.json` of `apps/android`, and `public/sample-replay-ios.json` of `apps/ios`. To replace one, record a new one with the collector service and save its events with `?format=rrweb`.

@@ -15,6 +15,11 @@
 // load: there it covers the browser's sign for a broken picture with the look of
 // an empty image box, opaque so that the sign does not show through
 // (specs/format/rrweb-mapping.md#wireframes).
+// A scrolling view that says how far its content reaches holds an invisible
+// box of that size, so the browser lets it scroll that far
+// (specs/format/rrweb-mapping.md#the-page). A box with no width or no height
+// adds nothing to how far an element scrolls, so it is 1 pixel at least. An
+// inline box does not take a paragraph's `text-indent` to what it holds.
 
 import { familyCss } from './style.ts'
 import type { FontTable } from './style.ts'
@@ -29,6 +34,8 @@ body.rrm-root { position: relative; margin: 0; padding: 0; overflow: hidden; box
 .rrm-line { display: block; }
 .rrm-justify { text-align-last: justify; }
 .rrm-link { text-decoration: underline; }
+.rrm-inline { text-indent: 0; }
+.rrm-content-size::before { content: ""; position: absolute; left: 0; top: 0; width: max(1px, var(--rrm-content-width)); height: max(1px, var(--rrm-content-height)); visibility: hidden; pointer-events: none; }
 .rrm-control { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: inherit; outline: 0; background: transparent; resize: none; -webkit-appearance: none; appearance: none; font: 400 14px/normal sans-serif; color: #000000; text-align: left; }
 .rrm-control:disabled { opacity: 1; }
 .rrm-image { object-fit: contain; }

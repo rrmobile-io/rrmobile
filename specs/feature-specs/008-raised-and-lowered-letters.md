@@ -9,7 +9,7 @@ platforms: [android, ios]
 
 The rules of [Raised and lowered letters](/features/008-raised-and-lowered-letters), whose page is for the people who use rrmobile. This spec is internal. Code and tests cite its rules as "feature spec 008, rule 3".
 
-This spec is a proposal that is not built. No SDK and no version of the converter follows it yet.
+The iOS SDK and the converter follow this spec. The Android SDK does not yet.
 
 ## Purpose
 
@@ -26,12 +26,14 @@ An app writes "m²" or "H₂O" by raising or lowering some letters of a text. Th
 4. The shift MUST NOT change the place or the size of the text's box, nor its [line breaks](/format/wireframes#line-breaks): they are recorded as the device laid them out.
 5. A letter that is raised or lowered because it is a different character, such as U+00B2 (²), MUST NOT get a `baselineShift`. It is text.
 6. An inline box in a text is not moved by this field. Its place in its line is [`verticalAlign`](/format/wireframes#inline-content).
-7. The converter MUST draw letters with `baselineShift` in a `<span>` with `vertical-align` set to the value in `em`, and with `line-height: 0`, so that the shift does not make the line taller.
-8. A reader that does not know the field draws the letters on the baseline, as before.
+7. The converter MUST draw letters with `baselineShift` in a `<span>` with `vertical-align` set to the value in `em`, and with `line-height: 0`, so that the shift does not make the line taller. In a text with `shiftGrowsLines` the span has no `line-height` of its own, and the line grows as the device's did.
+8. Some toolkits make a line taller for the letters they raise or lower in it: UIKit and SwiftUI make it taller by the shift. A text whose toolkit does so MUST have the field `shiftGrowsLines`, set to `true`. A text whose toolkit keeps the line's height MUST NOT have it.
+9. A reader that does not know the field draws the letters on the baseline, as before.
 
 ## Format and API
 
 - [Text style](/format/wireframes#text-style) and [spans](/format/wireframes#spans): the new field `baselineShift`.
+- [Text](/format/wireframes#text): the new field `shiftGrowsLines`.
 - [rrweb mapping](/format/rrweb-mapping): how the converter draws it.
 - [Android](/platforms/android) and [iOS](/platforms/ios): which styles of each toolkit give the value.
 - No option and no method of the public API changes.
@@ -40,7 +42,7 @@ An app writes "m²" or "H₂O" by raising or lowering some letters of a text. Th
 
 - A whole text that is shifted, not a part of it, has `baselineShift` in its own style.
 - A span whose shift the SDK cannot read is recorded without the field.
-- A text that is masked keeps the field: masking changes the letters, not their place.
+- A text that is masked keeps the field, and `shiftGrowsLines`: masking changes the letters, not their place.
 - Raised letters that reach above their line are drawn there, over whatever is above, as on the device.
 
 ## Out of scope
@@ -60,3 +62,5 @@ Each check maps to a conformance scenario.
 - [ ] Given a text with a superscript, the box and the line breaks of the text are the same as without this feature.
 - [ ] Given a span with `baselineShift` 0.5, the converter emits a `<span>` with `vertical-align: 0.5em` and `line-height: 0`.
 - [ ] Given a span with `baselineShift`, a converter that does not know the field emits the letters on the baseline.
+- [ ] Given a UIKit label or a SwiftUI text with a superscript, the iOS SDK emits `shiftGrowsLines`. Given a text with no shift, it emits none.
+- [ ] Given a span with `baselineShift` 0.5 in a text with `shiftGrowsLines`, the converter emits a `<span>` with `vertical-align: 0.5em` and no `line-height`.

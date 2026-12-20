@@ -162,6 +162,34 @@ func rrScreenName(_ name: String) -> some View
 
 The first four apply to the view and everything inside it. A UIKit view's identifier is its `accessibilityIdentifier`.
 
+## UIKit
+
+Methods on `UIView` and `UIImageView`, and a field for Interface Builder:
+
+```swift
+extension UIView {
+    @IBInspectable var rrClass: String?
+    func rrBlock(_ on: Bool = true)
+    func rrMask(_ on: Bool = true)
+    func rrUnmask(_ on: Bool = true)
+    func rrIgnore(_ on: Bool = true)
+    func rrIdentifier(_ identifier: String)
+}
+extension UIImageView {
+    func rrImageUrl(_ url: URL?)
+    func rrImageUrl(_ url: String?)
+}
+```
+
+| Member         | What it does                                                                                                                                                                     |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rrClass`      | rrweb's class names on the view, separated by spaces: `rr-block`, `rr-ignore`, `rr-mask` and `rr-unmask`. Interface Builder shows it as **Rr Class** in the Attributes inspector |
+| `rrBlock`      | Adds `rr-block` to `rrClass`, or with `false` takes it off. The same holds for `rrMask`, `rrUnmask` and `rrIgnore`, which do what the modifiers of the same name do              |
+| `rrIdentifier` | Sets the view's `accessibilityIdentifier`, the identifier that selectors and keywords match                                                                                      |
+| `rrImageUrl`   | Records the image view's picture by the address it was loaded from. Only `http` and `https` addresses; `nil` takes it off                                                        |
+
+A marker on a UIKit view applies to the view and everything inside it, SwiftUI views included.
+
 ## Events
 
 ```swift

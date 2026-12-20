@@ -7,7 +7,7 @@ Example apps for trying and testing the SDKs. Each app is a small, real app on o
 | App            | Platform and toolkit                                     | SDK under test      | Notes                                                                                                                             |
 | -------------- | -------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `android`      | Android, Jetpack Compose and Android Views (XML layouts) | `sdks/android`      | A catalog of every element plus a realistic shop flow, each built with Compose and with Views. Its release build is shrunk by R8. |
-| `ios-swiftui`  | iOS, SwiftUI                                             | `sdks/ios`          | The same shop and catalog as `android`.                                                                                           |
+| `ios`          | iOS, SwiftUI and UIKit                                   | `sdks/ios`          | The same shop and catalog as `android`, each built with SwiftUI and with UIKit.                                                   |
 | `react-native` | React Native                                             | `sdks/react-native` | Depends on Android Views and UIKit support in the native SDKs.                                                                    |
 | `flutter`      | Flutter                                                  | `sdks/flutter`      |                                                                                                                                   |
 
@@ -22,7 +22,7 @@ Not example apps, and not named after a platform. The rules below are for apps; 
 
 ## Adding an app
 
-1. Name the folder after its platform, such as `android`, or `<platform>-<variant>` when the platform needs another app, for example `ios-swiftui` or `flutter-web-view`. The variant says what makes this app different from the others.
+1. Name the folder after its platform, such as `android`, or `<platform>-<variant>` when the platform needs another app, for example `flutter-web-view`. The variant says what makes this app different from the others.
 2. Add a `README.md` that says what the app tests and how to run it.
 3. Add the app to the table above.
 

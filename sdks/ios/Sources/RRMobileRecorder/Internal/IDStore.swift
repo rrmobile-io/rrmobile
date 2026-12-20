@@ -19,6 +19,8 @@ final class IDStore {
 
     private var next = 2
     private let views = NSMapTable<UIView, NSNumber>(keyOptions: .weakMemory, valueOptions: .strongMemory)
+    private let layers = NSMapTable<CALayer, NSNumber>(keyOptions: .weakMemory, valueOptions: .strongMemory)
+    private let objects = NSMapTable<NSObject, NSNumber>(keyOptions: .weakMemory, valueOptions: .strongMemory)
     private var items: [ItemKey: Int] = [:]
     private var seen: Set<ItemKey> = []
 
@@ -26,6 +28,22 @@ final class IDStore {
         if let known = views.object(forKey: view) { return known.intValue }
         let id = take()
         views.setObject(NSNumber(value: id), forKey: view)
+        return id
+    }
+
+    /// The `id` of a layer the app added, kept for as long as the layer lives.
+    func id(for layer: CALayer) -> Int {
+        if let known = layers.object(forKey: layer) { return known.intValue }
+        let id = take()
+        layers.setObject(NSNumber(value: id), forKey: layer)
+        return id
+    }
+
+    /// The `id` of another object that stands for a wireframe, such as a text attachment, kept for as long as it lives.
+    func id(for object: NSObject) -> Int {
+        if let known = objects.object(forKey: object) { return known.intValue }
+        let id = take()
+        objects.setObject(NSNumber(value: id), forKey: object)
         return id
     }
 

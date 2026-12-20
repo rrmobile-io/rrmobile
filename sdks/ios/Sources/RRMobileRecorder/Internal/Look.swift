@@ -26,7 +26,10 @@ enum Look {
 
     /// Takes from a view all that `TreeReader.view` reads from it, so that a reading that would differ
     /// has a look that differs. `LookTests` holds the two together.
-    private static func add(_ view: UIView, to hasher: inout Hasher) {
+    private static func add(_ view: UIView, to hasher: inout Hasher, insideUIKitPart: Bool = false) {
+        // As the reading does, a plain view inside one of UIKit's controls, pickers or bars is UIKit's.
+        let insideUIKitPart = Layers.isApples(type(of: view)) ? insideUIKitPart || Layers.isUIKitPart(view) : false
+        let apps = Layers.isApps(view) && !insideUIKitPart
         hasher.combine(ObjectIdentifier(view))
         // A marker's view is read whatever it looks like.
         if let marker = view as? MarkerView {
@@ -87,6 +90,21 @@ enum Look {
         // A layer for video or for the camera makes the view a placeholder.
         hasher.combine(layer.sublayers?.count ?? 0)
         if let identifier = view.accessibilityIdentifier { hasher.combine(identifier) }
+        // The markers of a UIKit view, and the layers the app gave it (specs/feature-specs/009-uikit.md).
+        if let words = view.rrClass { hasher.combine(words) }
+        if let picture = view as? UIImageView, let url = UIKitMarkers.imageUrl(of: picture) { hasher.combine(url) }
+        if let mask = layer.mask { addLayer(mask, to: &hasher) }
+        // A label as a mask is not in the view tree (specs/feature-specs/009-uikit.md, rule 15).
+        if let label = layer.mask?.delegate as? UILabel {
+            hasher.combine(label.attributedText)
+            hasher.combine(label.font)
+            hasher.combine(label.numberOfLines)
+        }
+        addContent(of: layer, to: &hasher, contents: apps)
+        if apps, let sublayers = layer.sublayers, sublayers.count != view.subviews.count || sublayers.contains(where: { $0.zPosition != 0 }) {
+            for sublayer in sublayers where !(sublayer.delegate is UIView) { addLayer(sublayer, to: &hasher) }
+            for sublayer in sublayers { hasher.combine(sublayer.zPosition) }
+        }
 
         if TreeReader.isHostingView(view) {
             hasher.combine(drawTime(of: view))
@@ -99,6 +117,7 @@ enum Look {
             hasher.combine(label.textAlignment.rawValue)
         } else if let field = view as? UITextField {
             hasher.combine(field.text)
+            hasher.combine((field as? UISearchTextField)?.tokens.count ?? 0)
             hasher.combine(field.placeholder)
             hasher.combine(field.attributedPlaceholder)
             hasher.combine(field.isFirstResponder)
@@ -116,6 +135,15 @@ enum Look {
             } else {
                 hasher.combine(text.attributedText)
                 hasher.combine(text.textContainer.maximumNumberOfLines)
+                // Where the text lies in the view (specs/feature-specs/009-uikit.md, rules 26 to 28).
+                let container = text.textContainer
+                for edge in [text.textContainerInset.top, text.textContainerInset.left, text.textContainerInset.bottom, text.textContainerInset.right] {
+                    hasher.combine(edge)
+                }
+                hasher.combine(container.lineFragmentPadding)
+                hasher.combine(container.size.width)
+                hasher.combine(container.size.height)
+                for path in container.exclusionPaths { add(path.bounds.origin, to: &hasher); hasher.combine(path.bounds.width); hasher.combine(path.bounds.height) }
             }
             hasher.combine(text.isFirstResponder)
             hasher.combine(text.isSecureTextEntry)
@@ -155,6 +183,15 @@ enum Look {
             hasher.combine(segmented.numberOfSegments)
             hasher.combine(segmented.selectedSegmentTintColor)
             hasher.combine(segmented.backgroundImage(for: .normal, barMetrics: .default) != nil)
+        } else if let paste = view as? UIPasteControl {
+            // What the control shows is in its configuration (specs/platforms/ios.md#controls, rule 16).
+            let configuration = paste.configuration
+            hasher.combine(configuration.displayMode.rawValue)
+            hasher.combine(String(describing: configuration.cornerStyle))
+            hasher.combine(configuration.cornerRadius)
+            hasher.combine(configuration.baseBackgroundColor)
+            hasher.combine(configuration.baseForegroundColor)
+            hasher.combine(paste.subviews.first?.alpha)
         } else if view is UIControl, UIKitNames.inherits(view, from: UIKitNames.appleButton) {
             hasher.combine(Reflect.integer(UIKitNames.appleButtonStyle, of: view))
             hasher.combine(TreeReader.appleButtonRadius(view))
@@ -163,6 +200,7 @@ enum Look {
         // Whether the view blurs what is behind it. What an edge or glass of UIKit's own shows is in its
         // subviews and in the window's appearance, which are taken as any other.
         if let effect = view as? UIVisualEffectView { hasher.combine(Blur.backdrop(of: effect)?.tint) }
+        hasher.combine(Blur.glassBeside(view) != nil)
         if let scroll = view as? UIScrollView {
             let inset = scroll.adjustedContentInset
             hasher.combine(inset.left)
@@ -173,7 +211,69 @@ enum Look {
 
         // Nothing inside a web view is read: it is a placeholder, or its page records itself.
         if view is WKWebView { return }
-        for sub in view.subviews { add(sub, to: &hasher) }
+        for sub in view.subviews { add(sub, to: &hasher, insideUIKitPart: insideUIKitPart) }
+    }
+
+    /// Takes from a layer the app added all that the reading reads from it, with its sublayers.
+    private static func addLayer(_ layer: CALayer, to hasher: inout Hasher) {
+        hasher.combine(ObjectIdentifier(layer))
+        hasher.combine(layer.isHidden)
+        guard !layer.isHidden else { return }
+        add(layer.position, to: &hasher)
+        add(layer.bounds.origin, to: &hasher)
+        hasher.combine(layer.bounds.width)
+        hasher.combine(layer.bounds.height)
+        add(layer.anchorPoint, to: &hasher)
+        hasher.combine(layer.opacity)
+        hasher.combine(layer.zPosition)
+        let solid = layer.transform
+        for part in [solid.m11, solid.m12, solid.m21, solid.m22, solid.m41, solid.m42] { hasher.combine(part) }
+        if let color = layer.backgroundColor { hasher.combine(color) }
+        if let color = layer.borderColor { hasher.combine(color) }
+        hasher.combine(layer.borderWidth)
+        hasher.combine(layer.cornerRadius)
+        hasher.combine(layer.maskedCorners.rawValue)
+        hasher.combine(layer.masksToBounds)
+        hasher.combine(layer.shadowOpacity)
+        if layer.shadowOpacity > 0 {
+            if let color = layer.shadowColor { hasher.combine(color) }
+            hasher.combine(layer.shadowOffset.width)
+            hasher.combine(layer.shadowOffset.height)
+            hasher.combine(layer.shadowRadius)
+        }
+        if let mask = layer.mask { addLayer(mask, to: &hasher) }
+        addContent(of: layer, to: &hasher)
+        for sublayer in layer.sublayers ?? [] { addLayer(sublayer, to: &hasher) }
+    }
+
+    /// What a shape, gradient, text or picture layer draws. A picture counts only where `contents` is
+    /// true: the reading reads none in a view of Apple's.
+    private static func addContent(of layer: CALayer, to hasher: inout Hasher, contents: Bool = true) {
+        if let shape = layer as? CAShapeLayer {
+            if let path = shape.path { hasher.combine(path) }
+            if let color = shape.fillColor { hasher.combine(color) }
+            if let color = shape.strokeColor { hasher.combine(color) }
+            hasher.combine(shape.lineWidth)
+            hasher.combine(shape.strokeStart)
+            hasher.combine(shape.strokeEnd)
+            hasher.combine(shape.lineCap.rawValue)
+            hasher.combine(shape.lineJoin.rawValue)
+        } else if let gradient = layer as? CAGradientLayer {
+            hasher.combine(gradient.type.rawValue)
+            for color in gradient.colors ?? [] { hasher.combine(String(describing: color)) }
+            hasher.combine(gradient.locations)
+            add(gradient.startPoint, to: &hasher)
+            add(gradient.endPoint, to: &hasher)
+        } else if let text = layer as? CATextLayer {
+            if let string = text.string as? NSAttributedString { hasher.combine(string) } else if let string = text.string as? String { hasher.combine(string) }
+            hasher.combine(text.fontSize)
+            if let color = text.foregroundColor { hasher.combine(color) }
+            hasher.combine(text.alignmentMode.rawValue)
+            hasher.combine(text.isWrapped)
+        } else if contents, let picture = layer.contents {
+            hasher.combine(ObjectIdentifier(picture as AnyObject))
+            hasher.combine(layer.contentsGravity.rawValue)
+        }
     }
 
     /// The time a hosting view last drew. It stands still on a screen that does not change.

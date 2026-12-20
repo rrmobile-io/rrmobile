@@ -65,6 +65,12 @@ export interface Shadow {
   blur?: number
 }
 
+/** A line along the edge of every letter (specs/format/wireframes.md#outlined-letters). */
+export interface TextStroke {
+  width?: number
+  color?: string
+}
+
 export interface Transform {
   rotation?: number
   scaleX?: number
@@ -95,7 +101,16 @@ export interface WireframeStyle {
   lineHeight?: number
   letterSpacing?: number
   textDecoration?: string
+  textDecorationStyle?: string
+  textDecorationColor?: string
+  textDecorationThickness?: number
   textShadow?: Shadow
+  textStroke?: TextStroke
+  fontStretch?: number
+  fontVariant?: string
+  baselineShift?: number
+  textIndent?: number
+  paragraphSpacing?: number
   colorGradient?: Gradient
   [key: string]: unknown
 }
@@ -120,10 +135,14 @@ export interface Wireframe {
   children?: Wireframe[]
   scrollX?: number
   scrollY?: number
+  contentWidth?: number
+  contentHeight?: number
   text?: string
   masked?: boolean
   lineBreaks?: number[]
   spans?: TextSpan[]
+  /** The device made a line taller for the letters it raised or lowered in it. */
+  shiftGrowsLines?: boolean
   inputType?: string
   value?: string | number
   checked?: boolean
@@ -159,6 +178,7 @@ export interface DrawingGroup {
   type: 'group'
   transform?: number[]
   clip?: string
+  clipRule?: string
   children: (DrawingGroup | DrawingPath)[]
 }
 

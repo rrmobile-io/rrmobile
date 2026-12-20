@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SHP-01, the login of the UIKit shop, from a storyboard: the layout, the texts, the fields'
+  keyboards and the identifiers are here, and UKShopLoginController does the rest. The labels and
+  buttons take the app's text styles and the shop's button kinds by name.
+-->
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24127" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="Lg1-VC-l01">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24063"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="Lg1-Sn-s01">
+            <objects>
+                <viewController storyboardIdentifier="UKShopLogin" id="Lg1-VC-l01" customClass="UKShopLoginController" customModule="RRMobileDemo" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Lg1-Vw-r01">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" keyboardDismissMode="interactive" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Sc-r01">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-St-c01" userLabel="Content">
+                                        <rect key="frame" x="24" y="8" width="345" height="800"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" spacing="2" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Wm-s01" userLabel="Wordmark">
+                                                <rect key="frame" x="0.0" y="0.0" width="345" height="22"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="SHOP" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Wm-l01" customClass="UKShopStyledLabel" customModule="RRMobileDemo" customModuleProvider="target">
+                                                        <rect key="frame" x="0.0" y="0.0" width="60" height="22"/>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                        <userDefinedRuntimeAttributes>
+                                                            <userDefinedRuntimeAttribute type="string" keyPath="styleName" value="titleMedium"/>
+                                                        </userDefinedRuntimeAttributes>
+                                                    </label>
+                                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Wm-d01" userLabel="Dot">
+                                                        <rect key="frame" x="62" y="7" width="8" height="8"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="width" constant="8" id="Lg1-Wm-k01"/>
+                                                            <constraint firstAttribute="height" constant="8" id="Lg1-Wm-k02"/>
+                                                        </constraints>
+                                                    </view>
+                                                    <view contentMode="scaleToFill" horizontalHuggingPriority="1" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Wm-f01" userLabel="Filler">
+                                                        <rect key="frame" x="72" y="0.0" width="273" height="22"/>
+                                                    </view>
+                                                </subviews>
+                                            </stackView>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Welcome&#10;back." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Ti-t01" userLabel="Title" customClass="UKShopStyledLabel" customModule="RRMobileDemo" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="54" width="345" height="106"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="44"/>
+                                                <nil key="textColor"/>
+                                                <nil key="highlightedColor"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="string" keyPath="styleName" value="displayMedium"/>
+                                                </userDefinedRuntimeAttributes>
+                                            </label>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Log in to see your orders, saved sizes and wishlist." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-In-t01" userLabel="Intro" customClass="UKShopStyledLabel" customModule="RRMobileDemo" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="172" width="345" height="42"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                <nil key="textColor"/>
+                                                <nil key="highlightedColor"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="string" keyPath="styleName" value="bodyLarge"/>
+                                                    <userDefinedRuntimeAttribute type="string" keyPath="colorName" value="onSurfaceVariant"/>
+                                                </userDefinedRuntimeAttributes>
+                                            </label>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Em-g01" userLabel="Email group">
+                                                <rect key="frame" x="0.0" y="246" width="345" height="84"/>
+                                                <subviews>
+                                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Em-b01" userLabel="Email box">
+                                                        <rect key="frame" x="0.0" y="0.0" width="345" height="60"/>
+                                                        <subviews>
+                                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="2" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Em-s01">
+                                                                <rect key="frame" x="16" y="10" width="313" height="40"/>
+                                                                <subviews>
+                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Email" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Em-l01" customClass="UKShopStyledLabel" customModule="RRMobileDemo" customModuleProvider="target">
+                                                                        <rect key="frame" x="0.0" y="0.0" width="313" height="14"/>
+                                                                        <fontDescription key="fontDescription" type="system" pointSize="11"/>
+                                                                        <nil key="textColor"/>
+                                                                        <nil key="highlightedColor"/>
+                                                                        <userDefinedRuntimeAttributes>
+                                                                            <userDefinedRuntimeAttribute type="string" keyPath="styleName" value="labelSmall"/>
+                                                                            <userDefinedRuntimeAttribute type="string" keyPath="colorName" value="onSurfaceVariant"/>
+                                                                        </userDefinedRuntimeAttributes>
+                                                                    </label>
+                                                                    <textField opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="you@example.com" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Em-f01" userLabel="Email field">
+                                                                        <rect key="frame" x="0.0" y="16" width="313" height="24"/>
+                                                                        <accessibility key="accessibilityConfiguration" identifier="SHP-01-email" label="Email"/>
+                                                                        <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                                        <textInputTraits key="textInputTraits" autocapitalizationType="none" autocorrectionType="no" spellCheckingType="no" keyboardType="emailAddress" returnKeyType="next" textContentType="email"/>
+                                                                        <connections>
+                                                                            <outlet property="delegate" destination="Lg1-VC-l01" id="Lg1-Em-o01"/>
+                                                                        </connections>
+                                                                    </textField>
+                                                                </subviews>
+                                                            </stackView>
+                                                        </subviews>
+                                                        <constraints>
+                                                            <constraint firstItem="Lg1-Em-s01" firstAttribute="top" secondItem="Lg1-Em-b01" secondAttribute="top" constant="10" id="Lg1-Em-k01"/>
+                                                            <constraint firstItem="Lg1-Em-s01" firstAttribute="leading" secondItem="Lg1-Em-b01" secondAttribute="leading" constant="16" id="Lg1-Em-k02"/>
+                                                            <constraint firstItem="Lg1-Em-b01" firstAttribute="trailing" secondItem="Lg1-Em-s01" secondAttribute="trailing" constant="16" id="Lg1-Em-k03"/>
+                                                            <constraint firstItem="Lg1-Em-b01" firstAttribute="bottom" secondItem="Lg1-Em-s01" secondAttribute="bottom" constant="10" id="Lg1-Em-k04"/>
+                                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="60" id="Lg1-Em-k05"/>
+                                                        </constraints>
+                                                    </view>
+                                                    <view hidden="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Em-e01" userLabel="Email error holder">
+                                                        <rect key="frame" x="0.0" y="64" width="345" height="20"/>
+                                                        <subviews>
+                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Error" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Em-x01" userLabel="Email error" customClass="UKShopStyledLabel" customModule="RRMobileDemo" customModuleProvider="target">
+                                                                <rect key="frame" x="16" y="0.0" width="313" height="20"/>
+                                                                <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                                                <nil key="textColor"/>
+                                                                <nil key="highlightedColor"/>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="string" keyPath="styleName" value="bodySmall"/>
+                                                                    <userDefinedRuntimeAttribute type="string" keyPath="colorName" value="error"/>
+                                                                </userDefinedRuntimeAttributes>
+                                                            </label>
+                                                        </subviews>
+                                                        <constraints>
+                                                            <constraint firstItem="Lg1-Em-x01" firstAttribute="top" secondItem="Lg1-Em-e01" secondAttribute="top" id="Lg1-Em-k06"/>
+                                                            <constraint firstItem="Lg1-Em-x01" firstAttribute="leading" secondItem="Lg1-Em-e01" secondAttribute="leading" constant="16" id="Lg1-Em-k07"/>
+                                                            <constraint firstItem="Lg1-Em-e01" firstAttribute="trailing" secondItem="Lg1-Em-x01" secondAttribute="trailing" constant="16" id="Lg1-Em-k08"/>
+                                                            <constraint firstItem="Lg1-Em-e01" firstAttribute="bottom" secondItem="Lg1-Em-x01" secondAttribute="bottom" id="Lg1-Em-k09"/>
+                                                        </constraints>
+                                                    </view>
+                                                </subviews>
+                                            </stackView>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Pw-g01" userLabel="Password group">
+                                                <rect key="frame" x="0.0" y="342" width="345" height="84"/>
+                                                <subviews>
+                                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Pw-b01" userLabel="Password box">
+                                                        <rect key="frame" x="0.0" y="0.0" width="345" height="64"/>
+                                                        <subviews>
+                                                            <stackView opaque="NO" contentMode="scaleToFill" spacing="8" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Pw-r01">
+                                                                <rect key="frame" x="16" y="10" width="321" height="44"/>
+                                                                <subviews>
+                                                                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="2" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Pw-s01">
+                                                                        <rect key="frame" x="0.0" y="2" width="269" height="40"/>
+                                                                        <subviews>
+                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Password" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Pw-l01" customClass="UKShopStyledLabel" customModule="RRMobileDemo" customModuleProvider="target">
+                                                                                <rect key="frame" x="0.0" y="0.0" width="269" height="14"/>
+                                                                                <fontDescription key="fontDescription" type="system" pointSize="11"/>
+                                                                                <nil key="textColor"/>
+                                                                                <nil key="highlightedColor"/>
+                                                                                <userDefinedRuntimeAttributes>
+                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="styleName" value="labelSmall"/>
+                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="colorName" value="onSurfaceVariant"/>
+                                                                                </userDefinedRuntimeAttributes>
+                                                                            </label>
+                                                                            <textField opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="Password" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Pw-f01" userLabel="Password field">
+                                                                                <rect key="frame" x="0.0" y="16" width="269" height="24"/>
+                                                                                <accessibility key="accessibilityConfiguration" identifier="SHP-01-password" label="Password"/>
+                                                                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                                                <textInputTraits key="textInputTraits" autocapitalizationType="none" autocorrectionType="no" spellCheckingType="no" returnKeyType="done" secureTextEntry="YES" textContentType="password"/>
+                                                                                <connections>
+                                                                                    <outlet property="delegate" destination="Lg1-VC-l01" id="Lg1-Pw-o01"/>
+                                                                                </connections>
+                                                                            </textField>
+                                                                        </subviews>
+                                                                    </stackView>
+                                                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Pw-t01" userLabel="Eye">
+                                                                        <rect key="frame" x="277" y="0.0" width="44" height="44"/>
+                                                                        <accessibility key="accessibilityConfiguration" identifier="SHP-01-password-toggle" label="Show password"/>
+                                                                        <constraints>
+                                                                            <constraint firstAttribute="width" constant="44" id="Lg1-Pw-k10"/>
+                                                                            <constraint firstAttribute="height" constant="44" id="Lg1-Pw-k11"/>
+                                                                        </constraints>
+                                                                        <connections>
+                                                                            <action selector="togglePassword:" destination="Lg1-VC-l01" eventType="touchUpInside" id="Lg1-Pw-a01"/>
+                                                                        </connections>
+                                                                    </button>
+                                                                </subviews>
+                                                            </stackView>
+                                                        </subviews>
+                                                        <constraints>
+                                                            <constraint firstItem="Lg1-Pw-r01" firstAttribute="top" secondItem="Lg1-Pw-b01" secondAttribute="top" constant="10" id="Lg1-Pw-k01"/>
+                                                            <constraint firstItem="Lg1-Pw-r01" firstAttribute="leading" secondItem="Lg1-Pw-b01" secondAttribute="leading" constant="16" id="Lg1-Pw-k02"/>
+                                                            <constraint firstItem="Lg1-Pw-b01" firstAttribute="trailing" secondItem="Lg1-Pw-r01" secondAttribute="trailing" constant="8" id="Lg1-Pw-k03"/>
+                                                            <constraint firstItem="Lg1-Pw-b01" firstAttribute="bottom" secondItem="Lg1-Pw-r01" secondAttribute="bottom" constant="10" id="Lg1-Pw-k04"/>
+                                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="60" id="Lg1-Pw-k05"/>
+                                                        </constraints>
+                                                    </view>
+                                                    <view hidden="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Pw-e01" userLabel="Password error holder">
+                                                        <rect key="frame" x="0.0" y="68" width="345" height="16"/>
+                                                        <subviews>
+                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Error" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Pw-x01" userLabel="Password error" customClass="UKShopStyledLabel" customModule="RRMobileDemo" customModuleProvider="target">
+                                                                <rect key="frame" x="16" y="0.0" width="313" height="16"/>
+                                                                <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                                                <nil key="textColor"/>
+                                                                <nil key="highlightedColor"/>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="string" keyPath="styleName" value="bodySmall"/>
+                                                                    <userDefinedRuntimeAttribute type="string" keyPath="colorName" value="error"/>
+                                                                </userDefinedRuntimeAttributes>
+                                                            </label>
+                                                        </subviews>
+                                                        <constraints>
+                                                            <constraint firstItem="Lg1-Pw-x01" firstAttribute="top" secondItem="Lg1-Pw-e01" secondAttribute="top" id="Lg1-Pw-k06"/>
+                                                            <constraint firstItem="Lg1-Pw-x01" firstAttribute="leading" secondItem="Lg1-Pw-e01" secondAttribute="leading" constant="16" id="Lg1-Pw-k07"/>
+                                                            <constraint firstItem="Lg1-Pw-e01" firstAttribute="trailing" secondItem="Lg1-Pw-x01" secondAttribute="trailing" constant="16" id="Lg1-Pw-k08"/>
+                                                            <constraint firstItem="Lg1-Pw-e01" firstAttribute="bottom" secondItem="Lg1-Pw-x01" secondAttribute="bottom" id="Lg1-Pw-k09"/>
+                                                        </constraints>
+                                                    </view>
+                                                </subviews>
+                                            </stackView>
+                                            <stackView opaque="NO" contentMode="scaleToFill" spacing="8" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Rm-r01" userLabel="Remember row">
+                                                <rect key="frame" x="0.0" y="430" width="345" height="46"/>
+                                                <subviews>
+                                                    <view contentMode="scaleToFill" horizontalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Rm-c01" userLabel="Remember me" customClass="UKShopCheckbox" customModule="RRMobileDemo" customModuleProvider="target">
+                                                        <rect key="frame" x="0.0" y="0.0" width="150" height="46"/>
+                                                        <accessibility key="accessibilityConfiguration" identifier="SHP-01-remember"/>
+                                                        <userDefinedRuntimeAttributes>
+                                                            <userDefinedRuntimeAttribute type="string" keyPath="title" value="Remember me"/>
+                                                        </userDefinedRuntimeAttributes>
+                                                    </view>
+                                                    <view contentMode="scaleToFill" horizontalHuggingPriority="1" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Rm-f01" userLabel="Filler">
+                                                        <rect key="frame" x="158" y="0.0" width="27" height="46"/>
+                                                    </view>
+                                                    <button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" horizontalCompressionResistancePriority="751" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Rm-b01" userLabel="Forgot" customClass="UKShopButton" customModule="RRMobileDemo" customModuleProvider="target">
+                                                        <rect key="frame" x="193" y="0.0" width="152" height="46"/>
+                                                        <accessibility key="accessibilityConfiguration" identifier="SHP-01-forgot"/>
+                                                        <state key="normal" title="Forgot password?"/>
+                                                        <userDefinedRuntimeAttributes>
+                                                            <userDefinedRuntimeAttribute type="string" keyPath="kindName" value="text"/>
+                                                        </userDefinedRuntimeAttributes>
+                                                        <connections>
+                                                            <action selector="forgotPassword:" destination="Lg1-VC-l01" eventType="touchUpInside" id="Lg1-Rm-a01"/>
+                                                        </connections>
+                                                    </button>
+                                                </subviews>
+                                            </stackView>
+                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Lg-b01" userLabel="Log in" customClass="UKShopButton" customModule="RRMobileDemo" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="488" width="345" height="56"/>
+                                                <accessibility key="accessibilityConfiguration" identifier="SHP-01-submit"/>
+                                                <state key="normal" title="Log in"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="string" keyPath="kindName" value="primary"/>
+                                                </userDefinedRuntimeAttributes>
+                                                <connections>
+                                                    <action selector="submit:" destination="Lg1-VC-l01" eventType="touchUpInside" id="Lg1-Lg-a01"/>
+                                                </connections>
+                                            </button>
+                                            <stackView opaque="NO" contentMode="scaleToFill" spacing="16" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Or-r01" userLabel="Or">
+                                                <rect key="frame" x="0.0" y="564" width="345" height="16"/>
+                                                <subviews>
+                                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Or-l01" userLabel="Line">
+                                                        <rect key="frame" x="0.0" y="7.5" width="155" height="1"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" constant="1" id="Lg1-Or-k01"/>
+                                                        </constraints>
+                                                    </view>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" horizontalCompressionResistancePriority="751" text="or" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Or-t01" customClass="UKShopStyledLabel" customModule="RRMobileDemo" customModuleProvider="target">
+                                                        <rect key="frame" x="171" y="0.0" width="13" height="16"/>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                        <userDefinedRuntimeAttributes>
+                                                            <userDefinedRuntimeAttribute type="string" keyPath="styleName" value="labelMedium"/>
+                                                            <userDefinedRuntimeAttribute type="string" keyPath="colorName" value="onSurfaceVariant"/>
+                                                        </userDefinedRuntimeAttributes>
+                                                    </label>
+                                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Or-l02" userLabel="Line">
+                                                        <rect key="frame" x="200" y="7.5" width="145" height="1"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" constant="1" id="Lg1-Or-k02"/>
+                                                        </constraints>
+                                                    </view>
+                                                </subviews>
+                                                <constraints>
+                                                    <constraint firstItem="Lg1-Or-l01" firstAttribute="width" secondItem="Lg1-Or-l02" secondAttribute="width" id="Lg1-Or-k03"/>
+                                                </constraints>
+                                            </stackView>
+                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Gu-b01" userLabel="Continue as guest" customClass="UKShopButton" customModule="RRMobileDemo" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="600" width="345" height="56"/>
+                                                <accessibility key="accessibilityConfiguration" identifier="SHP-01-guest"/>
+                                                <state key="normal" title="Continue as guest"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="string" keyPath="kindName" value="outlined"/>
+                                                </userDefinedRuntimeAttributes>
+                                                <connections>
+                                                    <action selector="continueAsGuest:" destination="Lg1-VC-l01" eventType="touchUpInside" id="Lg1-Gu-a01"/>
+                                                </connections>
+                                            </button>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Su-c01" userLabel="Sign-up holder">
+                                                <rect key="frame" x="0.0" y="668" width="345" height="46"/>
+                                                <subviews>
+                                                    <stackView opaque="NO" contentMode="scaleToFill" spacing="4" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Su-r01" userLabel="Sign-up row">
+                                                        <rect key="frame" x="60" y="0.0" width="225" height="46"/>
+                                                        <subviews>
+                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="New here?" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Su-t01" customClass="UKShopStyledLabel" customModule="RRMobileDemo" customModuleProvider="target">
+                                                                <rect key="frame" x="0.0" y="14" width="75" height="18"/>
+                                                                <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                                                <nil key="textColor"/>
+                                                                <nil key="highlightedColor"/>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="string" keyPath="styleName" value="bodyMedium"/>
+                                                                    <userDefinedRuntimeAttribute type="string" keyPath="colorName" value="onSurfaceVariant"/>
+                                                                </userDefinedRuntimeAttributes>
+                                                            </label>
+                                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Su-b01" userLabel="Create an account" customClass="UKShopButton" customModule="RRMobileDemo" customModuleProvider="target">
+                                                                <rect key="frame" x="79" y="0.0" width="146" height="46"/>
+                                                                <accessibility key="accessibilityConfiguration" identifier="SHP-01-sign-up"/>
+                                                                <state key="normal" title="Create an account"/>
+                                                                <userDefinedRuntimeAttributes>
+                                                                    <userDefinedRuntimeAttribute type="string" keyPath="kindName" value="text"/>
+                                                                </userDefinedRuntimeAttributes>
+                                                                <connections>
+                                                                    <action selector="signUp:" destination="Lg1-VC-l01" eventType="touchUpInside" id="Lg1-Su-a01"/>
+                                                                </connections>
+                                                            </button>
+                                                        </subviews>
+                                                    </stackView>
+                                                </subviews>
+                                            </stackView>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Demo screen. Any email and a password of 6 or more characters work. Nothing is sent anywhere." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lg1-Nt-t01" userLabel="Note" customClass="UKShopStyledLabel" customModule="RRMobileDemo" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="722" width="345" height="54"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                                <nil key="textColor"/>
+                                                <nil key="highlightedColor"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="string" keyPath="styleName" value="bodySmall"/>
+                                                    <userDefinedRuntimeAttribute type="string" keyPath="colorName" value="onSurfaceVariant"/>
+                                                </userDefinedRuntimeAttributes>
+                                            </label>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="Lg1-St-c01" firstAttribute="top" secondItem="Lg1-Cg-g01" secondAttribute="top" id="Lg1-Sc-k01"/>
+                                    <constraint firstItem="Lg1-St-c01" firstAttribute="leading" secondItem="Lg1-Cg-g01" secondAttribute="leading" constant="24" id="Lg1-Sc-k02"/>
+                                    <constraint firstItem="Lg1-Cg-g01" firstAttribute="trailing" secondItem="Lg1-St-c01" secondAttribute="trailing" constant="24" id="Lg1-Sc-k03"/>
+                                    <constraint firstItem="Lg1-Cg-g01" firstAttribute="bottom" secondItem="Lg1-St-c01" secondAttribute="bottom" constant="24" id="Lg1-Sc-k04"/>
+                                    <constraint firstItem="Lg1-St-c01" firstAttribute="width" secondItem="Lg1-Fg-g01" secondAttribute="width" constant="-48" id="Lg1-Sc-k05"/>
+                                </constraints>
+                                <viewLayoutGuide key="contentLayoutGuide" id="Lg1-Cg-g01"/>
+                                <viewLayoutGuide key="frameLayoutGuide" id="Lg1-Fg-g01"/>
+                            </scrollView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Lg1-Sa-g01"/>
+                        <accessibility key="accessibilityConfiguration" identifier="SHP-01"/>
+                        <constraints>
+                            <constraint firstItem="Lg1-Sc-r01" firstAttribute="top" secondItem="Lg1-Vw-r01" secondAttribute="top" id="Lg1-Vw-k01"/>
+                            <constraint firstItem="Lg1-Sc-r01" firstAttribute="leading" secondItem="Lg1-Vw-r01" secondAttribute="leading" id="Lg1-Vw-k02"/>
+                            <constraint firstItem="Lg1-Vw-r01" firstAttribute="trailing" secondItem="Lg1-Sc-r01" secondAttribute="trailing" id="Lg1-Vw-k03"/>
+                            <constraint firstItem="Lg1-Vw-r01" firstAttribute="bottom" secondItem="Lg1-Sc-r01" secondAttribute="bottom" id="Lg1-Vw-k04"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="content" destination="Lg1-St-c01" id="Lg1-Co-o01"/>
+                        <outlet property="dot" destination="Lg1-Wm-d01" id="Lg1-Co-o02"/>
+                        <outlet property="emailBox" destination="Lg1-Em-b01" id="Lg1-Co-o03"/>
+                        <outlet property="emailErrorHolder" destination="Lg1-Em-e01" id="Lg1-Co-o04"/>
+                        <outlet property="emailError" destination="Lg1-Em-x01" id="Lg1-Co-o05"/>
+                        <outlet property="emailField" destination="Lg1-Em-f01" id="Lg1-Co-o06"/>
+                        <outlet property="emailLabel" destination="Lg1-Em-l01" id="Lg1-Co-o07"/>
+                        <outlet property="eyeButton" destination="Lg1-Pw-t01" id="Lg1-Co-o08"/>
+                        <outlet property="guestButton" destination="Lg1-Gu-b01" id="Lg1-Co-o09"/>
+                        <outlet property="intro" destination="Lg1-In-t01" id="Lg1-Co-o10"/>
+                        <outlet property="loginButton" destination="Lg1-Lg-b01" id="Lg1-Co-o11"/>
+                        <outlet property="passwordBox" destination="Lg1-Pw-b01" id="Lg1-Co-o12"/>
+                        <outlet property="passwordErrorHolder" destination="Lg1-Pw-e01" id="Lg1-Co-o13"/>
+                        <outlet property="passwordError" destination="Lg1-Pw-x01" id="Lg1-Co-o14"/>
+                        <outlet property="passwordField" destination="Lg1-Pw-f01" id="Lg1-Co-o15"/>
+                        <outlet property="passwordLabel" destination="Lg1-Pw-l01" id="Lg1-Co-o16"/>
+                        <outlet property="rememberMe" destination="Lg1-Rm-c01" id="Lg1-Co-o17"/>
+                        <outlet property="rememberRow" destination="Lg1-Rm-r01" id="Lg1-Co-o18"/>
+                        <outlet property="scrollBottom" destination="Lg1-Vw-k04" id="Lg1-Co-o19"/>
+                        <outlet property="scrollView" destination="Lg1-Sc-r01" id="Lg1-Co-o20"/>
+                        <outlet property="signUpRow" destination="Lg1-Su-c01" id="Lg1-Co-o21"/>
+                        <outlet property="heading" destination="Lg1-Ti-t01" id="Lg1-Co-o22"/>
+                        <outlet property="wordmark" destination="Lg1-Wm-s01" id="Lg1-Co-o23"/>
+                        <outlet property="orRow" destination="Lg1-Or-r01" id="Lg1-Co-o24"/>
+                        <outletCollection property="lines" destination="Lg1-Or-l01" collectionClass="NSMutableArray" id="Lg1-Co-o25"/>
+                        <outletCollection property="lines" destination="Lg1-Or-l02" collectionClass="NSMutableArray" id="Lg1-Co-o26"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Lg1-Fr-p01" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="0.0"/>
+        </scene>
+    </scenes>
+</document>

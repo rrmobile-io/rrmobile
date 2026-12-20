@@ -20,6 +20,8 @@ enum Blur {
         /// The view is glass of UIKit's own, which is a capsule where the view gives no corners, and
         /// which holds glyphs drawn in the window's appearance.
         var bar = false
+        /// The corners of glass that UIKit puts beside the view, where the view gives none.
+        var corner: CGFloat?
     }
 
     // MARK: Numbers the SDK chooses (specs/platforms/ios.md#blur)
@@ -121,6 +123,9 @@ enum Blur {
             }
             return Backdrop(blur: 2 * regularRadius, tint: materialTint(dark: dark))
         }
+        if let glass = glassBeside(view) {
+            return Backdrop(blur: 2 * glassRadius, tint: glassTint(dark: dark), corner: corner(of: glass, beside: view))
+        }
         switch kind(of: view) {
         case .none: return nil
         case .glass:
@@ -130,6 +135,59 @@ enum Blur {
             return Backdrop(blur: 2 * glassRadius, tint: glassTint(dark: window), bar: true)
         case .scrollEdge: return scrollEdge(view)
         }
+    }
+
+    /// From iOS 26 UIKit puts glass behind some of its views, such as a search field and the cancel button
+    /// of a search bar: a view that is not among their subviews, whose layer lies beside the view's own in a
+    /// layer that holds both (specs/platforms/ios.md#blur, rule 10). The same glass lies beside a view that
+    /// only holds glass, such as the buttons of a navigation bar: there it is the glass of those, which are
+    /// read as glass themselves. The glass, or nil.
+    static func glassBeside(_ view: UIView) -> UIView? {
+        guard let glass = glassGroup(beside: view), !holdsGlass(view) else { return nil }
+        return glass
+    }
+
+    private static func glassGroup(beside view: UIView) -> UIView? {
+        guard let holder = view.layer.superlayer, holder.delegate === view, let layers = holder.sublayers else { return nil }
+        for layer in layers where layer !== view.layer {
+            guard let glass = layer.delegate as? UIView, !glass.isHidden, glass.alpha > 0.01 else { continue }
+            let key = ObjectIdentifier(type(of: glass))
+            let known = glassGroups[key] ?? (UIKitNames.name(of: type(of: glass)) == UIKitNames.glassGroup)
+            glassGroups[key] = known
+            if known { return glass }
+        }
+        return nil
+    }
+
+    /// Whether a view holds glass that is read as glass: a view of rule 10, an effect view with a glass
+    /// effect, or a view with glass beside it.
+    private static func holdsGlass(_ view: UIView, depth: Int = 0) -> Bool {
+        // The glass of a navigation bar's button lies seven views inside the view that holds it on iOS 26.5.
+        guard depth < 12 else { return false }
+        for sub in view.subviews where !sub.isHidden && sub.alpha > 0.01 {
+            if kind(of: sub) == .glass || glassGroup(beside: sub) != nil { return true }
+            if #available(iOS 26.0, *), let effect = sub as? UIVisualEffectView, effect.effect is UIGlassEffect { return true }
+            if holdsGlass(sub, depth: depth + 1) { return true }
+        }
+        return false
+    }
+
+    /// Which classes of view are UIKit's glass beside a view. Main thread only.
+    private static var glassGroups: [ObjectIdentifier: Bool] = [:]
+
+    /// The corners of glass beside a view: those UIKit says the view has, by its public
+    /// `effectiveRadius(corner:)`, or else the glass has; where neither gives any, the glass's layer's
+    /// `cornerRadius`; and where that is none, a capsule.
+    static func corner(of glass: UIView, beside view: UIView) -> CGFloat {
+        let size = view.bounds.size
+        let capsule = min(size.width, size.height) / 2
+        var corner: CGFloat = 0
+        if #available(iOS 26.0, *) {
+            corner = view.effectiveRadius(corner: .topLeft)
+            if !(corner.isFinite && corner > 0) { corner = glass.effectiveRadius(corner: .topLeft) }
+        }
+        if !(corner.isFinite && corner > 0) { corner = glass.layer.cornerRadius > 0 ? glass.layer.cornerRadius : capsule }
+        return min(corner, capsule)
     }
 
     /// UIKit does not say how strong the blur of an effect view is. It says whether there is one: by the

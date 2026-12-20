@@ -52,12 +52,13 @@ export class Page {
   private readonly shown: RrwebEvent[] = []
   /** Whether the page has gone in a frame. */
   private placed = false
+  /** The page's document, as the page sent it. */
+  private readonly source: SerializedNode
+  private readonly ids: IdSource
 
-  constructor(
-    /** The page's document, as the page sent it. */
-    private readonly source: SerializedNode,
-    private readonly ids: IdSource,
-  ) {
+  constructor(source: SerializedNode, ids: IdSource) {
+    this.source = source
+    this.ids = ids
     this.documentId = this.nodeId(source.id)
   }
 

@@ -334,7 +334,11 @@ final class Recorder: @unchecked Sendable {
         recording.emittedName = name
         recording.size = key.bounds.size
         recording.signature = signature
-        let meta = Meta.data(screenName: name, size: key.bounds.size, window: key, includePii: recording.options.includePii)
+        // The toolkit of the screen in front (specs/feature-specs/009-uikit.md, rule 22): a screen
+        // that is leaving, such as a SwiftUI screen popped off a UIKit one, does not count.
+        let front = Recorder.frontController(in: key)?.viewIfLoaded
+        let toolkit = recording.reader.sawSwiftUI(inside: front) ? "swiftui" : "uikit"
+        let meta = Meta.data(screenName: name, size: key.bounds.size, window: key, includePii: recording.options.includePii, toolkit: toolkit)
         let timestamp = Recorder.now()
         queue.async { recording.pipeline?.snapshot(root, meta: meta, timestamp: timestamp, isCheckout: isCheckout) }
         // After the UI it read, so a web view's events follow its wireframe.
@@ -427,6 +431,13 @@ final class Recorder: @unchecked Sendable {
 
     /// The class name of the view controller in front, when that class is the app's own.
     static func ownControllerName(in window: UIWindow) -> String? {
+        guard let front = frontController(in: window), Bundle(for: type(of: front)) == Bundle.main else { return nil }
+        return String(describing: type(of: front))
+    }
+
+    /// The view controller in front: presented over the others, on top of a navigation stack, or
+    /// the selected tab. One that is being dismissed is left.
+    static func frontController(in window: UIWindow) -> UIViewController? {
         var front = window.rootViewController
         while let current = front {
             if let presented = current.presentedViewController, !presented.isBeingDismissed {
@@ -439,8 +450,7 @@ final class Recorder: @unchecked Sendable {
                 break
             }
         }
-        guard let front, Bundle(for: type(of: front)) == Bundle.main else { return nil }
-        return String(describing: type(of: front))
+        return front
     }
 
     // MARK: Web views

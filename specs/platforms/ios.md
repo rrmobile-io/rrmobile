@@ -18,9 +18,9 @@ order: 2
 | v1 toolkits         | SwiftUI and UIKit                                                      |
 | Build order         | After Android; exact position not decided                              |
 
-The iOS SDK records SwiftUI and UIKit in one SDK. The rules below are for SwiftUI, and for the UIKit views that SwiftUI itself puts on the screen. The rules for an app's own UIKit screens are not written yet.
+The iOS SDK records SwiftUI and UIKit in one SDK. Most rules below are for SwiftUI, and for the UIKit views that SwiftUI itself puts on the screen. [UIKit screens](#uikit-screens) gives the rules for an app's own UIKit views, and a screen may mix the two.
 
-This page is what the SDK is built to. Reading a screen into a full snapshot, recording what happens after it (UI changes, touches, scrolling, typing, the keyboard), the lifecycle events, the markers and identifiers for SwiftUI views, the image URL marker, record plugins, the events as an async sequence, blur, and the uploader are built; the rest is not built yet. The parts that no prototype has shown say so.
+This page is what the SDK is built to. Reading a screen into a full snapshot, recording what happens after it (UI changes, touches, scrolling, typing, the keyboard), the lifecycle events, the markers and identifiers for SwiftUI and UIKit views, the image URL marker, the rules for UIKit screens, record plugins, the events as an async sequence, blur, and the uploader are built; the rest is not built yet. The parts that no prototype has shown say so.
 
 ## Rules
 
@@ -283,7 +283,7 @@ The names follow rrweb's class names `rr-block`, `rr-ignore` and `rr-mask`.
 
 1. A marker puts two empty views of the SDK's own on the screen: one behind the marked view and one in front of it. The display list keeps draw order, so what it lists between the two is the marked view and everything inside it. The prototype found both, with the marked view's box and its content between them.
 2. A marker draws nothing, takes no touch and does not change the layout.
-3. The markers for an app's own UIKit views come with the rules for UIKit.
+3. A UIKit view is marked with the words of rrweb's class names, not with two views ([UIKit screens](#markers-of-a-uikit-view)).
 4. The two views of one marker know each other, so a marker inside another one is told from it. Neither view is a wireframe.
 5. A blocked view is a placeholder labelled `blocked` with the box of the marked view. Nothing the display list holds between the marker's two views is read.
 6. A marker is on a view itself, and not around it, when that view is all that lies between the marker's two views: one item of the display list, or all that one other marker marks. That is the view that "carries" the marker in [Which control wins](/api/privacy#which-control-wins). `rrUnmask()` on a view itself decides before `maskTextSelector` and `privacySensitive()` on the same view do.
@@ -369,6 +369,18 @@ SwiftUI draws a background as an item of its own, not as a property of a view. T
 14. The SDK MUST NOT guess. A description that is not in the form the SDK knows, a font or a glyph it does not find, a glyph that does not stand on its line, a character outside rule 13, or anything else in the drawing but glyphs and the lines of rule 11, and the drawing is a placeholder labelled `drawing` as before. So is what `Canvas` draws.
 15. Such a text is a text like any other: it is masked by the same rules ([Markers](#markers), [Sensitive data](#sensitive-data)). The SDK asks a drawing for its description once, and keeps what it read for as long as SwiftUI keeps the drawing. A description longer than 64,000 bytes is not a text, and that drawing is not asked again.
 16. A `UILabel` is read from its `attributedText`. Some labels of UIKit's own keep their color or their font beside the string: the title of a segment, and from iOS 26 the title of a tab and a badge. Where the string has no color or no font, the label's `textColor` and `font` are recorded. A `textColor` that stands for the tint (`UIColor.tintColor`) is the label's own `tintColor`.
+17. Beyond the attributes of rule 1, the SDK reads these from a string:
+    - `tracking` is added to the kerning as `letterSpacing`.
+    - The style of an underline or a strikethrough is `textDecorationStyle`: `double`, `dotted` for a dotted pattern and `dashed` for the other patterns. A thick one has `textDecorationThickness`, twice the font's own. Its color is `textDecorationColor`. An underline by word is drawn under the spaces too.
+    - `baselineOffset`, divided by the size of the font it is drawn in, is `baselineShift`. A part raised or lowered so, such as a superscript, is a span, and a text raised or lowered all over has it in its own style. With no font there is no size, and nothing is recorded. UIKit and SwiftUI make a line taller for the letters they raise or lower in it, so such a text has `shiftGrowsLines`.
+    - `strokeWidth` and `strokeColor` are `textStroke`, as wide as the percentage of the font's size that `strokeWidth` says. A positive width outlines the letters and does not fill them: their `color` has an alpha of 0.
+    - A part drawn at a text scale, as SwiftUI's `textScale(.secondary)` draws it, is recorded in the font Core Text draws it in, which is smaller than the font in the string.
+    - `obliqueness` slants the letters, which are recorded as italic. `expansion` and the width of the system font are `fontStretch`, and a font whose features draw small capitals has `fontVariant`.
+    - A paragraph style's `lineSpacing`, `lineHeightMultiple` and minimum and maximum line height make `lineHeight`. A `UITextView` lays its lines out with TextKit, which adds the font's leading to each line, and a label does not: a text style's font has leading, so the text of a text view in it has a `lineHeight` that holds the leading. Its `paragraphSpacing` and its `firstLineHeadIndent` are `paragraphSpacing` and `textIndent`. Its `paragraphSpacingBefore`, `headIndent` and `tailIndent` are not recorded.
+18. A `UITextView` draws its links in its `linkTextAttributes`, and in its tint color where those give none, whatever the string says. Its text is recorded in those colors.
+19. A text attachment is an [inline box](/format/wireframes#inline-content) on its U+FFFC character, holding an `image` as large as the attachment's bounds, or as its picture where the bounds are empty. A picture in one color, such as a symbol, is recorded with its pixels as [Images](#images) says: an attachment of UIKit's in the color of the letters around it, SwiftUI's own attachment in the color it holds. Any other picture is an empty image box. An attachment that hangs below the baseline as far as the font's descender has `verticalAlign` `textBottom`. In a masked text the boxes stay and their pictures are empty image boxes; a token's text, masked as a value, keeps no box.
+20. A text SwiftUI shows as a placeholder (`redacted(reason: .placeholder)`) is drawn as bars: each word is a character of the system font's own, U+100BB7, that draws a bar. Each one is recorded as an en space and a hair space, as long in UTF-16 as the character, with a span whose `backgroundColor` is the text's color. Checked in the simulator on iOS 26.5.
+21. A fill cut to the letters of a text by a mask, which is how SwiftUI draws a text whose `foregroundStyle` is a gradient, is recorded as that text, with the gradient as its `colorGradient` and the gradient's first color as its `color`. This holds only when what the mask cuts is one fill of a color or a gradient, and the mask holds texts and nothing else that draws. Any other mask is a plain `view` of what it cuts.
 
 The cuts were compared with the screen in the example app, in the simulator on iOS 17.5, 18.5 and 26.5, in the system font: one line cut at its end, at its start and in its middle, two lines cut at the end, and a line whose letters moved closer. The text recorded was the text on the screen, letter for letter. No device has run it.
 
@@ -385,6 +397,7 @@ Rules 10 to 15 were checked in the simulator on iOS 17.5, 18.5 and 26.5, where t
 7. Every other picture has no `src`, unless it carries the [image URL marker](#image-urls), and no `vector`. The replay shows an empty image box. The SDK MUST NOT read its pixels.
 8. A symbol that SwiftUI draws in layers or in several colors is not one color. SwiftUI draws some of these in a form the SDK cannot read, and they are placeholders labelled `drawing`.
 9. An opacity, a rotation or a shadow around a picture is recorded as it is around any other item ([The tree that is recorded](#the-tree-that-is-recorded)). The PNG holds none of them.
+10. Some pictures in one color SwiftUI hands to its renderer as a drawing of filled paths, as it does a text in [Text](#text), rule 10: from iOS 26, a symbol in a glass button is one. The SDK reads the drawing's description the same way, and records a drawing that fills paths in one color and does nothing else as an `image` with `vector`, its color as `tint`. A path SwiftUI cuts out of another is a group whose `clip` is a box around the drawing with that path inside it, and whose `clipRule` is `evenodd`. Any other drawing stays a placeholder labelled `drawing`. Checked in the simulator on iOS 26.5.
 
 A prototype made these PNGs on iOS 17.5, 18.5 and 26.5, from SwiftUI symbols, from an app's own template picture and from `UIImageView`s, and each matched what the screen showed. A symbol of 17 points was 42 to 59 pixels on a side. Its PNG was 0.5 to 1.4 KB, and its `data:` URL 750 to 1,850 characters; the largest, a gear in a `UIImageView`, was 4,150 characters. Making one took about 0.1 ms on a simulator.
 
@@ -394,7 +407,8 @@ The UIKit views that SwiftUI puts on the screen, and the views inside them, are 
 
 | UIKit view                                                                                       | Recorded as                                                                                                            |
 | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `UILabel`, and a `UITextView` that cannot be edited                                              | `text`                                                                                                                 |
+| `UILabel`                                                                                        | `text`                                                                                                                 |
+| A `UITextView` that cannot be edited                                                             | A scrolling `view` that holds its `text`. See [UIKit screens](#text-views)                                             |
 | `UIImageView`                                                                                    | `image`                                                                                                                |
 | `UITextField`, and a `UITextView` that can be edited                                             | `input`. See [Inputs](#inputs)                                                                                         |
 | `UISwitch`, `UISlider`, `UIProgressView`, `UIActivityIndicatorView`                              | A control. See [Controls](#controls)                                                                                   |
@@ -408,13 +422,83 @@ The UIKit views that SwiftUI puts on the screen, and the views inside them, are 
 1. A view that is hidden, fully transparent or without size is left out together with everything inside it.
 2. A view that paints nothing and has no children is left out. A view that paints nothing, does not scroll, has no identifier and is not a disabled control is no wireframe, whatever it holds: its children are recorded in the view around it, where they are on the screen ([What is recorded](/format/wireframes#what-is-recorded)). UIKit keeps a screen in such views, and keeps two screens in one while one takes the place of the other. A screen that was the only child of a wireframe at one moment and one of two at the next would change its parent, and be removed and added again.
 3. A UIKit view that shows content with no structure is a placeholder, labelled by its class: `map` for an `MKMapView` or a class named `GMSMapView`, `video` for a view that shows an `AVPlayerLayer`, `camera` for one that shows an `AVCaptureVideoPreviewLayer`, and `drawing` for a `PKCanvasView`.
-4. What a view draws in `draw(_:)`, and the layers an app adds itself, belong to the rules for UIKit, which are not written yet.
+4. What a view draws in `draw(_:)`, and the layers an app adds itself, are recorded by the rules for [UIKit screens](#uikit-screens).
 5. A view whose layer is blended into what is under it with a compositing filter, such as the view that cuts a hole in the tab bar of iOS 26, is left out together with everything inside it. It shows nothing of its own.
 6. From iOS 26 a view's corners can be rounded without its layer's corner radius. There the SDK reads each corner with the view's `effectiveRadius(corner:)`. A view of UIKit's own that is rounded as far as it goes, such as the thumb of a switch, has a layer radius that is no number, and gives no radius there either. It is recorded with half its shorter side.
 7. Rounded corners are recorded only on a view that has a background or a border, or that clips.
 8. A color of UIKit's that has a light and a dark value is recorded with the value of the view's own appearance. That holds for the color of a label's text as for a background. A label whose string carries no color has its `textColor`.
 9. A view that is turned in three dimensions, such as a row of a wheel, is recorded flat: with the move, the scale and the rotation its transform has in the plane of the screen. The format has no transform in three dimensions.
 10. A layer can move its sublayers and look at them from a point (`sublayerTransform`), as each column of a wheel does to put its rows beside those of the next column. A view inside such a layer is recorded where its anchor point lands on the screen, and as large as it is drawn there: a view that stands further back is smaller, and nearer the point it is looked at from.
+
+### UIKit screens
+
+An app's own UIKit screens, made in code, in storyboards or in XIBs, are recorded by the rules above for UIKit views and by the rules below. [UIKit](/features/009-uikit) is their page for developers.
+
+#### One tree
+
+1. A hosting view on a UIKit screen is read as its display list, and a UIKit view inside SwiftUI in its place: a screen that mixes the two is one tree, and an `id` is unique across both.
+2. A marker, a selector or an identifier on a UIKit view holds for the SwiftUI views inside it, and one on a SwiftUI view for the UIKit views inside it.
+3. A view's children are recorded in the order they are drawn: the order of the sublayers of its layer, sorted by `zPosition`. A layer the app added can lie between two subviews.
+4. A view from a storyboard or a XIB is recorded as the same view made in code. The SDK reads no storyboard.
+
+#### Markers of a UIKit view
+
+| Swift             | Interface Builder | Control |
+| ----------------- | ----------------- | ------- |
+| `view.rrBlock()`  | `rr-block`        | Block   |
+| `view.rrIgnore()` | `rr-ignore`       | Ignore  |
+| `view.rrMask()`   | `rr-mask`         | Mask    |
+| `view.rrUnmask()` | `rr-unmask`       | Unmask  |
+
+1. Each method adds rrweb's class name to the view's `rrClass`, a list of words, and takes `false` to take it off again, however it was set: `view.rrMask(false)`.
+2. In Interface Builder the field **Rr Class** of the Attributes inspector, or the user-defined runtime attribute `rrClass`, holds the words, separated by spaces. The SDK declares `rrClass` as an inspectable property of `UIView` for it. A word that is not one of the four, or not in lowercase, is no marker.
+3. A UIKit marker is a value on the view. It puts no views on the screen, and is on the view itself: it holds for everything inside it. Two words that conflict on one view are two markers on the view itself, and [Which control wins](/api/privacy#which-control-wins) decides between them.
+4. A password input with `rr-unmask` on the input itself is recorded unmasked.
+5. `view.rrIdentifier(_:)` sets the view's `accessibilityIdentifier`, its identifier ([Identifiers](#identifiers), rule 1), so one call serves UI tests and recordings.
+6. `imageView.rrImageUrl(_:)` is the [image URL marker](#image-urls) of a `UIImageView`. It takes a `URL?` or a `String?`, and `nil` takes it off. It gives its URL to a picture that UIKit does not draw as a template. A template is drawn in one color and recorded with its pixels ([Images](#images), rule 6).
+7. The rest of the API stays in Swift: only `rrClass` is visible to Objective-C, so that Interface Builder can set it.
+
+#### Layers an app adds
+
+1. A sublayer that is not the layer of a view is a layer the app added. The SDK reads such layers inside each view of the app's own that it records as a plain `view` (the last row of [UIKit views](#uikit-views)), and inside each layer it reads. A view of the app's own is a view of a class of the app's, the content view of a table cell, or a plain `UIView` that is not inside a `UIControl`, a `UIPickerView` or a bar (navigation bar, toolbar, tab bar, search bar), unless a view of a class of the app's lies between. UIKit builds those from plain views of its own: a wheel keeps its fade in a gradient layer of one. Inside any other view of Apple's the layers are UIKit's own, drawn as part of that view, and are not read. A class is the app's when its code is not in a framework of the system, which the runtime tells by the file the class was loaded from.
+2. A layer is recorded by its class, or by the public class it comes from:
+
+   | Layer                                                                                                                | Recorded as                                                                                                                                                                                                                                  |
+   | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `CALayer` with no `contents`, `CATransformLayer`, `CAScrollLayer`                                                    | A `view` with what the layer says, as a plain view. Its sublayers are its children                                                                                                                                                           |
+   | `CAShapeLayer`                                                                                                       | An `image` whose [`vector`](/format/wireframes#drawings) holds the layer's path, with its fill color and rule, stroke color, line width, cap, join and miter limit, and `trim` from `strokeStart` and `strokeEnd`. A dashed outline is solid |
+   | `CAGradientLayer`, axial or radial                                                                                   | A `view` with `backgroundGradient`                                                                                                                                                                                                           |
+   | `CAGradientLayer`, conic                                                                                             | A `view` with `backgroundColor`, the first color                                                                                                                                                                                             |
+   | `CATextLayer`                                                                                                        | A `text`, with the layer's string, font, size, color, alignment, wrapping and truncation                                                                                                                                                     |
+   | A layer whose `contents` is a `CGImage`                                                                              | An `image` without its pixels, fitted by `contentsGravity`                                                                                                                                                                                   |
+   | `AVPlayerLayer`, `AVCaptureVideoPreviewLayer`                                                                        | A placeholder labelled `video` or `camera`                                                                                                                                                                                                   |
+   | `CAReplicatorLayer`, `CAEmitterLayer`, `CATiledLayer`, `CAMetalLayer`, `CAEAGLLayer`, and a layer that draws in code | A placeholder labelled `drawing`                                                                                                                                                                                                             |
+   | A layer of a class of Apple's that is not public                                                                     | Left out together with everything inside it                                                                                                                                                                                                  |
+
+3. A view of the app's own whose layer is one of these classes, by `layerClass`, is recorded with what that layer draws, behind its subviews. A view of Apple's whose layer is one of them is read the same way, without its contents.
+4. A layer's `mask`, and a view's `mask`, is a `clip`. A mask that is a rectangle, a rounded rectangle or a circle over the whole box gives the clip its corner radius, and any other mask clips at the box.
+5. A mask that is a `UILabel` or a `CATextLayer` with no background, over a view or a layer that shows only one color or an axial or radial gradient, cuts that fill to its letters. The masked view holds the text, with the fill as its `color` or its `colorGradient` in place of the text's own colors, and the gradient where it is on the screen. The masked view keeps its opacity, transform and blur, and loses its background, border, shadow and clip.
+6. A layer that is hidden, fully transparent or without size is left out together with everything inside it. A layer is recorded at its model values: an animation on it is not.
+
+#### Drawing in code
+
+1. A view draws in code when its class, or a class between it and the first class of Apple's, has a `draw(_:)` of its own. A layer draws in code when its class has a `draw(in:)` of its own, or when its delegate is not a view and draws it in `draw(_:in:)`.
+2. Such a view is recorded with a placeholder labelled `drawing` in its bounds, in front of its background and behind its subviews. It keeps its style, its layers and its subviews.
+3. A `UILabel`, a `UIImageView` or another view read by a rule of its own is read by that rule, even when the app's class of it draws in `draw(_:)` or `drawText(in:)`.
+4. The SDK MUST NOT call `draw(_:)`, `draw(in:)` or `draw(_:in:)` itself, and MUST NOT read the pixels a view or a layer drew.
+
+#### Text views
+
+1. A `UITextView` that cannot be edited and shows text is a `view` that scrolls, with the text view's own style. Its text is a `text` inside it, in the box its lines are laid out in: inside `textContainerInset`, and inside the `lineFragmentPadding` at each end of a line. An empty text view is a plain view.
+2. A text container with `exclusionPaths` lays some lines out shorter, beside the shapes. Its text is then one `text` for each run of lines that begin and end in the same places, each with its own box and line breaks. The SDK lays the text out again on TextKit 1, in a text container of its own with the same size, exclusion paths, line padding and number of lines.
+3. A text container that is one of several of one layout manager, as in text that runs on from one column into the next, shows only the characters the layout manager put in it. A text view on TextKit 2 has one text container, and the SDK does not ask it for its `layoutManager`, which would move it to TextKit 1.
+4. The views the app put inside a text view are read as its children, over its text. The views UIKit puts there to draw the text and the selection are left out.
+5. A `UILabel` subclass that draws more than its text in `drawText(in:)`, or moves its text in from its edges there, is recorded as its text in the label's box ([Drawing in code](#drawing-in-code), rules 3 and 4).
+
+#### The toolkit
+
+1. The meta event's `toolkit` is `swiftui` when a view read for the snapshot it opens is a hosting view of the app's SwiftUI inside the view controller in front ([Screen names](#screen-names), rule 5), and `uikit` otherwise. With none in front, every view read counts. A screen that is leaving, such as a SwiftUI screen popped off a UIKit one while it slides away, does not count. Nor does a hosting view that UIKit uses for a control of its own ([How a screen is read](#how-a-screen-is-read), rule 4).
+2. Each meta event names the toolkit of the snapshot it opens. A SwiftUI view that comes onto a UIKit screen without a new meta event changes the toolkit at the next one.
 
 ### Blur
 
@@ -429,7 +513,7 @@ A view that blurs is recorded with the strength of its blur ([feature 006](/feat
 7. An effect view with no effect and no such layer, and one whose effect only makes its content vibrant, does not blur and gets no `backdropBlur`.
 8. Glass, from iOS 26, is recorded with `backdropBlur` 12 and the `backgroundColor` `#ffffff99` in the light appearance and `#33333399` in the dark one. It is a `UIVisualEffectView` whose `effect` is a `UIGlassEffect`, a shape that SwiftUI's display list holds in a glass style, as `glassEffect()` draws, with the `borderRadius` of that shape, or one of UIKit's own views of rule 10.
 9. UIKit gives the views of a bar a dark appearance while dark content is under the bar, and draws the bar's glass and the glyphs on it as the window is. The SDK records the glass of a bar, and the pictures on it, in the window's appearance. The glass of a bar is a capsule where its view gives no corners.
-10. From iOS 26 UIKit blurs with views of its own that have no public description. The SDK knows them by the name of their class: `_UINavigationBarPlatterGlassView`, the glass behind the buttons of a navigation bar, `_UITabBarPlatterView`, the glass of a tab bar, and `ScrollEdgeEffectView`, the edge of a scrolling view under a bar. The names are kept in one place in its code, with the iOS release they were tested on, 26.5. A release that names them differently records them as plain views, with no blur, and reports nothing.
+10. From iOS 26 UIKit blurs with views of its own that have no public description. The SDK knows them by the name of their class: `_UINavigationBarPlatterGlassView`, the glass behind the buttons of a navigation bar, `_UITabBarPlatterView`, the glass of a tab bar, and `ScrollEdgeEffectView`, the edge of a scrolling view under a bar. UIKit also puts glass behind some of its views, such as a search field and the cancel button of a search bar, as a view of the class `_GlassGroupView` that is not among their subviews: its layer lies beside the view's own, in a layer that holds both. The SDK records that glass on the view itself, with the corners UIKit gives the view, or else the glass, by its public `effectiveRadius(corner:)`; where neither gives any, with the glass layer's `cornerRadius`, and where that is none, as a capsule. The same glass lies beside a view that only holds glass, such as the buttons of a navigation bar: it is the glass of those, which are recorded as glass themselves, and the view that holds them is not. The names are kept in one place in its code, with the iOS release they were tested on, 26.5. A release that names them differently records them as plain views, with no blur, and reports nothing.
 11. The edge of a scrolling view is a `view` with a `backgroundGradient`: a color that is whole over the first 55% of the edge, counted from the bar, and gone at 80%. Where UIKit lightens the edge it draws the page's own background there, which the SDK cannot know: the color is white in the light appearance and black in the dark one, as opaque as UIKit draws it. Where UIKit darkens the edge, the color and its opacity are those of the view it darkens with. When the edge blurs, it holds one `view` with `backdropBlur` 12 over the 68% of the edge nearest the bar. Nothing else inside the edge is read. An edge that shows nothing is not recorded.
 12. The edges of a SwiftUI scrolling view lie over what scrolls and do not scroll with it. A scrolling view that has an edge, shown or not, is held together with its edges in one `view`, so that it keeps its place in the tree when an edge appears.
 13. A material inside a blocked view is not recorded. A masked view keeps its blur.
@@ -455,6 +539,7 @@ SwiftUI's text inputs are UIKit views on the screen. The prototype saw a `UIText
 4. A placeholder that is shown is a `text` inside the input.
 5. A text field that draws a border or a background of its own, or that holds a view beside its text, is a `view` that holds what it draws and the `input`. The input's box is where the field puts its text, so the value is replayed where it was. The identifier is on the input.
 6. Which views are `select` inputs is not decided: a `Picker` shows a menu button, a wheel or a list of rows, by its style.
+7. A `UISearchTextField` can hold tokens, which UIKit shows before the text. The background and the picture of each token are read as any other view, and its text is a `text` inside the field. That text is a part of what was typed, and is masked as the field's value is: by the same options, through `maskInputFn` where the app gave one, and by the markers and selectors around the field. A field that holds tokens shows no placeholder, and none is recorded.
 
 ### Controls
 
@@ -472,7 +557,7 @@ SwiftUI's `Toggle`, `Slider` and `ProgressView` are UIKit views on the screen in
 4. A UIKit control that is not enabled has `disabled: true`.
 5. A `UISegmentedControl`, which is SwiftUI's `Picker` in the segmented style, draws its track, the lines between its segments and, before iOS 26, its selected segment with stretched pictures. The SDK does not read their pixels, and leaves the pictures out. It records what the control says:
    - The control is a `view` with its rounded corners. Its background is its `backgroundColor`, and when it has none, the system color UIKit fills the track with, `tertiarySystemFill`.
-   - The selected segment is a `view` under the titles, 2 points inside the frame of the segment that `selectedSegmentIndex` names, with corners 2 points smaller than the control's. Its background is `selectedSegmentTintColor`, and when the control has none, white in the light appearance and `systemGray2` in the dark one.
+   - The selected segment is a `view` under the titles, 2 points inside the frame of the segment that `selectedSegmentIndex` names, with corners 2 points smaller than the control's. Its background is `selectedSegmentTintColor`, and when the control has none, white in the light appearance and `systemGray2` in the dark one. A control with glass behind it ([Blur](#blur), rule 10), as the scope bar of a search bar has from iOS 26, shows its selection through a lens: the selected segment is then in the lens's color of rule 14.
    - Where UIKit keeps pictures for the lines, which it does before iOS 26, a line 1 point wide stands between two segments that are next to each other and of which neither is selected. It covers the middle 54 percent of the control's height, in `systemFill`.
    - The title or the picture of each segment is recorded as any label or image view.
 
@@ -524,10 +609,16 @@ SwiftUI's `Toggle`, `Slider` and `ProgressView` are UIKit views on the screen in
     - Every item once: the chosen copy of an item whose middle is inside the lens, and the other copy of every other item. While the lens is hidden, every item is the copy that is not chosen.
     - A tab bar that does not hold those three views is read as any other view. The names were tested on iOS 26.5.
 15. Before iOS 26 a `UITabBar` tints the picture of an item that is not chosen white, and draws it through a `UIVibrancyEffect`, which turns it gray. UIKit does not say the color that comes out. A one-color picture whose layer has filters, inside the content view of a `UIVisualEffectView` with a `UIVibrancyEffect`, is recorded in the color of the first `UILabel` beside it, as the title of a tab is. Where there is no label it is recorded in `#929292`, the SDK's own number.
+16. A `UIPasteControl` is drawn by the system in a process of its own, and holds one view with nothing in it the SDK can read. The SDK records what the control's `configuration` says, and never reads the clipboard:
+    - The control is a `view` in `baseBackgroundColor`, or in the control's tint, which is blue unless the app changed it. Its corners are as a button's of the same `cornerStyle`: half its height for a capsule, 25, 17.5 and 12.5 percent of its height for the large, medium and small styles, `cornerRadius` for a fixed one, and as the medium style for the dynamic one.
+    - Its title is a `text`: UIKit's own word for Paste, in the language the app runs in, in the body text style and in `baseForegroundColor`, or white. Its picture is the symbol `doc.on.clipboard` at the size of that text, in the same color, made into a PNG as a [small one-color picture](#images) is. The display mode says which of the two the control shows. With both, the picture stands before the title, 6 points apart, on its right in a layout from right to left, and the two are in the middle of the control. They are masked as any other text and picture.
+    - UIKit dims the control while the clipboard holds nothing it can paste, by making the one view inside it less opaque. The control is recorded with that view's opacity.
+    - The picture, the space and the sizes were compared with the screen of iOS 26.5 by eye.
+17. A `UISearchBar` draws its background with a picture that UIKit makes. The SDK leaves it out. Where the app gave the bar a `barTintColor`, and its style is not minimal, the background is a `view` in that color. A background picture of the app's own (`backgroundImage`) is read as any other picture. UIKit knows the picture by the name of its class, `UISearchBarBackground`, tested on iOS 26.5; a release that names it differently records it as any other picture.
 
 ### Scrolling
 
-1. A `UIScrollView` is a [scrolling wireframe](/format/wireframes#scrolling). `scrollX` and `scrollY` are its content offset, and its children are positioned in its content. SwiftUI's `ScrollView` is one, and so is the scrolling view behind a `List`.
+1. A `UIScrollView` is a [scrolling wireframe](/format/wireframes#scrolling). `scrollX` and `scrollY` are its content offset, and its children are positioned in its content. `contentWidth` and `contentHeight` are its content size with its adjusted content insets at both ends, so the replay scrolls into the room under the last row as the device does. SwiftUI's `ScrollView` is one, and so is the scrolling view behind a `List`.
 2. A lazy stack or a list creates its items as they come into view. Its items come and go as UI changes, at their places in the content, and its scrolling is still reported with scroll events: unlike a lazy list on Android, a `UIScrollView` always says how far it has scrolled.
 3. What keeps its place on the screen while a view scrolls is not in the view's content: the pinned section header of a `List` or of a lazy stack, and the edge of a list. It is recorded after the scrolling wireframe, in the view around it, at its place on the screen. Scrolling then changes nothing of it, as the format asks ([Scrolling](/format/wireframes#scrolling), rule 3). A replay moves the content smoothly from one scroll event to the next. A header that was moved in the content with every reading jumped ahead of the content each time and was drawn back.
 4. Neither UIKit nor SwiftUI says which child is pinned. The SDK knows it from two readings:
@@ -604,7 +695,7 @@ In the [meta event](/format/events#meta):
 | Field             | Value on iOS                                                    |
 | ----------------- | --------------------------------------------------------------- |
 | `platform`        | `ios`                                                           |
-| `toolkit`         | `swiftui`                                                       |
+| `toolkit`         | `swiftui` or `uikit`. See [UIKit screens](#the-toolkit)         |
 | `appVersion`      | The app's `CFBundleShortVersionString`                          |
 | `appBuild`        | The app's `CFBundleVersion`                                     |
 | `osVersion`       | The system version, such as `26.5`                              |
@@ -625,7 +716,7 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `UIApplic
 ### Private structure and the App Store
 
 1. The SDK MUST NOT call a private function or a private selector, and MUST NOT link a private framework.
-2. It reads the stored properties of SwiftUI's own objects by name ([How a screen is read](#how-a-screen-is-read)), knows a few of UIKit's own views by the name of their class ([Blur](#blur), rule 10, [Controls](#controls), rules 5, 6 and 14, and [Scrolling](#scrolling), rule 5), reads the display list of a hosting view of UIKit's ([How a screen is read](#how-a-screen-is-read), rule 4), reads one stored field of the Sign in with Apple button by name, and reads what a drawing of SwiftUI's renderer says about itself in its `debugDescription` ([Text](#text), rule 10). Those names, and the form of that description, can change with any release of iOS. The SDK is tested on each release before it says it supports it.
+2. It reads the stored properties of SwiftUI's own objects by name ([How a screen is read](#how-a-screen-is-read)), knows a few of UIKit's own views by the name of their class ([Blur](#blur), rule 10, [Controls](#controls), rules 5, 6, 14 and 17, [Inputs](#inputs), rule 7, and [Scrolling](#scrolling), rule 5), reads the display list of a hosting view of UIKit's ([How a screen is read](#how-a-screen-is-read), rule 4), reads one stored field of the Sign in with Apple button by name, knows the content view of a table cell by the name of its class ([UIKit screens](#layers-an-app-adds), rule 1), and reads what a drawing of SwiftUI's renderer says about itself in its `debugDescription` ([Text](#text), rule 10). Those names, and the form of that description, can change with any release of iOS. The SDK is tested on each release before it says it supports it.
 3. The package carries a privacy manifest that says what the SDK reads and that it tracks no one.
 
 ## Name and package
@@ -660,6 +751,8 @@ The project's name is `rrmobile`, and the iOS SDK's names are these:
 - Whether iOS 17 and 18 ever keep an item of a lazy stack in the display list to use it again ([How a screen is read](#how-a-screen-is-read), rule 9). The mark found on iOS 26.5 is a bit that does not fit the 8 bits those releases keep. The example app's shop was scrolled down and back on simulators of both, and no such item was recorded.
 - How much a change of screen sends. The snapshot for the new name is read while both screens are on the screen ([Screen names](#screen-names), rule 7): about 80,000 characters for a push from the example shop's home, whose own snapshot is 36,000. The new screen is no longer sent a second time after it ([UIKit views](#uikit-views), rule 2). A view of UIKit's that is given a look of its own while a screen moves, such as an opacity, would still change the parent of what it holds; no check has seen one.
 - Whether a marker can cost less than two views ([Markers](#markers), rule 1), and whether SwiftUI ever puts the two into different lists (rule 8).
+- What a UIKit view draws in `draw(_:)`, as shapes rather than a placeholder ([Drawing in code](#drawing-in-code)). Core Graphics could draw into a context of the SDK's own that writes each call down.
+- A layer an app adds to a view of UIKit's own, such as a gradient inside a `UIStackView` or a button. It is not recorded ([Layers an app adds](#layers-an-app-adds), rule 1), and the SDK does not tell it from the layers UIKit adds there.
 - A picture in full color that an app shows in place of a network picture, while it loads or when it failed. It is recorded with the marker's URL ([Image URLs](#image-urls), rule 4), so the replay shows the network picture there.
 - Whether a text laid out again breaks its lines where the screen did ([Text](#text), rule 5).
 - Whether a text is cut on a device, and in a font that is not the system's, where the simulator cut it ([Text](#text), rule 6). On iOS 17 and 18 SwiftUI does not say whether it cut a text, so a text the layout here gives a line more than the screen did would be recorded as cut.

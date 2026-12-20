@@ -19,16 +19,18 @@ enum TextReader {
     }
 
     /// Fills in `node.text`, the style of the whole text, its spans and its line breaks. The text is the
-    /// one the screen showed: a text that was cut short is cut the same way, with its ellipsis.
+    /// one the screen showed: a text that was cut short is cut the same way, with its ellipsis. Returns
+    /// the string that was shown, with its attributes.
     /// - Parameters:
     ///   - lineLimit: the most lines the text may take, or nil.
     ///   - alignment: the side the lines sit on when the string itself does not say.
+    @discardableResult
     static func fill(
         _ node: Node, from full: NSAttributedString, lineLimit: Int?, rightToLeft: Bool, alignment: NSTextAlignment? = nil,
         fit: Fit = Fit(), cache: Cache? = nil
-    ) {
+    ) -> NSAttributedString? {
         node.text = full.string
-        guard full.length > 0 else { return }
+        guard full.length > 0 else { return nil }
         let shown = cache?.shown(full, width: node.frame.width, height: node.frame.height, lineLimit: lineLimit, fit: fit)
             ?? TextReader.shown(full, width: node.frame.width, height: node.frame.height, lineLimit: lineLimit, fit: fit)
         let string = shown.string
@@ -36,10 +38,12 @@ enum TextReader {
         // A pattern is matched against the whole text, so a text does not get past it because its end was cut.
         node.wholeText = string.string == full.string ? nil : full.string
 
-        guard let paragraphAlignment = style(node, by: string) else { return }
+        guard let paragraphAlignment = style(node, by: withScaledFonts(string)) else { return nil }
         node.style.textAlign = side(alignment ?? paragraphAlignment ?? .natural, rightToLeft: rightToLeft)
         node.lineBreaks = shown.lineBreaks
         if shown.clipped { node.style.clip = true }
+        bars(node)
+        return string
     }
 
     /// Fills in a text that was read as the screen showed it, with its lines
@@ -50,6 +54,73 @@ enum TextReader {
         guard string.length > 0, style(node, by: string) != nil else { return }
         node.style.textAlign = side ?? TextReader.side(.natural, rightToLeft: rightToLeft)
         node.lineBreaks = lineBreaks
+        bars(node)
+    }
+
+    /// TextKit, which lays out the text of a text view, puts the font's leading between the lines, as a
+    /// label does not. A text style's font has leading, a font made by its size has none
+    /// (specs/platforms/ios.md#text, rule 17).
+    static func addLeading(to node: Node, of string: NSAttributedString) {
+        guard string.length > 0, let font = string.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, font.leading > 0.01 else { return }
+        // A line height the paragraph sets, as a multiple or a minimum or maximum, is kept as it is.
+        if let paragraph = string.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle,
+           paragraph.lineHeightMultiple > 0 || paragraph.minimumLineHeight > 0 || paragraph.maximumLineHeight > 0 { return }
+        node.style.lineHeight = (node.style.lineHeight ?? font.lineHeight) + font.leading
+    }
+
+    /// The attribute that draws a part of a text at a smaller scale, as SwiftUI's `textScale(.secondary)` does.
+    /// Core Text reads it as it lays the text out.
+    static let textScaleKey = NSAttributedString.Key("NSTextScale")
+
+    /// The text with each part drawn at a text scale in the font Core Text draws it in, and without the
+    /// scale, which that font holds (specs/platforms/ios.md#text, rule 17).
+    static func withScaledFonts(_ string: NSAttributedString) -> NSAttributedString {
+        var scaled: [NSRange] = []
+        string.enumerateAttribute(textScaleKey, in: NSRange(location: 0, length: string.length)) { value, range, _ in
+            if value != nil { scaled.append(range) }
+        }
+        guard !scaled.isEmpty else { return string }
+        let out = NSMutableAttributedString(attributedString: string)
+        for run in (CTLineGetGlyphRuns(CTLineCreateWithAttributedString(string)) as? [CTRun]) ?? [] {
+            let found = CTRunGetStringRange(run)
+            let range = NSRange(location: found.location, length: found.length)
+            guard scaled.contains(where: { NSIntersectionRange($0, range).length > 0 }),
+                  let font = (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] as? UIFont else { continue }
+            out.addAttribute(.font, value: font, range: range)
+        }
+        for range in scaled { out.removeAttribute(textScaleKey, range: range) }
+        return out
+    }
+
+    /// The character SwiftUI draws a word with, as a bar, in a view it shows as a placeholder
+    /// (`redacted(reason: .placeholder)`). It is a character of the system font's own.
+    static let placeholderBar: Unicode.Scalar = "\u{100BB7}"
+
+    /// A text drawn as placeholder bars is recorded as spaces painted in the text's color: each bar
+    /// is an en space and a hair space, as long in UTF-16 as the bar, so every offset stays in place
+    /// (specs/platforms/ios.md#text, rule 20).
+    static func bars(_ node: Node) {
+        guard let text = node.text, text.unicodeScalars.contains(placeholderBar) else { return }
+        let paint = Style(backgroundColor: node.style.color ?? "#000000")
+        var out = String.UnicodeScalarView()
+        var spans: [Span] = []
+        var offset = 0
+        var start: Int?
+        for scalar in text.unicodeScalars {
+            if scalar == placeholderBar {
+                if start == nil { start = offset }
+                out.append("\u{2002}")
+                out.append("\u{200A}")
+            } else {
+                if let from = start { spans.append(Span(start: from, end: offset, style: paint)) }
+                start = nil
+                out.append(scalar)
+            }
+            offset += scalar.utf16.count
+        }
+        if let from = start { spans.append(Span(start: from, end: offset, style: paint)) }
+        node.text = String(out)
+        node.spans = ((node.spans ?? []) + spans).sorted { $0.start < $1.start }
     }
 
     /// Gives a text wireframe the style of the whole text and its spans. Returns the side the string
@@ -63,8 +134,8 @@ enum TextReader {
                 paragraphAlignment = paragraph.alignment
             }
         }
-        // The style of the whole text is that of its longest run; every other run that differs is a span.
-        guard let base = runs.max(by: { $0.range.length < $1.range.length })?.style else { return nil }
+        guard !runs.isEmpty else { return nil }
+        let base = TextReader.base(of: runs.map { ($0.style, $0.range.length) })
         let background = node.style
         node.style = base
         node.style.backgroundColor = background.backgroundColor
@@ -85,6 +156,41 @@ enum TextReader {
         }
         node.spans = spans.isEmpty ? nil : spans
         return .some(paragraphAlignment)
+    }
+
+    /// The style of a whole text: the style of most of its letters, with only the lines, slant, spacing,
+    /// shadow and outline that every part has. A span can add those but not take them away, because
+    /// the replay draws the lines of the whole text under every span (specs/format/wireframes.md#spans,
+    /// rules 3 and 4).
+    static func base(of runs: [(style: Style, length: Int)]) -> Style {
+        var totals: [(style: Style, length: Int)] = []
+        for run in runs {
+            if let index = totals.firstIndex(where: { $0.style == run.style }) {
+                totals[index].length += run.length
+            } else {
+                totals.append(run)
+            }
+        }
+        guard var base = totals.max(by: { $0.length < $1.length })?.style else { return Style() }
+        let all = runs.map(\.style)
+        func shared<T: Equatable>(_ key: KeyPath<Style, T?>) -> Bool { all.allSatisfy { $0[keyPath: key] == base[keyPath: key] } }
+        if !shared(\.textDecoration) || !shared(\.textDecorationStyle) || !shared(\.textDecorationColor) || !shared(\.textDecorationThickness) {
+            base.textDecoration = nil
+            base.textDecorationStyle = nil
+            base.textDecorationColor = nil
+            base.textDecorationThickness = nil
+        }
+        if !shared(\.italic) { base.italic = nil }
+        if !shared(\.letterSpacing) { base.letterSpacing = nil }
+        if !shared(\.textShadow) { base.textShadow = nil }
+        if !shared(\.textStroke) { base.textStroke = nil }
+        if !shared(\.fontStretch) { base.fontStretch = nil }
+        if !shared(\.fontVariant) { base.fontVariant = nil }
+        // A whole text raised or lowered has the shift in its own style (feature spec 008).
+        if !shared(\.baselineShift) { base.baselineShift = nil }
+        // A highlight is drawn by a span, so the box keeps its own background.
+        base.backgroundColor = nil
+        return base
     }
 
     /// The string as it is drawn at a scale: every font, letter spacing and line height times the scale.
@@ -138,20 +244,80 @@ enum TextReader {
         var style = Style()
         if let font = attributes[.font] as? UIFont { apply(font, to: &style) }
         if let color = attributes[.foregroundColor] as? UIColor { style.color = Colors.hex(color) }
-        if let kern = attributes[.kern] as? NSNumber, kern.doubleValue != 0 { style.letterSpacing = CGFloat(kern.doubleValue) }
-        var decoration: [String] = []
-        if let underline = attributes[.underlineStyle] as? NSNumber, underline.intValue != 0 { decoration.append("underline") }
-        if let strike = attributes[.strikethroughStyle] as? NSNumber, strike.intValue != 0 { decoration.append("line-through") }
-        if !decoration.isEmpty { style.textDecoration = decoration.joined(separator: " ") }
+        // Kerning and tracking both add space after letters.
+        let spacing = number(attributes[.kern]) + number(attributes[.tracking])
+        if spacing != 0 { style.letterSpacing = spacing }
+        let font = attributes[.font] as? UIFont
+        decorations(attributes, font: font, into: &style)
         if let background = attributes[.backgroundColor] as? UIColor { style.backgroundColor = Colors.hex(background) }
         if let shadow = attributes[.shadow] as? NSShadow, let color = (shadow.shadowColor as? UIColor).flatMap({ Colors.hex($0) }) {
             style.textShadow = Shadow(color: color, offsetX: shadow.shadowOffset.width, offsetY: shadow.shadowOffset.height, blur: shadow.shadowBlurRadius)
         }
-        if let paragraph = attributes[.paragraphStyle] as? NSParagraphStyle,
-           paragraph.minimumLineHeight > 0, paragraph.minimumLineHeight == paragraph.maximumLineHeight {
-            style.lineHeight = paragraph.minimumLineHeight
+        // The shift is a part of the size the letters are drawn at (feature spec 008, rule 2). With no
+        // font there is no size, and the shift is left out.
+        let shift = number(attributes[.baselineOffset])
+        if shift != 0, let size = font?.pointSize, size > 0 { style.baselineShift = shift / size }
+        // A stroke width is a percentage of the font's size: above 0 the letters are only outlined, below 0 filled too.
+        let stroke = number(attributes[.strokeWidth])
+        if stroke != 0, let size = font?.pointSize {
+            let color = (attributes[.strokeColor] as? UIColor).flatMap { Colors.hex($0) } ?? style.color ?? "#000000"
+            style.textStroke = TextStroke(width: abs(stroke) / 100 * size, color: color)
+            if stroke > 0 { style.color = String((style.color ?? "#000000").prefix(7)) + "00" }
+        }
+        // Letters slanted by the string are drawn as italic letters.
+        if number(attributes[.obliqueness]) != 0 { style.italic = true }
+        // Letters stretched by the string. The expansion is the logarithm of the factor.
+        let expansion = number(attributes[.expansion])
+        if expansion != 0 { style.fontStretch = min(200, max(50, (style.fontStretch ?? 100) * CGFloat(exp(Double(expansion))))) }
+        if let paragraph = attributes[.paragraphStyle] as? NSParagraphStyle {
+            if let height = lineHeight(of: paragraph, font: font) { style.lineHeight = height }
+            if paragraph.paragraphSpacing > 0 { style.paragraphSpacing = paragraph.paragraphSpacing }
+            if paragraph.firstLineHeadIndent != 0 { style.textIndent = paragraph.firstLineHeadIndent }
         }
         return style
+    }
+
+    private static func number(_ value: Any?) -> CGFloat {
+        guard let value = value as? NSNumber, value.doubleValue.isFinite else { return 0 }
+        return CGFloat(value.doubleValue)
+    }
+
+    /// The distance from one line to the next that a paragraph style sets, or nil when it leaves it to the font.
+    static func lineHeight(of paragraph: NSParagraphStyle, font: UIFont?) -> CGFloat? {
+        if paragraph.minimumLineHeight > 0, paragraph.minimumLineHeight == paragraph.maximumLineHeight { return paragraph.minimumLineHeight }
+        guard let font, paragraph.lineHeightMultiple > 0 || paragraph.lineSpacing > 0 else { return nil }
+        var height = font.lineHeight * (paragraph.lineHeightMultiple > 0 ? paragraph.lineHeightMultiple : 1)
+        if paragraph.minimumLineHeight > 0 { height = max(height, paragraph.minimumLineHeight) }
+        if paragraph.maximumLineHeight > 0 { height = min(height, paragraph.maximumLineHeight) }
+        return height + max(0, paragraph.lineSpacing)
+    }
+
+    /// The underline and the line through, how they are drawn and in which color. Where both are drawn,
+    /// the underline's look is recorded (specs/format/wireframes.md#for-text-and-inputs, rule 2).
+    static func decorations(_ attributes: [NSAttributedString.Key: Any], font: UIFont?, into style: inout Style) {
+        let underline = (attributes[.underlineStyle] as? NSNumber)?.intValue ?? 0
+        let strike = (attributes[.strikethroughStyle] as? NSNumber)?.intValue ?? 0
+        var lines: [String] = []
+        if underline != 0 { lines.append("underline") }
+        if strike != 0 { lines.append("line-through") }
+        guard !lines.isEmpty else { return }
+        style.textDecoration = lines.joined(separator: " ")
+        let look = underline != 0 ? underline : strike
+        let kind = NSUnderlineStyle(rawValue: look)
+        let dot = kind.contains(.patternDot)
+        let dash = kind.contains(.patternDash)
+        if dot && !dash {
+            style.textDecorationStyle = "dotted"
+        } else if dot || dash {
+            style.textDecorationStyle = "dashed"
+        } else if look & 0x0F == NSUnderlineStyle.double.rawValue {
+            style.textDecorationStyle = "double"
+        }
+        if look & 0x0F == NSUnderlineStyle.thick.rawValue, let font {
+            style.textDecorationThickness = max(2, CTFontGetUnderlineThickness(font as CTFont) * 2)
+        }
+        let color = (underline != 0 ? attributes[.underlineColor] : attributes[.strikethroughColor]) as? UIColor
+        if let color { style.textDecorationColor = Colors.hex(color) }
     }
 
     static func apply(_ font: UIFont, to style: inout Style) {
@@ -162,6 +328,31 @@ enum TextReader {
         style.fontWeight = weight.map(cssWeight) ?? (traits.contains(.traitBold) ? 700 : 400)
         if traits.contains(.traitItalic) { style.italic = true }
         style.fontFamily = family(of: font)
+        // The system font's widths run from -1 to 1, with 0 for its standard width and -0.2 for condensed.
+        if let width = ((descriptor.object(forKey: .traits) as? [UIFontDescriptor.TraitKey: Any])?[.width] as? NSNumber)?.doubleValue,
+           abs(width) > 0.01 {
+            style.fontStretch = min(200, max(50, CGFloat(100 + width * 125)))
+        }
+        if let caps = smallCaps(of: descriptor) { style.fontVariant = caps }
+    }
+
+    /// `small-caps` or `all-small-caps` for a font whose features draw letters as small capitals.
+    static func smallCaps(of descriptor: UIFontDescriptor) -> String? {
+        guard let features = descriptor.object(forKey: .featureSettings) as? [[UIFontDescriptor.FeatureKey: Any]] else { return nil }
+        var lower = false
+        var upper = false
+        let tagKey = UIFontDescriptor.FeatureKey(rawValue: kCTFontOpenTypeFeatureTag as String)
+        for feature in features {
+            if let tag = feature[tagKey] as? String {
+                if tag == "smcp" { lower = true }
+                if tag == "c2sc" { upper = true }
+            }
+            let type = (feature[.type] as? NSNumber)?.intValue
+            let selector = (feature[.selector] as? NSNumber)?.intValue
+            if type == kLowerCaseType, selector == kLowerCaseSmallCapsSelector { lower = true }
+            if type == kUpperCaseType, selector == kUpperCaseSmallCapsSelector { upper = true }
+        }
+        return lower ? (upper ? "all-small-caps" : "small-caps") : nil
     }
 
     /// `sans-serif`, `serif` or `monospace` for the system font and its designs, the family name for any other font.
@@ -199,8 +390,61 @@ enum TextReader {
         if style.fontFamily != base.fontFamily { out.fontFamily = style.fontFamily ?? "sans-serif" }
         if style.letterSpacing != base.letterSpacing { out.letterSpacing = style.letterSpacing }
         if style.textDecoration != base.textDecoration { out.textDecoration = style.textDecoration }
+        if style.textDecorationStyle != base.textDecorationStyle { out.textDecorationStyle = style.textDecorationStyle }
+        if style.textDecorationColor != base.textDecorationColor { out.textDecorationColor = style.textDecorationColor }
+        if style.textDecorationThickness != base.textDecorationThickness { out.textDecorationThickness = style.textDecorationThickness }
         if style.backgroundColor != base.backgroundColor { out.backgroundColor = style.backgroundColor }
+        if style.textShadow != base.textShadow { out.textShadow = style.textShadow }
+        if style.textStroke != base.textStroke { out.textStroke = style.textStroke }
+        if style.fontStretch != base.fontStretch { out.fontStretch = style.fontStretch }
+        if style.fontVariant != base.fontVariant { out.fontVariant = style.fontVariant }
+        if style.baselineShift != base.baselineShift { out.baselineShift = style.baselineShift }
         return out
+    }
+
+    // MARK: Text that flows around a shape
+
+    /// A run of lines that begin and end in the same places.
+    struct Block {
+        /// The characters of its lines.
+        var range: NSRange
+        /// Where its lines lie in the text container, without the padding at each end of a line.
+        var frame: CGRect
+        /// Where each line after the first begins, as an offset from the start of `range`.
+        var lineBreaks: [Int]
+    }
+
+    /// Lays a text out again as a text container lays it out, around the shapes the text flows around
+    /// (`exclusionPaths`), and gives its lines in runs of lines that begin and end in the same places.
+    static func blocks(of string: NSAttributedString, width: CGFloat, like given: NSTextContainer) -> [Block] {
+        guard string.length > 0, width > 0, width.isFinite else { return [] }
+        let height = given.size.height > 0 && given.size.height.isFinite ? given.size.height : CGFloat.greatestFiniteMagnitude
+        let storage = NSTextStorage(attributedString: string)
+        let layout = NSLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: width, height: height))
+        container.lineFragmentPadding = given.lineFragmentPadding
+        container.exclusionPaths = given.exclusionPaths
+        container.maximumNumberOfLines = given.maximumNumberOfLines
+        container.lineBreakMode = given.lineBreakMode
+        layout.addTextContainer(container)
+        storage.addLayoutManager(layout)
+        let padding = given.lineFragmentPadding
+        var blocks: [Block] = []
+        layout.enumerateLineFragments(forGlyphRange: layout.glyphRange(for: container)) { rect, _, _, glyphs, _ in
+            let characters = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+            guard characters.length > 0 else { return }
+            let line = CGRect(x: rect.minX + padding, y: rect.minY, width: max(0, rect.width - 2 * padding), height: rect.height)
+            if var last = blocks.last, abs(last.frame.minX - line.minX) < 0.5, abs(last.frame.width - line.width) < 0.5,
+               abs(last.frame.maxY - line.minY) < 0.5 {
+                last.lineBreaks.append(characters.location - last.range.location)
+                last.range.length = NSMaxRange(characters) - last.range.location
+                last.frame.size.height = line.maxY - last.frame.minY
+                blocks[blocks.count - 1] = last
+            } else {
+                blocks.append(Block(range: characters, frame: line, lineBreaks: []))
+            }
+        }
+        return blocks
     }
 
     // MARK: The text the screen showed

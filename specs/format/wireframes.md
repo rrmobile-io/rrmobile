@@ -118,32 +118,35 @@ A view that scrolls is recorded in one of two ways, depending on how the toolkit
 
 **A view whose content is laid out whole**, such as a scrolling column, has two more properties.
 
-| Property             | Type   | Meaning                                                  |
-| -------------------- | ------ | -------------------------------------------------------- |
-| `scrollX`, `scrollY` | number | How far the content has moved left and up from its start |
+| Property                        | Type   | Meaning                                                                                                      |
+| ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------ |
+| `scrollX`, `scrollY`            | number | How far the content has moved left and up from its start                                                     |
+| `contentWidth`, `contentHeight` | number | How far the content reaches from its start, the empty room the platform keeps at its ends included. Optional |
 
 1. A view is a scrolling wireframe when it has `scrollX` or `scrollY`. A missing one of the two is 0.
 2. A scrolling wireframe always cuts its children off at its edges.
 3. Its children are positioned in the content, as [Coordinates](#coordinates) says. Scrolling changes `scrollX` and `scrollY` and does not change the children.
 4. After the snapshot, scrolling is reported with [scroll events](/format/events#scroll), not with UI changes.
+5. `contentWidth` and `contentHeight` let the replay scroll as far as the device did, past the last child into the room the platform keeps after it, such as the space under a list for the home indicator. A missing one reaches as far as the children do. An SDK SHOULD record both when its platform says the size of the content. When the size changes, the wireframe is sent again in a [UI change](/format/events#ui-change).
 
 **A list that creates its items only when they come into view**, such as a lazy column, a lazy grid or a pager, is recorded as an ordinary view.
 
-5. It has no `scrollX` and no `scrollY`, and it has `clip` set.
-6. Its items are positioned where they are drawn, measured from the top left corner of the list.
-7. Scrolling is reported with [UI changes](/format/events#ui-change): items that move get a new `x` or `y`, items that come into view are added, and items that leave are removed. No scroll event is emitted for it.
+6. It has no `scrollX` and no `scrollY`, and it has `clip` set.
+7. Its items are positioned where they are drawn, measured from the top left corner of the list.
+8. Scrolling is reported with [UI changes](/format/events#ui-change): items that move get a new `x` or `y`, items that come into view are added, and items that leave are removed. No scroll event is emitted for it.
 
 > **This part is expected to change.** Recording a lazy list by new positions costs more data and replays in steps. It is the v1 rule because a lazy list does not tell an SDK how far its content has moved. Moving lazy lists to scroll events, like every other scrolling view, is planned work.
 
 ### text
 
-| Property     | Type                 | Required | Meaning                                                                           |
-| ------------ | -------------------- | -------- | --------------------------------------------------------------------------------- |
-| `text`       | string               | yes      | The text shown. The masked text when `masked` is set                              |
-| `masked`     | `true`               | no       | The text was masked. Left out when it was not                                     |
-| `lineBreaks` | list of numbers      | no       | Where each line after the first begins. Empty for a text on one line              |
-| `spans`      | list of spans        | no       | Parts of the text that look different from the rest                               |
-| `inline`     | list of inline boxes | no       | Boxes among the letters that hold other wireframes, such as an icon in a sentence |
+| Property          | Type                 | Required | Meaning                                                                                                                      |
+| ----------------- | -------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `text`            | string               | yes      | The text shown. The masked text when `masked` is set                                                                         |
+| `masked`          | `true`               | no       | The text was masked. Left out when it was not                                                                                |
+| `lineBreaks`      | list of numbers      | no       | Where each line after the first begins. Empty for a text on one line                                                         |
+| `spans`           | list of spans        | no       | Parts of the text that look different from the rest                                                                          |
+| `inline`          | list of inline boxes | no       | Boxes among the letters that hold other wireframes, such as an icon in a sentence                                            |
+| `shiftGrowsLines` | `true`               | no       | A line that holds letters with `baselineShift` was made taller by the shift. Left out when the shift keeps the line's height |
 
 1. `width` and `height` are the box the text was laid out in.
 2. Text that the device cut short, for example with an ellipsis, SHOULD be recorded as it was shown: `text` holds the letters the screen showed, the ellipsis among them, and every offset is an offset into that text. A text that is cut at the edge of its box, with no ellipsis, keeps its letters and has [`clip`](#for-every-wireframe) set.
@@ -174,6 +177,8 @@ A span gives part of the text its own look.
 
 1. Spans are listed in order of `start`. Spans MAY overlap; where two set the same property, the later one in the list wins.
 2. A span changes only how text looks. It never changes `text`.
+3. A span can add lines to a text, and a slant, but cannot take them away: the replay draws the lines of the whole text under every span. So the style of the whole text has `textDecoration`, `fontStyle`, `letterSpacing`, `textShadow`, `textStroke` and `fontVariant` only when every part of the text has the same, and a part that has them otherwise gets a span.
+4. A text whose letters are all raised or lowered by the same `baselineShift` has it in its own style. A part of a text raised or lowered otherwise, such as a superscript, is a span ([feature 008](/features/008-raised-and-lowered-letters)). A text whose toolkit makes a line taller for its raised or lowered letters, as UIKit and SwiftUI do, has `shiftGrowsLines`.
 
 #### Inline content
 
@@ -262,6 +267,7 @@ A group moves, turns, scales or cuts what it holds.
 | `type`      | `group`                  | yes      |                                                                                                              |
 | `transform` | list of six numbers      | no       | `[a, b, c, d, e, f]`: a point `(x, y)` is drawn at `(a·x + c·y + e, b·x + d·y + f)`. Unchanged when left out |
 | `clip`      | string                   | no       | Path data. What the group holds is cut off outside this path                                                 |
+| `clipRule`  | `evenodd`                | no       | Which parts of `clip` count as inside. `nonzero` when left out                                               |
 | `children`  | list of groups and paths | yes      | What the group holds, from back to front                                                                     |
 
 | Property      | Type                        | Required | Meaning                                                                         |
@@ -382,19 +388,39 @@ A shape that is not a rectangle with rounded corners is recorded by the rounded 
 
 ### For text and inputs
 
-| Property         | Type                                                      | Meaning                                                                                                                                                                           | When left out  |
-| ---------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| `color`          | color                                                     | Color of the text                                                                                                                                                                 | Black          |
-| `colorGradient`  | [gradient](#gradients)                                    | Fills the letters with colors that change from one to the next, in place of `color`                                                                                               |
-| `fontSize`       | number                                                    | Size the text is drawn at                                                                                                                                                         | 14             |
-| `fontWeight`     | number from 100 to 900                                    | 400 is regular, 700 is bold                                                                                                                                                       | 400            |
-| `fontStyle`      | `italic`                                                  | Slanted text                                                                                                                                                                      | Upright        |
-| `fontFamily`     | string                                                    | A font family: `sans-serif`, `serif`, `monospace` or `cursive`. Or the name of a font. The meta event's [`fonts`](/format/events#fonts) says which font a family is on the device | `sans-serif`   |
-| `textAlign`      | `left`, `center`, `right` or `justify`                    | How lines sit in the box. An SDK records the side, not start or end                                                                                                               | `left`         |
-| `lineHeight`     | number                                                    | Distance from one line to the next                                                                                                                                                | The font's own |
-| `letterSpacing`  | number                                                    | Space added between letters, in points. Below 0 brings them closer                                                                                                                |
-| `textDecoration` | `underline`, `line-through` or both, separated by a space | Lines drawn on the text                                                                                                                                                           | None           |
-| `textShadow`     | [shadow](#shadows)                                        | A shadow behind the letters                                                                                                                                                       |
+| Property                  | Type                                                      | Meaning                                                                                                                                                                                | When left out    |
+| ------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `color`                   | color                                                     | Color of the text                                                                                                                                                                      | Black            |
+| `colorGradient`           | [gradient](#gradients)                                    | Fills the letters with colors that change from one to the next, in place of `color`                                                                                                    |
+| `fontSize`                | number                                                    | Size the text is drawn at                                                                                                                                                              | 14               |
+| `fontWeight`              | number from 100 to 900                                    | 400 is regular, 700 is bold                                                                                                                                                            | 400              |
+| `fontStyle`               | `italic`                                                  | Slanted text                                                                                                                                                                           | Upright          |
+| `fontFamily`              | string                                                    | A font family: `sans-serif`, `serif`, `monospace` or `cursive`. Or the name of a font. The meta event's [`fonts`](/format/events#fonts) says which font a family is on the device      | `sans-serif`     |
+| `textAlign`               | `left`, `center`, `right` or `justify`                    | How lines sit in the box. An SDK records the side, not start or end                                                                                                                    | `left`           |
+| `lineHeight`              | number                                                    | Distance from one line to the next                                                                                                                                                     | The font's own   |
+| `letterSpacing`           | number                                                    | Space added between letters, in points. Below 0 brings them closer                                                                                                                     |
+| `textDecoration`          | `underline`, `line-through` or both, separated by a space | Lines drawn on the text                                                                                                                                                                | None             |
+| `textDecorationStyle`     | `solid`, `double`, `dotted`, `dashed` or `wavy`           | How the lines of `textDecoration` are drawn                                                                                                                                            | `solid`          |
+| `textDecorationColor`     | color                                                     | Color of the lines of `textDecoration`                                                                                                                                                 | The text's color |
+| `textDecorationThickness` | number                                                    | How thick the lines of `textDecoration` are, in points                                                                                                                                 | The font's own   |
+| `textShadow`              | [shadow](#shadows)                                        | A shadow behind the letters                                                                                                                                                            |
+| `textStroke`              | [stroke](#outlined-letters)                               | A line drawn along the edge of every letter                                                                                                                                            | None             |
+| `fontStretch`             | number                                                    | How wide the letters are, as a percentage of their normal width. 75 is condensed, 125 expanded                                                                                         | 100              |
+| `fontVariant`             | `small-caps` or `all-small-caps`                          | Small letters drawn as small capitals, and with `all-small-caps` capital letters too                                                                                                   | None             |
+| `baselineShift`           | number                                                    | How far the letters are raised above the baseline of their line, as a part of their own font size: 0.5 is half of it. Below 0 lowers them. It does not move the box or the line breaks | 0                |
+| `textIndent`              | number                                                    | How far the first line of each paragraph begins in from its side, in points. Less than 0 begins it further out                                                                         | 0                |
+| `paragraphSpacing`        | number                                                    | Space after each paragraph, in points, 0 or more                                                                                                                                       | 0                |
+
+1. A paragraph of a text ends at a newline character in `text`. `textIndent` and `paragraphSpacing` apply to every paragraph of the text, and are not recorded in a span. An input has one paragraph: its `textIndent` moves its first line, and it has no `paragraphSpacing`.
+2. `textDecorationStyle`, `textDecorationColor` and `textDecorationThickness` apply to every line that `textDecoration` draws in the same style or span. A text whose underline and line through are drawn in different ways records them as its underline is drawn.
+3. A letter that is outlined and not filled has a `color` whose alpha is 0.
+
+#### Outlined letters
+
+| Property | Type   | Required | Meaning                                                     |
+| -------- | ------ | -------- | ----------------------------------------------------------- |
+| `width`  | number | yes      | Width of the line, in points, centered on the letter's edge |
+| `color`  | color  | yes      | Color of the line                                           |
 
 ### Not recorded in v1
 

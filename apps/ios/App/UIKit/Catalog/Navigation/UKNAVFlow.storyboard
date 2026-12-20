@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Catalog row NAV-U02 of the UIKit side: a flow of screens from a storyboard, joined by segues.
+  The start screen shows the order with a show segue, presents the gift note modally in a
+  navigation controller, and is where every unwind segue lands. UKNAVFlowStartController,
+  UKNAVFlowOrderController and UKNAVFlowNoteController add what a storyboard cannot hold: the
+  settings button, the screen names, the catalog's tint and the readout.
+-->
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24127" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="Nav-St-ar1">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24063"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--A flow-->
+        <scene sceneID="Nav-Sc-n01">
+            <objects>
+                <viewController storyboardIdentifier="UKNAVFlowStartController" id="Nav-St-ar1" customClass="UKNAVFlowStartController" customModule="RRMobileDemo" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Nav-Vw-st1">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="leading" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-Sk-st1">
+                                <rect key="frame" x="24" y="75" width="345" height="200"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="This screen, the order and the gift note come from UKNAVFlow.storyboard. The buttons are segues: show pushes the order, present modally opens the note as a sheet, and the buttons there unwind back here." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-Lb-st1">
+                                        <rect key="frame" x="0.0" y="0.0" width="345" height="102"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                        <color key="textColor" systemColor="labelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-Bt-sh1">
+                                        <rect key="frame" x="0.0" y="118" width="160" height="35"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="NAV-U02-show"/>
+                                        <buttonConfiguration key="configuration" style="gray" title="Show the order"/>
+                                        <connections>
+                                            <segue destination="Nav-Or-dr1" kind="show" identifier="order" id="Nav-Sg-sh1"/>
+                                        </connections>
+                                    </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-Bt-pr1">
+                                        <rect key="frame" x="0.0" y="169" width="180" height="35"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="NAV-U02-present"/>
+                                        <buttonConfiguration key="configuration" style="gray" title="Present the gift note"/>
+                                        <connections>
+                                            <segue destination="Nav-Nc-tl1" kind="presentation" identifier="note" id="Nav-Sg-pr1"/>
+                                        </connections>
+                                    </button>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="last unwind: none" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-Lb-ro1">
+                                        <rect key="frame" x="0.0" y="220" width="140" height="18"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="NAV-U02-last"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Nav-Sa-st1"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="Nav-Sk-st1" firstAttribute="top" secondItem="Nav-Sa-st1" secondAttribute="top" constant="16" id="Nav-Co-st1"/>
+                            <constraint firstItem="Nav-Sk-st1" firstAttribute="leading" secondItem="Nav-Sa-st1" secondAttribute="leading" constant="24" id="Nav-Co-st2"/>
+                            <constraint firstItem="Nav-Sa-st1" firstAttribute="trailing" secondItem="Nav-Sk-st1" secondAttribute="trailing" constant="24" id="Nav-Co-st3"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="A flow" id="Nav-Ni-st1"/>
+                    <connections>
+                        <outlet property="readout" destination="Nav-Lb-ro1" id="Nav-Ou-st1"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Nav-Fr-st1" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="0.0"/>
+        </scene>
+        <!--Order-->
+        <scene sceneID="Nav-Sc-n02">
+            <objects>
+                <viewController storyboardIdentifier="UKNAVFlowOrderController" id="Nav-Or-dr1" customClass="UKNAVFlowOrderController" customModule="RRMobileDemo" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Nav-Vw-or1">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="leading" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-Sk-or1">
+                                <rect key="frame" x="24" y="75" width="345" height="120"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="A show segue pushed this screen. The back button pops it, and so does the button below: an unwind segue to the start screen." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-Lb-or1">
+                                        <rect key="frame" x="0.0" y="0.0" width="345" height="68"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                        <color key="textColor" systemColor="labelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-Bt-un1">
+                                        <rect key="frame" x="0.0" y="84" width="190" height="35"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="NAV-U02-back"/>
+                                        <buttonConfiguration key="configuration" style="gray" title="Back to the start"/>
+                                        <connections>
+                                            <segue destination="Nav-Ex-or1" kind="unwind" identifier="back" unwindAction="ukNAVUnwindToStart:" id="Nav-Sg-un1"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Nav-Sa-or1"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="Nav-Sk-or1" firstAttribute="top" secondItem="Nav-Sa-or1" secondAttribute="top" constant="16" id="Nav-Co-or1"/>
+                            <constraint firstItem="Nav-Sk-or1" firstAttribute="leading" secondItem="Nav-Sa-or1" secondAttribute="leading" constant="24" id="Nav-Co-or2"/>
+                            <constraint firstItem="Nav-Sa-or1" firstAttribute="trailing" secondItem="Nav-Sk-or1" secondAttribute="trailing" constant="24" id="Nav-Co-or3"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Order RR-10482" id="Nav-Ni-or1"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Nav-Fr-or1" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+                <exit id="Nav-Ex-or1" userLabel="Exit" sceneMemberID="exit"/>
+            </objects>
+            <point key="canvasLocation" x="500" y="0.0"/>
+        </scene>
+        <!--Navigation Controller-->
+        <scene sceneID="Nav-Sc-n03">
+            <objects>
+                <navigationController id="Nav-Nc-tl1" sceneMemberID="viewController">
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="Nav-Nb-ar1">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="56"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <connections>
+                        <segue destination="Nav-No-te1" kind="relationship" relationship="rootViewController" id="Nav-Sg-rt1"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Nav-Fr-nc1" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="900"/>
+        </scene>
+        <!--Gift note-->
+        <scene sceneID="Nav-Sc-n04">
+            <objects>
+                <viewController storyboardIdentifier="UKNAVFlowNoteController" id="Nav-No-te1" customClass="UKNAVFlowNoteController" customModule="RRMobileDemo" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Nav-Vw-no1">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="842"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-Sk-no1">
+                                <rect key="frame" x="24" y="72" width="345" height="100"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Done and Cancel unwind to the start screen, which dismisses this sheet. Done brings the note with it." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-Lb-no1">
+                                        <rect key="frame" x="0.0" y="0.0" width="345" height="48"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                        <color key="textColor" systemColor="labelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <textField opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" text="Happy birthday!" borderStyle="roundedRect" placeholder="A note for the card" textAlignment="natural" adjustsFontForContentSizeCategory="YES" minimumFontSize="17" clearButtonMode="whileEditing" translatesAutoresizingMaskIntoConstraints="NO" id="Nav-Tf-no1">
+                                        <rect key="frame" x="0.0" y="60" width="345" height="34"/>
+                                        <accessibility key="accessibilityConfiguration" identifier="NAV-U02-note"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                        <textInputTraits key="textInputTraits" autocapitalizationType="sentences" returnKeyType="done"/>
+                                    </textField>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Nav-Sa-no1"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="Nav-Sk-no1" firstAttribute="top" secondItem="Nav-Sa-no1" secondAttribute="top" constant="16" id="Nav-Co-no1"/>
+                            <constraint firstItem="Nav-Sk-no1" firstAttribute="leading" secondItem="Nav-Sa-no1" secondAttribute="leading" constant="24" id="Nav-Co-no2"/>
+                            <constraint firstItem="Nav-Sa-no1" firstAttribute="trailing" secondItem="Nav-Sk-no1" secondAttribute="trailing" constant="24" id="Nav-Co-no3"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Gift note" id="Nav-Ni-no1">
+                        <barButtonItem key="leftBarButtonItem" systemItem="cancel" id="Nav-Bb-ca1">
+                            <connections>
+                                <segue destination="Nav-Ex-no1" kind="unwind" identifier="cancel" unwindAction="ukNAVUnwindToStart:" id="Nav-Sg-ca1"/>
+                            </connections>
+                        </barButtonItem>
+                        <barButtonItem key="rightBarButtonItem" systemItem="done" id="Nav-Bb-do1">
+                            <connections>
+                                <segue destination="Nav-Ex-no1" kind="unwind" identifier="done" unwindAction="ukNAVUnwindToStart:" id="Nav-Sg-do1"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                    <connections>
+                        <outlet property="noteField" destination="Nav-Tf-no1" id="Nav-Ou-no1"/>
+                        <outlet property="cancelItem" destination="Nav-Bb-ca1" id="Nav-Ou-no2"/>
+                        <outlet property="doneItem" destination="Nav-Bb-do1" id="Nav-Ou-no3"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Nav-Fr-no1" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+                <exit id="Nav-Ex-no1" userLabel="Exit" sceneMemberID="exit"/>
+            </objects>
+            <point key="canvasLocation" x="500" y="900"/>
+        </scene>
+    </scenes>
+    <resources>
+        <systemColor name="labelColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="secondaryLabelColor">
+            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+    </resources>
+</document>

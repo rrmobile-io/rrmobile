@@ -4,7 +4,7 @@ import XCTest
 @testable import RRMobileRecorder
 
 /// UIKit draws parts of its controls with pictures. The SDK reads no pixels of them, and records what
-/// each control shows and says it shows (specs/platforms/ios.md#controls, rules 5 to 11).
+/// each control shows and says it shows (specs/platforms/ios.md#controls, rules 5 to 17).
 @MainActor
 final class ControlLookTests: XCTestCase {
     private var windows: [UIWindow] = []
@@ -835,5 +835,252 @@ final class ControlLookTests: XCTestCase {
         XCTAssertEqual(chosen.frame.midX, 14, accuracy: 0.5)
         let white = try XCTUnwrap(all(in: node).first { $0.node.style.backgroundColor == "#ffffff" })
         XCTAssertGreaterThan(white.frame.width, chosen.frame.width)
+    }
+
+    // MARK: The paste control (rule 16)
+
+    private func pasteControl(_ mode: UIPasteControl.DisplayMode, corners: UIButton.Configuration.CornerStyle) -> UIPasteControl {
+        let configuration = UIPasteControl.Configuration()
+        configuration.displayMode = mode
+        configuration.cornerStyle = corners
+        // A size of its own: before iOS 26 the control knows its size only once the system has drawn it.
+        let control = UIPasteControl(configuration: configuration)
+        control.frame = CGRect(x: 20, y: 100, width: mode == .iconOnly ? 41 : 100, height: 34)
+        return control
+    }
+
+    func testAPasteControlIsItsColorItsCornersItsPictureAndItsTitle() throws {
+        let control = pasteControl(.iconAndLabel, corners: .capsule)
+        show(control)
+        let node = try read(control)
+        XCTAssertEqual(node.type, .view)
+        XCTAssertEqual(node.style.backgroundColor, Colors.hex(.systemBlue, in: control.traitCollection))
+        XCTAssertEqual(node.style.borderRadius, [control.frame.height / 2])
+        assertNoEmptyPicture(in: node)
+
+        XCTAssertEqual(node.children.map(\.type), [.image, .text])
+        let picture = node.children[0], title = node.children[1]
+        XCTAssertTrue(picture.isOneColor)
+        XCTAssertEqual(title.text, "Paste")
+        XCTAssertEqual(title.style.color, "#ffffff")
+        XCTAssertEqual(title.style.fontSize, 17)
+        // Side by side in the middle of the control, and inside it.
+        XCTAssertLessThan(picture.frame.maxX, title.frame.minX)
+        XCTAssertEqual((picture.frame.minX + title.frame.maxX) / 2, node.frame.width / 2, accuracy: 1)
+        for child in node.children {
+            XCTAssertTrue(CGRect(origin: .zero, size: node.frame.size).contains(child.frame))
+        }
+        // As opaque as the view UIKit shows the control in, which it dims while there is nothing to paste.
+        XCTAssertEqual(node.style.opacity ?? 1, Double(control.subviews.first?.alpha ?? 1), accuracy: 0.001)
+    }
+
+    func testAPasteControlsOtherModesCornersAndColors() throws {
+        let icon = pasteControl(.iconOnly, corners: .medium)
+        show(icon)
+        let iconNode = try read(icon)
+        XCTAssertEqual(iconNode.children.map(\.type), [.image])
+        XCTAssertEqual(iconNode.style.borderRadius?.first ?? 0, icon.frame.height * 0.175, accuracy: 0.01)
+        XCTAssertEqual(iconNode.children[0].frame.midX, iconNode.frame.width / 2, accuracy: 1)
+
+        let configuration = UIPasteControl.Configuration()
+        configuration.displayMode = .labelOnly
+        configuration.cornerStyle = .fixed
+        configuration.cornerRadius = 5
+        configuration.baseBackgroundColor = .red
+        configuration.baseForegroundColor = .black
+        let label = UIPasteControl(configuration: configuration)
+        label.frame = CGRect(x: 20, y: 200, width: 80, height: 34)
+        show(label)
+        let labelNode = try read(label)
+        XCTAssertEqual(labelNode.style.backgroundColor, "#ff0000")
+        XCTAssertEqual(labelNode.style.borderRadius, [5])
+        XCTAssertEqual(labelNode.children.map(\.type), [.text])
+        XCTAssertEqual(labelNode.children.first?.style.color, "#000000")
+    }
+
+    func testFromRightToLeftThePictureIsRightOfTheTitle() throws {
+        let control = pasteControl(.iconAndLabel, corners: .capsule)
+        show(control, rightToLeft: true)
+        let node = try read(control)
+        XCTAssertEqual(node.children.map(\.type), [.image, .text])
+        XCTAssertGreaterThan(node.children[0].frame.minX, node.children[1].frame.maxX)
+    }
+
+    func testAPasteControlInAMaskedViewIsMaskedAsAnyText() throws {
+        let box = UIView(frame: CGRect(x: 0, y: 0, width: 390, height: 300))
+        box.addSubview(pasteControl(.iconAndLabel, corners: .capsule))
+        box.rrMask()
+        show(box)
+        let node = try read(box)
+        let picture = try XCTUnwrap(all(in: node).first { $0.node.type == .image })
+        XCTAssertNil(picture.node.src)
+        XCTAssertEqual(all(in: node).first { $0.node.type == .text }?.node.maskDecision, true)
+    }
+
+    // MARK: The search bar (rule 17, and Inputs, rule 7)
+
+    private func searchBar(_ style: UISearchBar.Style) -> UISearchBar {
+        let bar = UISearchBar(frame: CGRect(x: 0, y: 100, width: 390, height: 56))
+        bar.searchBarStyle = style
+        bar.placeholder = "Search the shop"
+        return bar
+    }
+
+    func testTheBackgroundOfASearchBarIsLeftOutOrIsItsTint() throws {
+        let bar = searchBar(.prominent)
+        show(bar)
+        let plain = try read(bar)
+        assertNoEmptyPicture(in: plain)
+        XCTAssertFalse(all(in: plain).contains { $0.frame.width == 390 && $0.node.style.backgroundColor != nil })
+
+        bar.barTintColor = .red
+        bar.layoutIfNeeded()
+        let tinted = try read(bar)
+        assertNoEmptyPicture(in: tinted)
+        XCTAssertTrue(all(in: tinted).contains { $0.frame.width == 390 && $0.node.style.backgroundColor == "#ff0000" })
+    }
+
+    func testABackgroundPictureOfTheAppsIsReadAsAnyPicture() throws {
+        let bar = searchBar(.prominent)
+        bar.backgroundImage = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { context in
+            UIColor.green.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }
+        show(bar)
+        XCTAssertTrue(all(in: try read(bar)).contains { $0.node.type == .image && $0.frame.width == 390 })
+    }
+
+    private func tokens() -> UISearchTextField {
+        let field = UISearchTextField(frame: CGRect(x: 20, y: 100, width: 350, height: 36))
+        field.placeholder = "Search"
+        field.tokens = [UISearchToken(icon: UIImage(systemName: "leaf"), text: "Plant"), UISearchToken(icon: nil, text: "Linen")]
+        return field
+    }
+
+    func testTheTokensOfASearchFieldAreTextsMaskedAsItsValue() throws {
+        let field = tokens()
+        show(field)
+        let node = try read(field)
+        // The two tokens, and no placeholder while the field holds them.
+        let texts = all(in: node).map(\.node).filter { $0.type == .text }
+        XCTAssertEqual(texts.map(\.text), ["Plant", "Linen"])
+        XCTAssertTrue(texts.allSatisfy { $0.inputKind == .search })
+        XCTAssertTrue(all(in: node).contains { $0.node.type == .input && $0.node.value == "" })
+
+        Privacy(options: RecordOptions()).apply(to: node)
+        XCTAssertEqual(texts.map(\.text), ["*****", "*****"])
+        XCTAssertTrue(texts.allSatisfy(\.masked))
+    }
+
+    func testAMaskedTokenKeepsNoPictureOfItsText() {
+        // Masked as a value, the token's U+FFFC becomes a star like every other character.
+        let token = Node(id: 2, type: .text, frame: CGRect(x: 0, y: 0, width: 80, height: 20))
+        token.text = "Plant\u{FFFC}"
+        token.inputKind = .search
+        let picture = Node(id: 3, type: .image, frame: CGRect(x: 0, y: 0, width: 12, height: 12))
+        picture.src = "data:image/png;base64,AAAA"
+        token.inline = [InlineBox(offset: 5, size: CGSize(width: 12, height: 12), verticalAlign: nil, children: [picture])]
+
+        Privacy(options: RecordOptions()).apply(to: token)
+        XCTAssertEqual(token.text, "******")
+        XCTAssertTrue(token.masked)
+        XCTAssertNil(token.inline)
+    }
+
+    func testTheTokensFollowTheInputsOptionsAndFunction() throws {
+        let field = tokens()
+        show(field)
+        var options = RecordOptions()
+        options.maskAllInputs = false
+        let reader = TreeReader(options: options, ids: IDStore(), pictures: Pictures())
+        let shown = try read(field, with: reader)
+        Privacy(options: options).apply(to: shown)
+        XCTAssertEqual(all(in: shown).map(\.node).filter { $0.type == .text }.map(\.text), ["Plant", "Linen"])
+
+        // The function is asked as for the field's value.
+        options.maskAllInputs = true
+        options.maskInputFn = { text, info in
+            info.kind == .input && info.inputKind == .search && !info.isPassword ? String(text.reversed()) : "?"
+        }
+        let masked = try read(field, with: TreeReader(options: options, ids: IDStore(), pictures: Pictures()))
+        Privacy(options: options).apply(to: masked)
+        XCTAssertEqual(all(in: masked).map(\.node).filter { $0.type == .text }.map(\.text), ["tnalP", "neniL"])
+    }
+
+    func testTheTextOfALabelInsideAFieldIsStillNotRead() throws {
+        let field = UITextField(frame: CGRect(x: 20, y: 100, width: 350, height: 36))
+        field.text = "4111 1111"
+        let inside = UILabel(frame: CGRect(x: 0, y: 0, width: 100, height: 20))
+        inside.text = "4111 1111"
+        field.addSubview(inside)
+        show(field)
+        XCTAssertFalse(all(in: try read(field)).contains { $0.node.type == .text && $0.node.text == "4111 1111" })
+    }
+
+    // MARK: Glass beside a view (Blur, rule 10)
+
+    func testGlassThatUIKitPutsBesideAViewIsOnTheView() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Glass is from iOS 26") }
+        let bar = searchBar(.prominent)
+        show(bar)
+        let field = bar.searchTextField
+        guard let glass = Blur.glassBeside(field) else { throw XCTSkip("This release puts no glass beside the field") }
+        let node = try read(bar)
+        let placed = try XCTUnwrap(all(in: node).first { $0.node.style.backdropBlur == 2 * Blur.glassRadius })
+        XCTAssertEqual(placed.node.style.backgroundColor, Blur.glassTint(dark: false))
+        XCTAssertEqual(placed.node.style.borderRadius, [Blur.corner(of: glass, beside: field)])
+        XCTAssertEqual(placed.frame.size, field.bounds.size)
+    }
+
+    func testTheSelectionOfAScopeBarOnGlassIsALens() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Glass is from iOS 26") }
+        let bar = searchBar(.minimal)
+        bar.scopeButtonTitles = ["All", "Shirts", "Shoes"]
+        bar.showsScopeBar = true
+        bar.frame.size.height = 111
+        show(bar)
+        let node = try read(bar)
+        guard let track = all(in: node).first(where: { $0.node.style.backdropBlur != nil && $0.node.children.count > 3 }) else {
+            throw XCTSkip("This release puts no glass behind the scope bar")
+        }
+        let selection = try XCTUnwrap(track.node.children.first { $0.type == .view && $0.children.isEmpty && $0.frame.width > 1 })
+        XCTAssertEqual(selection.style.backgroundColor, Blur.lensTint(dark: false))
+    }
+
+    func testTheCornersOfGlass() {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+        let glass = UIView(frame: view.bounds)
+        XCTAssertEqual(Blur.corner(of: glass, beside: view), 22)
+        glass.layer.cornerRadius = 10
+        XCTAssertEqual(Blur.corner(of: glass, beside: view), 10)
+        glass.layer.cornerRadius = 40
+        XCTAssertEqual(Blur.corner(of: glass, beside: view), 22)
+    }
+
+    func testGlassBesideAViewThatHoldsGlassIsTheGlassOfThat() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Glass is from iOS 26") }
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        navigation.viewControllers[0].navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .add)
+        navigation.viewControllers[0].navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .edit)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+        window.rootViewController = navigation
+        window.isHidden = false
+        window.layoutIfNeeded()
+        windows.append(window)
+        var views = [navigation.navigationBar as UIView]
+        var holders: [UIView] = []
+        while let view = views.popLast() {
+            views += view.subviews
+            if Blur.glassBeside(view) != nil { holders.append(view) }
+        }
+        // No view of the bar wider than its buttons is glass.
+        XCTAssertFalse(holders.contains { $0.bounds.width > 200 })
+    }
+
+    func testAViewWithNoGlassBesideIt() {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 44))
+        let holder = UIView()
+        holder.addSubview(view)
+        XCTAssertNil(Blur.glassBeside(view))
     }
 }
