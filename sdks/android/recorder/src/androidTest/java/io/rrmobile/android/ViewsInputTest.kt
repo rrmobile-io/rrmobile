@@ -4,10 +4,13 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.text.InputType
 import android.text.method.PasswordTransformationMethod
+import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.NumberPicker
 import android.widget.SearchView
 import android.widget.Spinner
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -222,6 +225,32 @@ class ViewsInputTest : ViewsRecorderTest() {
         settle()
         assertTrue(since(mark).incremental(2).any { it["id"] == id })
         assertReplayMatches("views-typing", unrecorded = setOf(all.tagged("quiet")["id"], all.tagged("word")["id"]))
+    }
+
+    @Test
+    fun theValueSitsWhereTheViewPutsIt() {
+        val text = InputType.TYPE_CLASS_TEXT
+        showView { context ->
+            fun wide(view: EditText) = view.also { it.layoutParams = ViewGroup.LayoutParams(px(200f), ViewGroup.LayoutParams.WRAP_CONTENT) }
+            column(
+                context,
+                wide(editor(context, "start", text, "Start")),
+                wide(editor(context, "middle", text, "Middle")).also { it.gravity = Gravity.CENTER },
+                wide(editor(context, "end", text, "End")).also { it.textAlignment = View.TEXT_ALIGNMENT_VIEW_END },
+                // The value of a number picker is in the middle of its editor.
+                NumberPicker(context).named("picker").also {
+                    it.minValue = 1
+                    it.maxValue = 9
+                    it.value = 4
+                },
+            )
+        }
+        val all = recorded("views-input-align", RecordOptions(maskAllInputs = false))
+        fun side(name: String) = flatten(all.tagged(name)).first { it["type"] == "input" }.style()["textAlign"]
+        assertNull(side("start"))
+        assertEquals("center", side("middle"))
+        assertEquals("right", side("end"))
+        assertEquals("center", side("picker"))
     }
 
     @Test

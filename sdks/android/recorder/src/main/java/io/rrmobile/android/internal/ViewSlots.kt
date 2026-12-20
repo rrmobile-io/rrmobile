@@ -60,8 +60,15 @@ internal object ViewSlots {
     /** The empty view that marks where the content of a scroll view ends (feature spec 007, rule 31). */
     const val SCROLL_END = 167
 
+    /** The shape a Material view cuts what it shows to, and the outline it draws along it (feature spec 007, rule 9). */
+    const val SHAPE = 168
+    const val SHAPE_STROKE = 169
+
+    /** The box a view's clip bounds leave of it (feature spec 007, rule 9). */
+    const val CLIP_BOUNDS = 170
+
     /** The first slot that is free for a part these do not cover. */
-    const val FREE = 168
+    const val FREE = 171
 
     /** How many wireframes a background, a foreground or an image may be. More are left out. */
     const val MOST_LAYERS = 16

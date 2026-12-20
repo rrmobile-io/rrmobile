@@ -4,6 +4,7 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Outline
+import android.graphics.Rect
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
@@ -147,6 +148,14 @@ class ViewsTest : ViewsRecorderTest() {
                     it.elevation = px(6f).toFloat()
                     it.layoutParams = ViewGroup.LayoutParams(px(40f), px(40f))
                 },
+                // Nor has one whose shadow colors are transparent, from Android 9 on.
+                box(context, "unshaded", Color.WHITE).also {
+                    it.elevation = px(6f).toFloat()
+                    if (Build.VERSION.SDK_INT >= 28) {
+                        it.outlineAmbientShadowColor = Color.TRANSPARENT
+                        it.outlineSpotShadowColor = Color.TRANSPARENT
+                    }
+                },
             )
         }
         val all = recorded("views-look")
@@ -165,6 +174,7 @@ class ViewsTest : ViewsRecorderTest() {
         // Two lengths, each rounded to a whole pixel: up to a pixel away, which is 0.4 on a dense screen.
         assertEquals(8f, all.tagged("raised").style().float("elevation"), 0.5f)
         assertNull(all.tagged("bare").style()["elevation"])
+        if (Build.VERSION.SDK_INT >= 28) assertNull(all.tagged("unshaded").style()["elevation"])
     }
 
     @Test
@@ -242,6 +252,37 @@ class ViewsTest : ViewsRecorderTest() {
         assertNull(loose.style()["clip"])
         assertEquals(all.tagged("calm")["id"], all.holderOf(all.tagged("still"))["id"])
         assertEquals(10f, all.tagged("still").float("x"), 0.3f)
+    }
+
+    @Test
+    fun aViewWithClipBoundsShowsOnlyWhatIsInsideThem() {
+        showView { context ->
+            column(
+                context,
+                FrameLayout(context).named("cut").also {
+                    it.layoutParams = ViewGroup.LayoutParams(px(100f), px(60f))
+                    it.setBackgroundColor(Color.YELLOW)
+                    it.addView(box(context, "inside_cut", Color.BLUE, 80f, 40f))
+                    it.clipBounds = Rect(px(10f), px(5f), px(60f), px(45f))
+                },
+            )
+        }
+        val all = recorded("views-clip-bounds")
+        val cut = all.tagged("cut")
+        // Its own background is cut off too, so it is not the view's style.
+        assertNull(cut.style()["backgroundColor"])
+        val holder = children(cut).single()
+        assertEquals(true, holder.style()["clip"])
+        assertEquals(10f, holder.float("x"), 0.3f)
+        assertEquals(5f, holder.float("y"), 0.3f)
+        assertEquals(50f, holder.float("width"), 0.3f)
+        assertEquals(40f, holder.float("height"), 0.3f)
+        val (background, inside) = children(holder)
+        assertEquals("#ffff00", background.style()["backgroundColor"])
+        assertEquals(-10f, background.float("x"), 0.3f)
+        assertEquals("inside_cut", inside["identifier"])
+        assertEquals(-5f, inside.float("y"), 0.3f)
+        assertReplayMatches("views-clip-bounds")
     }
 
     @Test

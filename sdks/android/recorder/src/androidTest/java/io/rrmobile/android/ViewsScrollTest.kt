@@ -17,6 +17,9 @@ import android.widget.TextView
 import androidx.core.widget.NestedScrollView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager.widget.PagerAdapter
+import androidx.viewpager.widget.PagerTitleStrip
+import androidx.viewpager.widget.ViewPager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -227,6 +230,56 @@ class ViewsScrollTest : ViewsRecorderTest() {
         assertEquals(openEnd.float("y") + openEnd.float("height") - 100f, last("open"), 0.5f)
         assertEquals(plainEnd.float("y") + plainEnd.float("height") - 100f, last("plain_open"), 0.5f)
         assertReplayMatches("views-scroll-end")
+    }
+
+    /** Three pages of views, each a text, with their titles. */
+    private class Pages : PagerAdapter() {
+        override fun getCount(): Int = 3
+
+        override fun getPageTitle(position: Int): CharSequence = "Title ${position + 1}"
+
+        override fun isViewFromObject(view: View, page: Any): Boolean = view === page
+
+        override fun instantiateItem(container: ViewGroup, position: Int): Any {
+            val page = TextView(container.context)
+            page.text = "Page ${position + 1}"
+            page.gravity = android.view.Gravity.CENTER
+            container.addView(page)
+            return page
+        }
+
+        override fun destroyItem(container: ViewGroup, position: Int, page: Any) = container.removeView(page as View)
+    }
+
+    @Test
+    fun theFirstPagerHoldsItsPagesAndTitles() {
+        var view: ViewPager? = null
+        showView { context ->
+            column(
+                context,
+                ViewPager(context).named("pager").also {
+                    view = it
+                    it.layoutParams = ViewGroup.LayoutParams(px(300f), px(120f))
+                    val strip = PagerTitleStrip(context)
+                    it.addView(strip, ViewPager.LayoutParams().also { params -> params.height = ViewGroup.LayoutParams.WRAP_CONTENT; params.gravity = android.view.Gravity.TOP })
+                    it.adapter = Pages()
+                },
+            )
+        }
+        // Its drawing order answers only with a page transformer: the pager is read in the order it holds its views.
+        val all = recorded("views-view-pager")
+        val pager = all.tagged("pager")
+        val texts = flatten(pager).texts()
+        assertEquals(listOf("Title 1", "Title 2", "Page 1", "Page 2"), texts)
+        // The next page is a scroll of the pager, and the strip of titles moves with it to stay in place.
+        onUi(view!!) { view!!.setCurrentItem(1, false) }
+        val after = again("views-view-pager-next")
+        val turned = after.tagged("pager")
+        assertEquals(300f, turned.float("scrollX"), 0.5f)
+        val strip = children(turned).first()
+        assertEquals(turned.float("scrollX"), strip.float("x"), 0.5f)
+        assertTrue(flatten(turned).texts().containsAll(listOf("Title 2", "Page 2", "Page 3")))
+        assertReplayMatches("views-view-pager")
     }
 
     @Test

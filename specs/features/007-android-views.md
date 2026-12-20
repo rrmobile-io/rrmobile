@@ -53,13 +53,16 @@ photo.rrImageUrl(product.imageUrl)
 ## What a replay shows
 
 - Layouts, texts with their spans and line breaks, buttons, cards, bars and lists, in the app's colors and shapes.
-- Paragraphs with their indents, alignment and line height, and the dots of bullets and the bars of quotes.
-- Inputs with their kind and their value, masked by default. A password input is always masked.
+- Paragraphs with their indents, alignment and line height, and the dots of bullets and the bars of quotes. Paragraphs in scripts that run in opposite directions each sit on their own side.
+- Inputs with their kind and their value, masked by default, on the side the editor puts it. A password input is always masked.
 - Checkboxes, radio buttons, switches, sliders and progress indicators as controls. Material's slider and progress indicators look as they did on the device, and so do controls whose marks are small icons in one color.
 - Icons that are vector drawables in one color, up to 36 points, in their colors ([Small one-color pictures](/features/005-small-one-color-pictures)), the icons and check marks of Material's chips included.
-- Scroll views that scroll as far as on the device, also when their content shows under a system bar's inset.
+- Scroll views that scroll as far as on the device, also when their content shows under a system bar's inset, and the pages and titles of AndroidX's first `ViewPager`.
+- Material's shaped pictures and carousel items, cut to their rounded corners, and views cut to their clip bounds. A cut corner replays rounded.
+- A shape that a text's own span draws in place of letters, such as a tag behind a word.
 - Dialogs, bottom sheets, menus and popups, each a window of its own.
 - Custom views and charts as their drawing, without text they draw in code.
+- Shadows of raised views, except where the app made the shadow transparent, as Material's search bar does.
 - The label of Material's text field and the title of a collapsing toolbar.
 
 ## Privacy

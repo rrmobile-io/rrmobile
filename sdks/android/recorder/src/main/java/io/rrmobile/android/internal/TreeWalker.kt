@@ -1,5 +1,6 @@
 package io.rrmobile.android.internal
 
+import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Outline
 import android.graphics.Rect
@@ -219,9 +220,10 @@ internal class TreeWalker(
         var leftOut = parts?.leftOut == true
         val background = view.background
         if (background != null && reading.drawable(view, background, false, ViewSlots.BACKGROUND, ViewSlots.MOST_LAYERS, 0f, 0f, 1f, 1f, shown, view.backgroundTintList)) leftOut = true
-        // A plain box that fills the view is the view's own style.
+        // A plain box that fills the view is the view's own style, unless the view cuts itself off.
+        val cut = view.clipBounds
         val first = shown.firstOrNull()
-        if (first != null && first.type == Wireframe.TYPE_VIEW && wireframe.type == Wireframe.TYPE_VIEW && fills(first.box, 0f, 0f, width.toFloat(), height.toFloat())) {
+        if (cut == null && first != null && first.type == Wireframe.TYPE_VIEW && wireframe.type == Wireframe.TYPE_VIEW && fills(first.box, 0f, 0f, width.toFloat(), height.toFloat())) {
             first.style?.let { style(wireframe).putAll(it) }
             shown.removeAt(0)
         }
@@ -253,6 +255,21 @@ internal class TreeWalker(
         parts?.over?.let(shown::addAll)
         val foreground = view.foreground
         if (foreground != null && reading.drawable(view, foreground, false, ViewSlots.FOREGROUND, ViewSlots.MOST_LAYERS, 0f, 0f, 1f, 1f, shown, view.foregroundTintList)) leftOut = true
+
+        if (trait and ViewTraits.SHAPED != 0) shape(view, shown, before, after)
+        // A view with clip bounds draws nothing of itself outside them (rule 9).
+        if (cut != null && shown.isNotEmpty()) {
+            val holder = reading.part(view, ViewSlots.CLIP_BOUNDS, Wireframe.TYPE_VIEW, cut.left.toFloat(), cut.top.toFloat(), cut.right.toFloat(), cut.bottom.toFloat())
+            holder.ownerIdentifier = null
+            style(holder)["clip"] = true
+            for (child in shown) {
+                child.x = round1(child.x - holder.x)
+                child.y = round1(child.y - holder.y)
+                holder.add(child)
+            }
+            shown.clear()
+            shown.add(holder)
+        }
 
         // The drawing was made in the space of the view's content. Where the wireframe moves what
         // it holds by its scroll position, the drawing is put where the view shows it now.
@@ -357,7 +374,9 @@ internal class TreeWalker(
             val radius = outline.radius
             if (rect && radius > 0f && !style.containsKey("borderRadius")) style["borderRadius"] = points(minOf(radius, minOf(outlineRect.width(), outlineRect.height()) / 2f))
         }
-        if (raised > 0f && outline.alpha > 0f) {
+        // A view whose shadow colors are both transparent, as Material's search bar has them, casts no shadow.
+        val casts = Build.VERSION.SDK_INT < 28 || Color.alpha(view.outlineAmbientShadowColor) != 0 || Color.alpha(view.outlineSpotShadowColor) != 0
+        if (raised > 0f && outline.alpha > 0f && casts) {
             // The shadow follows the outline. When that is the box of a layer of the background,
             // such as a button's shape inside its inset, the layer is what is raised.
             var target = wireframe
@@ -507,6 +526,67 @@ internal class TreeWalker(
         if (content == null) holder.add(spacer) else content.add(spacer)
     }
 
+    /**
+     * Cuts what a Material view cuts to its shape (rule 9): a `ShapeableImageView` everything it
+     * shows, inside its padding, and a carousel's `MaskableFrameLayout` its children, numbered
+     * [from] to [to] in [shown], to the mask that moves as the carousel scrolls. The shape is a
+     * `view` with `clip` and the radius of each corner, which holds them; a corner that is cut
+     * rather than rounded is recorded rounded. The outline a `ShapeableImageView` draws along its
+     * shape is a `view` over it, as wide as the outline and centered on the shape's edge.
+     */
+    private fun shape(view: View, shown: MutableList<Wireframe>, from: Int, to: Int) {
+        val box = RectF()
+        val image = view is ImageView
+        var first = from
+        var last = to
+        val corners: FloatArray
+        try {
+            if (image) {
+                box.set(view.paddingLeft.toFloat(), view.paddingTop.toFloat(), (view.width - view.paddingRight).toFloat(), (view.height - view.paddingBottom).toFloat())
+                first = 0
+                last = shown.size
+            } else if (!MaterialShapes.mask(view, box)) {
+                return
+            }
+            if (box.width() <= 0f || box.height() <= 0f) return
+            corners = MaterialShapes.corners(view, box)
+        } catch (_: Throwable) {
+            // A release of Material without these: the view is recorded as before.
+            return
+        }
+        val limit = minOf(box.width(), box.height()) / 2f
+        val radii = corners.map { points(minOf(it, limit)) }
+        val holder = reading.part(view, ViewSlots.SHAPE, Wireframe.TYPE_VIEW, box.left, box.top, box.right, box.bottom)
+        holder.ownerIdentifier = null
+        val style = style(holder)
+        style["clip"] = true
+        if (radii.any { it > 0f }) style["borderRadius"] = if (radii.all { it == radii[0] }) radii[0] else radii
+        for (index in first until last) {
+            val child = shown.removeAt(first)
+            child.x = round1(child.x - holder.x)
+            child.y = round1(child.y - holder.y)
+            holder.add(child)
+        }
+        shown.add(first, holder)
+        if (!image) return
+        val width = try {
+            MaterialShapes.strokeWidth(view)
+        } catch (_: Throwable) {
+            0f
+        }
+        val color = if (width > 0f) MaterialShapes.strokeColor(view) else 0
+        if (width <= 0f || Color.alpha(color) == 0) return
+        val half = width / 2f
+        val stroke = reading.part(view, ViewSlots.SHAPE_STROKE, Wireframe.TYPE_VIEW, box.left - half, box.top - half, box.right + half, box.bottom + half)
+        stroke.ownerIdentifier = null
+        val look = style(stroke)
+        look["borderWidth"] = points(width)
+        look["borderColor"] = PathData.hex(color)
+        val outer = corners.map { points(if (it > 0f) minOf(it, limit) + half else 0f) }
+        if (outer.any { it > 0f }) look["borderRadius"] = if (outer.all { it == outer[0] }) outer[0] else outer
+        shown.add(first + 1, stroke)
+    }
+
     /** True when what [view] holds is cut off at its bounds: by the view around it, or by the window. */
     private fun clipped(view: View): Boolean {
         val parent = view.parent
@@ -518,7 +598,16 @@ internal class TreeWalker(
      * it holds them in: a drawing order of the view's own, and a child that is raised above the
      * ones after it. Null when the two orders are the same.
      */
-    private fun ordered(group: ViewGroup, count: Int): ArrayList<View>? {
+    private fun ordered(group: ViewGroup, count: Int): ArrayList<View>? = try {
+        drawingOrder(group, count)
+    } catch (_: Throwable) {
+        // A view may answer for a drawing order of its own only while it has one turned on, which
+        // only the view itself can tell: AndroidX's ViewPager fails without a page transformer.
+        // Android then draws the children in the order the view holds them.
+        null
+    }
+
+    private fun drawingOrder(group: ViewGroup, count: Int): ArrayList<View>? {
         // Android says which child it draws at each place from Android 10 on.
         val asks = Build.VERSION.SDK_INT >= 29
         var differs = false

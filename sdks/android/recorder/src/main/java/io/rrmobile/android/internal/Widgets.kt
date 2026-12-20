@@ -129,6 +129,8 @@ internal class EditorWidget : Widget {
         input.focused = view.isFocused
         val style = LinkedHashMap<String, Any?>()
         reading.texts.style(view, view.currentTextColor, null, 0, style)
+        // The side the value sits on in the box, as the view's gravity and alignment put it.
+        if (layout != null) textSide(view, layout, 0)?.let { style["textAlign"] = it }
         if (style.isNotEmpty()) input.style = style
 
         // The hint and the drawables beside the text are the input's children, placed in its box.

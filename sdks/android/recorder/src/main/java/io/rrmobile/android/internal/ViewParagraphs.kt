@@ -48,6 +48,28 @@ internal class ViewParagraphs(private val density: Float) {
     }
 
     /**
+     * True when two of the paragraphs in the first [lines] lines of [layout] sit on different
+     * sides, as a paragraph in a script of the other direction does.
+     */
+    fun sides(view: TextView, layout: Layout, text: CharSequence, lines: Int): Boolean {
+        if (lines < 2) return false
+        var first: String? = null
+        var seen = false
+        for (line in 0 until lines) {
+            val from = layout.getLineStart(line)
+            if (from != 0 && text[from - 1] != '\n') continue
+            val side = textSide(view, layout, line) ?: "left"
+            if (!seen) {
+                first = side
+                seen = true
+            } else if (side != first) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /**
      * Turns [whole], the text [view] shows read as one text, into the paragraphs of that text.
      * The first [lines] lines of [layout] are shown, and [start] moves an offset into [text], the
      * text the layout laid out, to the text that is recorded. A text of one paragraph that fills

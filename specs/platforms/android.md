@@ -210,16 +210,18 @@ Views are the toolkit of XML layouts: the platform's widgets, AppCompat and Mate
 
 #### One tree
 
-1. Every window is recorded from its root view. Each view becomes wireframes by the rules below, and the views inside it become their children, in the order the view draws them. A drawing order of the view's own is read on Android 10 and newer.
+1. Every window is recorded from its root view. Each view becomes wireframes by the rules below, and the views inside it become their children, in the order the view draws them. A drawing order of the view's own is read on Android 10 and newer. A view that fails when asked for it, such as AndroidX's `ViewPager` with no page transformer, has none, and its children are in the order it holds them.
 2. A Compose tree inside a view (`ComposeView`) is recorded in its place by the Compose rules, and an Android view inside Compose (`AndroidView`) by these. An `id` is unique across both.
 3. A marker or selector on a view holds for a Compose tree inside it, and one on a composable for an Android view inside it.
 4. A view that is `INVISIBLE` or `GONE`, fully transparent or without size is left out with everything inside it. Views that show nothing are left out as in Compose ([Views that show nothing](#views-that-show-nothing)); a view with an identifier is always recorded.
 
 #### Boxes of a view
 
-1. A view's box is its bounds, moved by `translationX` and `translationY`. Its turn and scale are a [`transform`](/format/wireframes#rotation-and-scale) around its pivot, its `alpha` is `opacity`, and `elevation` plus `translationZ` is `elevation` when the view's outline casts a shadow.
+1. A view's box is its bounds, moved by `translationX` and `translationY`. Its turn and scale are a [`transform`](/format/wireframes#rotation-and-scale) around its pivot, its `alpha` is `opacity`, and `elevation` plus `translationZ` is `elevation` when the view's outline casts a shadow. A view whose ambient and spot shadow colors are both transparent casts none, from Android 9 on.
 2. A view that shows one thing only, and has no style of its own, is that thing: a text, an image, a styled `view`. Otherwise it is a `view` that holds what it shows, from back to front: its background, what it draws in code, its content and children, its foreground. The view's identifier is on that `view`.
 3. A view that clips to its outline has `clip` and the outline's corner radius. A view whose children reach outside it while it clips them has `clip`. A view that clips its children to its padding while they reach into the padding holds them in a `view` of the padding box with `clip`; a scrolling view or list with such padding always has that box, and the box is what scrolls.
+4. A view with clip bounds holds everything it shows in a `view` of those bounds with `clip`.
+5. Material's `ShapeableImageView` holds what it shows in a `view` of its padding box, and the carousel's `MaskableFrameLayout` its children in a `view` of its mask, with `clip` and the radius of each corner of the shape; a cut corner is recorded rounded. The outline a `ShapeableImageView` draws along its shape is a `view` with a border over it.
 
 #### Drawables
 
@@ -240,10 +242,10 @@ A background, a foreground, a compound drawable of a text and the parts of a con
 1. A `TextView` is a text in the box its letters were laid out in. `text` is the text as shown, after a transformation such as all caps and with the ellipsis the device put in. `lineBreaks` are where the device began each line. A text has `clip` only when its letters reach outside the room inside the view's padding, or it has more lines than the room shows.
 2. Its style is the color, size, weight, slant, family, alignment, line height, letter spacing, underline, strike-through and shadow the view draws with. Letters that a linear or radial gradient shader on the view's paint fills are `colorGradient`, where Android lets the shader be read ([Gradients of a shader](#gradients-of-a-shader)).
 3. Spans come from the text's character styles (`CharacterStyle`), whatever their class: the text is cut where they change, and each piece that differs from the whole is a span with what differs. A piece under a `ClickableSpan` has `link`. A piece whose style gives the paint a gradient shader has the gradient's first color.
-4. A span that draws in place of letters (`ReplacementSpan`, such as `ImageSpan`) is an [inline box](/format/wireframes#inline-content).
+4. A span that draws in place of letters (`ReplacementSpan`, such as `ImageSpan`) is an [inline box](/format/wireframes#inline-content). An `ImageSpan` holds its drawable; any other span holds what its drawing code draws, as a drawing, without the letters it draws.
 5. Compound drawables are recorded where the view draws them. A hint that shows because the text is empty is a text in the hint's color.
 6. A `CheckedTextView` is a text, not a control. Its check mark is an image over the text, where the view draws it: at its end, inside the padding, placed up and down by its gravity. The platform's marks are small vector drawables in one color, recorded with their PNG, and checking a row is a UI change with the new mark.
-7. A text with a paragraph style that places, aligns or spaces its lines (a `LeadingMarginSpan` such as `BulletSpan`, `QuoteSpan` or `LeadingMarginSpan.Standard`, an `AlignmentSpan` or a `LineHeightSpan`) is a `view` in the box of its letters that holds a text for each paragraph, where the layout put its lines, with its own alignment and line height. A paragraph whose first lines start at another place than the rest is two texts. The dot of a `BulletSpan` and the stripe of a `QuoteSpan` are `view`s in their color, where Android draws them. A margin span of any other class takes its room, and what it draws is not recorded. Every paragraph is masked as the whole text would be.
+7. A text with a paragraph style that places, aligns or spaces its lines (a `LeadingMarginSpan` such as `BulletSpan`, `QuoteSpan` or `LeadingMarginSpan.Standard`, an `AlignmentSpan` or a `LineHeightSpan`) is a `view` in the box of its letters that holds a text for each paragraph, where the layout put its lines, with its own alignment and line height. A paragraph whose first lines start at another place than the rest is two texts. The dot of a `BulletSpan` and the stripe of a `QuoteSpan` are `view`s in their color, where Android draws them. A margin span of any other class takes its room, and what it draws is not recorded. Every paragraph is masked as the whole text would be. A text whose paragraphs sit on different sides with no such span, as paragraphs in opposite directions do when the alignment follows them, is recorded the same way.
 
 #### Gradients of a shader
 
@@ -271,6 +273,7 @@ An `EditText` or a subclass is an `input`, in the box its letters are typed in. 
 1. An editor with a password input type (text, web, visible or number password) or a password transformation is a [password input](/api/privacy#password-inputs), whatever the table says. It stays one while the user makes it visible, and for as long as the view lives.
 2. An `EditText` written in XML with no input type takes several lines on Android, so it is a `textarea`.
 3. A `Spinner` is an `input` of kind `select` whose value is the text of the item it shows.
+4. An input has the `textAlign` of the side the editor puts its first line on, so a centered editor, such as the one in a `NumberPicker`, has its value centered.
 
 #### Controls of a view
 

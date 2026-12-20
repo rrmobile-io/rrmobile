@@ -314,6 +314,37 @@ class ViewsTextTest : ViewsRecorderTest() {
         assertEquals(4, (inBoxes + all.map { it["id"] }).toSet().size - all.size)
     }
 
+    /** A span that draws a rounded tag in place of its letters, and the letters on it. */
+    private class Tag(private val color: Int) : ReplacementSpan() {
+        override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int = Math.round(paint.measureText(text, start, end)) + 20
+
+        override fun draw(canvas: Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) {
+            val width = paint.measureText(text, start, end) + 20
+            val fill = Paint(paint).also { it.color = color }
+            canvas.drawRoundRect(x, top.toFloat(), x + width, bottom.toFloat(), 8f, 8f, fill)
+            canvas.drawText(text!!, start, end, x + 10, y.toFloat(), paint)
+        }
+    }
+
+    @Test
+    fun whatASpanDrawsInPlaceOfLetters() {
+        showView { context ->
+            val spanned = SpannableString("Sneakers NEW in stock")
+            spanned.setSpan(Tag(Color.RED), 9, 12, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            column(context, text(context, "tagged", spanned))
+        }
+        val all = recorded("views-inline-drawn")
+        val box = (all.tagged("tagged")["inline"] as List<*>).single() as Map<*, *>
+        // The span's box holds what it draws, as a drawing in the box; the letters it draws are left out.
+        val drawing = (box["children"] as List<*>).single() as Map<*, *>
+        assertEquals("image", drawing["type"])
+        assertEquals(0f, drawing.float("x"), 0.01f)
+        assertEquals((box["width"] as Number).toFloat(), drawing.float("width"), 0.01f)
+        val paths = ((drawing["vector"] as Map<*, *>)["children"] as List<*>).map { it as Map<*, *> }
+        assertEquals(listOf("#ff0000"), paths.map { it["fill"] })
+        assertReplayMatches("views-inline-drawn")
+    }
+
     @Test
     fun drawablesBesideTheTextAndTheHint() {
         showView { context ->

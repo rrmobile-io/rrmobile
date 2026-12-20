@@ -279,6 +279,31 @@ class ViewsParagraphTest : ViewsRecorderTest() {
     }
 
     @Test
+    fun eachParagraphInTheDirectionOfItsScript() {
+        val mixed = "Free returns within 30 days.\n\nמשלוח חינם בהזמנות מעל 80.\n\nNew drops every Friday."
+        showView { context ->
+            column(
+                context,
+                block(context, "scripts", mixed).also {
+                    it.textAlignment = View.TEXT_ALIGNMENT_GRAVITY
+                    it.textDirection = View.TEXT_DIRECTION_FIRST_STRONG
+                },
+                block(context, "one_side", "First paragraph.\n\nSecond paragraph."),
+            )
+        }
+        val all = recorded("views-paragraph-scripts")
+        // Each paragraph is a text on the side its script starts at.
+        val holder = all.tagged("scripts")
+        assertEquals("view", holder["type"])
+        val texts = children(holder)
+        assertEquals(listOf("Free returns within 30 days.", "משלוח חינם בהזמנות מעל 80.", "New drops every Friday."), texts.map { it["text"] })
+        assertEquals(listOf(null, "right", null), texts.map { it.style()["textAlign"] })
+        // Paragraphs that all sit on one side stay one text.
+        assertEquals("text", all.tagged("one_side")["type"])
+        assertEquals("First paragraph.\n\nSecond paragraph.", all.tagged("one_side")["text"])
+    }
+
+    @Test
     fun rightToLeft() {
         var shown: TextView? = null
         val hebrew = "פסקה ראשונה\nפסקה שנייה במירכאות"

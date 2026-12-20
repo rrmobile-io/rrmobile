@@ -302,6 +302,7 @@ internal class ViewTraits {
                 name == "com.google.android.material.progressindicator.BaseProgressIndicator" -> traits = traits or INDICATOR
                 name == "com.google.android.material.textfield.TextInputLayout" -> traits = traits or TEXT_FIELD
                 name == "com.google.android.material.appbar.CollapsingToolbarLayout" -> traits = traits or COLLAPSING
+                name == "com.google.android.material.imageview.ShapeableImageView" || name == "com.google.android.material.carousel.MaskableFrameLayout" -> traits = traits or SHAPED
             }
             current = current.superclass
         }
@@ -351,6 +352,9 @@ internal class ViewTraits {
 
         /** Any of Material's sliders, a `RangeSlider` included: an input whatever it is recorded as. */
         const val ANY_SLIDER = 262144
+
+        /** A Material view that cuts what it shows to its shape: `ShapeableImageView` and the carousel's `MaskableFrameLayout` (rule 9). */
+        const val SHAPED = 524288
     }
 }
 

@@ -1,15 +1,22 @@
 package io.rrmobile.android
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.view.View
+import android.widget.FrameLayout
 import android.view.ViewGroup
 import androidx.appcompat.widget.Toolbar
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
+import com.google.android.material.carousel.MaskableFrameLayout
+import com.google.android.material.imageview.ShapeableImageView
+import com.google.android.material.shape.CornerFamily
+import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import org.junit.Assert.assertEquals
@@ -40,6 +47,60 @@ class ViewsMaterialTest : ViewsRecorderTest() {
     private fun List<Map<*, *>>.label(name: String): Map<*, *> = children(tagged(name)).single { it["type"] == "text" }
 
     private fun Map<*, *>.fontSize(): Float = (style()["fontSize"] as? Number)?.toFloat() ?: 14f
+
+    @Test
+    fun aShapedViewCutsWhatItShowsToItsShape() {
+        showView { context ->
+            fun corners(dp: Float) = ShapeAppearanceModel.builder().setAllCorners(CornerFamily.ROUNDED, px(dp).toFloat()).build()
+            column(
+                context,
+                // A picture cut to rounded corners, with an outline along them inside its padding.
+                ShapeableImageView(context).named("rounded").also {
+                    it.layoutParams = ViewGroup.LayoutParams(px(80f), px(60f))
+                    it.setImageDrawable(ColorDrawable(Color.BLUE))
+                    it.scaleType = android.widget.ImageView.ScaleType.FIT_XY
+                    it.shapeAppearanceModel = corners(12f)
+                    it.setPadding(px(2f), px(2f), px(2f), px(2f))
+                    it.strokeWidth = px(4f).toFloat()
+                    it.strokeColor = ColorStateList.valueOf(Color.RED)
+                },
+                // A carousel's item cuts its children to its mask.
+                MaskableFrameLayout(context).named("item").also {
+                    it.layoutParams = ViewGroup.LayoutParams(px(120f), px(80f))
+                    it.shapeAppearanceModel = corners(16f)
+                    it.addView(box(context, "inside", Color.GREEN, 120f, 80f))
+                    it.setMaskRectF(RectF(px(20f).toFloat(), 0f, px(100f).toFloat(), px(80f).toFloat()))
+                },
+            )
+        }
+        val all = recorded("views-material-shapes")
+        fun Map<*, *>.styled(key: String) = (style()[key] as Number).toFloat()
+        // Each length as the views have it, in whole pixels, in points.
+        fun pt(dp: Float) = px(dp) / density
+        val rounded = all.tagged("rounded")
+        val (shape, outline) = children(rounded)
+        assertEquals(true, shape.style()["clip"])
+        assertEquals(pt(12f), shape.styled("borderRadius"), 0.1f)
+        assertEquals(pt(2f), shape.float("x"), 0.1f)
+        assertEquals(pt(80f) - 2 * pt(2f), shape.float("width"), 0.1f)
+        // The picture, a plain color here, is inside the shape.
+        assertEquals("#0000ff", children(shape).single().style()["backgroundColor"])
+        // The outline is centered on the shape's edge.
+        assertEquals(pt(4f), outline.styled("borderWidth"), 0.1f)
+        assertEquals("#ff0000", outline.style()["borderColor"])
+        assertEquals(pt(2f) - pt(4f) / 2, outline.float("x"), 0.1f)
+        assertEquals(pt(80f) - 2 * pt(2f) + pt(4f), outline.float("width"), 0.1f)
+        assertEquals(pt(12f) + pt(4f) / 2, outline.styled("borderRadius"), 0.1f)
+
+        val mask = children(all.tagged("item")).single()
+        assertEquals(true, mask.style()["clip"])
+        assertEquals(pt(20f), mask.float("x"), 0.1f)
+        assertEquals(pt(100f) - pt(20f), mask.float("width"), 0.1f)
+        assertEquals(pt(16f), mask.styled("borderRadius"), 0.1f)
+        // The child keeps its place on the screen: it moves left in the mask by as much as the mask moved right.
+        assertEquals(-pt(20f), children(mask).single().float("x"), 0.1f)
+        assertReplayMatches("views-material-shapes")
+    }
 
     @Test
     fun theLabelOfATextField() {

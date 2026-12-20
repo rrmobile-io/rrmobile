@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import android.os.Build
 import android.text.Layout
 import android.text.Spanned
+import android.text.SpannedString
 import android.text.TextPaint
 import android.text.style.CharacterStyle
 import android.text.style.ClickableSpan
@@ -93,8 +94,13 @@ internal class ViewTextReader(private val density: Float) {
             if (replaced != null && boxes != null) wireframe.inline = inline(view, layout, source, replaced, boxes, reading)
         }
         if (style.isNotEmpty()) wireframe.style = style
-        // A text with paragraph styles is recorded paragraph by paragraph (rule 17).
-        if (source is Spanned && paragraphs.styled(source, end)) paragraphs.split(view, layout, source, lines, offsets::start, wireframe, reading, gradient)
+        // A text with paragraph styles is recorded paragraph by paragraph (rule 17), and so is a
+        // text whose paragraphs sit on different sides, as each paragraph in the direction of its
+        // own script does.
+        val spanned = source as? Spanned
+        if ((spanned != null && paragraphs.styled(spanned, end)) || paragraphs.sides(view, layout, source, lines)) {
+            paragraphs.split(view, layout, spanned ?: SpannedString(source), lines, offsets::start, wireframe, reading, gradient)
+        }
         return true
     }
 
@@ -184,13 +190,49 @@ internal class ViewTextReader(private val density: Float) {
                     else -> null
                 }
             }
+            var baseline = -metrics.ascent
             if (height <= 0) {
                 val line = layout.getLineForOffset(item.from)
                 height = layout.getLineBottom(line) - layout.getLineTop(line)
+                baseline = layout.getLineBaseline(line) - layout.getLineTop(line)
+            }
+            // Any other span draws in code, which is run as a view's drawing code is (rule 18).
+            if (span !is DynamicDrawableSpan && width > 0 && height > 0 && slot < ViewSlots.INLINE + ViewSlots.MOST_INLINE) {
+                drawn(view, span, text, item.from, item.to, width, height, baseline, slot, reading)?.let {
+                    children = listOf(it)
+                    slot++
+                }
             }
             list.add(InlineBox(boxes.start(item.shownFrom), points(width.toFloat()), points(height.toFloat()), align, children))
         }
         return list
+    }
+
+    /** The canvas a span's drawing code is run into, made the first time one is. */
+    private var spanCanvas: RecordingCanvas? = null
+
+    /**
+     * What [span] draws in its box, [width] by [height] pixels with the baseline [baseline]
+     * pixels below its top, as a drawing in the box, or null when it draws no shape. Letters it
+     * draws are left out, as in any drawing made in code. The span draws with a copy of the
+     * view's paint.
+     */
+    private fun drawn(view: TextView, span: ReplacementSpan, text: Spanned, from: Int, to: Int, width: Int, height: Int, baseline: Int, slot: Int, reading: ViewReading): Wireframe? {
+        val canvas = spanCanvas ?: RecordingCanvas(PlatformPaths).also { spanCanvas = it }
+        canvas.reset(density, width, height, tints = true, ofView = true)
+        work.set(view.paint)
+        try {
+            span.draw(canvas, text, from, to, 0f, 0, baseline, height, work)
+        } catch (_: Throwable) {
+            // An app's own span that fails draws nothing.
+            return null
+        }
+        val vector = canvas.result().behind ?: return null
+        val part = Wireframe(reading.ids.part(view, slot), Wireframe.TYPE_IMAGE, 0f, 0f, points(width.toFloat()), points(height.toFloat()))
+        part.put("vector", vector)
+        part.drawn = true
+        part.ownerIdentifier = reading.identifier
+        return part
     }
 
     /** What the drawable of a span shows, read once for each span: some spans load their picture every time they are asked for it. */

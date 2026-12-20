@@ -2,17 +2,21 @@ package io.rrmobile.android.internal
 
 import android.annotation.SuppressLint
 import android.graphics.Canvas
+import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.EditText
 import androidx.appcompat.widget.SwitchCompat
 import androidx.appcompat.widget.Toolbar
 import com.google.android.material.appbar.CollapsingToolbarLayout
+import com.google.android.material.carousel.MaskableFrameLayout
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
+import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.internal.CollapsingTextHelper
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.shape.Shapeable
 import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputLayout
 
@@ -89,6 +93,36 @@ internal object MaterialChips {
             val left = if (rtl) bounds.left + end else bounds.right - end - size
             out.add(Inside(icon, left, middle - size / 2f))
         }
+    }
+}
+
+/** Material's views that cut what they show to a shape: `ShapeableImageView` and the carousel's `MaskableFrameLayout`. */
+internal object MaterialShapes {
+    /** The radius of each corner of [view]'s shape over [box], in pixels: top left, top right, bottom right, bottom left. */
+    fun corners(view: View, box: RectF): FloatArray {
+        val model = (view as Shapeable).shapeAppearanceModel
+        return floatArrayOf(
+            model.topLeftCornerSize.getCornerSize(box),
+            model.topRightCornerSize.getCornerSize(box),
+            model.bottomRightCornerSize.getCornerSize(box),
+            model.bottomLeftCornerSize.getCornerSize(box),
+        )
+    }
+
+    /** Puts the mask a carousel's item cuts its children to into [out], in the item's own box. False for any other view. */
+    fun mask(view: View, out: RectF): Boolean {
+        if (view !is MaskableFrameLayout) return false
+        out.set(view.maskRectF)
+        return true
+    }
+
+    /** The width in pixels of the outline a `ShapeableImageView` draws along its shape, or 0. */
+    fun strokeWidth(view: View): Float = (view as? ShapeableImageView)?.strokeWidth ?: 0f
+
+    /** The color of that outline in the view's state, or 0 for none. */
+    fun strokeColor(view: View): Int {
+        val colors = (view as? ShapeableImageView)?.strokeColor ?: return 0
+        return colors.getColorForState(view.drawableState, colors.defaultColor)
     }
 }
 
