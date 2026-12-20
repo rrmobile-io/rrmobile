@@ -554,6 +554,18 @@ describe('wireframe types', () => {
     expect(one({ id: 2, type: 'image', ...box, src: 'file:///a.png' }).tagName).toBe('div')
   })
 
+  it('image: a URL that does not load shows an empty image box, not the browser\'s broken picture', () => {
+    // The browser draws an <img>'s ::before only when its picture did not load.
+    const rule = /img\.rrm-image::before \{([^}]*)\}/.exec(styleSheet)?.[1] ?? ''
+    expect(rule).toContain('content: ""')
+    expect(rule).toContain('width: 100%; height: 100%')
+    // Opaque, so the browser's sign does not show through, with the cross of an empty image box.
+    expect(rule).toMatch(/background-color: #[0-9a-f]{6};/)
+    expect(rule).toContain('linear-gradient(to top right')
+    // An image box with no URL is a <div>, whose ::before would always be drawn.
+    expect(styleSheet).not.toMatch(/(^|[\s,}])\.rrm-image::before/)
+  })
+
   it('image: a PNG data URL of Base64 letters is drawn, any other data URL is not', () => {
     const png = 'data:image/png;base64,iVBORw0KGgo+/AAA=='
     expect(one({ id: 2, type: 'image', ...box, src: png, fit: 'fill' })).toMatchObject({ tagName: 'img', attributes: { src: png } })
