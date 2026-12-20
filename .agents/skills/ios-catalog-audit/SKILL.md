@@ -13,9 +13,9 @@ Read `AGENTS.md` at the repo root first if you have not already.
 
 ## Step 1: Get ready
 
-1. Boot one iPhone simulator and note its UDID (`xcrun simctl list devices booted`). The script opens the app on each row with the app's `-startRoute` argument. It taps nothing and types nothing.
+1. Boot one or more iPhone simulators of the same model and iOS version, and note their UDIDs (`xcrun simctl list devices booted`). Three take about a third of the time one takes. Their preferred languages and region must be the same: a second language such as Arabic makes every line of text taller, and the pairs of one simulator then differ from those of another. Compare `xcrun simctl spawn <udid> defaults read -g AppleLanguages` on each. Use only simulators the owner has agreed to; ask before you create one or change its settings. The script opens the app on each row with the app's `-startRoute` argument. It taps nothing and types nothing.
 2. Start the collector service, and leave it running: `pnpm --filter collector-service dev`. It listens at `http://localhost:4100`. The script uses its rrweb player, so `pnpm install` must have run.
-3. Build the app from this checkout and install it on the simulator. `apps/ios/README.md` has the build command. Build with a `-derivedDataPath` of your own, then install the app it built:
+3. Build the app from this checkout and install the same build on every simulator. `apps/ios/README.md` has the build command. Build with a `-derivedDataPath` of your own, then install the app it built on each:
 
    ```
    xcrun simctl install <udid> <derivedDataPath>/Build/Products/Debug-iphonesimulator/RRMobileDemo.app
@@ -31,24 +31,25 @@ Read `AGENTS.md` at the repo root first if you have not already.
 From the repo root:
 
 ```
-node .agents/skills/ios-catalog-audit/scripts/capture.mjs --device <udid> --conditions light,dark,rtl --out <folder>
+node .agents/skills/ios-catalog-audit/scripts/capture.mjs --devices <udid>,<udid>,<udid> --conditions light,dark,rtl --out <folder>
 ```
 
 The script needs Node 22 or newer, and nothing else. `--help` lists its options. The useful ones:
 
+- `--devices` takes the simulators, which share the captures: each takes the next one, whatever its condition. The app opens on one simulator at a time, until its recording has begun, so every recording belongs to the capture that waits for it. `--device` takes a single one.
 - `--sides swiftui,uikit`, `--sections TXT,INP` and `--rows TXT-12,INP-U01` narrow the run. A row named in `--rows` brings the screens it opens with it.
 - `--conditions light,dark,rtl`: light is the light theme, dark the dark theme, rtl right-to-left layout in the light theme.
 - `--list` prints what would be captured and stops. Run it first.
 - `--out` is the folder for the captures. Keep it outside this repo, for example in the system's temp folder, which is where the script makes one when you leave `--out` out. Running again with the same folder carries on where it stopped; `--again` captures again what it holds.
 
-A full run is about 1,460 captures and takes about two hours, so run it in the background. While it runs, the simulator is busy. Do not use it for anything else.
+A full run is about 1,460 captures. It takes about two hours on one simulator and under an hour on three, so run it in the background. While it runs, the simulators are busy. Do not use them for anything else. Make one run at a time against a collector: a second run could take the first one's recordings.
 
 For each capture the script:
 
 1. opens the app on the row, in the condition, and finds the recording that the app's start made;
 2. waits until the recording settles: no new event for 1.5 seconds, or 10 seconds at most;
 3. takes a screenshot of the simulator (`<row>.phone.png`);
-4. draws the recording's last frame with the rrweb player the collector uses, at the size of the phone's screen, and takes a screenshot of it (`<row>.replay.png`);
+4. converts the recording with the converter in this checkout, so a run audits that converter and not the collector's, then draws its last frame with the rrweb player the collector uses, at the size of the phone's screen, and takes a screenshot of it (`<row>.replay.png`);
 5. puts the two side by side with what differs marked (`<row>.pair.png`).
 
 A pair shows the phone, the replay, and the phone again with red squares where the average color of an 8-point square differs between the two. The status bar is not counted: the replay has none. The percentage in the pair's title is the share of squares that differ. It orders the review and proves nothing by itself: text drawn in the browser's fonts differs a little everywhere, while a wrong icon may differ by less than one percent.
@@ -110,7 +111,7 @@ One issue per cause. When the same difference shows on several rows or in severa
 
 ## Step 4: Write the list
 
-Write the list in the folder the project owner keeps audit results in, outside this repo. If you do not know which folder that is, ask. Never put the list in this repo: `AGENTS.md` keeps task lists out of it. Name it `ios-catalog-audit-<date>.md`, with the date as `YYYY-MM-DD`.
+Write the list in the folder the project owner keeps audit results in, outside this repo. If you do not know which folder that is, ask. Never put the list in this repo: `AGENTS.md` keeps task lists out of it. Name it `ios-catalog-audit-<date>.md`, with the date as `YYYY-MM-DD`. A second list on the same day ends in `-2`, a third in `-3`, so that each list stays as it was written.
 
 Compare it with the latest earlier list in the same folder, if there is one:
 
@@ -124,7 +125,7 @@ Use this form:
 # iOS catalog audit, <date>
 
 - Commit: <commit>, <clean or with changes>
-- Device: <device>, iOS <version>
+- Devices: <model>, iOS <version>, on <n> simulators
 - Conditions: <conditions>
 - Captured: <n> of <m> on the SwiftUI side, <n> of <m> on the UIKit side
 - Compared with: <earlier list>, or none

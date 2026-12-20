@@ -13,10 +13,12 @@
 // Nothing else.
 //
 // Usage, from the repo root:
-//   node .agents/skills/ios-catalog-audit/scripts/capture.mjs --device <udid> [options]
+//   node .agents/skills/ios-catalog-audit/scripts/capture.mjs --devices <udid>,<udid> [options]
 //
 // Options:
-//   --device <udid>         the simulator; "booted" when only one is booted (default)
+//   --devices <udid>,...    the simulators, which share the captures: each takes the next one. The
+//                           app opens on one at a time, until its recording has begun
+//   --device <udid>         one simulator; "booted" when only one is booted (default)
 //   --sides swiftui,uikit   which side of the app (default both)
 //   --sections TXT,INP      which catalog sections (default all)
 //   --rows TXT-12,INP-U01   only these rows and the screens they open
@@ -34,16 +36,17 @@ import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const APP = join(ROOT, 'apps/ios/App')
 const BUNDLE_ID = 'io.rrmobile.demo'
 /** The rrweb player the collector service replays recordings with. */
 const PLAYER = join(ROOT, 'apps/collector-service/node_modules/rrweb-player/dist')
+// Each condition sets every argument, so a simulator carries nothing over from its last capture.
 const CONDITIONS = {
-  light: ['-theme', 'light'],
-  dark: ['-theme', 'dark'],
+  light: ['-theme', 'light', '-rtl', 'NO'],
+  dark: ['-theme', 'dark', '-rtl', 'NO'],
   rtl: ['-theme', 'light', '-rtl', 'YES'],
 }
 /** How long a screen may keep changing before it is captured as it is, in milliseconds. */
@@ -58,7 +61,7 @@ const THRESHOLD = 28
 // MARK: Arguments
 
 function parseArgs(argv) {
-  const args = { device: 'booted', sides: ['swiftui', 'uikit'], conditions: ['light'], screens: true }
+  const args = { sides: ['swiftui', 'uikit'], conditions: ['light'], screens: true }
   for (let i = 0; i < argv.length; i++) {
     const key = argv[i]
     const value = () => {
@@ -67,7 +70,8 @@ function parseArgs(argv) {
       return next
     }
     const list = () => value().split(',').map((part) => part.trim()).filter(Boolean)
-    if (key === '--device') args.device = value()
+    if (key === '--device') args.devices = [value()]
+    else if (key === '--devices') args.devices = list()
     else if (key === '--sides') args.sides = list()
     else if (key === '--sections') args.sections = list().map((code) => code.toUpperCase())
     else if (key === '--rows') args.rows = list().map((row) => row.toUpperCase())
@@ -86,6 +90,7 @@ function parseArgs(argv) {
   }
   for (const side of args.sides) if (side !== 'swiftui' && side !== 'uikit') fail(`--sides takes swiftui and uikit, not ${side}.`)
   for (const condition of args.conditions) if (!CONDITIONS[condition]) fail(`--conditions takes light, dark and rtl, not ${condition}.`)
+  args.devices ??= ['booted']
   args.collector ??= 'http://localhost:4100'
   args.chrome ??= process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
   return args
@@ -175,22 +180,47 @@ async function getJSON(url) {
   }
 }
 
-/** Opens the app on a route and waits for its recording to settle. */
-async function openApp(args, capture) {
-  const started = Date.now()
-  simctl('launch', '--terminate-running-process', args.device, BUNDLE_ID, '-startRoute', capture.route, ...CONDITIONS[capture.condition])
-  let recording
-  while (!recording && Date.now() - started < SETTLE_LIMIT) {
-    await sleep(400)
-    const all = await getJSON(`${args.collector}/api/recordings`)
-    // Another app, such as one on an Android emulator, may send to the same collector.
-    const screen = `${capture.side === 'uikit' ? 'uikit/' : ''}catalog/`
-    recording = all.find(
-      (one) => one.createdAt >= started - 500 && one.rrmobile?.platform === 'ios' && one.screens.some((name) => name.startsWith(screen)),
-    )
-  }
+/**
+ * The app opens on one simulator at a time, and the next waits until that launch's recording has
+ * begun. A new recording then belongs to the launch that waits for it, whichever simulator it is on.
+ */
+let opening = Promise.resolve()
+function oneAtATime(task) {
+  const run = opening.then(task)
+  opening = run.catch(() => {})
+  return run
+}
+
+/** The recordings that a capture has taken. */
+const claimed = new Set()
+
+/** Opens the app on a route on a simulator, and waits for its recording to settle. */
+async function openApp(args, device, capture) {
+  let started = Date.now()
+  // Another app, such as one on an Android emulator, may send to the same collector.
+  const screen = `${capture.side === 'uikit' ? 'uikit/' : ''}catalog/`
+  let recording = await oneAtATime(async () => {
+    started = Date.now()
+    simctl('launch', '--terminate-running-process', device, BUNDLE_ID, '-startRoute', capture.route, ...CONDITIONS[capture.condition])
+    while (Date.now() - started < SETTLE_LIMIT) {
+      await sleep(250)
+      const all = await getJSON(`${args.collector}/api/recordings`)
+      const found = all.find(
+        (one) =>
+          !claimed.has(one.id) &&
+          one.createdAt >= started - 500 &&
+          one.rrmobile?.platform === 'ios' &&
+          one.screens.some((name) => name.startsWith(screen)),
+      )
+      if (found) {
+        claimed.add(found.id)
+        return found
+      }
+    }
+    return null
+  })
   if (!recording) return { recording: null, settled: false }
-  // Settled: no new event for 1.5 seconds, at least 2.5 seconds after the recording began.
+  // Settled: no new event for 1.5 seconds, at least 2.5 seconds after the app opened.
   let count = -1
   let still = Date.now()
   while (Date.now() - started < SETTLE_LIMIT) {
@@ -204,6 +234,24 @@ async function openApp(args, capture) {
     }
   }
   return { recording, settled: false }
+}
+
+/**
+ * Converts a recording's events with the converter in this checkout, as the collector converts them
+ * with its own: the uploader's own events are left out. A run audits the converter it is run from.
+ */
+let converter
+async function convert(events) {
+  converter ??= await import(pathToFileURL(join(ROOT, 'sdks/converter/src/index.ts')).href)
+  let warnings = 0
+  const own = (event) => event.type === 5 && ['recording-meta', 'pageview-meta'].includes(event.data?.tag)
+  try {
+    const instance = new converter.Converter({ onWarning: () => warnings++ })
+    return { events: instance.convertAll(events.filter((event) => !own(event))), warnings, refused: null }
+  } catch (error) {
+    if (error instanceof converter.ConverterError) return { events: null, warnings, refused: error.message }
+    throw error
+  }
 }
 
 /** The size of the screen the recording was made on, in points, as numbers. */
@@ -290,12 +338,13 @@ class Chrome {
  * says what the converter made of the recording.
  */
 async function replayShot(chrome, args, recording, widthPx, file) {
-  const response = await fetch(`${args.collector}/api/recordings/${recording.id}/events?format=rrweb`)
-  if (response.status === 422) return { refused: (await response.json()).error ?? 'refused', warnings: 0, file: null }
-  if (!response.ok) throw new Error(`The collector answered ${response.status} for the recording's rrweb events.`)
-  const warnings = Number(response.headers.get('X-Converter-Warnings') ?? 0)
-  // Parsed here and written again, so that only JSON reaches the page's script.
-  const events = JSON.stringify(await response.json())
+  const response = await fetch(`${args.collector}/api/recordings/${recording.id}/events`)
+  if (!response.ok) throw new Error(`The collector answered ${response.status} for the recording's events.`)
+  const converted = await convert(await response.json())
+  if (converted.refused) return { refused: converted.refused, warnings: converted.warnings, file: null }
+  const warnings = converted.warnings
+  // Written as JSON, so that only JSON reaches the page's script.
+  const events = JSON.stringify(converted.events)
   const viewport = screenSize(recording)
   const page = await chrome.page(viewport.width + 40, viewport.height + 40)
   try {
@@ -478,10 +527,12 @@ async function main() {
   }
   if (!captures.length) fail('Nothing to capture: check --sections and --rows.')
   await getJSON(`${args.collector}/api/recordings`).catch(() => fail(`The collector does not answer at ${args.collector}. Start it with: pnpm --filter collector-service dev`))
-  try {
-    simctl('get_app_container', args.device, BUNDLE_ID)
-  } catch {
-    fail(`${BUNDLE_ID} is not installed on the simulator ${args.device}, or the simulator is not booted.`)
+  for (const device of args.devices) {
+    try {
+      simctl('get_app_container', device, BUNDLE_ID)
+    } catch {
+      fail(`${BUNDLE_ID} is not installed on the simulator ${device}, or the simulator is not booted.`)
+    }
   }
 
   const out = args.out ?? mkdtempSync(join(tmpdir(), 'rrmobile-ios-audit-'))
@@ -490,7 +541,7 @@ async function main() {
   const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : { entries: [] }
   const key = (entry) => `${entry.condition}/${entry.side}/${entry.id}`
   const done = new Map(manifest.entries.map((entry) => [key(entry), entry]))
-  console.log(`Capturing ${captures.length} into ${out}`)
+  console.log(`Capturing ${captures.length} into ${out}, on ${args.devices.length} simulator${args.devices.length === 1 ? '' : 's'}`)
 
   const chrome = await Chrome.launch(args.chrome)
   const stop = async () => {
@@ -500,13 +551,17 @@ async function main() {
   process.on('SIGINT', stop)
   process.on('SIGTERM', stop)
 
-  const record = (entry, index, began) => {
+  const pending = captures.filter((capture) => args.again || !done.get(key(capture))?.files?.pair)
+  let taken = 0
+  let recorded = captures.length - pending.length
+  const record = (entry, began) => {
     done.set(key(entry), entry)
     manifest.entries = [...done.values()]
     writeFileSync(manifestFile, JSON.stringify(manifest, null, 2))
+    recorded++
     const result = entry.score === null ? (entry.error ?? entry.refused ?? entry.problem ?? 'no recording') : `${entry.score}%`
     const seconds = ((Date.now() - began) / 1000).toFixed(0)
-    console.log(`[${index}/${captures.length}] ${entry.condition} ${entry.side} ${entry.id}: ${result} (${seconds} s)`)
+    console.log(`[${recorded}/${captures.length}] ${entry.condition} ${entry.side} ${entry.id} on ${entry.device.slice(0, 8)}: ${result} (${seconds} s)`)
   }
 
   // The replay of one capture is taken while the app opens on the next.
@@ -528,36 +583,38 @@ async function main() {
     return entry
   }
 
-  try {
+  // Each simulator takes the next capture. The replay of its capture is taken while it opens the next.
+  const worker = async (device) => {
     let previous = Promise.resolve()
-    let index = 0
-    for (const capture of captures) {
-      index++
-      if (!args.again && done.get(key(capture))?.files?.pair) continue
+    while (taken < pending.length) {
+      const capture = pending[taken++]
       const began = Date.now()
       const folder = join(out, capture.condition, capture.side)
       mkdirSync(folder, { recursive: true })
       const base = join(folder, capture.id)
-      const entry = { ...capture, recordingId: null, settled: false, score: null, files: {} }
+      const entry = { ...capture, device, recordingId: null, settled: false, score: null, files: {} }
       let finishing = Promise.resolve(entry)
       try {
-        const { recording, settled } = await openApp(args, capture)
+        const { recording, settled } = await openApp(args, device, capture)
         entry.settled = settled
         if (recording) {
           entry.recordingId = recording.id
           entry.screens = recording.screens
           entry.events = recording.eventCount
-          simctl('io', args.device, 'screenshot', '--type=png', `${base}.phone.png`)
+          simctl('io', device, 'screenshot', '--type=png', `${base}.phone.png`)
           entry.files.phone = relative(out, `${base}.phone.png`)
           finishing = finish(entry, recording, base)
         }
       } catch (error) {
         entry.error = error instanceof Error ? error.message : String(error)
       }
-      const position = index
-      previous = Promise.all([previous, finishing]).then(([, finished]) => record(finished, position, began))
+      previous = Promise.all([previous, finishing]).then(([, finished]) => record(finished, began))
     }
     await previous
+  }
+
+  try {
+    await Promise.all(args.devices.map(worker))
   } finally {
     await chrome.close()
   }
