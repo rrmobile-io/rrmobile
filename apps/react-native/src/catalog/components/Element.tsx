@@ -30,10 +30,22 @@ export function Element({
     >
       <View style={styles.header}>
         <CodeChip code={id} />
-        <Text style={[type.titleMedium, styles.title, { color: colors.onSurface }]}>{title}</Text>
+        <Text
+          style={[type.titleMedium, styles.title, { color: colors.onSurface }]}
+        >
+          {title}
+        </Text>
       </View>
       {note ? (
-        <Text style={[type.bodySmall, styles.note, { color: colors.onSurfaceVariant }]}>{note}</Text>
+        <Text
+          style={[
+            type.bodySmall,
+            styles.note,
+            { color: colors.onSurfaceVariant },
+          ]}
+        >
+          {note}
+        </Text>
       ) : null}
       <View style={styles.content}>{children}</View>
     </View>
@@ -45,7 +57,9 @@ export function CodeChip({ code }: { code: string }) {
   const colors = useColors();
   return (
     <View style={[styles.chip, { backgroundColor: colors.primary }]}>
-      <Text style={[monospace, styles.chipText, { color: colors.onPrimary }]}>{code}</Text>
+      <Text style={[monospace, styles.chipText, { color: colors.onPrimary }]}>
+        {code}
+      </Text>
     </View>
   );
 }
@@ -53,21 +67,44 @@ export function CodeChip({ code }: { code: string }) {
 /** A quiet caption above a sample, saying which variant it shows. */
 export function Caption({ children }: { children: React.ReactNode }) {
   const colors = useColors();
-  return <Text style={[type.labelSmall, styles.caption, { color: colors.onSurfaceVariant }]}>{children}</Text>;
+  return (
+    <Text
+      style={[
+        type.labelSmall,
+        styles.caption,
+        { color: colors.onSurfaceVariant },
+      ]}
+    >
+      {children}
+    </Text>
+  );
 }
 
 /** A line under a sample that reports what the sample did: a value, a count, the last action. */
-export function Readout({ children, testID }: { children: React.ReactNode; testID?: string }) {
+export function Readout({
+  children,
+  testID,
+}: {
+  children: React.ReactNode;
+  testID?: string;
+}) {
   const colors = useColors();
   return (
-    <Text testID={testID} style={[monospace, styles.readout, { color: colors.onSurfaceVariant }]}>
+    <Text
+      testID={testID}
+      style={[monospace, styles.readout, { color: colors.onSurfaceVariant }]}
+    >
       {children}
     </Text>
   );
 }
 
 /** Stands in for a row that runs on the other platform only. */
-export function OtherPlatformOnly({ platform }: { platform: 'Android' | 'iOS' }) {
+export function OtherPlatformOnly({
+  platform,
+}: {
+  platform: 'Android' | 'iOS';
+}) {
   const colors = useColors();
   return (
     <Text style={[type.bodySmall, { color: colors.onSurfaceVariant }]}>
@@ -77,19 +114,34 @@ export function OtherPlatformOnly({ platform }: { platform: 'Android' | 'iOS' })
 }
 
 /** A row of samples side by side, wrapping onto more lines when they do not fit. */
-export function SampleRow({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
+export function SampleRow({
+  children,
+  style,
+}: {
+  children: React.ReactNode;
+  style?: ViewStyle;
+}) {
   return <View style={[styles.sampleRow, style]}>{children}</View>;
 }
 
 /** The page of one section: its rows, one under another, in a scroll view. */
-export function SectionPage({ testID, children }: { testID: string; children: React.ReactNode }) {
+export function SectionPage({
+  testID,
+  children,
+}: {
+  testID: string;
+  children: React.ReactNode;
+}) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
       testID={testID}
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[styles.page, { paddingBottom: 48 + insets.bottom }]}
+      contentContainerStyle={[
+        styles.page,
+        { paddingBottom: 48 + insets.bottom },
+      ]}
       contentInsetAdjustmentBehavior="automatic"
     >
       {children}

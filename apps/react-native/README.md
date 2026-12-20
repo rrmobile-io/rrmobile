@@ -1,8 +1,8 @@
 # react-native
 
-A bare React Native example app, for testing `sdks/react-native`. It is made with the Community CLI, not Expo; `apps/react-native-expo` will test the same SDK in an Expo app. Like [`android`](../android/README.md) and [`ios`](../ios/README.md), it will have two parts: a realistic shop flow and a catalog of every element, with the same screens, sections and element IDs wherever React Native has an element with the same job.
+A bare React Native example app, for testing `sdks/react-native`. It is made with the Community CLI, not Expo; `apps/react-native-expo` will test the same SDK in an Expo app. Like [`android`](../android/README.md) and [`ios`](../ios/README.md), it has two parts: a realistic shop flow and a catalog of every element, with the same screens, sections and element IDs wherever React Native has an element with the same job.
 
-**Status: batch 0, the frame.** The home screen, the catalog's list of 16 sections, the settings sheet and the links that open a screen directly. No section and no shop screen is built yet. The app does not record: `sdks/react-native` is not built, and `src/sdk/Recording.ts` stands in for it.
+**Status:** the shop's eleven screens, SHP-01 to SHP-11, and all 16 sections of the catalog, 213 elements, are built and checked on Android. iOS builds but has not been run yet. Three rows wait for native code of the app's own and are notes for now: PLC-01, PLC-09 and NAV-21. The app does not record: `sdks/react-native` is not built, and `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` stand in for it.
 
 - Spec: [`specs/platforms/react-native.md`](../../specs/platforms/react-native.md)
 - Rules for example apps: [`apps/README.md`](../README.md)
@@ -22,7 +22,7 @@ A bare React Native example app, for testing `sdks/react-native`. It is made wit
 
 The app ID differs from the Android and iOS apps' `io.rrmobile.demo`, so all of them can be installed on one device.
 
-The third-party libraries are the ones React Native apps commonly use, so the SDK is tested against their native views: React Navigation's stacks, tabs and drawer, react-native-pager-view, gesture-handler, Reanimated with react-native-worklets, react-native-svg, react-native-linear-gradient, @react-native-community/blur, react-native-webview, react-native-maps, react-native-video, lottie-react-native, react-native-vision-camera (with react-native-nitro-modules and react-native-nitro-image), @shopify/react-native-skia, @shopify/flash-list, @gorhom/bottom-sheet, react-native-gifted-charts, and the community slider, date picker, picker and segmented control. Their versions are in `package.json`.
+The third-party libraries are the ones React Native apps commonly use, so the SDK is tested against their native views: React Navigation's stacks, tabs and drawer, react-native-pager-view, gesture-handler, Reanimated with react-native-worklets, react-native-svg, react-native-linear-gradient, @react-native-community/blur, react-native-webview, react-native-maps, react-native-video, lottie-react-native, react-native-vision-camera (with react-native-nitro-modules and react-native-nitro-image), @shopify/react-native-skia, @shopify/flash-list, @gorhom/bottom-sheet, react-native-gifted-charts, @react-native-menu/menu for native menus, react-native-keyboard-controller, the Ionicons and Material Design Icons fonts of @react-native-vector-icons, and the community slider, date picker, picker and segmented control. On Android the app adds Fresco's animated GIF and WebP modules, which React Native's `Image` needs to play them. Their versions are in `package.json`.
 
 ## Open and run
 
@@ -56,13 +56,17 @@ pnpm exec react-native run-ios
 
 Or open `ios/RRMobileDemo.xcworkspace` in Xcode and run the `RRMobileDemo` scheme. CocoaPods needs a UTF-8 locale: if `pod install` fails with an encoding error, set `LANG=en_US.UTF-8` first.
 
+### The map
+
+On iOS the maps are Apple's, which need no key. On Android they are Google's, which need one: put `MAPS_API_KEY=your-key` in `android/local.properties`, which is never committed, set `androidMapsKeyIsSet` to `true` in `src/config/maps.ts`, and build again. Without a key, the map rows and the store locator show a "No map key" notice in the map's place.
+
 ### Metro
 
 A debug build loads its JavaScript from Metro, which `run-android` and `run-ios` start. To start it alone: `pnpm start`. A phone reaches it through `adb reverse tcp:8081 tcp:8081` on Android, and on the same network on iOS.
 
 ## Links that open a screen
 
-So that a check does not have to tap its way there, the scheme `rrmobiledemo` opens a screen directly: `rrmobiledemo://catalog`, `rrmobiledemo://catalog/TXT`, `rrmobiledemo://demo/<ID>`, `rrmobiledemo://shop` and `rrmobiledemo://settings`.
+So that a check does not have to tap its way there, the scheme `rrmobiledemo` opens a screen directly: `rrmobiledemo://catalog`, `rrmobiledemo://catalog/TXT`, `rrmobiledemo://demo/<ID>` for a row's own screen, such as `demo/SCR-01-list`, `rrmobiledemo://shop`, a shop screen such as `rrmobiledemo://shop/details/7` (the list is in `src/shop/linking.ts`), and `rrmobiledemo://settings`.
 
 ```bash
 adb shell am start -a android.intent.action.VIEW -d rrmobiledemo://catalog/TXT
@@ -75,11 +79,13 @@ xcrun simctl openurl booted rrmobiledemo://catalog/TXT
 ## How the app is organized
 
 - `src/App.tsx` sets up the providers and the navigation. `src/navigation/RootNavigator.tsx` holds the root stack, the links and the screen names.
-- `src/catalog/` holds the catalog: `sections.ts` lists the sections, `sections/index.ts` the ones that are built, and `components/Element.tsx` the row every element sits in.
+- `src/catalog/` holds the catalog: `sections.ts` lists the sections, `components/Element.tsx` is the row every element sits in, and each section is a module of its own, `sections/<CODE>.tsx`, with its rows in the folder of the same name in lower case.
+- `src/shop/` holds the shop: its navigators, its links and screen names, its fake data in `data/`, and one folder per screen.
+- `src/data/demoImages.ts` holds every photo's URL, by the same slots as the Android and iOS apps.
 - `src/settings/` holds the settings: theme, right to left, and the state of the recording.
-- `src/sdk/Recording.ts` is the only file that will talk to the SDK.
+- `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` are the only files that will talk to the SDK. Until it exists, the markers `RRBlock`, `RRIgnore`, `RRMask` and `RRUnmask` are plain views.
 - Every catalog row carries its ID as its `testID`, such as `TXT-04`, and shows it in a small chip.
-- Each screen has a name, which the recording will carry: `home`, `catalog`, `catalog/TXT`, `catalog/TXT/<ID>` for a row's own screen, `shop/...` and `settings`.
+- Each screen has a name, which the recording will carry: `home`, `catalog`, `catalog/TXT`, `catalog/TXT/<ID>` for a row's own screen, followed by the route a navigator inside it shows, `shop/<screen>` with the iOS app's names, and `settings`.
 
 ## Settings
 

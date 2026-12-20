@@ -1,5 +1,17 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Appearance, DevSettings, I18nManager, useColorScheme } from 'react-native';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import {
+  Appearance,
+  DevSettings,
+  I18nManager,
+  useColorScheme,
+} from 'react-native';
 import { dark, light, Palette } from '../theme/colors';
 
 // The conditions that change how every screen renders (catalog rows THM-02 to THM-04).
@@ -68,7 +80,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     };
   }, [scheme, themeMode, setThemeMode, setRightToLeft, directionPending]);
 
-  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
+  return (
+    <SettingsContext.Provider value={value}>
+      {children}
+    </SettingsContext.Provider>
+  );
 }
 
 export function useSettings(): Settings {

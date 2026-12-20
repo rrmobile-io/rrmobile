@@ -11,14 +11,20 @@ import {
   useNavigation,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { CatalogDemoScreen, CatalogScreen, CatalogSectionScreen } from '../catalog/CatalogScreen';
+import {
+  CatalogDemoScreen,
+  CatalogScreen,
+  CatalogSectionScreen,
+} from '../catalog/CatalogScreen';
 import { sectionTitle } from '../catalog/sections';
 import { catalogDemos } from '../catalog/sections/index';
 import { HomeScreen } from '../home/HomeScreen';
 import { Recording } from '../sdk/Recording';
 import { useSettings } from '../settings/Settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
+import { shopLinking } from '../shop/linking';
 import { ShopScreen } from '../shop/ShopScreen';
+import { shopScreenName } from '../shop/screenName';
 import { type } from '../theme/type';
 import type { RootStackParamList } from './types';
 
@@ -36,14 +42,16 @@ const linking: LinkingOptions<RootStackParamList> = {
       Catalog: 'catalog',
       CatalogSection: 'catalog/:code',
       CatalogDemo: 'demo/:id',
-      Shop: 'shop',
+      Shop: shopLinking,
       Settings: 'settings',
     },
   },
 };
 
 /** The name of the screen in front, which the recording carries in each meta event. */
-export function screenName(state: NavigationState | PartialState<NavigationState> | undefined): string {
+export function screenName(
+  state: NavigationState | PartialState<NavigationState> | undefined,
+): string {
   if (!state || state.index === undefined) {
     return 'home';
   }
@@ -58,15 +66,39 @@ export function screenName(state: NavigationState | PartialState<NavigationState
       return `catalog/${params?.code ?? ''}`;
     case 'CatalogDemo': {
       const id = params?.id ?? '';
-      return `catalog/${id.slice(0, 3)}/${id}`;
+      const inner = innerScreenName(route.state);
+      return `catalog/${id.slice(0, 3)}/${id}${inner ? `/${inner}` : ''}`;
     }
     case 'Shop':
-      return route.state ? `shop/${screenName(route.state)}` : 'shop';
+      return `shop/${shopScreenName(route.state)}`;
     case 'Settings':
       return 'settings';
     default:
       return route.name.toLowerCase();
   }
+}
+
+/**
+ * The name of the route a demo's own navigator shows (its tabs, drawer or stack), as the iOS app
+ * adds it: "shop" for the tab NavShop, "page/2" for NavPage at level 2. Empty for a demo without
+ * a navigator inside.
+ */
+function innerScreenName(
+  state: NavigationState | PartialState<NavigationState> | undefined,
+): string {
+  if (!state || state.routes.length === 0) {
+    return '';
+  }
+  const route = state.routes[state.index ?? state.routes.length - 1];
+  const deeper = innerScreenName(route.state);
+  const name = route.name
+    .replace(/^Nav/, '')
+    .replace(/([a-z])([A-Z])/g, '$1-$2')
+    .toLowerCase();
+  const level = (route.params as { level?: number | string } | undefined)
+    ?.level;
+  const own = level === undefined ? name : `${name}/${level}`;
+  return deeper ? `${own}/${deeper}` : own;
 }
 
 function SettingsButton() {
@@ -84,6 +116,8 @@ function SettingsButton() {
     </Pressable>
   );
 }
+
+const renderSettingsButton = () => <SettingsButton />;
 
 export function RootNavigator() {
   const { colors, isDark } = useSettings();
@@ -110,13 +144,21 @@ export function RootNavigator() {
     >
       <Stack.Navigator
         screenOptions={{
-          headerRight: () => <SettingsButton />,
+          headerRight: renderSettingsButton,
           headerTintColor: colors.onSurface,
           headerShadowVisible: false,
         }}
       >
-        <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'rrmobile' }} />
-        <Stack.Screen name="Catalog" component={CatalogScreen} options={{ title: 'Catalog' }} />
+        <Stack.Screen
+          name="Home"
+          component={HomeScreen}
+          options={{ title: 'rrmobile' }}
+        />
+        <Stack.Screen
+          name="Catalog"
+          component={CatalogScreen}
+          options={{ title: 'Catalog' }}
+        />
         <Stack.Screen
           name="CatalogSection"
           component={CatalogSectionScreen}
@@ -125,13 +167,30 @@ export function RootNavigator() {
         <Stack.Screen
           name="CatalogDemo"
           component={CatalogDemoScreen}
-          options={({ route }) => ({ title: catalogDemos[route.params.id]?.title ?? route.params.id })}
+          options={({ route }) => {
+            const demo = catalogDemos[route.params.id];
+            return {
+              title: demo?.title ?? route.params.id,
+              presentation: demo?.presentation ?? 'card',
+              headerShown: demo?.headerShown ?? true,
+            };
+          }}
         />
-        <Stack.Screen name="Shop" component={ShopScreen} options={{ title: 'Shop' }} />
+        <Stack.Screen
+          name="Shop"
+          component={ShopScreen}
+          // The shop draws its own headers, in its own navigators.
+          options={{ title: 'Shop', headerShown: false }}
+        />
         <Stack.Screen
           name="Settings"
           component={SettingsScreen}
-          options={{ presentation: 'formSheet', title: 'Settings', headerRight: undefined, sheetAllowedDetents: [0.75, 1] }}
+          options={{
+            presentation: 'formSheet',
+            title: 'Settings',
+            headerRight: undefined,
+            sheetAllowedDetents: [0.75, 1],
+          }}
         />
       </Stack.Navigator>
     </NavigationContainer>

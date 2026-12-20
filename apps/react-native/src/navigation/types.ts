@@ -10,10 +10,8 @@ export type RootStackParamList = {
   Settings: undefined;
 };
 
-export type RootScreenProps<Name extends keyof RootStackParamList> = NativeStackScreenProps<
-  RootStackParamList,
-  Name
->;
+export type RootScreenProps<Name extends keyof RootStackParamList> =
+  NativeStackScreenProps<RootStackParamList, Name>;
 
 declare global {
   namespace ReactNavigation {

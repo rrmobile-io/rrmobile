@@ -90,7 +90,9 @@ export const Recording = {
       paused: 'Paused',
       stopped: 'Stopped',
     };
-    const note = Recording.available ? '' : ': nothing is sent, because the SDK is not built yet';
+    const note = Recording.available
+      ? ''
+      : ': nothing is sent, because the SDK is not built yet';
     return `${words[current.phase]}${note}.`;
   },
 };

@@ -19,16 +19,33 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
     <ScrollView
       testID="HOME"
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[styles.page, { paddingBottom: 32 + insets.bottom }]}
+      contentContainerStyle={[
+        styles.page,
+        { paddingBottom: 32 + insets.bottom },
+      ]}
       contentInsetAdjustmentBehavior="automatic"
     >
-      <Text style={[type.labelLarge, styles.kicker, { color: colors.accent }]}>EXAMPLE APP</Text>
-      <Text style={[type.displaySmall, styles.headline, { color: colors.onSurface }]}>
+      <Text style={[type.labelLarge, styles.kicker, { color: colors.accent }]}>
+        EXAMPLE APP
+      </Text>
+      <Text
+        style={[
+          type.displaySmall,
+          styles.headline,
+          { color: colors.onSurface },
+        ]}
+      >
         {'React Native,\nbare.'}
       </Text>
-      <Text style={[type.bodyLarge, styles.lead, { color: colors.onSurfaceVariant }]}>
-        Two ways to exercise the recorder: a realistic shop, and a catalog of every React Native
-        element.
+      <Text
+        style={[
+          type.bodyLarge,
+          styles.lead,
+          { color: colors.onSurfaceVariant },
+        ]}
+      >
+        Two ways to exercise the recorder: a realistic shop, and a catalog of
+        every React Native element.
       </Text>
 
       <HomeCard
@@ -50,7 +67,13 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
         onPress={() => navigation.navigate('Catalog')}
       />
 
-      <Text style={[type.bodySmall, styles.footnote, { color: colors.onSurfaceVariant }]}>
+      <Text
+        style={[
+          type.bodySmall,
+          styles.footnote,
+          { color: colors.onSurfaceVariant },
+        ]}
+      >
         {`${built.length} of ${catalogSections.length} catalog sections are built. The app does not record yet: the React Native SDK is not built.`}
       </Text>
     </ScrollView>
@@ -77,9 +100,21 @@ function HomeCard(props: {
         pressed && styles.pressed,
       ]}
     >
-      <Text style={[type.labelMedium, styles.cardKicker, { color: props.content }]}>{props.kicker}</Text>
-      <Text style={[type.displaySmall, styles.cardTitle, { color: props.content }]}>{props.title}</Text>
-      <Text style={[type.bodyMedium, styles.cardCaption, { color: props.content }]}>{props.caption}</Text>
+      <Text
+        style={[type.labelMedium, styles.cardKicker, { color: props.content }]}
+      >
+        {props.kicker}
+      </Text>
+      <Text
+        style={[type.displaySmall, styles.cardTitle, { color: props.content }]}
+      >
+        {props.title}
+      </Text>
+      <Text
+        style={[type.bodyMedium, styles.cardCaption, { color: props.content }]}
+      >
+        {props.caption}
+      </Text>
       <View style={styles.spacer} />
       <Text style={[type.labelLarge, { color: props.content }]}>Open ›</Text>
     </Pressable>

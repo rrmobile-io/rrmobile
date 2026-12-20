@@ -20,7 +20,10 @@ export type TextStyleName =
   | 'labelMedium'
   | 'labelSmall';
 
-const scale: Record<TextStyleName, [size: number, weight: TextStyle['fontWeight'], tracking: number]> = {
+const scale: Record<
+  TextStyleName,
+  [size: number, weight: TextStyle['fontWeight'], tracking: number]
+> = {
   displayLarge: [54, '900', -1.5],
   displayMedium: [44, '900', -1],
   displaySmall: [36, '800', -0.5],
@@ -41,7 +44,12 @@ const scale: Record<TextStyleName, [size: number, weight: TextStyle['fontWeight'
 export const type = Object.fromEntries(
   Object.entries(scale).map(([name, [fontSize, fontWeight, letterSpacing]]) => [
     name,
-    { fontSize, fontWeight, letterSpacing, lineHeight: Math.round(fontSize * 1.3) },
+    {
+      fontSize,
+      fontWeight,
+      letterSpacing,
+      lineHeight: Math.round(fontSize * 1.3),
+    },
   ]),
 ) as Record<TextStyleName, TextStyle>;
 

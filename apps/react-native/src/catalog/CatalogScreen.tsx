@@ -26,7 +26,9 @@ export function CatalogScreen({ navigation }: RootScreenProps<'Catalog'>) {
           <Pressable
             testID={`CATALOG-${item.code}`}
             accessibilityRole="button"
-            onPress={() => navigation.navigate('CatalogSection', { code: item.code })}
+            onPress={() =>
+              navigation.navigate('CatalogSection', { code: item.code })
+            }
             style={({ pressed }) => [
               styles.row,
               { borderBottomColor: colors.outlineVariant },
@@ -35,12 +37,20 @@ export function CatalogScreen({ navigation }: RootScreenProps<'Catalog'>) {
           >
             <CodeChip code={item.code} />
             <View style={styles.text}>
-              <Text style={[type.titleMedium, { color: colors.onSurface }]}>{item.title}</Text>
-              <Text style={[type.bodySmall, { color: colors.onSurfaceVariant }]}>
+              <Text style={[type.titleMedium, { color: colors.onSurface }]}>
+                {item.title}
+              </Text>
+              <Text
+                style={[type.bodySmall, { color: colors.onSurfaceVariant }]}
+              >
                 {built ? `${built.rows} elements` : 'Not built yet'}
               </Text>
             </View>
-            <Text style={[type.titleMedium, { color: colors.onSurfaceVariant }]}>›</Text>
+            <Text
+              style={[type.titleMedium, { color: colors.onSurfaceVariant }]}
+            >
+              ›
+            </Text>
           </Pressable>
         );
       }}
@@ -49,9 +59,16 @@ export function CatalogScreen({ navigation }: RootScreenProps<'Catalog'>) {
 }
 
 /** One section's screen, or a notice while it is not built. */
-export function CatalogSectionScreen({ route }: RootScreenProps<'CatalogSection'>) {
-  const Screen = builtSections[route.params.code as keyof typeof builtSections]?.screen;
-  return Screen ? <Screen /> : <NotBuilt what={`The ${sectionTitle(route.params.code)} section`} />;
+export function CatalogSectionScreen({
+  route,
+}: RootScreenProps<'CatalogSection'>) {
+  const Screen =
+    builtSections[route.params.code as keyof typeof builtSections]?.screen;
+  return Screen ? (
+    <Screen />
+  ) : (
+    <NotBuilt what={`The ${sectionTitle(route.params.code)} section`} />
+  );
 }
 
 /** A screen that one catalog row opens. */
@@ -63,9 +80,20 @@ export function CatalogDemoScreen({ route }: RootScreenProps<'CatalogDemo'>) {
 function NotBuilt({ what }: { what: string }) {
   const colors = useColors();
   return (
-    <View testID="NOT-BUILT" style={[styles.notBuilt, { backgroundColor: colors.background }]}>
-      <Text style={[type.titleLarge, { color: colors.onSurface }]}>Not built yet</Text>
-      <Text style={[type.bodyMedium, styles.notBuiltText, { color: colors.onSurfaceVariant }]}>
+    <View
+      testID="NOT-BUILT"
+      style={[styles.notBuilt, { backgroundColor: colors.background }]}
+    >
+      <Text style={[type.titleLarge, { color: colors.onSurface }]}>
+        Not built yet
+      </Text>
+      <Text
+        style={[
+          type.bodyMedium,
+          styles.notBuiltText,
+          { color: colors.onSurfaceVariant },
+        ]}
+      >
         {`${what} comes in a later batch.`}
       </Text>
     </View>

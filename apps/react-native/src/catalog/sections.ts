@@ -45,10 +45,36 @@ export const catalogSections: CatalogSection[] = [
   { code: 'SDK', title: 'SDK controls' },
 ];
 
-/** A built section: its screen and the number of its rows. */
+/** A screen that one catalog row opens, with the title of its navigation bar. */
+export type CatalogDemo = {
+  title: string;
+  screen: React.ComponentType;
+  /**
+   * How the screen is shown: pushed ('card', the default), over the whole window
+   * ('fullScreenModal'), as a sheet ('modal', 'formSheet'), over the screen below
+   * ('transparentModal'), or inside the presenting screen ('containedModal' and
+   * 'containedTransparentModal', which iOS draws as plain modals on other platforms).
+   */
+  presentation?:
+    | 'card'
+    | 'modal'
+    | 'fullScreenModal'
+    | 'formSheet'
+    | 'transparentModal'
+    | 'containedModal'
+    | 'containedTransparentModal';
+  /** False for a screen that draws its own bars, such as one with tabs or a drawer inside. */
+  headerShown?: boolean;
+};
+
+/**
+ * A built section: its screen, the number of its rows, and the screens its rows open, by the ID
+ * of the part that opens them, such as "SCR-01-list".
+ */
 export type BuiltSection = {
   screen: React.ComponentType;
   rows: number;
+  demos?: Record<string, CatalogDemo>;
 };
 
 export function sectionTitle(code: string): string {
