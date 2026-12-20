@@ -26,6 +26,10 @@ struct Privacy {
         let whole = node.wholeText
         node.wholeText = nil
         guard let text = node.text, !text.isEmpty else { return }
+        if let kind = node.inputKind {
+            maskToken(node, text: text, kind: kind)
+            return
+        }
         let masks = node.maskDecision ?? (matchesKeyword(node.identifier) || matchesPattern(whole ?? text))
         guard masks else { return }
         let info = ViewInfo(kind: .text, inputKind: nil, isPassword: false, identifier: node.identifier)
@@ -60,6 +64,21 @@ struct Privacy {
             node.src = nil
             node.fit = nil
         }
+    }
+
+    /// The text of a search token is a part of the field's value, and is masked as the value is
+    /// (specs/platforms/ios.md#inputs, rule 7).
+    private func maskToken(_ node: Node, text: String, kind: InputKind) {
+        guard node.maskDecision ?? (options.maskAllInputs || options.maskInputOptions[kind] == true) else { return }
+        let info = ViewInfo(kind: .input, inputKind: kind, isPassword: false, identifier: node.identifier)
+        let masked = options.maskInputFn?(text, info) ?? Privacy.maskInput(text)
+        guard masked != text else { return }
+        if masked.utf16.count != text.utf16.count {
+            node.lineBreaks = nil
+            node.spans = nil
+        }
+        node.text = masked
+        node.masked = true
     }
 
     private func maskInput(_ node: Node) {

@@ -6,14 +6,14 @@ enum Meta {
     /// The format version this SDK emits.
     static let formatVersion = 1
 
-    static func data(screenName: String, size: CGSize, window: UIWindow?, includePii: Bool) -> JSONValue {
+    static func data(screenName: String, size: CGSize, window: UIWindow?, includePii: Bool, toolkit: String = "swiftui") -> JSONValue {
         let info = Bundle.main.infoDictionary ?? [:]
         let rightToLeft = window.map { $0.effectiveUserInterfaceLayoutDirection == .rightToLeft }
             ?? (UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft)
         var rrmobile: [String: JSONValue] = [
             "version": .number(Double(formatVersion)),
             "platform": "ios",
-            "toolkit": "swiftui",
+            "toolkit": .string(toolkit),
             "sdk": .string(RRMobile.version),
             "appVersion": .string(info["CFBundleShortVersionString"] as? String ?? ""),
             "appBuild": .string(info["CFBundleVersion"] as? String ?? ""),

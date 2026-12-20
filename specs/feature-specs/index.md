@@ -20,6 +20,7 @@ The specs are internal, like the decisions: they are in the repo and the local p
 | [006](/feature-specs/006-blur)                       | Blur: a bar's blurred background and a blurred view recorded with the strength of the blur                |
 | [007](/feature-specs/007-android-views)              | Android Views: screens built with XML layouts, AppCompat and Material Components, recorded beside Compose |
 | [008](/feature-specs/008-raised-and-lowered-letters) | Raised and lowered letters: a superscript or subscript drawn above or below its line. Planned, not built  |
+| [008](/feature-specs/008-uikit)                      | UIKit: an app's own UIKit screens, with markers in Swift and Interface Builder, layers and `draw(_:)`     |
 
 ## Writing a feature
 

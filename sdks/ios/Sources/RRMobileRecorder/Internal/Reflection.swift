@@ -195,6 +195,12 @@ enum UIKitNames {
     static let segment = "UISegment"
     /// The bar that shows how far a scrolling view has scrolled.
     static let scrollBar = "_UIScrollViewScrollIndicator"
+    /// The picture behind a search bar, which UIKit makes itself. iOS 26.5.
+    static let searchBarBackground = "UISearchBarBackground"
+    /// One token of a search field: its background, its picture and its label. iOS 26.5.
+    static let searchToken = "_UISearchAtomView"
+    /// The glass UIKit puts beside some of its views, outside their subviews. iOS 26.5.
+    static let glassGroup = "_GlassGroupView"
     /// The Sign in with Apple button, and the field it keeps its style in: 0 white, 1 white with an
     /// outline, 2 black, the numbers of `ASAuthorizationAppleIDButton.Style`. iOS 17.5, 18.5 and 26.5.
     static let appleButton = "ASAuthorizationAppleIDButton"

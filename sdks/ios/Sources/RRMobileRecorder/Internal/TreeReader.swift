@@ -17,6 +17,9 @@ final class TreeReader {
         var mask: Bool?
         /// Inside a text input, where no text is read: the input's value must not come out as a text.
         var insideInput = false
+        /// Inside a search field that holds tokens: the kind of its input. The texts of its tokens are
+        /// masked as its value is (specs/platforms/ios.md#inputs, rule 7). Nil everywhere else.
+        var tokens: InputKind?
         /// Inside an ignore marker, or a view that `ignoreSelector` matches.
         var ignore = false
         /// True while the one view an unmask marker is on is read: the marker decides before a selector
@@ -29,6 +32,9 @@ final class TreeReader {
         var leavesPicturesOut = false
         /// Inside a wheel: its rows are read where they are on the screen, and fade as the wheel fades them.
         var wheel: UIPickerView?
+        /// Inside one of UIKit's controls, pickers or bars, and not in a view of the app's inside it: a
+        /// plain view there is UIKit's, and so are its layers (specs/feature-specs/008-uikit.md, rule 12).
+        var insideUIKitPart = false
         /// Inside effects of SwiftUI's that change the color of what is drawn in them, from the outside in.
         var filters: [DrawnText.Filter] = []
     }
@@ -46,6 +52,24 @@ final class TreeReader {
     private var screenScale: CGFloat = 3
     /// Whether the hosting view that is being read is in the dark appearance.
     private var dark = false
+    /// The hosting views of the app's SwiftUI that the last reading met: the meta event's toolkit
+    /// (specs/feature-specs/008-uikit.md, rule 22). Held weakly, so a screen that has gone is not kept.
+    private let swiftUIHosts = NSHashTable<UIView>.weakObjects()
+
+    /// Whether the last reading met a hosting view of the app's SwiftUI.
+    var sawSwiftUI: Bool { swiftUIHosts.anyObject != nil }
+
+    /// Whether the last reading met a hosting view of the app's SwiftUI inside a view, or anywhere
+    /// when there is no view.
+    func sawSwiftUI(inside view: UIView?) -> Bool {
+        guard let view else { return sawSwiftUI }
+        return swiftUIHosts.allObjects.contains { $0.isDescendant(of: view) }
+    }
+
+    /// The texts laid out so far, for the readers in other files.
+    var textCache: TextReader.Cache { texts }
+    /// Whether the window that is read is laid out from right to left.
+    var rightToLeftReading: Bool { rightToLeft }
 
     init(options: RecordOptions, ids: IDStore, pictures: Pictures) {
         self.options = options
@@ -82,6 +106,7 @@ final class TreeReader {
         screenScale = key.screen.scale
         let root = Node(id: IDStore.root, type: .root, frame: CGRect(origin: .zero, size: key.bounds.size))
         reading += 1
+        swiftUIHosts.removeAllObjects()
         webViews.removeAll(keepingCapacity: true)
         defer {
             ids.endReading()
@@ -108,13 +133,39 @@ final class TreeReader {
         guard size.width > 0, size.height > 0, size.width.isFinite, size.height.isFinite,
               origin.x.isFinite, origin.y.isFinite else { return nil }
         let hosting = TreeReader.isHostingView(view)
-        if context.insideInput, hosting || view is UILabel || view is UITextView || view is UITextField { return nil }
+        if context.insideInput, hosting || view is UITextView || view is UITextField { return nil }
+        // The text of a search token is the one text read inside an input.
+        if context.insideInput, view is UILabel, context.tokens == nil || !TreeReader.isTokenLabel(view) { return nil }
 
         var context = context
-        let unmaskedItself = context.unmaskedItself
+        var unmaskedItself = context.unmaskedItself
         context.unmaskedItself = false
         let id = ids.id(for: view)
         let node = Node(id: id, type: .view, frame: CGRect(origin: origin, size: size))
+
+        if !Layers.isApples(type(of: view)) {
+            context.insideUIKitPart = false
+        } else if Layers.isUIKitPart(view) {
+            context.insideUIKitPart = true
+        }
+
+        // The markers of a UIKit view are words on the view itself (specs/feature-specs/008-uikit.md, rules 5 to 8).
+        let words = UIKitMarkers.words(of: view)
+        if words.contains(.block) {
+            node.type = .placeholder
+            node.label = "blocked"
+            blockWebViews(in: view)
+            return node
+        }
+        if words.contains(.ignore) { context.ignore = true }
+        if words.contains(.mask) {
+            // A view that carries both is masked: the safer of the two.
+            context.mask = true
+            unmaskedItself = false
+        } else if words.contains(.unmask) {
+            context.mask = false
+            unmaskedItself = true
+        }
 
         var identifier = view.accessibilityIdentifier.flatMap { $0.isEmpty ? nil : $0 }
         // UIKit gives the view of a symbol the symbol's name. That is not an identifier of the developer's.
@@ -171,6 +222,7 @@ final class TreeReader {
             } else if node.style.backgroundColor == nil {
                 node.style.backgroundColor = backdrop.tint
             }
+            if let corner = backdrop.corner, node.style.borderRadius == nil { node.style.borderRadius = [corner] }
             if backdrop.leaf { return collapse ? TreeReader.passing(node) : node }
             if backdrop.bar {
                 if node.style.borderRadius == nil { node.style.borderRadius = [min(size.width, size.height) / 2] }
@@ -179,6 +231,7 @@ final class TreeReader {
         }
 
         if hosting {
+            if TreeReader.isAppsHostingView(view) { swiftUIHosts.add(view) }
             if let list = try displayList(of: view) {
                 dark = view.traitCollection.userInterfaceStyle == .dark
                 node.children = try items(of: list, host: id, parent: id, context: context).filter { $0.edge == nil }
@@ -188,6 +241,8 @@ final class TreeReader {
             if string.length > 0 {
                 node.type = .text
                 node.maskDecision = context.mask
+                // The text of a search token: the input's kind says how it is masked.
+                if context.insideInput { node.inputKind = context.tokens }
                 // Some labels of UIKit's own keep beside the string what it is drawn with: a segment's
                 // title its color, and from iOS 26 a tab's title and a badge their font as well.
                 // A color that stands for the tint, as a chosen tab's title has, is the label's own tint:
@@ -226,6 +281,8 @@ final class TreeReader {
             }
         } else if let field = view as? UITextField {
             try input(field, node: node, context: context)
+            // An unmask marker on the field itself unmasks it, a password field too.
+            if words.contains(.unmask), !words.contains(.mask) { (node.ownInput ?? node).unmaskedItself = true }
             return node
         } else if let textView = view as? UITextView {
             if textView.isEditable {
@@ -241,15 +298,7 @@ final class TreeReader {
                 return node
             }
             if let string = textView.attributedText, string.length > 0 {
-                node.type = .text
-                node.maskDecision = context.mask
-                let limit = textView.textContainer.maximumNumberOfLines
-                // A text view scrolls what does not fit its height. It cuts the text only at a number of lines.
-                let fit = TextReader.Fit(truncation: textView.textContainer.lineBreakMode, cutsAtHeight: false)
-                (context.appearance ?? view.traitCollection).performAsCurrent {
-                    TextReader.fill(node, from: string, lineLimit: limit == 0 ? nil : limit, rightToLeft: rightToLeft, fit: fit, cache: texts)
-                }
-                return node
+                return try shownText(of: textView, string: string, node: node, context: context)
             }
         } else if let toggle = view as? UISwitch {
             node.type = .switchControl
@@ -292,6 +341,9 @@ final class TreeReader {
         } else if view is UIControl, UIKitNames.inherits(view, from: UIKitNames.appleButton) {
             appleButton(view, node: node, context: context)
             return node
+        } else if let paste = view as? UIPasteControl {
+            pasteControl(paste, node: node, context: context)
+            return node
         } else if let stepper = view as? UIStepper {
             node.children = try stepperParts(of: stepper, context: context)
             return node
@@ -304,6 +356,14 @@ final class TreeReader {
                 node.style.backgroundGradient = TreeReader.colorWellRing
                 node.style.borderRadius = [min(size.width, size.height) / 2]
             }
+            return node
+        } else if UIKitNames.inherits(view, from: UIKitNames.searchBarBackground), let bar = TreeReader.searchBar(around: view), bar.backgroundImage == nil {
+            // The background of a search bar is a picture UIKit makes itself. It is the bar's tint, when
+            // the app gave it one, and is left out otherwise (specs/platforms/ios.md#controls, rule 17).
+            guard (view as? UIImageView)?.image != nil, bar.searchBarStyle != .minimal,
+                  let tint = bar.barTintColor, let hex = Colors.hex(tint, in: context.appearance ?? view.traitCollection),
+                  Colors.alpha(of: hex) > 0 else { return nil }
+            node.style.backgroundColor = hex
             return node
         } else if let wheel = view as? UIPickerView {
             var inner = context
@@ -324,6 +384,10 @@ final class TreeReader {
             let color = TreeReader.vibrantColor(of: imageView) ?? imageView.tintColor ?? .label
             if template, context.mask != true, let mask = image.cgImage, let tint = Colors.hex(color, in: traits) {
                 node.src = picture(mask: mask, tint: color.resolvedColor(with: traits).cgColor, tintHex: tint, box: size)
+            } else if !template, let url = UIKitMarkers.imageUrl(of: imageView), let address = TreeReader.networkAddress(url) {
+                // The image URL marker of a UIKit image view (specs/feature-specs/008-uikit.md, rule 11).
+                node.src = address
+                node.hasNetworkSrc = true
             }
             return node
         } else if let scroll = view as? UIScrollView, context.wheel == nil {
@@ -342,22 +406,167 @@ final class TreeReader {
         } else if let items = try tabBarItems(of: view, node: node, context: context) {
             node.children = items
         } else {
-            node.children = try children(of: view, context: context)
+            // A view of its own: what its layer draws, its drawing in code, and the layers the app added
+            // among its subviews (specs/feature-specs/008-uikit.md, rules 12 to 21).
+            try ownLayer(of: view, node: node, context: context)
+            if node.children.isEmpty, let mask = view.layer.mask, TreeReader.holdsNothing(view.layer),
+               let letters = letters(of: mask, filling: node, box: view.bounds, context: context, traits: context.appearance ?? view.traitCollection) {
+                // A view cut to the letters of a text (specs/feature-specs/008-uikit.md, rule 15).
+                node.children = [letters]
+            } else {
+                node.children += try children(of: view, context: context, layers: Layers.isApps(view) && !context.insideUIKitPart)
+            }
         }
         return collapse ? TreeReader.passing(node) : node
     }
 
-    private func children(of view: UIView, context: Context, content: CGPoint? = nil) throws -> [Node] {
+    /// A text view that shows text is a view that scrolls. Its text lies inside the insets of its text
+    /// container, and the views the app put in the text view lie over the text
+    /// (specs/feature-specs/008-uikit.md, rules 26 to 29).
+    private func shownText(of textView: UITextView, string full: NSAttributedString, node: Node, context: Context) throws -> Node {
+        let inset = textView.adjustedContentInset
+        let content = CGPoint(x: inset.left, y: inset.top)
+        let position = CGPoint(x: max(0, textView.contentOffset.x + inset.left), y: max(0, textView.contentOffset.y + inset.top))
+        node.scroll = position
+        let container = textView.textContainer
+        let margins = textView.textContainerInset
+        let padding = container.lineFragmentPadding
+        var string = full
+        // A text container that is one of several shows its own part of the text (rule 28). Only a text
+        // view on TextKit 1 can have several. Asking one on TextKit 2 for its layout manager would move
+        // it to TextKit 1.
+        if textView.textLayoutManager == nil {
+            let layout = textView.layoutManager
+            if layout.textContainers.count > 1 {
+                let characters = layout.characterRange(forGlyphRange: layout.glyphRange(for: container), actualGlyphRange: nil)
+                guard characters.location != NSNotFound, NSMaxRange(characters) <= full.length else { return node }
+                string = full.attributedSubstring(from: characters)
+            }
+        }
+        let given = container.size.width
+        let width = given > 0 && given.isFinite ? given : textView.bounds.width - margins.left - margins.right
+        var height = max(textView.contentSize.height, textView.bounds.height) - margins.top - margins.bottom
+        if container.size.height > 0, container.size.height.isFinite { height = min(height, container.size.height) }
+        let origin = CGPoint(x: content.x + margins.left, y: content.y + margins.top)
+        let traits = context.appearance ?? textView.traitCollection
+        let limit = container.maximumNumberOfLines
+        if string.length > 0, width > 2 * padding {
+            if container.exclusionPaths.isEmpty {
+                // Rule 26: the box the lines are laid out in, inside the inset and the padding of each line.
+                let text = part("text", of: node, frame: CGRect(x: origin.x + padding, y: origin.y, width: width - 2 * padding, height: max(0, height)))
+                text.type = .text
+                text.maskDecision = context.mask
+                // A text view scrolls what does not fit its height. It cuts the text only at a number of lines.
+                let fit = TextReader.Fit(truncation: container.lineBreakMode, cutsAtHeight: false)
+                traits.performAsCurrent {
+                    TextReader.fill(text, from: string, lineLimit: limit == 0 ? nil : limit, rightToLeft: rightToLeft, fit: fit, cache: texts)
+                }
+                node.children.append(text)
+            } else {
+                // Rule 27: text that flows around the container's exclusion paths is a text for each run of
+                // lines that begin and end in the same places.
+                for (index, block) in TextReader.blocks(of: string, width: width, like: container).enumerated() {
+                    let text = part("text", index, of: node, frame: block.frame.offsetBy(dx: origin.x, dy: origin.y))
+                    text.type = .text
+                    text.maskDecision = context.mask
+                    let paragraph = string.attribute(.paragraphStyle, at: block.range.location, effectiveRange: nil) as? NSParagraphStyle
+                    let side = paragraph.map { TextReader.side($0.alignment, rightToLeft: rightToLeft) }
+                    traits.performAsCurrent {
+                        TextReader.fill(text, shown: string.attributedSubstring(from: block.range), lineBreaks: block.lineBreaks, side: side, rightToLeft: rightToLeft)
+                    }
+                    node.children.append(text)
+                }
+            }
+        }
+        // The views the app put in the text view lie over its text. UIKit's own views inside it, which
+        // draw the text and the selection, are left out.
+        var bars: [Node] = []
+        node.children += try children(of: textView, context: context, content: content, bars: &bars, except: TreeReader.isTextViewsOwn)
+        for bar in bars {
+            bar.frame.origin.x -= position.x
+            bar.frame.origin.y -= position.y
+        }
+        return bars.isEmpty ? node : TreeReader.held(node, with: bars)
+    }
+
+    /// True for a view UIKit puts inside a text view to draw its text, its selection and the like. A
+    /// scroll bar is not one of them.
+    static func isTextViewsOwn(_ view: UIView) -> Bool {
+        let viewClass: AnyClass = type(of: view)
+        guard viewClass != UIView.self, Layers.isApples(viewClass), !UIKitNames.inherits(view, from: UIKitNames.scrollBar) else { return false }
+        let name = NSStringFromClass(viewClass)
+        return name.hasPrefix("_") || name.hasPrefix("UIText")
+    }
+
+    /// What a view's own layer draws, when its class is one the app chose (`layerClass`), and a
+    /// placeholder for what the view draws in code. They lie behind the view's subviews
+    /// (specs/feature-specs/008-uikit.md, rules 14, 18 and 19).
+    private func ownLayer(of view: UIView, node: Node, context: Context) throws {
+        let layer = view.layer
+        let traits = context.appearance ?? view.traitCollection
+        let apps = Layers.isApps(view) && !context.insideUIKitPart
+        var draws = apps && Layers.drawsItself(view)
+        switch Layers.kind(of: layer, contents: apps && !draws) {
+        case .drawing:
+            draws = true
+        case .gradient:
+            gradient(of: layer as! CAGradientLayer, into: node, traits: traits)
+        case .shape:
+            if let shape = shape(of: layer as! CAShapeLayer, id: node.id, traits: traits) { node.children.append(shape) }
+        case .text:
+            if let text = text(of: layer as! CATextLayer, id: node.id, context: context, traits: traits) { node.children.append(text) }
+        case .picture:
+            if let picture = picture(of: layer, id: node.id, context: context) { node.children.append(picture) }
+        case .video, .camera:
+            let player = part("player", of: node, frame: CGRect(origin: .zero, size: view.bounds.size))
+            player.type = .placeholder
+            player.label = Layers.kind(of: layer) == .video ? "video" : "camera"
+            node.children.append(player)
+        default:
+            break
+        }
+        if draws {
+            let drawing = part("drawing", of: node, frame: CGRect(origin: .zero, size: view.bounds.size))
+            drawing.type = .placeholder
+            drawing.label = "drawing"
+            node.children.append(drawing)
+        }
+    }
+
+    private func children(of view: UIView, context: Context, content: CGPoint? = nil, layers: Bool = false) throws -> [Node] {
+        if layers, let sublayers = view.layer.sublayers, sublayers.count != view.subviews.count || sublayers.contains(where: { $0.zPosition != 0 }) {
+            return try childrenAndLayers(of: view, sublayers: sublayers, context: context)
+        }
         var bars: [Node] = []
         let nodes = try children(of: view, context: context, content: content, bars: &bars)
         return nodes + bars
     }
 
-    /// The same, with the scroll bars of a scrolling view apart.
-    private func children(of view: UIView, context: Context, content: CGPoint?, bars: inout [Node]) throws -> [Node] {
+    /// The subviews of a view and the layers the app added among them, in the order Core Animation
+    /// draws them (specs/feature-specs/008-uikit.md, rules 3 and 12).
+    private func childrenAndLayers(of view: UIView, sublayers: [CALayer], context: Context) throws -> [Node] {
         var nodes: [Node] = []
         let bounds = view.bounds.origin
-        for sub in view.subviews {
+        let traits = context.appearance ?? view.traitCollection
+        for sublayer in TreeReader.drawOrder(sublayers) {
+            let origin = TreeReader.origin(of: sublayer, in: bounds)
+            if let sub = sublayer.delegate as? UIView, sub.layer === sublayer {
+                guard sub.superview === view, let node = try self.view(sub, at: origin, context: context) else { continue }
+                TreeReader.append(node, to: &nodes)
+            } else if let node = layer(sublayer, at: origin, context: context, traits: traits) {
+                nodes.append(node)
+            }
+        }
+        return nodes
+    }
+
+    /// The same, with the scroll bars of a scrolling view apart.
+    private func children(
+        of view: UIView, context: Context, content: CGPoint?, bars: inout [Node], except: (UIView) -> Bool = { _ in false }
+    ) throws -> [Node] {
+        var nodes: [Node] = []
+        let bounds = view.bounds.origin
+        for sub in view.subviews where !except(sub) {
             let anchor = sub.layer.anchorPoint
             var origin = CGPoint(x: sub.center.x - sub.bounds.width * anchor.x, y: sub.center.y - sub.bounds.height * anchor.y)
             if let content {
@@ -498,7 +707,12 @@ final class TreeReader {
                 let key = ItemKey(host: node.id, identity: 0, parent: node.id, index: 0, kind: "selection")
                 let selection = Node(id: ids.id(for: key), type: .view, frame: frame)
                 let standard: UIColor = traits.userInterfaceStyle == .dark ? .systemGray2 : .white
-                selection.style.backgroundColor = Colors.hex(control.selectedSegmentTintColor ?? standard, in: traits)
+                if control.selectedSegmentTintColor == nil, node.style.backdropBlur != nil {
+                    // On glass, as a search bar's scope bar is from iOS 26, UIKit shows the selection through a lens.
+                    selection.style.backgroundColor = Blur.lensTint(dark: traits.userInterfaceStyle == .dark)
+                } else {
+                    selection.style.backgroundColor = Colors.hex(control.selectedSegmentTintColor ?? standard, in: traits)
+                }
                 let radius = min((node.style.borderRadius?.max() ?? 0) - inset, min(frame.width, frame.height) / 2)
                 if radius > 0 { selection.style.borderRadius = [radius] }
                 nodes.append(selection)
@@ -854,6 +1068,96 @@ final class TreeReader {
         node.children = [text]
     }
 
+    /// A paste control as its configuration says it looks (specs/platforms/ios.md#controls, rule 16). The
+    /// system draws it in another process, and nothing inside it can be read: its colors and corners come
+    /// from its configuration, its title is UIKit's word for Paste, and its picture the symbol it shows.
+    private func pasteControl(_ control: UIPasteControl, node: Node, context: Context) {
+        let traits = context.appearance ?? control.traitCollection
+        let configuration = control.configuration
+        let size = node.frame.size
+        let ink = configuration.baseForegroundColor ?? .white
+        if let fill = Colors.hex(configuration.baseBackgroundColor ?? control.tintColor ?? .systemBlue, in: traits), Colors.alpha(of: fill) > 0 {
+            node.style.backgroundColor = fill
+        }
+        // The corners of a button with the same style, as parts of its height.
+        let radius: CGFloat = switch configuration.cornerStyle {
+        case .capsule: size.height / 2
+        case .large: size.height * 0.25
+        case .small: size.height * 0.125
+        case .fixed: configuration.cornerRadius
+        default: size.height * 0.175
+        }
+        let corner = min(radius, min(size.width, size.height) / 2)
+        if corner > 0 { node.style.borderRadius = [corner] }
+        // UIKit dims the view that shows the control while there is nothing it can paste.
+        if let slot = control.subviews.first, slot.alpha < 0.999 {
+            node.style.opacity = (node.style.opacity ?? 1) * Double(slot.alpha)
+        }
+        node.children = []
+
+        let font = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits)
+        let icon = configuration.displayMode == .labelOnly ? nil
+            : UIImage(systemName: TreeReader.pasteSymbol, withConfiguration: UIImage.SymbolConfiguration(font: font, scale: .small))
+        let title = configuration.displayMode == .iconOnly ? nil
+            : NSAttributedString(string: TreeReader.pasteTitle, attributes: [.font: font, .foregroundColor: ink])
+        let measured = title?.size() ?? .zero
+        let titleSize = CGSize(width: min(measured.width.rounded(.up), size.width), height: min(measured.height.rounded(.up), size.height))
+        let gap: CGFloat = icon != nil && title != nil ? TreeReader.pasteGap : 0
+        let start = ((size.width - (icon?.size.width ?? 0) - gap - titleSize.width) / 2).rounded()
+        // The picture stands before the title: on its right from right to left.
+        let mirrored = control.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let iconX = mirrored ? start + titleSize.width + gap : start
+        let titleX = mirrored ? start : start + (icon?.size.width ?? 0) + gap
+        if let icon {
+            let picture = part("icon", of: node, frame: CGRect(
+                x: iconX, y: ((size.height - icon.size.height) / 2).rounded(), width: icon.size.width, height: icon.size.height
+            ))
+            picture.type = .image
+            picture.fit = "fill"
+            picture.isOneColor = true
+            picture.maskDecision = context.mask
+            if context.mask != true, let mask = icon.cgImage, let tint = Colors.hex(ink, in: traits) {
+                picture.src = self.picture(mask: mask, tint: ink.resolvedColor(with: traits).cgColor, tintHex: tint, box: icon.size)
+            }
+            node.children.append(picture)
+        }
+        if let title {
+            let text = part("title", of: node, frame: CGRect(x: titleX, y: ((size.height - titleSize.height) / 2).rounded(), width: titleSize.width, height: titleSize.height))
+            text.type = .text
+            text.maskDecision = context.mask
+            traits.performAsCurrent {
+                TextReader.fill(text, from: title, lineLimit: 1, rightToLeft: rightToLeft, fit: TextReader.Fit(truncation: .byTruncatingTail), cache: texts)
+            }
+            node.children.append(text)
+        }
+    }
+
+    /// The symbol a paste control shows, and the space between it and the title. The SDK's own choice,
+    /// compared with the screen on iOS 26.5.
+    static let pasteSymbol = "doc.on.clipboard"
+    static let pasteGap: CGFloat = 6
+
+    /// UIKit's word for Paste, in the language the app runs in.
+    static var pasteTitle: String {
+        Bundle(for: UIView.self).localizedString(forKey: "Paste", value: "Paste", table: nil)
+    }
+
+    /// The search bar a view of UIKit's own lies in.
+    static func searchBar(around view: UIView) -> UISearchBar? {
+        var current = view.superview
+        while let known = current {
+            if let bar = known as? UISearchBar { return bar }
+            current = known.superview
+        }
+        return nil
+    }
+
+    /// True for the label that shows the text of a search token.
+    static func isTokenLabel(_ view: UIView) -> Bool {
+        guard let holder = view.superview else { return false }
+        return UIKitNames.inherits(holder, from: UIKitNames.searchToken)
+    }
+
     /// The size of the button's title, as a part of the button's height. The SDK's own number, compared with the screen.
     static let appleButtonTitleSize: CGFloat = 0.36
 
@@ -869,9 +1173,13 @@ final class TreeReader {
     /// pictures beside its text, becomes a box that holds those and the input, so that the input's own
     /// box is where the text is.
     private func input(_ field: UITextField, node: Node, context: Context) throws {
-        // What the field shows besides its value. No text is read inside it.
+        // What the field shows besides its value. No text is read inside it, but for the texts of a search
+        // field's tokens, which are masked as its value is (specs/platforms/ios.md#inputs, rule 7).
         var inner = context
         inner.insideInput = true
+        let kind = TreeReader.inputKind(keyboard: field.keyboardType, returnKey: field.returnKeyType, search: field is UISearchTextField, multiline: false)
+        let tokens = (field as? UISearchTextField)?.tokens.count ?? 0
+        if tokens > 0 { inner.tokens = kind }
         let decorations = try children(of: field, context: inner)
         let bounds = field.bounds
         let textBox = field.textRect(forBounds: bounds)
@@ -897,16 +1205,15 @@ final class TreeReader {
         input.value = value
         input.focused = field.isFirstResponder
         input.isPassword = TreeReader.isPassword(secure: field.isSecureTextEntry, content: field.textContentType)
-        input.inputKind = TreeReader.inputKind(
-            keyboard: field.keyboardType, returnKey: field.returnKeyType, search: field is UISearchTextField, multiline: false
-        )
+        input.inputKind = kind
         input.maskDecision = context.mask
         input.ignored = context.ignore
         if let font = field.font { TextReader.apply(font, to: &input.style) }
         if let color = field.textColor { input.style.color = Colors.hex(color, in: field.traitCollection) }
         input.style.textAlign = TextReader.side(field.textAlignment, rightToLeft: rightToLeft)
 
-        guard value.isEmpty else { return }
+        // A search field that holds tokens shows no placeholder.
+        guard value.isEmpty, tokens == 0 else { return }
         var placeholder = field.attributedPlaceholder ?? NSAttributedString(string: field.placeholder ?? "")
         guard placeholder.length > 0 else { return }
         if placeholder.attribute(.font, at: 0, effectiveRange: nil) == nil {
@@ -1008,6 +1315,8 @@ final class TreeReader {
         }
         if view.alpha < 1 { node.style.opacity = Double(view.alpha) }
         if view.clipsToBounds { node.style.clip = true }
+        // A view cut by a mask (specs/feature-specs/008-uikit.md, rule 15).
+        clip(by: layer.mask, size: view.bounds.size, into: node)
         if layer.shadowOpacity > 0, let color = layer.shadowColor, let hex = Colors.hex(color, opacity: CGFloat(layer.shadowOpacity)),
            Colors.alpha(of: hex) > 0 {
             node.style.shadow = Shadow(color: hex, offsetX: layer.shadowOffset.width, offsetY: layer.shadowOffset.height, blur: layer.shadowRadius * 2)
@@ -1129,6 +1438,11 @@ final class TreeReader {
         }
         hostingClasses[key] = found
         return found
+    }
+
+    /// True for a hosting view of the app's SwiftUI, and not one that UIKit draws a control of its own in.
+    static func isAppsHostingView(_ view: UIView) -> Bool {
+        isHostingView(view) && !String(reflecting: type(of: view)).hasPrefix("UIKit.")
     }
 
     /// True for the name of a class of SwiftUI's whose own name, without what it is generic over and

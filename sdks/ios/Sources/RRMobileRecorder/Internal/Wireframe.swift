@@ -86,6 +86,8 @@ struct Style: Equatable {
     var blur: CGFloat?
 
     var color: String?
+    /// The letters are filled with a gradient, in place of `color`.
+    var colorGradient: Gradient?
     var fontSize: CGFloat?
     var fontWeight: Int?
     var italic: Bool?
@@ -121,6 +123,7 @@ struct Style: Equatable {
         if let blur, blur > 0 { out["blur"] = .number(r1(blur)) }
 
         if let color, !(whole && color == "#000000") { out["color"] = .string(color) }
+        if let colorGradient { out["colorGradient"] = colorGradient.json }
         if let fontSize, !(whole && fontSize == 14) { out["fontSize"] = .number(r1(fontSize)) }
         if let fontWeight, !(whole && fontWeight == 400) { out["fontWeight"] = .number(Double(fontWeight)) }
         if italic == true { out["fontStyle"] = "italic" }
