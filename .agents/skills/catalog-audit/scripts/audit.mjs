@@ -73,10 +73,14 @@ async function open(toolkit, section) {
   adb(['logcat', '-c'])
   adb(['reverse', 'tcp:4100', 'tcp:4100'])
   const before = new Set((await recordings()).map((recording) => recording.id))
+  const level = Number(adb(['shell', 'getprop', 'ro.build.version.sdk']).trim())
   adb(['shell', 'am', 'start', '-n', `${APP}/.MainActivity`, '--es', 'rrmobileOpen', `${toolkit}/catalog/${section}`])
   for (let i = 0; i < 30; i++) {
     await sleep(500)
-    const fresh = (await recordings()).find((recording) => !before.has(recording.id))
+    // Other devices may be recording to the same collector: take this device's recording only.
+    const fresh = (await recordings()).find(
+      (recording) => !before.has(recording.id) && recording.rrmobile?.platform === 'android' && recording.rrmobile?.apiLevel === level,
+    )
     if (fresh) {
       await sleep(2500)
       return fresh.id
@@ -243,7 +247,9 @@ async function capture(folder, name, recordingId, scale) {
 
 function scroll() {
   const [, width, height] = adb(['shell', 'wm', 'size']).match(/(\d+)x(\d+)\s*$/).map(Number)
-  const x = Math.round(width / 2)
+  // Near the left edge, where the page's own margin is: a swipe in the middle moves a list or a
+  // picker inside the page instead of the page.
+  const x = Math.round(width * 0.03)
   adb(['shell', 'input', 'swipe', String(x), String(Math.round(height * 0.72)), String(x), String(Math.round(height * 0.3)), '600'])
 }
 
