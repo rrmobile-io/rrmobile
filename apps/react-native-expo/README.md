@@ -68,6 +68,34 @@ A development build loads its JavaScript from Metro, which `pnpm android` and `p
 
 The development build's own tools stay out of the way of the screens: `app.json` turns off its floating tools button, its first-run sheet and the menu it shows at launch. The menu still opens by shaking the phone, with Cmd+D in the iOS Simulator, or with `adb shell input keyevent 82` on Android.
 
+### Another collector
+
+To send recordings somewhere other than the collector service on this machine, set `EXPO_PUBLIC_COLLECTOR_URL` when the JavaScript is bundled, in the environment or in `.env.local`, and build again. Expo writes it into the bundle; with Metro, start Metro again with it set. The app adds `/recordings/{recordingId}/events/ws` to it. A release build sends to HTTPS addresses only.
+
+```bash
+EXPO_PUBLIC_COLLECTOR_URL=https://collector.example.com pnpm start
+```
+
+### Demo mode
+
+The live demo of www.rrmobile.io runs the example apps in Appetize, a phone in the browser. The website passes the app a one-time token as the launch parameter `rrmobileDemo`: on Android a string extra of the launch intent, on iOS a user default. The app's own module `DemoLaunch`, in `modules/demo-native`, reads it, and `src/sdk/DemoMode.ts` does what the Android and iOS apps do:
+
+1. A token is 32 lowercase hex characters. Any other value is ignored, and without one the app is unchanged.
+2. With a token, the app opens the shop and puts the token in the recording's metadata as `demo`, through the uploader's `addMeta`. The website finds the visitor's own replay by it.
+3. After 30 seconds the app stops recording and says "Time's up. Your replay is on www.rrmobile.io." The website's config holds the same length, so a change to one changes both.
+
+A debug build opens the development build's launcher first, which does not pass the token on, so try it with a release build and a token of your own:
+
+```bash
+adb shell am start -n io.rrmobile.demo.reactnative.expo/.MainActivity --es rrmobileDemo 0123456789abcdef0123456789abcdef
+```
+
+```bash
+xcrun simctl launch booted io.rrmobile.demo.reactnative.expo -rrmobileDemo 0123456789abcdef0123456789abcdef
+```
+
+The demo build is the release build, made with `EXPO_PUBLIC_COLLECTOR_URL=https://collector.rrmobile.io` and no Google Maps key, for arm64 and x86_64 on Android.
+
 ## Links that open a screen
 
 The scheme `rrmobiledemoexpo` opens a screen directly, as the bare app's does: `rrmobiledemoexpo://catalog`, `rrmobiledemoexpo://catalog/TXT`, `rrmobiledemoexpo://demo/<ID>` for a row's own screen, such as `demo/SCR-01-list`, `rrmobiledemoexpo://shop/login`, a shop screen such as `rrmobiledemoexpo://shop/details/7`, and `rrmobiledemoexpo://settings`. With Expo Router every route has a link, from its file in `src/app/`.
@@ -87,15 +115,15 @@ The app uses the React Native SDK's two packages, `@rrmobile/react-native-record
 - `app.json` lists the SDK's config plugin, `@rrmobile/react-native-recorder`, which sets the iOS deployment target to 17.
 - `plugins/withLocalRRMobileSdk.js`, a config plugin of the app's own, points the native builds at the sources. On Android it includes `sdks/android` as a build in `settings.gradle`, and takes the SDK's Android Gradle plugin and Gradle, read from `sdks/android`, and its compile SDK, Android 37.1. On iOS it sets `RRMOBILE_IOS_SDK_PATH` to the repo's root in the `Podfile`. Run `npx expo prebuild` after changing it.
 - `metro.config.js` watches `sdks/react-native` and resolves the packages' imports, such as `react-native`, from the app's own `node_modules`.
-- The collector service is reached at `http://localhost:4100`: the iOS simulator reaches it as it is, and an Android emulator through `adb reverse tcp:4100 tcp:4100`.
+- The collector service is reached at `http://localhost:4100`: the iOS simulator reaches it as it is, and an Android emulator through `adb reverse tcp:4100 tcp:4100`. [Another collector](#another-collector) says how to send elsewhere.
 
 ## How the app is organized
 
 - `src/app/` holds the routes, one file each, as Expo Router reads them. `_layout.tsx` sets up the providers, the root stack and the screen names. The shop's routes are in `src/app/shop/`: a stack for signing in, then four tabs, each with a stack of its own. A route file only names its screen, which lives in `src/catalog/` or `src/shop/`, as in the bare app. A row's screen with a navigator inside, such as NAV-06's tabs or NAV-10's drawer, is a folder of its own, `src/app/demo/<ID>/`, with a `_layout.tsx` for the navigator and a file for each of its screens: Expo Router takes a navigator's screens from files only.
 - `index.ts` is the app's entry. It loads Expo Router and registers the second React Native root of PLC-09, `RRMobileDemoEmbedded`.
 - `src/catalog/` and `src/shop/` hold the same screens as the bare app's, with links in place of React Navigation's calls: `src/navigation/routes.ts` for the catalog and `src/shop/navigation.ts` for the shop.
-- `modules/demo-native/` is a local Expo module, written with the Expo Modules API, which autolinking finds by itself: two views for PLC-01, a text view and a view that draws itself, and a module that opens the native screens of PLC-09 and NAV-21. Its Kotlin is in `android/`, its Swift in `ios/`.
-- `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` are the only files that talk to the SDK. `Recording.ts` starts the uploader, which sends each recording to the collector service at `http://localhost:4100`, and counts the events for the SDK section. `Markers.tsx` passes on the SDK's `RRBlock`, `RRIgnore`, `RRMask` and `RRUnmask`.
+- `modules/demo-native/` is a local Expo module, written with the Expo Modules API, which autolinking finds by itself: two views for PLC-01, a text view and a view that draws itself, a module that opens the native screens of PLC-09 and NAV-21, and `DemoLaunch`, which reads the token of the website's live demo. Its Kotlin is in `android/`, its Swift in `ios/`.
+- `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` are the only files that talk to the SDK. `Recording.ts` starts the uploader, which sends each recording to the collector service, and counts the events for the SDK section. `DemoMode.ts` is the website's live demo ([Demo mode](#demo-mode)). `Markers.tsx` passes on the SDK's `RRBlock`, `RRIgnore`, `RRMask` and `RRUnmask`.
 - Every catalog row carries its ID as its `testID`, such as `TXT-04`, and shows it in a small chip.
 - Each screen has a name, which the recording carries, the same as the bare app's: `home`, `catalog`, `catalog/TXT`, `catalog/TXT/<ID>` for a row's own screen, followed by the route a navigator inside it shows, `shop/<screen>`, and `settings`.
 

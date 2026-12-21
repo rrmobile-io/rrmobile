@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { LogBox, StatusBar, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { RootNavigator } from './navigation/RootNavigator';
+import { DemoMode } from './sdk/DemoMode';
 import { Recording } from './sdk/Recording';
 import { SettingsProvider, useSettings } from './settings/Settings';
 
@@ -19,7 +20,19 @@ LogBox.ignoreLogs([
   'ImageBackground is deprecated',
 ]);
 
-export default function App() {
+/**
+ * What the native code hands the root (MainActivity on Android, SceneDelegate on iOS): where
+ * recordings are sent, from the build, and the website demo's token, when it started the app.
+ */
+type LaunchProps = { collectorUrl?: string; rrmobileDemo?: string };
+
+export default function App({ collectorUrl, rrmobileDemo }: LaunchProps) {
+  // Once, before the first recording starts.
+  const [demo] = useState(() => {
+    if (collectorUrl) Recording.setCollector(collectorUrl);
+    return DemoMode.begin(rrmobileDemo);
+  });
+
   useEffect(() => {
     Recording.startAtLaunch();
   }, []);
@@ -30,7 +43,7 @@ export default function App() {
         <KeyboardProvider>
           <SettingsProvider>
             <ThemedStatusBar />
-            <RootNavigator />
+            <RootNavigator openShop={demo} />
           </SettingsProvider>
         </KeyboardProvider>
       </SafeAreaProvider>

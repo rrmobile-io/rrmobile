@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { LogBox, Pressable, StyleSheet, Text } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -10,12 +10,15 @@ import {
   ThemeProvider,
   Stack,
   useNavigationContainerRef,
+  useRootNavigationState,
 } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { type CatalogDemo, sectionTitle } from '../catalog/sections';
 import { catalogDemos, routedDemoIds } from '../catalog/sections/index';
 import { routes } from '../navigation/routes';
 import { screenName } from '../navigation/screenName';
+import { DemoLaunch } from '../../modules/demo-native';
+import { DemoMode } from '../sdk/DemoMode';
 import { Recording } from '../sdk/Recording';
 import { SettingsProvider, useSettings } from '../settings/Settings';
 import { type } from '../theme/type';
@@ -43,6 +46,9 @@ LogBox.ignoreLogs([
 export const unstable_settings = { anchor: 'index' };
 
 export default function RootLayout() {
+  // Once, before the first recording starts: the website's demo, when it started the app.
+  const [demo] = useState(() => DemoMode.begin(DemoLaunch.token()));
+
   useEffect(() => {
     Recording.startAtLaunch();
   }, []);
@@ -52,7 +58,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <KeyboardProvider>
           <SettingsProvider>
-            <RootStack />
+            <RootStack openShop={demo} />
           </SettingsProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
@@ -90,6 +96,17 @@ function SettingsButton() {
 
 const renderSettingsButton = () => <SettingsButton />;
 
+/** Opens the shop over home once the navigation is ready, for the website's demo (`DemoMode`). */
+function useOpenShop(open: boolean) {
+  const ready = useRootNavigationState()?.key !== undefined;
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!open || !ready || opened.current) return;
+    opened.current = true;
+    routes.shop();
+  }, [open, ready]);
+}
+
 /** How the root stack shows a row's screen, from its entry in catalogDemos. */
 function demoOptions(id: string, demo: CatalogDemo | undefined) {
   return {
@@ -110,9 +127,10 @@ function paramOf(params: object | undefined, name: string): string {
   return typeof value === 'string' ? value : '';
 }
 
-function RootStack() {
+function RootStack({ openShop }: { openShop: boolean }) {
   const { colors, isDark } = useSettings();
   useScreenNames();
+  useOpenShop(openShop);
   const base = isDark ? DarkTheme : DefaultTheme;
   const theme: Theme = {
     ...base,

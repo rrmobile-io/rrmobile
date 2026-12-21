@@ -9,6 +9,9 @@ dist/
 web-build/
 expo-env.d.ts
 
+# Release builds for others, such as an Appetize upload
+/build/
+
 # Native
 .kotlin/
 *.orig.*

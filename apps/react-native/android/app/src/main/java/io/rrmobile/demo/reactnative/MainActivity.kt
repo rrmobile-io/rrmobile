@@ -18,6 +18,21 @@ class MainActivity : ReactActivity() {
     super.onCreate(null)
   }
 
+  /**
+   * The app's root gets two properties from here (src/App.tsx): `collectorUrl`, where recordings
+   * are sent, from the build, and `rrmobileDemo`, the token of the website's live demo, which
+   * reaches the app as a string extra of its launch intent.
+   */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
-      DefaultReactActivityDelegate(this, mainComponentName)
+      object : DefaultReactActivityDelegate(this, mainComponentName) {
+        override fun getLaunchOptions(): Bundle =
+            Bundle().apply {
+              putString("collectorUrl", BuildConfig.COLLECTOR_URL)
+              intent?.getStringExtra(DEMO_EXTRA)?.let { putString(DEMO_EXTRA, it) }
+            }
+      }
+
+  private companion object {
+    const val DEMO_EXTRA = "rrmobileDemo"
+  }
 }

@@ -1,5 +1,8 @@
 import { useSyncExternalStore } from 'react';
-import { setScreenName, takeFullSnapshot } from '@rrmobile/react-native-recorder';
+import {
+  setScreenName,
+  takeFullSnapshot,
+} from '@rrmobile/react-native-recorder';
 import * as Uploader from '@rrmobile/react-native-uploader';
 
 // The one place the rest of the app talks to the React Native SDK in sdks/react-native. The app
@@ -10,15 +13,20 @@ import * as Uploader from '@rrmobile/react-native-uploader';
 const APP = 'react-native';
 
 /**
- * The collector service's address. On Android the app reaches it at localhost through
- * `adb reverse tcp:4100 tcp:4100`, as it reaches Metro.
+ * The collector service's address: the one the build gives the app's root (`collectorUrl`, from
+ * `COLLECTOR_URL` in `android/local.properties` or the build setting of the same name on iOS),
+ * set with `Recording.setCollector`, or else the service on this machine. On Android the app
+ * reaches it at localhost through `adb reverse tcp:4100 tcp:4100`, as it reaches Metro.
  */
-const COLLECTOR_URL = 'http://localhost:4100';
+let collectorUrl = 'http://localhost:4100';
 
 /** Made up. The collector service stores which key a recording used and does not check it. */
 const PUBLIC_API_KEY = `public_key_${APP.replace(/-/g, '_')}`;
 
-export const serverUrl = `${COLLECTOR_URL}/recordings/{recordingId}/events/ws`;
+/** Where the uploader sends each recording. */
+export function serverUrl(): string {
+  return `${collectorUrl}/recordings/{recordingId}/events/ws`;
+}
 
 export type Phase = 'idle' | 'recording' | 'paused' | 'stopped';
 
@@ -85,12 +93,27 @@ export const Recording = {
     Recording.start();
   },
 
+  /** Sends the next recording to the collector service at `url`, given without a trailing `/`. */
+  setCollector(url: string) {
+    collectorUrl = url.trim().replace(/\/+$/, '');
+  },
+
+  /**
+   * Puts the website demo's token in the recording's metadata, as `demo`, starting a recording first
+   * if none is running (`DemoMode`). The collector serves a demo replay by its token only.
+   */
+  joinDemo(token: string) {
+    if (state.phase !== 'recording') Recording.start();
+    Uploader.addMeta({ demo: token });
+    update({}, 'demo');
+  },
+
   /** Starts a new recording, or carries on with a paused one under the same ID. */
   start() {
     if (state.phase === 'recording') return;
     const resuming = state.phase === 'paused';
     Uploader.start({
-      serverUrl,
+      serverUrl: serverUrl(),
       publicApiKey: PUBLIC_API_KEY,
       meta: { app: APP },
       record: {

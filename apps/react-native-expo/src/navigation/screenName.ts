@@ -19,6 +19,10 @@ export function screenName(state: State): string {
     return 'home';
   }
   const route = state.routes[state.index];
+  // Expo Router puts the root layout's stack inside a route of its own, __root.
+  if (route.name === '__root') {
+    return screenName(route.state);
+  }
   const params = route.params as Record<string, string> | undefined;
   const demo = demoRoute.exec(route.name);
   if (demo) {

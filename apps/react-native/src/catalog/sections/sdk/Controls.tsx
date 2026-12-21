@@ -105,7 +105,7 @@ export function SessionControl() {
         />
       </SampleRow>
       <Caption>Recordings are sent to</Caption>
-      <Readout testID="SDK-01-server">{serverUrl}</Readout>
+      <Readout testID="SDK-01-server">{serverUrl()}</Readout>
       <Caption>Recording ID</Caption>
       <Readout testID="SDK-01-recording-id">
         {recording.recordingId || 'none yet'}
