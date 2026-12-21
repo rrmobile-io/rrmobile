@@ -78,6 +78,36 @@ xcrun simctl openurl booted rrmobiledemo://catalog/TXT
 
 To compare every row of the catalog with its replay, on Android and iOS and in light, dark and right-to-left, follow [`react-native-catalog-audit`](../../.agents/skills/react-native-catalog-audit/SKILL.md).
 
+### Another collector
+
+To send recordings somewhere other than the collector service on this machine, set its address and build again. The app adds `/recordings/{recordingId}/events/ws` to it. On Android it is `COLLECTOR_URL` in `android/local.properties`, or the Gradle property of that name, which wins:
+
+```properties
+COLLECTOR_URL=https://collector.example.com
+```
+
+On iOS it is the build setting `COLLECTOR_URL`, such as `xcodebuild … COLLECTOR_URL=https://collector.example.com build`, which `Info.plist` reads. `MainActivity` and `SceneDelegate` hand the address to the app's root, `src/App.tsx`. A release build sends to HTTPS addresses only.
+
+### Demo mode
+
+The live demo of www.rrmobile.io runs the example apps in Appetize, a phone in the browser. The website passes the app a one-time token as the launch parameter `rrmobileDemo`: on Android a string extra of the launch intent, which `MainActivity` reads, and on iOS a user default, which `SceneDelegate` reads. Both hand it to the app's root, and `src/sdk/DemoMode.ts` does what the Android and iOS apps do:
+
+1. A token is 32 lowercase hex characters. Any other value is ignored, and without one the app is unchanged.
+2. With a token, the app opens the shop and puts the token in the recording's metadata as `demo`, through the uploader's `addMeta`. The website finds the visitor's own replay by it.
+3. After 30 seconds the app stops recording and says "Time's up. Your replay is on www.rrmobile.io." The website's config holds the same length, so a change to one changes both.
+
+To try it without the website, start the app with a token of your own:
+
+```bash
+adb shell am start -n io.rrmobile.demo.reactnative/.MainActivity --es rrmobileDemo 0123456789abcdef0123456789abcdef
+```
+
+```bash
+xcrun simctl launch booted io.rrmobile.demo.reactnative -rrmobileDemo 0123456789abcdef0123456789abcdef
+```
+
+The demo build is the release build, made with `COLLECTOR_URL=https://collector.rrmobile.io` and no Google Maps key, for arm64 and x86_64 on Android.
+
 ## The SDK from this repo
 
 The app uses the React Native SDK's two packages, `@rrmobile/react-native-recorder` and `@rrmobile/react-native-uploader`, by local path (`link:` in `package.json`), and through them the Android and iOS SDKs from their sources:
@@ -85,7 +115,7 @@ The app uses the React Native SDK's two packages, `@rrmobile/react-native-record
 - `metro.config.js` watches `sdks/react-native` and resolves the packages' imports, such as `react-native`, from the app's own `node_modules`.
 - `android/settings.gradle` includes `sdks/android` as a build, in place of the published `io.rrmobile.android` artifacts. Gradle allows one version of the Android Gradle plugin in a build, so the app takes the SDK's, 9.5.3, with Gradle 9.6.0, and compiles against Android 37.1, as the SDK asks.
 - `ios/Podfile` sets `RRMOBILE_IOS_SDK_PATH` to the repo's root, so the SDK's pods add the Swift package from there.
-- The collector service is reached at `http://localhost:4100`: the iOS simulator reaches it as it is, and an Android emulator through `adb reverse tcp:4100 tcp:4100`.
+- The collector service is reached at `http://localhost:4100`: the iOS simulator reaches it as it is, and an Android emulator through `adb reverse tcp:4100 tcp:4100`. [Another collector](#another-collector) says how to send elsewhere.
 
 ## How the app is organized
 
@@ -94,7 +124,7 @@ The app uses the React Native SDK's two packages, `@rrmobile/react-native-record
 - `src/shop/` holds the shop: its navigators, its links and screen names, its fake data in `data/`, and one folder per screen.
 - `src/data/demoImages.ts` holds every photo's URL, by the same slots as the Android and iOS apps.
 - `src/settings/` holds the settings: theme, right to left, and the state of the recording.
-- `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` are the only files that talk to the SDK. `Recording.ts` starts the uploader, which sends each recording to the collector service at `http://localhost:4100`, and counts the events for the SDK section. `Markers.tsx` passes on the SDK's `RRBlock`, `RRIgnore`, `RRMask` and `RRUnmask`.
+- `src/sdk/Recording.ts` and `src/sdk/Markers.tsx` are the only files that talk to the SDK. `Recording.ts` starts the uploader, which sends each recording to the collector service, and counts the events for the SDK section. `DemoMode.ts` is the website's live demo ([Demo mode](#demo-mode)). `Markers.tsx` passes on the SDK's `RRBlock`, `RRIgnore`, `RRMask` and `RRUnmask`.
 - `src/native/` holds the specs of the app's own native code, which codegen reads through `codegenConfig` in `package.json`: two components for PLC-01, a text view and a view that draws itself, and a Turbo Module that opens the native screens of PLC-09 and NAV-21. The native side is in `android/app/src/main/java/io/rrmobile/demo/reactnative/nativerows/` and `ios/RRMobileDemo/NativeRows/`. PLC-09's screen starts a second React Native root, `RRMobileDemoEmbedded`, which `index.js` registers.
 - Every catalog row carries its ID as its `testID`, such as `TXT-04`, and shows it in a small chip.
 - Each screen has a name, which the recording carries: `home`, `catalog`, `catalog/TXT`, `catalog/TXT/<ID>` for a row's own screen, followed by the route a navigator inside it shows, `shop/<screen>` with the iOS app's names, and `settings`.

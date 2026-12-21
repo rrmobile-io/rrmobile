@@ -17,7 +17,13 @@ def rrmobileAndroidVersion = "0.2.0"
 
 android {
     namespace "io.rrmobile.reactnative.recorder"
-    compileSdk safeExtGet("compileSdkVersion", 37)
+    // Android 37.1 or newer, as the Android SDK asks of everything that depends on it: a release
+    // build checks it (specs/platforms/react-native.md). 37.0 is not enough.
+    compileSdk {
+        version = release(safeExtGet("compileSdkVersion", 37)) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         minSdkVersion safeExtGet("minSdkVersion", 24)

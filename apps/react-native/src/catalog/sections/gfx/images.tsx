@@ -42,8 +42,10 @@ import { codeSize, fakeCode, ticketPNG } from './runtimeImage';
 const pattern: ImageRequireSource = require('./assets/catalog_pattern.png');
 const bag: ImageRequireSource = require('./assets/catalog_bag.png');
 const tile: ImageRequireSource = require('./assets/catalog_tile.png');
-const orbitGif: ImageRequireSource = require('./assets/catalog_orbit.gif');
-const orbitWebp: ImageRequireSource = require('./assets/catalog_orbit.webp');
+// The two animations carry their format in their names: an Android release build makes a resource
+// of each picture, named without its extension, and two of one name stop the build.
+const orbitGif: ImageRequireSource = require('./assets/catalog_orbit_gif.gif');
+const orbitWebp: ImageRequireSource = require('./assets/catalog_orbit_webp.webp');
 
 // MARK: - GFX-01
 

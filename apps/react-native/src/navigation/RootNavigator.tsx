@@ -120,7 +120,8 @@ function SettingsButton() {
 
 const renderSettingsButton = () => <SettingsButton />;
 
-export function RootNavigator() {
+/** `openShop` opens the shop over home at once, for the website's demo (`DemoMode`). */
+export function RootNavigator({ openShop = false }: { openShop?: boolean }) {
   const navigation = useNavigationContainerRef<RootStackParamList>();
   const { colors, isDark } = useSettings();
   const base = isDark ? DarkTheme : DefaultTheme;
@@ -143,9 +144,10 @@ export function RootNavigator() {
       theme={theme}
       linking={linking}
       // A link can open the app on any screen, and no state change follows the first state.
-      onReady={() =>
-        Recording.setScreenName(screenName(navigation.getRootState()))
-      }
+      onReady={() => {
+        Recording.setScreenName(screenName(navigation.getRootState()));
+        if (openShop) navigation.navigate('Shop');
+      }}
       onStateChange={state => Recording.setScreenName(screenName(state))}
     >
       <Stack.Navigator

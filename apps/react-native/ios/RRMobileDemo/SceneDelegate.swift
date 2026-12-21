@@ -32,10 +32,23 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     reactNativeFactory?.startReactNative(
       withModuleName: "RRMobileDemo",
       in: window,
+      initialProperties: Self.initialProperties(),
       connectionOptions: connectionOptions
     )
+  }
 
-   
+  /// The app's root gets two properties from here (src/App.tsx): `collectorUrl`, where recordings
+  /// are sent, the build setting `COLLECTOR_URL` through `Info.plist`, and `rrmobileDemo`, the token of
+  /// the website's live demo, a launch parameter that the simulator puts in the standard user defaults.
+  private static func initialProperties() -> [String: String] {
+    var properties: [String: String] = [:]
+    if let url = Bundle.main.object(forInfoDictionaryKey: "CollectorURL") as? String, !url.isEmpty {
+      properties["collectorUrl"] = url
+    }
+    if let token = UserDefaults.standard.string(forKey: "rrmobileDemo") {
+      properties["rrmobileDemo"] = token
+    }
+    return properties
   }
 
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

@@ -96,7 +96,21 @@ android {
         if (localFile.exists()) {
             localFile.withInputStream { localProperties.load(it) }
         }
-        manifestPlaceholders = [MAPS_API_KEY: localProperties.getProperty("MAPS_API_KEY", "")]
+        // A Gradle property of the same name, such as -PMAPS_API_KEY=, wins over the file, so a
+        // build for others can leave out the key this machine has.
+        def setting = { String name, String fallback ->
+            project.hasProperty(name) ? project.property(name).toString() : localProperties.getProperty(name, fallback)
+        }
+        manifestPlaceholders = [MAPS_API_KEY: setting("MAPS_API_KEY", "")]
+        // Where recordings are sent, COLLECTOR_URL in android/local.properties, as apps/android
+        // takes it, or the Gradle property. MainActivity hands it to the JavaScript. Without it, the
+        // collector service on this machine, which `adb reverse tcp:4100 tcp:4100` makes the
+        // device's own localhost.
+        def collectorUrl = setting("COLLECTOR_URL", "http://localhost:4100").trim().replaceAll('/+$', '')
+        buildConfigField "String", "COLLECTOR_URL", "\"${collectorUrl}\""
+    }
+    buildFeatures {
+        buildConfig true
     }
     // Both builds are signed with the Android SDK's own debug key, as apps/android is: no keystore is
     // kept in the repo. The example app is never published.

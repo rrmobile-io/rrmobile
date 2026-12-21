@@ -8,8 +8,9 @@ import {
 import { requireNativeModule, requireNativeView } from 'expo';
 import React from 'react';
 
-// The app's own native code for catalog rows PLC-01, PLC-09 and NAV-21: two views and a module
-// written with the Expo Modules API, in Kotlin (android/) and Swift (ios/).
+// The app's own native code, written with the Expo Modules API, in Kotlin (android/) and Swift
+// (ios/): two views and a module for catalog rows PLC-01, PLC-09 and NAV-21, and a module that
+// reads the website demo's token.
 
 type NativeLabelProps = ViewProps & {
   text: string;
@@ -61,3 +62,10 @@ type DemoNativeScreensModule = {
 
 export const DemoNativeScreens =
   requireNativeModule<DemoNativeScreensModule>('DemoNativeScreens');
+
+type DemoLaunchModule = {
+  /** The website demo's token the app was started with, or null (src/sdk/DemoMode.ts). */
+  token(): string | null;
+};
+
+export const DemoLaunch = requireNativeModule<DemoLaunchModule>('DemoLaunch');
