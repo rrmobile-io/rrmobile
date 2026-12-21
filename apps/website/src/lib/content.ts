@@ -73,16 +73,21 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
   },
   'react-native': {
     facts: [
-      { label: 'Language', value: 'TypeScript, with thin native bridges' },
+      { label: 'Language', value: 'TypeScript, with Kotlin and Swift bridges' },
       { label: 'Records through', value: 'The Android and iOS SDKs' },
-      { label: 'Build order', value: 'After Android and iOS' },
+      { label: 'Runs on', value: 'React Native 0.87 and up, New Architecture' },
+      { label: 'Expo', value: 'SDK 58 and up, in a development build' },
     ],
     records: [
-      'React Native screens, through the native SDKs, with a JavaScript API on top.',
-      'The same wireframe format and privacy rules as every other SDK.',
+      'React Native screens on Android and iOS, read by the Android and iOS SDKs from the native views React Native draws with.',
+      'Text, images, inputs and controls as the native SDKs record them, in the same wireframe format as every other SDK.',
+      'Screen names from React Navigation or Expo Router, set from JavaScript.',
+      'Markers around a component that block, mask, unmask or leave out what is inside it.',
+      'Web pages inside RRWebView, recorded with rrweb in the page, for the origins you list.',
+      'Taps, scrolling, input values (masked by default) and your own custom events.',
     ],
-    doesNot: ['Screenshots, bitmaps or video of the screen.'],
-    note: 'Planned. React Native draws its screens with Android Views and UIKit, which the Android and iOS SDKs record, so this SDK wraps them.',
+    doesNot: ['Screenshots, bitmaps or video of the screen.', 'What a user types, unless you unmask it.'],
+    note: 'Not on npm yet. The two packages, @rrmobile/react-native-recorder and @rrmobile/react-native-uploader, are built and tried in the repo\'s example apps, a bare app and an Expo app. Its API can still change before 1.0.',
   },
 }
 

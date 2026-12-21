@@ -55,7 +55,7 @@ function Hero() {
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-slate-600 dark:text-slate-300">
           {site.name} records what people see and do in your app as its structure, never as screenshots, and replays it in rrweb's player. Android today, iOS in
-          simulators; Flutter and React Native next.
+          simulators, React Native through both; Flutter next.
         </p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <a href="#demo" className="button-primary px-6 py-3 text-[0.95rem]">

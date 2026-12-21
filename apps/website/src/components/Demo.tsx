@@ -1,5 +1,7 @@
 // The demo section: a platform switch, and each platform's demo. A platform with an
-// example app on Appetize has the live demo; the others say theirs is on its way. The
+// example app on Appetize has the live demo; the others say theirs is on its way. A
+// platform with an app for each phone, as React Native has, switches between them with
+// a second, smaller switch. The
 // visitor presses Start, the page makes a token and opens the platform's app in Appetize
 // with it, and the collector's demo stream for that token plays the visitor's session
 // live. After the demo length the page closes the window and plays the whole recording.
@@ -13,8 +15,8 @@ import { WINDOW_NAME, appetizeEmbedUrl, appetizeWindowUrl, besideReplay, loadApp
 import type { AppetizeClient, AppetizeSession } from '../lib/appetize.ts'
 import { makeToken } from '../lib/token.ts'
 import { wakeCollector } from '../lib/wake.ts'
-import { anyDemoIsOn, appetize, collectorUrl, demo, demoIsOn, hasPhoneDemo, phoneApp, platforms } from '../site.config.ts'
-import type { PhoneApp, Platform, PlatformSlug } from '../site.config.ts'
+import { anyDemoIsOn, appDemoIsOn, appHasPhoneDemo, appetize, collectorUrl, demo, hasPhoneDemo, phoneApps, platforms } from '../site.config.ts'
+import type { PhoneApp, PhoneOs, Platform, PlatformSlug } from '../site.config.ts'
 import { LivePlayer } from './LivePlayer.tsx'
 import { PhoneFrame, usePhoneSize } from './PhoneFrame.tsx'
 import { PlatformMark } from './PlatformMark.tsx'
@@ -28,9 +30,10 @@ type State =
   | { kind: 'ended'; token: string }
   | { kind: 'unavailable'; reason: 'off' | 'no-phone' }
 
-function useSampleReplay(url: string): ReplayEvent[] | null {
+function useSampleReplay(url: string | null): ReplayEvent[] | null {
   const [events, setEvents] = useState<ReplayEvent[] | null>(null)
   useEffect(() => {
+    if (!url) return
     let cancelled = false
     fetch(url)
       .then((response) => (response.ok ? (response.json() as Promise<ReplayEvent[]>) : null))
@@ -226,32 +229,146 @@ function PlatformTabs({ current, busy, onChoose }: { current: PlatformSlug; busy
 /** The platform's panel: its phone demo when it has one, otherwise the panel that says it is on its way. */
 function PlatformDemo({ slug, onBusy, onTryAndroid }: { slug: PlatformSlug; onBusy: (busy: boolean) => void; onTryAndroid: () => void }) {
   const platform = platforms[order(slug)]
-  const app = phoneApp(slug)
+  const apps = phoneApps(slug)
   if (!platform) return null
-  return app && hasPhoneDemo(slug) ? (
-    <PhoneDemo platform={platform} app={app} onBusy={onBusy} />
-  ) : (
-    <PlannedDemo platform={platform} onTryAndroid={onTryAndroid} />
+  if (!hasPhoneDemo(slug)) return <PlannedDemo platform={platform} screen={apps[0]?.screen} onTryAndroid={onTryAndroid} />
+  if (apps.length > 1) return <PhoneSwitch platform={platform} apps={apps} onBusy={onBusy} />
+  return apps[0] ? <PhoneDemo platform={platform} app={apps[0]} onBusy={onBusy} /> : null
+}
+
+const OS_NAME: Record<PhoneOs, string> = { android: 'Android', ios: 'iOS' }
+
+/**
+ * A platform with an example app for each phone: tabs for Android and iOS above the chosen app's demo. A
+ * tab whose app has no demo yet says it is on its way. The tabs do not switch while a demo is starting or
+ * recording, and switching ends the other phone's demo, as switching platforms does.
+ */
+function PhoneSwitch({ platform, apps, onBusy }: { platform: Platform; apps: PhoneApp[]; onBusy: (busy: boolean) => void }) {
+  const [current, setCurrent] = useState<PhoneOs>(() => (apps.find(appHasPhoneDemo) ?? apps[0])?.os ?? 'android')
+  const [busy, setBusy] = useState(false)
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const app = apps.find((each) => each.os === current) ?? apps[0]
+  // The phone whose demo a tab without one points to.
+  const other = apps.find(appHasPhoneDemo)
+
+  const report = useCallback(
+    (value: boolean) => {
+      setBusy(value)
+      onBusy(value)
+    },
+    [onBusy],
+  )
+
+  const choose = (os: PhoneOs) => {
+    if (busy || os === current) return
+    setCurrent(os)
+  }
+
+  const move = (from: number, step: number) => {
+    if (busy) return
+    const next = (from + step + apps.length) % apps.length
+    const target = apps[next]
+    if (!target) return
+    choose(target.os)
+    tabs.current[next]?.focus()
+  }
+
+  if (!app) return null
+  const panel = `demo-${platform.slug}-panel-${app.os}`
+
+  return (
+    <div>
+      <div
+        role="tablist"
+        aria-label={`${platform.name} on`}
+        className="mb-6 flex w-fit gap-1 rounded-full bg-slate-100 p-1 ring-1 ring-slate-200 dark:bg-slate-800/70 dark:ring-slate-700"
+      >
+        {apps.map((each, index) => {
+          const selected = each.os === current
+          const locked = busy && !selected
+          return (
+            <button
+              key={each.os}
+              ref={(element) => {
+                tabs.current[index] = element
+              }}
+              type="button"
+              role="tab"
+              id={`demo-${platform.slug}-tab-${each.os}`}
+              aria-selected={selected}
+              aria-controls={selected ? panel : undefined}
+              tabIndex={selected ? 0 : -1}
+              disabled={locked}
+              title={locked ? 'Finish or cancel the demo first' : undefined}
+              onClick={() => choose(each.os)}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                  event.preventDefault()
+                  move(index, event.key === 'ArrowRight' ? 1 : -1)
+                }
+              }}
+              className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                selected
+                  ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 dark:bg-slate-950 dark:text-white dark:ring-slate-700'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+              }`}
+            >
+              {OS_NAME[each.os]}
+            </button>
+          )
+        })}
+      </div>
+      <div id={panel} role="tabpanel" aria-labelledby={`demo-${platform.slug}-tab-${app.os}`}>
+        {appHasPhoneDemo(app) ? (
+          // Keyed by phone, so a switch starts the other app's demo afresh and ends this one's.
+          <PhoneDemo key={app.os} platform={platform} app={app} onBusy={report} />
+        ) : (
+          <PlannedDemo
+            key={app.os}
+            platform={platform}
+            os={app.os}
+            liveOn={other?.os}
+            screen={app.screen}
+            onTryAndroid={() => (other ? choose(other.os) : undefined)}
+          />
+        )}
+      </div>
+    </div>
   )
 }
 
-/** A platform with no demo yet: what its SDK records or will record, and a phone that waits for it. */
-function PlannedDemo({ platform, onTryAndroid }: { platform: Platform; onTryAndroid: () => void }) {
+/** A platform with no demo yet, or one of its phones: what its SDK records or will record, and a phone that waits for it. */
+function PlannedDemo({
+  platform,
+  os,
+  liveOn,
+  screen,
+  onTryAndroid,
+}: {
+  platform: Platform
+  /** The phone this panel is for, when the platform has an app for each. */
+  os?: PhoneOs
+  /** The platform's other phone, whose demo the button opens. */
+  liveOn?: PhoneOs
+  screen?: { width: number; height: number }
+  onTryAndroid: () => void
+}) {
   const slug = platform.slug
-  const phone = usePhoneSize(phoneApp(slug)?.screen)
+  const phone = usePhoneSize(screen)
+  const name = os ? `${platform.name} demo on ${OS_NAME[os]}` : `${platform.name} demo`
   return (
     <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_auto]">
       <div className="max-w-md">
         <p className="eyebrow">{platform.statusLabel}</p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">The {platform.name} demo is on its way.</h2>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">The {name} is on its way.</h2>
         <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
           {platform.summary} {platform.status === 'recording' ? 'Its example app will run here' : 'Once it records, its example app runs here'}, replayed as you
-          use it, as the Android one does today.
+          use it, {liveOn ? `as it does on ${OS_NAME[liveOn]}` : 'as the Android one does today'}.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <button type="button" className="button-primary" onClick={onTryAndroid}>
             <CirclePlay className="size-4" aria-hidden />
-            Try the Android demo
+            {liveOn ? `Try it on ${OS_NAME[liveOn]}` : 'Try the Android demo'}
           </button>
           <Link to="/$platform" params={{ platform: slug }} className="button-secondary">
             {platform.status === 'recording' ? `More about ${platform.name}` : `${platform.name} plans`}
@@ -262,7 +379,7 @@ function PlannedDemo({ platform, onTryAndroid }: { platform: Platform; onTryAndr
       <PhoneFrame width={phone.width} height={phone.height} label={`The ${platform.name} example app, once its demo is here`}>
         <div className="flex size-full flex-col items-center justify-center gap-4 bg-slate-50 px-8 text-center">
           <PlatformMark slug={slug} className="size-16 rounded-2xl text-xl" />
-          <p className="text-base font-semibold text-slate-800">{platform.name}</p>
+          <p className="text-base font-semibold text-slate-800">{os ? `${platform.name} on ${OS_NAME[os]}` : platform.name}</p>
           <p className="rounded-full bg-slate-200/70 px-3 py-1 text-xs font-medium text-slate-600">{platform.statusLabel}</p>
         </div>
       </PhoneFrame>
@@ -272,7 +389,7 @@ function PlannedDemo({ platform, onTryAndroid }: { platform: Platform; onTryAndr
 
 /** A platform's live demo, with its example app on Appetize. It tells the section when a demo is starting or recording. */
 function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneApp; onBusy: (busy: boolean) => void }) {
-  const on = demoIsOn(platform.slug)
+  const on = appDemoIsOn(app)
   const [state, setState] = useState<State>(() => (on ? { kind: 'ready' } : { kind: 'unavailable', reason: 'off' }))
   const sample = useSampleReplay(app.sample)
   const phone = usePhoneSize(app.screen)
@@ -281,7 +398,7 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
   const client = useRef<AppetizeClient | null>(null)
   const session = useRef<AppetizeSession | null>(null)
   const embed = appetize.mode === 'embed' && on
-  const iframeId = `appetize-demo-${platform.slug}`
+  const iframeId = `appetize-demo-${platform.slug}-${app.os}`
 
   const closePhone = useCallback(() => {
     popup.current?.close()
@@ -441,20 +558,23 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
         </PhoneFrame>
       ) : null}
       <div ref={replay}>
-        <Screen state={state} sample={sample} phone={phone} callbacks={callbacks} />
+        <Screen state={state} sample={sample} slug={app.sample ? null : platform.slug} phone={phone} callbacks={callbacks} />
       </div>
     </div>
   )
 }
 
+/** The replay's screen. `slug` names the platform when its app has no sample replay: the screen then waits for Start. */
 function Screen({
   state,
   sample,
+  slug,
   phone,
   callbacks,
 }: {
   state: State
   sample: ReplayEvent[] | null
+  slug: PlatformSlug | null
   phone: { width: number; height: number }
   callbacks: Parameters<typeof LivePlayer>[0]['callbacks']
 }) {
@@ -486,6 +606,17 @@ function Screen({
   }
 
   if (state.kind === 'ended') return <EndedReplay token={state.token} phone={phone} />
+
+  if (slug) {
+    return (
+      <PhoneFrame width={phone.width} height={phone.height} label="Your replay plays here">
+        <div className="flex size-full flex-col items-center justify-center gap-4 bg-slate-50 px-8 text-center">
+          <PlatformMark slug={slug} className="size-16 rounded-2xl text-xl" />
+          <p className="text-sm text-slate-600">Press Start, and your session replays here.</p>
+        </div>
+      </PhoneFrame>
+    )
+  }
 
   return (
     <PhoneFrame width={phone.width} height={phone.height} label="A sample replay, recorded with the same app">
