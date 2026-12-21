@@ -8,6 +8,8 @@ export type PlatformSlug = 'android' | 'ios' | 'flutter' | 'react-native'
 export interface Platform {
   slug: PlatformSlug
   name: string
+  /** The name on its tab above the demo, when it differs from `name`. */
+  tabName?: string
   /** One line on the SDK, shown on the landing page and on the platform's page. */
   summary: string
   status: 'recording' | 'planned'
@@ -30,14 +32,20 @@ export const collectorUrl: string = (import.meta.env?.VITE_COLLECTOR_URL as stri
 
 export type PhoneOs = 'android' | 'ios'
 
+/** Which of a platform's example apps: React Native's bare app or its Expo app. */
+export type AppFlavor = 'bare' | 'expo'
+
 /** An example app on Appetize, for its platform's live demo. */
 export interface PhoneApp {
   /** The phone it runs on, which names its tab when a platform has an app for each. */
   os: PhoneOs
+  /** Which example app it is, which names its tab when a platform has more than one. Only React Native has two. */
+  flavor?: AppFlavor
   /**
    * The Appetize app's public key. Its demo is off while this is null. `VITE_APPETIZE_PUBLIC_KEY_ANDROID`,
-   * `VITE_APPETIZE_PUBLIC_KEY_IOS`, `VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID` and
-   * `VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_IOS` set them in a build; the website workflow takes them from the
+   * `VITE_APPETIZE_PUBLIC_KEY_IOS`, `VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID`,
+   * `VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_IOS`, `VITE_APPETIZE_PUBLIC_KEY_EXPO_ANDROID` and
+   * `VITE_APPETIZE_PUBLIC_KEY_EXPO_IOS` set them in a build; the website workflow takes them from the
    * repository variables of the same names without `VITE_`.
    */
   publicKey: string | null
@@ -66,8 +74,8 @@ export const appetize = {
   /** `window` for Appetize's Free plan; `embed` once a plan that allows embedding is bought. */
   mode: 'window' as 'window' | 'embed',
   /**
-   * Each platform's example apps, in the order of their tabs. React Native has one for each phone: the bare app,
-   * apps/react-native, built for Android and for iOS.
+   * Each platform's example apps, in the order of their tabs. React Native has four: its bare app,
+   * apps/react-native, and its Expo app, apps/react-native-expo, each built for Android and for iOS.
    */
   apps: {
     android: [
@@ -95,6 +103,7 @@ export const appetize = {
     'react-native': [
       {
         os: 'android',
+        flavor: 'bare',
         publicKey: key(import.meta.env?.VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID),
         device: 'pixel7',
         osVersion: null,
@@ -104,7 +113,28 @@ export const appetize = {
       },
       {
         os: 'ios',
+        flavor: 'bare',
         publicKey: key(import.meta.env?.VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_IOS),
+        device: 'iphone17pro',
+        osVersion: '26.0',
+        screen: IOS_SCREEN,
+        sample: null,
+        withoutKey: 'planned',
+      },
+      {
+        os: 'android',
+        flavor: 'expo',
+        publicKey: key(import.meta.env?.VITE_APPETIZE_PUBLIC_KEY_EXPO_ANDROID),
+        device: 'pixel7',
+        osVersion: null,
+        screen: ANDROID_SCREEN,
+        sample: null,
+        withoutKey: 'planned',
+      },
+      {
+        os: 'ios',
+        flavor: 'expo',
+        publicKey: key(import.meta.env?.VITE_APPETIZE_PUBLIC_KEY_EXPO_IOS),
         device: 'iphone17pro',
         osVersion: '26.0',
         screen: IOS_SCREEN,
@@ -175,6 +205,7 @@ export const platforms: Platform[] = [
   {
     slug: 'react-native',
     name: 'React Native',
+    tabName: 'React Native/Expo',
     summary: 'Records React Native screens through the Android and iOS SDKs, with a TypeScript API.',
     status: 'recording',
     statusLabel: 'Not on npm yet',

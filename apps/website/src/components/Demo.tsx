@@ -1,7 +1,7 @@
 // The demo section: a platform switch, and each platform's demo. A platform with an
 // example app on Appetize has the live demo; the others say theirs is on its way. A
-// platform with an app for each phone, as React Native has, switches between them with
-// a second, smaller switch. The
+// platform with more than one app, as React Native has, switches between them with
+// smaller switches: React Native or Expo, then Android or iOS. The
 // visitor presses Start, the page makes a token and opens the platform's app in Appetize
 // with it, and the collector's demo stream for that token plays the visitor's session
 // live. After the demo length the page closes the window and plays the whole recording.
@@ -16,7 +16,7 @@ import type { AppetizeClient, AppetizeSession } from '../lib/appetize.ts'
 import { makeToken } from '../lib/token.ts'
 import { wakeCollector } from '../lib/wake.ts'
 import { anyDemoIsOn, appDemoIsOn, appHasPhoneDemo, appetize, collectorUrl, demo, hasPhoneDemo, phoneApps, platforms } from '../site.config.ts'
-import type { PhoneApp, PhoneOs, Platform, PlatformSlug } from '../site.config.ts'
+import type { AppFlavor, PhoneApp, PhoneOs, Platform, PlatformSlug } from '../site.config.ts'
 import { LivePlayer } from './LivePlayer.tsx'
 import { PhoneFrame, usePhoneSize } from './PhoneFrame.tsx'
 import { PlatformMark } from './PlatformMark.tsx'
@@ -218,7 +218,7 @@ function PlatformTabs({ current, busy, onChoose }: { current: PlatformSlug; busy
           >
             <PlatformMark slug={platform.slug} className="size-5 rounded-md text-[0.55rem]" />
             {/* On a narrow screen only the chosen tab shows its name; the others keep it for screen readers. */}
-            <span className={selected ? undefined : 'max-sm:sr-only'}>{platform.name}</span>
+            <span className={selected ? undefined : 'max-sm:sr-only'}>{platform.tabName ?? platform.name}</span>
           </button>
         )
       })}
@@ -237,19 +237,96 @@ function PlatformDemo({ slug, onBusy, onTryAndroid }: { slug: PlatformSlug; onBu
 }
 
 const OS_NAME: Record<PhoneOs, string> = { android: 'Android', ios: 'iOS' }
+const FLAVOR_NAME: Record<AppFlavor, string> = { bare: 'React Native', expo: 'Expo' }
+
+/** What the panels call an app's maker: its flavor when the platform has more than one, otherwise the platform. */
+function makerName(platform: Platform, app: PhoneApp, flavors: number): string {
+  return flavors > 1 && app.flavor ? FLAVOR_NAME[app.flavor] : platform.name
+}
+
+/** One small switch of a platform's apps: React Native or Expo, or Android or iOS. */
+function AppTabs<T extends string>({
+  label,
+  idPrefix,
+  options,
+  current,
+  busy,
+  panel,
+  onChoose,
+}: {
+  label: string
+  idPrefix: string
+  options: { value: T; name: string }[]
+  current: T
+  busy: boolean
+  panel: string
+  onChoose: (value: T) => void
+}) {
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const move = (from: number, step: number) => {
+    if (busy) return
+    const next = (from + step + options.length) % options.length
+    const option = options[next]
+    if (!option) return
+    onChoose(option.value)
+    tabs.current[next]?.focus()
+  }
+  return (
+    <div role="tablist" aria-label={label} className="flex w-fit gap-1 rounded-full bg-slate-100 p-1 ring-1 ring-slate-200 dark:bg-slate-800/70 dark:ring-slate-700">
+      {options.map((option, index) => {
+        const selected = option.value === current
+        const locked = busy && !selected
+        return (
+          <button
+            key={option.value}
+            ref={(element) => {
+              tabs.current[index] = element
+            }}
+            type="button"
+            role="tab"
+            id={`${idPrefix}-${option.value}`}
+            aria-selected={selected}
+            aria-controls={selected ? panel : undefined}
+            tabIndex={selected ? 0 : -1}
+            disabled={locked}
+            title={locked ? 'Finish or cancel the demo first' : undefined}
+            onClick={() => onChoose(option.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                event.preventDefault()
+                move(index, event.key === 'ArrowRight' ? 1 : -1)
+              }
+            }}
+            className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+              selected
+                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 dark:bg-slate-950 dark:text-white dark:ring-slate-700'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+            }`}
+          >
+            {option.name}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 
 /**
- * A platform with an example app for each phone: tabs for Android and iOS above the chosen app's demo. A
- * tab whose app has no demo yet says it is on its way. The tabs do not switch while a demo is starting or
- * recording, and switching ends the other phone's demo, as switching platforms does.
+ * A platform with more than one example app: small switches above the chosen app's demo, one between its
+ * apps (React Native or Expo) when it has more than one, and one between Android and iOS. Switching
+ * apps keeps the phone. An app with no demo yet says it is on its way. The switches do not switch while a
+ * demo is starting or recording, and switching ends the other app's demo, as switching platforms does.
  */
 function PhoneSwitch({ platform, apps, onBusy }: { platform: Platform; apps: PhoneApp[]; onBusy: (busy: boolean) => void }) {
-  const [current, setCurrent] = useState<PhoneOs>(() => (apps.find(appHasPhoneDemo) ?? apps[0])?.os ?? 'android')
+  const flavors = [...new Set(apps.map((each) => each.flavor ?? 'bare'))]
+  const [choice, setChoice] = useState(() => {
+    const first = apps.find(appHasPhoneDemo) ?? apps[0]
+    return { flavor: first?.flavor ?? 'bare', os: first?.os ?? 'android' } as { flavor: AppFlavor; os: PhoneOs }
+  })
   const [busy, setBusy] = useState(false)
-  const tabs = useRef<(HTMLButtonElement | null)[]>([])
-  const app = apps.find((each) => each.os === current) ?? apps[0]
-  // The phone whose demo a tab without one points to.
-  const other = apps.find(appHasPhoneDemo)
+  const flavorOf = (each: PhoneApp) => each.flavor ?? 'bare'
+  const ofFlavor = apps.filter((each) => flavorOf(each) === choice.flavor)
+  const app = ofFlavor.find((each) => each.os === choice.os) ?? ofFlavor[0] ?? apps[0]
 
   const report = useCallback(
     (value: boolean) => {
@@ -259,77 +336,63 @@ function PhoneSwitch({ platform, apps, onBusy }: { platform: Platform; apps: Pho
     [onBusy],
   )
 
-  const choose = (os: PhoneOs) => {
-    if (busy || os === current) return
-    setCurrent(os)
-  }
-
-  const move = (from: number, step: number) => {
-    if (busy) return
-    const next = (from + step + apps.length) % apps.length
-    const target = apps[next]
-    if (!target) return
-    choose(target.os)
-    tabs.current[next]?.focus()
-  }
-
   if (!app) return null
-  const panel = `demo-${platform.slug}-panel-${app.os}`
+  // The demo a panel without one points to: the same app on the other phone first, then any.
+  const other = ofFlavor.find((each) => each !== app && appHasPhoneDemo(each)) ?? apps.find((each) => each !== app && appHasPhoneDemo(each))
+  const panel = `demo-${platform.slug}-panel-${flavorOf(app)}-${app.os}`
+  const choose = (next: { flavor: AppFlavor; os: PhoneOs }) => {
+    if (busy) return
+    setChoice(next)
+  }
 
   return (
     <div>
-      <div
-        role="tablist"
-        aria-label={`${platform.name} on`}
-        className="mb-6 flex w-fit gap-1 rounded-full bg-slate-100 p-1 ring-1 ring-slate-200 dark:bg-slate-800/70 dark:ring-slate-700"
-      >
-        {apps.map((each, index) => {
-          const selected = each.os === current
-          const locked = busy && !selected
-          return (
-            <button
-              key={each.os}
-              ref={(element) => {
-                tabs.current[index] = element
-              }}
-              type="button"
-              role="tab"
-              id={`demo-${platform.slug}-tab-${each.os}`}
-              aria-selected={selected}
-              aria-controls={selected ? panel : undefined}
-              tabIndex={selected ? 0 : -1}
-              disabled={locked}
-              title={locked ? 'Finish or cancel the demo first' : undefined}
-              onClick={() => choose(each.os)}
-              onKeyDown={(event) => {
-                if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-                  event.preventDefault()
-                  move(index, event.key === 'ArrowRight' ? 1 : -1)
-                }
-              }}
-              className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                selected
-                  ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 dark:bg-slate-950 dark:text-white dark:ring-slate-700'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-              }`}
-            >
-              {OS_NAME[each.os]}
-            </button>
-          )
-        })}
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        {flavors.length > 1 ? (
+          <AppTabs
+            label={`${platform.name} app`}
+            idPrefix={`demo-${platform.slug}-app`}
+            options={flavors.map((flavor) => ({ value: flavor, name: FLAVOR_NAME[flavor] }))}
+            current={flavorOf(app)}
+            busy={busy}
+            panel={panel}
+            onChoose={(flavor) => choose({ flavor, os: app.os })}
+          />
+        ) : null}
+        {ofFlavor.length > 1 ? (
+          <AppTabs
+            label={`${makerName(platform, app, flavors.length)} on`}
+            idPrefix={`demo-${platform.slug}-os`}
+            options={ofFlavor.map((each) => ({ value: each.os, name: OS_NAME[each.os] }))}
+            current={app.os}
+            busy={busy}
+            panel={panel}
+            onChoose={(os) => choose({ flavor: flavorOf(app), os })}
+          />
+        ) : null}
       </div>
-      <div id={panel} role="tabpanel" aria-labelledby={`demo-${platform.slug}-tab-${app.os}`}>
+      <div id={panel} role="tabpanel" aria-labelledby={`demo-${platform.slug}-os-${app.os}`}>
         {appHasPhoneDemo(app) ? (
-          // Keyed by phone, so a switch starts the other app's demo afresh and ends this one's.
-          <PhoneDemo key={app.os} platform={platform} app={app} onBusy={report} />
+          // Keyed by app, so a switch starts the other app's demo afresh and ends this one's.
+          <PhoneDemo key={panel} platform={platform} app={app} onBusy={report} />
         ) : (
           <PlannedDemo
-            key={app.os}
+            key={panel}
             platform={platform}
+            maker={makerName(platform, app, flavors.length)}
             os={app.os}
-            liveOn={other?.os}
+            liveOn={
+              other
+                ? flavorOf(other) === flavorOf(app)
+                  ? { label: `it on ${OS_NAME[other.os]}`, does: `as it does on ${OS_NAME[other.os]}` }
+                  : {
+                      label: `${FLAVOR_NAME[flavorOf(other)]} on ${OS_NAME[other.os]}`,
+                      does: `as ${FLAVOR_NAME[flavorOf(other)]} does on ${OS_NAME[other.os]}`,
+                    }
+                : undefined
+            }
             screen={app.screen}
-            onTryAndroid={() => (other ? choose(other.os) : undefined)}
+            onTryAndroid={() => (other ? choose({ flavor: flavorOf(other), os: other.os }) : undefined)}
           />
         )}
       </div>
@@ -337,25 +400,29 @@ function PhoneSwitch({ platform, apps, onBusy }: { platform: Platform; apps: Pho
   )
 }
 
-/** A platform with no demo yet, or one of its phones: what its SDK records or will record, and a phone that waits for it. */
+/** A platform with no demo yet, or one of its apps: what its SDK records or will record, and a phone that waits for it. */
 function PlannedDemo({
   platform,
+  maker,
   os,
   liveOn,
   screen,
   onTryAndroid,
 }: {
   platform: Platform
+  /** Who made the app this panel is for, such as Expo, when the platform has more than one. */
+  maker?: string
   /** The phone this panel is for, when the platform has an app for each. */
   os?: PhoneOs
-  /** The platform's other phone, whose demo the button opens. */
-  liveOn?: PhoneOs
+  /** The demo the button opens, when it is not the Android platform's: its button's words and the sentence's. */
+  liveOn?: { label: string; does: string }
   screen?: { width: number; height: number }
   onTryAndroid: () => void
 }) {
   const slug = platform.slug
   const phone = usePhoneSize(screen)
-  const name = os ? `${platform.name} demo on ${OS_NAME[os]}` : `${platform.name} demo`
+  const who = maker ?? platform.name
+  const name = os ? `${who} demo on ${OS_NAME[os]}` : `${who} demo`
   return (
     <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_auto]">
       <div className="max-w-md">
@@ -363,12 +430,12 @@ function PlannedDemo({
         <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">The {name} is on its way.</h2>
         <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
           {platform.summary} {platform.status === 'recording' ? 'Its example app will run here' : 'Once it records, its example app runs here'}, replayed as you
-          use it, {liveOn ? `as it does on ${OS_NAME[liveOn]}` : 'as the Android one does today'}.
+          use it, {liveOn ? liveOn.does : 'as the Android one does today'}.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <button type="button" className="button-primary" onClick={onTryAndroid}>
             <CirclePlay className="size-4" aria-hidden />
-            {liveOn ? `Try it on ${OS_NAME[liveOn]}` : 'Try the Android demo'}
+            {liveOn ? `Try ${liveOn.label}` : 'Try the Android demo'}
           </button>
           <Link to="/$platform" params={{ platform: slug }} className="button-secondary">
             {platform.status === 'recording' ? `More about ${platform.name}` : `${platform.name} plans`}
@@ -379,7 +446,7 @@ function PlannedDemo({
       <PhoneFrame width={phone.width} height={phone.height} label={`The ${platform.name} example app, once its demo is here`}>
         <div className="flex size-full flex-col items-center justify-center gap-4 bg-slate-50 px-8 text-center">
           <PlatformMark slug={slug} className="size-16 rounded-2xl text-xl" />
-          <p className="text-base font-semibold text-slate-800">{os ? `${platform.name} on ${OS_NAME[os]}` : platform.name}</p>
+          <p className="text-base font-semibold text-slate-800">{os ? `${who} on ${OS_NAME[os]}` : platform.name}</p>
           <p className="rounded-full bg-slate-200/70 px-3 py-1 text-xs font-medium text-slate-600">{platform.statusLabel}</p>
         </div>
       </PhoneFrame>
@@ -398,7 +465,7 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
   const client = useRef<AppetizeClient | null>(null)
   const session = useRef<AppetizeSession | null>(null)
   const embed = appetize.mode === 'embed' && on
-  const iframeId = `appetize-demo-${platform.slug}-${app.os}`
+  const iframeId = `appetize-demo-${platform.slug}-${app.flavor ?? 'app'}-${app.os}`
 
   const closePhone = useCallback(() => {
     popup.current?.close()

@@ -9,8 +9,9 @@
 #
 # Each platform's live demo needs a repository variable with the public key of its
 # example app on Appetize: APPETIZE_PUBLIC_KEY_ANDROID and APPETIZE_PUBLIC_KEY_IOS,
-# and for React Native, whose bare app has one for each phone,
-# APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID and APPETIZE_PUBLIC_KEY_REACT_NATIVE_IOS.
+# and for React Native, whose bare and Expo apps have one for each phone,
+# APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID, APPETIZE_PUBLIC_KEY_REACT_NATIVE_IOS,
+# APPETIZE_PUBLIC_KEY_EXPO_ANDROID and APPETIZE_PUBLIC_KEY_EXPO_IOS.
 # Without the Android key its demo stays off and its sample replay plays; without
 # any other key that demo says it is on its way.
 name: website
@@ -56,6 +57,8 @@ jobs:
           VITE_APPETIZE_PUBLIC_KEY_IOS: ${{ vars.APPETIZE_PUBLIC_KEY_IOS }}
           VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID: ${{ vars.APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID }}
           VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_IOS: ${{ vars.APPETIZE_PUBLIC_KEY_REACT_NATIVE_IOS }}
+          VITE_APPETIZE_PUBLIC_KEY_EXPO_ANDROID: ${{ vars.APPETIZE_PUBLIC_KEY_EXPO_ANDROID }}
+          VITE_APPETIZE_PUBLIC_KEY_EXPO_IOS: ${{ vars.APPETIZE_PUBLIC_KEY_EXPO_IOS }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/website/dist/client
