@@ -28,12 +28,17 @@ export const site = {
  */
 export const collectorUrl: string = (import.meta.env?.VITE_COLLECTOR_URL as string | undefined) ?? 'https://collector.rrmobile.io'
 
+export type PhoneOs = 'android' | 'ios'
+
 /** An example app on Appetize, for its platform's live demo. */
 export interface PhoneApp {
+  /** The phone it runs on, which names its tab when a platform has an app for each. */
+  os: PhoneOs
   /**
-   * The Appetize app's public key. Its demo is off while this is null. `VITE_APPETIZE_PUBLIC_KEY_ANDROID` and
-   * `VITE_APPETIZE_PUBLIC_KEY_IOS` set them in a build; the website workflow takes them from the repository
-   * variables of the same names without `VITE_`.
+   * The Appetize app's public key. Its demo is off while this is null. `VITE_APPETIZE_PUBLIC_KEY_ANDROID`,
+   * `VITE_APPETIZE_PUBLIC_KEY_IOS`, `VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID` and
+   * `VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_IOS` set them in a build; the website workflow takes them from the
+   * repository variables of the same names without `VITE_`.
    */
   publicKey: string | null
   /** Appetize's name for the phone. */
@@ -42,33 +47,72 @@ export interface PhoneApp {
   osVersion: string | null
   /** The app's screen in the recording's own units: the shape of the replay, and of the phone's window. */
   screen: { width: number; height: number }
-  /** A recording of the app's shop, converted to rrweb events, that plays while no demo runs. */
-  sample: string
+  /** A recording of the app's shop, converted to rrweb events, that plays while no demo runs. Null when there is none. */
+  sample: string | null
   /** With no key: the sample replay and a note that the demo opens soon, or the panel that says it is on its way. */
   withoutKey: 'sample' | 'planned'
 }
 
+/** A key from the build's environment, or null when it is not set. */
+function key(value: unknown): string | null {
+  return typeof value === 'string' && value !== '' ? value : null
+}
+
+/** The screens of the phones the demo runs on, in the recording's own units. */
+const ANDROID_SCREEN = { width: 411.4, height: 914.3 }
+const IOS_SCREEN = { width: 402, height: 874 }
+
 export const appetize = {
   /** `window` for Appetize's Free plan; `embed` once a plan that allows embedding is bought. */
   mode: 'window' as 'window' | 'embed',
+  /**
+   * Each platform's example apps, in the order of their tabs. React Native has one for each phone: the bare app,
+   * apps/react-native, built for Android and for iOS.
+   */
   apps: {
-    android: {
-      publicKey: ((import.meta.env?.VITE_APPETIZE_PUBLIC_KEY_ANDROID as string | undefined) || null) as string | null,
-      device: 'pixel7',
-      osVersion: null,
-      screen: { width: 411.4, height: 914.3 },
-      sample: '/sample-replay.json',
-      withoutKey: 'sample',
-    },
-    ios: {
-      publicKey: ((import.meta.env?.VITE_APPETIZE_PUBLIC_KEY_IOS as string | undefined) || null) as string | null,
-      device: 'iphone17pro',
-      osVersion: '26.0',
-      screen: { width: 402, height: 874 },
-      sample: '/sample-replay-ios.json',
-      withoutKey: 'planned',
-    },
-  } as Partial<Record<PlatformSlug, PhoneApp>>,
+    android: [
+      {
+        os: 'android',
+        publicKey: key(import.meta.env?.VITE_APPETIZE_PUBLIC_KEY_ANDROID),
+        device: 'pixel7',
+        osVersion: null,
+        screen: ANDROID_SCREEN,
+        sample: '/sample-replay.json',
+        withoutKey: 'sample',
+      },
+    ],
+    ios: [
+      {
+        os: 'ios',
+        publicKey: key(import.meta.env?.VITE_APPETIZE_PUBLIC_KEY_IOS),
+        device: 'iphone17pro',
+        osVersion: '26.0',
+        screen: IOS_SCREEN,
+        sample: '/sample-replay-ios.json',
+        withoutKey: 'planned',
+      },
+    ],
+    'react-native': [
+      {
+        os: 'android',
+        publicKey: key(import.meta.env?.VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID),
+        device: 'pixel7',
+        osVersion: null,
+        screen: ANDROID_SCREEN,
+        sample: null,
+        withoutKey: 'planned',
+      },
+      {
+        os: 'ios',
+        publicKey: key(import.meta.env?.VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_IOS),
+        device: 'iphone17pro',
+        osVersion: '26.0',
+        screen: IOS_SCREEN,
+        sample: null,
+        withoutKey: 'planned',
+      },
+    ],
+  } as Partial<Record<PlatformSlug, PhoneApp[]>>,
 }
 
 export const demo = {
@@ -83,20 +127,29 @@ export const demo = {
   keptDays: 7,
 }
 
-/** The platform's example app on Appetize, or null when it has none. */
-export function phoneApp(slug: PlatformSlug): PhoneApp | null {
-  return appetize.apps[slug] ?? null
+/** The platform's example apps on Appetize, one per phone; none when it has no demo. */
+export function phoneApps(slug: PlatformSlug): PhoneApp[] {
+  return appetize.apps[slug] ?? []
 }
 
-/** Whether a visitor can start the platform's live demo. */
+/** Whether a visitor can start this app's live demo. */
+export function appDemoIsOn(app: PhoneApp): boolean {
+  return demo.enabled && app.publicKey !== null
+}
+
+/** Whether this app shows its phone demo: the live demo, or its sample replay while the demo is off. */
+export function appHasPhoneDemo(app: PhoneApp): boolean {
+  return app.publicKey !== null || (app.withoutKey === 'sample' && app.sample !== null)
+}
+
+/** Whether a visitor can start one of the platform's live demos. */
 export function demoIsOn(slug: PlatformSlug): boolean {
-  return demo.enabled && Boolean(phoneApp(slug)?.publicKey)
+  return phoneApps(slug).some(appDemoIsOn)
 }
 
-/** Whether the platform shows its phone demo: the live demo, or its sample replay while the demo is off. */
+/** Whether the platform shows a phone demo for one of its apps. */
 export function hasPhoneDemo(slug: PlatformSlug): boolean {
-  const app = phoneApp(slug)
-  return app !== null && (app.publicKey !== null || app.withoutKey === 'sample')
+  return phoneApps(slug).some(appHasPhoneDemo)
 }
 
 /** Whether any platform's live demo can be started. */
@@ -120,16 +173,16 @@ export const platforms: Platform[] = [
     statusLabel: 'In simulators',
   },
   {
+    slug: 'react-native',
+    name: 'React Native',
+    summary: 'Records React Native screens through the Android and iOS SDKs, with a TypeScript API.',
+    status: 'recording',
+    statusLabel: 'Not on npm yet',
+  },
+  {
     slug: 'flutter',
     name: 'Flutter',
     summary: "Will record Flutter's own widget tree, in Dart.",
-    status: 'planned',
-    statusLabel: 'Planned',
-  },
-  {
-    slug: 'react-native',
-    name: 'React Native',
-    summary: 'Will record through the Android and iOS SDKs.',
     status: 'planned',
     statusLabel: 'Planned',
   },
