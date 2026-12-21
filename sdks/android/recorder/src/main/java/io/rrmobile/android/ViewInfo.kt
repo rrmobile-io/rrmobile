@@ -29,6 +29,9 @@ class ViewInfo internal constructor(
     val inputKind: InputKind?,
     /** True for a password input. */
     val isPassword: Boolean,
-    /** The view's test tag, when it has one. */
+    /**
+     * The view's test tag, when it has one. A React Native view may have two, its `testID` and
+     * its `nativeID`: this is the first one it has, after an identifier given with the SDK.
+     */
     val identifier: String?,
 )

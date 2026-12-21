@@ -320,6 +320,23 @@ final class WebViewRegistry {
             }
         }
         if gone { sweep() }
+        restoreScripts()
+    }
+
+    /// Adds the SDK's script again to a content controller whose scripts the app took off, as
+    /// react-native-webview does when some of its props change (specs/platforms/ios.md, "Web
+    /// views", rule 8). The page that is showing has lost nothing; the next one is recorded.
+    private func restoreScripts() {
+        var seen: [ObjectIdentifier] = []
+        for entry in entries where entry.webView != nil {
+            guard let controller = entry.controller else { continue }
+            let id = ObjectIdentifier(controller)
+            guard !seen.contains(id) else { continue }
+            seen.append(id)
+            guard let bridge = bridges.object(forKey: controller), let script = bridge.script,
+                  !controller.userScripts.contains(where: { $0 === script }) else { continue }
+            setScript(of: bridge, on: controller)
+        }
     }
 
     private func start(_ entry: Entry, in recording: Recorder.Session) -> String {

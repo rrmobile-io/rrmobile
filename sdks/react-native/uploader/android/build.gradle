@@ -1,0 +1,47 @@
+// The Android side of @rrmobile/react-native-uploader: a Turbo Module made with React Native's
+// codegen, over the Android SDK's uploader (decision 0032). It is built by the app that links it,
+// so the Android Gradle plugin, Kotlin and React Native come from the app's build.
+
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+def safeExtGet(name, fallback) {
+    return rootProject.ext.has(name) ? rootProject.ext.get(name) : fallback
+}
+
+// The native SDK this package was released with (specs/platforms/react-native.md, "Name and
+// package", rule 1). The same version is in the podspec and in package.json. In this repo the app's
+// settings.gradle includes sdks/android as a build, which takes the artifact's place (rule 3).
+def rrmobileAndroidVersion = "0.2.0"
+
+android {
+    namespace "io.rrmobile.reactnative.uploader"
+    compileSdk safeExtGet("compileSdkVersion", 37)
+
+    defaultConfig {
+        minSdkVersion safeExtGet("minSdkVersion", 24)
+    }
+    // Java 17, as React Native's Gradle plugin sets for every library of the app.
+}
+
+// Codegen reads the spec in src/native, the codegenConfig of package.json. The names must match
+// it: autolinking registers the generated C++ under the same library name.
+react {
+    jsRootDir = file("../src/native")
+    libraryName = "RRMobileReactNativeUploaderSpec"
+    codegenJavaPackageName = "io.rrmobile.reactnative.uploader"
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+dependencies {
+    implementation "com.facebook.react:react-android"
+    implementation("io.rrmobile.android:uploader:${rrmobileAndroidVersion}")
+    // The recorder package, which the app links too (it is a peer dependency): its options reader,
+    // its record plugins and its main-thread queue. Autolinking names its project after the npm package.
+    implementation project(":rrmobile_react-native-recorder")
+}

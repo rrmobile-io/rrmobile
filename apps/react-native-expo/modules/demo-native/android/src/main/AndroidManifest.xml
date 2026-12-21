@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- The app's own native screens: SecondActivity for catalog row NAV-21,
+             EmbeddingActivity for PLC-09. Only this app starts them. -->
+        <activity
+            android:name=".SecondActivity"
+            android:exported="false"
+            android:theme="@style/NativeScreen.Theme" />
+        <activity
+            android:name=".EmbeddingActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
+            android:exported="false"
+            android:theme="@style/NativeScreen.Theme" />
+    </application>
+</manifest>

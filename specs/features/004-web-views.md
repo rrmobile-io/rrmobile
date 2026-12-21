@@ -63,9 +63,20 @@ RecordedWebView(
 RRMobile.recordWebView(webView, options: options)
 ```
 
+```tsx [React Native]
+import { RRWebView } from "@rrmobile/react-native-recorder/webview";
+
+// In place of react-native-webview's WebView
+<RRWebView
+  recordOptions={{ allowedOrigins: ["https://shop.example.com"] }}
+  source={{ uri: "https://shop.example.com/help" }}
+/>;
+```
+
 :::
 
 - On Android, turn on JavaScript: a WebView has it off. On iOS it is on.
+- In React Native, use `RRWebView` in place of `WebView`. React Native loads a web view's page as soon as it is on the screen, so `RRWebView` waits to load it until the SDK is ready, a moment later. A plain `WebView` is not recorded. With an HTML string as its `source`, give it a `baseUrl` of a listed origin.
 - An origin is a scheme, a host and an optional port, such as `https://shop.example.com`. A host that starts with `*.` matches its subdomains.
 - A page is recorded while a recording runs. The web view can be set up before or after the recording starts.
 - Each platform's guide has every way to record a web view, pages the app ships, and what to do when a page is not recorded: [Android](/guide/android/web-views) and [iOS](/guide/ios/web-views).

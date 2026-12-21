@@ -14,6 +14,8 @@ order: 1
 | Code                    | `sdks/android`                    |
 | Language                | Kotlin                            |
 | Minimum Android version | Android 7 (API 24)                |
+| Kotlin of an app        | 2.2 or newer                      |
+| Compile SDK of an app   | Android 37.1                      |
 | Compose releases tested | 1.10, 1.12 and 1.13               |
 | View libraries tested   | AppCompat 1.8 and Material 1.14   |
 | v1 toolkits             | Jetpack Compose and Android Views |
@@ -150,7 +152,7 @@ handle.stop()
 3. A WebView whose `WebViewFeature.isFeatureSupported` is false for `DOCUMENT_START_SCRIPT` or `WEB_MESSAGE_LISTENER` is not recorded. The call reports an error.
 4. `allowedOrigins` are passed to both calls as their origin rules, so they follow `androidx.webkit`'s rules for origins.
 5. The bridge accepts events only from the top frame. It answers a frame of a listed origin with the options only while the top frame's page is recorded, and only when every page around the frame is of a listed origin: a frame's rrweb hands its events to the page around it. The script reads those origins from `location.ancestorOrigins`, which the WebView fills in, and the SDK compares them with `allowedOrigins`.
-6. When the SDK reads the UI, it reads the URL of each recorded WebView. A URL whose origin is not listed means the page left.
+6. When the SDK reads the UI, it reads the URL of each recorded WebView. A URL whose origin is not listed means the page left, unless the WebView had that URL when the page that is showing started: only a page of a listed origin starts. A page loaded from a string with `loadDataWithBaseURL` has the URL `about:blank`, or its history URL, whatever its base URL, as React Native's `WebView` loads its `html`.
 7. `RRWebView` is a `WebView` that records its own pages. Its constructor takes a `WebViewOptions`, and it is `open`, so an app can extend it. `RecordedWebView` is a composable that shows a WebView through `AndroidView` and records it. It records the WebView before it calls `onCreated`, where the app loads the first page, and stops recording it when the composable leaves.
 8. A page loaded from `file:///android_asset/` has no origin that can be listed. An app serves such pages with `WebViewAssetLoader`, whose origin is `https://appassets.androidplatform.net`.
 9. The SDK depends on `androidx.webkit`.
@@ -348,6 +350,7 @@ searchField.rrIgnore()
 1. A view's identifier is the name of its `android:id` in the app's resources, such as `account_number` for `@+id/account_number`. An ID that a library brings into the app's resources counts, such as AppCompat's `search_src_text`.
 2. An ID of the platform itself, such as `android:id/content`, and an ID with no name are no identifier.
 3. `view.rrIdentifier(name)`, or the keyed tag `@id/rr_identifier` in XML, gives a view an identifier that wins over its `android:id`.
+4. A view of React Native has its `testID` and its `nativeID` as identifiers, after the one `rrIdentifier` gives, and its `android:id` is React Native's tag for it, not a resource. How these, React Native's text, its clipping and its images are read is [feature spec 010](/feature-specs/010-react-native-views).
 
 #### The recorder and the toolkits
 

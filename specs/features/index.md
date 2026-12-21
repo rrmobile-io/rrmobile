@@ -19,5 +19,6 @@ Each feature adds something to what a replay shows. Its page says what that is, 
 | [007](/features/007-android-views)              | Android Views: screens built with XML layouts, AppCompat and Material Components, recorded beside Compose |
 | [008](/features/008-raised-and-lowered-letters) | Raised and lowered letters: a superscript or subscript drawn above or below its line. Planned, not built  |
 | [009](/features/009-uikit)                      | UIKit: screens built with UIKit, in code or storyboards, recorded beside SwiftUI                          |
+| [010](/features/010-react-native-views)         | React Native views: text, identifiers, clipping and images of a React Native screen                       |
 
 Each feature also has a spec with its rules, in `specs/feature-specs/`, written before the feature is built. The specs are internal: they are in the repo, and not on the published site.

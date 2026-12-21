@@ -1,0 +1,34 @@
+# @rrmobile/react-native-recorder
+
+The recorder of the React Native SDK. It records the screens of a React Native app as structure, never as pixels, through the rrmobile Android and iOS SDKs. Spec: [`specs/platforms/react-native.md`](../../../specs/platforms/react-native.md).
+
+```ts
+import { record, setScreenName, RRMask } from "@rrmobile/react-native-recorder";
+
+const stop = record({
+  emit(event, isCheckout) {
+    queue.push(event);
+  },
+});
+```
+
+An app that sends its recordings to a backend uses [`@rrmobile/react-native-uploader`](../uploader/README.md) instead, so that no event crosses into JavaScript.
+
+## What is in it
+
+- `record(options)`, which returns the function that stops it, with `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot`.
+- The markers `<RRBlock>`, `<RRIgnore>`, `<RRMask>` and `<RRUnmask>`, a Fabric component that carries the native SDK's marker.
+- `<RRWebView>`, from `@rrmobile/react-native-recorder/webview`: react-native-webview's `WebView`, whose pages are recorded with rrweb inside them. It holds the first page back until the native SDK has the web view.
+- `recordScreenNames(navigationRef)`, for React Navigation and Expo Router, and `useScreenName(name)`.
+- An Expo config plugin, `app.plugin.js`, that raises the iOS deployment target to 17.
+
+## Files
+
+| Path                                  | What it is                                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `src/`                                | The TypeScript API. `src/native/` holds the codegen specs of the module and view                        |
+| `android/`                            | The Turbo Module and the marker view in Kotlin                                                          |
+| `ios/`                                | The Turbo Module and the marker view in Objective-C++, and the Swift class between them and the iOS SDK |
+| `RRMobileReactNativeRecorder.podspec` | The pod, which adds the iOS SDK's Swift package                                                         |
+| `app.plugin.js`                       | The Expo config plugin                                                                                  |
+| `test/`                               | Tests run with Node: `pnpm --filter @rrmobile/react-native-recorder test`                               |

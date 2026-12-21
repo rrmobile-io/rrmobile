@@ -590,4 +590,30 @@ final class WebViewTests: XCTestCase {
         RRMobile.recordWebView(first, options: options())
         XCTAssertEqual(controller.userScripts.count, 3)
     }
+
+    /// specs/platforms/ios.md, "Web views", rule 8: an app that takes all scripts off, as
+    /// react-native-webview does, gets the SDK's back the next time the SDK looks, and the next page is recorded.
+    func testTheScriptIsAddedAgainWhenTheAppTookAllScriptsOff() {
+        record()
+        let webView = webView()
+        RRMobile.recordWebView(webView, options: options())
+        let controller = webView.configuration.userContentController
+        XCTAssertEqual(controller.userScripts.count, 1)
+
+        controller.removeAllUserScripts()
+        let own = WKUserScript(source: "window.__own = 1;", injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        controller.addUserScript(own)
+        WebViewRegistry.shared.afterLook(session)
+        XCTAssertEqual(controller.userScripts.count, 2)
+        XCTAssertEqual(controller.userScripts.first?.source, own.source)
+
+        // Looking again adds nothing more.
+        WebViewRegistry.shared.afterLook(session)
+        XCTAssertEqual(controller.userScripts.count, 2)
+
+        read()
+        load(webView)
+        XCTAssertTrue(wait { kinds.count >= 2 }, "errors: \(errors.all)")
+        XCTAssertEqual(evaluate(webView, "return String(window.__own)"), "1")
+    }
 }

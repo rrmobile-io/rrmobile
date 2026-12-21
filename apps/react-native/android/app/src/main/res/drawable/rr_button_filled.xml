@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A filled button of the native screens, in the app's ink. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/rr_outline">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <solid android:color="@color/rr_primary" />
+        </shape>
+    </item>
+</ripple>

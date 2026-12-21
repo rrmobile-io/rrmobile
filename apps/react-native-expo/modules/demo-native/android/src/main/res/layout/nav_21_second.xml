@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NAV-21: SecondActivity, a screen of Android views that React Native does not own. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_21_screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rr_background"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/nav_21_toolbar"
+        style="@style/NativeScreen.Toolbar"
+        app:title="Second activity" />
+
+    <LinearLayout
+        android:id="@+id/nav_21_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/nav_21_heading"
+            style="@style/NativeScreen.Heading"
+            android:text="This is SecondActivity" />
+
+        <TextView
+            style="@style/NativeScreen.Body"
+            android:text="An Activity written in Kotlin, with a window of its own, started by an Expo module of the app\'s own from catalog row NAV-21. Expo Router knows nothing about it, and the screen under it stays as it was." />
+
+        <Button
+            android:id="@+id/nav_21_count"
+            style="@style/NativeScreen.Button.Outlined"
+            android:layout_marginTop="24dp"
+            android:text="Count a tap" />
+
+        <TextView
+            android:id="@+id/nav_21_taps"
+            style="@style/NativeScreen.Body"
+            android:fontFamily="monospace"
+            android:text="taps: 0" />
+
+        <Button
+            android:id="@+id/nav_21_close"
+            style="@style/NativeScreen.Button.Filled"
+            android:layout_marginTop="24dp"
+            android:text="Close this activity" />
+    </LinearLayout>
+</LinearLayout>

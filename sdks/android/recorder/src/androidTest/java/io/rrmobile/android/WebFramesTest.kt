@@ -71,7 +71,35 @@ class WebFramesTest : RecorderTest() {
         assertEquals(emptyList<Throwable>(), errors.toList())
     }
 
-    private fun open(url: String) {
+    /** specs/platforms/android.md#web-views, rule 6: such a page has the URL `about:blank`. */
+    @Test
+    fun aPageFromAStringWithAListedBaseUrlStaysRecordedUntilTheWebViewGoesElsewhere() {
+        open(null)
+        rule.runOnUiThread {
+            webView!!.loadDataWithBaseURL("https://shop.example.com/", "<body>shop</body>", "text/html", "utf-8", null)
+        }
+        waitFor("the page to start") { "shop.example.com" in started }
+        waitFor("the page's event") { webPayloads().any { it["event"] != null } }
+        // Readings of the UI look at the web view's URL.
+        repeat(3) {
+            RRMobile.takeFullSnapshot()
+            settle()
+        }
+        assertFalse("the page left while it was showing", webPayloads().any { it["left"] == true })
+
+        rule.runOnUiThread { webView!!.loadUrl("https://other.example.com/top") }
+        waitFor("the page that is not listed to load") { "https://other.example.com/top" in asked }
+        waitFor("the page to leave") {
+            RRMobile.takeFullSnapshot()
+            webPayloads().any { it["left"] == true }
+        }
+        assertEquals(emptyList<Throwable>(), errors.toList())
+    }
+
+    private fun webPayloads(): List<Map<*, *>> =
+        events.filter { it.type == 6 && it.data["plugin"] == "rrmobile/web@1" }.mapNotNull { it.data["payload"] as? Map<*, *> }
+
+    private fun open(url: String?) {
         assumeTrue(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
         assumeTrue(WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
         val integrity = "sha384-" + Base64.encodeToString(
@@ -98,7 +126,7 @@ class WebFramesTest : RecorderTest() {
             )
         }
         record()
-        rule.runOnUiThread { webView!!.loadUrl(url) }
+        if (url != null) rule.runOnUiThread { webView!!.loadUrl(url) }
     }
 
     /** Answers every request itself. */

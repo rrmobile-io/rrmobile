@@ -19,6 +19,8 @@ final class IDStore {
 
     private var next = 2
     private let views = NSMapTable<UIView, NSNumber>(keyOptions: .weakMemory, valueOptions: .strongMemory)
+    /// The tag each React Native view had when it was given its `id`.
+    private let tags = NSMapTable<UIView, NSNumber>(keyOptions: .weakMemory, valueOptions: .strongMemory)
     private let layers = NSMapTable<CALayer, NSNumber>(keyOptions: .weakMemory, valueOptions: .strongMemory)
     private let objects = NSMapTable<NSObject, NSNumber>(keyOptions: .weakMemory, valueOptions: .strongMemory)
     private var items: [ItemKey: Int] = [:]
@@ -29,6 +31,38 @@ final class IDStore {
         let id = take()
         views.setObject(NSNumber(value: id), forKey: view)
         return id
+    }
+
+    /// The `id` of a React Native view, which React Native hands out again for another element with
+    /// another tag. A view whose tag changed since it was given its `id` is a new view, with a new
+    /// `id`, and so is everything inside it that has no tag of its own (feature spec 010, rules 21 and 22).
+    func id(for view: UIView, tag: Int) -> Int {
+        let given = NSNumber(value: tag)
+        if let known = views.object(forKey: view) {
+            guard let was = tags.object(forKey: view) else {
+                tags.setObject(given, forKey: view)
+                return known.intValue
+            }
+            if was.intValue == tag { return known.intValue }
+            forget(inside: view.layer)
+        }
+        tags.setObject(given, forKey: view)
+        let id = take()
+        views.setObject(NSNumber(value: id), forKey: view)
+        return id
+    }
+
+    /// Forgets the `id` of each view and layer inside a layer, down to the views that have a tag of their own.
+    private func forget(inside layer: CALayer) {
+        for sub in layer.sublayers ?? [] {
+            if let view = sub.delegate as? UIView, view.layer === sub {
+                guard tags.object(forKey: view) == nil else { continue }
+                views.removeObject(forKey: view)
+            } else {
+                layers.removeObject(forKey: sub)
+            }
+            forget(inside: sub)
+        }
     }
 
     /// The `id` of a layer the app added, kept for as long as the layer lives.

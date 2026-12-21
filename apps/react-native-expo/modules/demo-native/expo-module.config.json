@@ -1,0 +1,13 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["DemoNativeLabelModule", "DemoNativeCirclesModule", "DemoNativeScreensModule"]
+  },
+  "android": {
+    "modules": [
+      "io.rrmobile.demo.expo.nativerows.DemoNativeLabelModule",
+      "io.rrmobile.demo.expo.nativerows.DemoNativeCirclesModule",
+      "io.rrmobile.demo.expo.nativerows.DemoNativeScreensModule"
+    ]
+  }
+}

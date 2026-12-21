@@ -1,0 +1,23 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+// The app's own native code for catalog rows PLC-01, PLC-09 and NAV-21, as a local Expo module.
+
+group = 'io.rrmobile.demo.expo'
+version = '1.0.0'
+
+android {
+  namespace "io.rrmobile.demo.expo.nativerows"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // ReactHost and ReactSurface, for the second React Native root of PLC-09.
+  implementation "com.facebook.react:react-android"
+  implementation "androidx.appcompat:appcompat:1.7.1"
+}

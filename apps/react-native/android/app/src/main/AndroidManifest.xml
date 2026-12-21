@@ -1,0 +1,51 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The search by photo (SHP-06) and catalog rows PLC-06 and OVL-14 show the camera's picture.
+         The app asks for it only when one of them is opened; no picture is taken or saved. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <application
+      android:name=".MainApplication"
+      android:label="@string/app_name"
+      android:icon="@mipmap/ic_launcher"
+      android:roundIcon="@mipmap/ic_launcher_round"
+      android:allowBackup="false"
+      android:theme="@style/AppTheme"
+      android:usesCleartextTraffic="${usesCleartextTraffic}"
+      android:supportsRtl="true">
+      <!-- The Google map of PLC-04 and the store locator. The key comes from MAPS_API_KEY in
+           android/local.properties, which is never committed; without one the map stays blank. -->
+      <meta-data
+        android:name="com.google.android.geo.API_KEY"
+        android:value="${MAPS_API_KEY}" />
+      <activity
+        android:name=".MainActivity"
+        android:label="@string/app_name"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+        android:launchMode="singleTask"
+        android:windowSoftInputMode="adjustResize"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+        <!-- Links that open a screen directly, for checks: rrmobiledemo://catalog/TXT -->
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="rrmobiledemo" />
+        </intent-filter>
+      </activity>
+      <!-- The app's own native screens: SecondActivity for catalog row NAV-21, EmbeddingActivity
+           for PLC-09. Only this app starts them. -->
+      <activity
+        android:name=".nativerows.SecondActivity"
+        android:exported="false" />
+      <activity
+        android:name=".nativerows.EmbeddingActivity"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
+        android:exported="false" />
+    </application>
+</manifest>

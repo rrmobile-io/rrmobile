@@ -42,10 +42,11 @@ internal class TreeWalker(
     private val marks = ViewMarks()
     private val traits = ViewTraits()
     private val drawings = ViewDrawingReader(density)
+    private val react = ReactNativeViews()
 
     /** The PNGs of small one-color vector drawables (feature spec 005, rules 11 to 20). */
     val pictures = OneColorPictures(density, inlineIconSize)
-    private val reading = ViewReading(ids, density, rules, marks, drawableReader(), ViewTextReader(density), drawings, traits, webViews)
+    private val reading = ViewReading(ids, density, rules, marks, drawableReader(), ViewTextReader(density), drawings, traits, webViews, react)
 
     /** Reads drawables, and the icons that Material's chips draw inside theirs (rule 10). */
     private fun drawableReader(): DrawableReader {
@@ -85,7 +86,7 @@ internal class TreeWalker(
      * The widgets, in the order they are asked. The first that knows a view reads it, so the
      * widget of a class stands before the widget of a class it extends: an editor is a text view.
      */
-    val widgets: Array<Widget> = arrayOf(UnstructuredWidget, SpinnerWidget, EditorWidget(), controls, TextWidget, ImageWidget, MaterialLayoutWidget())
+    val widgets: Array<Widget> = arrayOf(UnstructuredWidget, SpinnerWidget, EditorWidget(), controls, TextWidget, ReactTextWidget, ReactImageWidget, ImageWidget, MaterialLayoutWidget())
 
     private val location = IntArray(2)
     private val outline = Outline()
@@ -150,9 +151,16 @@ internal class TreeWalker(
             return door.root(view, x, y, inherited)
         }
 
+        // What a view of this class shows, worked out once for each class.
+        val trait = traits.of(view)
+        // A React Native view that React Native handed out again for another element is a new
+        // view, with new wireframe IDs (feature spec 010, rule 22).
+        if (trait and ViewTraits.REACT != 0 && react.retagged(view)) ids.forget(view)
+
         val markers = marks.markers(view)
         val identifier = marks.identifier(view) ?: given
-        val flags = rules.flags(identifier)
+        // A React Native view has two identifiers, and a selector or keyword of either holds (feature spec 010, rule 12).
+        val flags = rules.flags(identifier) or marks.otherFlags(view, identifier, rules)
         // Block wins over everything: a placeholder of the same size, and nothing else about the view.
         if (markers and ViewMarks.BLOCK != 0 || flags and PrivacyRules.BLOCK != 0) {
             val blocked = Wireframe(ids.of(view), Wireframe.TYPE_PLACEHOLDER, points(x), points(y), points(width.toFloat()), points(height.toFloat()))
@@ -177,9 +185,8 @@ internal class TreeWalker(
         wireframe.source = view
         wireframe.identifier = identifier
 
-        // What a view of this class shows. The reading is shared with every view, so it is
-        // filled in here and not looked at again once the views inside have been read.
-        val trait = traits.of(view)
+        // The reading is shared with every view, so it is filled in here and not looked at
+        // again once the views inside have been read.
         val ignores = (markers and ViewMarks.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0) && Inputs.takesInput(view, trait) ||
             trait and ViewTraits.TEXT_FIELD != 0 && Inputs.fieldIgnored(view, marks, rules)
         reading.scope = scope
@@ -220,8 +227,12 @@ internal class TreeWalker(
         var leftOut = parts?.leftOut == true
         val background = view.background
         if (background != null && reading.drawable(view, background, false, ViewSlots.BACKGROUND, ViewSlots.MOST_LAYERS, 0f, 0f, 1f, 1f, shown, view.backgroundTintList)) leftOut = true
+        // A React Native view group whose overflow is hidden clips its children (feature spec 010,
+        // rule 17). A release of React Native may also say so as its clip bounds, which then are
+        // not bounds the view draws itself in: its background and border are not cut off.
+        val reactClips = trait and ViewTraits.REACT_GROUP != 0 && react.clipsChildren(view)
         // A plain box that fills the view is the view's own style, unless the view cuts itself off.
-        val cut = view.clipBounds
+        val cut = if (reactClips) null else view.clipBounds
         val first = shown.firstOrNull()
         if (cut == null && first != null && first.type == Wireframe.TYPE_VIEW && wireframe.type == Wireframe.TYPE_VIEW && fills(first.box, 0f, 0f, width.toFloat(), height.toFloat())) {
             first.style?.let { style(wireframe).putAll(it) }
@@ -250,7 +261,7 @@ internal class TreeWalker(
         val main = parts?.main
         if (main != null) shown.add(main)
         val before = shown.size
-        if (view is ViewGroup && parts?.leaf != true) children(view, wireframe, shown, scope, parts)
+        if (view is ViewGroup && parts?.leaf != true) children(view, wireframe, shown, scope, parts, reactClips)
         val after = shown.size
         parts?.over?.let(shown::addAll)
         val foreground = view.foreground
@@ -394,9 +405,11 @@ internal class TreeWalker(
 
     /**
      * Adds the views inside [group] to [shown], in the order they are drawn (rule 4), and writes
-     * how [group] scrolls them and cuts them off (rules 9, 31 and 32).
+     * how [group] scrolls them and cuts them off (rules 9, 31 and 32). [clips] says that [group]
+     * cuts off what it holds at its own box, as a React Native view group with its overflow
+     * hidden does (feature spec 010, rule 17).
      */
-    private fun children(group: ViewGroup, wireframe: Wireframe, shown: MutableList<Wireframe>, scope: Int, parts: ViewParts?) {
+    private fun children(group: ViewGroup, wireframe: Wireframe, shown: MutableList<Wireframe>, scope: Int, parts: ViewParts?, clips: Boolean) {
         // The reading has moved on to the views inside by the time this is needed again.
         val trait = traits.of(group)
         val beforeChild = parts?.beforeChild
@@ -480,6 +493,10 @@ internal class TreeWalker(
         // it clips its children, which is what Android does unless told otherwise (rule 9). A
         // scrolling wireframe cuts its children off as it is.
         if (lazy || (axes == 0 && outside && clipped(group))) style(wireframe)["clip"] = true
+        // A React Native view group cuts off its children at its box, rounded by its border
+        // radius, which its background gave its style (feature spec 010, rule 17): with rounded
+        // corners even a child that stays inside the box is cut off at them.
+        if (clips && (outside || wireframe.style?.containsKey("borderRadius") == true)) style(wireframe)["clip"] = true
     }
 
     /**

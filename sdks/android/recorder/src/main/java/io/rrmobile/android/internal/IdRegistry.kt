@@ -21,6 +21,22 @@ internal class IdRegistry {
     /** [view] is an Android view or a Compose layout node; identity is what counts. */
     fun of(view: Any): Int = ids.getOrPut(view) { next++ }
 
+    /**
+     * Forgets the IDs of [view] and of its parts: from now on it is a new view, and gets new
+     * ones. A React Native view that React Native hands out again for another element is one
+     * (feature spec 010, rule 22). An ID that was given stays given: none goes to a second view.
+     */
+    fun forget(view: Any) {
+        ids.remove(view)
+        layerIds.remove(view)
+        imageIds.remove(view)
+        drawingIds.remove(view)
+        lookIds.remove(view)
+        partIds.remove(view)
+        paragraphIds.remove(view)
+        markIds.remove(view)
+    }
+
     /** The ID [view] already has, or null. */
     fun peek(view: Any): Int? = ids[view]
 

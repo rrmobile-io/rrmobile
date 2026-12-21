@@ -17,12 +17,12 @@ If a task depends on one of these, stop and ask the project owner. When a questi
 ## Scope and order
 
 3. In what order do iOS, Flutter and React Native follow Android? The project owner decides this once the Android SDK and the converter work. [Decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1) puts Android Views and UIKit before React Native.
-4. Minimum versions: Compose, Flutter and React Native. Each is chosen with that platform's prototype, when work on its SDK starts. iOS is chosen: iOS 17 ([iOS](/platforms/ios)).
+4. Minimum versions: Compose and Flutter. Each is chosen with that platform's prototype, when work on its SDK starts. iOS is chosen: iOS 17 ([iOS](/platforms/ios)). React Native is chosen: 0.87, with Expo SDK 58 ([decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges)).
 5. Performance budget: how much CPU, memory and data may recording use? The Compose prototype measures the example app first; the project owner sets the limits from those numbers.
 
 ## Project
 
-6. Package names for the Flutter and React Native SDKs. The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)), and the names of the Android SDK ([decision 0025](/architecture/decisions/0025-android-names-and-maven-central)) and the iOS SDK ([decision 0026](/architecture/decisions/0026-ios-names-and-releases)) are chosen. The others are chosen before each SDK's first release.
+6. Package names for the Flutter SDK. The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)), and the names of the Android SDK ([decision 0025](/architecture/decisions/0025-android-names-and-maven-central)), the iOS SDK ([decision 0026](/architecture/decisions/0026-ios-names-and-releases)) and the React Native SDK ([decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges)) are chosen. Flutter's are chosen before its first release.
 
 ## API
 

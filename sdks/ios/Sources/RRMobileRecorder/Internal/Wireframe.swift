@@ -216,6 +216,10 @@ final class Node: @unchecked Sendable {
     /// The position in the parent and the size.
     var frame: CGRect
     var identifier: String?
+    /// A second identifier of the same view, which is not part of the wireframe: a React Native view's
+    /// `nativeID` beside its `testID`. A keyword masks the text when it is a word of either
+    /// (feature spec 010, rule 12).
+    var otherIdentifier: String?
     var style = Style()
     var disabled = false
     var children: [Node] = []

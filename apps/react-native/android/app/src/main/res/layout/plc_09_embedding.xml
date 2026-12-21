@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLC-09: EmbeddingActivity, Android views around a second React Native root, which
+     EmbeddingActivity adds to plc_09_root_host. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/plc_09_screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rr_background"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/plc_09_toolbar"
+        style="@style/NativeScreen.Toolbar"
+        app:title="A native screen" />
+
+    <TextView
+        android:id="@+id/plc_09_heading"
+        style="@style/NativeScreen.Heading"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:text="This is EmbeddingActivity" />
+
+    <TextView
+        style="@style/NativeScreen.Body"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:text="The toolbar, this text and the button below are Android views. Inside the dashed frame is a second React Native root." />
+
+    <FrameLayout
+        android:id="@+id/plc_09_frame"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_margin="24dp"
+        android:layout_weight="1"
+        android:background="@drawable/rr_root_frame"
+        android:padding="8dp">
+
+        <FrameLayout
+            android:id="@+id/plc_09_root_host"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <Button
+        android:id="@+id/plc_09_close"
+        style="@style/NativeScreen.Button.Filled"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="24dp"
+        android:text="Close this activity" />
+</LinearLayout>

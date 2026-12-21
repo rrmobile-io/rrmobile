@@ -32,6 +32,16 @@ android {
     }
 }
 
+kotlin {
+    // Written for Kotlin 2.2 and its standard library, which an app compiled with Kotlin 2.2 or
+    // newer can read, as React Native 0.88's apps are: the compiler is newer, the metadata is not.
+    coreLibrariesVersion = "2.2.0"
+    compilerOptions {
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+    }
+}
+
 mavenPublishing {
     // Published as io.rrmobile.android:uploader.
     coordinates(artifactId = "uploader")
@@ -65,6 +75,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.okhttp.mockwebserver)
-    debugImplementation(platform(libs.androidx.compose.bom))
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
+    // The activity ComposeTestRule starts, in the test app only: a debugImplementation would come
+    // along to an app that builds this module from source.
+    androidTestImplementation(libs.androidx.compose.ui.test.manifest)
 }
