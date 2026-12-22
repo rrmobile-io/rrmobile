@@ -1,0 +1,1 @@
+Assets of the THM section go in this folder.

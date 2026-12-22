@@ -1,0 +1,1 @@
+Assets of the SCR section go in this folder.
