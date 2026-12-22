@@ -1,0 +1,45 @@
+import '../support/section_harness.dart';
+
+void main() {
+  testSection(
+    'SRF',
+    material: <String>[
+      'SRF-01',
+      'SRF-02',
+      'SRF-03',
+      'SRF-04',
+      'SRF-05',
+      'SRF-07',
+      'SRF-08',
+      'SRF-10',
+      'SRF-11',
+      'SRF-52',
+      'SRF-53',
+      'SRF-54',
+      'SRF-F01',
+      'SRF-F02',
+      'SRF-F03',
+      'SRF-F04',
+      'SRF-F05',
+      'SRF-F06',
+    ],
+    cupertino: <String>[
+      'SRF-01',
+      'SRF-02',
+      'SRF-03',
+      'SRF-04',
+      'SRF-05',
+      'SRF-07',
+      'SRF-08',
+      'SRF-10',
+      'SRF-11',
+      'SRF-51',
+      'SRF-52',
+      'SRF-53',
+      'SRF-54',
+      'SRF-F01',
+      'SRF-F02',
+      'SRF-F05',
+    ],
+  );
+}
