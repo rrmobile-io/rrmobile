@@ -56,7 +56,7 @@ To send recordings to a server, use the uploader package in place of `record`: [
 
 ## Privacy
 
-Typed text is masked unless the app unmasks it, and a password always is. The markers are widgets: `RRBlock`, `RRIgnore`, `RRMask` and `RRUnmask`, each around one child. A widget gets an identifier, for the selectors of the options, from a string `Key`, from the `identifier` of a `Semantics` widget, or from `RRIdentifier`.
+Typed text is masked unless the app unmasks it. A password is masked too, unless an `RRUnmask` holds that one field and nothing else to read: no label, no hint and no other text. The markers are widgets: `RRBlock`, `RRIgnore`, `RRMask` and `RRUnmask`, each around one child. A widget gets an identifier, for the selectors of the options, from a string `Key`, from the `identifier` of a `Semantics` widget, or from `RRIdentifier`.
 
 The painting code of a blocked widget is not run, and nothing of it is read.
 

@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+  errors:
+    # The recorder is a path dependency while both packages live in this repo. A release
+    # replaces it with the published recorder of the same version.
+    invalid_dependency: ignore
+  language:
+    strict-casts: true
+    strict-raw-types: true
+
+formatter:
+  page_width: 100

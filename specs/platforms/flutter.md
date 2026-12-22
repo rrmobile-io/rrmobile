@@ -83,20 +83,20 @@ Each item is a `RecordedEvent`, which holds the `event` and `isCheckout`.
 
 Where an [option](/api/options) has a type that Dart writes differently:
 
-| Option                                                | In Dart                                                                                                            |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `maskInputOptions`                                    | `Map<InputKind, bool>`. `InputKind` has one value for each [input kind](/api/options#input-kinds)                  |
-| `maskInputFn`, `maskTextFn`                           | `String Function(String text, ViewInfo view)`                                                                      |
-| `transformImageUrlFn`                                 | `String? Function(String url, ViewInfo view)`. `null` records a placeholder                                        |
-| `maskTextPatterns`                                    | A list of `RegExp`                                                                                                 |
-| `blockSelector`, `ignoreSelector`, `maskTextSelector` | A list of `String` and `RegExp` values. Any other value is reported to `errorHandler` and left out                 |
-| `sampling`                                            | A `Sampling` object with one property for each key                                                                 |
-| `sampling.touchMove`                                  | `int?`. `null` records no touch movement, where the option table says `false`                                      |
-| `sampling.touchInteraction`                           | Two properties: `touchInteraction`, a `bool`, and `touchInteractions`, a `Map<TouchInteraction, bool>` for the map |
-| `sampling.input`                                      | `InputSampling.all` or `InputSampling.last`                                                                        |
-| `plugins`                                             | A list of `RecordPlugin(name:, options:, observer:, eventProcessor:)`                                              |
-| `errorHandler`                                        | `void Function(Object error)`                                                                                      |
-| `inlineIconSize`                                      | Flutter's own, as on iOS and Android: an `int` of points with the default `36` ([Images](#images-and-icons))       |
+| Option                                                | In Dart                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `maskInputOptions`                                    | `Map<InputKind, bool>`. `InputKind` has one value for each [input kind](/api/options#input-kinds)                                                                                                                                                                                                            |
+| `maskInputFn`, `maskTextFn`                           | `String Function(String text, ViewInfo view)`                                                                                                                                                                                                                                                                |
+| `transformImageUrlFn`                                 | `String? Function(String url, ViewInfo view)`. `null` records a placeholder                                                                                                                                                                                                                                  |
+| `maskTextKeywords`, `maskTextPatterns`                | A list of `String`, and a list of `RegExp`. `null`, the default, is the built-in list, and an empty list turns it off. The built-in email pattern is answered by looking at each `@` rather than by running the expression, which takes seconds on a long text with no address in it; the answer is the same |
+| `blockSelector`, `ignoreSelector`, `maskTextSelector` | A list of `String` and `RegExp` values. Any other value is reported to `errorHandler` and left out                                                                                                                                                                                                           |
+| `sampling`                                            | A `Sampling` object with one property for each key                                                                                                                                                                                                                                                           |
+| `sampling.touchMove`                                  | `int?`. `null` records no touch movement, where the option table says `false`                                                                                                                                                                                                                                |
+| `sampling.touchInteraction`                           | Two properties: `touchInteraction`, a `bool`, and `touchInteractions`, a `Map<TouchInteraction, bool>` for the map                                                                                                                                                                                           |
+| `sampling.input`                                      | `InputSampling.all` or `InputSampling.last`                                                                                                                                                                                                                                                                  |
+| `plugins`                                             | A list of `RecordPlugin(name:, options:, observer:, eventProcessor:)`                                                                                                                                                                                                                                        |
+| `errorHandler`                                        | `void Function(Object error)`                                                                                                                                                                                                                                                                                |
+| `inlineIconSize`                                      | Flutter's own, as on iOS and Android: an `int` of points with the default `36` ([Images](#images-and-icons))                                                                                                                                                                                                 |
 
 1. `ViewInfo` is what the three functions receive where rrweb passes the DOM element ([Privacy](/api/privacy)). It has `kind` (input, text or image), `inputKind`, `isPassword` and `identifier`. It gives no access to the widget.
 2. The three functions are not called for native content ([Native content](#native-content)). Every other option holds there.
@@ -135,6 +135,7 @@ RRMobileUploader.stop(resetRecordingId: false);
 8. A request that failed is written with `debugPrint`, with the prefix `rrmobile`.
 9. On the web a browser does not let code set the `Authorization` header of a WebSocket, which the uploader does not need, and follows redirects itself: `allowedRedirects` other than `any` is reported to `errorHandler` there and not applied.
 10. `allowedRedirects` is `AllowedRedirects.any`, `AllowedRedirects.sameHost` or `AllowedRedirects.none`.
+11. Off the web, the uploader reads no frame longer than 64 KiB from the backend's WebSocket, which only ever sends short messages: a longer one closes the socket, and events go by POST until it opens again. An opening that takes longer than 30 seconds is given up and tried again later. Only the first 200 characters of what a backend said when it refused are written to the log.
 
 ### One isolate
 
@@ -157,6 +158,7 @@ Flutter draws a frame only when something changed. The SDK reads after frames.
 7. A [checkout](/api/recorder#checkout) made by `checkoutEveryNth` or `checkoutEveryNms` is written from the last reading and has the timestamp of the event that caused it.
 8. A reading that fails is reported to `errorHandler` and tried again. After five failures in a row the recording stops ([Recorder](/api/recorder#errors)). A single render object whose painting fails is left out, and is no failed reading.
 9. The meta event and the full snapshot are always the first two events of a recording.
+10. The first reading waits for the fonts of the icons it found, for at most 300 ms, so that a recording does not begin with icons that have no picture yet.
 
 ### How a screen is read
 
@@ -185,7 +187,7 @@ Flutter draws a frame only when something changed. The SDK reads after frames.
 ### Lifecycle and keyboard
 
 1. The app is in the background when Flutter says its lifecycle state is `hidden`, `paused` or `detached`. `inactive` is still the foreground.
-2. In the background Flutter draws no frames and the SDK does not read. A change made there is recorded after the app returns, in the checkout that follows the foreground event.
+2. In the background Flutter draws no frames and the SDK does not read. A change made there is recorded after the app returns, in the checkout that follows the foreground event. A recording that starts in the background emits nothing until the app is in front: its first events are the meta event and the full snapshot, with no lifecycle event before them.
 3. The [keyboard event](/format/events#plugin) comes from the bottom inset of the view, which Flutter gives while a keyboard on the screen covers it. It is emitted on Android and iOS only. Its `height` is in logical pixels.
 
 ### Touches
@@ -193,7 +195,7 @@ Flutter draws a frame only when something changed. The SDK reads after frames.
 1. The SDK listens to every pointer event Flutter receives, before any widget does, and changes none.
 2. A touch is recorded on every platform. A mouse is recorded while a button is down: its `pointerType` is 0, a finger's is 2 and a pen's is 1. Moving a mouse with no button down is not recorded.
 3. `pointerId` is the lowest number that no pointer on the screen has, so the first finger is `0`.
-4. The wireframe under a pointer is looked up in the last reading of the UI.
+4. The wireframe under a pointer is looked up in the last reading of the UI. It is the frontmost recorded wireframe among the widgets Flutter's own hit test finds at that point, so a widget that lets touches through, such as one inside an `IgnorePointer`, is not it. When the hit test finds no recorded wireframe, it is the frontmost wireframe whose box holds the point, and then the root.
 5. A touch on a native view inside the Flutter view reaches Flutter too, and is recorded by this rule. A touch on a native screen in front of Flutter does not; the native SDK hands it over ([Native content](#native-content)).
 
 ### Markers
@@ -216,9 +218,10 @@ RRIgnore(child: TextField(controller: query))
 
 1. A marker holds for the first thing its child paints and everything inside that. A marker MAY wrap a sliver.
 2. A marker is a widget in the tree and nothing more: it adds no render object, so it changes neither layout nor painting, and an app may add and remove one freely.
-3. Each marker has an `enabled` property, `true` when left out. With `false` the marker does nothing, so an app can turn one off without changing its tree.
+3. Each marker has an `enabled` property, `true` when left out. With `false` the marker does nothing, so an app can turn one off without changing its tree. The markers, `RRIdentifier`, `RRImageUrl` and `RRWebView` share the base class `RRMarker`.
 4. `RRIgnore` on a text field or a control keeps everything recorded of it, what is inside it included, as it was until the next full snapshot ([Ignore](/api/privacy#ignore), rule 5).
 5. Flutter has a mark of its own for sensitive content, the `SensitiveContent` widget. It is not read in v1 ([To be decided](#to-be-decided)).
+6. A marker is a widget around a text field, never on it. `RRUnmask` is on a [password input](/api/privacy#password-inputs) itself, and shows it, only when the field is alone in the marker: besides the one field, everything recorded inside the marker is a box or a drawing, such as the field's border or an icon. A text inside the marker, the field's own label and hint included, another input, a picture or a placeholder keeps the password masked. So does a second text field inside the marker, and an `RRMask` nearer to the field.
 
 ### Identifiers
 
@@ -253,18 +256,18 @@ Every text field is an `input`: Flutter builds `TextField`, `CupertinoTextField`
 
 A control is found by what its render object tells accessibility, so a control an app builds itself is recorded like Material's and Cupertino's.
 
-| Wireframe  | A widget that says                                                               |
-| ---------- | -------------------------------------------------------------------------------- |
-| `radio`    | It is checked or not, and is one of a group of which one is chosen               |
-| `checkbox` | It is checked or not. A state that is neither is recorded as off                 |
-| `switch`   | It is toggled on or off                                                          |
-| `slider`   | It is a slider                                                                   |
-| `progress` | It has the role of a progress bar. `shape` is `circular` when it is about square |
+| Wireframe  | A widget that says                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| `radio`    | It is checked or not, and is one of a group of which one is chosen                                       |
+| `checkbox` | It is checked or not. A state that is neither is recorded as off                                         |
+| `switch`   | It is toggled on or off                                                                                  |
+| `slider`   | It is a slider                                                                                           |
+| `progress` | It has the role of a progress bar or of a loading spinner. `shape` is `circular` when it is about square |
 
 1. The first row that fits, from the top, is the type.
 2. A control is one wireframe that holds what it shows ([feature 002](/features/002-controls-as-they-look)): what it draws in code and the wireframes of the widgets inside it.
 3. A slider's `value` is its place on the track from 0 to 1, with `min` 0 and `max` 1: Flutter tells accessibility a text, such as `50%`, not the number. A slider that says something else has no `value`.
-4. A progress indicator's `value` is the amount it says, from 0 to 1. One that says none shows no amount.
+4. A progress indicator's `value` is the amount it says, from 0 to 1: a text such as `25%`, or a number between the least and the most it says. One that says none, and a loading spinner, shows no amount.
 5. A progress indicator holds what it draws and keeps it while only its own animation moves ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)).
 6. A widget that says it is not enabled has `disabled: true`.
 
@@ -323,19 +326,19 @@ RRWebView(
 
 In the [meta event](/format/events#meta):
 
-| Field             | Value in Flutter                                                                                                                                          |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `platform`        | `flutter`                                                                                                                                                 |
-| `toolkit`         | `material` or `cupertino` when the app's root widget is called `MaterialApp` or `CupertinoApp`, and `flutter` otherwise, as in a build with `--obfuscate` |
-| `os`              | Flutter's own field: `android`, `ios`, `macos`, `windows`, `linux` or `web`                                                                               |
-| `appVersion`      | What the app gives in `RecordOptions.appVersion`. Left out when it gives none: Dart cannot ask for it on every platform without a plugin                  |
-| `appBuild`        | What the app gives in `RecordOptions.appBuild`. Left out when it gives none                                                                               |
-| `osVersion`       | The system's version as Dart gives it. Left out on the web                                                                                                |
-| `density`         | The view's device pixel ratio                                                                                                                             |
-| `layoutDirection` | The direction of the app's first `Directionality`                                                                                                         |
-| `fonts`           | See [Fonts](#fonts). Also without `includePii`                                                                                                            |
-| `deviceModel`     | Left out: Dart cannot ask for it without a plugin                                                                                                         |
-| `locale`          | The app's first locale. Also without `includePii`                                                                                                         |
+| Field             | Value in Flutter                                                                                                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platform`        | `flutter`                                                                                                                                                                                      |
+| `toolkit`         | `material` or `cupertino` when the app's root widget is called `MaterialApp` or `CupertinoApp`, and `flutter` otherwise, as in a build with `--obfuscate`                                      |
+| `os`              | Flutter's own field: `android`, `ios`, `macos`, `windows`, `linux` or `web`                                                                                                                    |
+| `appVersion`      | What the app gives in `RecordOptions.appVersion`. Left out when it gives none: Dart cannot ask for it on every platform without a plugin                                                       |
+| `appBuild`        | What the app gives in `RecordOptions.appBuild`. Left out when it gives none                                                                                                                    |
+| `osVersion`       | The system's version as Dart gives it: on iOS and macOS the number in it, such as `26.5`. Left out on the web, and on Android, where Dart gives the ID of the system's build and not a version |
+| `density`         | The view's device pixel ratio                                                                                                                                                                  |
+| `layoutDirection` | The direction of the app's first `Directionality`                                                                                                                                              |
+| `fonts`           | See [Fonts](#fonts). Also without `includePii`                                                                                                                                                 |
+| `deviceModel`     | Left out: Dart cannot ask for it without a plugin                                                                                                                                              |
+| `locale`          | The app's first locale. Also without `includePii`                                                                                                                                              |
 
 `href` is the [screen name](#screen-names).
 
@@ -359,4 +362,5 @@ In the [meta event](/format/events#meta):
 - Flutter inside a native app: who owns the recording, and how the Flutter view is placed in the native tree.
 - An icon in the middle of a sentence, which v1 records as its letter.
 - A real value for a slider, where the widget gives one.
+- `osVersion` on Android, which the SDK's native side can give once it exists.
 - More than one view, as a desktop app with several windows has.

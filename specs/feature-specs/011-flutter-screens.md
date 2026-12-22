@@ -18,12 +18,12 @@ Flutter draws every screen itself, so no native SDK can record one: to Android a
 ### Painting into a recorder
 
 1. The SDK MUST read a screen by calling `paint` on the render object of the app's view, with a `PaintingContext` and a `Canvas` of its own. Both write down the calls they get and draw nothing.
-2. The reading MUST NOT make a picture recorder, a picture, an image, a scene or a layer that reaches the engine, and MUST NOT add, remove or change a layer of the app's. Where a render object keeps the layer a call gives back, the context gives back the layer the render object passed in, so it keeps what it had. Where Flutter's types need a layer and none was passed in, the context makes one that is never put in a tree.
+2. The reading MUST NOT make a picture recorder, a picture, an image, a scene or a layer that reaches the engine, and MUST NOT add, remove or change a layer of the app's. Where a render object keeps the layer a call gives back, the context gives back the layer the render object passed in, so it keeps what it had. Where Flutter's types need a layer and none was passed in, the context makes one that is never put in a tree. Every `paint` is handed the offset Flutter itself hands it: zero for a repaint boundary and for what is inside an opacity, with the move on the canvas instead. A render object that writes its offset into a layer it keeps, as the target and the follower of a `LayerLink` and a shader mask do, then writes what is there already. A `RenderAnnotatedRegion`, which makes a new layer each time it paints, is not asked to paint: what is inside it is painted without it.
 3. A reading MUST run only when Flutter is not building, laying out or painting: after a frame's own work is done, or when no frame is scheduled.
 4. A render object that the reading reaches through `paintChild` is painted by calling its `paint` with the same context. Repaint boundaries are painted like any other: the reading does not use the layers Flutter kept for them.
 5. When a render object's `paint` throws, that render object and what it had not painted yet are left out, the canvas goes back to the state it had before the call, and the reading goes on. Nothing is reported for it.
 6. What is not painted is not recorded: a route under an opaque one, a child that is off stage, a tab that is not shown, the part of a list that is not built, a widget with an opacity of 0.
-7. A box with no size is left out, with what is inside it.
+7. A box that is not laid out is left out, with what is inside it. A box with no width or no height shows nothing itself; what is inside it is recorded by the other rules, since Flutter paints it.
 
 ### From render objects to wireframes
 
@@ -36,11 +36,11 @@ Flutter draws every screen itself, so no native SDK can record one: to Android a
    - `RenderPhysicalModel` and `RenderPhysicalShape` are a `view` with their color as `backgroundColor`, their shape as `borderRadius`, their elevation as `elevation`, and `clip` when they clip;
    - a render object that shows a native view is recorded by [feature spec 012](/feature-specs/012-native-content-in-flutter).
 10. What a render object asks the context for is recorded on its wireframe, whatever its class:
-    - a clip to a rectangle, a rounded rectangle, an oval or a rounded superellipse is `clip`, with the `borderRadius` of the shape. An oval is recorded as the rounded rectangle closest to it. A clip to a path is recorded as a clip to the path's bounds;
+    - a clip to a rectangle, a rounded rectangle, an oval or a rounded superellipse is `clip`, with the `borderRadius` of the shape. An oval is recorded as the rounded rectangle closest to it. A clip to a path is recorded as the rounded rectangle closest to it too: the path's bounds, with the radius found by asking the path which points near each corner it holds. A clip that drawing code puts on its canvas cuts that render object's drawing, and not the wireframes of its children;
     - a transform that turns or resizes is `transform`, with the `rotation`, `scaleX`, `scaleY` and the origin that give the same result. A transform that only moves is in `x` and `y`. Turning in three dimensions and a slant are left out: the wireframe is recorded as it is laid out;
     - a transparency is `opacity`. A render object that keeps its transparency in a layer of its own, as `RenderOpacity` and `RenderAnimatedOpacity` do, is read from that layer;
     - a backdrop filter that blurs is `backdropBlur`, and an image filter that blurs is `blur`, each as twice the filter's sigma ([feature spec 006](/feature-specs/006-blur)). Any other filter, a shader mask and a color filter are left out, and what is inside is recorded without them.
-11. What any other render object draws on the canvas is recorded as a [drawing made in code](/feature-specs/003-drawings-made-in-code): `RenderCustomPaint`, the render objects of Material and Cupertino that are private to them, such as the one that draws a slider or ink, and render objects of the app and of libraries ([Drawings](#drawings)).
+11. What any other render object draws on the canvas is recorded as a [drawing made in code](/feature-specs/003-drawings-made-in-code): `RenderCustomPaint`, the render objects of Material and Cupertino that are private to them, such as the one that draws a slider or ink, and render objects of the app and of libraries ([Drawings](#drawings)). What it draws before its first child is behind its children and what it draws after its last child is over them; what it draws between two children is a drawing of its own between those two, so the order on the screen is kept: the thumb of a segmented control is over its dividers and under its labels.
 12. A render object with an [identifier](/platforms/flutter#identifiers) or a [marker](/platforms/flutter#markers) is always a wireframe. So is one that is a [control](#controls), and one that scrolls ([Scrolling](#scrolling)).
 13. A render object that shows nothing by rules 9 to 12 is left out, and the wireframes of what it paints take its place in the wireframe around it, in the same order. `RenderPadding`, `RenderFlex`, `RenderPositionedBox` and every other render object that only lays out, listens or tells accessibility are left out this way.
 14. The root wireframe has one child for the app's view: a `view` of the view's size, which holds everything else.
@@ -55,7 +55,7 @@ Flutter draws every screen itself, so no native SDK can record one: to Android a
 
 ### Boxes
 
-20. A `BoxDecoration` is recorded as: `color` as `backgroundColor`; a `LinearGradient` or a `RadialGradient` as `backgroundGradient`, and any other gradient by its first color; a border whose sides are alike as `borderWidth` and `borderColor`; `borderRadius` as `borderRadius`, and the shape `BoxShape.circle` as a radius of half the shorter side; the first box shadow as `shadow`, with `blur` as its blur radius.
+20. A `BoxDecoration` is recorded as: `color` as `backgroundColor`; a `LinearGradient` or a `RadialGradient` as `backgroundGradient`, and any other gradient by its first color. A linear gradient that repeats or mirrors beyond its two ends is recorded as one gradient over the whole box with its stops repeated, when that is 40 times or fewer; a border whose sides are alike as `borderWidth` and `borderColor`; `borderRadius` as `borderRadius`, and the shape `BoxShape.circle` as a radius of half the shorter side; the first box shadow as `shadow`, with `blur` as twice the sigma Flutter blurs it with, which is the unit of the [format](/format/wireframes#shadow).
 21. A border whose sides differ is recorded as a drawing of the sides that have a width, over the box.
 22. A `ShapeDecoration` is recorded the same way where its shape is a `RoundedRectangleBorder`, a `RoundedSuperellipseBorder`, a `ContinuousRectangleBorder`, a `StadiumBorder`, a `CircleBorder` or an `OvalBorder`, each as the rounded rectangle closest to it. Any other shape is recorded by rule 11.
 23. A picture in a decoration is an `image` in the box, as its first child. Its address is read as [Pictures](#pictures) says.
@@ -110,9 +110,9 @@ Flutter draws every screen itself, so no native SDK can record one: to Android a
 
 49. The canvas writes down rectangles, rounded rectangles, rounded superellipses, ovals, circles, arcs, lines, points and paths, with the paint's color, its style, its stroke width, cap, join and miter limit, and with the moves, turns, scales and clips around them, as [feature spec 003](/feature-specs/003-drawings-made-in-code) says.
 50. Flutter does not give the segments of a path. The SDK follows each contour of a path and records points along it: a straight part as its two ends, and a curve as points no further than 0.25 points from it. A path of more than 2,000 such points is left out.
-51. A render object's drawing that is one filled rectangle or rounded rectangle over its whole box is recorded as a `view` with `backgroundColor` and `borderRadius`, not as an image.
+51. A drawing that is one rectangle, one rounded rectangle or one circle, filled or outlined in one color, is recorded as a `view` at the shape's place with `backgroundColor` or `borderWidth` and `borderColor`, and `borderRadius`, not as an image. When it is filled, lies behind the children and covers the render object's whole box, it is the background of the render object's own wireframe.
 52. What is drawn before the render object paints its first child is behind its children, and what is drawn after its last is over them ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 5).
-53. A paragraph, a picture, an image, vertices and an atlas drawn on the canvas are left out. A shader on a paint is recorded by the paint's color. A shadow drawn on the canvas is left out.
+53. A paragraph, a picture, an image, vertices and an atlas drawn on the canvas are left out. A shape painted with a shader is recorded in the paint's color when the code set one, and left out when it did not. A shadow drawn on the canvas, and a shape drawn with a mask filter, which is how Flutter draws a blurred shadow, are left out. A shape drawn with a blend mode that only cuts into what is there, `clear`, `dst`, `dstIn` or `dstOut`, is left out.
 54. A layer the drawing code opens with a transparency applies it to every color drawn in it.
 
 ### Scrolling
@@ -138,7 +138,11 @@ Flutter draws every screen itself, so no native SDK can record one: to Android a
 - A render object of a library that looks at the type of its context or its canvas, and fails when it is not Flutter's own, is left out by rule 5.
 - A widget that paints its child twice, or somewhere else than in its own `paint`, is recorded where it is painted first.
 - A widget shown with a `Hero` flight, a route transition or any other animation is recorded as it is at each reading.
-- A `CustomPaint` that draws only text or pictures has nothing recordable left, and is a placeholder labelled `drawing` ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 7).
+- A `CustomPaint` that draws only text has nothing recordable left, and is a placeholder labelled `drawing` ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 7). One that draws only pictures is an image with no `src`.
+- A drawing that reaches outside its render object's box is an image as large as what was drawn, placed where it was drawn.
+- A widget shown through a `SnapshotWidget`, as Material's page transition on Android shows a route while it moves, is a picture for that time and is not recorded until the transition ends.
+- A keyword in an identifier masks the texts of the widget that has the identifier, and the texts inside it as far as each widget on the way has one child. Under a widget with several children, such as a `Column`, a text needs the identifier itself or a mask marker.
+- An unmask marker shows a password only when the field is alone in it: everything else recorded inside the marker is a box or a drawing. A label, a hint or any other text, another input, a picture or a placeholder inside the marker keeps the password masked ([Markers](/platforms/flutter#markers), rule 6).
 - A text drawn with a `foreground` paint that is not a gradient Flutter gives is recorded in the paint's color.
 - A curve drawn in code replays as short lines. At the size of an icon or a control they cannot be told from the curve.
 - A shape cut out of another with a blend mode, as Material draws the border of an outlined field around its label, is recorded without the cut.

@@ -1,0 +1,58 @@
+# Checks the two packages of the Flutter SDK: the analyzer and the tests of each, and the
+# uploader's tests once more in a browser, where it uses another network. A change to nothing but
+# Markdown files in the SDK is skipped.
+name: flutter-sdk
+
+on:
+  pull_request:
+    paths:
+      - 'sdks/flutter/**'
+      - '!sdks/flutter/**/*.md'
+      - '.github/workflows/flutter-sdk.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'sdks/flutter/**'
+      - '!sdks/flutter/**/*.md'
+      - '.github/workflows/flutter-sdk.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-sdk-${{ github.ref }}
+  # Cancel superseded runs on a pull request; let every run on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  packages:
+    name: Analyze and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the Flutter version the SDK pins
+        run: |
+          version="$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' sdks/flutter/.fvmrc)"
+          git clone --depth 1 --branch "$version" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --version
+      - name: The recorder
+        working-directory: sdks/flutter/rrmobile_recorder
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze
+          flutter test
+      - name: The uploader
+        working-directory: sdks/flutter/rrmobile_uploader
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze
+          flutter test
+          flutter test --platform chrome
