@@ -1,12 +1,19 @@
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
 android {
     namespace = "io.rrmobile.demo.flutter"
-    compileSdk = flutter.compileSdkVersion
+    // Compose 1.13 (BOM 2026.12.00), used by the app's own native screens, needs Android API
+    // 37.1 to compile against.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -29,6 +36,10 @@ android {
         versionName = flutter.versionName
     }
 
+    buildFeatures {
+        compose = true
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
@@ -46,4 +57,15 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// The app's own native views and screen: a ComposeView in a platform view (PLC-02) and a
+// Compose activity in front of Flutter (NAV-21). The same releases as the repo's Android app.
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
+    implementation(composeBom)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-compose:1.13.0")
 }

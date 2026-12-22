@@ -93,6 +93,11 @@ flutter:
     - assets/shop/
     - assets/fonts/RobotoCondensed-LICENSE.txt
 
+  # The shaders of the catalog row GFX-52.
+  shaders:
+    - shaders/catalog_waves.frag
+    - shaders/catalog_gray.frag
+
   fonts:
     - family: RobotoCondensed
       fonts:

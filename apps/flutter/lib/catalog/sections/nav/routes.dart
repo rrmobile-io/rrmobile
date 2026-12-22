@@ -1,5 +1,7 @@
 import 'package:animations/animations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' as c;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' as m;
@@ -743,17 +745,78 @@ class _Nav20TransitionsState extends State<Nav20Transitions> {
 // ---------------------------------------------------------------------------------------------
 // NAV-21: A screen Flutter does not own
 
-class Nav21 extends StatelessWidget {
+/// The channel of the app's own native code that opens the native screen. Its method `open`
+/// takes a `title` and completes when the screen closes, with how many times its button was
+/// tapped.
+const MethodChannel nativeScreenChannel = MethodChannel(
+  'io.rrmobile.demo/native-screen',
+);
+
+/// A button that opens a screen of the app's native code in front of the Flutter screen: a
+/// Compose activity on Android, a SwiftUI view controller on iOS and a SwiftUI sheet on macOS.
+class Nav21 extends StatefulWidget {
   const Nav21({super.key});
 
   @override
+  State<Nav21> createState() => _Nav21State();
+}
+
+class _Nav21State extends State<Nav21> {
+  String _result = 'Not opened yet';
+  bool _open = false;
+
+  static bool get _here =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS);
+
+  Future<void> _openScreen() async {
+    setState(() {
+      _open = true;
+      _result = 'The native screen is open';
+    });
+    String result;
+    try {
+      final taps = await nativeScreenChannel.invokeMethod<int>(
+        'open',
+        <String, Object?>{'title': 'A screen Flutter does not own'},
+      );
+      final count = taps ?? 0;
+      result = 'Closed after $count ${count == 1 ? 'tap' : 'taps'}';
+    } on MissingPluginException {
+      result = 'No native screen: the app has no native code for it here';
+    } on PlatformException catch (error) {
+      result = 'Could not open it: ${error.message ?? error.code}';
+    }
+    if (mounted) {
+      setState(() {
+        _open = false;
+        _result = result;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const PlatformNote(
-      key: Key('NAV-21-note'),
-      'The native screen is not built yet. On Android, iOS and macOS this row will open an '
-      'activity, a view controller or a sheet written in the app\'s native code, with native '
-      'text, a field and a list, over the Flutter screen. The web, Windows and Linux will '
-      'show a note here.',
+    if (!_here) {
+      return PlatformNote(
+        key: const Key('NAV-21-note'),
+        'There is no native screen of the app on $platformLabel. On Android, iOS and macOS '
+        "this row opens an activity, a view controller or a sheet written in the app's "
+        'native code, over the Flutter screen.',
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SetButton(
+          key: const Key('NAV-21-open'),
+          label: 'Open the native screen',
+          onPressed: _open ? null : _openScreen,
+        ),
+        Readout(_result, key: const Key('NAV-21-result')),
+      ],
     );
   }
 }

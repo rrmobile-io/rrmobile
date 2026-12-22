@@ -12,10 +12,15 @@ import '../home/home_screen.dart';
 import '../sdk/recording.dart';
 import '../settings/app_settings.dart';
 import '../settings/settings_screen.dart';
-import '../shop/shop_screen.dart';
+import '../shop/shop_routes.dart';
 
 /// The scheme of the links that open the app on a screen: `rrmobiledemo://material/catalog/TXT`.
 const String linkScheme = 'rrmobiledemo';
+
+/// A scheme only this app has: `rrmobiledemo-flutter://material/catalog/TXT`. The other example
+/// apps share [linkScheme], and where two of them are installed the system picks which one a
+/// link opens, so a check uses this one.
+const String ownLinkScheme = 'rrmobiledemo-flutter';
 
 /// The app's routes, one set for both widget sets. The first path segment is the set:
 /// `/material/catalog/TXT`, `/cupertino/shop`. The same paths are URLs on the web.
@@ -57,10 +62,7 @@ GoRouter buildRouter(AppSettings settings, {String? initialLocation}) {
             pageBuilder: (context, state) =>
                 _page(state, DemoScreen(id: state.pathParameters['id']!)),
           ),
-          GoRoute(
-            path: 'shop',
-            pageBuilder: (context, state) => _page(state, const ShopScreen()),
-          ),
+          ...shopRoutes(),
           GoRoute(
             path: 'settings',
             pageBuilder: (context, state) =>
@@ -71,8 +73,9 @@ GoRouter buildRouter(AppSettings settings, {String? initialLocation}) {
     ],
   );
   void report() {
-    final uri = router.routerDelegate.currentConfiguration.uri;
-    Recording.instance.setScreenName(screenNameFor(uri));
+    // The state of the screen on top. The delegate's own URI stays on the screen underneath
+    // when a screen is pushed over it, as a row's own screen is.
+    Recording.instance.setScreenName(screenNameFor(router.state.uri));
   }
 
   router.routerDelegate.addListener(report);
@@ -82,7 +85,8 @@ GoRouter buildRouter(AppSettings settings, {String? initialLocation}) {
 /// Sends a path with no set, and a link whose set is its host, to the full path, and makes
 /// the app's root follow the set a path names.
 String? _redirect(AppSettings settings, Uri uri) {
-  if (uri.scheme == linkScheme && CatalogSet.named(uri.host) != null) {
+  if ((uri.scheme == linkScheme || uri.scheme == ownLinkScheme) &&
+      CatalogSet.named(uri.host) != null) {
     return '/${uri.host}${uri.path}';
   }
   final segments = uri.pathSegments;
@@ -140,6 +144,8 @@ String screenNameFor(Uri uri) {
       final id = segments[1];
       final code = id.split('-').first;
       return 'catalog/$code/$id';
+    case 'shop':
+      return shopScreenName(segments);
     default:
       return segments.join('/');
   }

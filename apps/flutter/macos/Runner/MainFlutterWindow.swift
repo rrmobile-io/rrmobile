@@ -9,6 +9,8 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    // The app's own native views and native sheet (catalog rows PLC-01 and NAV-21).
+    NativeViews.register(with: flutterViewController.registrar(forPlugin: "RRMobileDemoNativeViews"))
 
     super.awakeFromNib()
   }

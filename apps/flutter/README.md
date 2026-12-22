@@ -4,7 +4,7 @@ A Flutter example app, for testing `sdks/flutter`. Like [`android`](../android/R
 
 It is one app for all six platforms Flutter runs on: Android, iOS, the web, macOS, Windows and Linux. The shop and the catalog are each built twice, with Material and with Cupertino, and the home screen picks one.
 
-**Status:** the frame is built: both roots, the home screen, the catalog's index, the settings and the links that open a screen. The catalog's sections and the shop are not built yet. The Flutter SDK does not exist yet, so the app records nothing.
+**Status:** the app is built: the catalog's 16 sections and the shop's 11 screens, each with Material and with Cupertino, and the native views and the native screen of the app's own on Android, iOS, macOS and the web. The Flutter SDK does not exist yet, so the app records nothing: `lib/sdk/` holds stand-ins with the SDK's names. The maps of Google need a key the app does not have, so those rows say so.
 
 - Spec: [`specs/platforms/flutter.md`](../../specs/platforms/flutter.md)
 - Rules for example apps: [`apps/README.md`](../README.md)
@@ -78,14 +78,14 @@ So that a check does not have to tap its way there, a path opens a screen direct
 | `/cupertino/shop`              | The shop                                       |
 | `/material/settings`           | The settings                                   |
 
-On Android and iOS the scheme `rrmobiledemo` carries the path:
+On Android, iOS and macOS a link carries the path. The app answers to two schemes: `rrmobiledemo`, which the other example apps share, and `rrmobiledemo-flutter`, which only this app has. Where another example app is installed too, the system picks which one a shared link opens, so use the app's own:
 
 ```bash
-adb shell am start -a android.intent.action.VIEW -d rrmobiledemo://material/catalog/TXT
+adb shell am start -a android.intent.action.VIEW -d rrmobiledemo-flutter://material/catalog/TXT
 ```
 
 ```bash
-xcrun simctl openurl booted rrmobiledemo://cupertino/catalog/TXT
+xcrun simctl openurl booted rrmobiledemo-flutter://cupertino/catalog/TXT
 ```
 
 On the web the path is the URL's path. On desktop it is an argument: `--route=/material/catalog/TXT`.
@@ -98,11 +98,14 @@ lib/
   catalog/                the row frame, the index, the section screen
   catalog/sections/       one file per section, with a folder of its rows; index.dart lists them
   data/                   the network pictures, by slot, the same as the other apps'
-  home/  settings/  shop/
+  home/  settings/
+  shop/                   the shop: data, state, routes, shared parts, one folder per screen
   navigation/             the routes and the screen names
   sdk/                    the only files that talk to the SDK
   shell/                  the page frame and the few controls the app's own screens need
   theme/                  the palette, the same as the other apps', and the themes made from it
+android/  ios/  macos/     each holds the app's own native views and native screen, beside Flutter's runner
+shaders/                  the two fragment shaders of the row GFX-52
 assets/
   catalog/<code>/         what a section's rows show: pictures, a video, pages, an animation
   shop/                   the same, for the shop
@@ -110,7 +113,21 @@ assets/
 test/
   support/                the checks every section must pass, in both sets
   sections/               one test file per section
+  shop/                   one test file per screen of the shop, and its state, routes and parts
 ```
+
+## Native code of the app's own
+
+A few catalog rows show what Flutter does not draw: a native view inside a Flutter screen (PLC-01, PLC-02, PLC-F01, SDK-F03) and a native screen in front of Flutter (NAV-21). Their native side is ordinary app code, with no SDK logic:
+
+| Platform | Files                                                             | What it holds                                                                     |
+| -------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Android  | `NativeViews.kt` and `NativeScreens.kt`, beside `MainActivity.kt` | A text view, a view that draws circles, a Compose screen in a view, an activity   |
+| iOS      | `ios/Runner/NativeViews.swift`                                    | A label, a view that draws circles, a SwiftUI screen in a view, a full screen one |
+| macOS    | `macos/Runner/NativeViews.swift`                                  | A label, a view that draws circles, a SwiftUI sheet                               |
+| Web      | `lib/catalog/sections/plc/native_web.dart`                        | A `<div>` and a `<canvas>`                                                        |
+
+Windows and Linux have no native view in a Flutter screen, so those rows show a note there.
 
 ## What is copied in
 
@@ -120,4 +137,5 @@ test/
 ## Notes on the build
 
 - `android/gradle.properties` sets `android.r8.proguardAndroidTxt.disallowed=false`, because the Android part of `flutter_inappwebview` still names a ProGuard file the Android Gradle plugin now refuses. Take the line out when that package no longer needs it.
+- `android/app/build.gradle.kts` adds Jetpack Compose, for the Compose view and the native screen, and compiles against the Android SDK Compose needs, which is newer than Flutter's default. The main activity is a `FlutterFragmentActivity`, because a Compose view needs an activity that owns a lifecycle.
 - The iOS project names no signing team. A simulator needs none; to run on a device, pick your team in Xcode and keep that change out of a commit.

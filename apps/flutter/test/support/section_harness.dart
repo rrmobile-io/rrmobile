@@ -53,10 +53,15 @@ void testSection(
       });
 
       testWidgets('opens the screens of its rows', (tester) async {
-        final demos = builtSections[code]?.demos ?? const <String, CatalogDemo>{};
+        final demos =
+            builtSections[code]?.demos ?? const <String, CatalogDemo>{};
         for (final id in demos.keys) {
           await _open(tester, set, '/${set.name}/demo/$id');
-          expect(tester.takeException(), isNull, reason: 'The screen $id failed');
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'The screen $id failed',
+          );
           if (set == CatalogSet.cupertino) {
             _expectNoMaterial();
           }
@@ -111,7 +116,8 @@ class _PictureHttpClient implements HttpClient {
   Future<HttpClientRequest> getUrl(Uri url) async => _PictureRequest();
 
   @override
-  Future<HttpClientRequest> openUrl(String method, Uri url) async => _PictureRequest();
+  Future<HttpClientRequest> openUrl(String method, Uri url) async =>
+      _PictureRequest();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

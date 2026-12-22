@@ -12,5 +12,9 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // The app's own native views and native screen (catalog rows PLC-01, PLC-02 and NAV-21).
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RRMobileDemoNativeViews") {
+      NativeViews.register(with: registrar)
+    }
   }
 }

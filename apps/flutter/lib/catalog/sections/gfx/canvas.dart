@@ -470,29 +470,197 @@ class _ClockPainter extends CustomPainter {
       oldDelegate.palette != palette || oldDelegate.seconds != seconds;
 }
 
-/// GFX-52: shaders. The app bundles none, so the row says what is missing and what the
-/// renderer in force could do.
-class Gfx52 extends StatelessWidget {
+/// GFX-52: shaders. A fragment shader fills a box, and another filters a card through
+/// `ImageFilter.shader`. Both are still until the row's switch is on. A recorder cannot read
+/// what a shader draws: it meets a painted box with no structure inside.
+class Gfx52 extends StatefulWidget {
   const Gfx52({super.key});
 
   @override
+  State<Gfx52> createState() => _Gfx52State();
+}
+
+class _Gfx52State extends State<Gfx52> with SingleTickerProviderStateMixin {
+  ui.FragmentShader? _waves;
+  ui.FragmentShader? _gray;
+  String? _failure;
+  bool _running = false;
+  double _seconds = 0;
+  Duration _last = Duration.zero;
+  late final Ticker _ticker = createTicker(_tick);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final waves = await ui.FragmentProgram.fromAsset(
+        'shaders/catalog_waves.frag',
+      );
+      final gray = await ui.FragmentProgram.fromAsset(
+        'shaders/catalog_gray.frag',
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _waves = waves.fragmentShader();
+        _gray = gray.fragmentShader();
+      });
+    } on Object catch (error) {
+      if (mounted) {
+        setState(() => _failure = '$error');
+      }
+    }
+  }
+
+  void _tick(Duration elapsed) {
+    setState(() {
+      _seconds += (elapsed - _last).inMicroseconds / 1e6;
+      _last = elapsed;
+    });
+  }
+
+  void _setRunning(bool value) {
+    setState(() => _running = value);
+    if (value) {
+      _last = Duration.zero;
+      _ticker.start();
+    } else {
+      _ticker.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _waves?.dispose();
+    _gray?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final supported = ui.ImageFilter.isShaderFilterSupported;
+    final palette = Palette.of(context);
+    final waves = _waves;
+    final gray = _gray;
+    if (_failure != null) {
+      return PlatformNote(
+        key: const Key('GFX-52-note'),
+        'The shaders did not load here: $_failure',
+      );
+    }
+    final filterSupported = ui.ImageFilter.isShaderFilterSupported;
+    // The amount of gray swings between 0 and 1 while the switch is on, and rests at 1.
+    final amount = _running ? 0.5 + 0.5 * math.cos(_seconds * 2) : 1.0;
+    Widget card = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: <Color>[palette.accent, palette.primaryContainer],
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.small),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Text(
+          'A card under a filter',
+          style: AppType.labelLarge.copyWith(color: palette.onAccent),
+        ),
+      ),
+    );
+    if (gray != null && filterSupported) {
+      gray.setFloat(2, amount);
+      card = ImageFiltered(
+        key: const Key('GFX-52-filter'),
+        imageFilter: ui.ImageFilter.shader(gray),
+        child: card,
+      );
+    }
     return Column(
-      key: const Key('GFX-52-note'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const PlatformNote(
-          'Not built yet: a FragmentProgram needs a shader file listed under '
-          '"shaders:" in the app\'s pubspec.yaml, and the app lists none. '
-          'The two samples, a shader that fills a box and an ImageFilter.shader '
-          'that filters a card, come with it, behind a switch.',
+        const Caption('A FragmentShader that fills a box'),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.small),
+          child: SizedBox(
+            key: const Key('GFX-52-fill'),
+            height: 72,
+            width: double.infinity,
+            child: waves == null
+                ? ColoredBox(color: palette.surfaceContainer)
+                : CustomPaint(
+                    painter: _WavesPainter(
+                      shader: waves,
+                      seconds: _seconds,
+                      first: palette.accent,
+                      second: palette.primary,
+                    ),
+                  ),
+          ),
+        ),
+        const Caption('ImageFilter.shader over a card'),
+        card,
+        if (!filterSupported)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: PlatformNote(
+              'This renderer cannot filter with a shader, so the card is shown '
+              'as it is. Impeller can; the web cannot.',
+            ),
+          ),
+        const SizedBox(height: 12),
+        RowSwitch(
+          label: 'Run the shaders',
+          value: _running,
+          onChanged: _setRunning,
         ),
         Readout(
-          'ImageFilter.shader on this renderer: '
-          '${supported ? 'supported' : 'not supported'}',
+          key: const Key('GFX-52-result'),
+          'Shaders: ${waves == null ? 'loading' : 'loaded'}; '
+          'ImageFilter.shader: ${filterSupported ? 'supported' : 'not supported'}',
         ),
       ],
     );
+  }
+}
+
+class _WavesPainter extends CustomPainter {
+  _WavesPainter({
+    required this.shader,
+    required this.seconds,
+    required this.first,
+    required this.second,
+  });
+
+  final ui.FragmentShader shader;
+  final double seconds;
+  final Color first;
+  final Color second;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    shader
+      ..setFloat(0, size.width)
+      ..setFloat(1, size.height)
+      ..setFloat(2, seconds)
+      ..setFloat(3, first.r)
+      ..setFloat(4, first.g)
+      ..setFloat(5, first.b)
+      ..setFloat(6, first.a)
+      ..setFloat(7, second.r)
+      ..setFloat(8, second.g)
+      ..setFloat(9, second.b)
+      ..setFloat(10, second.a);
+    canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
+  }
+
+  @override
+  bool shouldRepaint(_WavesPainter oldDelegate) {
+    return oldDelegate.seconds != seconds ||
+        oldDelegate.first != first ||
+        oldDelegate.second != second;
   }
 }

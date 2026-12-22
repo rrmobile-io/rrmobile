@@ -11,6 +11,7 @@ import 'catalog/catalog_set.dart';
 import 'navigation/router.dart';
 import 'settings/app_settings.dart';
 import 'shell/legacy_bridge.dart';
+import 'shop/data/shop_state.dart';
 import 'theme/palette.dart';
 import 'theme/themes.dart';
 
@@ -48,9 +49,14 @@ class _RRMobileDemoAppState extends State<RRMobileDemoApp> {
     initialLocation: widget.initialLocation,
   );
 
+  /// The shop's state: one for the app, in memory only. It sits above both roots, so the
+  /// shop's routes, screens, sheets and dialogs all reach it, and it outlives a change of set.
+  final ShopState _shop = ShopState();
+
   @override
   void dispose() {
     _router.dispose();
+    _shop.dispose();
     super.dispose();
   }
 
@@ -95,7 +101,10 @@ class _RRMobileDemoAppState extends State<RRMobileDemoApp> {
         };
         return SettingsScope(
           settings: settings,
-          child: PaletteScope(palette: palette, child: app),
+          child: ShopScope(
+            state: _shop,
+            child: PaletteScope(palette: palette, child: app),
+          ),
         );
       },
     );
@@ -105,15 +114,6 @@ class _RRMobileDemoAppState extends State<RRMobileDemoApp> {
   Widget _withSettings(BuildContext context, Widget? child) {
     final settings = widget.settings;
     Widget result = child ?? const SizedBox.shrink();
-    result = LegacyBridge(set: settings.set, child: result);
-    final scale = settings.textScale;
-    if (scale != null) {
-      result = MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(scale)),
-        child: result,
-      );
-    }
     final direction = switch (settings.direction) {
       DirectionChoice.system => null,
       DirectionChoice.ltr => TextDirection.ltr,
@@ -122,6 +122,16 @@ class _RRMobileDemoAppState extends State<RRMobileDemoApp> {
     if (direction != null) {
       result = Directionality(textDirection: direction, child: result);
     }
-    return result;
+    final scale = settings.textScale;
+    if (scale != null) {
+      result = MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(scale)),
+        child: result,
+      );
+    }
+    // The bridge goes outside: it brings a Localizations of its own, which sets the direction
+    // from the language, and the direction of the settings has to win over that.
+    return LegacyBridge(set: settings.set, child: result);
   }
 }

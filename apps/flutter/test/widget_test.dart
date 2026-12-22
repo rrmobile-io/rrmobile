@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialApp;
 import 'package:rrmobile_demo/app.dart';
 import 'package:rrmobile_demo/catalog/catalog_set.dart';
+import 'package:rrmobile_demo/catalog/demo_link.dart';
+import 'package:rrmobile_demo/catalog/section_screen.dart';
 import 'package:rrmobile_demo/catalog/sections.dart';
+import 'package:rrmobile_demo/home/home_screen.dart';
 import 'package:rrmobile_demo/navigation/router.dart';
 import 'package:rrmobile_demo/sdk/recording.dart';
 import 'package:rrmobile_demo/settings/app_settings.dart';
@@ -49,6 +52,55 @@ void main() {
     expect(Recording.instance.screenName, 'catalog');
   });
 
+  testWidgets('a screen pushed over another reports its own name', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      RRMobileDemoApp(
+        settings: AppSettings.inMemory(),
+        initialLocation: '/material/catalog/LAY',
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(Recording.instance.screenName, 'catalog/LAY');
+    final context = tester.element(find.byKey(const Key('SECTION-LAY')));
+    openDemo(context, 'LAY-13-edge');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(Recording.instance.screenName, 'catalog/LAY/LAY-13-edge');
+    Navigator.of(tester.element(find.byType(DemoScreen))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(Recording.instance.screenName, 'catalog/LAY');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets(
+    'the direction and the text scale of the settings reach the screens',
+    (tester) async {
+      for (final set in CatalogSet.values) {
+        final settings = AppSettings.inMemory(set: set)
+          ..direction = DirectionChoice.rtl
+          ..textScale = 1.3;
+        await tester.pumpWidget(RRMobileDemoApp(settings: settings));
+        await tester.pumpAndSettle();
+        final context = tester.element(find.byType(HomeScreen));
+        expect(Directionality.of(context), TextDirection.rtl, reason: set.name);
+        expect(
+          MediaQuery.textScalerOf(context).scale(10),
+          13,
+          reason: set.name,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+  );
+
   testWidgets('a path that names the other set changes the root', (
     tester,
   ) async {
@@ -78,7 +130,7 @@ void main() {
     );
     expect(
       screenNameFor(Uri.parse('/cupertino/shop/details/7')),
-      'shop/details/7',
+      'shop/details',
     );
   });
 }

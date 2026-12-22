@@ -30,6 +30,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>rrmobiledemo</string>
+				<string>rrmobiledemo-flutter</string>
 			</array>
 		</dict>
 	</array>

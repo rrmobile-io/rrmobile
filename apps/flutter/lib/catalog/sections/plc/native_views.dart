@@ -7,18 +7,16 @@ import 'package:flutter/widgets.dart';
 import '../../../theme/palette.dart';
 import '../../../theme/type.dart';
 import '../../row.dart';
+import 'native_stub.dart' if (dart.library.js_interop) 'native_web.dart';
 
 // Rows PLC-01, PLC-02 and PLC-F01: native views of the app's own inside a Flutter screen.
 // Flutter leaves a hole in its own picture where a platform view shows, and the native SDK
 // records what is in the hole.
 //
-// The native views are written in the app's android/, ios/, macos/ and web/ code, which does
-// not register them yet. Until it does, the build leaves RRMOBILE_NATIVE_VIEWS unset and each
-// row shows a note in place of the view. Build with
-// --dart-define=RRMOBILE_NATIVE_VIEWS=true once the views are registered.
-
-/// Whether the app's native code registers the views below.
-const bool nativeViewsBuilt = bool.fromEnvironment('RRMOBILE_NATIVE_VIEWS');
+// The native views are written in the app's android/, ios/ and macos/ code, and on the web in
+// native_web.dart. Each row shows them on the platforms that register them, and a note on the
+// others. In a widget test there is no platform side: the platform view widgets build and show
+// nothing, so the rows need no switch for tests.
 
 /// A native text view: a TextView on Android, a UILabel on iOS, an NSTextField on macOS and a
 /// `<div>` on the web. Its creation parameters are `text` (a string), `textColor` (a color as
@@ -61,10 +59,6 @@ String? nativeViewProblem({
     return 'Flutter shows no native view of the app here, on $platformLabel. '
         '${_where(platforms, web)}';
   }
-  if (!nativeViewsBuilt) {
-    return "The native part of this row is not built yet: the app's own code registers "
-        'no native view for it.';
-  }
   return null;
 }
 
@@ -103,6 +97,11 @@ class NativeView extends StatelessWidget {
   Widget build(BuildContext context) {
     const codec = StandardMessageCodec();
     if (kIsWeb) {
+      registerNativeViews(
+        labelType: nativeLabelType,
+        circlesType: nativeCirclesType,
+        circlesChannel: nativeCirclesChannel,
+      );
       return HtmlElementView(
         viewType: viewType,
         creationParams: params,
