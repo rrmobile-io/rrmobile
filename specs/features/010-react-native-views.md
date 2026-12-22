@@ -16,7 +16,7 @@ The Android and iOS SDKs find React Native's views by the names of their classes
 - **Text.** A `<Text>` is recorded as a text, with its spans, its lines and its box. On Android, React Native 0.88 draws it with a `TextView`, and 0.89 with a view of its own that the SDK reads too. On iOS the SDK reads the text React Native lays out, and lays it out again.
 - **Identifiers.** A view's `testID` and its `nativeID` are both its identifiers. A selector matches either, and a keyword in either masks the view's text. A `nativeID` made only of digits is left out, since Reanimated gives its animated views numbers of its own: give a view a `testID`, or a `nativeID` with a letter in it.
 - **Clipping.** On Android, a view with `overflow: 'hidden'` clips what is inside it in the replay, as it does on the screen.
-- **Images.** An `<Image>` is recorded as an image with its box.
+- **Images.** An `<Image>` is recorded as an image with its box, and with its URL when its source is a web address.
 - **Lists.** React Native hands a view out again for another element, as a list scrolls. The SDK records it as a new view each time.
 
 ## Set it up
@@ -32,7 +32,8 @@ Nothing. It is on in every recording of a React Native app made with the React N
 
 - Every `<Text>`, with its colors, sizes and weights, where it was on the screen.
 - Views clipped as they were on the screen.
-- An `<Image>` as a placeholder with its box.
+- Backgrounds, borders, rounded corners and outlines, a border whose sides differ included.
+- An `<Image>` from the web as the picture at its URL, loaded by the browser that plays the replay. A picture of the app's own, such as a `require('./bag.png')`, is a placeholder with its box.
 
 ## Privacy
 
@@ -40,8 +41,11 @@ A text is masked as any other text: by a marker around it, by a selector or a ke
 
 ## Limits
 
-- An image is recorded without its URL, so the replay shows a placeholder where it was.
-- On iOS, a border that is not the same all around the view, or at every corner, is not in the replay.
+- A picture of the app's own, and one from a `data:` address, has no web address, so the replay shows a placeholder where it was. In a debug build the development server serves the app's pictures, at an address that a replay elsewhere may not reach.
+- `resizeMode` `center` and `repeat` are replayed as `contain` and as a stretched picture.
+- An image's URL is recorded in full, with anything it carries, such as a token, unless the option `imageUrlParamsToRemove` names the query parameters to take out, such as `['token']`. The React Native SDK cannot rewrite a URL in any other way yet.
+- Dashed and dotted borders and outlines are drawn solid in the replay.
 - On Android, a shadow's blur is not in the replay.
 - Views of other libraries, such as a Skia canvas or a video player, are recorded as the native SDKs record any view of their kind.
+- On Android, a library that draws with Jetpack Compose older than 1.10 is missing from the replay. react-native-pager-view 10 uses Compose 1.7.8 unless the app sets `ext.composeVersion = "1.13.1"` in its root `build.gradle`.
 - React Native's old architecture is not supported.

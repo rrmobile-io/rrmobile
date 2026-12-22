@@ -1,5 +1,5 @@
 import Foundation
-import RRMobileRecorder
+@_spi(ReactNative) import RRMobileRecorder
 import UIKit
 import WebKit
 
@@ -162,6 +162,56 @@ public final class RRMobileRNRecorderBridge: NSObject {
     @objc(setMarker:onView:)
     public static func setMarker(_ marker: String?, on view: UIView) {
         view.rrClass = (marker?.isEmpty ?? true) ? nil : marker
+    }
+
+    /// Gives the image view inside React Native's `RCTImageComponentView` the iOS SDK's image URL
+    /// marker, with the address of the image's source when it is an http or https address, so that
+    /// the picture is recorded by its URL (feature spec 010, rule 19). Any other address, such as a
+    /// file of the app's own, or `nil`, takes the marker off.
+    @objc(setImageUrl:onImageView:)
+    public static func setImageUrl(_ url: String?, on view: UIImageView) {
+        view.rrImageUrl(networkAddress(url))
+    }
+
+    /// Tells the iOS SDK what a React Native view draws in place of its layer's background, border and
+    /// corners: React Native draws a border that is not plain, a border with rounded corners and an
+    /// outline as pictures, which the SDK cannot read (feature spec 010, rule 20). `radii` are the top
+    /// left, top right, bottom right and bottom left corners; `borderWidths` and `borderColors` the top,
+    /// right, bottom and left sides, with `NSNull` for a side with no color. A width of 0 is no border
+    /// or no outline.
+    @objc(setDrawnBoxOn:background:borderWidths:borderColors:radii:outlineWidth:outlineColor:outlineOffset:)
+    public static func setDrawnBox(
+        on view: UIView,
+        background: UIColor?,
+        borderWidths: [NSNumber],
+        borderColors: [Any],
+        radii: [NSNumber],
+        outlineWidth: CGFloat,
+        outlineColor: UIColor?,
+        outlineOffset: CGFloat
+    ) {
+        view.rrDrawnBox(DrawnBox(
+            backgroundColor: background,
+            borderWidths: borderWidths.map { CGFloat($0.doubleValue) },
+            borderColors: borderColors.map { $0 as? UIColor },
+            cornerRadii: radii.map { CGFloat($0.doubleValue) },
+            outlineWidth: outlineWidth,
+            outlineColor: outlineColor,
+            outlineOffset: outlineOffset
+        ))
+    }
+
+    /// Takes the box off: the view draws only what its layer says.
+    @objc(clearDrawnBoxOn:)
+    public static func clearDrawnBox(on view: UIView) {
+        view.rrDrawnBox(nil)
+    }
+
+    /// `text` when it is an http or https address with a host, otherwise `nil`.
+    nonisolated static func networkAddress(_ text: String?) -> String? {
+        guard let text, let parts = URLComponents(string: text), let scheme = parts.scheme?.lowercased(),
+              scheme == "http" || scheme == "https", let host = parts.host, !host.isEmpty else { return nil }
+        return text
     }
 
     private func payloadValue(_ json: String) -> JSONValue? {

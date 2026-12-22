@@ -118,6 +118,8 @@ export const Recording = {
       publicApiKey: PUBLIC_API_KEY,
       meta: { app: APP },
       record: {
+        // The catalog's GFX-04 loads a picture whose URL carries a made-up token.
+        imageUrlParamsToRemove: ['token'],
         errorHandler: error =>
           update({ problem: error.message }, `error ${error.message}`),
       },

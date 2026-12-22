@@ -28,6 +28,10 @@ enum ReactNativeNames {
     /// The `zPosition` of the layer a view draws a border in that is not the same all around: one
     /// above the layer of its background color, which is at -1024.
     static let borderLayerZ: CGFloat = -1023
+    /// The `zPosition` of the layer a view draws its background color in when it cannot use its own
+    /// layer's, and of the layer it draws an outline in.
+    static let backgroundLayerZ: CGFloat = -1024
+    static let outlineLayerZ: CGFloat = -1022
 }
 
 /// React Native's own UIKit views, found by their class names (specs/feature-specs/010-react-native-views.md).
@@ -67,6 +71,14 @@ enum ReactNative {
     static func isParagraph(_ view: UIView) -> Bool { kinds(of: view).contains(.paragraph) }
 
     static func isParagraphText(_ view: UIView) -> Bool { kinds(of: view).contains(.paragraphText) }
+
+    /// True for a React Native view with no width or no height that does not clip and holds views:
+    /// React Native lays out such a view, such as a row that `flex: 1` leaves no room, and draws what
+    /// it holds outside it (feature spec 010, rule 23).
+    static func showsOutside(_ view: UIView) -> Bool {
+        let size = view.bounds.size
+        return size.width >= 0 && size.height >= 0 && !view.clipsToBounds && !view.subviews.isEmpty && isView(view)
+    }
 
     /// The object a property of this name holds, read by key-value coding. Nil when the object has no
     /// such property: asking for one it lacks would stop the app, so it is never asked
@@ -144,6 +156,15 @@ enum ReactNative {
     /// True for the layer a React Native view draws a border in that is not the same all around: a
     /// plain layer just above its background whose contents is a picture of the border. It is no image
     /// (feature spec 010, rule 20).
+    /// True for a layer of a React Native view whose drawing the React Native SDK has given as a
+    /// `DrawnBox`: its background, border and outline, which the box takes the place of (feature spec
+    /// 010, rule 20).
+    static func isDrawnByBox(_ layer: CALayer, of view: UIView) -> Bool {
+        guard view.drawnBox != nil, type(of: layer) == CALayer.self else { return false }
+        return [ReactNativeNames.backgroundLayerZ, ReactNativeNames.borderLayerZ, ReactNativeNames.outlineLayerZ].contains(layer.zPosition)
+            && isView(view)
+    }
+
     static func isBorderLayer(_ layer: CALayer, of view: UIView) -> Bool {
         guard type(of: layer) == CALayer.self, layer.zPosition == ReactNativeNames.borderLayerZ,
               let contents = layer.contents, CFGetTypeID(contents as CFTypeRef) == CGImage.typeID else { return false }

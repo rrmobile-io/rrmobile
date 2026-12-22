@@ -130,7 +130,7 @@ final class TreeReader {
         // shows nothing of its own.
         guard view.layer.compositingFilter == nil else { return nil }
         let size = view.bounds.size
-        guard size.width > 0, size.height > 0, size.width.isFinite, size.height.isFinite,
+        guard (size.width > 0 && size.height > 0) || ReactNative.showsOutside(view), size.width.isFinite, size.height.isFinite,
               origin.x.isFinite, origin.y.isFinite else { return nil }
         let hosting = TreeReader.isHostingView(view)
         if context.insideInput, hosting || view is UITextView || view is UITextField { return nil }
@@ -387,8 +387,11 @@ final class TreeReader {
             let color = TreeReader.vibrantColor(of: imageView) ?? imageView.tintColor ?? .label
             if template, context.mask != true, let mask = image.cgImage, let tint = Colors.hex(color, in: traits) {
                 node.src = picture(mask: mask, tint: color.resolvedColor(with: traits).cgColor, tintHex: tint, box: size)
-            } else if !template, let url = UIKitMarkers.imageUrl(of: imageView), let address = TreeReader.networkAddress(url) {
-                // The image URL marker of a UIKit image view (specs/feature-specs/009-uikit.md, rule 11).
+            }
+            // The image URL marker of a UIKit image view goes to any picture but a small one in one color,
+            // which has its pixels: a tinted picture larger than an icon has its URL (specs/feature-specs/009-uikit.md, rule 11).
+            if node.src == nil, !(template && fitsIcon(size)), let url = UIKitMarkers.imageUrl(of: imageView),
+               let address = TreeReader.networkAddress(url) {
                 node.src = address
                 node.hasNetworkSrc = true
             }
@@ -699,6 +702,16 @@ final class TreeReader {
             if let sub = sublayer.delegate as? UIView, sub.layer === sublayer {
                 guard sub.superview === view, let node = try self.view(sub, at: origin, context: context) else { continue }
                 TreeReader.append(node, to: &nodes)
+            } else if ReactNative.isDrawnByBox(sublayer, of: view) {
+                // The box the React Native SDK gave says what these layers draw (feature spec 010, rule 20).
+                if sublayer.zPosition == ReactNativeNames.outlineLayerZ, let box = view.drawnBox,
+                   let outline = outline(of: box, layer: sublayer, view: view, traits: traits) {
+                    nodes.append(outline)
+                } else if sublayer.zPosition == ReactNativeNames.borderLayerZ, let box = view.drawnBox,
+                          let sides = sides(of: box, layer: sublayer, view: view, traits: traits) {
+                    nodes.append(sides)
+                }
+                continue
             } else if ReactNative.isBorderLayer(sublayer, of: view) {
                 // React Native's picture of a border that is not the same all around is no image (feature spec 010, rule 20).
                 continue
@@ -748,6 +761,10 @@ final class TreeReader {
     }
 
     private var kept: [Int: Kept] = [:]
+
+    /// The view that hosts a UIKit view in SwiftUI, while it is read from SwiftUI's display list, which
+    /// says how it is turned, scaled and moved.
+    private var placedByDisplayList: ObjectIdentifier?
     private var reading = 0
     /// The recorded web views the last reading found, and whether each one is in a blocked view. A web
     /// view's `id` is the one its `web` wireframe has, and its page's events carry.
@@ -1365,11 +1382,15 @@ final class TreeReader {
         guard value.isEmpty, tokens == 0 else { return }
         var placeholder = field.attributedPlaceholder ?? NSAttributedString(string: field.placeholder ?? "")
         guard placeholder.length > 0 else { return }
-        if placeholder.attribute(.font, at: 0, effectiveRange: nil) == nil {
+        // UIKit draws a placeholder with no color of its own in placeholderText, also when it has a
+        // font of its own, as React Native's is when the app sets no placeholderTextColor.
+        let noFont = placeholder.attribute(.font, at: 0, effectiveRange: nil) == nil
+        let noColor = placeholder.attribute(.foregroundColor, at: 0, effectiveRange: nil) == nil
+        if noFont || noColor {
             let styled = NSMutableAttributedString(attributedString: placeholder)
             let all = NSRange(location: 0, length: styled.length)
-            if let font = field.font { styled.addAttribute(.font, value: font, range: all) }
-            if styled.attribute(.foregroundColor, at: 0, effectiveRange: nil) == nil {
+            if noFont, let font = field.font { styled.addAttribute(.font, value: font, range: all) }
+            if noColor {
                 styled.addAttribute(.foregroundColor, value: UIColor.placeholderText.resolvedColor(with: field.traitCollection), range: all)
             }
             placeholder = styled
@@ -1425,6 +1446,121 @@ final class TreeReader {
         return nil
     }
 
+    /// The background, corners and border a view draws itself, as the React Native SDK gave them
+    /// (feature spec 010, rule 20). They take the place of what its layer says.
+    private func drawn(_ box: DrawnBox, view: UIView, largest: CGFloat, into node: Node) {
+        let traits = view.traitCollection
+        if let color = box.backgroundColor, let hex = Colors.hex(color, in: traits), Colors.alpha(of: hex) > 0 {
+            node.style.backgroundColor = hex
+        }
+        if box.cornerRadii.count == 4 {
+            let radii = box.cornerRadii.map { $0.isFinite && $0 > 0 ? min($0, largest) : 0 }
+            if radii.contains(where: { $0 > 0 }) { node.style.borderRadius = Set(radii).count == 1 ? [radii[0]] : radii }
+        }
+        // A border that is the same on every side is the box's; any other is a drawing (`sides`).
+        if let (width, hex) = TreeReader.evenBorder(of: box, traits: traits) {
+            node.style.borderWidth = width
+            node.style.borderColor = hex
+        }
+    }
+
+    /// The width and color of a border that is the same on every side and can be seen. Nil when there
+    /// is none, or when its sides differ.
+    static func evenBorder(of box: DrawnBox, traits: UITraitCollection) -> (CGFloat, String)? {
+        guard box.borderWidths.count == 4, box.borderColors.count == 4 else { return nil }
+        let width = box.borderWidths[0]
+        guard width > 0, width.isFinite, box.borderWidths.allSatisfy({ $0 == width }) else { return nil }
+        let colors = box.borderColors.map { $0.flatMap { Colors.hex($0, in: traits) } }
+        guard let hex = colors[0], colors.allSatisfy({ $0 == hex }), Colors.alpha(of: hex) > 0 else { return nil }
+        return (width, hex)
+    }
+
+    /// A border whose sides differ, as React Native draws it: each side from the outer edge to the
+    /// inner one, in its own color, cut to the ring between the two edges (feature spec 010, rule 20).
+    /// Nil when the border is the same all around, or none of it can be seen.
+    private func sides(of box: DrawnBox, layer: CALayer, view: UIView, traits: UITraitCollection) -> Node? {
+        guard box.borderWidths.count == 4, box.borderColors.count == 4, TreeReader.evenBorder(of: box, traits: traits) == nil
+        else { return nil }
+        let size = view.bounds.size
+        guard size.width > 0, size.height > 0 else { return nil }
+        let w = box.borderWidths.map { $0.isFinite ? max($0, 0) : 0 }
+        let (top, right, bottom, left) = (w[0], w[1], w[2], w[3])
+        let width = size.width, height = size.height
+        // Where the inner edge's corners are.
+        let inner = CGRect(x: left, y: top, width: max(width - left - right, 0), height: max(height - top - bottom, 0))
+        let corners: [[CGPoint]] = [
+            [CGPoint(x: 0, y: 0), CGPoint(x: width, y: 0), CGPoint(x: inner.maxX, y: inner.minY), CGPoint(x: inner.minX, y: inner.minY)],
+            [CGPoint(x: width, y: 0), CGPoint(x: width, y: height), CGPoint(x: inner.maxX, y: inner.maxY), CGPoint(x: inner.maxX, y: inner.minY)],
+            [CGPoint(x: width, y: height), CGPoint(x: 0, y: height), CGPoint(x: inner.minX, y: inner.maxY), CGPoint(x: inner.maxX, y: inner.maxY)],
+            [CGPoint(x: 0, y: height), CGPoint(x: 0, y: 0), CGPoint(x: inner.minX, y: inner.minY), CGPoint(x: inner.minX, y: inner.maxY)],
+        ]
+        var paths: [JSONValue] = []
+        for side in 0..<4 where w[side] > 0 {
+            guard let color = box.borderColors[side], let hex = Colors.hex(color, in: traits), Colors.alpha(of: hex) > 0 else { continue }
+            let path = CGMutablePath()
+            path.addLines(between: corners[side])
+            path.closeSubpath()
+            guard let data = Pictures.pathData(path) else { continue }
+            paths.append(["type": "path", "d": .string(data), "fill": .string(hex)])
+        }
+        guard !paths.isEmpty else { return nil }
+        let largest = min(width, height) / 2
+        let radii = box.cornerRadii.count == 4 ? box.cornerRadii.map { $0.isFinite && $0 > 0 ? min($0, largest) : 0 } : [0, 0, 0, 0]
+        var children: [JSONValue] = paths
+        if radii.contains(where: { $0 > 0 }) {
+            // Round corners: the sides are cut to the ring, whose inner corners are rounder by less.
+            let ring = TreeReader.roundedRect(CGRect(origin: .zero, size: size), radii: radii)
+            let innerRadii = [
+                max(radii[0] - max(left, top), 0), max(radii[1] - max(right, top), 0),
+                max(radii[2] - max(right, bottom), 0), max(radii[3] - max(left, bottom), 0),
+            ]
+            if inner.width > 0, inner.height > 0 { ring.addPath(TreeReader.roundedRect(inner, radii: innerRadii)) }
+            if let clip = Pictures.pathData(ring) {
+                children = [["type": "group", "clip": .string(clip), "clipRule": "evenodd", "children": .array(paths)]]
+            }
+        }
+        let node = Node(id: ids.id(for: layer), type: .image, frame: CGRect(origin: .zero, size: size))
+        node.fit = "fill"
+        node.vector = ["width": .number(r2(width)), "height": .number(r2(height)), "children": .array(children)]
+        return node
+    }
+
+    /// A rectangle with a radius for each corner: top left, top right, bottom right, bottom left.
+    static func roundedRect(_ rect: CGRect, radii: [CGFloat]) -> CGMutablePath {
+        let most = min(rect.width, rect.height) / 2
+        let r = radii.map { min(max($0, 0), most) }
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: rect.minX + r[0], y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - r[1], y: rect.minY))
+        path.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.minY), tangent2End: CGPoint(x: rect.maxX, y: rect.minY + r[1]), radius: r[1])
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r[2]))
+        path.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.maxY), tangent2End: CGPoint(x: rect.maxX - r[2], y: rect.maxY), radius: r[2])
+        path.addLine(to: CGPoint(x: rect.minX + r[3], y: rect.maxY))
+        path.addArc(tangent1End: CGPoint(x: rect.minX, y: rect.maxY), tangent2End: CGPoint(x: rect.minX, y: rect.maxY - r[3]), radius: r[3])
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r[0]))
+        path.addArc(tangent1End: CGPoint(x: rect.minX, y: rect.minY), tangent2End: CGPoint(x: rect.minX + r[0], y: rect.minY), radius: r[0])
+        path.closeSubpath()
+        return path
+    }
+
+    /// A view's outline, as a box around it that holds only a border (feature spec 010, rule 20).
+    private func outline(of box: DrawnBox, layer: CALayer, view: UIView, traits: UITraitCollection) -> Node? {
+        guard box.outlineWidth > 0, box.outlineWidth.isFinite, box.outlineOffset.isFinite, let color = box.outlineColor,
+              let hex = Colors.hex(color, in: traits), Colors.alpha(of: hex) > 0 else { return nil }
+        let out = box.outlineOffset + box.outlineWidth
+        let frame = view.bounds.insetBy(dx: -out, dy: -out).offsetBy(dx: -view.bounds.minX, dy: -view.bounds.minY)
+        guard frame.width > 0, frame.height > 0 else { return nil }
+        let node = Node(id: ids.id(for: layer), type: .view, frame: frame)
+        node.style.borderWidth = box.outlineWidth
+        node.style.borderColor = hex
+        if box.cornerRadii.count == 4 {
+            // React Native rounds an outline's corner only where the box's corner is round.
+            let radii = box.cornerRadii.map { $0.isFinite && $0 > 0 ? min($0 + out, min(frame.width, frame.height) / 2) : 0 }
+            if radii.contains(where: { $0 > 0 }) { node.style.borderRadius = Set(radii).count == 1 ? [radii[0]] : radii }
+        }
+        return node
+    }
+
     private func layerStyle(of view: UIView, into node: Node) {
         let layer = view.layer
         let traits = view.traitCollection
@@ -1462,6 +1598,7 @@ final class TreeReader {
             node.style.borderWidth = layer.borderWidth
             node.style.borderColor = hex
         }
+        if let box = view.drawnBox { drawn(box, view: view, largest: largest, into: node) }
         if view.alpha < 1 { node.style.opacity = Double(view.alpha) }
         if view.clipsToBounds { node.style.clip = true }
         // A view cut by a mask (specs/feature-specs/009-uikit.md, rule 15).
@@ -1476,7 +1613,7 @@ final class TreeReader {
         }
         // A view that is turned in three dimensions, such as a row of a wheel, is recorded flat: with what
         // its transform does in the plane of the screen.
-        let transform = TreeReader.flat(layer) ?? view.transform
+        let transform = placedByDisplayList == ObjectIdentifier(view) ? .identity : TreeReader.flat(layer) ?? view.transform
         if !transform.isIdentity, [transform.a, transform.b, transform.c, transform.d, transform.tx, transform.ty].allSatisfy(\.isFinite) {
             // UIKit turns and scales a view around its anchor point, and its move is a move of the box.
             node.frame.origin.x += transform.tx
@@ -1563,10 +1700,17 @@ final class TreeReader {
     static let largestIcon = 1024
 
     private func picture(mask: CGImage, tint: CGColor, tintHex: String, box: CGSize) -> String? {
-        // A picture larger than this is longer than the format allows whatever the option says.
+        guard fitsIcon(box) else { return nil }
         let limit = CGFloat(min(options.inlineIconSize, TreeReader.largestIcon))
-        guard limit > 0, box.width <= limit + 0.01, box.height <= limit + 0.01 else { return nil }
         return pictures.dataURL(mask: mask, tint: tint, tintHex: tintHex, maxPixels: Int((limit * screenScale).rounded(.up)))
+    }
+
+    /// Whether a one-color picture drawn in this box is small enough to be recorded with its pixels
+    /// (specs/feature-specs/005-small-one-color-pictures.md). A picture larger than the limit is longer
+    /// than the format allows whatever the option says.
+    private func fitsIcon(_ box: CGSize) -> Bool {
+        let limit = CGFloat(min(options.inlineIconSize, TreeReader.largestIcon))
+        return limit > 0 && box.width <= limit + 0.01 && box.height <= limit + 0.01
     }
 
     // MARK: SwiftUI
@@ -2030,6 +2174,12 @@ final class TreeReader {
                 node.edge = marker
                 return node
             }
+            // SwiftUI turns, scales and moves the view that hosts a UIKit view by that view's own
+            // transform, and its display list says the same in the effects around this item, which
+            // are read already. The host's transform is not read again (specs/platforms/ios.md#one-tree, rule 1).
+            let before = placedByDisplayList
+            placedByDisplayList = ObjectIdentifier(view)
+            defer { placedByDisplayList = before }
             return try self.view(view, at: frame.origin, context: context)
         case "drawing":
             guard frame.width > 0, frame.height > 0 else { return nil }

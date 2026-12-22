@@ -27,7 +27,23 @@ import java.lang.reflect.Method
  * something that is not recorded, such as a bitmap or a text, or more path data than a drawing
  * may hold.
  */
-internal class Drawn(val behind: Map<String, Any?>?, val over: Map<String, Any?>?, val leftOut: Boolean)
+internal class Drawn(
+    val behind: Map<String, Any?>?,
+    val over: Map<String, Any?>?,
+    val leftOut: Boolean,
+    val reach: Reach? = null,
+    val pathReach: Reach? = null,
+)
+
+/**
+ * How far what was drawn reaches, in points of the drawing's own space, an outline's width
+ * included: past the drawing's box when it reaches outside it, as React Native's `outline` does.
+ * Only shapes that are neither clipped nor turned or scaled count. [Drawn.pathReach] is the same
+ * without the outlines' width.
+ */
+internal data class Reach(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+    fun union(other: Reach) = Reach(minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom))
+}
 
 /** Reads the outline of a platform path into path data. */
 internal interface PathSegments {
@@ -177,7 +193,15 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         leftOut = false
         shapes = if (boxes) ArrayList(2) else null
         boxKind = DrawnShape.OTHER
+        reach = null
+        pathReach = null
+        pendingReach = null
     }
+
+    /** How far the shapes drawn so far reach, and how far the one about to be emitted does. */
+    private var reach: Reach? = null
+    private var pathReach: Reach? = null
+    private var pendingReach: Reach? = null
 
     /** From here on the drawing is over the view's content. */
     fun content() {
@@ -197,7 +221,7 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
             "height" to PathData.round2(height / density),
             "children" to list,
         )
-        return Drawn(drawing(behind), drawing(over), leftOut)
+        return Drawn(drawing(behind), drawing(over), leftOut, reach, pathReach)
     }
 
     // ---- Transforms, clips and layers ----
@@ -485,6 +509,7 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         }
         val d = writer.toString()
         if (d.isEmpty()) return
+        pendingReach = writer.reach()
         if (shapes != null) {
             // A path that is a rectangle says so. Any other keeps its bounds, for a reader that
             // knows from the drawable which shape the path is.
@@ -582,6 +607,7 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
             writer.line(x - half, y + half)
         }
         writer.close()
+        pendingReach = writer.reach()
         emit(writer.toString(), paint, line = false, evenOdd = false, dot = true)
     }
 
@@ -656,10 +682,13 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
     private inline fun shape(paint: Paint, line: Boolean = false, build: PathWriter.() -> Unit) {
         val writer = PathWriter(1f / density)
         writer.build()
+        pendingReach = writer.reach()
         emit(writer.toString(), paint, line, evenOdd = false)
     }
 
     private fun emit(d: String, paint: Paint, line: Boolean, evenOdd: Boolean, dot: Boolean = false) {
+        val shapeReach = pendingReach
+        pendingReach = null
         val kind = boxKind
         boxKind = DrawnShape.OTHER
         val style = paint.style
@@ -724,6 +753,19 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
                 else -> {}
             }
             if (paint.strokeJoin == Paint.Join.MITER && paint.strokeMiter != 4f) path["miterLimit"] = PathData.round2(paint.strokeMiter)
+        }
+        if (shapeReach != null && clips.isEmpty()) {
+            val transform = transform()
+            // A shape that is only moved reaches as far, moved.
+            if (transform == null || (transform[0] == 1f && transform[1] == 0f && transform[2] == 0f && transform[3] == 1f)) {
+                val dx = transform?.get(4) ?: 0f
+                val dy = transform?.get(5) ?: 0f
+                val half = if (strokes) (if (paint.strokeWidth > 0f) paint.strokeWidth else 1f) / density / 2f else 0f
+                val moved = Reach(shapeReach.left + dx - half, shapeReach.top + dy - half, shapeReach.right + dx + half, shapeReach.bottom + dy + half)
+                reach = reach?.union(moved) ?: moved
+                val points = Reach(shapeReach.left + dx, shapeReach.top + dy, shapeReach.right + dx, shapeReach.bottom + dy)
+                pathReach = pathReach?.union(points) ?: points
+            }
         }
         add(path, d.length)
     }
@@ -806,6 +848,25 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
 /** Writes SVG path data from coordinates in pixels, multiplied by [scale]. */
 internal class PathWriter(private val scale: Float) {
     private val out = StringBuilder()
+    private var minX = Float.POSITIVE_INFINITY
+    private var minY = Float.POSITIVE_INFINITY
+    private var maxX = Float.NEGATIVE_INFINITY
+    private var maxY = Float.NEGATIVE_INFINITY
+
+    /**
+     * How far the points written reach, scaled, or null when none was. The points of a curve
+     * count, and of an arc only its end: what it bulges past them is not counted.
+     */
+    fun reach(): Reach? = if (minX > maxX || !minX.isFinite() || !maxY.isFinite()) null else Reach(minX, minY, maxX, maxY)
+
+    private fun point(x: Float, y: Float) {
+        val sx = x * scale
+        val sy = y * scale
+        if (sx < minX) minX = sx
+        if (sx > maxX) maxX = sx
+        if (sy < minY) minY = sy
+        if (sy > maxY) maxY = sy
+    }
 
     fun move(x: Float, y: Float) = command('M', x, y)
     fun line(x: Float, y: Float) = command('L', x, y)
@@ -817,6 +878,7 @@ internal class PathWriter(private val scale: Float) {
 
     fun arc(rx: Float, ry: Float, large: Boolean, sweep: Boolean, x: Float, y: Float) {
         command('A', rx, ry, 0f)
+        point(x, y)
         out.append(if (large) " 1" else " 0").append(if (sweep) " 1 " else " 0 ")
         PathData.number(out, x * scale)
         out.append(' ')
@@ -824,6 +886,8 @@ internal class PathWriter(private val scale: Float) {
     }
 
     private fun command(letter: Char, vararg numbers: Float) {
+        // An arc's first three numbers are its radii and its turn, not a point.
+        if (letter != 'A') for (index in 0 until numbers.size / 2) point(numbers[index * 2], numbers[index * 2 + 1])
         out.append(letter)
         numbers.forEachIndexed { index, value ->
             if (index > 0) out.append(' ')

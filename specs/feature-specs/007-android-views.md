@@ -34,7 +34,7 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
 10. What a drawable draws MUST be read without pixels, by running the drawable's drawing code into a canvas of the SDK's own that writes each call down and draws nothing ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 10). This holds for a view's background and foreground, and for every other drawable these rules name. The one exception is a small vector drawable in one color, which is recorded with its pixels ([feature spec 005](/feature-specs/005-small-one-color-pictures), rules 11 to 20).
 11. A drawable that draws one rectangle, rounded rectangle or oval that fills its bounds, with at most one outline along the same edge, is recorded as style: `backgroundColor`, `borderRadius`, `borderWidth` and `borderColor`. A `GradientDrawable` filled with a linear or radial gradient is recorded with `backgroundGradient`. A box of any other drawable whose paint has a shader is recorded with the shader's gradient (rule 43): a linear or radial one as `backgroundGradient`, and an outline in the gradient's first color.
-12. Any other drawable that draws shapes is recorded as a [drawing made in code](/feature-specs/003-drawings-made-in-code): an image with `vector`, in the bounds of the drawable.
+12. Any other drawable that draws shapes is recorded as a [drawing made in code](/feature-specs/003-drawings-made-in-code): an image with `vector`, in the bounds of the drawable. A drawing whose paths reach outside those bounds, such as the `outline` of a React Native view, is in a box grown to hold them and their outlines, with its paths moved by as much. An outline that only reaches past the bounds by half its width does not grow the box, and shapes that are clipped, turned or scaled do not count.
 13. A drawable made of other drawables (a layer list, an inset, a state list, a ripple and the like) is read part by part, each in its own bounds: the state that is showing of a state list, and the layers of a ripple without its mask.
 
     Android draws a vector drawable without a call to the canvas, so a vector drawable that another drawable or a view's drawing code draws is not in what the SDK's canvas writes down. A Material `ChipDrawable` is the one such drawable the SDK reads: the icon, the check mark of a checked chip and the close icon it draws are read by these rules, each where the chip draws it, over the chip's shape. A small one in one color is an image with its PNG.
@@ -55,7 +55,7 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
 18. A span that draws in place of letters (`ReplacementSpan`, such as `ImageSpan`) is an [inline box](/format/wireframes#inline-content) of the size the span takes, and its letters are one U+FFFC character. An `ImageSpan` holds its drawable, read by rules 11 to 14. Any other span holds what its drawing code draws in its box, as a drawing made in code (rule 29): an image with `vector`, without the letters it draws.
 19. A text's compound drawables (`drawableStart` and the others) are recorded where the view draws them, each by rules 11 to 14: a small vector drawable in one color is an image with its PNG.
-20. A hint that shows because the text is empty is a text with the hint's color, in the box the view's text would have. Android does not say where it broke the hint's lines, so `lineBreaks` is left out for a hint of several lines.
+20. A hint that shows because the text is empty is a text with the hint's color, in the box the view's text would have, on the side the direction of its own letters gives it: from Android 10, the view's text direction is applied to the hint, as Android lays it out, so a Latin hint in a right-to-left view starts at the left. Android does not say where it broke the hint's lines, so `lineBreaks` is left out for a hint of several lines.
 
 ### Inputs
 
@@ -77,7 +77,7 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
     An editor with a password input type (text, web, visible or number password) or a password transformation is a [password input](/api/privacy#password-inputs), whatever the table says, also while the user makes it visible. An editor that was a password input once stays one for as long as the view lives.
 
-23. A `Spinner` is an `input` of kind `select` whose `value` is the text of the item it shows. The views of that item are not recorded.
+23. A `Spinner` is an `input` of kind `select` whose `value` is the text of the item it shows, in that text's style and on the side its layout puts it, as rule 20 says for a hint. The views of that item are not recorded.
 
 ### Controls
 

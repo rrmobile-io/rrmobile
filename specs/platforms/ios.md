@@ -437,7 +437,7 @@ An app's own UIKit screens, made in code, in storyboards or in XIBs, are recorde
 
 #### One tree
 
-1. A hosting view on a UIKit screen is read as its display list, and a UIKit view inside SwiftUI in its place: a screen that mixes the two is one tree, and an `id` is unique across both.
+1. A hosting view on a UIKit screen is read as its display list, and a UIKit view inside SwiftUI in its place: a screen that mixes the two is one tree, and an `id` is unique across both. SwiftUI turns, scales and moves the view that hosts a UIKit view with that view's own transform, and its display list says the same, so the host's transform is not read again: a UIKit view inside a turned SwiftUI view is turned once.
 2. A marker, a selector or an identifier on a UIKit view holds for the SwiftUI views inside it, and one on a SwiftUI view for the UIKit views inside it.
 3. A view's children are recorded in the order they are drawn: the order of the sublayers of its layer, sorted by `zPosition`. A layer the app added can lie between two subviews.
 4. A view from a storyboard or a XIB is recorded as the same view made in code. The SDK reads no storyboard.

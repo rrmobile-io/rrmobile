@@ -15,6 +15,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.facebook.react.views.image.ReactImageView
+import com.facebook.react.views.imagehelper.ImageSource
 import com.facebook.react.views.text.PreparedLayout
 import com.facebook.react.views.text.PreparedLayoutTextView
 import com.facebook.react.views.text.ReactTextView
@@ -219,6 +220,45 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
         assertNull(image["vector"])
         assertNull(image["children"])
         assertNull(image["style"])
+    }
+
+    @Test
+    fun anImageFromTheNetworkIsRecordedByItsAddress() {
+        // Feature spec 010, rule 18: the address of the source React Native chose, when it is http or https.
+        showView { context ->
+            val web = ReactImageView(context).named("web")
+            web.imageSource = ImageSource("https://cdn.example.com/bag.webp")
+            web.layoutParams = LinearLayout.LayoutParams(px(80f), px(60f))
+            val own = ReactImageView(context).named("own")
+            own.imageSource = ImageSource("src_assets_bag")
+            own.layoutParams = LinearLayout.LayoutParams(px(80f), px(60f))
+            val marked = ReactImageView(context).named("marked")
+            marked.imageSource = ImageSource("https://cdn.example.com/bag.webp?token=secret")
+            marked.rrImageUrl("https://cdn.example.com/bag.webp")
+            marked.layoutParams = LinearLayout.LayoutParams(px(80f), px(60f))
+            column(context, web, own, marked)
+        }
+        val all = recorded("react-native-image-url")
+        assertEquals("https://cdn.example.com/bag.webp", all.tagged("web")["src"])
+        assertNull(all.tagged("own")["src"])
+        // The image URL marker wins (feature spec 007, rule 36).
+        assertEquals("https://cdn.example.com/bag.webp", all.tagged("marked")["src"])
+    }
+
+    @Test
+    fun anImageFillsItsBoxAsItsResizeModeSays() {
+        // Feature spec 010, rule 18: cover, React Native's default, is cover; stretch is fill; contain is left out.
+        showView { context ->
+            val cover = ReactImageView(context).named("cover")
+            val stretch = ReactImageView(context).named("stretch").also { it.resize("fit_xy") }
+            val contain = ReactImageView(context).named("contain").also { it.resize("fit_center") }
+            listOf(cover, stretch, contain).forEach { it.layoutParams = LinearLayout.LayoutParams(px(80f), px(60f)) }
+            column(context, cover, stretch, contain)
+        }
+        val all = recorded("react-native-image-fit")
+        assertEquals("cover", all.tagged("cover")["fit"])
+        assertEquals("fill", all.tagged("stretch")["fit"])
+        assertNull(all.tagged("contain")["fit"])
     }
 
     @Test

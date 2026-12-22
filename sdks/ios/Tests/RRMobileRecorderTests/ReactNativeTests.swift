@@ -1,6 +1,6 @@
 import UIKit
 import XCTest
-@testable import RRMobileRecorder
+@_spi(ReactNative) @testable import RRMobileRecorder
 
 // Stand-ins for React Native's own views, registered under the names the Objective-C runtime gives
 // React Native's classes, with the members the SDK reads (specs/feature-specs/010-react-native-views.md).
@@ -323,6 +323,103 @@ final class ReactNativeTests: XCTestCase {
         XCTAssertFalse(all(node).contains { $0.type == .image })
         XCTAssertTrue(all(node).contains { $0.style.backgroundColor == "#ffffff" }, "the background is kept")
         XCTAssertTrue(all(node).contains { $0.style.backgroundColor == "#0000ff" }, "and so are the subviews")
+    }
+
+    func testADrawnBoxGivesTheBackgroundCornersAndBorder() throws {
+        // A rounded, bordered view as React Native draws it: the React Native SDK gives its box.
+        let view = bordered(RNViewStandIn(frame: CGRect(x: 0, y: 0, width: 100, height: 50)))
+        view.rrDrawnBox(DrawnBox(
+            backgroundColor: .red, borderWidths: [2, 2, 2, 2], borderColors: [.black, .black, .black, .black],
+            cornerRadii: [8, 8, 0, 0],
+            outlineWidth: 0, outlineColor: nil, outlineOffset: 0
+        ))
+        let node = try read(view)
+        XCTAssertEqual(node.style.backgroundColor, "#ff0000")
+        XCTAssertEqual(node.style.borderRadius, [8, 8, 0, 0])
+        XCTAssertEqual(node.style.borderWidth, 2)
+        XCTAssertEqual(node.style.borderColor, "#000000")
+        // The layers the box takes the place of are not recorded: no second background, no image.
+        XCTAssertFalse(node.children.contains { $0.style.backgroundColor == "#ffffff" })
+        XCTAssertFalse(all(node).contains { $0.type == .image })
+        // Taken off, the view is read as before.
+        view.rrDrawnBox(nil)
+        XCTAssertNil(try read(view).style.borderWidth)
+    }
+
+    func testADrawnOutlineIsABoxAroundTheView() throws {
+        let view = RNViewStandIn(frame: CGRect(x: 0, y: 0, width: 100, height: 50))
+        let outline = CALayer()
+        outline.frame = view.bounds.insetBy(dx: -6, dy: -6)
+        outline.zPosition = -1022
+        outline.contents = borderPicture()
+        view.layer.addSublayer(outline)
+        view.rrDrawnBox(DrawnBox(
+            backgroundColor: nil, borderWidths: [0, 0, 0, 0], borderColors: [nil, nil, nil, nil], cornerRadii: [10, 10, 10, 10],
+            outlineWidth: 2, outlineColor: .blue, outlineOffset: 4
+        ))
+        let node = try read(view)
+        let ring = try XCTUnwrap(node.children.first { $0.style.borderColor == "#0000ff" })
+        XCTAssertEqual(ring.frame, CGRect(x: -6, y: -6, width: 112, height: 62))
+        XCTAssertEqual(ring.style.borderWidth, 2)
+        XCTAssertEqual(ring.style.borderRadius, [16])
+        XCTAssertFalse(all(node).contains { $0.type == .image }, "the outline's picture is no image")
+    }
+
+    func testABorderWhoseSidesDifferIsADrawingOfItsSides() throws {
+        // GFX-11's "by side": each side in its own color, behind the view's children.
+        let view = bordered(RNViewStandIn(frame: CGRect(x: 0, y: 0, width: 64, height: 50)))
+        view.rrDrawnBox(DrawnBox(
+            backgroundColor: .white, borderWidths: [2, 4, 6, 0], borderColors: [.red, .blue, .green, .black],
+            cornerRadii: [0, 0, 0, 0], outlineWidth: 0, outlineColor: nil, outlineOffset: 0
+        ))
+        let node = try read(view)
+        XCTAssertNil(node.style.borderWidth, "no one width says it")
+        let sides = try XCTUnwrap(node.children.first { $0.vector != nil })
+        XCTAssertEqual(sides.frame, CGRect(x: 0, y: 0, width: 64, height: 50))
+        guard case .object(let vector) = sides.vector, case .array(let paths) = vector["children"] else { return XCTFail("a drawing") }
+        // Three sides: the left one is 0 wide.
+        XCTAssertEqual(paths.count, 3)
+        XCTAssertEqual(paths.compactMap { path -> String? in
+            guard case .object(let fields) = path, case .string(let fill) = fields["fill"] else { return nil }
+            return fill
+        }, ["#ff0000", "#0000ff", "#00ff00"])
+    }
+
+    func testRoundSidesAreCutToTheRing() throws {
+        let view = bordered(RNViewStandIn(frame: CGRect(x: 0, y: 0, width: 64, height: 50)))
+        view.rrDrawnBox(DrawnBox(
+            backgroundColor: nil, borderWidths: [2, 2, 2, 2], borderColors: [.red, .red, .blue, .red],
+            cornerRadii: [12, 12, 12, 12], outlineWidth: 0, outlineColor: nil, outlineOffset: 0
+        ))
+        let node = try read(view)
+        XCTAssertEqual(node.style.borderRadius, nil, "nothing fills the box")
+        let sides = try XCTUnwrap(node.children.first { $0.vector != nil })
+        guard case .object(let vector) = sides.vector, case .array(let children) = vector["children"],
+              case .object(let group) = children.first else { return XCTFail("a drawing") }
+        XCTAssertEqual(group["type"], "group")
+        XCTAssertEqual(group["clipRule"], "evenodd")
+        XCTAssertNotNil(group["clip"])
+    }
+
+    func testAViewWithNoHeightShowsWhatItHolds() throws {
+        // The step markers of the community slider: a row that `flex: 1` leaves 0 high, whose markers
+        // React Native draws below it.
+        let screen = RNViewStandIn(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
+        let row = RNViewStandIn(frame: CGRect(x: 0, y: 20, width: 200, height: 0))
+        let marker = RNViewStandIn(frame: CGRect(x: 10, y: 4, width: 6, height: 6))
+        marker.backgroundColor = .red
+        row.addSubview(marker)
+        screen.addSubview(row)
+        XCTAssertTrue(all(try read(screen)).contains { $0.style.backgroundColor == "#ff0000" })
+        // A row that clips shows nothing, and is left out.
+        row.clipsToBounds = true
+        XCTAssertFalse(all(try read(screen)).contains { $0.style.backgroundColor == "#ff0000" })
+        // So is a view of the app's own with no size, by the native rules.
+        let plain = UIView(frame: CGRect(x: 0, y: 20, width: 200, height: 0))
+        plain.addSubview(marker)
+        row.removeFromSuperview()
+        screen.addSubview(plain)
+        XCTAssertFalse(all(try read(screen)).contains { $0.style.backgroundColor == "#ff0000" })
     }
 
     func testTheSameLayerInAViewOfTheAppsIsAPicture() throws {

@@ -44,6 +44,13 @@ public enum RRMobileRNOptions {
             options.maskInputOptions = map
         }
 
+        if let names = object["imageUrlParamsToRemove"] as? [Any] {
+            let list = names.compactMap { $0 as? String }
+            if !list.isEmpty {
+                options.transformImageUrlFn = { url, _ in RRMobileRNImageUrls.removeParams(url, names: list) }
+            }
+        }
+
         if let words = object["maskTextKeywords"] as? [Any] {
             options.maskTextKeywords = words.compactMap { $0 as? String }
         }

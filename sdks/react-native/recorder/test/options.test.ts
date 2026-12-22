@@ -57,6 +57,14 @@ test('the functions React Native leaves out are reported (rule 2)', () => {
   assert.equal(reports.length, 2);
 });
 
+test('imageUrlParamsToRemove is written as a list of names (rule 4)', () => {
+  assert.deepEqual(write({ imageUrlParamsToRemove: ['token', '*'] }), { out: { imageUrlParamsToRemove: ['token', '*'] }, reports: [] });
+  const { out, reports } = write({ imageUrlParamsToRemove: ['token', 7] });
+  assert.deepEqual(out, {});
+  assert.equal(reports.length, 1);
+  assert.equal(write({ imageUrlParamsToRemove: 'token' }).reports.length, 1);
+});
+
 test('plugins are written by name and options, and an eventProcessor is reported', () => {
   const { out, reports } = write({
     plugins: [{ name: 'example/battery@1', options: { every: 60 }, observer() {} }, { name: 'x', eventProcessor: (e: unknown) => e }],

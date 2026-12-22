@@ -2,6 +2,7 @@ package io.rrmobile.android
 
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.text.InputType
 import android.text.method.PasswordTransformationMethod
 import android.view.Gravity
@@ -179,6 +180,27 @@ class ViewsInputTest : ViewsRecorderTest() {
         assertEquals("#ff0000", parts[1].style()["backgroundColor"])
         assertEquals(-20f, parts[1].float("x"), 0.5f)
         assertEquals(16f, parts[1].float("width"), 0.3f)
+    }
+
+    @Test
+    fun aHintSitsOnTheSideOfItsOwnLetters() {
+        // Feature spec 007, rule 20: in a right-to-left field Android lays a Latin hint out from
+        // the left, and an Arabic one from the right.
+        showView { context ->
+            val fields = listOf("latin" to "Search here", "arabic" to "\u0627\u0628\u062d\u062b").map { (name, hint) ->
+                editor(context, name, InputType.TYPE_CLASS_TEXT).also {
+                    it.hint = hint
+                    it.layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    it.layoutParams = ViewGroup.LayoutParams(px(200f), ViewGroup.LayoutParams.WRAP_CONTENT)
+                }
+            }
+            column(context, *fields.toTypedArray())
+        }
+        val all = recorded("views-input-hint-side")
+        val latin = children(all.tagged("latin")).first { it["type"] == "text" }
+        val arabic = children(all.tagged("arabic")).first { it["type"] == "text" }
+        assertEquals("right", arabic.style()["textAlign"])
+        if (Build.VERSION.SDK_INT >= 29) assertNull(latin.style()["textAlign"])
     }
 
     @Test

@@ -214,13 +214,52 @@ internal class DrawableReader(private val density: Float, private val icons: One
             if (drawn.leftOut) incomplete = true
             val drawing = drawn.behind
             if (drawing != null) {
-                piece.vector = drawing
-                out.add(piece)
+                val grown = grown(drawing, drawn.reach, drawn.pathReach, bounds)
+                if (grown != null) {
+                    out.add(grown)
+                } else {
+                    piece.vector = drawing
+                    out.add(piece)
+                }
             } else if (drawn.leftOut) {
                 leftOut = true
             }
         }
         insides(drawable, out, pictures, depth)
+    }
+
+    /**
+     * The piece of a drawing that reaches outside the drawable's bounds, such as React Native's
+     * `outline`, grown to hold all of it: the replay draws a drawing inside its box only (feature
+     * spec 007, rule 12). Null for a drawing that stays inside.
+     */
+    private fun grown(drawing: Map<String, Any?>, reach: Reach?, pathReach: Reach?, bounds: Rect): Piece? {
+        if (reach == null || pathReach == null) return null
+        val width = bounds.width() / density
+        val height = bounds.height() / density
+        // Only paths that leave the bounds grow it, and then by their outlines too. An outline that
+        // only reaches past the bounds by half its width, along a path on them, is cut off there by
+        // a view that clips what it holds, as most do.
+        if (pathReach.left > -0.01f && pathReach.top > -0.01f && pathReach.right < width + 0.01f && pathReach.bottom < height + 0.01f) return null
+        val box = reach.union(Reach(0f, 0f, width, height))
+        val piece = Piece(
+            bounds.left + box.left * density,
+            bounds.top + box.top * density,
+            bounds.left + box.right * density,
+            bounds.top + box.bottom * density,
+        )
+        piece.vector = linkedMapOf<String, Any?>(
+            "width" to PathData.round2(box.right - box.left),
+            "height" to PathData.round2(box.bottom - box.top),
+            "children" to listOf(
+                linkedMapOf(
+                    "type" to "group",
+                    "transform" to listOf(1f, 0f, 0f, 1f, PathData.round2(-box.left), PathData.round2(-box.top)),
+                    "children" to drawing["children"],
+                ),
+            ),
+        )
+        return piece
     }
 
     /**

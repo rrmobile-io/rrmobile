@@ -396,7 +396,7 @@ export function SensitiveImage() {
     <Element
       id="GFX-04"
       title="Network image with a sensitive URL"
-      note="The address ends in a token, as signed image addresses do. The token and the user here are made up."
+      note="The address ends in a token, as signed image addresses do. The token and the user here are made up. The app records it with imageUrlParamsToRemove: ['token'], so the token is taken out and the user kept."
     >
       <Image
         testID="GFX-04-image"

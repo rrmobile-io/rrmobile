@@ -42,21 +42,31 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 
 ### Clipping
 
-17. On Android, a `com.facebook.react.views.view.ReactViewGroup` whose `getOverflow()` returns `hidden` or `scroll` clips its children to its box, rounded by its border radius where it has one, though its `clipChildren` is `false`.
+17. On Android, a `com.facebook.react.views.view.ReactViewGroup` whose `getOverflow()` returns `hidden` or `scroll` clips its children to its box, rounded by its border radius where it has one, though its `clipChildren` is `false`. A view with no background color draws no box, and its background says the radius as its outline (`Drawable.getOutline`), which the SDK reads when the corners are all the same.
 
 ### Images
 
-18. On Android, a `com.facebook.react.views.image.ReactImageView` MUST be recorded as an image with the view's box, as an image the SDK cannot read is. The pictures it draws are not read into a drawing.
-19. On iOS, the image view inside an `RCTImageComponentView` is a `UIImageView` and is read as one.
+18. On Android, a `com.facebook.react.views.image.ReactImageView` MUST be recorded as an image with the view's box, as an image the SDK cannot read is. The pictures it draws are not read into a drawing. When the `source` of the `imageSource` React Native chose for it is an http or https address, the image MUST be recorded with that URL, unless the image URL marker gives one. Its `fit` MUST follow the Fresco scale type its `resizeMode` gave it: `cover`, React Native's default, is `cover`, `stretch` and `repeat` are `fill`, and the others are left out, as `contain`.
+19. On iOS, the image view inside an `RCTImageComponentView` is a `UIImageView` and is read as one. React Native keeps the image's source in C++ state the iOS SDK cannot read, so the React Native SDK reads it: each time React Native gives the view a new state, the SDK MUST give that `UIImageView` the iOS SDK's image URL marker with the source's address when it is an http or https address, and take the marker off otherwise and when React Native puts the view aside for reuse.
 
 ### Borders on iOS
 
-20. On iOS, React Native draws a border that is not the same all around, or not the same at every corner, as a picture in a layer of its own, which the SDK cannot read as a border. That layer MUST NOT be recorded as an image. The view is recorded without that border.
+20. On iOS, React Native draws some of a view's background, border and corners in layers of its own that the iOS SDK cannot read: a border that is not the same all around, a border with rounded corners on a view that does not clip, and any `outline` are pictures, and the background then moves to a layer shaped like the view. The React Native SDK reads the view's background color, the width and color of each side of its border, the radius of each corner and its outline from React Native, each time React Native draws these layers again, and gives them to the iOS SDK through a call that is not part of its public API. The iOS SDK then records the view with them, in place of what those layers hold, and never records one of those layers as an image:
+    - The background color and the corners are the view's `backgroundColor` and `borderRadius`.
+    - A border that is the same on every side is the view's `borderWidth` and `borderColor`.
+    - A border whose sides differ in width or color is an `image` with a `vector`, behind the view's children, as large as the view: each side is a path from the outer edge to the inner one, in its own color. With rounded corners, the sides are cut to the ring between the outer edge and the inner one.
+    - An outline is a `view` with only a border, `outlineOffset` and the outline's width outside the view's box, with the corners rounded by as much more.
+    - A `borderStyle` or `outlineStyle` of `dashed` or `dotted` is recorded as solid: the format has no dashed lines.
+    - A border whose layer React Native leaves to UIKit, the same all around and with corners that clip or none, is read from the layer as the native rules say.
 
 ### Recycling
 
 21. React Native gives each of its views a number, its tag: the view's `tag` on iOS and its `id` on Android. When React Native hands a view out again for another element, it gets another tag.
 22. When the tag of a React Native view changes between two readings, the SDK MUST record it as a new view, with a new wireframe ID: the old one is removed and the new one added.
+
+### Views with no size
+
+23. On iOS, a React Native view with no width or no height that does not clip and holds views is recorded with its size of 0, and what it holds is read, though the native rules leave out a view with no size. React Native lays out such views, such as a row that `flex: 1` leaves no room, and draws what they hold outside them.
 
 ## Format and API
 
@@ -68,6 +78,10 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 
 - A React Native release that renames a class or removes a member these rules read makes its views fall back to the native rules (rule 1). The tests of the native SDKs hold the names.
 - A `PreparedLayoutTextView` with no prepared layout yet has no text: it is recorded as a view with its box.
+- In a debug build, React Native loads the app's own pictures from the development server, at an http address. They are recorded with that address. A replay shows them only while the server runs and only where its address reaches it: an Android emulator's address for the computer, `10.0.2.2`, reaches nothing outside the emulator.
+- An image's URL is recorded in full, unless `imageUrlParamsToRemove` names query parameters to take out of it ([React Native](/platforms/react-native#options-in-typescript), rule 4). The React Native SDK has no `transformImageUrlFn` and no image URL marker of its own yet, so a token anywhere else in a URL, such as in its path, is recorded with it.
+- On Android the source is read through reflection, by the names `imageSource` and `getSource`. A release of React Native that renames them, or an app that shrinks its code with R8 and renames them, records the image with its box only (rule 1).
+- On iOS the state is read with the headers of the React Native the app is built with. A release that renames the view's `_state` records the image with its box only.
 - An `RCTParagraphComponentView` whose `attributedText` is empty is recorded as a view with its box.
 - The number of lines, the ellipsize mode and the shrinking of a paragraph are not readable by key-value coding. The SDK keeps the lines that fit the height React Native laid the text out in, and a cut text ends with an ellipsis: a text cut at its start or its middle, or shrunk to fit, is recorded as cut at its end and at its full size.
 - React Native's border layer is told by its place: a plain `CALayer` with a picture, just above the background layer, at a `zPosition` of -1023. A release of React Native that moves it records the border as a picture again.
@@ -77,8 +91,8 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 
 - The old architecture of React Native.
 - A box shadow's blur on Android, and React Native's other effects that draw with a mask filter.
-- Reading the URL of a React Native image. The SDK records the image's box only.
-- A border that is not the same all around on iOS (rule 20).
+- The URL of a picture of the app's own, such as a resource, a file of the app or one from the development server's bundle in a release build: it is not an http or https address, and the image is recorded with its box only.
+- Dashed and dotted borders and outlines, on both platforms: they are recorded solid.
 - Views of libraries for React Native, such as Skia's canvas or a video player. They are read by the native rules.
 
 ## Acceptance checks
@@ -91,5 +105,11 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 - [ ] Given `<View testID="rr-mask">` on Android, its text is not masked.
 - [ ] Given a `<View style={{ overflow: 'hidden' }}>` on Android with a child that reaches outside it, the child is clipped to the view's box.
 - [ ] Given an `<Image>` on Android, the SDK emits an image wireframe with its box.
-- [ ] Given a view with a border on one side only on iOS, no image wireframe is emitted for the border.
+- [ ] Given an `<Image source={{ uri: 'https://…' }}>` on Android and on iOS, its image wireframe has that URL as its `src`.
+- [ ] Given `imageUrlParamsToRemove: ['token']` and an `<Image>` whose URL ends in `?token=abc&w=200`, on Android and on iOS, its `src` ends in `?w=200`; with `['*']` it has no query.
+- [ ] Given an `<Image source={require('./bag.png')}>` in a release build, its image wireframe has no `src`.
+- [ ] Given a view with a border on one side only on iOS, the border is a drawing of that side in its color, and no image wireframe without a `vector` is emitted for it.
+- [ ] Given a view with a 1 point border and a radius of 12 on iOS that does not clip, the SDK emits a view with `borderWidth` 1, its `borderColor` and `borderRadius` 12.
+- [ ] Given a view with `outlineWidth: 2` and `outlineOffset: 4` on iOS, the SDK emits a view 6 points larger on every side with a 2 point border in the outline's color, and no image.
+- [ ] Given a React Native view 0 points high on iOS that does not clip, the views it holds are recorded.
 - [ ] Given a list on iOS that recycles its rows while it scrolls, a row given to another element gets a new wireframe ID.
