@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 
 import 'app.dart';
+import 'sdk/recording.dart';
 import 'settings/app_settings.dart';
 
 /// Starts the app. On desktop, `--route=/material/catalog/TXT` opens it on that screen, as a
@@ -10,6 +11,7 @@ Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
   final settings = await AppSettings.load();
+  Recording.instance.startAtLaunch();
   runApp(
     RRMobileDemoApp(
       settings: settings,

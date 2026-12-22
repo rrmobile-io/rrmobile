@@ -15,6 +15,12 @@ dependencies:
   flutter_web_plugins:
     sdk: flutter
 
+  # The SDK under test, by local path.
+  rrmobile_recorder:
+    path: ../../sdks/flutter/rrmobile_recorder
+  rrmobile_uploader:
+    path: ../../sdks/flutter/rrmobile_uploader
+
   # The two widget sets. From Flutter 3.47 they are packages of their own.
   material_ui: ^1.1.0
   cupertino_ui: ^1.1.8

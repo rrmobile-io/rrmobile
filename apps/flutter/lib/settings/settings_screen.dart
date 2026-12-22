@@ -88,7 +88,8 @@ class SettingsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'The Flutter SDK is not built yet, so nothing is recorded.',
+                      recording.problem ??
+                          'Recordings go to the collector service at ${Recording.collectorUrl}.',
                       style: AppType.bodyMedium.copyWith(
                         color: palette.onSurfaceVariant,
                       ),
@@ -102,6 +103,10 @@ class SettingsScreen extends StatelessWidget {
                       key: const Key('SETTINGS-screen'),
                     ),
                     Readout('Events: ${recording.eventCount}'),
+                    Readout(
+                      'Recording ID: ${recording.recordingId.isEmpty ? '—' : recording.recordingId}',
+                      key: const Key('SETTINGS-recording-id'),
+                    ),
                   ],
                 );
               },

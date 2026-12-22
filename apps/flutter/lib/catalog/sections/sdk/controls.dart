@@ -69,11 +69,12 @@ class Sdk01 extends StatelessWidget {
             '${recording.eventCount} events',
             key: const Key('SDK-01-events'),
           ),
-          const SizedBox(height: 10),
-          const PlatformNote(
-            'The server recordings are sent to and the ID of the recording are shown here '
-            'once the Flutter SDK can tell them.',
-            key: Key('SDK-01-server'),
+          const Caption('Server'),
+          Readout(Recording.serverUrl, key: const Key('SDK-01-server')),
+          const Caption('Recording ID'),
+          Readout(
+            recording.recordingId.isEmpty ? '—' : recording.recordingId,
+            key: const Key('SDK-01-recording-id'),
           ),
         ],
       ),
@@ -262,6 +263,16 @@ class _Sdk04State extends State<Sdk04> {
     });
   }
 
+  void _send(String what, void Function(Recording recording) call) {
+    final recording = Recording.instance;
+    call(recording);
+    setState(() {
+      _result = recording.phase == RecordingPhase.recording
+          ? 'Sent: $what'
+          : 'Nothing sent: there is no recording to send it to.';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -275,24 +286,25 @@ class _Sdk04State extends State<Sdk04> {
               filled: true,
               onPressed: _sendCustomEvent,
             ),
-            // The SDK has no call for these two yet, so they are off.
-            const SetButton(
-              key: Key('SDK-04-marker'),
+            SetButton(
+              key: const Key('SDK-04-marker'),
               label: 'Timeline marker',
-              onPressed: null,
+              onPressed: () => _send(
+                'timeline marker',
+                (recording) => recording.addTimelineMarker('Catalog marker'),
+              ),
             ),
-            const SetButton(
-              key: Key('SDK-04-snapshot'),
+            SetButton(
+              key: const Key('SDK-04-snapshot'),
               label: 'Full snapshot',
-              onPressed: null,
+              onPressed: () => _send(
+                'full snapshot',
+                (recording) => recording.takeFullSnapshot(),
+              ),
             ),
           ],
         ),
         Readout(_result, key: const Key('SDK-04-result')),
-        const SizedBox(height: 10),
-        const PlatformNote(
-          'Timeline marker and Full snapshot are off: the Flutter SDK has no call for them yet.',
-        ),
       ],
     );
   }

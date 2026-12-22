@@ -4,7 +4,7 @@ A Flutter example app, for testing `sdks/flutter`. Like [`android`](../android/R
 
 It is one app for all six platforms Flutter runs on: Android, iOS, the web, macOS, Windows and Linux. The shop and the catalog are each built twice, with Material and with Cupertino, and the home screen picks one.
 
-**Status:** the app is built: the catalog's 16 sections and the shop's 11 screens, each with Material and with Cupertino, and the native views and the native screen of the app's own on Android, iOS, macOS and the web. The Flutter SDK does not exist yet, so the app records nothing: `lib/sdk/` holds stand-ins with the SDK's names. The maps of Google need a key the app does not have, so those rows say so.
+**Status:** the app is built: the catalog's 16 sections and the shop's 11 screens, each with Material and with Cupertino, and the native views and the native screen of the app's own on Android, iOS, macOS and the web. The app records itself with the Flutter SDK, from `sdks/flutter` by local path, and sends each recording to the [collector service](../collector-service/README.md). Native views, the native screen and web views are placeholders in a recording: the SDK does not record native content yet. The maps of Google need a key the app does not have, so those rows say so.
 
 - Spec: [`specs/platforms/flutter.md`](../../specs/platforms/flutter.md)
 - Rules for example apps: [`apps/README.md`](../README.md)
@@ -63,6 +63,20 @@ fvm flutter analyze
 ```bash
 fvm flutter test
 ```
+
+## Recording
+
+The app starts a recording when it starts, through `rrmobile_uploader`, and sends it to the collector service at `http://localhost:4100`: `pnpm --filter collector-service dev` from the repo root starts that. The iOS simulator, a desktop build and the web reach it as it is; an Android emulator reaches it through `adb reverse tcp:4100 tcp:4100`. The SDK section of the catalog and the settings screen show the server and the recording's ID.
+
+To send recordings somewhere else, give the address when you build or run, without a trailing `/`. The app adds `/recordings/{recordingId}/events/ws` to it:
+
+```sh
+fvm flutter run --dart-define=COLLECTOR_URL=https://collector.example.com
+```
+
+A release build sends to HTTPS addresses only, so it records nothing until it is built with such an address.
+
+`lib/sdk/recording.dart` and `lib/sdk/markers.dart` are the only files that talk to the SDK. The app's tests keep the SDK out, with `test/flutter_test_config.dart`, so that no test opens a connection.
 
 ## Links that open a screen
 

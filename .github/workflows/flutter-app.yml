@@ -8,12 +8,18 @@ on:
     paths:
       - 'apps/flutter/**'
       - '!apps/flutter/**/*.md'
+      # The app uses the SDK by local path, so a change to the SDK builds the app again.
+      - 'sdks/flutter/**'
+      - '!sdks/flutter/**/*.md'
       - '.github/workflows/flutter-app.yml'
   push:
     branches: [main]
     paths:
       - 'apps/flutter/**'
       - '!apps/flutter/**/*.md'
+      # The app uses the SDK by local path, so a change to the SDK builds the app again.
+      - 'sdks/flutter/**'
+      - '!sdks/flutter/**/*.md'
       - '.github/workflows/flutter-app.yml'
 
 permissions:
