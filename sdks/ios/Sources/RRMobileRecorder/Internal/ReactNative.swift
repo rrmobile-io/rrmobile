@@ -24,6 +24,10 @@ enum ReactNativeNames {
     static let drawingFrame = "drawingFrame"
     /// A view's `nativeID`, an `NSString`.
     static let nativeId = "nativeId"
+    /// The attribute of a text React Native draws a line on itself, from 0.89: a dotted, dashed or
+    /// wavy underline or line through. A dictionary with `lines`, the names of the lines as CSS has
+    /// them, `style`, how they are drawn, and `color`, a `UIColor`.
+    static let customDecoration = NSAttributedString.Key("RCTCustomDecoration")
 
     /// The `zPosition` of the layer a view draws a border in that is not the same all around: one
     /// above the layer of its background color, which is at -1024.
@@ -160,9 +164,33 @@ enum ReactNative {
     /// `DrawnBox`: its background, border and outline, which the box takes the place of (feature spec
     /// 010, rule 20).
     static func isDrawnByBox(_ layer: CALayer, of view: UIView) -> Bool {
-        guard view.drawnBox != nil, type(of: layer) == CALayer.self else { return false }
-        return [ReactNativeNames.backgroundLayerZ, ReactNativeNames.borderLayerZ, ReactNativeNames.outlineLayerZ].contains(layer.zPosition)
-            && isView(view)
+        guard let box = view.drawnBox, isView(view) else { return false }
+        // The layers of a background gradient the box says, whatever their class.
+        if layer.zPosition == ReactNativeNames.backgroundLayerZ, box.backgroundGradient != nil { return true }
+        guard type(of: layer) == CALayer.self else { return false }
+        // A background picture the box does not say is read as the layers it is.
+        if layer.zPosition == ReactNativeNames.backgroundLayerZ { return (layer.sublayers ?? []).isEmpty && layer.contents == nil }
+        return layer.zPosition == ReactNativeNames.borderLayerZ || layer.zPosition == ReactNativeNames.outlineLayerZ
+    }
+
+    /// True for a view that shows nothing because it is turned away: its layer has one side only, as
+    /// React Native's `backfaceVisibility: 'hidden'` makes it, and its own transform turns its back
+    /// to the screen (feature spec 010, rule 26).
+    static func isTurnedAway(_ view: UIView) -> Bool {
+        let layer = view.layer
+        guard !layer.isDoubleSided else { return false }
+        let turn = layer.transform
+        let facing = turn.m11 * turn.m22 - turn.m12 * turn.m21
+        return facing.isFinite && facing < 0
+    }
+
+    /// True for a layer a React Native view draws one of its box shadows in, when the React Native SDK
+    /// has given the shadows with the view's `DrawnBox`: a plain layer with a shadow in a path of its
+    /// own, cut by a mask to the outside or the inside of the box (feature spec 010, rule 25).
+    static func isBoxShadowLayer(_ layer: CALayer, of view: UIView) -> Bool {
+        guard let box = view.drawnBox, !box.shadows.isEmpty, type(of: layer) == CALayer.self,
+              layer.shadowPath != nil, layer.mask is CAShapeLayer, layer.contents == nil else { return false }
+        return isView(view)
     }
 
     static func isBorderLayer(_ layer: CALayer, of view: UIView) -> Bool {

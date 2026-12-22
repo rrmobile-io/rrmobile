@@ -13,7 +13,8 @@ React Native draws its screens with Android and iOS views, so the native SDKs re
 
 The Android and iOS SDKs find React Native's views by the names of their classes. They do not depend on React Native: an app without it is not changed.
 
-- **Text.** A `<Text>` is recorded as a text, with its spans, its lines and its box. On Android, React Native 0.88 draws it with a `TextView`, and 0.89 with a view of its own that the SDK reads too. On iOS the SDK reads the text React Native lays out, and lays it out again.
+- **Text.** A `<Text>` is recorded as a text, with its spans, its lines and its box. On Android, React Native 0.88 draws it with a `TextView`, and 0.89 with a view of its own that the SDK reads too. On iOS the SDK reads the text React Native lays out, and lays it out again, with the number of lines, the ellipsis and the shrinking to fit the React Native SDK reads from React Native.
+- **Boxes.** React Native draws some borders, gradients and shadows itself. On iOS the React Native SDK reads them from React Native; on Android the SDK reads a `boxShadow` from the object that draws it.
 - **Identifiers.** A view's `testID` and its `nativeID` are both its identifiers. A selector matches either, and a keyword in either masks the view's text. A `nativeID` made only of digits is left out, since Reanimated gives its animated views numbers of its own: give a view a `testID`, or a `nativeID` with a letter in it.
 - **Clipping.** On Android, a view with `overflow: 'hidden'` clips what is inside it in the replay, as it does on the screen.
 - **Images.** An `<Image>` is recorded as an image with its box, and with its URL when its source is a web address.
@@ -30,9 +31,10 @@ Nothing. It is on in every recording of a React Native app made with the React N
 
 ## What a replay shows
 
-- Every `<Text>`, with its colors, sizes and weights, where it was on the screen.
+- Every `<Text>`, with its colors, sizes and weights, where it was on the screen. Underlines and strike-throughs keep their style and their color, and a text keeps its shadow and its small capitals. A text cut with `numberOfLines` has its ellipsis where `ellipsizeMode` puts it, and one that shrinks to fit is shown at its smaller size.
 - Views clipped as they were on the screen.
-- Backgrounds, borders, rounded corners and outlines, a border whose sides differ included.
+- Backgrounds, gradients, borders, rounded corners and outlines, a border whose sides differ included.
+- A `boxShadow` outside its box, with its color, its offset, its blur and its spread.
 - An `<Image>` from the web as the picture at its URL, loaded by the browser that plays the replay. A picture of the app's own, such as a `require('./bag.png')`, is a placeholder with its box.
 
 ## Privacy
@@ -45,7 +47,10 @@ A text is masked as any other text: by a marker around it, by a selector or a ke
 - `resizeMode` `center` and `repeat` are replayed as `contain` and as a stretched picture.
 - An image's URL is recorded in full, with anything it carries, such as a token, unless the option `imageUrlParamsToRemove` names the query parameters to take out, such as `['token']`. The React Native SDK cannot rewrite a URL in any other way yet.
 - Dashed and dotted borders and outlines are drawn solid in the replay.
-- On Android, a shadow's blur is not in the replay.
+- A `boxShadow` inside its box (`inset`) is not in the replay.
+- A view with a skew is replayed without the skew.
+- On iOS, a view with `backfaceVisibility: 'hidden'` is left out while its own transform turns it away; one turned away by a view around it is still shown.
+- On iOS, a text that shrinks to fit is measured again by the SDK, so its size can differ a little from the screen's.
 - Views of other libraries, such as a Skia canvas or a video player, are recorded as the native SDKs record any view of their kind.
 - On Android, a library that draws with Jetpack Compose older than 1.10 is missing from the replay. react-native-pager-view 10 uses Compose 1.7.8 unless the app sets `ext.composeVersion = "1.13.1"` in its root `build.gradle`.
 - React Native's old architecture is not supported.

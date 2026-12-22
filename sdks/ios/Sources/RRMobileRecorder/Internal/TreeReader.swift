@@ -129,6 +129,8 @@ final class TreeReader {
         // A view that is blended into what is under it in a way of its own, such as one that cuts a hole,
         // shows nothing of its own.
         guard view.layer.compositingFilter == nil else { return nil }
+        // A view with one side that is turned away shows nothing.
+        guard !ReactNative.isTurnedAway(view) else { return nil }
         let size = view.bounds.size
         guard (size.width > 0 && size.height > 0) || ReactNative.showsOutside(view), size.width.isFinite, size.height.isFinite,
               origin.x.isFinite, origin.y.isFinite else { return nil }
@@ -428,6 +430,14 @@ final class TreeReader {
             } else {
                 node.children += try children(of: view, context: context, layers: Layers.isApps(view) && !context.insideUIKitPart)
             }
+            // A React Native <Text> cuts what it draws at its box, where a text that fits shows nothing
+            // of it: only a text that was cut short, or one whose letters are taller than its lines, is
+            // recorded as cut (feature spec 010, rule 9). The replay lays the text out again, and a
+            // line of it may come out a little wider.
+            if node.style.clip, ReactNative.isParagraph(view), node.style.borderRadius == nil,
+               !node.children.contains(where: { $0.type != .text || $0.wholeText != nil || $0.style.clip || TreeReader.lettersLeaveLines($0) }) {
+                node.style.clip = false
+            }
             // The identifiers of a React Native <Text> are its text's, on which a keyword masks it
             // (specs/platforms/ios.md#identifiers, rule 7).
             if node.identifier != nil, ReactNative.isParagraph(view),
@@ -461,6 +471,13 @@ final class TreeReader {
     /// that does not fit is cut at its end with an ellipsis, as React Native cuts it unless told otherwise.
     /// A view inside the text keeps its room among the letters, and is read as one of the paragraph's
     /// subviews (rule 10).
+    /// True for a text whose lines are lower than its letters, such as a large text on a small line
+    /// height: its letters reach above its first line and below its last.
+    static func lettersLeaveLines(_ text: Node) -> Bool {
+        guard let lineHeight = text.style.lineHeight, lineHeight > 0, let size = text.style.fontSize else { return false }
+        return lineHeight < size
+    }
+
     private func paragraphText(_ string: NSAttributedString, of paragraph: UIView, in textView: UIView, node: Node, context: Context) -> Node {
         let box = ReactNative.drawingFrame(of: textView) ?? CGRect(origin: .zero, size: textView.bounds.size)
         node.type = .text
@@ -473,10 +490,27 @@ final class TreeReader {
             node.otherIdentifier = otherIdentifier
         }
         let traits = context.appearance ?? textView.traitCollection
+        // What the React Native SDK read of the paragraph, where an app has it: the lines the text may
+        // take, where it is cut short, and whether it shrinks to fit.
+        let told = paragraph.drawnParagraph
+        let lineLimit = told.flatMap { $0.lineLimit > 0 ? $0.lineLimit : nil }
         traits.performAsCurrent {
-            let shown = TextReader.fill(
-                node, from: string, lineLimit: nil, rightToLeft: rightToLeft, fit: TextReader.Fit(truncation: .byTruncatingTail), cache: texts
-            )
+            var string = string
+            var fit = TextReader.Fit(truncation: told?.truncation ?? .byTruncatingTail)
+            if let told, told.shrinksToFit {
+                var largest: CGFloat = 0
+                string.enumerateAttribute(.font, in: NSRange(location: 0, length: string.length)) { value, _, _ in
+                    if let font = value as? UIFont { largest = max(largest, font.pointSize) }
+                }
+                // React Native's smallest size: the one the app set, or its scale of the largest font, and never under 4 points.
+                let leastSize = told.minimumFontSize ?? max((told.minimumFontScale ?? 0) * largest, 4)
+                if let scale = texts.fittingScale(string, size: box.size, lineLimit: lineLimit, leastSize: leastSize) {
+                    string = TextReader.scaled(string, by: scale, fontsOnly: true, leastSize: leastSize)
+                    // A text that fits by shrinking is shown whole.
+                    if scale * largest > leastSize + 0.01 { fit.cut = false }
+                }
+            }
+            let shown = TextReader.fill(node, from: string, lineLimit: lineLimit, rightToLeft: rightToLeft, fit: fit, cache: texts)
             if let shown { node.inline = ReactNative.inlineRoom(in: shown) }
         }
         return node
@@ -697,11 +731,21 @@ final class TreeReader {
         var nodes: [Node] = []
         let bounds = view.bounds.origin
         let traits = context.appearance ?? view.traitCollection
+        // React Native adds a layer for each box shadow, the last of the list first.
+        var shadowLayers = 0
         for sublayer in TreeReader.drawOrder(sublayers) {
             let origin = TreeReader.origin(of: sublayer, in: bounds)
             if let sub = sublayer.delegate as? UIView, sub.layer === sublayer {
                 guard sub.superview === view, let node = try self.view(sub, at: origin, context: context) else { continue }
                 TreeReader.append(node, to: &nodes)
+            } else if ReactNative.isBoxShadowLayer(sublayer, of: view), let box = view.drawnBox {
+                // The box the React Native SDK gave says what shadow this layer draws (feature spec 010, rule 25).
+                let index = box.shadows.count - 1 - shadowLayers
+                shadowLayers += 1
+                if index >= 0, let shadow = shadow(box.shadows[index], of: box, layer: sublayer, view: view, traits: traits) {
+                    nodes.append(shadow)
+                }
+                continue
             } else if ReactNative.isDrawnByBox(sublayer, of: view) {
                 // The box the React Native SDK gave says what these layers draw (feature spec 010, rule 20).
                 if sublayer.zPosition == ReactNativeNames.outlineLayerZ, let box = view.drawnBox,
@@ -1453,6 +1497,8 @@ final class TreeReader {
         if let color = box.backgroundColor, let hex = Colors.hex(color, in: traits), Colors.alpha(of: hex) > 0 {
             node.style.backgroundColor = hex
         }
+        // A gradient over the color, read as any gradient layer is.
+        if let gradient = box.backgroundGradient { self.gradient(of: gradient, into: node, traits: traits) }
         if box.cornerRadii.count == 4 {
             let radii = box.cornerRadii.map { $0.isFinite && $0 > 0 ? min($0, largest) : 0 }
             if radii.contains(where: { $0 > 0 }) { node.style.borderRadius = Set(radii).count == 1 ? [radii[0]] : radii }
@@ -1544,6 +1590,35 @@ final class TreeReader {
     }
 
     /// A view's outline, as a box around it that holds only a border (feature spec 010, rule 20).
+    /// One box shadow of a React Native view (feature spec 010, rule 25): a box as large as the view
+    /// with the shadow, and nothing else. A shadow that is larger than the box all around is a box
+    /// that much larger with a border as wide in the shadow's color, and any blur outside it. A shadow
+    /// drawn inside the box is not recorded: the format has none.
+    private func shadow(_ shadow: DrawnShadow, of box: DrawnBox, layer: CALayer, view: UIView, traits: UITraitCollection) -> Node? {
+        guard !shadow.inset, let color = shadow.color, let hex = Colors.hex(color, in: traits), Colors.alpha(of: hex) > 0,
+              [shadow.offsetX, shadow.offsetY, shadow.blur, shadow.spread].allSatisfy(\.isFinite) else { return nil }
+        let spread = max(0, shadow.spread)
+        let blur = max(0, shadow.blur)
+        var frame = CGRect(origin: .zero, size: view.bounds.size)
+        guard frame.width > 0, frame.height > 0 else { return nil }
+        let node = Node(id: ids.id(for: layer), type: .view, frame: frame)
+        if spread > 0 {
+            frame = frame.insetBy(dx: -spread, dy: -spread).offsetBy(dx: shadow.offsetX, dy: shadow.offsetY)
+            node.frame = frame
+            node.style.borderWidth = spread
+            node.style.borderColor = hex
+            if blur > 0 { node.style.shadow = Shadow(color: hex, offsetX: 0, offsetY: 0, blur: blur) }
+        } else {
+            guard blur > 0 || shadow.offsetX != 0 || shadow.offsetY != 0 else { return nil }
+            node.style.shadow = Shadow(color: hex, offsetX: shadow.offsetX, offsetY: shadow.offsetY, blur: blur)
+        }
+        if box.cornerRadii.count == 4 {
+            let radii = box.cornerRadii.map { $0.isFinite && $0 > 0 ? min($0 + spread, min(frame.width, frame.height) / 2) : 0 }
+            if radii.contains(where: { $0 > 0 }) { node.style.borderRadius = Set(radii).count == 1 ? [radii[0]] : radii }
+        }
+        return node
+    }
+
     private func outline(of box: DrawnBox, layer: CALayer, view: UIView, traits: UITraitCollection) -> Node? {
         guard box.outlineWidth > 0, box.outlineWidth.isFinite, box.outlineOffset.isFinite, let color = box.outlineColor,
               let hex = Colors.hex(color, in: traits), Colors.alpha(of: hex) > 0 else { return nil }
@@ -1608,7 +1683,7 @@ final class TreeReader {
             node.style.shadow = Shadow(color: hex, offsetX: layer.shadowOffset.width, offsetY: layer.shadowOffset.height, blur: layer.shadowRadius * 2)
         }
         // Rounded corners show only on something that is drawn or cut off.
-        if node.style.borderRadius != nil, node.style.backgroundColor == nil, node.style.borderWidth == nil, !node.style.clip {
+        if node.style.borderRadius != nil, node.style.backgroundColor == nil, node.style.backgroundGradient == nil, node.style.borderWidth == nil, !node.style.clip {
             node.style.borderRadius = nil
         }
         // A view that is turned in three dimensions, such as a row of a wheel, is recorded flat: with what

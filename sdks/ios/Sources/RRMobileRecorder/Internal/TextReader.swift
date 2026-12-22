@@ -194,13 +194,16 @@ enum TextReader {
     }
 
     /// The string as it is drawn at a scale: every font, letter spacing and line height times the scale.
-    static func scaled(_ string: NSAttributedString, by scale: CGFloat) -> NSAttributedString {
+    /// With `fontsOnly`, the letter spacing and the line heights stay as they are, and no font is
+    /// smaller than `leastSize`: as React Native shrinks a text.
+    static func scaled(_ string: NSAttributedString, by scale: CGFloat, fontsOnly: Bool = false, leastSize: CGFloat = 0) -> NSAttributedString {
         guard scale.isFinite, scale > 0, scale != 1 else { return string }
         let out = NSMutableAttributedString(attributedString: string)
         string.enumerateAttributes(in: NSRange(location: 0, length: string.length)) { attributes, range, _ in
             if let font = attributes[.font] as? UIFont {
-                out.addAttribute(.font, value: font.withSize(font.pointSize * scale), range: range)
+                out.addAttribute(.font, value: font.withSize(max(font.pointSize * scale, min(leastSize, font.pointSize))), range: range)
             }
+            guard !fontsOnly else { return }
             if let kern = attributes[.kern] as? NSNumber, kern.doubleValue != 0 {
                 out.addAttribute(.kern, value: NSNumber(value: kern.doubleValue * Double(scale)), range: range)
             }
@@ -228,6 +231,33 @@ enum TextReader {
         guard natural.isFinite, natural > width + 0.5 else { return nil }
         let scale = max(width / natural, min(max(least, 0), 1))
         return scale < 0.999 ? scale : nil
+    }
+
+    /// The scale React Native draws a text at that shrinks to fit its box (`adjustsFontSizeToFit`): the
+    /// largest at which the whole text is shown on the lines it may take, with no font under
+    /// `leastSize`. React Native does not say the scale. Nil for a text that fits as it is.
+    static func fittingScale(_ string: NSAttributedString, size: CGSize, lineLimit: Int?, leastSize: CGFloat) -> CGFloat? {
+        guard size.width > 0, size.height > 0, size.width.isFinite, size.height.isFinite, string.length > 0 else { return nil }
+        var largest: CGFloat = 0
+        string.enumerateAttribute(.font, in: NSRange(location: 0, length: string.length)) { value, _, _ in
+            if let font = value as? UIFont { largest = max(largest, font.pointSize) }
+        }
+        guard largest > 0 else { return nil }
+        func fits(_ scale: CGFloat) -> Bool {
+            let drawn = scaled(string, by: scale, fontsOnly: true, leastSize: leastSize)
+            let shown = TextReader.shown(drawn, width: size.width, height: size.height, lineLimit: lineLimit, fit: Fit(truncation: .byTruncatingTail))
+            return !shown.clipped && shown.lineBreaks != nil && shown.string.string == drawn.string
+        }
+        guard !fits(1) else { return nil }
+        var low = min(max(leastSize / largest, 1 / 128), 1)
+        guard low < 0.999, fits(low) else { return low < 0.999 ? low : nil }
+        var high: CGFloat = 1
+        // As close as React Native looks: half a hundredth.
+        while high - low > 0.005 {
+            let middle = (low + high) / 2
+            if fits(middle) { low = middle } else { high = middle }
+        }
+        return low
     }
 
     static func side(_ alignment: NSTextAlignment, rightToLeft: Bool) -> String {
@@ -295,6 +325,14 @@ enum TextReader {
     /// The underline and the line through, how they are drawn and in which color. Where both are drawn,
     /// the underline's look is recorded (specs/format/wireframes.md#for-text-and-inputs, rule 2).
     static func decorations(_ attributes: [NSAttributedString.Key: Any], font: UIFont?, into style: inout Style) {
+        // The lines React Native draws itself, which it does not give UIKit's attributes (feature spec 010, rule 24).
+        if let own = attributes[ReactNativeNames.customDecoration] as? [String: Any],
+           case let lines = (own["lines"] as? [String] ?? []).filter({ $0 == "underline" || $0 == "line-through" }), !lines.isEmpty {
+            style.textDecoration = lines.joined(separator: " ")
+            if let look = own["style"] as? String, ["dotted", "dashed", "wavy", "double"].contains(look) { style.textDecorationStyle = look }
+            if let color = own["color"] as? UIColor { style.textDecorationColor = Colors.hex(color) }
+            return
+        }
         let underline = (attributes[.underlineStyle] as? NSNumber)?.intValue ?? 0
         let strike = (attributes[.strikethroughStyle] as? NSNumber)?.intValue ?? 0
         var lines: [String] = []
@@ -474,6 +512,28 @@ enum TextReader {
         private var entries: [Key: Shown] = [:]
         private let limit = 512
 
+        private struct ScaleKey: Hashable {
+            let string: NSAttributedString
+            let width: Int
+            let height: Int
+            let lineLimit: Int?
+            let leastSize: Int
+        }
+
+        private var scales: [ScaleKey: CGFloat?] = [:]
+
+        /// `TextReader.fittingScale`, found once for a text that stays on the screen.
+        func fittingScale(_ string: NSAttributedString, size: CGSize, lineLimit: Int?, leastSize: CGFloat) -> CGFloat? {
+            guard size.width.isFinite, size.height.isFinite, leastSize.isFinite else { return nil }
+            let tenths = { (value: CGFloat) in Int((value * 10).rounded()) }
+            let key = ScaleKey(string: string, width: tenths(size.width), height: tenths(size.height), lineLimit: lineLimit, leastSize: tenths(leastSize))
+            if let found = scales[key] { return found }
+            let scale = TextReader.fittingScale(string, size: size, lineLimit: lineLimit, leastSize: leastSize)
+            if scales.count >= limit { scales.removeAll(keepingCapacity: true) }
+            scales[ScaleKey(string: NSAttributedString(attributedString: string), width: key.width, height: key.height, lineLimit: lineLimit, leastSize: key.leastSize)] = scale
+            return scale
+        }
+
         func shown(_ string: NSAttributedString, width: CGFloat, height: CGFloat, lineLimit: Int?, fit: Fit) -> Shown {
             guard width.isFinite, height.isFinite else { return TextReader.shown(string, width: width, height: height, lineLimit: lineLimit, fit: fit) }
             let tenths = { (value: CGFloat) in Int((value * 10).rounded()) }
@@ -510,7 +570,9 @@ enum TextReader {
                 out.lineBreaks = []
                 return out
             }
-            if let font = string.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, height < font.lineHeight * 1.5,
+            // A line is as high as its font, or as its paragraph makes it where that is less.
+            if let font = string.attribute(.font, at: 0, effectiveRange: nil) as? UIFont,
+               height < (paragraph.flatMap { $0.maximumLineHeight > 0 ? min($0.maximumLineHeight, font.lineHeight) : nil } ?? font.lineHeight) * 1.5,
                text.rangeOfCharacter(from: .newlines).location == NSNotFound {
                 out.lineBreaks = []
                 return out

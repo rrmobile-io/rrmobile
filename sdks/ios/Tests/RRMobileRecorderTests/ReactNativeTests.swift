@@ -144,6 +144,87 @@ final class ReactNativeTests: XCTestCase {
         XCTAssertEqual(wireframe.wholeText, long)
     }
 
+    func testAParagraphIsCutAsTheReactNativeSDKSays() throws {
+        // Feature spec 010, rule 9: the ellipsis at the start, and no ellipsis for `clip`.
+        let long = "A long sentence that does not fit on one line of this narrow paragraph at all"
+        let head = paragraph(string(long), frame: CGRect(x: 0, y: 0, width: 120, height: 21))
+        head.rrDrawnParagraph(DrawnParagraph(lineLimit: 1, truncation: .byTruncatingHead, shrinksToFit: false, minimumFontSize: nil, minimumFontScale: nil))
+        var wireframe = try XCTUnwrap(all(try read(head)).first { $0.type == .text })
+        XCTAssertTrue(wireframe.text?.hasPrefix(TextReader.ellipsis) == true, "cut at its start")
+        XCTAssertTrue(wireframe.text?.hasSuffix("at all") == true)
+
+        let clipped = paragraph(string(long), frame: CGRect(x: 0, y: 0, width: 120, height: 21))
+        clipped.rrDrawnParagraph(DrawnParagraph(lineLimit: 1, truncation: .byClipping, shrinksToFit: false, minimumFontSize: nil, minimumFontScale: nil))
+        wireframe = try XCTUnwrap(all(try read(clipped)).first { $0.type == .text })
+        XCTAssertFalse(wireframe.text?.contains(TextReader.ellipsis) == true)
+        XCTAssertTrue(wireframe.style.clip, "cut at the edge of its box")
+    }
+
+    func testAParagraphThatShrinksToFitIsDrawnSmaller() throws {
+        // Feature spec 010, rule 9: `adjustsFontSizeToFit`.
+        let long = "A sentence that is a little too long"
+        let natural = (long as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 17)]).width
+        let view = paragraph(string(long), frame: CGRect(x: 0, y: 0, width: natural * 0.8, height: 21))
+        view.rrDrawnParagraph(DrawnParagraph(lineLimit: 1, truncation: .byTruncatingTail, shrinksToFit: true, minimumFontSize: nil, minimumFontScale: 0.5))
+        let wireframe = try XCTUnwrap(all(try read(view)).first { $0.type == .text })
+        XCTAssertEqual(wireframe.text, long, "shown whole")
+        // The system font is set a little wider at a smaller size, so the size is under 0.8 of 17.
+        XCTAssertEqual(try XCTUnwrap(wireframe.style.fontSize), 17 * 0.8, accuracy: 1)
+
+        // It stops at the smallest size, and is cut there.
+        let least = paragraph(string(long), frame: CGRect(x: 0, y: 0, width: natural * 0.4, height: 21))
+        least.rrDrawnParagraph(DrawnParagraph(lineLimit: 1, truncation: .byTruncatingTail, shrinksToFit: true, minimumFontSize: nil, minimumFontScale: 0.5))
+        let cut = try XCTUnwrap(all(try read(least)).first { $0.type == .text })
+        XCTAssertEqual(try XCTUnwrap(cut.style.fontSize), 8.5, accuracy: 0.1)
+        XCTAssertTrue(cut.text?.hasSuffix(TextReader.ellipsis) == true)
+    }
+
+    func testAParagraphThatShrinksOntoTwoLinesKeepsItsLines() throws {
+        // Feature spec 010, rule 9: a large text on a small line height, shrunk to fit two lines.
+        let lines = NSMutableParagraphStyle()
+        lines.minimumLineHeight = 20
+        lines.maximumLineHeight = 20
+        let text = NSAttributedString(string: "Free delivery over 80", attributes: [
+            .font: UIFont.systemFont(ofSize: 40), .foregroundColor: UIColor.black, .paragraphStyle: lines,
+        ])
+        let view = paragraph(text, frame: CGRect(x: 0, y: 0, width: 198, height: 40.33))
+        view.clipsToBounds = true
+        view.rrDrawnParagraph(DrawnParagraph(lineLimit: 2, truncation: .byTruncatingTail, shrinksToFit: true, minimumFontSize: nil, minimumFontScale: nil))
+        let node = try read(view)
+        let wireframe = try XCTUnwrap(all(node).first { $0.type == .text })
+        XCTAssertEqual(wireframe.text, "Free delivery over 80")
+        XCTAssertEqual(wireframe.lineBreaks, [14], "two lines, as it was laid out")
+        XCTAssertLessThan(try XCTUnwrap(wireframe.style.fontSize), 40)
+        // Its letters are taller than its lines, and the paragraph cuts them off at its box.
+        XCTAssertTrue(node.style.clip || wireframe.style.clip)
+    }
+
+    func testAParagraphThatClipsIsCutOnlyWhenItsTextIs() throws {
+        // Feature spec 010, rule 9: a text that fits is not cut at its paragraph's box.
+        let fits = paragraph(string("Hello"))
+        fits.clipsToBounds = true
+        XCTAssertFalse(try read(fits).style.clip)
+        let long = "A long sentence that does not fit on one line of this narrow paragraph at all"
+        let cut = paragraph(string(long), frame: CGRect(x: 0, y: 0, width: 120, height: 21))
+        cut.clipsToBounds = true
+        XCTAssertTrue(try read(cut).style.clip)
+    }
+
+    func testTheLinesReactNativeDrawsItselfAreTheTextsDecoration() throws {
+        // Feature spec 010, rule 24: a dotted, dashed or wavy line is an attribute of React Native's own.
+        let text = NSMutableAttributedString(attributedString: string("Plain "))
+        text.append(NSAttributedString(string: "dotted", attributes: [
+            .font: UIFont.systemFont(ofSize: 17), .foregroundColor: UIColor.black,
+            NSAttributedString.Key("RCTCustomDecoration"): ["lines": ["underline"], "style": "dotted", "color": UIColor.red] as [String: Any],
+        ]))
+        let wireframe = try XCTUnwrap(all(try read(paragraph(text))).first { $0.type == .text })
+        let span = try XCTUnwrap(wireframe.spans?.first)
+        XCTAssertEqual(span.start, 6)
+        XCTAssertEqual(span.style.textDecoration, "underline")
+        XCTAssertEqual(span.style.textDecorationStyle, "dotted")
+        XCTAssertEqual(span.style.textDecorationColor, "#ff0000")
+    }
+
     func testAViewInsideATextKeepsItsRoomAndIsReadAsAChild() throws {
         // Feature spec 010, rule 10.
         let text = NSMutableAttributedString(attributedString: string("Tap "))
@@ -363,6 +444,86 @@ final class ReactNativeTests: XCTestCase {
         XCTAssertEqual(ring.style.borderWidth, 2)
         XCTAssertEqual(ring.style.borderRadius, [16])
         XCTAssertFalse(all(node).contains { $0.type == .image }, "the outline's picture is no image")
+    }
+
+    func testBoxShadowsAreBoxesWithAShadowOrARing() throws {
+        // Feature spec 010, rule 25. React Native adds a layer for each shadow, the last of the list first.
+        let view = RNViewStandIn(frame: CGRect(x: 0, y: 0, width: 100, height: 50))
+        for _ in 0..<3 {
+            let layer = CALayer()
+            layer.frame = view.bounds
+            layer.shadowOpacity = 1
+            layer.shadowPath = CGPath(rect: view.bounds, transform: nil)
+            layer.mask = CAShapeLayer()
+            view.layer.addSublayer(layer)
+        }
+        view.rrDrawnBox(DrawnBox(
+            backgroundColor: .white, borderWidths: [0, 0, 0, 0], borderColors: [nil, nil, nil, nil], cornerRadii: [10, 10, 10, 10],
+            outlineWidth: 0, outlineColor: nil, outlineOffset: 0,
+            shadows: [
+                DrawnShadow(color: .black, offsetX: 0, offsetY: 4, blur: 8, spread: 0, inset: false),
+                DrawnShadow(color: .red, offsetX: 0, offsetY: 0, blur: 0, spread: 6, inset: false),
+                DrawnShadow(color: .black, offsetX: 0, offsetY: 4, blur: 10, spread: 0, inset: true),
+            ]
+        ))
+        let node = try read(view)
+        XCTAssertEqual(node.children.count, 2, "the shadow inside the box is not recorded")
+        let ring = try XCTUnwrap(node.children.first)
+        XCTAssertEqual(ring.frame, CGRect(x: -6, y: -6, width: 112, height: 62))
+        XCTAssertEqual(ring.style.borderWidth, 6)
+        XCTAssertEqual(ring.style.borderColor, "#ff0000")
+        XCTAssertEqual(ring.style.borderRadius, [16])
+        XCTAssertNil(ring.style.shadow)
+        let soft = try XCTUnwrap(node.children.last)
+        XCTAssertEqual(soft.frame, CGRect(x: 0, y: 0, width: 100, height: 50))
+        XCTAssertEqual(soft.style.shadow, Shadow(color: "#000000", offsetX: 0, offsetY: 4, blur: 8))
+        XCTAssertEqual(soft.style.borderRadius, [10])
+        XCTAssertNil(soft.style.backgroundColor)
+    }
+
+    func testAGradientTheBoxSaysFillsTheView() throws {
+        // Feature spec 010, rule 20: React Native's own gradient layers are not read, the box is.
+        let view = RNViewStandIn(frame: CGRect(x: 0, y: 0, width: 64, height: 64))
+        let own = CAGradientLayer()
+        own.frame = view.bounds
+        own.zPosition = -1024
+        own.colors = [UIColor.green.cgColor, UIColor.yellow.cgColor]
+        view.layer.addSublayer(own)
+        let told = CAGradientLayer()
+        told.frame = view.bounds
+        told.colors = [UIColor.red.cgColor, UIColor.blue.cgColor]
+        told.startPoint = CGPoint(x: 0, y: 0)
+        told.endPoint = CGPoint(x: 1, y: 1)
+        view.rrDrawnBox(DrawnBox(
+            backgroundColor: nil, borderWidths: [0, 0, 0, 0], borderColors: [nil, nil, nil, nil], cornerRadii: [12, 12, 12, 12],
+            outlineWidth: 0, outlineColor: nil, outlineOffset: 0, backgroundGradient: told
+        ))
+        let node = try read(view)
+        let gradient = try XCTUnwrap(node.style.backgroundGradient)
+        XCTAssertEqual(gradient.stops.map(\.color), ["#ff0000", "#0000ff"])
+        XCTAssertEqual(gradient.to, CGPoint(x: 1, y: 1))
+        XCTAssertEqual(node.style.borderRadius, [12])
+        XCTAssertTrue(node.children.isEmpty, "React Native's own layer is not read again")
+    }
+
+    func testAViewWithOneSideThatIsTurnedAwayIsNotRecorded() throws {
+        // Feature spec 010, rule 26: `backfaceVisibility: 'hidden'` and a half turn.
+        let parent = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let front = RNViewStandIn(frame: parent.bounds)
+        front.backgroundColor = .black
+        let back = RNViewStandIn(frame: parent.bounds)
+        back.backgroundColor = .red
+        back.layer.isDoubleSided = false
+        back.layer.transform = CATransform3DMakeRotation(.pi, 0, 1, 0)
+        parent.addSubview(front)
+        parent.addSubview(back)
+        XCTAssertFalse(all(try read(parent)).contains { $0.style.backgroundColor == "#ff0000" })
+        // Turned to the front again, or with two sides, it shows.
+        back.layer.transform = CATransform3DIdentity
+        XCTAssertTrue(all(try read(parent)).contains { $0.style.backgroundColor == "#ff0000" })
+        back.layer.transform = CATransform3DMakeRotation(.pi, 0, 1, 0)
+        back.layer.isDoubleSided = true
+        XCTAssertTrue(all(try read(parent)).contains { $0.style.backgroundColor == "#ff0000" })
     }
 
     func testABorderWhoseSidesDifferIsADrawingOfItsSides() throws {

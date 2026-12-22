@@ -22,6 +22,11 @@ public struct DrawnBox: @unchecked Sendable, Equatable {
     public var outlineWidth: CGFloat
     public var outlineColor: UIColor?
     public var outlineOffset: CGFloat
+    /// The shadows of the box, the one drawn over the others first, as CSS lists a `box-shadow`.
+    public var shadows: [DrawnShadow]
+    /// A gradient that fills the box over its background color, as a gradient layer has it: its
+    /// colors, where each one is, and where it starts and ends. Nil when there is none.
+    public var backgroundGradient: CAGradientLayer?
 
     public init(
         backgroundColor: UIColor?,
@@ -30,7 +35,9 @@ public struct DrawnBox: @unchecked Sendable, Equatable {
         cornerRadii: [CGFloat],
         outlineWidth: CGFloat,
         outlineColor: UIColor?,
-        outlineOffset: CGFloat
+        outlineOffset: CGFloat,
+        shadows: [DrawnShadow] = [],
+        backgroundGradient: CAGradientLayer? = nil
     ) {
         self.backgroundColor = backgroundColor
         self.borderWidths = borderWidths
@@ -39,6 +46,30 @@ public struct DrawnBox: @unchecked Sendable, Equatable {
         self.outlineWidth = outlineWidth
         self.outlineColor = outlineColor
         self.outlineOffset = outlineOffset
+        self.shadows = shadows
+        self.backgroundGradient = backgroundGradient
+    }
+}
+
+/// One shadow of a `DrawnBox`, as CSS has a `box-shadow`: moved right and down, blurred by `blur`,
+/// the blur radius of CSS, and `spread` points larger than the box all around. An `inset` one is
+/// drawn inside the box.
+@_spi(ReactNative)
+public struct DrawnShadow: @unchecked Sendable, Equatable {
+    public var color: UIColor?
+    public var offsetX: CGFloat
+    public var offsetY: CGFloat
+    public var blur: CGFloat
+    public var spread: CGFloat
+    public var inset: Bool
+
+    public init(color: UIColor?, offsetX: CGFloat, offsetY: CGFloat, blur: CGFloat, spread: CGFloat, inset: Bool) {
+        self.color = color
+        self.offsetX = offsetX
+        self.offsetY = offsetY
+        self.blur = blur
+        self.spread = spread
+        self.inset = inset
     }
 }
 
@@ -54,6 +85,7 @@ public extension UIView {
 
 private enum DrawnBoxKey {
     nonisolated(unsafe) static var key: UInt8 = 0
+    nonisolated(unsafe) static var paragraph: UInt8 = 0
 }
 
 private final class DrawnBoxHolder: NSObject {
@@ -65,5 +97,54 @@ extension UIView {
     /// What the view said it draws itself, or nil.
     var drawnBox: DrawnBox? {
         (objc_getAssociatedObject(self, &DrawnBoxKey.key) as? DrawnBoxHolder)?.box
+    }
+}
+
+/// How a view that draws a text itself lays it out, where the text's own attributes do not say: the
+/// React Native SDK reads it from a `<Text>`'s props and gives it to the paragraph's view (feature
+/// spec 010, rule 9).
+///
+/// A system programming interface for the React Native SDK, as `DrawnBox` is.
+@_spi(ReactNative)
+public struct DrawnParagraph: Sendable, Equatable {
+    /// The most lines the text may take. 0 for as many as it has.
+    public var lineLimit: Int
+    /// How a text that does not fit is cut: at its end, its start or its middle with an ellipsis, or
+    /// by clipping, with none.
+    public var truncation: NSLineBreakMode
+    /// The text is drawn smaller until it fits its box.
+    public var shrinksToFit: Bool
+    /// The smallest font size a text that shrinks is drawn at, or the smallest part of its largest
+    /// font's size, where the app set one. With neither, React Native stops at 4 points.
+    public var minimumFontSize: CGFloat?
+    public var minimumFontScale: CGFloat?
+
+    public init(lineLimit: Int, truncation: NSLineBreakMode, shrinksToFit: Bool, minimumFontSize: CGFloat?, minimumFontScale: CGFloat?) {
+        self.lineLimit = lineLimit
+        self.truncation = truncation
+        self.shrinksToFit = shrinksToFit
+        self.minimumFontSize = minimumFontSize
+        self.minimumFontScale = minimumFontScale
+    }
+}
+
+@_spi(ReactNative)
+public extension UIView {
+    /// Says how the view lays out the text it draws. Nil takes it off. Main thread only.
+    @MainActor
+    func rrDrawnParagraph(_ paragraph: DrawnParagraph?) {
+        objc_setAssociatedObject(self, &DrawnBoxKey.paragraph, paragraph.map(DrawnParagraphHolder.init), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+    }
+}
+
+private final class DrawnParagraphHolder: NSObject {
+    let paragraph: DrawnParagraph
+    init(_ paragraph: DrawnParagraph) { self.paragraph = paragraph }
+}
+
+extension UIView {
+    /// How the view said it lays out its text, or nil.
+    var drawnParagraph: DrawnParagraph? {
+        (objc_getAssociatedObject(self, &DrawnBoxKey.paragraph) as? DrawnParagraphHolder)?.paragraph
     }
 }

@@ -2,14 +2,16 @@
 // iOS SDK (feature spec 010, rule 20).
 //
 // React Native draws a border that is not plain, a border with rounded corners, and an outline as
-// pictures in layers of its own, and moves the background into a layer of its own shaped like the
-// view. The iOS SDK reads none of them. Each time React Native draws a view's layers again, in
-// `invalidateLayer`, this reads the view's background, border, corners and outline from its props and
+// pictures in layers of its own, moves the background into a layer of its own shaped like the
+// view, and draws each box shadow in a layer of its own. The iOS SDK reads none of them. Each time React Native draws a view's layers again, in
+// `invalidateLayer`, this reads the view's background, border, corners, outline and box shadows from its props and
 // gives them to the view through the iOS SDK's `DrawnBox`.
 
 #import <objc/runtime.h>
 
 #import <React/RCTConversions.h>
+#import <React/RCTLinearGradient.h>
+#import <React/RCTRadialGradient.h>
 #import <React/RCTViewComponentView.h>
 
 #import "RRMobileRNSwift.h"
@@ -48,7 +50,32 @@ using namespace facebook::react;
   ];
   const bool rounded = radii.topLeft.horizontal > 0 || radii.topRight.horizontal > 0 ||
       radii.bottomRight.horizontal > 0 || radii.bottomLeft.horizontal > 0;
-  if (!bordered && !rounded && props.outlineWidth == 0) {
+  // The box shadows, the one drawn over the others first: color, right, down, blur, spread, inset.
+  NSMutableArray<NSArray *> *shadows = [NSMutableArray new];
+  for (const auto &shadow : props.boxShadow) {
+    [shadows addObject:@[
+      color(shadow.color), @(shadow.offsetX), @(shadow.offsetY), @(shadow.blurRadius), @(shadow.spreadDistance),
+      @(shadow.inset)
+    ]];
+  }
+  // One gradient that fills the box, as React Native's own gradient layer has it. A background with
+  // several pictures, or one with a size, a place or a repeat of its own, is left to its layers.
+  CAGradientLayer *gradient = nil;
+  if (props.backgroundImage.size() == 1 && props.backgroundSize.empty() && props.backgroundPosition.empty() &&
+      props.backgroundRepeat.empty() && self.bounds.size.width > 0 && self.bounds.size.height > 0) {
+    const auto &image = props.backgroundImage.front();
+    CALayer *made = nil;
+    if (std::holds_alternative<LinearGradient>(image)) {
+      made = [RCTLinearGradient gradientLayerWithSize:self.bounds.size gradient:std::get<LinearGradient>(image)];
+    } else if (std::holds_alternative<RadialGradient>(image)) {
+      made = [RCTRadialGradient gradientLayerWithSize:self.bounds.size gradient:std::get<RadialGradient>(image)];
+    }
+    if ([made isKindOfClass:[CAGradientLayer class]]) {
+      gradient = (CAGradientLayer *)made;
+      gradient.frame = self.bounds;
+    }
+  }
+  if (!bordered && !rounded && props.outlineWidth == 0 && shadows.count == 0 && gradient == nil) {
     // Nothing React Native draws apart: the view's own layer says it all.
     [RRMobileRNRecorderBridge clearDrawnBoxOn:self];
     return;
@@ -60,7 +87,9 @@ using namespace facebook::react;
                                     radii:corners
                              outlineWidth:(CGFloat)props.outlineWidth
                              outlineColor:RCTUIColorFromSharedColor(props.outlineColor)
-                            outlineOffset:(CGFloat)props.outlineOffset];
+                            outlineOffset:(CGFloat)props.outlineOffset
+                                  shadows:shadows
+                                 gradient:gradient];
 }
 
 @end

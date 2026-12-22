@@ -433,7 +433,11 @@ async function replayShot(chrome, args, recording, widthPx, file) {
     const style = `${readFileSync(join(PLAYER, 'style.css'), 'utf8')}
       body { margin: 0 }
       .rr-player { box-shadow: none !important; border-radius: 0 !important }
-      .replayer-mouse, .replayer-mouse-tail { display: none !important }`
+      .replayer-mouse, .replayer-mouse-tail { display: none !important }
+      /* The player centers its frame with a transform. An Android screen is a fraction of a point
+         wide, such as 411.4, so the frame would land a fraction of a pixel off, and Chrome would
+         draw every edge soft: a box that another one covers exactly would show at its edges. */
+      .replayer-wrapper { left: 0 !important; top: 0 !important; transform: none !important }`
     const state = await page.evaluate(`(async () => {
       const style = document.createElement('style')
       style.textContent = ${JSON.stringify(style)}

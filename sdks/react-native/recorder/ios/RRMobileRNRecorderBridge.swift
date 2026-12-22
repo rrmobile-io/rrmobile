@@ -179,7 +179,10 @@ public final class RRMobileRNRecorderBridge: NSObject {
     /// left, top right, bottom right and bottom left corners; `borderWidths` and `borderColors` the top,
     /// right, bottom and left sides, with `NSNull` for a side with no color. A width of 0 is no border
     /// or no outline.
-    @objc(setDrawnBoxOn:background:borderWidths:borderColors:radii:outlineWidth:outlineColor:outlineOffset:)
+    /// Each of `shadows` is one box shadow, the one drawn over the others first: its color or `NSNull`,
+    /// how far right and down it is moved, its blur, its spread, and whether it is drawn inside the box.
+    /// `gradient` is the one gradient that fills the box, or nil.
+    @objc(setDrawnBoxOn:background:borderWidths:borderColors:radii:outlineWidth:outlineColor:outlineOffset:shadows:gradient:)
     public static func setDrawnBox(
         on view: UIView,
         background: UIColor?,
@@ -188,8 +191,18 @@ public final class RRMobileRNRecorderBridge: NSObject {
         radii: [NSNumber],
         outlineWidth: CGFloat,
         outlineColor: UIColor?,
-        outlineOffset: CGFloat
+        outlineOffset: CGFloat,
+        shadows: [[Any]],
+        gradient: CAGradientLayer?
     ) {
+        let number = { (value: Any) in CGFloat((value as? NSNumber)?.doubleValue ?? 0) }
+        let drawn = shadows.compactMap { shadow -> DrawnShadow? in
+            guard shadow.count == 6 else { return nil }
+            return DrawnShadow(
+                color: shadow[0] as? UIColor, offsetX: number(shadow[1]), offsetY: number(shadow[2]), blur: number(shadow[3]),
+                spread: number(shadow[4]), inset: (shadow[5] as? NSNumber)?.boolValue ?? false
+            )
+        }
         view.rrDrawnBox(DrawnBox(
             backgroundColor: background,
             borderWidths: borderWidths.map { CGFloat($0.doubleValue) },
@@ -197,7 +210,9 @@ public final class RRMobileRNRecorderBridge: NSObject {
             cornerRadii: radii.map { CGFloat($0.doubleValue) },
             outlineWidth: outlineWidth,
             outlineColor: outlineColor,
-            outlineOffset: outlineOffset
+            outlineOffset: outlineOffset,
+            shadows: drawn,
+            backgroundGradient: gradient
         ))
     }
 
@@ -205,6 +220,33 @@ public final class RRMobileRNRecorderBridge: NSObject {
     @objc(clearDrawnBoxOn:)
     public static func clearDrawnBox(on view: UIView) {
         view.rrDrawnBox(nil)
+    }
+
+    /// How a paragraph lays out its text, as React Native's props have it (feature spec 010, rule 9):
+    /// the most lines, 0 for no limit, how a text that does not fit is cut, and whether it shrinks to
+    /// fit, down to a font size or a scale. A size or scale that is no number was not set.
+    @objc(setDrawnParagraphOn:lineLimit:truncation:shrinksToFit:minimumFontSize:minimumFontScale:)
+    public static func setDrawnParagraph(
+        on view: UIView,
+        lineLimit: Int,
+        truncation: NSLineBreakMode,
+        shrinksToFit: Bool,
+        minimumFontSize: CGFloat,
+        minimumFontScale: CGFloat
+    ) {
+        view.rrDrawnParagraph(DrawnParagraph(
+            lineLimit: max(0, lineLimit),
+            truncation: truncation,
+            shrinksToFit: shrinksToFit,
+            minimumFontSize: minimumFontSize.isFinite && minimumFontSize > 0 ? minimumFontSize : nil,
+            minimumFontScale: minimumFontScale.isFinite && minimumFontScale > 0 ? minimumFontScale : nil
+        ))
+    }
+
+    /// Takes it off: the paragraph is laid out as the iOS SDK does with nothing told.
+    @objc(clearDrawnParagraphOn:)
+    public static func clearDrawnParagraph(on view: UIView) {
+        view.rrDrawnParagraph(nil)
     }
 
     /// `text` when it is an http or https address with a host, otherwise `nil`.

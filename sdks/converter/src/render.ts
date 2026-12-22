@@ -96,14 +96,17 @@ const VERTICAL_ALIGN: Record<string, string> = {
   textCenter: 'middle',
 }
 
+/** An inline box, and whether the device kept its line at the text's line height whatever the box's height. */
+type PlacedBox = { box: InlineBox; lineKept: boolean }
+
 /** The inline boxes that stand on a U+FFFC character of the text, by offset. */
-function validInline(value: unknown, text: string): Map<number, InlineBox> {
-  const boxes = new Map<number, InlineBox>()
+function validInline(value: unknown, text: string, lineKept: boolean): Map<number, PlacedBox> {
+  const boxes = new Map<number, PlacedBox>()
   if (!Array.isArray(value)) return boxes
   for (const box of value as Partial<InlineBox>[]) {
     if (!box || !Number.isInteger(box.offset) || !isNumber(box.width) || !isNumber(box.height)) continue
     if (text[box.offset as number] !== OBJECT) continue
-    boxes.set(box.offset as number, box as InlineBox)
+    boxes.set(box.offset as number, { box: box as InlineBox, lineKept })
   }
   return boxes
 }
@@ -123,10 +126,21 @@ function tree(wireframe: unknown, parentBorderWidth: number, fonts: FontTable): 
   return { kind: 'element', tagName: rendered.tagName, attributes: rendered.attributes, children }
 }
 
-/** An inline box: room among the letters, with what it holds placed in it. */
-function inlineBox(box: InlineBox, fonts: FontTable): InnerSpec {
-  const align = typeof box.verticalAlign === 'string' ? VERTICAL_ALIGN[box.verticalAlign] : undefined
-  const declarations = ['display: inline-block', 'position: relative', `width: ${num(box.width)}px`, `height: ${num(box.height)}px`, `vertical-align: ${align ?? 'baseline'}`]
+/**
+ * An inline box: room among the letters, with what it holds placed in it.
+ *
+ * A browser makes a line taller for a box that does not fit in it. Where the device kept the
+ * line at its height, the box takes no height in the line: a margin as large as the box, taken
+ * off on the side the box grows to, leaves the box where it is and the line as high as it was
+ * (specs/format/rrweb-mapping.md#text).
+ */
+function inlineBox({ box, lineKept }: PlacedBox, fonts: FontTable): InnerSpec {
+  const align = (typeof box.verticalAlign === 'string' ? VERTICAL_ALIGN[box.verticalAlign] : undefined) ?? 'baseline'
+  const declarations = ['display: inline-block', 'position: relative', `width: ${num(box.width)}px`, `height: ${num(box.height)}px`, `vertical-align: ${align}`]
+  if (lineKept && box.height > 0) {
+    if (align === 'middle') declarations.push(`margin-top: ${num(-box.height / 2)}px`, `margin-bottom: ${num(-box.height / 2)}px`)
+    else declarations.push(`${align === 'top' || align === 'text-top' ? 'margin-bottom' : 'margin-top'}: ${num(-box.height)}px`)
+  }
   const children: InnerSpec[] = []
   for (const child of Array.isArray(box.children) ? box.children : []) {
     const built = tree(child, 0, fonts)
@@ -147,10 +161,27 @@ const OWN_LINE_HEIGHT = 1.2
  */
 function isOneLine(wireframe: Wireframe): boolean {
   if (!isNumber(wireframe.height)) return false
-  const style = wireframe.style
+  return wireframe.height < lineOf(wireframe.style) * 1.5
+}
+
+/** How high a line of a text is: its `lineHeight`, or 1.2 times its font size. */
+function lineOf(style: WireframeStyle | undefined): number {
   const fontSize = isNumber(style?.fontSize) && style.fontSize > 0 ? style.fontSize : DEFAULT_FONT_SIZE
-  const line = isNumber(style?.lineHeight) && style.lineHeight > 0 ? style.lineHeight : fontSize * OWN_LINE_HEIGHT
-  return wireframe.height < line * 1.5
+  return isNumber(style?.lineHeight) && style.lineHeight > 0 ? style.lineHeight : fontSize * OWN_LINE_HEIGHT
+}
+
+/**
+ * Whether the device kept every line of a text at the text's line height: its lines are known,
+ * and its box is no higher than that many lines. A box that is higher has lines the device made
+ * taller, or space between its paragraphs. A tenth of a line is allowed for a device that
+ * rounds the height of a text up. The box of a text with `clip` does not say how high its lines
+ * are: the device may have made a line taller and cut it off.
+ */
+function keepsItsLines(wireframe: Wireframe, text: string, breaks: number[]): boolean {
+  if (!Array.isArray(wireframe.lineBreaks) || !isNumber(wireframe.height) || wireframe.style?.clip === true) return false
+  const starts = new Set<number>([0, ...breaks])
+  for (let offset = 1; offset < text.length; offset++) if (text[offset - 1] === '\n') starts.add(offset)
+  return wireframe.height <= (starts.size + 0.1) * lineOf(wireframe.style)
 }
 
 /**
@@ -189,7 +220,7 @@ function textInner(wireframe: Wireframe, fonts: FontTable): { inner: InnerSpec[]
   // shift wins, as a later span does.
   const shift = baselineShiftOf(wireframe.style)
   const spans = [...(shift ? [{ start: 0, end: text.length, style: { baselineShift: shift } }] : []), ...validSpans(wireframe.spans, text.length)]
-  const boxes = validInline(wireframe.inline, text)
+  const boxes = validInline(wireframe.inline, text, keepsItsLines(wireframe, text, breaks))
   const linesGrow = wireframe.shiftGrowsLines === true
   const justified = linesKnown && breaks.length > 0 && wireframe.style?.textAlign === 'justify'
   const pieces = (from: number, to: number) =>
@@ -219,7 +250,7 @@ function justifiedLines(
   to: number,
   breaks: number[],
   spans: TextSpan[],
-  boxes: Map<number, InlineBox>,
+  boxes: Map<number, PlacedBox>,
   fonts: FontTable,
   linesGrow: boolean,
 ): InnerSpec[] {
@@ -249,7 +280,7 @@ function textPieces(
   to: number,
   breaks: number[],
   spans: TextSpan[],
-  boxes: Map<number, InlineBox>,
+  boxes: Map<number, PlacedBox>,
   fonts: FontTable,
   linesGrow: boolean,
 ): InnerSpec[] {
