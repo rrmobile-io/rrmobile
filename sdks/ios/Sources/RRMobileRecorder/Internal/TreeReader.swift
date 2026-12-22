@@ -278,7 +278,7 @@ final class TreeReader {
                     let shown = TextReader.fill(
                         node, from: string, lineLimit: label.numberOfLines == 0 ? nil : label.numberOfLines,
                         rightToLeft: rightToLeft, alignment: label.textAlignment == .natural ? nil : label.textAlignment,
-                        fit: fit, cache: texts
+                        fit: fit, cache: texts, middle: true
                     )
                     if let shown { node.inline = inlineBoxes(in: shown, context: context, traits: traits) }
                 }
@@ -392,8 +392,9 @@ final class TreeReader {
             }
             // The image URL marker of a UIKit image view goes to any picture but a small one in one color,
             // which has its pixels: a tinted picture larger than an icon has its URL (specs/feature-specs/009-uikit.md, rule 11).
-            if node.src == nil, !(template && fitsIcon(size)), let url = UIKitMarkers.imageUrl(of: imageView),
-               let address = TreeReader.networkAddress(url) {
+            // A picture of expo-image's has the address of its source (feature spec 010, rule 27).
+            if node.src == nil, !(template && fitsIcon(size)),
+               let address = UIKitMarkers.imageUrl(of: imageView).flatMap(TreeReader.networkAddress) ?? ReactNative.expoImageUrl(of: imageView) {
                 node.src = address
                 node.hasNetworkSrc = true
             }

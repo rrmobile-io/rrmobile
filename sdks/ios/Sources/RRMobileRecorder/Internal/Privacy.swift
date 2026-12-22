@@ -31,7 +31,14 @@ struct Privacy {
             return
         }
         let masks = node.maskDecision ?? (matchesKeyword(node.identifier) || matchesKeyword(node.otherIdentifier) || matchesPattern(whole ?? text))
-        guard masks else { return }
+        let glyphs = node.glyphs
+        node.glyphs = nil
+        guard masks else {
+            // The letters of an icon font are a drawing of their outlines, where the text is not masked:
+            // the replay has no such font (feature spec 009, rule 34).
+            if let glyphs { draw(glyphs, in: node) }
+            return
+        }
         let info = ViewInfo(kind: .text, inputKind: nil, isPassword: false, identifier: node.identifier)
         let masked = options.maskTextFn?(text, info) ?? Privacy.maskText(text)
         guard masked != text else { return }
@@ -44,6 +51,24 @@ struct Privacy {
         node.masked = true
         // A picture among masked letters is an empty box, as a picture in a masked view is.
         node.inline?.forEach { box in box.children.forEach { $0.src = nil } }
+    }
+
+    /// Turns a text into the image of its letters' outlines. Of the text's style only what any
+    /// wireframe has is kept.
+    private func draw(_ glyphs: Glyphs, in node: Node) {
+        var style = Style()
+        style.opacity = node.style.opacity
+        style.transform = node.style.transform
+        style.blur = node.style.blur
+        node.type = .image
+        node.frame = glyphs.frame.offsetBy(dx: node.frame.minX, dy: node.frame.minY)
+        node.style = style
+        node.text = nil
+        node.lineBreaks = nil
+        node.spans = nil
+        node.inline = nil
+        node.vector = glyphs.vector
+        node.fit = "fill"
     }
 
     /// A network picture's URL can carry a token. The app's function sees it before it is recorded

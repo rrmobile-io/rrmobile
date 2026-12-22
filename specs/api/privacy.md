@@ -117,6 +117,7 @@ An image library usually hands the view a decoded picture, not its address. An S
 3. When both give a URL, the marker wins.
 4. An image with no URL from either is recorded without one. The replay shows an empty image box.
 5. The recorder itself MUST NOT depend on an image library.
+6. In a React Native app, the Android and iOS SDKs read the URL of React Native's own `Image` and of expo-image's `Image` from their views, which they find by their class names. They depend on neither, so rule 5 holds, and the app needs no change. The marker wins over a URL read this way ([React Native](/platforms/react-native#image-urls)).
 
 ## Which control wins
 

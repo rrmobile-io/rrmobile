@@ -15,6 +15,14 @@ enum ReactNativeNames {
     static let paragraphText = "RCTParagraphTextView"
     /// The view of an `<Image>`. The picture is in a `UIImageView` inside it.
     static let image = "RCTImageComponentView"
+    /// The view of expo-image's `<Image>`, a Swift class of the module `ExpoImage`. The picture is in
+    /// a `UIImageView` inside it, and the sources the app gave it are in its property `sources`.
+    static let expoImage = "ExpoImage.ImageView"
+    /// The properties of that view the SDK reads: its sources, each with the address `uri`, and the
+    /// picture it shows while the source loads.
+    static let expoSources = "sources"
+    static let expoPlaceholder = "placeholderImage"
+    static let expoAddress = "uri"
 
     /// A paragraph's text and its attributes, an `NSAttributedString`.
     static let attributedText = "attributedText"
@@ -46,6 +54,7 @@ enum ReactNative {
         static let view = Kinds(rawValue: 1)
         static let paragraph = Kinds(rawValue: 2)
         static let paragraphText = Kinds(rawValue: 4)
+        static let expoImage = Kinds(rawValue: 8)
     }
 
     private static var kinds: [ObjectIdentifier: Kinds] = [:]
@@ -61,6 +70,7 @@ enum ReactNative {
             case ReactNativeNames.view: found.insert(.view)
             case ReactNativeNames.paragraph: found.insert(.paragraph)
             case ReactNativeNames.paragraphText: found.insert(.paragraphText)
+            case ReactNativeNames.expoImage: found.insert(.expoImage)
             default: break
             }
             current = class_getSuperclass(checked)
@@ -75,6 +85,83 @@ enum ReactNative {
     static func isParagraph(_ view: UIView) -> Bool { kinds(of: view).contains(.paragraph) }
 
     static func isParagraphText(_ view: UIView) -> Bool { kinds(of: view).contains(.paragraphText) }
+
+    // MARK: expo-image (rule 27)
+
+    /// What was read for the picture an expo-image view showed last, kept on its image view: the
+    /// sources are read again only when the view shows another picture.
+    private final class ExpoPicture {
+        weak var image: UIImage?
+        let url: String?
+        init(image: UIImage, url: String?) {
+            self.image = image
+            self.url = url
+        }
+    }
+
+    private nonisolated(unsafe) static let expoPictureKey = UnsafeRawPointer(UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1))
+
+    /// The network address of the picture `imageView` shows, when it is the image view of an
+    /// expo-image view: the first of the view's sources that is an http or https address (feature
+    /// spec 010, rule 27). `nil` for any other image view, while the view shows its placeholder, for
+    /// a picture of the app's own, and when the sources cannot be read.
+    static func expoImageUrl(of imageView: UIImageView) -> String? {
+        guard let image = imageView.image, let owner = imageView.superview, kinds(of: owner).contains(.expoImage) else { return nil }
+        if let known = objc_getAssociatedObject(imageView, expoPictureKey) as? ExpoPicture, known.image === image { return known.url }
+        let url = expoAddress(of: owner, showing: image)
+        objc_setAssociatedObject(imageView, expoPictureKey, ExpoPicture(image: image, url: url), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return url
+    }
+
+    /// expo-image's view is written in Swift, so its properties are read by their names with `Mirror`,
+    /// in the class that declares them or one it comes from.
+    private static func expoAddress(of view: UIView, showing image: UIImage) -> String? {
+        var mirror: Mirror? = Mirror(reflecting: view)
+        var levels = 0
+        while let level = mirror, levels < 4, level.subjectType != UIView.self {
+            var sources: Any?
+            var placeholder: UIImage?
+            for child in level.children {
+                if child.label == ReactNativeNames.expoSources {
+                    sources = child.value
+                } else if child.label == ReactNativeNames.expoPlaceholder {
+                    placeholder = child.value as? UIImage
+                }
+            }
+            if let sources {
+                if let placeholder, placeholder === image { return nil }
+                for source in Mirror(reflecting: unwrapped(sources)).children {
+                    if let address = expoAddress(in: source.value) { return address }
+                }
+                return nil
+            }
+            mirror = level.superclassMirror
+            levels += 1
+        }
+        return nil
+    }
+
+    /// The address of one source when it is an http or https address. The source keeps it in `uri`,
+    /// a `URL`, inside the property wrapper Expo's records are written with.
+    private static func expoAddress(in source: Any) -> String? {
+        for field in Mirror(reflecting: source).children {
+            guard field.label == ReactNativeNames.expoAddress || field.label == "_" + ReactNativeNames.expoAddress else { continue }
+            var value = unwrapped(field.value)
+            if !(value is URL), !(value is String), let wrapped = Mirror(reflecting: value).children.first(where: { $0.label == "wrappedValue" }) {
+                value = unwrapped(wrapped.value)
+            }
+            let text = (value as? URL)?.absoluteString ?? value as? String
+            return text.flatMap(TreeReader.networkAddress)
+        }
+        return nil
+    }
+
+    /// The value inside an optional, or the value itself.
+    private static func unwrapped(_ value: Any) -> Any {
+        let mirror = Mirror(reflecting: value)
+        guard mirror.displayStyle == .optional else { return value }
+        return mirror.children.first?.value ?? value
+    }
 
     /// True for a React Native view with no width or no height that does not clip and holds views:
     /// React Native lays out such a view, such as a row that `flex: 1` leaves no room, and draws what

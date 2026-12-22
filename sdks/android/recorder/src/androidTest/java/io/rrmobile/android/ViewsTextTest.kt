@@ -19,6 +19,7 @@ import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
 import android.text.style.UnderlineSpan
+import android.util.Base64
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -33,6 +34,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 /** A `TextView` as a text (feature spec 007, rules 15 to 20). */
 @RunWith(AndroidJUnit4::class)
@@ -394,5 +396,75 @@ class ViewsTextTest : ViewsRecorderTest() {
         assertEquals("#778899", hinted.style()["color"])
         assertEquals("Filled", all.tagged("filled")["text"])
         assertFalse(events[1].toJson().contains("Not shown"))
+    }
+
+    @Test
+    fun aTextInTheLettersOfAnIconFontIsADrawing() {
+        showView { context ->
+            val file = File(context.cacheDir, "rr-test-icons.ttf")
+            file.writeBytes(Base64.decode(ICON_FONT, Base64.DEFAULT))
+            val icons = Typeface.createFromFile(file)
+            fun icon(name: String, letters: CharSequence) = text(context, name, letters).also {
+                it.typeface = icons
+                it.setTextColor(Color.rgb(0x12, 0x34, 0x56))
+                it.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24f * density)
+            }
+            val two = SpannableString("\uE900\uE900")
+            two.setSpan(ForegroundColorSpan(Color.RED), 1, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            column(
+                context,
+                icon("icon", "\uE900"),
+                icon("icon_two", two),
+                icon("icon_masked", "\uE900").also { it.rrMask() },
+                // A text with any other letter stays a text, and so does one in an ordinary font.
+                icon("icon_and_word", "\uE900 Save"),
+                text(context, "word", "Save"),
+            )
+        }
+        val all = recorded("views-icon-font")
+        val icon = all.tagged("icon")
+        assertEquals("image", icon["type"])
+        assertNull(icon["text"])
+        assertNull(icon["style"])
+        // The font's one letter is a triangle, 0.8 of the font size wide and high, on the baseline.
+        val drawing = icon["vector"] as Map<*, *>
+        assertEquals(icon.float("width"), (drawing["width"] as Number).toFloat(), 0.01f)
+        assertEquals(icon.float("height"), (drawing["height"] as Number).toFloat(), 0.01f)
+        val path = paths(icon).single()
+        assertEquals("#123456", path["fill"])
+        assertNull(path["stroke"])
+        val numbers = Regex("-?[0-9.]+").findAll(path["d"] as String).map { it.value.toFloat() }.toList()
+        val across = numbers.filterIndexed { index, _ -> index % 2 == 0 }
+        val down = numbers.filterIndexed { index, _ -> index % 2 == 1 }
+        assertEquals(2.4f, across.min(), 0.3f)
+        assertEquals(21.6f, across.max(), 0.3f)
+        assertEquals(19.2f, down.max() - down.min(), 0.3f)
+
+        // Letters in two colors are two paths, each in its own color.
+        assertEquals(listOf("#123456", "#ff0000"), paths(all.tagged("icon_two")).map { it["fill"] })
+
+        // A masked text stays a text: its letters are masked like any other.
+        val masked = all.tagged("icon_masked")
+        assertEquals("text", masked["type"])
+        assertEquals(true, masked["masked"])
+        assertNull(masked["vector"])
+        assertEquals("text", all.tagged("icon_and_word")["type"])
+        assertEquals("\uE900 Save", all.tagged("icon_and_word")["text"])
+        assertEquals("text", all.tagged("word")["type"])
+    }
+
+    private companion object {
+        /** A font with one letter, U+E900: a triangle from (100, 0) to (900, 0) to (500, 800) of 1000 units. */
+        const val ICON_FONT =
+            "AAEAAAAKAIAAAwAgT1MvMkZTVx0AAACsAAAAYGNtYXAADOlTAAABDAAAADRnbHlmRR/Y8QAAAUAAAAAeaGVhZCZ1pgUAAAFgAAAANmhoZWEGpg" +
+            "MjAAABmAAAACRobXR4B9AAZAAAAbwAAAAIbG9jYQAPAAAAAAHEAAAABm1heHAABAAEAAABzAAAACBuYW1lE0MqTAAAAewAAAEOcG9zdP+4ADIA" +
+            "AAL8AAAAIAADA+gBkAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAABSUk1CAEDpAOkAAyD/OAAAAy" +
+            "AAyAAAAAEAAAAAAAADIAAAACAAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAADpAP//AADpAP//FwEAAQAAAAAAAQBkAAADhAMg" +
+            "AAIAAAEBAQBkAyD+cAAAAAADIAAAAAABAAAAAQAA/qS/wV8PPPUACwPoAAAAAOG3sQAAAAAA4bexAABkAAADhAMgAAAACAACAAAAAAAAAAEAAA" +
+            "Mg/zgAAAPoAAAAAAOEAAEAAAAAAAAAAAAAAAAAAAACA+gAAAPoAGQAAAAAAA8AAAABAAAAAgADAAEAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAA" +
+            "BgBOAAMAAQQJAAEAJgAAAAMAAQQJAAIADgAmAAMAAQQJAAMALgA0AAMAAQQJAAQAJgBiAAMAAQQJAAUAFgCIAAMAAQQJAAYAIgCeAFIAUgBNAG" +
+            "8AYgBpAGwAZQAgAFQAZQBzAHQAIABJAGMAbwBuAHMAUgBlAGcAdQBsAGEAcgBSAFIATQBvAGIAaQBsAGUAIABUAGUAcwB0ACAASQBjAG8AbgBz" +
+            "ACAAMQAuADAAUgBSAE0AbwBiAGkAbABlACAAVABlAHMAdAAgAEkAYwBvAG4AcwBWAGUAcgBzAGkAbwBuACAAMQAuADAAUgBSAE0AbwBiAGkAbA" +
+            "BlAFQAZQBzAHQASQBjAG8AbgBzAAAAAwAAAAAAAP+1ADIAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
     }
 }

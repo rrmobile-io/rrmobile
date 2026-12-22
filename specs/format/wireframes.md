@@ -251,7 +251,7 @@ A view the user types into, or a picker that shows one chosen value.
 
 #### Drawings
 
-A drawing is a picture described as paths: a vector drawing that the app describes, or what a view draws in code. Its paths are placed in the drawing's own space, which runs from `[0, 0]` at the top left to `[width, height]`.
+A drawing is a picture described as paths: a vector drawing that the app describes, what a view draws in code, or the outlines of the letters of an icon font. Its paths are placed in the drawing's own space, which runs from `[0, 0]` at the top left to `[width, height]`.
 
 | Property   | Type                     | Required | Meaning                                                     |
 | ---------- | ------------------------ | -------- | ----------------------------------------------------------- |

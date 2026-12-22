@@ -66,6 +66,12 @@ internal class Wireframe(
     /** Where a text leaves places for other views. The tree walk fills [inline] from them. */
     var slots: List<InlineSlot>? = null
 
+    /**
+     * The outlines of a text's letters, for a text written only in the letters of an icon font:
+     * unless the text is masked, it is recorded as this drawing (feature spec 007, rule 44).
+     */
+    var glyphs: Glyphs? = null
+
     /** One of [MASK_DEFAULT], [MASK_ALWAYS] and [MASK_NEVER]. */
     var mask = MASK_DEFAULT
 
@@ -112,6 +118,12 @@ internal class Wireframe(
         const val MASK_NEVER = 2
     }
 }
+
+/**
+ * The letters of an icon as a drawing: how far its box starts from the text's, [left] and [top],
+ * its size, all in points, and the [vector] of the letters' outlines in their colors.
+ */
+internal class Glyphs(val left: Float, val top: Float, val width: Float, val height: Float, val vector: Map<String, Any?>)
 
 /**
  * One wireframe as it goes into an event, as specs/format/wireframes.md defines it. Made on the

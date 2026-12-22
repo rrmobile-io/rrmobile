@@ -32,6 +32,8 @@ import com.facebook.react.views.text.internal.span.ReactStrikethroughSpan
 import com.facebook.react.views.text.internal.span.ReactUnderlineSpan
 import com.facebook.react.views.text.internal.span.TextDecorationStyle
 import com.facebook.react.views.view.ReactViewGroup
+import expo.modules.image.ExpoImageViewWrapper
+import expo.modules.image.records.SourceMap
 import io.rrmobile.android.test.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -387,6 +389,37 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
         val all = recorded("react-native-image-url")
         assertEquals("https://cdn.example.com/bag.webp", all.tagged("web")["src"])
         assertNull(all.tagged("own")["src"])
+        // The image URL marker wins (feature spec 007, rule 36).
+        assertEquals("https://cdn.example.com/bag.webp", all.tagged("marked")["src"])
+    }
+
+    @Test
+    fun anImageOfExpoImageIsRecordedByItsAddress() {
+        // Feature spec 010, rule 27: the first source of the view around it that is an http or https address.
+        fun picture(context: android.content.Context, name: String, vararg uris: String?): ExpoImageViewWrapper {
+            val wrapper = ExpoImageViewWrapper(context)
+            wrapper.sources = uris.map { SourceMap(it) }
+            wrapper.firstView.named(name)
+            wrapper.firstView.setImageDrawable(ColorDrawable(Color.GRAY))
+            wrapper.layoutParams = LinearLayout.LayoutParams(px(80f), px(60f))
+            return wrapper
+        }
+        showView { context ->
+            val web = picture(context, "web", "https://cdn.example.com/bag.webp")
+            val own = picture(context, "own", "file:///data/bag.webp")
+            val second = picture(context, "second", null, "blurhash:/abc", "https://cdn.example.com/hat.webp")
+            val placeholder = picture(context, "placeholder", "https://cdn.example.com/bag.webp")
+            placeholder.firstView.isPlaceholder = true
+            val marked = picture(context, "marked", "https://cdn.example.com/bag.webp?token=secret")
+            marked.firstView.rrImageUrl("https://cdn.example.com/bag.webp")
+            column(context, web, own, second, placeholder, marked)
+        }
+        val all = recorded("react-native-expo-image-url")
+        assertEquals("https://cdn.example.com/bag.webp", all.tagged("web")["src"])
+        assertEquals("https://cdn.example.com/hat.webp", all.tagged("second")["src"])
+        // A picture of the app's own, and a placeholder, are read as any ImageView's picture is.
+        assertFalse((all.tagged("own")["src"] as? String).orEmpty().startsWith("file"))
+        assertFalse((all.tagged("placeholder")["src"] as? String).orEmpty().startsWith("http"))
         // The image URL marker wins (feature spec 007, rule 36).
         assertEquals("https://cdn.example.com/bag.webp", all.tagged("marked")["src"])
     }

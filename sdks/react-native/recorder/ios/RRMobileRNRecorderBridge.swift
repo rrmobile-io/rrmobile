@@ -164,14 +164,32 @@ public final class RRMobileRNRecorderBridge: NSObject {
         view.rrClass = (marker?.isEmpty ?? true) ? nil : marker
     }
 
-    /// Gives the image view inside React Native's `RCTImageComponentView` the iOS SDK's image URL
-    /// marker, with the address of the image's source when it is an http or https address, so that
-    /// the picture is recorded by its URL (feature spec 010, rule 19). Any other address, such as a
-    /// file of the app's own, or `nil`, takes the marker off.
+    /// Notes the address of the source of the image view inside React Native's `RCTImageComponentView`,
+    /// when it is an http or https address, so that the picture is recorded by its URL (feature spec
+    /// 010, rule 19). Any other address, such as a file of the app's own, or `nil`, takes it off.
     @objc(setImageUrl:onImageView:)
     public static func setImageUrl(_ url: String?, on view: UIImageView) {
-        view.rrImageUrl(networkAddress(url))
+        objc_setAssociatedObject(view, sourceUrlKey, networkAddress(url), .OBJC_ASSOCIATION_COPY_NONATOMIC)
+        markImage(view)
     }
+
+    /// Notes the address `<RRImageUrl>` gives an image view inside it, when it is an http or https
+    /// address (specs/platforms/react-native.md, "Image URLs", rule 4). `nil` takes it off.
+    @objc(setMarkerImageUrl:onImageView:)
+    public static func setMarkerImageUrl(_ url: String?, on view: UIImageView) {
+        objc_setAssociatedObject(view, markerUrlKey, networkAddress(url), .OBJC_ASSOCIATION_COPY_NONATOMIC)
+        markImage(view)
+    }
+
+    /// Gives `view` the iOS SDK's image URL marker: the address of `<RRImageUrl>` when there is one,
+    /// and the address of React Native's own source otherwise.
+    private static func markImage(_ view: UIImageView) {
+        let marker = objc_getAssociatedObject(view, markerUrlKey) as? String
+        view.rrImageUrl(marker ?? objc_getAssociatedObject(view, sourceUrlKey) as? String)
+    }
+
+    private nonisolated(unsafe) static let sourceUrlKey = UnsafeRawPointer(UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1))
+    private nonisolated(unsafe) static let markerUrlKey = UnsafeRawPointer(UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1))
 
     /// Tells the iOS SDK what a React Native view draws in place of its layer's background, border and
     /// corners: React Native draws a border that is not plain, a border with rounded corners and an

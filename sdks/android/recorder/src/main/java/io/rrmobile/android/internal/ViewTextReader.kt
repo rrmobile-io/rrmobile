@@ -2,6 +2,7 @@ package io.rrmobile.android.internal
 
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Typeface
 import android.os.Build
 import android.text.Layout
@@ -25,6 +26,8 @@ import java.util.WeakHashMap
 internal class ViewTextReader(private val density: Float) {
     private val base = TextPaint()
     private val work = TextPaint()
+    private val glyphPath = Path()
+    private val icons = WeakHashMap<Layout, Icon>()
     private val paragraphs = ViewParagraphs(density)
 
     /**
@@ -65,6 +68,10 @@ internal class ViewTextReader(private val density: Float) {
             if (replaced != null && boxes != null) wireframe.inline = inline(view, view.paint, layout, source, replaced, boxes, reading)
         }
         if (style.isNotEmpty()) wireframe.style = style
+        if (!cut && !laid.cutShort && replaced == null) {
+            wireframe.glyphs = glyphs(layout, source, lines, view.paint, view.currentTextColor, wireframe)
+            if (wireframe.glyphs != null) return true
+        }
         // A text with paragraph styles is recorded paragraph by paragraph (rule 17), and so is a
         // text whose paragraphs sit on different sides, as each paragraph in the direction of its
         // own script does.
@@ -162,7 +169,89 @@ internal class ViewTextReader(private val density: Float) {
             if (replaced != null && boxes != null) wireframe.inline = inline(view, paint, layout, source, replaced, boxes, reading)
         }
         if (style.isNotEmpty()) wireframe.style = style
+        if (!cut && !laid.cutShort && laid.replaced == null) wireframe.glyphs = glyphs(layout, source, lines, paint, color, wireframe)
         return true
+    }
+
+    /**
+     * The outlines of the letters of [wireframe], a text just read from the first [lines] lines of
+     * [layout], when every one is a letter of an icon font: a character of Unicode's private use
+     * areas, which only the app's own font can draw (feature spec 007, rule 44). Each run of
+     * letters in one style is a path in its color, where the layout drew it. Null for any other
+     * text, for letters the font has no outline for, and for outlines too long to record.
+     */
+    private fun glyphs(layout: Layout, source: CharSequence, lines: Int, paint: TextPaint, color: Int, wireframe: Wireframe): Glyphs? {
+        val shown = wireframe.text ?: return null
+        if (!IconLetters.only(shown) || !IconLetters.only(source)) return null
+        // An icon that stays on the screen keeps its layout, and its outlines are made once.
+        val clip = wireframe.style?.get("clip") == true
+        val kept = icons[layout]
+        if (kept != null && kept.matches(shown, color, wireframe.width, wireframe.height, clip)) return kept.glyphs
+        val made = outlines(layout, source, lines, paint, color, wireframe)
+        icons[layout] = Icon(shown, color, wireframe.width, wireframe.height, clip, made)
+        return made
+    }
+
+    /** What [glyphs] made for a layout, and what it made it from. */
+    private class Icon(val text: String, val color: Int, val width: Float, val height: Float, val clip: Boolean, val glyphs: Glyphs?) {
+        fun matches(text: String, color: Int, width: Float, height: Float, clip: Boolean): Boolean =
+            this.text == text && this.color == color && this.width == width && this.height == height && this.clip == clip
+    }
+
+    private fun outlines(layout: Layout, source: CharSequence, lines: Int, paint: TextPaint, color: Int, wireframe: Wireframe): Glyphs? {
+        return try {
+            val spanned = source as? Spanned
+            val text = source.toString()
+            val paths = ArrayList<Map<String, Any?>>(1)
+            var reach: Reach? = null
+            var length = 0
+            for (line in 0 until lines) {
+                val end = layout.getLineVisibleEnd(line)
+                var from = layout.getLineStart(line)
+                while (from < end) {
+                    val to = spanned?.nextSpanTransition(from, end, CharacterStyle::class.java) ?: end
+                    work.set(paint)
+                    work.color = color
+                    spanned?.getSpans(from, to, CharacterStyle::class.java)?.forEach { it.updateDrawState(work) }
+                    glyphPath.rewind()
+                    work.getTextPath(text, from, to, layout.getPrimaryHorizontal(from), (layout.getLineBaseline(line) + work.baselineShift).toFloat(), glyphPath)
+                    val writer = PathWriter(1f / density)
+                    if (!PlatformPaths.write(glyphPath, writer)) return null
+                    val d = writer.toString()
+                    val drawn = writer.reach()
+                    if (d.isNotEmpty() && drawn != null) {
+                        length += d.length
+                        if (length > MOST_PATH_DATA) return null
+                        paths.add(linkedMapOf("type" to "path", "d" to d, "fill" to PathData.hex(work.color)))
+                        reach = reach?.union(drawn) ?: drawn
+                    }
+                    from = to
+                }
+            }
+            val drawn = reach ?: return null
+            // The drawing's box is the text's, grown where a letter reaches outside it: the replay
+            // draws a drawing inside its box only. A text that is cut off at its box stays in it.
+            val own = Reach(0f, 0f, wireframe.width, wireframe.height)
+            val box = if (wireframe.style?.get("clip") == true) own else drawn.union(own)
+            val moved = box.left < 0f || box.top < 0f
+            val children: List<Map<String, Any?>> = if (!moved) paths else listOf(
+                linkedMapOf("type" to "group", "transform" to listOf(1, 0, 0, 1, PathData.round2(-box.left), PathData.round2(-box.top)), "children" to paths),
+            )
+            val vector = linkedMapOf<String, Any?>(
+                "width" to PathData.round2(box.right - box.left),
+                "height" to PathData.round2(box.bottom - box.top),
+                "children" to children,
+            )
+            Glyphs(
+                PathData.round2(box.left),
+                PathData.round2(box.top),
+                PathData.round2(box.right - box.left),
+                PathData.round2(box.bottom - box.top),
+                vector,
+            )
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     /**
@@ -770,6 +859,27 @@ internal class ViewTextReader(private val density: Float) {
 
         /** How far, in pixels, letters may reach past an edge and still count as inside it. */
         const val EDGE = 0.5f
+
+        /** The most path data a drawing may hold, in characters (specs/format/wireframes.md, "Drawings", rule 7). */
+        const val MOST_PATH_DATA = 10_000
+    }
+}
+
+/**
+ * The letters of an icon font: the characters of Unicode's three private use areas, which have
+ * no meaning of their own and no shape in any font but the app's (feature spec 007, rule 44).
+ */
+internal object IconLetters {
+    /** True when [text] has letters and every one is a private use character. */
+    fun only(text: CharSequence): Boolean {
+        if (text.isEmpty()) return false
+        var index = 0
+        while (index < text.length) {
+            val point = Character.codePointAt(text, index)
+            if (!(point in 0xE000..0xF8FF || point in 0xF0000..0xFFFFD || point in 0x100000..0x10FFFD)) return false
+            index += Character.charCount(point)
+        }
+        return true
     }
 }
 

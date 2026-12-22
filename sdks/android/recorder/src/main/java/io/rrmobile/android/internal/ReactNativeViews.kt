@@ -23,6 +23,9 @@ internal class ReactNativeViews {
     private val imageSources = HashMap<Class<*>, Field?>()
     private val sourceTexts = HashMap<Class<*>, Method?>()
     private val scaleTypes = HashMap<Class<*>, Field?>()
+    private val expoPlaceholders = HashMap<Class<*>, Field?>()
+    private val expoSources = HashMap<Class<*>, Field?>()
+    private val expoUris = HashMap<Class<*>, Method?>()
 
     /** The tag each React Native view had at the last reading (rules 21 and 22). */
     private val tags = WeakHashMap<View, Int>()
@@ -58,11 +61,6 @@ internal class ReactNativeViews {
     fun prepared(view: View, access: PreparedAccess): PreparedText? = access.read(view) { clips(view, overflows) }
 
     /**
-     * The network address of the picture [view], a `ReactImageView`, shows: the `source` of the
-     * `imageSource` React Native chose for it, when that is an http or https address (rule 18).
-     * Null for a picture of the app's own, such as a resource or a file, and when it cannot be read.
-     */
-    /**
      * How the picture [view], a `ReactImageView`, shows fills its box: the `fit` of the scale type
      * its `resizeMode` gave it (rule 18). Null for `contain`, and when it cannot be read.
      */
@@ -74,6 +72,11 @@ internal class ReactNativeViews {
         null
     }
 
+    /**
+     * The network address of the picture [view], a `ReactImageView`, shows: the `source` of the
+     * `imageSource` React Native chose for it, when that is an http or https address (rule 18).
+     * Null for a picture of the app's own, such as a resource or a file, and when it cannot be read.
+     */
     fun imageUrl(view: View): String? = try {
         val type = view.javaClass
         val field = if (imageSources.containsKey(type)) imageSources[type] else fieldNamed(type, "imageSource").also { imageSources[type] = it }
@@ -89,11 +92,56 @@ internal class ReactNativeViews {
         null
     }
 
+    /**
+     * The network address of the picture [view], an `ExpoImageView` of expo-image, shows (rule 27):
+     * the first of the `sources` of the `ExpoImageViewWrapper` it is in that is an http or https
+     * address. The wrapper keeps its image views in a layout of its own, so it is the view around
+     * the view around [view]. Null while the view shows a placeholder, for a picture of the app's
+     * own, and when it cannot be read.
+     */
+    fun expoImageUrl(view: View): String? = try {
+        val type = view.javaClass
+        val placeholder = if (expoPlaceholders.containsKey(type)) expoPlaceholders[type] else fieldNamed(type, "isPlaceholder").also { expoPlaceholders[type] = it }
+        val around = view.parent
+        val wrapper = if (around != null && named(around.javaClass, EXPO_IMAGE_WRAPPER)) around else around?.parent
+        if (wrapper == null || placeholder?.getBoolean(view) == true || !named(wrapper.javaClass, EXPO_IMAGE_WRAPPER)) {
+            null
+        } else {
+            val kind = wrapper.javaClass
+            val field = if (expoSources.containsKey(kind)) expoSources[kind] else fieldNamed(kind, "sources").also { expoSources[kind] = it }
+            var found: String? = null
+            for (source in field?.get(wrapper) as? List<*> ?: emptyList<Any?>()) {
+                if (source == null) continue
+                val of = source.javaClass
+                val getter = if (expoUris.containsKey(of)) expoUris[of] else method(of, "getUri").also { expoUris[of] = it }
+                found = networkAddress(getter?.invoke(source)?.toString())
+                if (found != null) break
+            }
+            found
+        }
+    } catch (_: Throwable) {
+        null
+    }
+
     companion object {
         const val PREPARED_TEXT = "com.facebook.react.views.text.PreparedLayoutTextView"
         const val PREPARED_LAYOUT = "com.facebook.react.views.text.PreparedLayout"
         const val VIEW_GROUP = "com.facebook.react.views.view.ReactViewGroup"
         const val IMAGE = "com.facebook.react.views.image.ReactImageView"
+
+        /** expo-image's image view, an `ImageView` Glide draws in, and the view it is in, which keeps its sources (rule 27). */
+        const val EXPO_IMAGE = "expo.modules.image.ExpoImageView"
+        const val EXPO_IMAGE_WRAPPER = "expo.modules.image.ExpoImageViewWrapper"
+
+        /** Whether [type], or a class it extends, has the name [name]. */
+        fun named(type: Class<*>, name: String): Boolean {
+            var current: Class<*>? = type
+            while (current != null && current != Any::class.java) {
+                if (current.name == name) return true
+                current = current.superclass
+            }
+            return false
+        }
 
         /** Every class of React Native's own is in this package. */
         const val PACKAGE = "com.facebook.react."

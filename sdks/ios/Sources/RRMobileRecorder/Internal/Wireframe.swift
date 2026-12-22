@@ -208,6 +208,13 @@ enum NodeType: String {
     case switchControl = "switch"
 }
 
+/// The letters of an icon as a drawing: its box, measured from the corner of the text's box, and
+/// the outlines of the letters in their colors.
+struct Glyphs {
+    var frame: CGRect
+    var vector: JSONValue
+}
+
 /// One wireframe as it was read, before masking (specs/format/wireframes.md). It is built on the main
 /// thread, handed to the SDK's queue and not touched on the main thread again.
 final class Node: @unchecked Sendable {
@@ -254,6 +261,11 @@ final class Node: @unchecked Sendable {
 
     /// What the nearest marker, selector or sensitivity mark around the view says: true masks, false unmasks.
     var maskDecision: Bool?
+
+    /// For a text written only in the letters of an icon font: the drawing of the letters' outlines.
+    /// It is not part of the wireframe. Unless the text is masked, it is recorded as this drawing
+    /// (feature spec 009, rule 34).
+    var glyphs: Glyphs?
 
     /// The whole text of a text the screen cut short. It is not part of the wireframe: the patterns that
     /// mask a text are matched against it, and it is dropped once that is decided (specs/api/privacy.md#keywords-and-patterns).

@@ -354,8 +354,11 @@ internal object ImageWidget : Widget {
         val innerRight = (view.width - view.paddingRight).toFloat()
         val innerBottom = (view.height - view.paddingBottom).toFloat()
         if (innerRight <= padLeft || innerBottom <= padTop) return parts
-        val url = reading.marks.imageUrl(view)
         val drawable = view.drawable
+        // With the image URL marker the image is known by its address (rule 36). A picture of
+        // expo-image's is known by the address of the source it shows (feature spec 010, rule 27).
+        val url = reading.marks.imageUrl(view)
+            ?: if (drawable != null && reading.trait and ViewTraits.EXPO_IMAGE != 0) reading.react.expoImageUrl(view) else null
         val bounds = drawable?.bounds
         if (drawable == null || bounds == null || bounds.isEmpty) {
             // Nothing is shown yet. With the marker, the image is known by its address already:

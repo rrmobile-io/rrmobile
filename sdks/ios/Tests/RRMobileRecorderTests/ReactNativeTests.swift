@@ -43,6 +43,38 @@ final class RNImageStandIn: RNViewStandIn {}
 @objc(RCTUIImageViewAnimated)
 final class RNImageViewStandIn: UIImageView {}
 
+/// The property wrapper Expo's records keep each field in, `Field`: a class with the value in `wrappedValue`.
+@propertyWrapper
+final class ExpoFieldStandIn<Value> {
+    var wrappedValue: Value
+    init(wrappedValue: Value) { self.wrappedValue = wrappedValue }
+}
+
+/// One source of an expo-image view, `ImageSource`: a record with the address in `uri`.
+struct ExpoSourceStandIn {
+    @ExpoFieldStandIn var uri: URL?
+    @ExpoFieldStandIn var width: Double = 0
+}
+
+/// expo-image's view, `ExpoImage.ImageView`: a Swift class, so its properties are not Objective-C's.
+/// The Objective-C runtime knows a Swift class by its mangled name, which is how this one has the
+/// name of a class in the module `ExpoImage`.
+@objc(_TtC9ExpoImage9ImageView)
+final class ExpoImageStandIn: RNViewStandIn {
+    let sdImageView = UIImageView(frame: .zero)
+    var sources: [ExpoSourceStandIn]?
+    var placeholderImage: UIImage?
+
+    static func make(_ addresses: [String], frame: CGRect = CGRect(x: 0, y: 0, width: 80, height: 60)) -> ExpoImageStandIn {
+        let view = ExpoImageStandIn(frame: frame)
+        view.sources = addresses.map { ExpoSourceStandIn(uri: URL(string: $0)) }
+        view.sdImageView.frame = view.bounds
+        view.sdImageView.contentMode = .scaleAspectFill
+        view.addSubview(view.sdImageView)
+        return view
+    }
+}
+
 @MainActor
 final class ReactNativeTests: XCTestCase {
     private func reader(_ options: RecordOptions = RecordOptions(), ids: IDStore = IDStore()) -> TreeReader {
@@ -367,6 +399,68 @@ final class ReactNativeTests: XCTestCase {
         XCTAssertEqual(picture.fit, "cover")
         XCTAssertNil(picture.src, "a picture in full color is an empty image box")
         XCTAssertEqual(picture.identifier, "avatar", "React Native puts an image's testID on its image view")
+    }
+
+    // MARK: expo-image (rule 27)
+
+    private func photo() -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 8, height: 6)).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 4, height: 6))
+            UIColor.blue.setFill()
+            context.fill(CGRect(x: 4, y: 0, width: 4, height: 6))
+        }
+    }
+
+    private func picture(in view: UIView) throws -> Node {
+        try XCTUnwrap(all(try read(view)).first { $0.type == .image })
+    }
+
+    func testAnImageOfExpoImageIsRecordedByItsAddress() throws {
+        XCTAssertEqual(NSStringFromClass(type(of: ExpoImageStandIn.make([]))), "ExpoImage.ImageView")
+        let web = ExpoImageStandIn.make(["https://cdn.example.com/bag.webp"])
+        web.sdImageView.image = photo()
+        let recorded = try picture(in: web)
+        XCTAssertEqual(recorded.src, "https://cdn.example.com/bag.webp")
+        XCTAssertEqual(recorded.fit, "cover")
+        XCTAssertEqual(recorded.frame.size, CGSize(width: 80, height: 60))
+
+        // The first source that is an http or https address.
+        let second = ExpoImageStandIn.make(["blurhash:/abc", "https://cdn.example.com/hat.webp", "https://cdn.example.com/hat@2x.webp"])
+        second.sdImageView.image = photo()
+        XCTAssertEqual(try picture(in: second).src, "https://cdn.example.com/hat.webp")
+
+        // A picture of the app's own has no address.
+        let own = ExpoImageStandIn.make(["file:///var/bag.webp"])
+        own.sdImageView.image = photo()
+        XCTAssertNil(try picture(in: own).src)
+
+        // Any other image view inside the view is not the picture of its sources.
+        let plain = UIImageView(frame: CGRect(x: 0, y: 0, width: 80, height: 60))
+        plain.image = photo()
+        XCTAssertNil(try picture(in: plain).src)
+    }
+
+    func testAnImageOfExpoImageHasNoAddressWhileItsPlaceholderShows() throws {
+        let view = ExpoImageStandIn.make(["https://cdn.example.com/bag.webp"])
+        let placeholder = photo()
+        view.placeholderImage = placeholder
+        view.sdImageView.image = placeholder
+        XCTAssertNil(try picture(in: view).src, "the placeholder is not the picture at the address")
+        // The picture arrives: the sources are read again for it.
+        view.sdImageView.image = photo()
+        XCTAssertEqual(try picture(in: view).src, "https://cdn.example.com/bag.webp")
+        // Another picture, from other sources, as when React Native uses the view again.
+        view.sources = [ExpoSourceStandIn(uri: URL(string: "https://cdn.example.com/hat.webp"))]
+        view.sdImageView.image = photo()
+        XCTAssertEqual(try picture(in: view).src, "https://cdn.example.com/hat.webp")
+    }
+
+    func testTheImageUrlMarkerWinsOverTheSourceOfExpoImage() throws {
+        let view = ExpoImageStandIn.make(["https://cdn.example.com/bag.webp?token=secret"])
+        view.sdImageView.image = photo()
+        view.sdImageView.rrImageUrl("https://cdn.example.com/bag.webp")
+        XCTAssertEqual(try picture(in: view).src, "https://cdn.example.com/bag.webp")
     }
 
     // MARK: Borders on iOS (rule 20)

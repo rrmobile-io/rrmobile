@@ -143,6 +143,15 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
 43. A paint's shader that is a `LinearGradient` or a `RadialGradient` is read for its colors, their places, its ends or its middle and radius, and its own matrix. Android has no getter for these, so the SDK reads the shader's private fields by name, as each Android version lays them out, and looks them up once for each class. A field that Android hides from apps is missing, and the shader is then not read, with nothing reported: what it fills is recorded as it would be with no shader. Android lets apps read these fields up to Android 9. From Android 10 on it keeps a shader's colors in a field it hides from every app, so no shader is read there. A radial gradient that starts from a circle of its own or from another point is not a gradient the format has, and only its first color is recorded. A `SweepGradient`, a `BitmapShader`, a `ComposeShader` and a shader of any other class are never read. Where a view's drawing code (rule 29) or a drawable fills or outlines a path with a gradient that is read, the path has the gradient's first color ([Wireframes](/format/wireframes#drawings), rule 4).
 
+### Icon fonts
+
+44. An icon font draws pictures in place of letters, and the replay does not have the app's fonts. A text whose every character is one of Unicode's private use characters (U+E000 to U+F8FF, U+F0000 to U+FFFFD and U+100000 to U+10FFFD), which have no meaning of their own, MUST be recorded as an [image](/format/wireframes#image) with a [drawing](/format/wireframes#drawings) of the letters' outlines, in place of the `text`.
+    - The outlines are the ones Android gives for the text in its own paint (`Paint.getTextPath`), where the layout drew each line. Each run of letters in one style is one path, filled with the color of those letters.
+    - The image has the text's box, grown to hold a letter that reaches outside it. A text that is cut off at its box (`clip`) keeps its box. Of the text's style only `opacity` is kept.
+    - A masked text stays a `text` and is masked like any other ([Privacy](/api/privacy)): the drawing is made only where the text is not masked. `maskTextFn` is not called for a text that is recorded as a drawing.
+    - A text with any other character, a text that was cut short, a text with spans that draw in place of letters, a letter with no outline, and outlines longer than a drawing may be ([Wireframes](/format/wireframes#drawings), rule 7) stay a `text`.
+    - This covers a `TextView` and React Native's text views ([React Native views](/feature-specs/010-react-native-views)). A text in Compose is not covered.
+
 ## Format and API
 
 - The [wireframe format](/format/wireframes) does not change. In the [meta event](/format/events#meta), `toolkit` is `compose`, `views` or `compose+views`, by what the screen that was read is built with.
@@ -183,6 +192,11 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 - Touches on a popup window, as in Compose.
 
 ## Acceptance checks
+
+- [ ] A `TextView` in an icon font that shows one private use character is an `image` with a `vector` of one path, filled with the text's color, and has no `text`.
+- [ ] Two such letters in two colors are two paths, each in its own color.
+- [ ] The same view inside a mask marker is a masked `text`, with no `vector`.
+- [ ] A text with an icon letter and a word stays a `text`.
 
 Each check maps to a conformance scenario.
 

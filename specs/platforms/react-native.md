@@ -1,6 +1,6 @@
 ---
 title: React Native
-description: Scope and rules for the React Native SDK, two npm packages that wrap the Android and iOS SDKs, with its TypeScript API, markers, identifiers, screen names and the Expo config plugin.
+description: Scope and rules for the React Native SDK, two npm packages that wrap the Android and iOS SDKs, with its TypeScript API, markers, image URLs, identifiers, screen names and the Expo config plugin.
 status: draft
 order: 4
 ---
@@ -194,8 +194,22 @@ The identifier that [selectors](/api/privacy#selectors) and [keywords](/api/priv
 
 ### Image URLs
 
+```tsx
+import { RRImageUrl } from "@rrmobile/react-native-recorder";
+
+<RRImageUrl url={product.imageUrl}>
+  <FastImage source={{ uri: product.signedImageUrl }} style={styles.photo} />
+</RRImageUrl>;
+```
+
 1. An `Image` of React Native's records the URL of its `source` when that is an http or https address: the Android SDK reads it from the image view, and on iOS this SDK gives the image view the iOS SDK's image URL marker ([feature spec 010](/feature-specs/010-react-native-views), rules 18 and 19).
-2. The URL is recorded in full unless `imageUrlParamsToRemove` names parameters to take out of it ([Options in TypeScript](#options-in-typescript), rule 4). The React Native SDK has no `transformImageUrlFn` and no image URL marker yet, so it cannot rewrite a URL in any other way.
+2. An `Image` of expo-image's records the URL of its source in the same way. Both native SDKs read it from expo-image's view, found by its class name, and depend on expo-image in no way ([feature spec 010](/feature-specs/010-react-native-views), rule 27).
+3. The URL is recorded in full unless `imageUrlParamsToRemove` names parameters to take out of it ([Options in TypeScript](#options-in-typescript), rule 4). The React Native SDK has no `transformImageUrlFn`: an app that needs a URL rewritten in any other way gives the image the rewritten URL with `<RRImageUrl>`.
+4. `<RRImageUrl url>` is the image URL marker. It is a native view around its children, made as the [markers](#markers) are (rules 1 and 3 there). It gives `url` to every image view inside it with the native SDK's own image URL marker: an `ImageView` on Android and a `UIImageView` on iOS, so it works with any image library that draws in one. Only an http or https address is given. With any other `url`, `null` or none, the images inside are recorded as they are without the marker.
+5. The URL of `<RRImageUrl>` wins over the URL the SDK reads itself (rules 1 and 2). `imageUrlParamsToRemove` holds for it too.
+6. The marker looks for the image views inside it when it is mounted, when its `url` changes and when one of its own children is added or removed, and once more after React Native has finished the mount it is in. It takes its URL off an image view that is no longer inside it. An image view that comes deeper inside it later, with no change to the marker's own children, is not found until one of these happens: the marker goes directly around the image.
+7. A marker inside another marker keeps its own image views.
+8. Without the native module, as in Expo Go, `<RRImageUrl>` is a plain `View`.
 
 ### Web views
 
@@ -249,7 +263,6 @@ import { RRWebView } from "@rrmobile/react-native-recorder/webview";
 
 ## To be decided
 
-- An image URL marker for React Native, so that an app can give an image the URL to record, rewritten in any way, or give one to an image the native SDK does not read, such as one of `expo-image`'s.
 - React Native's experimental Swift Package Manager mode, with no CocoaPods ([decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges)).
 - Whether the time each event costs on the JavaScript thread with `emit` needs events sent in batches. Each crosses alone today.
 - Views of libraries that draw in a way the native SDKs do not read, such as Skia's canvas, are placeholders. Which ones get rules of their own is not decided.

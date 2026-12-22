@@ -1,6 +1,6 @@
 ---
 title: "010: React Native views"
-description: The Android and iOS SDKs read the views React Native draws itself, by their class names and with no dependency on React Native — its text, its two identifiers, its clipping, its images, its border layer and the views it recycles.
+description: The Android and iOS SDKs read the views React Native draws itself, by their class names and with no dependency on React Native — its text, its two identifiers, its clipping, its images and expo-image's, its border layer and the views it recycles.
 status: draft
 platforms: [android, ios, react-native]
 ---
@@ -95,6 +95,17 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 
 26. On iOS, a view with `backfaceVisibility: 'hidden'` has a layer with one side. While its own transform turns its back to the screen, React Native shows nothing of it, and the SDK MUST NOT record it or what it holds.
 
+### Images of expo-image
+
+27. expo-image is a library, not a part of React Native, and an Expo app shows its pictures with it. The SDKs MUST find its views by their class names, as they find React Native's (rule 1), and MUST NOT depend on expo-image.
+    - On Android, an `expo.modules.image.ExpoImageView` is an `ImageView` and is read as one ([Android Views](/feature-specs/007-android-views)). It is inside an `expo.modules.image.ExpoImageViewWrapper`, which keeps its image views in a layout of its own: the wrapper is the view around the view around it. When it shows a picture and its `isPlaceholder` is false, the image MUST be recorded with the first of the wrapper's `sources` whose `uri` is an http or https address as its URL, unless the image URL marker gives one.
+    - On iOS, the image view inside an `ExpoImage.ImageView` is a `UIImageView` and is read as one. When the picture it shows is not the view's `placeholderImage`, the image MUST be recorded with the first of the view's `sources` whose `uri` is an http or https address as its URL, unless the image URL marker gives one. The view is written in Swift, so the SDK reads these properties by their names with `Mirror`. It MUST keep what it read with the image view and read the properties again only when the image view shows another picture.
+    - The sources of one view are one picture in several sizes, so the first address stands for them all.
+
+### Icons of an icon font
+
+28. A vector icon library, such as `@expo/vector-icons` or `react-native-vector-icons`, shows an icon as a `<Text>` with one letter of an icon font. Such a text MUST be recorded as a drawing of the letter's outline, in its color, on both platforms: [Android Views](/feature-specs/007-android-views), rule 44, and [UIKit](/feature-specs/009-uikit), rule 34. The SDKs know the text by its characters, not by the library or the font, and MUST NOT depend on either.
+
 ## Format and API
 
 - [React Native](/platforms/react-native): the identifiers and the markers.
@@ -106,9 +117,12 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 - A React Native release that renames a class or removes a member these rules read makes its views fall back to the native rules (rule 1). The tests of the native SDKs hold the names.
 - A `PreparedLayoutTextView` with no prepared layout yet has no text: it is recorded as a view with its box.
 - In a debug build, React Native loads the app's own pictures from the development server, at an http address. They are recorded with that address. A replay shows them only while the server runs and only where its address reaches it: an Android emulator's address for the computer, `10.0.2.2`, reaches nothing outside the emulator.
-- An image's URL is recorded in full, unless `imageUrlParamsToRemove` names query parameters to take out of it ([React Native](/platforms/react-native#options-in-typescript), rule 4). The React Native SDK has no `transformImageUrlFn` and no image URL marker of its own yet, so a token anywhere else in a URL, such as in its path, is recorded with it.
+- An image's URL is recorded in full, unless `imageUrlParamsToRemove` names query parameters to take out of it ([React Native](/platforms/react-native#options-in-typescript), rule 4). The React Native SDK has no `transformImageUrlFn`. A token anywhere else in a URL, such as in its path, is recorded with it unless the app gives the image another URL with `<RRImageUrl>` ([React Native](/platforms/react-native#image-urls), rule 4).
 - On Android the source is read through reflection, by the names `imageSource` and `getSource`. A release of React Native that renames them, or an app that shrinks its code with R8 and renames them, records the image with its box only (rule 1).
 - On iOS the state is read with the headers of the React Native the app is built with. A release that renames the view's `_state` records the image with its box only.
+- A release of expo-image that renames the classes or the properties of rule 27, or an app that shrinks its code with R8 and renames them on Android, records the picture as without the rule: with its box only on iOS, and as any `ImageView`'s picture on Android.
+- While an expo-image view shows its placeholder, the image has no URL: the placeholder is not the picture at the address. On Android the placeholder is read as any `ImageView`'s picture, and on iOS it is an image with its box.
+- An expo-image view whose `sources` change while it still shows the picture of the old ones is recorded with the old address on iOS until the new picture shows, and with the new one on Android.
 - An `RCTParagraphComponentView` whose `attributedText` is empty is recorded as a view with its box.
 - An app that uses the iOS SDK without the React Native SDK has no number of lines, no ellipsize mode and no shrinking for a paragraph, and no borders, gradients or shadows of React Native's own (rules 9, 20 and 25): a text cut at its start or its middle, or shrunk to fit, is recorded as cut at its end and at its full size.
 - A paragraph shrunk to fit is laid out again by the SDK, so its size may differ a little from the one React Native chose.
@@ -126,8 +140,11 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 - The URL of a picture of the app's own, such as a resource, a file of the app or one from the development server's bundle in a release build: it is not an http or https address, and the image is recorded with its box only.
 - Dashed and dotted borders and outlines, on both platforms: they are recorded solid.
 - Views of libraries for React Native, such as Skia's canvas or a video player. They are read by the native rules.
+- The URL of a picture of any image library but expo-image. `<RRImageUrl>` gives such a picture its URL ([React Native](/platforms/react-native#image-urls), rule 4).
 
 ## Acceptance checks
+
+- [ ] An icon of a vector icon library, a `<Text>` with one letter of an icon font, is an `image` with a `vector` in the icon's color on Android and on iOS, and shows in a replay with no font of the app's.
 
 - [ ] Given a `<Text>` with a nested bold span on React Native 0.89 on Android, the SDK emits a text wireframe with the whole text and a bold span, and no placeholder.
 - [ ] Given the same `<Text>` on React Native 0.88 on Android, the SDK emits the same text wireframe.
@@ -140,6 +157,9 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 - [ ] Given an `<Image source={{ uri: 'https://…' }}>` on Android and on iOS, its image wireframe has that URL as its `src`.
 - [ ] Given `imageUrlParamsToRemove: ['token']` and an `<Image>` whose URL ends in `?token=abc&w=200`, on Android and on iOS, its `src` ends in `?w=200`; with `['*']` it has no query.
 - [ ] Given an `<Image source={require('./bag.png')}>` in a release build, its image wireframe has no `src`.
+- [ ] Given an `<Image source="https://…">` of expo-image on Android and on iOS, once it shows its picture, its image wireframe has that URL as its `src`.
+- [ ] Given an `<Image>` of expo-image with a `placeholder`, on Android and on iOS, its image wireframe has no http or https `src` while the placeholder shows.
+- [ ] Given an `<Image>` of expo-image inside `<RRImageUrl url="https://cdn.example.com/bag.webp">`, on Android and on iOS, its image wireframe has the marker's URL as its `src`.
 - [ ] Given a view with a border on one side only on iOS, the border is a drawing of that side in its color, and no image wireframe without a `vector` is emitted for it.
 - [ ] Given a view with a 1 point border and a radius of 12 on iOS that does not clip, the SDK emits a view with `borderWidth` 1, its `borderColor` and `borderRadius` 12.
 - [ ] Given a view with `outlineWidth: 2` and `outlineOffset: 4` on iOS, the SDK emits a view 6 points larger on every side with a 2 point border in the outline's color, and no image.
