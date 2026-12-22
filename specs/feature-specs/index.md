@@ -22,6 +22,8 @@ The specs are internal, like the decisions: they are in the repo and the local p
 | [008](/feature-specs/008-raised-and-lowered-letters) | Raised and lowered letters: a superscript or subscript drawn above or below its line. Planned, not built             |
 | [009](/feature-specs/009-uikit)                      | UIKit: an app's own UIKit screens, with markers in Swift and Interface Builder, layers and `draw(_:)`                |
 | [010](/feature-specs/010-react-native-views)         | React Native views: its own text views, its two identifiers, clipping, images and recycling, read by the native SDKs |
+| [011](/feature-specs/011-flutter-screens)            | Flutter screens: read by having Flutter paint them into a recorder, with no class of Material or Cupertino           |
+| [012](/feature-specs/012-native-content-in-flutter)  | Native content in Flutter: native views, native screens and web views, read by the native SDKs as guests             |
 
 ## Writing a feature
 

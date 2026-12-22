@@ -205,7 +205,7 @@ SwiftUI does not tell the SDK what changed. The SDK looks.
 4. The SDK looks only while the main thread has work. It watches the main run loop: when the thread goes to sleep after doing something, a look is due. When the looks have found nothing for a short time, they stop until the thread works again. An app nobody touches and nothing draws on is not looked at.
 5. Each hosting view keeps the time it last drew. On all three releases the prototype saw it stand still on a screen that did not change, and move on every frame while a view was animated. A hosting view whose time the SDK cannot find counts as drawn at every look.
 6. The SDK's queue compares each reading with the one before it and emits the difference as [UI change](/format/events#ui-change), [scroll](/format/events#scroll) and [input](/format/events#input) events, and as focus and blur.
-7. Scroll positions, input values and focus are found by the same reading. They are therefore never recorded more often than `sampling.mutation` allows, whatever `sampling.scroll` says ([open question 7](/open-questions#api)).
+7. Scroll positions, input values and focus are found by the same reading. They are therefore never recorded more often than `sampling.mutation` allows, whatever `sampling.scroll` says ([open question 6](/open-questions#api)).
 8. With `sampling.input` set to `all`, an input that changes twice between two readings produces one input event, with the later value.
 9. With `sampling.input` set to `last`, the value of a text input is emitted when the input loses focus, just before the blur. A switch is emitted at once. A slider is emitted when its value has not changed for 300 ms.
 10. A [checkout](/api/recorder#checkout) made by `checkoutEveryNth` or `checkoutEveryNms` is written from the last reading and has the timestamp of the event that caused it. It comes after all the events of one reading, never between them.
@@ -328,7 +328,7 @@ SwiftUI draws a background as an item of its own, not as a property of a view. T
 | A text                                                            | A `text`. See [Text](#text)                                                                        |
 | A picture                                                         | An `image`. See [Images](#images)                                                                  |
 | A clip to a rectangle or a rounded rectangle                      | A `view` with `clip`, and `borderRadius` for the corners                                           |
-| A clip to any other shape                                         | A `view` with `clip`, cut at its box ([open question 9](/open-questions#format))                   |
+| A clip to any other shape                                         | A `view` with `clip`, cut at its box ([open question 8](/open-questions#format))                   |
 | Opacity                                                           | A `view` with `opacity`                                                                            |
 | Rotation and scale                                                | A `view` with `transform`. A move is recorded in `x` and `y`                                       |
 | A shadow                                                          | `shadow` on the shape it holds, or `textShadow` on the text it holds                               |

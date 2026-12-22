@@ -480,7 +480,7 @@ One Compose view can draw in several boxes: `background(a).padding(4.dp).backgro
 These parts of the [wireframe format](/format/wireframes) are left out on Android for now:
 
 - The name of a font that is not one of `sans-serif`, `serif`, `monospace` and `cursive`.
-- A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle: the format can cut a view off only at a rounded rectangle ([open question 9](/open-questions#format)).
+- A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle: the format can cut a view off only at a rounded rectangle ([open question 8](/open-questions#format)).
 - The `shadow` style property. Compose gives the height a view is raised to, which is recorded as `elevation`.
 - What a modifier node of a library's own draws, rather than `Canvas`, `drawBehind`, `drawWithContent` or `drawWithCache`, outside a progress indicator. The line under Material's filled `TextField` is one.
 
@@ -554,7 +554,7 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 
 - Minimum Compose version. The SDK is built against Compose 1.13, and its tests pass with 1.10 and 1.12. It does not compile against 1.9 or older without changes. The published artifacts no longer depend on Compose ([Android Views](#the-recorder-and-the-toolkits)), so they do not move an app to another Compose release. The project owner chooses the minimum.
 - The performance budget ([open question 5](/open-questions)).
-- Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 7](/open-questions).
+- Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 6](/open-questions).
 - How the Coil module reads the URL from `AsyncImage`.
-- Whether the format can cut a view to any shape, so a clip that is not a rounded rectangle is no longer recorded as a rectangle ([open question 9](/open-questions#format)).
-- Whether `rrMask` and `rrUnmask` around a recorded WebView reach into its page ([open question 8](/open-questions#api)).
+- Whether the format can cut a view to any shape, so a clip that is not a rounded rectangle is no longer recorded as a rectangle ([open question 8](/open-questions#format)).
+- Whether `rrMask` and `rrUnmask` around a recorded WebView reach into its page ([open question 7](/open-questions#api)).

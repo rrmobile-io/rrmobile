@@ -153,27 +153,41 @@ The React Native SDK wraps the native SDKs, and leaves out what would make the n
 | `errorHandler`        | Adapted                | Called in JavaScript after the error, so it cannot stop anything the native SDK does next                                                                                                         |
 | `recordWebView`       | Adapted                | A component, `RRWebView`, in place of the call: a React Native web view loads its first page before the app can hand it over. [React Native](/platforms/react-native#web-views)                   |
 
+## In the Flutter SDK
+
+The Flutter SDK reads Flutter's own UI in Dart, and native content through the native SDKs ([decision 0034](/architecture/decisions/0034-flutter-records-native-content-through-the-native-sdks)). These differ there from the rows above.
+
+| rrweb or rrmobile                                  | Status in Flutter | Why                                                                                                                                                    |
+| -------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `emit`                                             | Adapted           | A required parameter of `record`, beside the options. [Flutter](/platforms/flutter#recording)                                                          |
+| `maskInputFn`, `maskTextFn`, `transformImageUrlFn` | Adapted           | Called for Flutter's own UI. Not called for native content, which the native SDK reads. [Flutter](/platforms/flutter#options-in-dart)                  |
+| `recordWebView`                                    | Adapted           | A widget, `RRWebView`, in place of the call: Flutter has no one type for a web view. [Flutter](/platforms/flutter#web-views)                           |
+| A plugin's `observer`                              | Adapted           | It gets no `context`: Flutter has no object like a browser's window or Android's application to hand it. [Flutter](/platforms/flutter#options-in-dart) |
+| Input kind `select`                                | Not applicable    | Flutter has no select input: a dropdown is a button that opens a menu. [Flutter](/platforms/flutter#inputs)                                            |
+
 ## Added by rrmobile
 
 Things in the rrmobile API that rrweb does not have.
 
-| rrmobile                               | Why                                                                                                                                                          |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The unmask marker                      | [Decision 0007](/architecture/decisions/0007-default-masking) lets a developer turn masking off for a view                                                   |
-| `maskTextKeywords`, `maskTextPatterns` | The keyword masking of [decision 0007](/architecture/decisions/0007-default-masking). [Privacy](/api/privacy#keywords-and-patterns)                          |
-| `transformImageUrlFn`                  | An image URL can carry a token. [Privacy](/api/privacy#image-urls)                                                                                           |
-| `imageUrlParamsToRemove`, React Native | `transformImageUrlFn` cannot run in React Native, and a token is most often a query parameter. [React Native](/platforms/react-native#options-in-typescript) |
-| The image URL marker                   | An image library hides the URL from the recorder. [Privacy](/api/privacy#where-the-url-comes-from)                                                           |
-| The identifier marker of Android Views | A view's identifier is the name of its `android:id`, which an app may not be free to choose. [Android](/platforms/android#identifier-of-a-view)              |
-| `setScreenName(name)`                  | An app has screens, not page addresses. [Recorder](/api/recorder#screens)                                                                                    |
-| `recordWebView(webView, options)`      | On the web the recorder already runs in the page. In an app it has to be put in. [Web views](/api/web-views)                                                 |
-| The `rrm-unmask` class in a web page   | The unmask marker of [decision 0007](/architecture/decisions/0007-default-masking) in a web page. [Web views](/api/web-views#privacy-in-a-page)              |
-| `sampling.mutation`                    | An app can change a view on every frame. [Options](/api/options#sampling)                                                                                    |
-| `includePii`                           | The device model is personal data. rrweb has this option in `@rrweb/browser-client`, not in `record`. [Options](/api/options#metadata)                       |
-| The `pointerId` field in touch events  | A phone has more than one finger. [Events](/format/events#touch-interaction)                                                                                 |
-| The `rrmobile` field in meta events    | Where the recording was made. [Events](/format/events#meta)                                                                                                  |
-| `sessionTimeout`, `maxQueueBytes`      | Uploader options. An app stays in the background for hours and can be without a network. [Uploader](/api/uploader#options)                                   |
-| `allowedRedirects`                     | An uploader option. A browser decides about redirects itself; an app's uploader has to. [Uploader](/api/uploader#redirects-and-cookies)                      |
+| rrmobile                                                               | Why                                                                                                                                                                                                    |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The unmask marker                                                      | [Decision 0007](/architecture/decisions/0007-default-masking) lets a developer turn masking off for a view                                                                                             |
+| `maskTextKeywords`, `maskTextPatterns`                                 | The keyword masking of [decision 0007](/architecture/decisions/0007-default-masking). [Privacy](/api/privacy#keywords-and-patterns)                                                                    |
+| `transformImageUrlFn`                                                  | An image URL can carry a token. [Privacy](/api/privacy#image-urls)                                                                                                                                     |
+| `imageUrlParamsToRemove`, React Native                                 | `transformImageUrlFn` cannot run in React Native, and a token is most often a query parameter. [React Native](/platforms/react-native#options-in-typescript)                                           |
+| The image URL marker                                                   | An image library hides the URL from the recorder. [Privacy](/api/privacy#where-the-url-comes-from)                                                                                                     |
+| The identifier marker of Android Views                                 | A view's identifier is the name of its `android:id`, which an app may not be free to choose. [Android](/platforms/android#identifier-of-a-view)                                                        |
+| `RRIdentifier`, `appVersion`, `appBuild`, `domain`, `visitor`, Flutter | A Flutter widget has no identifier of its own, and Dart cannot ask the platform for the app's version, its ID or a place to keep a visitor without a plugin. [Flutter](/platforms/flutter#identifiers) |
+| `RRScreenObserver`, Flutter                                            | Names each screen by its route, in place of a call on every navigation. [Flutter](/platforms/flutter#screen-names)                                                                                     |
+| `setScreenName(name)`                                                  | An app has screens, not page addresses. [Recorder](/api/recorder#screens)                                                                                                                              |
+| `recordWebView(webView, options)`                                      | On the web the recorder already runs in the page. In an app it has to be put in. [Web views](/api/web-views)                                                                                           |
+| The `rrm-unmask` class in a web page                                   | The unmask marker of [decision 0007](/architecture/decisions/0007-default-masking) in a web page. [Web views](/api/web-views#privacy-in-a-page)                                                        |
+| `sampling.mutation`                                                    | An app can change a view on every frame. [Options](/api/options#sampling)                                                                                                                              |
+| `includePii`                                                           | The device model is personal data. rrweb has this option in `@rrweb/browser-client`, not in `record`. [Options](/api/options#metadata)                                                                 |
+| The `pointerId` field in touch events                                  | A phone has more than one finger. [Events](/format/events#touch-interaction)                                                                                                                           |
+| The `rrmobile` field in meta events                                    | Where the recording was made. [Events](/format/events#meta)                                                                                                                                            |
+| `sessionTimeout`, `maxQueueBytes`                                      | Uploader options. An app stays in the background for hours and can be without a network. [Uploader](/api/uploader#options)                                                                             |
+| `allowedRedirects`                                                     | An uploader option. A browser decides about redirects itself; an app's uploader has to. [Uploader](/api/uploader#redirects-and-cookies)                                                                |
 
 A platform may add what its language needs. Those additions are on the [platform pages](/platforms/android).
 
