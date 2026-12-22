@@ -246,6 +246,21 @@ function oneAtATime(task) {
 /** The recordings that a capture has taken. */
 const claimed = new Set()
 
+/**
+ * How far a device's clock is ahead of this computer's, in milliseconds. An emulator's clock can be
+ * seconds off, and a recording's first event is stamped by the device. A simulator uses this clock.
+ */
+const clockOffsets = new Map()
+function clockOffset(platform, device) {
+  if (platform !== 'android') return 0
+  if (!clockOffsets.has(device.id)) {
+    const before = Date.now()
+    const seconds = Number(adb(device.id, 'shell', 'date', '+%s').trim())
+    clockOffsets.set(device.id, Number.isFinite(seconds) ? seconds * 1000 + 500 - (before + Date.now()) / 2 : 0)
+  }
+  return clockOffsets.get(device.id)
+}
+
 /** Opens the app on a route on a device, and waits for its recording to settle. */
 /** Whether the recording has reached the screen of the capture: catalog/TXT for a row, catalog/TXT/TXT-04-… for a screen. */
 function reached(recording, capture) {
@@ -255,16 +270,21 @@ function reached(recording, capture) {
 
 async function openApp(args, device, capture) {
   let started = Date.now()
+  const offset = clockOffset(args.platform, device)
   let recording = await oneAtATime(async () => {
     started = Date.now()
     launch(args.platform, device, capture.route)
     while (Date.now() - started < SETTLE_LIMIT) {
       await sleep(250)
       const all = await getJSON(`${args.collector}/api/recordings`)
+      // A device that was slow to start can send its recording after its own wait ended: its first
+      // event is then older than this launch, by the device's clock, and the recording is not this
+      // capture's. The clock is read to the second, hence the margin.
       const found = all.find(
         (one) =>
           !claimed.has(one.id) &&
           one.createdAt >= started - 500 &&
+          (one.firstEventAt === undefined || one.firstEventAt >= started + offset - 3000) &&
           one.apiKey === API_KEY &&
           one.rrmobile?.platform === args.platform,
       )
@@ -413,7 +433,11 @@ async function replayShot(chrome, args, recording, widthPx, file) {
     const style = `${readFileSync(join(PLAYER, 'style.css'), 'utf8')}
       body { margin: 0 }
       .rr-player { box-shadow: none !important; border-radius: 0 !important }
-      .replayer-mouse, .replayer-mouse-tail { display: none !important }`
+      .replayer-mouse, .replayer-mouse-tail { display: none !important }
+      /* The player centers its frame with a transform. An Android screen is a fraction of a point
+         wide, such as 411.4, so the frame would land a fraction of a pixel off, and Chrome would
+         draw every edge soft: a box that another one covers exactly would show at its edges. */
+      .replayer-wrapper { left: 0 !important; top: 0 !important; transform: none !important }`
     const state = await page.evaluate(`(async () => {
       const style = document.createElement('style')
       style.textContent = ${JSON.stringify(style)}

@@ -309,6 +309,7 @@ internal class ViewTraits {
                 name == ReactNativeViews.PREPARED_TEXT -> traits = traits or REACT_TEXT
                 name == ReactNativeViews.VIEW_GROUP -> traits = traits or REACT_GROUP
                 name == ReactNativeViews.IMAGE -> traits = traits or REACT_IMAGE
+                name == ReactNativeViews.EXPO_IMAGE -> traits = traits or EXPO_IMAGE
             }
             if (name.startsWith(ReactNativeViews.PACKAGE)) traits = traits or REACT
             current = current.superclass
@@ -374,6 +375,9 @@ internal class ViewTraits {
 
         /** React Native's `ReactImageView`, whose pictures are not read (feature spec 010, rule 18). */
         const val REACT_IMAGE = 1 shl 23
+
+        /** expo-image's `ExpoImageView`, an `ImageView` whose source the view around it keeps (feature spec 010, rule 27). */
+        const val EXPO_IMAGE = 1 shl 24
     }
 }
 

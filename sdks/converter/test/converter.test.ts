@@ -767,6 +767,28 @@ describe('wireframe types', () => {
     expect(style(last as ElementNode)).toContain('vertical-align: top')
   })
 
+  it('text: an inline box takes no height in a line the device kept at its height', () => {
+    const inline = [
+      { offset: 3, width: 44, height: 30 },
+      { offset: 5, width: 10, height: 12, verticalAlign: 'top' },
+      { offset: 7, width: 10, height: 12, verticalAlign: 'center' },
+    ]
+    const text = { id: 2, type: 'text', x: 0, y: 0, width: 300, text: 'In \uFFFC \uFFFC \uFFFC\nblue', inline, style: { fontSize: 15, lineHeight: 20 } }
+    const boxes = (node: ElementNode) => node.childNodes.filter((child): child is ElementNode => (child as ElementNode).attributes?.class === 'rrm-inline').map(style)
+    // Two lines of 20 in a box of 40.3: the device did not make the first line taller for the box of 30.
+    expect(boxes(one({ ...text, height: 40.3, lineBreaks: [] }))).toEqual([
+      'display: inline-block; position: relative; width: 44px; height: 30px; vertical-align: baseline; margin-top: -30px',
+      'display: inline-block; position: relative; width: 10px; height: 12px; vertical-align: top; margin-bottom: -12px',
+      'display: inline-block; position: relative; width: 10px; height: 12px; vertical-align: middle; margin-top: -6px; margin-bottom: -6px',
+    ])
+    // A box of 55: the device made the line taller, and the browser does too.
+    expect(boxes(one({ ...text, height: 55, lineBreaks: [] }))[0]).toBe('display: inline-block; position: relative; width: 44px; height: 30px; vertical-align: baseline')
+    // Lines the SDK did not read: nothing says how high the device made them.
+    expect(boxes(one({ ...text, height: 40.3 }))[0]).not.toContain('margin')
+    // A text that is cut off: the device may have made the line taller and cut it.
+    expect(boxes(one({ ...text, height: 40.3, lineBreaks: [], style: { ...text.style, clip: true } }))[0]).not.toContain('margin')
+  })
+
   /** What each paragraph of a text holds: its text, a span as [text, style], an inline box as 'box', an empty line as 'br'. */
   const paragraphsOf = (text: ElementNode) =>
     (text.childNodes as ElementNode[]).map((paragraph) => {
@@ -917,8 +939,10 @@ describe('style', () => {
     }
   })
 
-  it('elevation gets a shadow the converter chooses', () => {
-    expect(styled({ elevation: 4 })).toContain('box-shadow: 0 2px 6px')
+  it('elevation gets the two shadows the converter chooses for that height', () => {
+    // The shadow of the light above the screen, then the faint one all around.
+    expect(styled({ elevation: 4 })).toContain('box-shadow: 0 3px 6px rgba(0, 0, 0, 0.19), 0 0 1px 1px rgba(0, 0, 0, 0.02)')
+    expect(styled({ elevation: 0 })).not.toContain('box-shadow')
   })
 
   it('a linear gradient from top to bottom', () => {

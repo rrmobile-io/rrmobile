@@ -4,21 +4,36 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.text.style.ReplacementSpan
+import android.text.style.LineHeightSpan
 import android.text.style.ForegroundColorSpan
+import android.text.style.MetricAffectingSpan
 import android.text.style.StyleSpan
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.facebook.react.uimanager.drawable.OutsetBoxShadowDrawable
 import com.facebook.react.views.image.ReactImageView
+import com.facebook.react.views.imagehelper.ImageSource
 import com.facebook.react.views.text.PreparedLayout
 import com.facebook.react.views.text.PreparedLayoutTextView
 import com.facebook.react.views.text.ReactTextView
+import com.facebook.react.views.text.internal.span.ReactClickableSpan
+import com.facebook.react.views.text.internal.span.ReactStrikethroughSpan
+import com.facebook.react.views.text.internal.span.ReactUnderlineSpan
+import com.facebook.react.views.text.internal.span.TextDecorationStyle
 import com.facebook.react.views.view.ReactViewGroup
+import expo.modules.image.ExpoImageViewWrapper
+import expo.modules.image.records.SourceMap
 import io.rrmobile.android.test.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -105,6 +120,140 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
         assertEquals(4f, text.float("x"), 0.2f)
         assertEquals(7f, text.float("y"), 0.2f)
         assertTrue(all.none { it["type"] == "placeholder" })
+    }
+
+    @Test
+    fun theLinesReactNativeDrawsAreTheTextsDecoration() {
+        // Feature spec 010, rule 24: an underline and a line through of 0.89 change no paint.
+        val red = 0xFFFF4B1F.toInt()
+        showView { context ->
+            val text = SpannableString("Plain under struck tap small")
+            text.setSpan(ReactUnderlineSpan(red, TextDecorationStyle.DOTTED), 6, 11, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text.setSpan(ReactStrikethroughSpan(), 12, 18, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text.setSpan(ReactClickableSpan(7), 19, 22, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text.setSpan(SmallCaps(), 23, 28, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val whole = SpannableString("All under")
+            whole.setSpan(ReactUnderlineSpan(), 0, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            column(context, prepared(context, "rn_lines", text), prepared(context, "rn_whole", whole))
+        }
+        val all = recorded("react-native-text-lines")
+        val spans = all.tagged("rn_lines")["spans"] as List<*>
+        assertEquals(
+            listOf(
+                mapOf("start" to 6, "end" to 11, "style" to mapOf("textDecoration" to "underline", "textDecorationStyle" to "dotted", "textDecorationColor" to "#ff4b1f")),
+                mapOf("start" to 12, "end" to 18, "style" to mapOf("textDecoration" to "line-through")),
+                // A text with `onPress` is no link, and small capitals are the font's.
+                mapOf("start" to 23, "end" to 28, "style" to mapOf("fontVariant" to "small-caps")),
+            ),
+            spans,
+        )
+        // A line under every letter is the text's own.
+        val whole = all.tagged("rn_whole")
+        assertEquals("underline", whole.style()["textDecoration"])
+        assertNull(whole["spans"])
+    }
+
+    /** Small capitals, as React Native sets them for `fontVariant`. */
+    private class SmallCaps : MetricAffectingSpan() {
+        override fun updateDrawState(paint: TextPaint) {
+            paint.fontFeatureSettings = "'smcp'"
+        }
+
+        override fun updateMeasureState(paint: TextPaint) = updateDrawState(paint)
+    }
+
+    @Test
+    fun lettersTallerThanTheirViewAreCutWhereTheViewCuts() {
+        // Feature spec 010, rule 7: a large text on a small line height, in a view as high as the line.
+        fun tall(context: Context, name: String, overflow: String?): View {
+            val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).also { it.textSize = 40f * density }
+            // The line is 20 points high, as React Native's own line height span makes it.
+            val text = SpannableString("Sized")
+            val line = LineHeightSpan { _, _, _, _, _, metrics ->
+                metrics.ascent = -px(16f)
+                metrics.top = metrics.ascent
+                metrics.descent = px(4f)
+                metrics.bottom = metrics.descent
+            }
+            text.setSpan(line, 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+            val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, px(240f)).setIncludePad(false).build()
+            val view = PreparedLayoutTextView(context)
+            view.overflow = overflow
+            view.preparedLayout = PreparedLayout(layout, 0, 0f, IntArray(0), 0, 0, text)
+            view.layoutParams = LinearLayout.LayoutParams(px(240f), layout.height).also { it.topMargin = px(40f) }
+            return view.named(name)
+        }
+        showView { context -> column(context, tall(context, "rn_tall_cut", "hidden"), tall(context, "rn_tall_whole", null)) }
+        val all = recorded("react-native-text-tall")
+        assertEquals(true, all.tagged("rn_tall_cut").style()["clip"])
+        assertNull(all.tagged("rn_tall_whole").style()["clip"])
+    }
+
+    @Test
+    fun lettersATallInlineViewMovesOffTheirLineAreCut() {
+        // Feature spec 010, rule 7: React Native's room for a view in a text puts the baseline as
+        // far down as the view is high, though the line and the text's view stay one line high.
+        showView { context ->
+            val text = SpannableString("Also \uFFFC here")
+            text.setSpan(Room(px(45f)), 5, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint(), px(240f)).setIncludePad(false).build()
+            val view = PreparedLayoutTextView(context)
+            view.overflow = "hidden"
+            view.preparedLayout = PreparedLayout(layout, 0, 0f, IntArray(0), 0, 0, text)
+            view.layoutParams = LinearLayout.LayoutParams(px(240f), px(20f))
+            column(context, view.named("rn_inline_tall"))
+        }
+        val text = recorded("react-native-text-inline-tall").tagged("rn_inline_tall")
+        assertEquals(true, text.style()["clip"])
+        assertEquals(20f, text.float("height"), 0.5f)
+    }
+
+    /** As React Native's `TextInlineViewPlaceholderSpan`: room for a view, as high as the view above the baseline. */
+    private class Room(private val size: Int) : ReplacementSpan() {
+        override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, metrics: Paint.FontMetricsInt?): Int {
+            if (metrics != null) {
+                metrics.ascent = -size
+                metrics.descent = 0
+                metrics.top = metrics.ascent
+                metrics.bottom = 0
+            }
+            return size
+        }
+
+        override fun draw(canvas: Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) = Unit
+    }
+
+    @Test
+    fun aBlurredBoxShadowIsABoxWithAShadow() {
+        // Feature spec 010, rule 25: the shadow is read from React Native's drawable, not drawn.
+        fun card(context: Context, name: String, shadow: OutsetBoxShadowDrawable): View {
+            val fill = GradientDrawable().also {
+                it.setColor(Color.WHITE)
+                it.cornerRadius = px(10f).toFloat()
+            }
+            val view = ReactViewGroup(context)
+            view.background = LayerDrawable(arrayOf(shadow, fill))
+            view.layoutParams = LinearLayout.LayoutParams(px(100f), px(50f)).also { it.setMargins(px(20f), px(20f), px(20f), px(20f)) }
+            return view.named(name)
+        }
+        showView { context ->
+            column(
+                context,
+                card(context, "rn_soft", OutsetBoxShadowDrawable(0x59000000, 0f, 4f, 8f, 0f)),
+                card(context, "rn_ring", OutsetBoxShadowDrawable(0x73FF4B1F, 0f, 0f, 6f, 3f)),
+            )
+        }
+        val all = recorded("react-native-box-shadow")
+        val soft = all.tagged("rn_soft")
+        assertEquals(mapOf("color" to "#00000059", "offsetY" to 4f, "blur" to 8f), soft.style()["shadow"])
+        assertEquals(10f, (soft.style()["borderRadius"] as Number).toFloat(), 0.2f)
+        // A shadow that is larger than the box is a ring around it, with its blur outside.
+        val ring = all.first { (it["style"] as? Map<*, *>)?.get("borderColor") == "#ff4b1f73" }
+        assertEquals(106f, ring.float("width"), 0.3f)
+        assertEquals(3f, ((ring["style"] as Map<*, *>)["borderWidth"] as Number).toFloat())
+        assertEquals(mapOf("color" to "#ff4b1f73", "blur" to 6f), (ring["style"] as Map<*, *>)["shadow"])
+        assertEquals(13f, ((ring["style"] as Map<*, *>)["borderRadius"] as Number).toFloat(), 0.2f)
+        assertTrue(all.none { it["type"] == "image" })
     }
 
     @Test
@@ -219,6 +368,76 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
         assertNull(image["vector"])
         assertNull(image["children"])
         assertNull(image["style"])
+    }
+
+    @Test
+    fun anImageFromTheNetworkIsRecordedByItsAddress() {
+        // Feature spec 010, rule 18: the address of the source React Native chose, when it is http or https.
+        showView { context ->
+            val web = ReactImageView(context).named("web")
+            web.imageSource = ImageSource("https://cdn.example.com/bag.webp")
+            web.layoutParams = LinearLayout.LayoutParams(px(80f), px(60f))
+            val own = ReactImageView(context).named("own")
+            own.imageSource = ImageSource("src_assets_bag")
+            own.layoutParams = LinearLayout.LayoutParams(px(80f), px(60f))
+            val marked = ReactImageView(context).named("marked")
+            marked.imageSource = ImageSource("https://cdn.example.com/bag.webp?token=secret")
+            marked.rrImageUrl("https://cdn.example.com/bag.webp")
+            marked.layoutParams = LinearLayout.LayoutParams(px(80f), px(60f))
+            column(context, web, own, marked)
+        }
+        val all = recorded("react-native-image-url")
+        assertEquals("https://cdn.example.com/bag.webp", all.tagged("web")["src"])
+        assertNull(all.tagged("own")["src"])
+        // The image URL marker wins (feature spec 007, rule 36).
+        assertEquals("https://cdn.example.com/bag.webp", all.tagged("marked")["src"])
+    }
+
+    @Test
+    fun anImageOfExpoImageIsRecordedByItsAddress() {
+        // Feature spec 010, rule 27: the first source of the view around it that is an http or https address.
+        fun picture(context: android.content.Context, name: String, vararg uris: String?): ExpoImageViewWrapper {
+            val wrapper = ExpoImageViewWrapper(context)
+            wrapper.sources = uris.map { SourceMap(it) }
+            wrapper.firstView.named(name)
+            wrapper.firstView.setImageDrawable(ColorDrawable(Color.GRAY))
+            wrapper.layoutParams = LinearLayout.LayoutParams(px(80f), px(60f))
+            return wrapper
+        }
+        showView { context ->
+            val web = picture(context, "web", "https://cdn.example.com/bag.webp")
+            val own = picture(context, "own", "file:///data/bag.webp")
+            val second = picture(context, "second", null, "blurhash:/abc", "https://cdn.example.com/hat.webp")
+            val placeholder = picture(context, "placeholder", "https://cdn.example.com/bag.webp")
+            placeholder.firstView.isPlaceholder = true
+            val marked = picture(context, "marked", "https://cdn.example.com/bag.webp?token=secret")
+            marked.firstView.rrImageUrl("https://cdn.example.com/bag.webp")
+            column(context, web, own, second, placeholder, marked)
+        }
+        val all = recorded("react-native-expo-image-url")
+        assertEquals("https://cdn.example.com/bag.webp", all.tagged("web")["src"])
+        assertEquals("https://cdn.example.com/hat.webp", all.tagged("second")["src"])
+        // A picture of the app's own, and a placeholder, are read as any ImageView's picture is.
+        assertFalse((all.tagged("own")["src"] as? String).orEmpty().startsWith("file"))
+        assertFalse((all.tagged("placeholder")["src"] as? String).orEmpty().startsWith("http"))
+        // The image URL marker wins (feature spec 007, rule 36).
+        assertEquals("https://cdn.example.com/bag.webp", all.tagged("marked")["src"])
+    }
+
+    @Test
+    fun anImageFillsItsBoxAsItsResizeModeSays() {
+        // Feature spec 010, rule 18: cover, React Native's default, is cover; stretch is fill; contain is left out.
+        showView { context ->
+            val cover = ReactImageView(context).named("cover")
+            val stretch = ReactImageView(context).named("stretch").also { it.resize("fit_xy") }
+            val contain = ReactImageView(context).named("contain").also { it.resize("fit_center") }
+            listOf(cover, stretch, contain).forEach { it.layoutParams = LinearLayout.LayoutParams(px(80f), px(60f)) }
+            column(context, cover, stretch, contain)
+        }
+        val all = recorded("react-native-image-fit")
+        assertEquals("cover", all.tagged("cover")["fit"])
+        assertEquals("fill", all.tagged("stretch")["fit"])
+        assertNull(all.tagged("contain")["fit"])
     }
 
     @Test

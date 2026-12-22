@@ -117,6 +117,22 @@ internal class Masker(private val options: RecordOptions, private val report: (T
                 // A text the device cut short is matched in full: a value must not get past a
                 // pattern because its end was not on the screen.
                 (wireframe.mask == Wireframe.MASK_DEFAULT && patterns.any { it.containsMatchIn(wireframe.wholeText ?: text) })
+            val glyphs = wireframe.glyphs
+            if (!masked && glyphs != null) {
+                // The letters of an icon font are a drawing of their outlines, where the text is
+                // not masked: the replay has no such font (feature spec 007, rule 44).
+                props["x"] = PathData.round2(wireframe.x + glyphs.left)
+                props["y"] = PathData.round2(wireframe.y + glyphs.top)
+                props["width"] = glyphs.width
+                props["height"] = glyphs.height
+                // Of the text's style only what any wireframe has is kept.
+                props.remove("style")
+                wireframe.style?.get("opacity")?.let { props["style"] = mapOf("opacity" to it) }
+                props["vector"] = glyphs.vector
+                // What the view says beside its text, such as that it is disabled.
+                wireframe.props?.let { props.putAll(it) }
+                return Node(wireframe.id, Wireframe.TYPE_IMAGE, props, emptyList(), wireframe.ignored, wireframe.focused)
+            }
             val shown = if (masked) maskText(text, wireframe) else text
             props["text"] = shown
             if (masked) props["masked"] = true

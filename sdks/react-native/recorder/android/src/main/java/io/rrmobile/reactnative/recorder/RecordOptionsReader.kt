@@ -43,6 +43,9 @@ object RecordOptionsReader {
             includePii = reader.boolean("includePii") ?: defaults.includePii,
             sampling = reader.obj("sampling")?.let { sampling(it, report) } ?: defaults.sampling,
             inlineIconSize = reader.number("inlineIconSize")?.toInt() ?: defaults.inlineIconSize,
+            transformImageUrlFn = reader.strings("imageUrlParamsToRemove")?.takeIf { it.isNotEmpty() }?.let { names ->
+                { url, _ -> ImageUrls.removeParams(url, names) }
+            },
         )
     }
 

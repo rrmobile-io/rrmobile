@@ -24,6 +24,7 @@ export type NativeRecordOptions = {
   maskTextSelector?: NativeMatcher[];
   includePii?: boolean;
   inlineIconSize?: number;
+  imageUrlParamsToRemove?: string[];
   sampling?: {
     touchMove?: number | false;
     touchMoveCallback?: number;
@@ -119,6 +120,13 @@ export function nativeRecordOptions(
     if (Array.isArray(value) && value.every(word => typeof word === 'string')) {
       out.maskTextKeywords = [...value];
     } else wrong('maskTextKeywords', 'an array of strings');
+  }
+
+  if (options.imageUrlParamsToRemove !== undefined) {
+    const value = options.imageUrlParamsToRemove;
+    if (Array.isArray(value) && value.every(name => typeof name === 'string' && name !== '')) {
+      out.imageUrlParamsToRemove = [...value];
+    } else wrong('imageUrlParamsToRemove', 'an array of parameter names');
   }
 
   if (options.maskTextPatterns !== undefined) {

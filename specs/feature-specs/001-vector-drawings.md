@@ -48,7 +48,8 @@ Each platform page says how its SDK finds drawings and inline boxes. Android: [I
 - Gradients inside a drawing, beyond their first color.
 - Sending each drawing only once per recording. A drawing is sent again in every snapshot that shows it.
 - Android Views and their `VectorDrawable`. v1 records Views ([decision 0021](/architecture/decisions/0021-android-views-and-uikit-in-v1)), and their own feature spec covers them.
-- Emoji, and text drawn in an icon font. They are recorded as text, and the replay draws them with the browser's fonts.
+- Emoji. They are recorded as text, and the replay draws them with the browser's fonts.
+- Text drawn in an icon font, in Compose. It is recorded as text. In Android Views, UIKit, SwiftUI and React Native a text written only in the letters of an icon font is a drawing of their outlines: [Android Views](/feature-specs/007-android-views), rule 44, and [UIKit](/feature-specs/009-uikit), rule 34.
 
 ## Acceptance checks
 

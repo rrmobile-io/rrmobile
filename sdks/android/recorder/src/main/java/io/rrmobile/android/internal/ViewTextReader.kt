@@ -2,6 +2,7 @@ package io.rrmobile.android.internal
 
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Typeface
 import android.os.Build
 import android.text.Layout
@@ -25,6 +26,8 @@ import java.util.WeakHashMap
 internal class ViewTextReader(private val density: Float) {
     private val base = TextPaint()
     private val work = TextPaint()
+    private val glyphPath = Path()
+    private val icons = WeakHashMap<Layout, Icon>()
     private val paragraphs = ViewParagraphs(density)
 
     /**
@@ -65,6 +68,10 @@ internal class ViewTextReader(private val density: Float) {
             if (replaced != null && boxes != null) wireframe.inline = inline(view, view.paint, layout, source, replaced, boxes, reading)
         }
         if (style.isNotEmpty()) wireframe.style = style
+        if (!cut && !laid.cutShort && replaced == null) {
+            wireframe.glyphs = glyphs(layout, source, lines, view.paint, view.currentTextColor, wireframe)
+            if (wireframe.glyphs != null) return true
+        }
         // A text with paragraph styles is recorded paragraph by paragraph (rule 17), and so is a
         // text whose paragraphs sit on different sides, as each paragraph in the direction of its
         // own script does.
@@ -118,6 +125,7 @@ internal class ViewTextReader(private val density: Float) {
         if (lineHeight > 0f) style["lineHeight"] = points(lineHeight)
         round2(paint.letterSpacing * size / density).takeIf { it != 0f }?.let { style["letterSpacing"] = it }
         decoration(paint)?.let { style["textDecoration"] = it }
+        variant(paint)?.let { style["fontVariant"] = it }
 
         // The box of the lines, at the padding and the offset (rule 7). Letters that reach past
         // the room inside the padding are cut off there only when the view's overflow says so.
@@ -138,6 +146,14 @@ internal class ViewTextReader(private val density: Float) {
                 height = roomHeight
                 style["clip"] = true
             }
+            // Letters taller than their line, such as a large text on a small line height, and
+            // letters a tall inline view moves off their line, reach past the first line's top or
+            // the last one's bottom, and are cut off at the view's.
+            if (style["clip"] != true && lineHeight > 0f && (lineHeight < size || laid.boxes != null) &&
+                tallerThanView(view, layout, lines, paint, top)
+            ) {
+                style["clip"] = true
+            }
         }
         wireframe.x = points(left.toFloat())
         wireframe.y = points(top)
@@ -145,7 +161,7 @@ internal class ViewTextReader(private val density: Float) {
         wireframe.height = points(height.toFloat())
 
         if (source is Spanned) {
-            val spans = spans(paint, color, source, laid.end, offsets)
+            val spans = spans(paint, color, source, laid.end, offsets, react = true)
             // What every letter of the text shares is the text's style, not a span's.
             wireframe.spans = SharedSpanStyle.hoist(spans, shown.length, style)
             val replaced = laid.replaced
@@ -153,7 +169,89 @@ internal class ViewTextReader(private val density: Float) {
             if (replaced != null && boxes != null) wireframe.inline = inline(view, paint, layout, source, replaced, boxes, reading)
         }
         if (style.isNotEmpty()) wireframe.style = style
+        if (!cut && !laid.cutShort && laid.replaced == null) wireframe.glyphs = glyphs(layout, source, lines, paint, color, wireframe)
         return true
+    }
+
+    /**
+     * The outlines of the letters of [wireframe], a text just read from the first [lines] lines of
+     * [layout], when every one is a letter of an icon font: a character of Unicode's private use
+     * areas, which only the app's own font can draw (feature spec 007, rule 44). Each run of
+     * letters in one style is a path in its color, where the layout drew it. Null for any other
+     * text, for letters the font has no outline for, and for outlines too long to record.
+     */
+    private fun glyphs(layout: Layout, source: CharSequence, lines: Int, paint: TextPaint, color: Int, wireframe: Wireframe): Glyphs? {
+        val shown = wireframe.text ?: return null
+        if (!IconLetters.only(shown) || !IconLetters.only(source)) return null
+        // An icon that stays on the screen keeps its layout, and its outlines are made once.
+        val clip = wireframe.style?.get("clip") == true
+        val kept = icons[layout]
+        if (kept != null && kept.matches(shown, color, wireframe.width, wireframe.height, clip)) return kept.glyphs
+        val made = outlines(layout, source, lines, paint, color, wireframe)
+        icons[layout] = Icon(shown, color, wireframe.width, wireframe.height, clip, made)
+        return made
+    }
+
+    /** What [glyphs] made for a layout, and what it made it from. */
+    private class Icon(val text: String, val color: Int, val width: Float, val height: Float, val clip: Boolean, val glyphs: Glyphs?) {
+        fun matches(text: String, color: Int, width: Float, height: Float, clip: Boolean): Boolean =
+            this.text == text && this.color == color && this.width == width && this.height == height && this.clip == clip
+    }
+
+    private fun outlines(layout: Layout, source: CharSequence, lines: Int, paint: TextPaint, color: Int, wireframe: Wireframe): Glyphs? {
+        return try {
+            val spanned = source as? Spanned
+            val text = source.toString()
+            val paths = ArrayList<Map<String, Any?>>(1)
+            var reach: Reach? = null
+            var length = 0
+            for (line in 0 until lines) {
+                val end = layout.getLineVisibleEnd(line)
+                var from = layout.getLineStart(line)
+                while (from < end) {
+                    val to = spanned?.nextSpanTransition(from, end, CharacterStyle::class.java) ?: end
+                    work.set(paint)
+                    work.color = color
+                    spanned?.getSpans(from, to, CharacterStyle::class.java)?.forEach { it.updateDrawState(work) }
+                    glyphPath.rewind()
+                    work.getTextPath(text, from, to, layout.getPrimaryHorizontal(from), (layout.getLineBaseline(line) + work.baselineShift).toFloat(), glyphPath)
+                    val writer = PathWriter(1f / density)
+                    if (!PlatformPaths.write(glyphPath, writer)) return null
+                    val d = writer.toString()
+                    val drawn = writer.reach()
+                    if (d.isNotEmpty() && drawn != null) {
+                        length += d.length
+                        if (length > MOST_PATH_DATA) return null
+                        paths.add(linkedMapOf("type" to "path", "d" to d, "fill" to PathData.hex(work.color)))
+                        reach = reach?.union(drawn) ?: drawn
+                    }
+                    from = to
+                }
+            }
+            val drawn = reach ?: return null
+            // The drawing's box is the text's, grown where a letter reaches outside it: the replay
+            // draws a drawing inside its box only. A text that is cut off at its box stays in it.
+            val own = Reach(0f, 0f, wireframe.width, wireframe.height)
+            val box = if (wireframe.style?.get("clip") == true) own else drawn.union(own)
+            val moved = box.left < 0f || box.top < 0f
+            val children: List<Map<String, Any?>> = if (!moved) paths else listOf(
+                linkedMapOf("type" to "group", "transform" to listOf(1, 0, 0, 1, PathData.round2(-box.left), PathData.round2(-box.top)), "children" to paths),
+            )
+            val vector = linkedMapOf<String, Any?>(
+                "width" to PathData.round2(box.right - box.left),
+                "height" to PathData.round2(box.bottom - box.top),
+                "children" to children,
+            )
+            Glyphs(
+                PathData.round2(box.left),
+                PathData.round2(box.top),
+                PathData.round2(box.right - box.left),
+                PathData.round2(box.bottom - box.top),
+                vector,
+            )
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     /**
@@ -414,6 +512,9 @@ internal class ViewTextReader(private val density: Float) {
         if (singleLine(view)) wireframe.lineBreaks = emptyList()
         val style = LinkedHashMap<String, Any?>()
         style(view, view.currentHintTextColor, layout, 1, style)
+        // The empty text's layout takes the view's direction, while Android lays the hint out in
+        // the direction of its own letters: a Latin hint starts at the left in right to left.
+        hintSide(view, layout, hint)?.let { side -> if (side.isEmpty()) style.remove("textAlign") else style["textAlign"] = side }
         // The text area, which is at least the one line the empty text takes.
         val area = view.height - view.totalPaddingTop - view.totalPaddingBottom
         place(view, layout, maxOf(layout.height, area), 1, wireframe, style)
@@ -578,15 +679,37 @@ internal class ViewTextReader(private val density: Float) {
         decoration(paint)?.let { style["textDecoration"] = it }
         val radius = view.shadowRadius
         val shadowColor = view.shadowColor
-        if (radius > 0f && Color.alpha(shadowColor) != 0) {
-            val shadow = linkedMapOf<String, Any?>("color" to PathData.hex(shadowColor))
-            points(view.shadowDx).takeIf { it != 0f }?.let { shadow["offsetX"] = it }
-            points(view.shadowDy).takeIf { it != 0f }?.let { shadow["offsetY"] = it }
-            // Android blurs a radius r with a standard deviation of 0.57735 r + 0.5 pixels. The
-            // format's blur is twice the standard deviation, as CSS has it.
-            shadow["blur"] = points(2f * (BLUR_DEVIATION * radius + 0.5f))
-            style["textShadow"] = shadow
-        }
+        if (radius > 0f && Color.alpha(shadowColor) != 0) style["textShadow"] = shadow(radius, view.shadowDx, view.shadowDy, shadowColor)
+        variant(paint)?.let { style["fontVariant"] = it }
+    }
+
+    /** A shadow behind the letters, as the format has it. */
+    private fun shadow(radius: Float, dx: Float, dy: Float, color: Int): Map<String, Any?> {
+        val shadow = linkedMapOf<String, Any?>("color" to PathData.hex(color))
+        points(dx).takeIf { it != 0f }?.let { shadow["offsetX"] = it }
+        points(dy).takeIf { it != 0f }?.let { shadow["offsetY"] = it }
+        // Android blurs a radius r with a standard deviation of 0.57735 r + 0.5 pixels. The
+        // format's blur is twice the standard deviation, as CSS has it.
+        shadow["blur"] = points(2f * (BLUR_DEVIATION * radius + 0.5f))
+        return shadow
+    }
+
+    /**
+     * The small capitals a paint draws small letters as, and with `c2sc` capital letters too: a
+     * feature of the font, which the paint's font feature settings turn on.
+     */
+    private fun variant(paint: Paint): String? {
+        val features = paint.fontFeatureSettings ?: return null
+        if (!on(features, "smcp")) return null
+        return if (on(features, "c2sc")) "all-small-caps" else "small-caps"
+    }
+
+    /** True when [features] names [tag] and does not turn it off, as `'smcp' 0` and `'smcp' off` do. */
+    private fun on(features: String, tag: String): Boolean {
+        val at = features.indexOf(tag)
+        if (at < 0) return false
+        val after = features.substring(at + tag.length).trimStart('\'', '"', ' ', '=')
+        return !after.startsWith("0") && !after.startsWith("off")
     }
 
     /**
@@ -594,14 +717,17 @@ internal class ViewTextReader(private val density: Float) {
      * its character styles change. Each piece is drawn the way Android draws it: every style of
      * the piece changes a copy of the view's paint, and the span says how the copy differs.
      */
-    private fun spans(paint: TextPaint, color: Int, text: Spanned, end: Int, offsets: Offsets): List<Map<String, Any?>>? {
+    private fun spans(paint: TextPaint, color: Int, text: Spanned, end: Int, offsets: Offsets, react: Boolean = false): List<Map<String, Any?>>? {
         var spans: ArrayList<Map<String, Any?>>? = null
         var from = 0
         while (from < end) {
-            val to = text.nextSpanTransition(from, end, CharacterStyle::class.java).coerceAtMost(end)
+            var to = text.nextSpanTransition(from, end, CharacterStyle::class.java).coerceAtMost(end)
+            // The lines React Native draws itself start and end where its own spans do.
+            if (react) to = ReactTextLines.next(text, from, to)
             if (to <= from) break
             val styles = text.getSpans(from, to, CharacterStyle::class.java)
-            if (styles.isNotEmpty()) {
+            val lines = if (react) ReactTextLines.at(text, from, to) else null
+            if (styles.isNotEmpty() || lines != null) {
                 if (spans == null) {
                     base.set(paint)
                     base.color = color
@@ -614,9 +740,11 @@ internal class ViewTextReader(private val density: Float) {
                     } catch (_: Throwable) {
                         // An app's own span that fails changes nothing.
                     }
-                    if (style is ClickableSpan) link = true
+                    // React Native makes a clickable span of every text with `onPress`, and draws
+                    // it no different: that is no link (feature spec 010, rule 24).
+                    if (style is ClickableSpan && !ReactTextLines.isReacts(style)) link = true
                 }
-                val differs = difference()
+                val differs = difference(lines)
                 val start = offsets.start(from)
                 val stop = offsets.end(to)
                 if (stop > start && (differs != null || link)) {
@@ -632,7 +760,7 @@ internal class ViewTextReader(private val density: Float) {
     }
 
     /** How [work] differs from [base], as the style of a span. Null when it does not. */
-    private fun difference(): Map<String, Any?>? {
+    private fun difference(lines: ReactTextLines.Lines? = null): Map<String, Any?>? {
         val map = LinkedHashMap<String, Any?>()
         // A piece whose letters a gradient of its own fills has that gradient's first color
         // (specs/format/wireframes.md#gradients, rule 4), where Android lets it be read.
@@ -648,8 +776,26 @@ internal class ViewTextReader(private val density: Float) {
         if (family != null && family != (SystemTypefaces.family(base.typeface) ?: "sans-serif")) map["fontFamily"] = family
         val spacing = round2(work.letterSpacing * work.textSize / density)
         if (spacing != round2(base.letterSpacing * base.textSize / density)) map["letterSpacing"] = spacing
-        if (work.isUnderlineText != base.isUnderlineText || work.isStrikeThruText != base.isStrikeThruText) decoration(work)?.let { map["textDecoration"] = it }
+        val underline = work.isUnderlineText || lines?.underline == true
+        val strike = work.isStrikeThruText || lines?.strike == true
+        if (underline != base.isUnderlineText || strike != base.isStrikeThruText) decoration(underline, strike)?.let { map["textDecoration"] = it }
+        if (lines != null) {
+            lines.style?.let { map["textDecorationStyle"] = it }
+            if (Color.alpha(lines.color) != 0) map["textDecorationColor"] = PathData.hex(lines.color)
+        }
         if (work.bgColor != base.bgColor && Color.alpha(work.bgColor) != 0) map["backgroundColor"] = PathData.hex(work.bgColor)
+        // A shadow of the piece's own. Android says what shadow a paint has from Android 10.
+        if (Build.VERSION.SDK_INT >= 29) {
+            val radius = work.shadowLayerRadius
+            val shadowColor = work.shadowLayerColor
+            if (radius > 0f && Color.alpha(shadowColor) != 0 &&
+                (radius != base.shadowLayerRadius || shadowColor != base.shadowLayerColor || work.shadowLayerDx != base.shadowLayerDx || work.shadowLayerDy != base.shadowLayerDy)
+            ) {
+                map["textShadow"] = shadow(radius, work.shadowLayerDx, work.shadowLayerDy, shadowColor)
+            }
+        }
+        val variant = variant(work)
+        if (variant != null && variant != variant(base)) map["fontVariant"] = variant
         return map.takeIf { it.isNotEmpty() }
     }
 
@@ -668,10 +814,12 @@ internal class ViewTextReader(private val density: Float) {
     /** A font with no italic of its own is slanted by the paint. */
     private fun italic(paint: Paint): Boolean = paint.typeface?.isItalic == true || paint.textSkewX < 0f
 
-    private fun decoration(paint: Paint): String? = when {
-        paint.isUnderlineText && paint.isStrikeThruText -> "underline line-through"
-        paint.isUnderlineText -> "underline"
-        paint.isStrikeThruText -> "line-through"
+    private fun decoration(paint: Paint): String? = decoration(paint.isUnderlineText, paint.isStrikeThruText)
+
+    private fun decoration(underline: Boolean, strike: Boolean): String? = when {
+        underline && strike -> "underline line-through"
+        underline -> "underline"
+        strike -> "line-through"
         else -> null
     }
 
@@ -680,6 +828,27 @@ internal class ViewTextReader(private val density: Float) {
 
     /** Letter spacing is added at every letter, so it keeps two decimal places. */
     private fun round2(value: Float): Float = Math.round(value * 100f) / 100f
+
+    /**
+     * True when the letters of the first line reach above [view], or those of the last line below
+     * it, by what the layout's paint says of them. [top] is where the layout starts in the view.
+     */
+    private fun tallerThanView(view: View, layout: Layout, lines: Int, paint: Paint, top: Float): Boolean {
+        val text = layout.text?.toString() ?: return false
+        return try {
+            val first = layout.getLineEnd(0).coerceAtMost(text.length)
+            paint.getTextBounds(text, 0, first, letterBounds)
+            if (!letterBounds.isEmpty && top + layout.getLineBaseline(0) + letterBounds.top < -1f) return true
+            val start = layout.getLineStart(lines - 1).coerceAtMost(text.length)
+            val end = layout.getLineEnd(lines - 1).coerceAtMost(text.length)
+            paint.getTextBounds(text, start, end, letterBounds)
+            !letterBounds.isEmpty && top + layout.getLineBaseline(lines - 1) + letterBounds.bottom > view.height + 1f
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private val letterBounds = android.graphics.Rect()
 
     private companion object {
         const val DEFAULT_FONT_SIZE = 14f
@@ -690,6 +859,27 @@ internal class ViewTextReader(private val density: Float) {
 
         /** How far, in pixels, letters may reach past an edge and still count as inside it. */
         const val EDGE = 0.5f
+
+        /** The most path data a drawing may hold, in characters (specs/format/wireframes.md, "Drawings", rule 7). */
+        const val MOST_PATH_DATA = 10_000
+    }
+}
+
+/**
+ * The letters of an icon font: the characters of Unicode's three private use areas, which have
+ * no meaning of their own and no shape in any font but the app's (feature spec 007, rule 44).
+ */
+internal object IconLetters {
+    /** True when [text] has letters and every one is a private use character. */
+    fun only(text: CharSequence): Boolean {
+        if (text.isEmpty()) return false
+        var index = 0
+        while (index < text.length) {
+            val point = Character.codePointAt(text, index)
+            if (!(point in 0xE000..0xF8FF || point in 0xF0000..0xFFFFD || point in 0x100000..0x10FFFD)) return false
+            index += Character.charCount(point)
+        }
+        return true
     }
 }
 
@@ -701,6 +891,26 @@ internal class ViewTextReader(private val density: Float) {
 internal fun textSide(view: TextView, layout: Layout, line: Int): String? =
     textSide(layout, line, Build.VERSION.SDK_INT >= 26 && view.justificationMode == Layout.JUSTIFICATION_MODE_INTER_WORD)
 
+/**
+ * The side [hint] sits on in [view], whose empty text is laid out in [layout]: as [textSide] says,
+ * in the direction the view's text direction gives the hint's own letters. An empty string for the
+ * left, the default; null when it cannot be told, before Android 10, which has no way to ask.
+ */
+internal fun hintSide(view: TextView, layout: Layout, hint: CharSequence): String? {
+    if (Build.VERSION.SDK_INT < 29) return null
+    val alignment = try {
+        layout.getParagraphAlignment(0)
+    } catch (_: RuntimeException) {
+        return null
+    }
+    val rtl = try {
+        view.textDirectionHeuristic.isRtl(hint, 0, hint.length)
+    } catch (_: RuntimeException) {
+        return null
+    }
+    return side(alignment, rtl) ?: ""
+}
+
 /** The same, for a [layout] that is drawn with no `TextView`: [justified] says that its lines are justified. */
 internal fun textSide(layout: Layout, line: Int, justified: Boolean): String? {
     if (justified) return "justify"
@@ -709,14 +919,17 @@ internal fun textSide(layout: Layout, line: Int, justified: Boolean): String? {
     } catch (_: RuntimeException) {
         return null
     }
-    val rtl = layout.getParagraphDirection(line) == Layout.DIR_RIGHT_TO_LEFT
-    return if (alignment == Layout.Alignment.ALIGN_NORMAL) (if (rtl) "right" else null)
+    return side(alignment, layout.getParagraphDirection(line) == Layout.DIR_RIGHT_TO_LEFT)
+}
+
+/** The format's side of a paragraph with [alignment] in the direction [rtl] says, or null for the left. */
+private fun side(alignment: Layout.Alignment, rtl: Boolean): String? =
+    if (alignment == Layout.Alignment.ALIGN_NORMAL) (if (rtl) "right" else null)
     else if (alignment == Layout.Alignment.ALIGN_OPPOSITE) (if (rtl) null else "right")
     else if (alignment == Layout.Alignment.ALIGN_CENTER) "center"
     // Android has two more alignments that are not part of the SDK: a side, whatever the direction.
     else if (alignment.name == "ALIGN_RIGHT") "right"
     else null
-}
 
 /**
  * Moves what every letter of a text shares from its spans to its style. React Native gives each

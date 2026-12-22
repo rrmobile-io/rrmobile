@@ -15,6 +15,9 @@ class PreparedLayoutTextView(context: Context) : ViewGroup(context) {
             invalidate()
         }
 
+    /** As React Native's: `hidden` cuts the text off at the view's padding box; null is `visible`. */
+    var overflow: String? = null
+
     /** As React Native's: the whole text. */
     val text: CharSequence?
         get() = preparedLayout?.sourceText
@@ -29,6 +32,7 @@ class PreparedLayoutTextView(context: Context) : ViewGroup(context) {
         super.onDraw(canvas)
         val prepared = preparedLayout ?: return
         canvas.save()
+        if (overflow == "hidden") canvas.clipRect(0, 0, width, height)
         canvas.translate(paddingLeft.toFloat(), paddingTop + prepared.verticalOffset)
         prepared.layout.draw(canvas)
         canvas.restore()

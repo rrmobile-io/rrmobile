@@ -18,6 +18,7 @@ An app that sends its recordings to a backend uses [`@rrmobile/react-native-uplo
 
 - `record(options)`, which returns the function that stops it, with `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot`.
 - The markers `<RRBlock>`, `<RRIgnore>`, `<RRMask>` and `<RRUnmask>`, a Fabric component that carries the native SDK's marker.
+- `<RRImageUrl url>`, which records the image inside it by that URL, for an image library the SDK does not read or for a URL the app rewrote. React Native's `Image` and expo-image's need none.
 - `<RRWebView>`, from `@rrmobile/react-native-recorder/webview`: react-native-webview's `WebView`, whose pages are recorded with rrweb inside them. It holds the first page back until the native SDK has the web view.
 - `recordScreenNames(navigationRef)`, for React Navigation and Expo Router, and `useScreenName(name)`.
 - An Expo config plugin, `app.plugin.js`, that raises the iOS deployment target to 17.

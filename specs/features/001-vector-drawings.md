@@ -41,6 +41,7 @@ Nothing: it is on in every recording, and there is no option to turn it off.
 - A color filter other than a plain tint is left out, and the drawing keeps its own colors.
 - A drawing the SDK cannot read, for example because a toolkit changed its private fields, is an empty image box. Recording goes on.
 - An icon the device did not show, such as one in the part of a text cut off by an ellipsis, is left out.
-- Emoji and text in an icon font are recorded as text, and the replay draws them with the browser's fonts.
+- Emoji are recorded as text, and the replay draws them with the browser's fonts.
+- An icon of an icon font, such as one of a vector icon library, is recorded as a drawing of its outline in Android Views, UIKit, SwiftUI and React Native, so it shows in a replay that does not have the font. In Compose it is still recorded as text.
 - A drawing is sent again in every snapshot that shows it.
 - On Android, this covers Compose. Android Views and their `VectorDrawable` are not part of it.

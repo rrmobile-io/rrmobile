@@ -6,6 +6,10 @@ buildscript {
         targetSdkVersion = 37
         ndkVersion = "28.2.13676358"
         kotlinVersion = "2.3.21"
+        // react-native-pager-view draws its pages with Compose, 1.7.8 unless the app says otherwise.
+        // The recorder reads Compose from 1.10, so the app moves it to the release the recorder is
+        // built against.
+        composeVersion = "1.13.1"
     }
     repositories {
         google()

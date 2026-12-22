@@ -24,10 +24,11 @@ enum TextReader {
     /// - Parameters:
     ///   - lineLimit: the most lines the text may take, or nil.
     ///   - alignment: the side the lines sit on when the string itself does not say.
+    ///   - middle: the view draws its lines in the middle of its height, as a label does.
     @discardableResult
     static func fill(
         _ node: Node, from full: NSAttributedString, lineLimit: Int?, rightToLeft: Bool, alignment: NSTextAlignment? = nil,
-        fit: Fit = Fit(), cache: Cache? = nil
+        fit: Fit = Fit(), cache: Cache? = nil, middle: Bool = false
     ) -> NSAttributedString? {
         node.text = full.string
         guard full.length > 0 else { return nil }
@@ -43,7 +44,99 @@ enum TextReader {
         node.lineBreaks = shown.lineBreaks
         if shown.clipped { node.style.clip = true }
         bars(node)
+        // A text the screen showed whole, in the letters of an icon font, has their outlines too.
+        if node.wholeText == nil, let text = node.text, isIconLetters(text) {
+            let scaled = withScaledFonts(string)
+            let (side, clipped) = (node.style.textAlign, node.style.clip)
+            node.glyphs = cache?.glyphs(of: scaled, in: node.frame.size, side: side, middle: middle, clipped: clipped)
+                ?? glyphs(of: scaled, in: node.frame.size, side: side, middle: middle, clipped: clipped)
+        }
         return string
+    }
+
+    // MARK: Icon fonts
+
+    /// True when the text has letters and every one is a letter of an icon font: a character of
+    /// Unicode's private use areas, which has no meaning of its own and no shape in any font but the
+    /// app's (feature spec 009, rule 34).
+    static func isIconLetters(_ text: String) -> Bool {
+        guard !text.isEmpty else { return false }
+        return text.unicodeScalars.allSatisfy {
+            (0xE000...0xF8FF).contains($0.value) || (0xF0000...0xFFFFD).contains($0.value) || (0x100000...0x10FFFD).contains($0.value)
+        }
+    }
+
+    /// The outlines of the letters of an icon, laid out by the system's own text layout in a box of
+    /// `size`: each run of letters in one color is a path in that color, where the layout put it. Nil
+    /// for any other text, for a letter its font has no shape for, and for outlines too long to record.
+    /// - Parameters:
+    ///   - side: the side the lines sit on, as the text wireframe says it.
+    ///   - middle: the lines are drawn in the middle of the box's height.
+    ///   - clipped: the text is cut off at its box, so the drawing stays in it.
+    static func glyphs(of string: NSAttributedString, in size: CGSize, side: String?, middle: Bool, clipped: Bool) -> Glyphs? {
+        guard size.width > 0, size.height > 0, size.width.isFinite, size.height.isFinite, isIconLetters(string.string) else { return nil }
+        let whole = NSRange(location: 0, length: string.length)
+        let sided = NSMutableAttributedString(attributedString: string)
+        let alignment: NSTextAlignment = side == "center" ? .center : side == "right" ? .right : .left
+        string.enumerateAttribute(.paragraphStyle, in: whole) { value, range, _ in
+            let paragraph = ((value as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle) ?? NSMutableParagraphStyle()
+            paragraph.alignment = alignment
+            paragraph.lineBreakMode = .byWordWrapping
+            sided.addAttribute(.paragraphStyle, value: paragraph, range: range)
+        }
+        let storage = NSTextStorage(attributedString: sided)
+        let layout = NSLayoutManager()
+        // A line as wide as the box must not wrap for a fraction of a point. The room that adds is
+        // taken off again where the lines sit in the middle or on the right.
+        let room: CGFloat = 0.5
+        let container = NSTextContainer(size: CGSize(width: size.width + room, height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = 0
+        layout.addTextContainer(container)
+        storage.addLayoutManager(layout)
+        layout.ensureLayout(for: container)
+        let down = middle ? (size.height - layout.usedRect(for: container).height) / 2 : 0
+        let back = alignment == .center ? room / 2 : alignment == .right ? room : 0
+
+        var runs: [(color: String, path: CGMutablePath)] = []
+        var reach = CGRect.null
+        for index in 0..<layout.numberOfGlyphs {
+            let at = layout.characterIndexForGlyph(at: index)
+            // The letter must have a shape in the font the app gave it: one the system draws in
+            // another font is not read.
+            guard at < string.length, let font = string.attribute(.font, at: at, effectiveRange: nil) as? UIFont else { return nil }
+            var units = Array((string.string as NSString).substring(with: (string.string as NSString).rangeOfComposedCharacterSequence(at: at)).utf16)
+            var own = [CGGlyph](repeating: 0, count: units.count)
+            guard CTFontGetGlyphsForCharacters(font as CTFont, &units, &own, units.count) else { return nil }
+            let line = layout.lineFragmentRect(forGlyphAt: index, effectiveRange: nil)
+            let place = layout.location(forGlyphAt: index)
+            // A glyph's outline has its baseline at 0 and grows upwards.
+            var placed = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: line.minX + place.x - back, ty: line.minY + place.y + down)
+            guard let outline = CTFontCreatePathForGlyph(font as CTFont, layout.cgGlyph(at: index), &placed) else { return nil }
+            let color = (string.attribute(.foregroundColor, at: at, effectiveRange: nil) as? UIColor).flatMap { Colors.hex($0) } ?? "#000000"
+            if let last = runs.last, last.color == color {
+                last.path.addPath(outline)
+            } else {
+                let path = CGMutablePath()
+                path.addPath(outline)
+                runs.append((color, path))
+            }
+            reach = reach.union(outline.boundingBoxOfPath)
+        }
+        guard !runs.isEmpty, !reach.isNull, reach.width > 0, reach.height > 0 else { return nil }
+        // The drawing's box is the text's, grown where a letter reaches outside it: the replay draws a
+        // drawing inside its box only.
+        let own = CGRect(origin: .zero, size: size)
+        let box = clipped ? own : own.union(reach)
+        var moved = CGAffineTransform(translationX: -box.minX, y: -box.minY)
+        var paths: [JSONValue] = []
+        var length = 0
+        for run in runs {
+            guard let path = run.path.copy(using: &moved), let data = Pictures.pathData(path) else { return nil }
+            length += data.utf8.count
+            guard length <= Pictures.longest else { return nil }
+            paths.append(["type": "path", "d": .string(data), "fill": .string(run.color)])
+        }
+        return Glyphs(frame: box, vector: ["width": .number(r2(box.width)), "height": .number(r2(box.height)), "children": .array(paths)])
     }
 
     /// Fills in a text that was read as the screen showed it, with its lines
@@ -194,13 +287,16 @@ enum TextReader {
     }
 
     /// The string as it is drawn at a scale: every font, letter spacing and line height times the scale.
-    static func scaled(_ string: NSAttributedString, by scale: CGFloat) -> NSAttributedString {
+    /// With `fontsOnly`, the letter spacing and the line heights stay as they are, and no font is
+    /// smaller than `leastSize`: as React Native shrinks a text.
+    static func scaled(_ string: NSAttributedString, by scale: CGFloat, fontsOnly: Bool = false, leastSize: CGFloat = 0) -> NSAttributedString {
         guard scale.isFinite, scale > 0, scale != 1 else { return string }
         let out = NSMutableAttributedString(attributedString: string)
         string.enumerateAttributes(in: NSRange(location: 0, length: string.length)) { attributes, range, _ in
             if let font = attributes[.font] as? UIFont {
-                out.addAttribute(.font, value: font.withSize(font.pointSize * scale), range: range)
+                out.addAttribute(.font, value: font.withSize(max(font.pointSize * scale, min(leastSize, font.pointSize))), range: range)
             }
+            guard !fontsOnly else { return }
             if let kern = attributes[.kern] as? NSNumber, kern.doubleValue != 0 {
                 out.addAttribute(.kern, value: NSNumber(value: kern.doubleValue * Double(scale)), range: range)
             }
@@ -228,6 +324,33 @@ enum TextReader {
         guard natural.isFinite, natural > width + 0.5 else { return nil }
         let scale = max(width / natural, min(max(least, 0), 1))
         return scale < 0.999 ? scale : nil
+    }
+
+    /// The scale React Native draws a text at that shrinks to fit its box (`adjustsFontSizeToFit`): the
+    /// largest at which the whole text is shown on the lines it may take, with no font under
+    /// `leastSize`. React Native does not say the scale. Nil for a text that fits as it is.
+    static func fittingScale(_ string: NSAttributedString, size: CGSize, lineLimit: Int?, leastSize: CGFloat) -> CGFloat? {
+        guard size.width > 0, size.height > 0, size.width.isFinite, size.height.isFinite, string.length > 0 else { return nil }
+        var largest: CGFloat = 0
+        string.enumerateAttribute(.font, in: NSRange(location: 0, length: string.length)) { value, _, _ in
+            if let font = value as? UIFont { largest = max(largest, font.pointSize) }
+        }
+        guard largest > 0 else { return nil }
+        func fits(_ scale: CGFloat) -> Bool {
+            let drawn = scaled(string, by: scale, fontsOnly: true, leastSize: leastSize)
+            let shown = TextReader.shown(drawn, width: size.width, height: size.height, lineLimit: lineLimit, fit: Fit(truncation: .byTruncatingTail))
+            return !shown.clipped && shown.lineBreaks != nil && shown.string.string == drawn.string
+        }
+        guard !fits(1) else { return nil }
+        var low = min(max(leastSize / largest, 1 / 128), 1)
+        guard low < 0.999, fits(low) else { return low < 0.999 ? low : nil }
+        var high: CGFloat = 1
+        // As close as React Native looks: half a hundredth.
+        while high - low > 0.005 {
+            let middle = (low + high) / 2
+            if fits(middle) { low = middle } else { high = middle }
+        }
+        return low
     }
 
     static func side(_ alignment: NSTextAlignment, rightToLeft: Bool) -> String {
@@ -295,6 +418,14 @@ enum TextReader {
     /// The underline and the line through, how they are drawn and in which color. Where both are drawn,
     /// the underline's look is recorded (specs/format/wireframes.md#for-text-and-inputs, rule 2).
     static func decorations(_ attributes: [NSAttributedString.Key: Any], font: UIFont?, into style: inout Style) {
+        // The lines React Native draws itself, which it does not give UIKit's attributes (feature spec 010, rule 24).
+        if let own = attributes[ReactNativeNames.customDecoration] as? [String: Any],
+           case let lines = (own["lines"] as? [String] ?? []).filter({ $0 == "underline" || $0 == "line-through" }), !lines.isEmpty {
+            style.textDecoration = lines.joined(separator: " ")
+            if let look = own["style"] as? String, ["dotted", "dashed", "wavy", "double"].contains(look) { style.textDecorationStyle = look }
+            if let color = own["color"] as? UIColor { style.textDecorationColor = Colors.hex(color) }
+            return
+        }
         let underline = (attributes[.underlineStyle] as? NSNumber)?.intValue ?? 0
         let strike = (attributes[.strikethroughStyle] as? NSNumber)?.intValue ?? 0
         var lines: [String] = []
@@ -474,6 +605,54 @@ enum TextReader {
         private var entries: [Key: Shown] = [:]
         private let limit = 512
 
+        private struct ScaleKey: Hashable {
+            let string: NSAttributedString
+            let width: Int
+            let height: Int
+            let lineLimit: Int?
+            let leastSize: Int
+        }
+
+        private var scales: [ScaleKey: CGFloat?] = [:]
+
+        /// `TextReader.fittingScale`, found once for a text that stays on the screen.
+        func fittingScale(_ string: NSAttributedString, size: CGSize, lineLimit: Int?, leastSize: CGFloat) -> CGFloat? {
+            guard size.width.isFinite, size.height.isFinite, leastSize.isFinite else { return nil }
+            let tenths = { (value: CGFloat) in Int((value * 10).rounded()) }
+            let key = ScaleKey(string: string, width: tenths(size.width), height: tenths(size.height), lineLimit: lineLimit, leastSize: tenths(leastSize))
+            if let found = scales[key] { return found }
+            let scale = TextReader.fittingScale(string, size: size, lineLimit: lineLimit, leastSize: leastSize)
+            if scales.count >= limit { scales.removeAll(keepingCapacity: true) }
+            scales[ScaleKey(string: NSAttributedString(attributedString: string), width: key.width, height: key.height, lineLimit: lineLimit, leastSize: key.leastSize)] = scale
+            return scale
+        }
+
+        private struct GlyphsKey: Hashable {
+            let string: NSAttributedString
+            let width: Int
+            let height: Int
+            let side: String?
+            let middle: Bool
+            let clipped: Bool
+            /// A color with a light and a dark value is read in the appearance of the moment.
+            let appearance: Int
+        }
+
+        private var drawings: [GlyphsKey: Glyphs?] = [:]
+
+        /// `TextReader.glyphs`, made once for an icon that stays on the screen.
+        func glyphs(of string: NSAttributedString, in size: CGSize, side: String?, middle: Bool, clipped: Bool) -> Glyphs? {
+            guard size.width.isFinite, size.height.isFinite else { return nil }
+            let tenths = { (value: CGFloat) in Int((value * 10).rounded()) }
+            let appearance = UITraitCollection.current.userInterfaceStyle.rawValue
+            let key = GlyphsKey(string: string, width: tenths(size.width), height: tenths(size.height), side: side, middle: middle, clipped: clipped, appearance: appearance)
+            if let found = drawings[key] { return found }
+            let made = TextReader.glyphs(of: string, in: size, side: side, middle: middle, clipped: clipped)
+            if drawings.count >= limit { drawings.removeAll(keepingCapacity: true) }
+            drawings[GlyphsKey(string: NSAttributedString(attributedString: string), width: key.width, height: key.height, side: side, middle: middle, clipped: clipped, appearance: appearance)] = made
+            return made
+        }
+
         func shown(_ string: NSAttributedString, width: CGFloat, height: CGFloat, lineLimit: Int?, fit: Fit) -> Shown {
             guard width.isFinite, height.isFinite else { return TextReader.shown(string, width: width, height: height, lineLimit: lineLimit, fit: fit) }
             let tenths = { (value: CGFloat) in Int((value * 10).rounded()) }
@@ -510,7 +689,9 @@ enum TextReader {
                 out.lineBreaks = []
                 return out
             }
-            if let font = string.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, height < font.lineHeight * 1.5,
+            // A line is as high as its font, or as its paragraph makes it where that is less.
+            if let font = string.attribute(.font, at: 0, effectiveRange: nil) as? UIFont,
+               height < (paragraph.flatMap { $0.maximumLineHeight > 0 ? min($0.maximumLineHeight, font.lineHeight) : nil } ?? font.lineHeight) * 1.5,
                text.rangeOfCharacter(from: .newlines).location == NSNotFound {
                 out.lineBreaks = []
                 return out

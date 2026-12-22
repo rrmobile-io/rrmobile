@@ -151,6 +151,24 @@ final class UIKitTests: XCTestCase {
         XCTAssertNil(try read(image).src)
     }
 
+    func testATintedPictureLargerThanAnIconHasItsURL() throws {
+        let ring = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { _ in
+            UIColor.black.setFill()
+            UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: 8, height: 8)).fill()
+        }.withRenderingMode(.alwaysTemplate)
+        let image = UIImageView(image: ring)
+        image.tintColor = .red
+        image.rrImageUrl("https://example.com/ring.png")
+        // Small, the picture is recorded with its pixels and the URL is not used.
+        image.frame = CGRect(x: 0, y: 0, width: 24, height: 24)
+        XCTAssertEqual(try read(image).src?.hasPrefix("data:image/png"), true)
+        // Larger than an icon, it has no pixels, and its URL is recorded.
+        image.frame = CGRect(x: 0, y: 0, width: 64, height: 64)
+        let large = try read(image)
+        XCTAssertEqual(large.src, "https://example.com/ring.png")
+        XCTAssertTrue(large.hasNetworkSrc)
+    }
+
     // MARK: Layers (rules 12 to 17)
 
     func testAShapeLayerIsItsPath() throws {

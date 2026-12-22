@@ -496,7 +496,28 @@ internal class TreeWalker(
         // A React Native view group cuts off its children at its box, rounded by its border
         // radius, which its background gave its style (feature spec 010, rule 17): with rounded
         // corners even a child that stays inside the box is cut off at them.
+        // With no background color the background draws no box, and says its corners as its outline.
+        if (clips && wireframe.style?.containsKey("borderRadius") != true) backgroundRadius(group)?.let { style(wireframe)["borderRadius"] = it }
         if (clips && (outside || wireframe.style?.containsKey("borderRadius") == true)) style(wireframe)["clip"] = true
+    }
+
+    /**
+     * The radius of the corners a React Native view group's background gives its outline, where
+     * the view clips what it holds, though the background draws nothing (feature spec 010, rule 17).
+     * Null when its corners are square, or not all the same.
+     */
+    private fun backgroundRadius(view: View): Float? {
+        val background = view.background ?: return null
+        outline.setEmpty()
+        try {
+            background.getOutline(outline)
+        } catch (_: Throwable) {
+            return null
+        }
+        if (outline.isEmpty || !outline.getRect(outlineRect)) return null
+        val radius = outline.radius
+        if (radius <= 0f) return null
+        return points(minOf(radius, minOf(outlineRect.width(), outlineRect.height()) / 2f))
     }
 
     /**

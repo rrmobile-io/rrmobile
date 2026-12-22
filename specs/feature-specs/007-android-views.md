@@ -34,7 +34,7 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
 10. What a drawable draws MUST be read without pixels, by running the drawable's drawing code into a canvas of the SDK's own that writes each call down and draws nothing ([feature spec 003](/feature-specs/003-drawings-made-in-code), rule 10). This holds for a view's background and foreground, and for every other drawable these rules name. The one exception is a small vector drawable in one color, which is recorded with its pixels ([feature spec 005](/feature-specs/005-small-one-color-pictures), rules 11 to 20).
 11. A drawable that draws one rectangle, rounded rectangle or oval that fills its bounds, with at most one outline along the same edge, is recorded as style: `backgroundColor`, `borderRadius`, `borderWidth` and `borderColor`. A `GradientDrawable` filled with a linear or radial gradient is recorded with `backgroundGradient`. A box of any other drawable whose paint has a shader is recorded with the shader's gradient (rule 43): a linear or radial one as `backgroundGradient`, and an outline in the gradient's first color.
-12. Any other drawable that draws shapes is recorded as a [drawing made in code](/feature-specs/003-drawings-made-in-code): an image with `vector`, in the bounds of the drawable.
+12. Any other drawable that draws shapes is recorded as a [drawing made in code](/feature-specs/003-drawings-made-in-code): an image with `vector`, in the bounds of the drawable. A drawing whose paths reach outside those bounds, such as the `outline` of a React Native view, is in a box grown to hold them and their outlines, with its paths moved by as much. An outline that only reaches past the bounds by half its width does not grow the box, and shapes that are clipped, turned or scaled do not count.
 13. A drawable made of other drawables (a layer list, an inset, a state list, a ripple and the like) is read part by part, each in its own bounds: the state that is showing of a state list, and the layers of a ripple without its mask.
 
     Android draws a vector drawable without a call to the canvas, so a vector drawable that another drawable or a view's drawing code draws is not in what the SDK's canvas writes down. A Material `ChipDrawable` is the one such drawable the SDK reads: the icon, the check mark of a checked chip and the close icon it draws are read by these rules, each where the chip draws it, over the chip's shape. A small one in one color is an image with its PNG.
@@ -44,8 +44,8 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 ### Text
 
 15. A `TextView` is a text with the box its letters were laid out in, inside the view's padding. `text` is the text as shown: after the view's transformation, such as all caps, and cut as the device cut it ([Wireframes](/format/wireframes#text), rule 2), with the ellipsis among the letters. A text on one line is laid out in a box as wide as Android can make one: its box is the room inside the padding, and it has `clip` only when its letters reach outside that room. A text of more lines than the room shows has `clip` too.
-16. `lineBreaks` are where the device began each line. The text's style is the color, size, weight, slant, family, alignment, line height, letter spacing, underline, strike-through and shadow the view draws it with. The family is one of `sans-serif`, `serif`, `monospace` and `cursive` where the view's typeface is the system's font of that family, and is left out for any other font. A view whose paint has a shader fills its letters with the shader's gradient (rule 43): a linear or radial one is `colorGradient` in place of `color`, spread over the box of the letters as the shader places it, and faded by the transparency of the text's color.
-17. Spans are recorded from the text's character styles. The text is cut where the styles change, and each piece that differs from the whole text is one span with what differs: color, background color, size, weight, slant, family, underline, strike-through and letter spacing. A piece under a `ClickableSpan` has `link`. A piece whose style gives the paint a shader of its own has the `color` of the shader's first color (rule 43).
+16. `lineBreaks` are where the device began each line. The text's style is the color, size, weight, slant, family, alignment, line height, letter spacing, underline, strike-through, shadow and small capitals the view draws it with. Small capitals are `fontVariant`: `small-caps` when the paint's font feature settings turn on `smcp`, and `all-small-caps` when they turn on `c2sc` too. The family is one of `sans-serif`, `serif`, `monospace` and `cursive` where the view's typeface is the system's font of that family, and is left out for any other font. A view whose paint has a shader fills its letters with the shader's gradient (rule 43): a linear or radial one is `colorGradient` in place of `color`, spread over the box of the letters as the shader places it, and faded by the transparency of the text's color.
+17. Spans are recorded from the text's character styles. The text is cut where the styles change, and each piece that differs from the whole text is one span with what differs: color, background color, size, weight, slant, family, underline, strike-through, letter spacing, small capitals and, from Android 10, a shadow of its own (`textShadow`). A piece under a `ClickableSpan` has `link`. A piece whose style gives the paint a shader of its own has the `color` of the shader's first color (rule 43).
 
     A text with a paragraph style that places, aligns or spaces its lines is recorded paragraph by paragraph: a `LeadingMarginSpan` of any class (such as `BulletSpan`, `QuoteSpan` and `LeadingMarginSpan.Standard`), an `AlignmentSpan` or a `LineHeightSpan`. So is a text whose paragraphs sit on different sides with no span at all, such as paragraphs in scripts that run in opposite directions in a view whose alignment follows each paragraph's direction. The text is then a `view` in the box of its letters that holds a text for each paragraph, in the box the layout gave its lines: from the end of its leading margin to the other edge, from the top of its first line to the bottom of its last, with the paragraph's alignment and line height. A paragraph whose first lines start at another place than the rest (`LeadingMarginSpan.Standard` with two margins, or a `LeadingMarginSpan2`) is two texts, its first lines and the rest, because the format has no indent of a first line. The character styles, inline boxes and line breaks of a paragraph stay with it, counted from its start. Each paragraph keeps its `id` for as long as the view lives, counted from the top, so a paragraph that changes is a text change.
 
@@ -55,7 +55,7 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
 18. A span that draws in place of letters (`ReplacementSpan`, such as `ImageSpan`) is an [inline box](/format/wireframes#inline-content) of the size the span takes, and its letters are one U+FFFC character. An `ImageSpan` holds its drawable, read by rules 11 to 14. Any other span holds what its drawing code draws in its box, as a drawing made in code (rule 29): an image with `vector`, without the letters it draws.
 19. A text's compound drawables (`drawableStart` and the others) are recorded where the view draws them, each by rules 11 to 14: a small vector drawable in one color is an image with its PNG.
-20. A hint that shows because the text is empty is a text with the hint's color, in the box the view's text would have. Android does not say where it broke the hint's lines, so `lineBreaks` is left out for a hint of several lines.
+20. A hint that shows because the text is empty is a text with the hint's color, in the box the view's text would have, on the side the direction of its own letters gives it: from Android 10, the view's text direction is applied to the hint, as Android lays it out, so a Latin hint in a right-to-left view starts at the left. Android does not say where it broke the hint's lines, so `lineBreaks` is left out for a hint of several lines.
 
 ### Inputs
 
@@ -77,7 +77,7 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
     An editor with a password input type (text, web, visible or number password) or a password transformation is a [password input](/api/privacy#password-inputs), whatever the table says, also while the user makes it visible. An editor that was a password input once stays one for as long as the view lives.
 
-23. A `Spinner` is an `input` of kind `select` whose `value` is the text of the item it shows. The views of that item are not recorded.
+23. A `Spinner` is an `input` of kind `select` whose `value` is the text of the item it shows, in that text's style and on the side its layout puts it, as rule 20 says for a hint. The views of that item are not recorded.
 
 ### Controls
 
@@ -143,6 +143,15 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
 43. A paint's shader that is a `LinearGradient` or a `RadialGradient` is read for its colors, their places, its ends or its middle and radius, and its own matrix. Android has no getter for these, so the SDK reads the shader's private fields by name, as each Android version lays them out, and looks them up once for each class. A field that Android hides from apps is missing, and the shader is then not read, with nothing reported: what it fills is recorded as it would be with no shader. Android lets apps read these fields up to Android 9. From Android 10 on it keeps a shader's colors in a field it hides from every app, so no shader is read there. A radial gradient that starts from a circle of its own or from another point is not a gradient the format has, and only its first color is recorded. A `SweepGradient`, a `BitmapShader`, a `ComposeShader` and a shader of any other class are never read. Where a view's drawing code (rule 29) or a drawable fills or outlines a path with a gradient that is read, the path has the gradient's first color ([Wireframes](/format/wireframes#drawings), rule 4).
 
+### Icon fonts
+
+44. An icon font draws pictures in place of letters, and the replay does not have the app's fonts. A text whose every character is one of Unicode's private use characters (U+E000 to U+F8FF, U+F0000 to U+FFFFD and U+100000 to U+10FFFD), which have no meaning of their own, MUST be recorded as an [image](/format/wireframes#image) with a [drawing](/format/wireframes#drawings) of the letters' outlines, in place of the `text`.
+    - The outlines are the ones Android gives for the text in its own paint (`Paint.getTextPath`), where the layout drew each line. Each run of letters in one style is one path, filled with the color of those letters.
+    - The image has the text's box, grown to hold a letter that reaches outside it. A text that is cut off at its box (`clip`) keeps its box. Of the text's style only `opacity` is kept.
+    - A masked text stays a `text` and is masked like any other ([Privacy](/api/privacy)): the drawing is made only where the text is not masked. `maskTextFn` is not called for a text that is recorded as a drawing.
+    - A text with any other character, a text that was cut short, a text with spans that draw in place of letters, a letter with no outline, and outlines longer than a drawing may be ([Wireframes](/format/wireframes#drawings), rule 7) stay a `text`.
+    - This covers a `TextView` and React Native's text views ([React Native views](/feature-specs/010-react-native-views)). A text in Compose is not covered.
+
 ## Format and API
 
 - The [wireframe format](/format/wireframes) does not change. In the [meta event](/format/events#meta), `toolkit` is `compose`, `views` or `compose+views`, by what the screen that was read is built with.
@@ -183,6 +192,11 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 - Touches on a popup window, as in Compose.
 
 ## Acceptance checks
+
+- [ ] A `TextView` in an icon font that shows one private use character is an `image` with a `vector` of one path, filled with the text's color, and has no `text`.
+- [ ] Two such letters in two colors are two paths, each in its own color.
+- [ ] The same view inside a mask marker is a masked `text`, with no `vector`.
+- [ ] A text with an icon letter and a word stays a `text`.
 
 Each check maps to a conformance scenario.
 

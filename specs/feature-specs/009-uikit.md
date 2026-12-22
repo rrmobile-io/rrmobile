@@ -90,6 +90,15 @@ Many iOS apps are built with UIKit, and many mix UIKit and SwiftUI on one screen
 32. A `UIPasteControl` is drawn by the system outside the app, and holds nothing the SDK can read. The SDK MUST record what its `configuration` says, and MUST NOT read the clipboard: a view in its background color, with its corners, its picture and its title as UIKit shows them, and as opaque as the view that UIKit dims while there is nothing to paste. The [iOS page](/platforms/ios#controls), rule 16, gives the colors, the corners and the sizes.
 33. From iOS 26 UIKit puts glass behind some of its views, such as a search field and the cancel button of a search bar, outside their subviews. The SDK records that glass on the view, as it records other glass ([iOS](/platforms/ios#blur), rule 8), with the corners of the glass.
 
+### Icon fonts
+
+34. An icon font draws pictures in place of letters, and the replay does not have the app's fonts. A text whose every character is one of Unicode's private use characters (U+E000 to U+F8FF, U+F0000 to U+FFFFD and U+100000 to U+10FFFD), which have no meaning of their own, MUST be recorded as an [image](/format/wireframes#image) with a [drawing](/format/wireframes#drawings) of the letters' outlines, in place of the `text`.
+    - The SDK lays the letters out in the text's box with the system's own text layout, and takes each letter's outline from its font (`CTFontCreatePathForGlyph`). Each run of letters in one color is one path, filled with that color. A `UILabel` draws its lines in the middle of its height, and the outlines are placed there; any other text draws them from the top of its box.
+    - The image has the text's box, grown to hold a letter that reaches outside it. A text that is cut off at its box (`clip`) keeps its box. Of the text's style only `opacity`, `transform` and `blur` are kept.
+    - A masked text stays a `text` and is masked like any other ([Privacy](/api/privacy)): the drawing is made only where the text is not masked. `maskTextFn` is not called for a text that is recorded as a drawing.
+    - A text with any other character, a text that was cut short, a letter its own font has no shape for (the system draws it in another font), and outlines longer than a drawing may be ([Wireframes](/format/wireframes#drawings), rule 7) stay a `text`.
+    - This covers every text the SDK reads from a string: a `UILabel`, a text view, a SwiftUI `Text` and a paragraph of React Native ([React Native views](/feature-specs/010-react-native-views)). The placeholder bars of a SwiftUI text (`redacted`) are not letters of an icon font and are recorded as before.
+
 ## Format and API
 
 - The [wireframe format](/format/wireframes) does not change. In the [meta event](/format/events#meta), `toolkit` on iOS is `swiftui` or `uikit`.
@@ -125,6 +134,11 @@ Many iOS apps are built with UIKit, and many mix UIKit and SwiftUI on one screen
 - An Objective-C API.
 
 ## Acceptance checks
+
+- [ ] A `UILabel` in an icon font that shows one private use character is an `image` with a `vector` of one path, filled with the label's color, in the middle of the label's height, and has no `text`.
+- [ ] Two such letters in two colors are two paths, each in its own color.
+- [ ] The same label with a mask marker is a masked `text`, with no `vector`.
+- [ ] A label with an icon letter and a word, and a label whose font has no shape for its letter, stay a `text`.
 
 Each check maps to a row of the example app's UIKit catalog and, later, a conformance scenario.
 

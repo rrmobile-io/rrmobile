@@ -152,11 +152,14 @@ function shadowCss(shadow: unknown): string | null {
 
 function boxShadow(style: WireframeStyle): string | null {
   if (style.shadow && typeof style.shadow === 'object') return shadowCss(style.shadow)
-  // The platform told the SDK only how far the view is raised. The converter
-  // chooses a shadow for that height; it will not match the device exactly.
+  // The platform told the SDK only how far the view is raised. The converter draws the two
+  // shadows Android draws for that height (specs/format/rrweb-mapping.md#style): the one its
+  // light above the screen casts, as it falls for a view in the middle of the screen, and the
+  // faint one all around the view. On the device the first one falls further down the lower
+  // the view is on the screen, so the replay's will not match the device exactly.
   if (isNumber(style.elevation) && style.elevation > 0) {
     const e = style.elevation
-    return `0 ${px(e * 0.5)} ${px(e * 1.5)} rgba(0, 0, 0, 0.2), 0 0 ${px(Math.max(1, e * 0.25))} rgba(0, 0, 0, 0.12)`
+    return `0 ${px(e * 0.75)} ${px(e * 1.5)} rgba(0, 0, 0, 0.19), 0 0 ${px(e * 0.25)} ${px(e * 0.25)} rgba(0, 0, 0, 0.02)`
   }
   return null
 }

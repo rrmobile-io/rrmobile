@@ -90,4 +90,29 @@ class ReactNativeLogicTest {
         assertNull(PreparedAccess.of(NoPreparedLayout::class.java))
         assertNull(PreparedAccess.of(String::class.java))
     }
+
+    @Test
+    fun aScaleTypeIsAFit() {
+        // Feature spec 010, rule 18, by the names Fresco gives its scale types.
+        class Scale(private val name: String) {
+            override fun toString(): String = name
+        }
+        assertEquals("cover", ReactNativeViews.fitOf(Scale("center_crop")))
+        assertEquals("fill", ReactNativeViews.fitOf(Scale("fit_xy")))
+        assertNull(ReactNativeViews.fitOf(Scale("fit_center")))
+        assertNull(ReactNativeViews.fitOf(Scale("center_inside")))
+        assertNull(ReactNativeViews.fitOf(null))
+    }
+
+    @Test
+    fun onlyAWebAddressIsAnImagesAddress() {
+        // Feature spec 010, rule 18: a picture of the app's own has no address to record.
+        assertEquals("https://cdn.example.com/a.png", ReactNativeViews.networkAddress("https://cdn.example.com/a.png"))
+        assertEquals("http://10.0.2.2:8081/assets/a.png?platform=android", ReactNativeViews.networkAddress("http://10.0.2.2:8081/assets/a.png?platform=android"))
+        assertNull(ReactNativeViews.networkAddress("src_assets_a"))
+        assertNull(ReactNativeViews.networkAddress("file:///data/a.png"))
+        assertNull(ReactNativeViews.networkAddress("data:image/png;base64,AAAA"))
+        assertNull(ReactNativeViews.networkAddress("https://"))
+        assertNull(ReactNativeViews.networkAddress(null))
+    }
 }

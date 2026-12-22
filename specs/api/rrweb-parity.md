@@ -144,35 +144,36 @@ All five fields of `RecordPlugin`.
 
 The React Native SDK wraps the native SDKs, and leaves out what would make the native SDK wait for JavaScript while it reads the screen ([decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges)). These differ there from the rows above.
 
-| rrweb or rrmobile     | Status in React Native | Why                                                                                                                                                                             |
-| --------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `maskInputFn`         | Not applicable         | Called for each input as the screen is read, on the main thread. Masked values are the native default. [React Native](/platforms/react-native#options-in-typescript)            |
-| `maskTextFn`          | Not applicable         | The same, for each masked text                                                                                                                                                  |
-| `transformImageUrlFn` | Not applicable         | The same, for each image URL                                                                                                                                                    |
-| `eventProcessor`      | Not applicable         | Called for each event before `emit`. A record plugin has an observer only. [React Native](/platforms/react-native#record-plugins)                                               |
-| `errorHandler`        | Adapted                | Called in JavaScript after the error, so it cannot stop anything the native SDK does next                                                                                       |
-| `recordWebView`       | Adapted                | A component, `RRWebView`, in place of the call: a React Native web view loads its first page before the app can hand it over. [React Native](/platforms/react-native#web-views) |
+| rrweb or rrmobile     | Status in React Native | Why                                                                                                                                                                                               |
+| --------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maskInputFn`         | Not applicable         | Called for each input as the screen is read, on the main thread. Masked values are the native default. [React Native](/platforms/react-native#options-in-typescript)                              |
+| `maskTextFn`          | Not applicable         | The same, for each masked text                                                                                                                                                                    |
+| `transformImageUrlFn` | Not applicable         | The same, for each image URL. `imageUrlParamsToRemove` takes query parameters out in its place, and `<RRImageUrl>` gives an image another URL. [React Native](/platforms/react-native#image-urls) |
+| `eventProcessor`      | Not applicable         | Called for each event before `emit`. A record plugin has an observer only. [React Native](/platforms/react-native#record-plugins)                                                                 |
+| `errorHandler`        | Adapted                | Called in JavaScript after the error, so it cannot stop anything the native SDK does next                                                                                                         |
+| `recordWebView`       | Adapted                | A component, `RRWebView`, in place of the call: a React Native web view loads its first page before the app can hand it over. [React Native](/platforms/react-native#web-views)                   |
 
 ## Added by rrmobile
 
 Things in the rrmobile API that rrweb does not have.
 
-| rrmobile                               | Why                                                                                                                                             |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| The unmask marker                      | [Decision 0007](/architecture/decisions/0007-default-masking) lets a developer turn masking off for a view                                      |
-| `maskTextKeywords`, `maskTextPatterns` | The keyword masking of [decision 0007](/architecture/decisions/0007-default-masking). [Privacy](/api/privacy#keywords-and-patterns)             |
-| `transformImageUrlFn`                  | An image URL can carry a token. [Privacy](/api/privacy#image-urls)                                                                              |
-| The image URL marker                   | An image library hides the URL from the recorder. [Privacy](/api/privacy#where-the-url-comes-from)                                              |
-| The identifier marker of Android Views | A view's identifier is the name of its `android:id`, which an app may not be free to choose. [Android](/platforms/android#identifier-of-a-view) |
-| `setScreenName(name)`                  | An app has screens, not page addresses. [Recorder](/api/recorder#screens)                                                                       |
-| `recordWebView(webView, options)`      | On the web the recorder already runs in the page. In an app it has to be put in. [Web views](/api/web-views)                                    |
-| The `rrm-unmask` class in a web page   | The unmask marker of [decision 0007](/architecture/decisions/0007-default-masking) in a web page. [Web views](/api/web-views#privacy-in-a-page) |
-| `sampling.mutation`                    | An app can change a view on every frame. [Options](/api/options#sampling)                                                                       |
-| `includePii`                           | The device model is personal data. rrweb has this option in `@rrweb/browser-client`, not in `record`. [Options](/api/options#metadata)          |
-| The `pointerId` field in touch events  | A phone has more than one finger. [Events](/format/events#touch-interaction)                                                                    |
-| The `rrmobile` field in meta events    | Where the recording was made. [Events](/format/events#meta)                                                                                     |
-| `sessionTimeout`, `maxQueueBytes`      | Uploader options. An app stays in the background for hours and can be without a network. [Uploader](/api/uploader#options)                      |
-| `allowedRedirects`                     | An uploader option. A browser decides about redirects itself; an app's uploader has to. [Uploader](/api/uploader#redirects-and-cookies)         |
+| rrmobile                               | Why                                                                                                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The unmask marker                      | [Decision 0007](/architecture/decisions/0007-default-masking) lets a developer turn masking off for a view                                                   |
+| `maskTextKeywords`, `maskTextPatterns` | The keyword masking of [decision 0007](/architecture/decisions/0007-default-masking). [Privacy](/api/privacy#keywords-and-patterns)                          |
+| `transformImageUrlFn`                  | An image URL can carry a token. [Privacy](/api/privacy#image-urls)                                                                                           |
+| `imageUrlParamsToRemove`, React Native | `transformImageUrlFn` cannot run in React Native, and a token is most often a query parameter. [React Native](/platforms/react-native#options-in-typescript) |
+| The image URL marker                   | An image library hides the URL from the recorder. [Privacy](/api/privacy#where-the-url-comes-from)                                                           |
+| The identifier marker of Android Views | A view's identifier is the name of its `android:id`, which an app may not be free to choose. [Android](/platforms/android#identifier-of-a-view)              |
+| `setScreenName(name)`                  | An app has screens, not page addresses. [Recorder](/api/recorder#screens)                                                                                    |
+| `recordWebView(webView, options)`      | On the web the recorder already runs in the page. In an app it has to be put in. [Web views](/api/web-views)                                                 |
+| The `rrm-unmask` class in a web page   | The unmask marker of [decision 0007](/architecture/decisions/0007-default-masking) in a web page. [Web views](/api/web-views#privacy-in-a-page)              |
+| `sampling.mutation`                    | An app can change a view on every frame. [Options](/api/options#sampling)                                                                                    |
+| `includePii`                           | The device model is personal data. rrweb has this option in `@rrweb/browser-client`, not in `record`. [Options](/api/options#metadata)                       |
+| The `pointerId` field in touch events  | A phone has more than one finger. [Events](/format/events#touch-interaction)                                                                                 |
+| The `rrmobile` field in meta events    | Where the recording was made. [Events](/format/events#meta)                                                                                                  |
+| `sessionTimeout`, `maxQueueBytes`      | Uploader options. An app stays in the background for hours and can be without a network. [Uploader](/api/uploader#options)                                   |
+| `allowedRedirects`                     | An uploader option. A browser decides about redirects itself; an app's uploader has to. [Uploader](/api/uploader#redirects-and-cookies)                      |
 
 A platform may add what its language needs. Those additions are on the [platform pages](/platforms/android).
 

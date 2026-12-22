@@ -48,7 +48,8 @@
         }
       ],
       "@rrmobile/react-native-recorder",
-      "./plugins/withLocalRRMobileSdk"
+      "./plugins/withLocalRRMobileSdk",
+      "./plugins/withComposeVersion"
     ],
     "experiments": {
       "typedRoutes": true

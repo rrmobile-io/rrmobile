@@ -60,6 +60,7 @@ photo.rrImageUrl(product.imageUrl)
 - Scroll views that scroll as far as on the device, also when their content shows under a system bar's inset, and the pages and titles of AndroidX's first `ViewPager`.
 - Material's shaped pictures and carousel items, cut to their rounded corners, and views cut to their clip bounds. A cut corner replays rounded.
 - A shape that a text's own span draws in place of letters, such as a tag behind a word.
+- An icon of an icon font, a text with only the font's own letters, as a drawing of its shape in its color: the replay does not have the font.
 - Dialogs, bottom sheets, menus and popups, each a window of its own.
 - Custom views and charts as their drawing, without text they draw in code.
 - Shadows of raised views, except where the app made the shadow transparent, as Material's search bar does.

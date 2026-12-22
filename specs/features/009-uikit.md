@@ -47,6 +47,7 @@ photoView.rrImageUrl(product.imageUrl)
 - Layouts, texts with their styles and line breaks, buttons, cells, bars, tables and collection views, in the app's colors and shapes.
 - Inputs with their kind and their value, masked by default. A password input is always masked.
 - Switches, sliders, steppers, segmented controls, progress bars and spinners as controls.
+- An icon of an icon font, a label with only the font's own letters, as a drawing of its shape in its color: the replay does not have the font.
 - Shapes, gradients and texts you draw with layers, and a gradient or a color cut to the letters of a label or a text layer that masks it.
 - Search bars with their fields, buttons and tokens, the glass UIKit puts behind them from iOS 26, and paste controls as they look. The text of a token is masked as the field's value is.
 - Alerts, action sheets, popovers, sheets and menus, each where it is on the screen.

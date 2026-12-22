@@ -1,6 +1,6 @@
 ---
 title: React Native
-description: Scope and rules for the React Native SDK, two npm packages that wrap the Android and iOS SDKs, with its TypeScript API, markers, identifiers, screen names and the Expo config plugin.
+description: Scope and rules for the React Native SDK, two npm packages that wrap the Android and iOS SDKs, with its TypeScript API, markers, image URLs, identifiers, screen names and the Expo config plugin.
 status: draft
 order: 4
 ---
@@ -91,10 +91,12 @@ Where an [option](/api/options) has a type that TypeScript writes differently:
 | `sampling.input`                                      | `'all'` or `'last'`                                              |
 | `maskTextKeywords`, `maskTextPatterns` left out       | The native SDK's built-in lists                                  |
 | `inlineIconSize`                                      | The native SDKs' own option, passed on to both                   |
+| `imageUrlParamsToRemove`                              | An array of query parameter names, or `'*'`                      |
 
 1. A `RegExp` is handed to the native SDK as its source and its flags, and compiled there: with `java.util.regex` on Android and `NSRegularExpression` on iOS. The flags `i`, `m` and `s` are kept. `g`, `y` and `d` change nothing for a match and are dropped. `u` and `v` are dropped too, and a pattern that needs them may match differently. A pattern the platform cannot compile is reported to `errorHandler` and left out.
-2. `maskTextFn`, `maskInputFn` and `transformImageUrlFn` are not options of the React Native SDK ([decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges)). The native SDK reads the screen on the main thread and cannot wait there for JavaScript. Masked text is always the native default: one `*` per character of an input, and `*` for every character that is not white space in a text. Every image URL is recorded in full ([Image URLs](#image-urls)).
+2. `maskTextFn`, `maskInputFn` and `transformImageUrlFn` are not options of the React Native SDK ([decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges)). The native SDK reads the screen on the main thread and cannot wait there for JavaScript. Masked text is always the native default: one `*` per character of an input, and `*` for every character that is not white space in a text. In place of `transformImageUrlFn`, `imageUrlParamsToRemove` (rule 4) cuts image URLs without JavaScript.
 3. A value of the wrong type, such as a string for a number, is reported to `errorHandler` and replaced by its default ([Recorder](/api/recorder#errors), rule 5).
+4. `imageUrlParamsToRemove` names the query parameters taken out of every http or https image URL before it is recorded, such as `['token', 'sig']`. A name matches a parameter whatever its case, once its percent-encoding is decoded. `'*'` takes out the whole query and the fragment. The rest of the URL, and the parameters kept, stay as they were written, and any other URL, such as a `data:` one, is not changed. The SDK hands the native SDKs a `transformImageUrlFn` of its own, written in native code, that does this on the main thread, so it applies wherever the native function does: to every network image, the image addresses of a recorded web page included ([Privacy](/api/privacy#image-urls)). Left out or empty, every image URL is recorded in full.
 
 ### Record plugins
 
@@ -192,8 +194,22 @@ The identifier that [selectors](/api/privacy#selectors) and [keywords](/api/priv
 
 ### Image URLs
 
-1. An `Image` of React Native's records the URL of its `source` when the native SDK finds it ([feature spec 010](/feature-specs/010-react-native-views)).
-2. The React Native SDK has no image URL marker yet, and no `transformImageUrlFn` ([Options in TypeScript](#options-in-typescript), rule 2): the URL is recorded in full.
+```tsx
+import { RRImageUrl } from "@rrmobile/react-native-recorder";
+
+<RRImageUrl url={product.imageUrl}>
+  <FastImage source={{ uri: product.signedImageUrl }} style={styles.photo} />
+</RRImageUrl>;
+```
+
+1. An `Image` of React Native's records the URL of its `source` when that is an http or https address: the Android SDK reads it from the image view, and on iOS this SDK gives the image view the iOS SDK's image URL marker ([feature spec 010](/feature-specs/010-react-native-views), rules 18 and 19).
+2. An `Image` of expo-image's records the URL of its source in the same way. Both native SDKs read it from expo-image's view, found by its class name, and depend on expo-image in no way ([feature spec 010](/feature-specs/010-react-native-views), rule 27).
+3. The URL is recorded in full unless `imageUrlParamsToRemove` names parameters to take out of it ([Options in TypeScript](#options-in-typescript), rule 4). The React Native SDK has no `transformImageUrlFn`: an app that needs a URL rewritten in any other way gives the image the rewritten URL with `<RRImageUrl>`.
+4. `<RRImageUrl url>` is the image URL marker. It is a native view around its children, made as the [markers](#markers) are (rules 1 and 3 there). It gives `url` to every image view inside it with the native SDK's own image URL marker: an `ImageView` on Android and a `UIImageView` on iOS, so it works with any image library that draws in one. Only an http or https address is given. With any other `url`, `null` or none, the images inside are recorded as they are without the marker.
+5. The URL of `<RRImageUrl>` wins over the URL the SDK reads itself (rules 1 and 2). `imageUrlParamsToRemove` holds for it too.
+6. The marker looks for the image views inside it when it is mounted, when its `url` changes and when one of its own children is added or removed, and once more after React Native has finished the mount it is in. It takes its URL off an image view that is no longer inside it. An image view that comes deeper inside it later, with no change to the marker's own children, is not found until one of these happens: the marker goes directly around the image.
+7. A marker inside another marker keeps its own image views.
+8. Without the native module, as in Expo Go, `<RRImageUrl>` is a plain `View`.
 
 ### Web views
 
@@ -242,11 +258,11 @@ import { RRWebView } from "@rrmobile/react-native-recorder/webview";
 2. On iOS the recorder's pod adds the native SDK with React Native's `spm_dependency`, from `https://github.com/rrmobile-io/rrmobile`, and the uploader's pod adds the product `RRMobileUploader` to the recorder's pod. React Native builds each pod with a Swift package in one shared folder, where two pods with Swift modules of their own clash, so one pod holds the package. An app does not add the Swift package itself.
 3. While the SDK is built in this repo, it uses the native SDKs from their sources. On Android the app's `settings.gradle` includes `sdks/android` as a build, which takes the place of the two artifacts. On iOS the environment variable `RRMOBILE_IOS_SDK_PATH`, set in the app's `Podfile`, names the repo's root, and the pod adds the Swift package from there.
 4. The Android SDK is written for Kotlin 2.2 and its standard library, which React Native 0.87 and later compile with or above, and it asks an app to compile against Android 37.1, for Compose 1.13. An app on React Native compiles against Android 37 by default and raises it to 37.1. The two packages compile against 37.1 or newer themselves, whatever the app sets: a release build checks every library that depends on the Android SDK.
-5. A release of both packages is tagged `react-native-v` and its version, such as `react-native-v0.1.0`. The pods take their sources from that tag. Nothing is published yet.
+5. A library for React Native that draws with Jetpack Compose is recorded by the Android SDK's Compose rules, which read Compose 1.10 and newer. An older Compose is not read, and what the library draws is missing from the replay. react-native-pager-view 10 draws its pages with Compose 1.7.8 unless the app sets `composeVersion` in its root `build.gradle`, such as `ext.composeVersion = "1.13.1"`; the example apps do.
+6. A release of both packages is tagged `react-native-v` and its version, such as `react-native-v0.1.0`. The pods take their sources from that tag. Nothing is published yet.
 
 ## To be decided
 
-- An image URL marker for React Native, so that an app can cut a URL that carries a token, or give one to an image the native SDK does not read. With no `transformImageUrlFn`, it is the only way to keep a token out of a recording.
 - React Native's experimental Swift Package Manager mode, with no CocoaPods ([decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges)).
 - Whether the time each event costs on the JavaScript thread with `emit` needs events sent in batches. Each crosses alone today.
 - Views of libraries that draw in a way the native SDKs do not read, such as Skia's canvas, are placeholders. Which ones get rules of their own is not decided.

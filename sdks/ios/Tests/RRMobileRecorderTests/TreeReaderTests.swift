@@ -105,6 +105,16 @@ final class TreeReaderTests: XCTestCase {
         XCTAssertEqual(texts(in: node), ["Search"])
     }
 
+    func testAPlaceholderWithAFontButNoColorIsInThePlaceholderColor() throws {
+        // React Native's text field gives its placeholder the field's font and no color when the app
+        // sets no placeholderTextColor; UIKit draws it in placeholderText.
+        let field = UITextField(frame: CGRect(x: 0, y: 0, width: 200, height: 34))
+        field.attributedPlaceholder = NSAttributedString(string: "Password", attributes: [.font: UIFont.systemFont(ofSize: 16)])
+        let node = try read(field)
+        let placeholder = try XCTUnwrap(node.children.first { $0.type == .text })
+        XCTAssertEqual(placeholder.style.color, Colors.hex(UIColor.placeholderText, in: field.traitCollection))
+    }
+
     func testHostingViewsAreKnownByTheirClassName() {
         XCTAssertTrue(TreeReader.isHostingViewName("SwiftUI._UIHostingView<SwiftUI.ModifiedContent<App.RootView, SwiftUI.EmptyModifier>>"))
         XCTAssertTrue(TreeReader.isHostingViewName("SwiftUI.(unknown context at $1d2f3a4b8).NavigationStackHostingController<SwiftUI.AnyView>.HostingView"))

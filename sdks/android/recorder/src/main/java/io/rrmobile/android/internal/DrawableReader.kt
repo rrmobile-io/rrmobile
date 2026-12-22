@@ -1,6 +1,7 @@
 package io.rrmobile.android.internal
 
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.Rect
 import android.graphics.drawable.ClipDrawable
 import android.graphics.drawable.ColorDrawable
@@ -76,6 +77,10 @@ internal class DrawableReader(private val density: Float, private val icons: One
      */
     var inside: InsideDrawables? = null
     private val found = ArrayList<Inside>(2)
+
+    /** The layers the drawable that is being read is one of, when it is. */
+    private var around: LayerDrawable? = null
+    private val shadowOutline = Outline()
     private val kinds = HashMap<Class<*>, Int>()
     private val wrapped = HashMap<Class<*>, Method?>()
 
@@ -158,7 +163,13 @@ internal class DrawableReader(private val density: Float, private val icons: One
             }
             LAYERS -> {
                 val layers = drawable as LayerDrawable
-                for (index in 0 until layers.numberOfLayers) layers.getDrawable(index)?.let { open(it, out, pictures, depth + 1) }
+                val before = around
+                around = layers
+                try {
+                    for (index in 0 until layers.numberOfLayers) layers.getDrawable(index)?.let { open(it, out, pictures, depth + 1) }
+                } finally {
+                    around = before
+                }
             }
             WRAPPER -> (drawable as DrawableWrapper).drawable?.let { open(it, out, pictures, depth + 1) }
             COMPAT_WRAPPER -> wrappedBy(drawable)?.let { open(it, out, pictures, depth + 1) }
@@ -170,7 +181,7 @@ internal class DrawableReader(private val density: Float, private val icons: One
                 val current = drawable.current
                 if (current !== drawable) open(current, out, pictures, depth + 1)
                 else if (drawable is ColorDrawable && drawable.colorFilter == null) color(drawable, bounds, out)
-                else draw(drawable, bounds, out, pictures, depth)
+                else if (!reactShadow(drawable, bounds, out)) draw(drawable, bounds, out, pictures, depth)
             }
         }
     }
@@ -180,6 +191,71 @@ internal class DrawableReader(private val density: Float, private val icons: One
         piece.picture = true
         out.add(piece)
         return piece
+    }
+
+    /**
+     * A blurred box shadow of a React Native view, drawn outside its box (feature spec 010, rule
+     * 25). React Native blurs it with a mask filter, which no canvas can read, so the shadow is
+     * read from the drawable: a box as large as the view with the shadow and nothing else. A
+     * shadow larger than the box all around is a box that much larger, with a border as wide in
+     * the shadow's color and the blur outside it. False for any other drawable, and for a shadow
+     * with no blur, which is the shape it draws.
+     */
+    private fun reactShadow(drawable: Drawable, bounds: Rect, out: MutableList<Piece>): Boolean {
+        val shadow = ReactBoxShadows.outset(drawable) ?: return false
+        if (shadow.blur <= 0f) return false
+        if (Color.alpha(shadow.color) == 0) return true
+        val spread = maxOf(0f, shadow.spread)
+        val color = PathData.hex(shadow.color)
+        val style = LinkedHashMap<String, Any?>()
+        val piece: Piece
+        if (spread > 0f) {
+            val grow = spread * density
+            val dx = shadow.offsetX * density
+            val dy = shadow.offsetY * density
+            piece = Piece(bounds.left - grow + dx, bounds.top - grow + dy, bounds.right + grow + dx, bounds.bottom + grow + dy)
+            style["borderWidth"] = round1(spread)
+            style["borderColor"] = color
+            style["shadow"] = linkedMapOf<String, Any?>("color" to color, "blur" to round1(shadow.blur))
+        } else {
+            piece = Piece(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat())
+            val map = linkedMapOf<String, Any?>("color" to color)
+            if (shadow.offsetX != 0f) map["offsetX"] = round1(shadow.offsetX)
+            if (shadow.offsetY != 0f) map["offsetY"] = round1(shadow.offsetY)
+            map["blur"] = round1(shadow.blur)
+            style["shadow"] = map
+        }
+        val radius = radiusAround(drawable)
+        if (radius > 0f) style["borderRadius"] = round1(radius / density + spread)
+        piece.style = style
+        out.add(piece)
+        return true
+    }
+
+    private fun round1(value: Float): Float = Math.round(value * 10f) / 10f
+
+    /**
+     * The radius of the corners of the box [shadow] is the shadow of, in pixels: the outline of
+     * the layers that hold the shadow says it, or that of the layer that fills the box. 0 when
+     * neither does.
+     */
+    private fun radiusAround(shadow: Drawable): Float {
+        val layers = around ?: return 0f
+        try {
+            shadowOutline.setEmpty()
+            layers.getOutline(shadowOutline)
+            if (shadowOutline.radius > 0f) return shadowOutline.radius
+            for (index in 0 until layers.numberOfLayers) {
+                val layer = layers.getDrawable(index) ?: continue
+                if (layer === shadow) continue
+                shadowOutline.setEmpty()
+                layer.getOutline(shadowOutline)
+                if (shadowOutline.radius > 0f) return shadowOutline.radius
+            }
+        } catch (_: Throwable) {
+            // A drawable that fails says no radius.
+        }
+        return 0f
     }
 
     /** A color drawable is a box of one color. It needs no canvas. */
@@ -214,13 +290,52 @@ internal class DrawableReader(private val density: Float, private val icons: One
             if (drawn.leftOut) incomplete = true
             val drawing = drawn.behind
             if (drawing != null) {
-                piece.vector = drawing
-                out.add(piece)
+                val grown = grown(drawing, drawn.reach, drawn.pathReach, bounds)
+                if (grown != null) {
+                    out.add(grown)
+                } else {
+                    piece.vector = drawing
+                    out.add(piece)
+                }
             } else if (drawn.leftOut) {
                 leftOut = true
             }
         }
         insides(drawable, out, pictures, depth)
+    }
+
+    /**
+     * The piece of a drawing that reaches outside the drawable's bounds, such as React Native's
+     * `outline`, grown to hold all of it: the replay draws a drawing inside its box only (feature
+     * spec 007, rule 12). Null for a drawing that stays inside.
+     */
+    private fun grown(drawing: Map<String, Any?>, reach: Reach?, pathReach: Reach?, bounds: Rect): Piece? {
+        if (reach == null || pathReach == null) return null
+        val width = bounds.width() / density
+        val height = bounds.height() / density
+        // Only paths that leave the bounds grow it, and then by their outlines too. An outline that
+        // only reaches past the bounds by half its width, along a path on them, is cut off there by
+        // a view that clips what it holds, as most do.
+        if (pathReach.left > -0.01f && pathReach.top > -0.01f && pathReach.right < width + 0.01f && pathReach.bottom < height + 0.01f) return null
+        val box = reach.union(Reach(0f, 0f, width, height))
+        val piece = Piece(
+            bounds.left + box.left * density,
+            bounds.top + box.top * density,
+            bounds.left + box.right * density,
+            bounds.top + box.bottom * density,
+        )
+        piece.vector = linkedMapOf<String, Any?>(
+            "width" to PathData.round2(box.right - box.left),
+            "height" to PathData.round2(box.bottom - box.top),
+            "children" to listOf(
+                linkedMapOf(
+                    "type" to "group",
+                    "transform" to listOf(1f, 0f, 0f, 1f, PathData.round2(-box.left), PathData.round2(-box.top)),
+                    "children" to drawing["children"],
+                ),
+            ),
+        )
+        return piece
     }
 
     /**

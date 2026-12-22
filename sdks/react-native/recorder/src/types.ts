@@ -71,6 +71,12 @@ export type RecordOptionsWithoutEmit = {
   includePii?: boolean;
   /** The native SDKs' own option: the largest one-color picture, in points, recorded with its pixels. */
   inlineIconSize?: number;
+  /**
+   * Query parameters taken out of every http and https image URL before it is recorded, such as
+   * `['token', 'sig']`; names match whatever their case. `'*'` takes out the whole query and
+   * fragment. React Native's stand-in for `transformImageUrlFn`, which it cannot call.
+   */
+  imageUrlParamsToRemove?: string[];
   sampling?: Sampling;
 };
 

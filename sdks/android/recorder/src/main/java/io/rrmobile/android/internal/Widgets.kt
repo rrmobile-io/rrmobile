@@ -77,6 +77,11 @@ internal object SpinnerWidget : Widget {
         if (label != null) {
             val style = LinkedHashMap<String, Any?>()
             reading.texts.style(label, label.currentTextColor, null, 0, style)
+            // The value sits on the side the item's text does, such as the right in a right-to-left layout (feature spec 007, rule 23).
+            val layout = label.layout
+            if (layout != null && !style.containsKey("textAlign")) {
+                hintSide(label, layout, label.text)?.takeIf { it.isNotEmpty() }?.let { style["textAlign"] = it }
+            }
             if (style.isNotEmpty()) input.style = style
         }
         parts.main = input
@@ -318,7 +323,8 @@ internal object ReactTextWidget : Widget {
 
 /**
  * React Native's `ReactImageView`: an image with the view's box, as an image the recorder cannot
- * read is. The pictures Fresco draws in it are not read (feature spec 010, rule 18).
+ * read is, known by the network address of its source when it has one. The pictures Fresco draws
+ * in it are not read (feature spec 010, rule 18).
  */
 internal object ReactImageWidget : Widget {
     override fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts? {
@@ -326,8 +332,11 @@ internal object ReactImageWidget : Widget {
         val parts = ViewParts()
         parts.ownsDrawing = true
         val image = reading.part(view, ViewSlots.IMAGE, Wireframe.TYPE_IMAGE, 0f, 0f, view.width.toFloat(), view.height.toFloat())
-        // With the image URL marker the image is known by its address (feature spec 007, rule 36).
-        reading.marks.imageUrl(view)?.let { image.src = it }
+        // With the image URL marker the image is known by its address (feature spec 007, rule 36);
+        // without it, by the address of the source React Native shows (feature spec 010, rule 18).
+        (reading.marks.imageUrl(view) ?: reading.react.imageUrl(view))?.let { image.src = it }
+        // React Native's resizeMode, cover by default, as the wireframe's fit (feature spec 010, rule 18).
+        reading.react.imageFit(view)?.let { image.put("fit", it) }
         parts.main = image
         return parts
     }
@@ -345,8 +354,11 @@ internal object ImageWidget : Widget {
         val innerRight = (view.width - view.paddingRight).toFloat()
         val innerBottom = (view.height - view.paddingBottom).toFloat()
         if (innerRight <= padLeft || innerBottom <= padTop) return parts
-        val url = reading.marks.imageUrl(view)
         val drawable = view.drawable
+        // With the image URL marker the image is known by its address (rule 36). A picture of
+        // expo-image's is known by the address of the source it shows (feature spec 010, rule 27).
+        val url = reading.marks.imageUrl(view)
+            ?: if (drawable != null && reading.trait and ViewTraits.EXPO_IMAGE != 0) reading.react.expoImageUrl(view) else null
         val bounds = drawable?.bounds
         if (drawable == null || bounds == null || bounds.isEmpty) {
             // Nothing is shown yet. With the marker, the image is known by its address already:

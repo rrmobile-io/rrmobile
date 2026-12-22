@@ -1,7 +1,7 @@
 // @rrmobile/react-native-recorder: the React Native SDK's recorder (specs/platforms/react-native.md).
 
 export { record, setScreenName, addCustomEvent, addAnnotation, takeFullSnapshot } from './recorder';
-export { RRBlock, RRIgnore, RRMask, RRUnmask, type MarkerProps } from './markers';
+export { RRBlock, RRIgnore, RRImageUrl, RRMask, RRUnmask, type ImageUrlProps, type MarkerProps } from './markers';
 export {
   recordScreenNames,
   useScreenName,
