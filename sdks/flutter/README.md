@@ -1,8 +1,8 @@
 # Flutter SDK
 
-Records Flutter's own UI, in Dart, the same way on Android, iOS, macOS, Windows, Linux and the web. Flutter draws its UI itself and uses no native views for it, so this SDK reads the screen itself: it asks Flutter to paint the screen into a recorder of its own, which writes down what is painted and draws nothing ([decision 0033](../../specs/architecture/decisions/0033-flutter-reads-a-screen-by-painting-it.md)). It captures no screenshots.
+Reads Flutter's own UI, in Dart, the same way on Android, iOS, macOS, Windows, Linux and the web. Flutter draws its UI itself and uses no native views for it, so this SDK reads the screen itself: it asks Flutter to paint the screen into a recorder of its own, which writes down what is painted and draws nothing ([decision 0033](../../specs/architecture/decisions/0033-flutter-reads-a-screen-by-painting-it.md)). It captures no screenshots.
 
-Specs: [`specs/platforms/flutter.md`](../../specs/platforms/flutter.md) for the Dart API and the platform's rules, [feature spec 011](../../specs/feature-specs/011-flutter-screens.md) for how a screen is read, and [feature spec 012](../../specs/feature-specs/012-native-content-in-flutter.md) for native content. All three are drafts.
+Specs: [`specs/platforms/flutter.md`](../../specs/platforms/flutter.md) for the Dart API and the platform's rules, [feature spec 011](../../specs/feature-specs/011-flutter-screens.md) for how a screen is read, and [feature spec 012](../../specs/feature-specs/012-flutter-on-android-and-ios.md) for Android and iOS, where the native SDK owns the recording and this SDK is its guest. All three are drafts.
 
 ## Packages
 
@@ -61,7 +61,7 @@ The example app, [`apps/flutter`](../../apps/flutter/README.md), uses both packa
 
 ## Not done yet
 
-- Native content on Android and iOS, feature spec 012: a native view inside Flutter, a native screen in front of it and a web view are placeholders today, labelled `native`, `web` or `video`. The recorder has no native side yet, so it also cannot give the Android version in the meta event.
+- The native SDK's recording on Android and iOS, feature spec 012, is not built. Today the packages record and send in Dart on every platform, Flutter's own UI only: a native view inside Flutter and a web view are placeholders, labelled `native`, `web` or `video`, and a native screen in front of Flutter is not recorded. The plugins have no native side yet, so the meta event also has no Android version.
 - Nothing is published, and how a release is made is not written.
 - Looked at with the example app on an Android emulator, an iOS simulator, macOS and the web: a handful of screens on each, compared with their replay. No row-by-row audit of the catalog is done yet, and Windows and Linux are not tried.
 - Only Flutter 3.50 is tried. The oldest version the packages say they take, 3.44, is not.

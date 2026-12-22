@@ -1,6 +1,6 @@
 ---
 title: Flutter
-description: Scope and rules for the Flutter SDK, which records Flutter's own UI on six platforms and native content on Android and iOS.
+description: Scope and rules for the Flutter SDK, which reads Flutter's own UI on six platforms, as a guest of the native SDK's recording on Android and iOS and by itself elsewhere.
 status: draft
 order: 3
 ---
@@ -12,18 +12,18 @@ order: 3
 |                 |                                                                                                                                     |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Code            | `sdks/flutter`                                                                                                                      |
-| Language        | Dart, with Kotlin and Swift for native content                                                                                      |
+| Language        | Dart, with Kotlin and Swift for the plugins' native sides                                                                           |
 | Platforms       | Android, iOS, macOS, Windows, Linux and the web                                                                                     |
 | Minimum version | Flutter 3.44. On Android API 24, on iOS 17                                                                                          |
 | v1 toolkit      | Flutter's own UI: Material, Cupertino and an app's own widgets                                                                      |
-| Native content  | On Android and iOS, through the Android and iOS SDKs: [Native content](#native-content)                                             |
+| Android and iOS | The Android or iOS SDK owns the recording, and the Flutter SDK is its guest: [Android and iOS](#android-and-ios)                    |
 | Packages        | `rrmobile_recorder` and `rrmobile_uploader` ([decision 0036](/architecture/decisions/0036-flutter-packages-platforms-and-versions)) |
 
-Flutter draws its own UI and does not use native views for it. The Flutter SDK reads that UI itself, in Dart, the same way on all six platforms ([decision 0033](/architecture/decisions/0033-flutter-reads-a-screen-by-painting-it)). What a Flutter app shows that Flutter does not draw, a native view, a native screen or a web view, is recorded on Android and iOS by the native SDKs, which the Flutter SDK brings with it ([decision 0034](/architecture/decisions/0034-flutter-records-native-content-through-the-native-sdks)).
+Flutter draws its own UI and does not use native views for it. The Flutter SDK reads that UI itself, in Dart, the same way on all six platforms ([decision 0033](/architecture/decisions/0033-flutter-reads-a-screen-by-painting-it)). On Android and iOS the recording itself is the native SDK's, which the Flutter SDK brings with it: the Flutter SDK reads the Flutter screen and hands it what changed, and the native SDK reads what Flutter does not draw, a native view, a native screen or a web view, makes the events and sends them ([decision 0034](/architecture/decisions/0034-the-native-sdks-record-a-flutter-app)). On macOS, Windows, Linux and the web the Flutter SDK does all of it in Dart.
 
 ## Rules
 
-1. The SDK MUST NOT share code with any other SDK. On Android and iOS it depends on the published Android and iOS recorders and calls them; it copies nothing from them.
+1. The SDK MUST NOT share code with any other SDK. On Android and iOS it depends on the published Android and iOS recorders and uploaders and calls them; it copies nothing from them.
 2. The SDK MUST NOT capture screenshots or bitmaps. The one exception is a small icon of an icon font whose outline it cannot read ([feature spec 011](/feature-specs/011-flutter-screens), rule 36).
 3. The public API SHOULD follow Dart conventions: named parameters, a `Stream` beside the callback, and widgets for markers.
 4. The SDK MUST depend on `package:flutter` only. It MUST NOT import Material or Cupertino, from `package:flutter` or from the packages `material_ui` and `cupertino_ui`.
@@ -32,6 +32,29 @@ Flutter draws its own UI and does not use native views for it. The Flutter SDK r
 ## Dart API
 
 This is how the [SDK API](/api/) looks in Dart. It is a draft. The recorder's types come from `package:rrmobile_recorder/rrmobile_recorder.dart`, and the uploader's from `package:rrmobile_uploader/rrmobile_uploader.dart`.
+
+### Android and iOS
+
+[Flutter on Android and iOS](/features/012-flutter-on-android-and-ios) is the page for developers, and [feature spec 012](/feature-specs/012-flutter-on-android-and-ios) has the rules.
+
+```dart
+// In a Flutter app: start from Dart. The native SDK records and sends.
+RRMobileUploader.start(UploaderOptions(serverUrl: url, publicApiKey: key));
+
+// In an app that started the SDK in Kotlin or Swift: join that recording.
+final detach = RRMobile.attach(
+  options: AttachOptions(maskTextFn: (text, view) => '*' * text.length),
+);
+```
+
+1. On Android and iOS the native SDK owns the recording: it makes every event, calls `emit` and sends. The Flutter SDK is its guest. It reads the Flutter screen, masks it, compares it with its last reading and hands the native SDK what changed.
+2. `RRMobileUploader.start` in Dart starts the native uploader and recorder and joins them. An app that started the native SDK in Kotlin or Swift joins from Dart with `RRMobile.attach()`.
+3. `attach` returns a `StopHandle` that leaves the recording. It MAY be called before the native recording starts, and joins it when it does. `AttachOptions` holds the options that are Dart functions: `maskTextFn`, `maskInputFn`, `transformImageUrlFn`, `plugins` and `errorHandler`. Every other option is the native recording's.
+4. A Flutter screen that has not joined is a placeholder labelled `flutter`.
+5. `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot` in Dart are calls of the native SDK's there.
+6. No event comes back from the native side to Dart. `RRMobile.record` and `recordAsStream`, which hand events to Dart, make a recording of their own in Dart on every platform, of Flutter's own UI only ([Recording](#recording), rule 9).
+7. Where a section below says that the SDK emits an event, in a recording of the native SDK's the Flutter SDK hands over what the event would hold, and the native SDK emits it. The lifecycle, the keyboard, the size of the window, checkouts and the meta event are the native SDK's there, by the [Android](/platforms/android) and [iOS](/platforms/ios) pages.
+8. On macOS, Windows, Linux and the web there is no native SDK: `RRMobileUploader.start` records and sends in Dart, and `attach` does nothing.
 
 ### Recording
 
@@ -64,6 +87,7 @@ stop();
 6. An event is an `RREvent` with `type`, `data` and `timestamp`. `data` is a map of strings, numbers, booleans, lists and maps. `toJson()` returns the event as a map that `jsonEncode` takes.
 7. An annotation is `RRAnnotation.caption(text)` or `RRAnnotation.timelineMarker(text)`. A caption's text may be left out.
 8. The types that could meet a name of the app's or of Flutter's carry the prefix `RR`: `RREvent`, `RRAnnotation` and the marker widgets.
+9. A recording that `record` or `recordAsStream` starts is made wholly in Dart, on every platform. On Android and iOS it holds Flutter's own UI only: a native view is a placeholder labelled `native`, a web view a placeholder labelled `web`, and a native screen in front of the Flutter one is not recorded. It and a recording of the native SDK's MUST NOT run at once: starting the second reports an error and starts nothing.
 
 ### Events as a Stream
 
@@ -99,12 +123,13 @@ Where an [option](/api/options) has a type that Dart writes differently:
 | `inlineIconSize`                                      | Flutter's own, as on iOS and Android: an `int` of points with the default `36` ([Images](#images-and-icons))                                                                                                                                                                                                 |
 
 1. `ViewInfo` is what the three functions receive where rrweb passes the DOM element ([Privacy](/api/privacy)). It has `kind` (input, text or image), `inputKind`, `isPassword` and `identifier`. It gives no access to the widget.
-2. The three functions are not called for native content ([Native content](#native-content)). Every other option holds there.
+2. The three functions are called for what the Flutter SDK reads, and never for native content ([Native content](#native-content)). Every other option holds there.
 3. A plugin's `observer` is `void Function() Function(void Function(Object? payload) callback, Object? options)`: it gets the callback and the plugin's options, and returns the function that stops it. Flutter has no object like Android's `Application` to hand it, so there is no `context`.
+4. A plugin's `eventProcessor` is called for a recording made in Dart. In a recording of the native SDK's on Android and iOS it is not called, and that is reported to `errorHandler` once.
 
 ### Uploader
 
-The [uploader](/api/uploader) in Dart. It is its own package, `rrmobile_uploader`, and brings the recorder with it.
+The [uploader](/api/uploader) in Dart. It is its own package, `rrmobile_uploader`, and brings the recorder with it. On Android and iOS it is the native SDK's uploader, started from Dart; on macOS, Windows, Linux and the web it is written in Dart.
 
 ```dart
 import 'package:rrmobile_uploader/rrmobile_uploader.dart';
@@ -126,9 +151,9 @@ RRMobileUploader.stop(resetRecordingId: false);
 ```
 
 1. `UploaderOptions` holds the uploader's own options. The record options are a `RecordOptions` in its `record` property, so `includePii` and `errorHandler` are set there.
-2. The `emit` option has a third parameter, `int? sequenceId`, because an `RREvent` has no place for another field. It is `null` for a `recording-meta` event.
+2. The `emit` option has a third parameter, `int? sequenceId`, because an `RREvent` has no place for another field. It is `null` for a `recording-meta` event. On Android and iOS the events are made on the native side and `emit` is not called; giving one is reported to `errorHandler` once.
 3. `setScreenName` and `takeFullSnapshot` stay calls of `RRMobile`.
-4. The uploader is Dart only, so that it is the same on six platforms. It uses `dart:io` for its WebSocket and its requests, and the browser's `WebSocket` and `fetch` on the web. It has no dependency but the recorder.
+4. On Android and iOS every call is a call of the native uploader's, and the [Android](/platforms/android) and [iOS](/platforms/ios) pages say how it sends, what it keeps and what its metadata holds. `getRecordingId` returns the ID the native uploader last told Dart, and the empty string before the first. Rules 5 to 11 are for the Dart uploader of the other four platforms, which uses `dart:io` for its WebSocket and its requests, and the browser's `WebSocket` and `fetch` on the web. It has no dependency but the recorder.
 5. `domain` in the [recording's metadata](/api/uploader#recording-metadata) is what the app gives in `UploaderOptions.domain`, such as its application ID. Dart cannot ask for it on every platform without a plugin; when it is left out, `domain` is left out. On the web it is the page's host.
 6. `visitor` is kept only for the life of the process, unless the app gives one in `UploaderOptions.visitor`: keeping it across starts needs storage that differs on each platform. On the web it is kept in `localStorage` under the name `rrmobile-uploader`.
 7. `screenWidth` and `screenHeight` are the size of the app's view in logical pixels, and `devicePixelRatio` is the view's.
@@ -139,11 +164,11 @@ RRMobileUploader.stop(resetRecordingId: false);
 
 ### One isolate
 
-1. The SDK reads the UI, compares readings, masks and calls `emit` on the root isolate. Dart code of the app runs there too, so every function of the options is called there.
+1. The SDK reads the UI, compares readings, masks and calls `emit`, or on Android and iOS hands over what changed, on the root isolate. Dart code of the app runs there too, so every function of the options is called there.
 2. Events reach `emit` one at a time and in order. `emit` is called after the frame the events belong to was sent to be drawn, never while Flutter builds, lays out or paints.
 3. `stop`, `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot` MAY be called from inside `emit`.
 4. The two errors of the `record` call itself, a wrong isolate and a recording that is already active, are reported before `record` returns.
-5. The uploader turns events into JSON and sends them on the root isolate as well. Moving that work to an isolate of its own is open ([To be decided](#to-be-decided)).
+5. The Dart uploader turns events into JSON and sends them on the root isolate as well. On Android and iOS the native SDK does that on a thread of its own. Moving a part of the Dart work to a second isolate is open ([To be decided](#to-be-decided)).
 
 ### How the UI is observed
 
@@ -151,7 +176,7 @@ Flutter draws a frame only when something changed. The SDK reads after frames.
 
 1. The SDK reads the whole UI again after a frame was drawn, at most once per `sampling.mutation`. A frame that comes sooner is read when that time has passed, if no later frame was read by then. A screen that does not change draws no frame, is not read, and nothing is emitted for it.
 2. A reading runs after the frame was handed to the engine, so it never delays the frame it reads. It does delay the start of the next one.
-3. Each reading is compared with the one before it, and the difference is emitted as [UI change](/format/events#ui-change), [scroll](/format/events#scroll) and [input](/format/events#input) events.
+3. Each reading is compared with the one before it, and the difference is emitted as [UI change](/format/events#ui-change), [scroll](/format/events#scroll) and [input](/format/events#input) events. On Android and iOS the difference is handed to the native SDK, which emits them; a reading that changed nothing hands over nothing.
 4. Scroll positions, input values and focus are found by the same reading. They are therefore never recorded more often than `sampling.mutation` allows, whatever `sampling.scroll` says.
 5. With `sampling.input` set to `all`, an input that changes twice between two readings produces one input event, with the later value.
 6. With `sampling.input` set to `last`, the value of a text input is emitted when the input loses focus, just before the blur. A checkbox, a radio button and a switch are emitted at once. A slider is emitted when its value has not changed for 300 ms.
@@ -196,7 +221,8 @@ Flutter draws a frame only when something changed. The SDK reads after frames.
 2. A touch is recorded on every platform. A mouse is recorded while a button is down: its `pointerType` is 0, a finger's is 2 and a pen's is 1. Moving a mouse with no button down is not recorded.
 3. `pointerId` is the lowest number that no pointer on the screen has, so the first finger is `0`.
 4. The wireframe under a pointer is looked up in the last reading of the UI. It is the frontmost recorded wireframe among the widgets Flutter's own hit test finds at that point, so a widget that lets touches through, such as one inside an `IgnorePointer`, is not it. When the hit test finds no recorded wireframe, it is the frontmost wireframe whose box holds the point, and then the root.
-5. A touch on a native view inside the Flutter view reaches Flutter too, and is recorded by this rule. A touch on a native screen in front of Flutter does not; the native SDK hands it over ([Native content](#native-content)).
+5. A touch on a native view inside the Flutter view reaches Flutter too, and is recorded by this rule. A touch on a native screen in front of Flutter does not; on Android and iOS the native SDK records it ([Native content](#native-content)).
+6. In a recording of the native SDK's, the Flutter SDK hands it each touch on the Flutter view with the wireframe under it, and the native SDK emits it and records the touches everywhere else.
 
 ### Markers
 
@@ -297,7 +323,7 @@ RRImageUrl(url: product.photoUrl, child: FadeInImage(...))
 
 ### Web views
 
-[Web views](/api/web-views) in Flutter. [Feature spec 012](/feature-specs/012-native-content-in-flutter) has the rules.
+[Web views](/api/web-views) in Flutter. [Feature spec 012](/feature-specs/012-flutter-on-android-and-ios) has the rules.
 
 ```dart
 RRWebView(
@@ -307,38 +333,38 @@ RRWebView(
 ```
 
 1. `RRWebView` is a widget around the widget that shows a web view, of any library. It takes the [options](/api/web-views#options) of `recordWebView` as a `WebViewOptions`.
-2. On Android and iOS, native code finds the web view inside the widget and records its pages. The SDK needs no library of web views and depends on none.
+2. On Android and iOS, in a recording of the native SDK's, the native SDK finds the web view inside the widget and records its pages. The SDK needs no library of web views and depends on none.
 3. A page that the web view loaded before `RRWebView` was built is recorded from its next load. An app that wants the first page recorded builds `RRWebView` before it asks the web view to load.
 4. The Flutter SDK has no `recordWebView` function: Flutter has no one type for a web view to hand it.
-5. A web view with no `RRWebView` around it is a placeholder labelled `web`. So is every web view on macOS, Windows, Linux and the web.
+5. A web view with no `RRWebView` around it is a placeholder labelled `web`. So is every web view on macOS, Windows, Linux and the web, and in a recording made in Dart.
 
 ### Native content
 
-[Native content in Flutter](/features/012-native-content-in-flutter) is the page for developers, and [feature spec 012](/feature-specs/012-native-content-in-flutter) has the rules.
+[Flutter on Android and iOS](/features/012-flutter-on-android-and-ios) is the page for developers, and [feature spec 012](/feature-specs/012-flutter-on-android-and-ios) has the rules.
 
-1. On Android and iOS a native view inside a Flutter screen, a platform view, is recorded in its place by the Android or iOS SDK, by that SDK's own rules. It needs nothing from the app.
-2. A native screen in front of the Flutter one, such as an activity or a view controller that a plugin opens, is recorded as a window over the Flutter view, and its touches with it.
+1. On Android and iOS, in a recording of the native SDK's, a native view inside a Flutter screen, a platform view, is recorded in its place by the Android or iOS SDK, by that SDK's own rules. It needs nothing from the app.
+2. A native screen in front of the Flutter one, such as an activity or a view controller that a plugin opens, is recorded by the native SDK as in a native app, and its touches with it.
 3. The markers of the native SDKs hold inside native content. The Flutter markers around a platform view hold for it as a whole: a blocked one is a placeholder, and a masked one is masked.
-4. On macOS, Windows, Linux and the web a native view is a placeholder labelled `native`.
-5. Flutter inside a native app, add-to-app, is not recorded in v1 ([To be decided](#to-be-decided)).
+4. A Flutter view inside a native app is recorded the same way: the native app starts the recording, and the Flutter screen joins it with `attach`.
+5. On macOS, Windows, Linux and the web, and in a recording made in Dart, a native view is a placeholder labelled `native`.
 
 ### Meta event
 
 In the [meta event](/format/events#meta):
 
-| Field             | Value in Flutter                                                                                                                                                                               |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `platform`        | `flutter`                                                                                                                                                                                      |
-| `toolkit`         | `material` or `cupertino` when the app's root widget is called `MaterialApp` or `CupertinoApp`, and `flutter` otherwise, as in a build with `--obfuscate`                                      |
-| `os`              | Flutter's own field: `android`, `ios`, `macos`, `windows`, `linux` or `web`                                                                                                                    |
-| `appVersion`      | What the app gives in `RecordOptions.appVersion`. Left out when it gives none: Dart cannot ask for it on every platform without a plugin                                                       |
-| `appBuild`        | What the app gives in `RecordOptions.appBuild`. Left out when it gives none                                                                                                                    |
-| `osVersion`       | The system's version as Dart gives it: on iOS and macOS the number in it, such as `26.5`. Left out on the web, and on Android, where Dart gives the ID of the system's build and not a version |
-| `density`         | The view's device pixel ratio                                                                                                                                                                  |
-| `layoutDirection` | The direction of the app's first `Directionality`                                                                                                                                              |
-| `fonts`           | See [Fonts](#fonts). Also without `includePii`                                                                                                                                                 |
-| `deviceModel`     | Left out: Dart cannot ask for it without a plugin                                                                                                                                              |
-| `locale`          | The app's first locale. Also without `includePii`                                                                                                                                              |
+| Field             | Value in Flutter                                                                                                                                                                                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `platform`        | `flutter` when Dart started the recording. `android` or `ios` when native code started it and Flutter joined                                                                                                                                                             |
+| `toolkit`         | `material` or `cupertino` when the app's root widget is called `MaterialApp` or `CupertinoApp`, and `flutter` otherwise, as in a build with `--obfuscate`. On a screen that also has native views, the native SDK's toolkit comes first, joined by `+`: `views+material` |
+| `os`              | Flutter's own field: `android`, `ios`, `macos`, `windows`, `linux` or `web`                                                                                                                                                                                              |
+| `appVersion`      | What the app gives in `RecordOptions.appVersion`. When it gives none: the app's version on Android and iOS, from the native SDK, and left out elsewhere, where Dart cannot ask for it without a plugin                                                                   |
+| `appBuild`        | What the app gives in `RecordOptions.appBuild`. When it gives none: the app's build on Android and iOS, and left out elsewhere                                                                                                                                           |
+| `osVersion`       | On Android and iOS, from the native SDK. In a recording made in Dart, the system's version as Dart gives it: on iOS and macOS the number in it, such as `26.5`; left out on the web, and on Android, where Dart gives the ID of the system's build and not a version     |
+| `density`         | The view's device pixel ratio                                                                                                                                                                                                                                            |
+| `layoutDirection` | The direction of the app's first `Directionality`                                                                                                                                                                                                                        |
+| `fonts`           | See [Fonts](#fonts). Also without `includePii`                                                                                                                                                                                                                           |
+| `deviceModel`     | On Android and iOS, from the native SDK, with `includePii`. Left out in a recording made in Dart: Dart cannot ask for it without a plugin                                                                                                                                |
+| `locale`          | The app's first locale. Also without `includePii`                                                                                                                                                                                                                        |
 
 `href` is the [screen name](#screen-names).
 
@@ -352,15 +378,14 @@ In the [meta event](/format/events#meta):
 
 1. The recorder is the package `rrmobile_recorder` and the uploader `rrmobile_uploader`, both in `sdks/flutter`.
 2. Both are published on pub.dev. A release is tagged `flutter-v<version>`, and the two packages share one version.
-3. On Android the recorder's native side depends on `io.rrmobile.android:recorder`, and on iOS on the Swift package product `RRMobileRecorder`. An app adds neither itself.
+3. On Android the recorder's native side depends on `io.rrmobile.android:recorder` and the uploader's on `io.rrmobile.android:uploader`, and on iOS on the Swift package products `RRMobileRecorder` and `RRMobileUploader`. An app adds none of them itself.
 4. The packages are licensed as the rest of rrmobile.
 
 ## To be decided
 
 - Whether the `SensitiveContent` widget masks what is inside it, as Android's sensitive views do.
-- Whether turning events into JSON and sending them moves to an isolate of its own. The web has none.
-- Flutter inside a native app: who owns the recording, and how the Flutter view is placed in the native tree.
+- Whether a part of the Dart work, such as masking, comparing readings, reading an icon's font or, off Android and iOS, turning events into JSON, moves to a second isolate. It is decided from measurements of a build. The web has no second isolate.
+- What handing a reading's changes to the native SDK costs on a device, which the first build of it measures.
 - An icon in the middle of a sentence, which v1 records as its letter.
 - A real value for a slider, where the widget gives one.
-- `osVersion` on Android, which the SDK's native side can give once it exists.
 - More than one view, as a desktop app with several windows has.

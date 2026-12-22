@@ -20,7 +20,7 @@ On 2026-12-23 the project owner answered an interview on the SDK.
 ## Decision
 
 1. The SDK is two packages on pub.dev: `rrmobile_recorder` and `rrmobile_uploader`. The uploader depends on the recorder. Both are in `sdks/flutter`, each in a folder of its name.
-2. Both support Android, iOS, macOS, Windows, Linux and the web. Flutter's own UI is recorded the same way on all six. Native content is recorded on Android and iOS only ([decision 0034](/architecture/decisions/0034-flutter-records-native-content-through-the-native-sdks)).
+2. Both support Android, iOS, macOS, Windows, Linux and the web. Flutter's own UI is read the same way on all six. On Android and iOS the native SDK owns the recording, sends it and records native content; on the other four the packages do everything in Dart, and native content is a placeholder ([decision 0034](/architecture/decisions/0034-the-native-sdks-record-a-flutter-app)).
 3. The minimum is Flutter 3.44. On iOS the minimum is iOS 17 and on Android API 24, the minimums of the native SDKs.
 4. A release is tagged `flutter-v<version>`. The two packages share one version.
 5. The example app, `apps/flutter`, uses FVM, which pins the Flutter version in `.fvmrc`. The SDK's own checks run with that version.

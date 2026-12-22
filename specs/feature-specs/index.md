@@ -23,7 +23,7 @@ The specs are internal, like the decisions: they are in the repo and the local p
 | [009](/feature-specs/009-uikit)                      | UIKit: an app's own UIKit screens, with markers in Swift and Interface Builder, layers and `draw(_:)`                |
 | [010](/feature-specs/010-react-native-views)         | React Native views: its own text views, its two identifiers, clipping, images and recycling, read by the native SDKs |
 | [011](/feature-specs/011-flutter-screens)            | Flutter screens: read by having Flutter paint them into a recorder, with no class of Material or Cupertino           |
-| [012](/feature-specs/012-native-content-in-flutter)  | Native content in Flutter: native views, native screens and web views, read by the native SDKs as guests             |
+| [012](/feature-specs/012-flutter-on-android-and-ios) | Flutter on Android and iOS: the native recorder is the host, and the Flutter recorder its guest                      |
 
 ## Writing a feature
 

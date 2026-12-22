@@ -248,6 +248,6 @@ class WidgetScan {
       object is PlatformViewRenderBox || object is RenderDarwinPlatformView;
 }
 
-/// True for a render object that shows a native view (feature spec 012, rule 8).
+/// True for a render object that shows a native view (feature spec 012, rule 31).
 bool showsNativeView(RenderObject object) =>
     object is PlatformViewRenderBox || object is RenderDarwinPlatformView;

@@ -34,7 +34,7 @@ Flutter draws every screen itself, so no native SDK can record one: to Android a
    - `RenderImage` is an `image` ([Pictures](#pictures));
    - `RenderDecoratedBox` whose decoration is a `BoxDecoration` or a `ShapeDecoration` is a `view` with that decoration as its style ([Boxes](#boxes)). A decoration of any other class is recorded by rule 11;
    - `RenderPhysicalModel` and `RenderPhysicalShape` are a `view` with their color as `backgroundColor`, their shape as `borderRadius`, their elevation as `elevation`, and `clip` when they clip;
-   - a render object that shows a native view is recorded by [feature spec 012](/feature-specs/012-native-content-in-flutter).
+   - a render object that shows a native view is recorded by [feature spec 012](/feature-specs/012-flutter-on-android-and-ios).
 10. What a render object asks the context for is recorded on its wireframe, whatever its class:
     - a clip to a rectangle, a rounded rectangle, an oval or a rounded superellipse is `clip`, with the `borderRadius` of the shape. An oval is recorded as the rounded rectangle closest to it. A clip to a path is recorded as the rounded rectangle closest to it too: the path's bounds, with the radius found by asking the path which points near each corner it holds. A clip that drawing code puts on its canvas cuts that render object's drawing, and not the wireframes of its children;
     - a transform that turns or resizes is `transform`, with the `rotation`, `scaleX`, `scaleY` and the origin that give the same result. A transform that only moves is in `x` and `y`. Turning in three dimensions and a slant are left out: the wireframe is recorded as it is laid out;
@@ -150,7 +150,7 @@ Flutter draws every screen itself, so no native SDK can record one: to Android a
 
 ## Out of scope
 
-- Native views, native screens and web views: [feature spec 012](/feature-specs/012-native-content-in-flutter).
+- Native views, native screens and web views: [feature spec 012](/feature-specs/012-flutter-on-android-and-ios).
 - Reading Flutter's layers, its semantics tree or its widget inspector. The reading uses none of them.
 - Shaders, shader masks, color filters, blend modes and image filters other than a blur.
 - The pixels of anything, except an icon by rule 36.
