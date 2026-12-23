@@ -29,26 +29,33 @@ interface PlatformRecorder {
 
     /** Where the session is kept as a file of one event per line, or null when there is none. */
     fun export(): String? = null
+
+    /** Where this target sends its events, when it is not [Recording.defaultServerUrl]. */
+    val serverUrl: String? get() = null
 }
 
 /**
  * The one place where shared code talks to the SDK. Everything else in the app either calls this
  * object or puts one of the markers of Markers.kt on a view.
  *
- * Only the desktop gives a [recorder] so far: sdks/kmp records there and nowhere else yet. On
- * the other targets nothing is recorded, the SDK section of the catalog says so, and the SDK's
- * shared calls below (the screen name, custom events, annotations, a full snapshot) do nothing.
+ * Android and the desktop give a [recorder]: on Android the SDK hands every call to the Android
+ * SDK, and on the desktop it records itself. On iOS and the web nothing is recorded yet, the SDK
+ * section of the catalog says so, and the SDK's shared calls below (the screen name, custom
+ * events, annotations, a full snapshot) do nothing.
  */
 object Recording {
     /** The collector service of this repo, on the development machine. */
     const val COLLECTOR_URL = "http://localhost:4100"
 
-    val serverUrl: String = "$COLLECTOR_URL/recordings/{recordingId}/events/ws"
+    val defaultServerUrl: String = "$COLLECTOR_URL/recordings/{recordingId}/events/ws"
+
+    /** Where this target's events go, shown in the catalog (SDK-01). */
+    val serverUrl: String get() = recorder?.serverUrl ?: defaultServerUrl
 
     /** The real website of PLC-10, loaded from the network. */
     const val WEBSITE = "https://example.com"
 
-    /** Set by a target's entry point. Null while the SDK does not exist. */
+    /** Set by a target's entry point. Null where the SDK does not record yet. */
     var recorder: PlatformRecorder? = null
 
     /** True once a target can record. */

@@ -170,7 +170,7 @@ Drafted and partly built: on the web rrweb itself records a Flutter app, and eve
 
 ## In the Kotlin Multiplatform SDK
 
-The Kotlin Multiplatform SDK is drafted, and built for the desktop only so far ([Kotlin Multiplatform](/platforms/kmp)). On Android every row above holds as in the Android SDK, which records there. On the web rrweb itself records, so every option that reaches it is rrweb's own. These differ.
+The Kotlin Multiplatform SDK is drafted, and built for Android and the desktop so far ([Kotlin Multiplatform](/platforms/kmp)). On Android every row above holds as in the Android SDK, which records there. On the web rrweb itself records, so every option that reaches it is rrweb's own. These differ.
 
 | rrweb or rrmobile                                               | Status in Kotlin Multiplatform | Why                                                                                                                                                                                                                   |
 | --------------------------------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -28,6 +28,7 @@ dependencyResolutionManagement {
 rootProject.name = "kmp"
 
 // The SDK, used by local path: Gradle builds it from sdks/kmp in place of a published release.
+// That build includes sdks/android in the same way, for the Android SDK that the SDK calls on Android.
 includeBuild("../../sdks/kmp") {
     dependencySubstitution {
         substitute(module("io.rrmobile.kmp:recorder")).using(project(":recorder"))

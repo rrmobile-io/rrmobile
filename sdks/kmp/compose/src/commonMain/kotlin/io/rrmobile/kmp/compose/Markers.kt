@@ -16,3 +16,9 @@ public expect fun Modifier.rrMask(): Modifier
 
 /** Unmask: text and input values in the node are recorded as they are. */
 public expect fun Modifier.rrUnmask(): Modifier
+
+/**
+ * Tells the recorder the address of the network image this node shows, which Compose does not
+ * keep (specs/platforms/kmp.md, "Image URLs"). A null [url] does nothing.
+ */
+public expect fun Modifier.rrImageUrl(url: String?): Modifier

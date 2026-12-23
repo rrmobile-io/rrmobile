@@ -1,6 +1,6 @@
 # Kotlin Multiplatform SDK
 
-**Status: the desktop is built: it records there and sends the recording. Nothing is recorded on the other targets yet, and nothing is published.**
+**Status: Android and the desktop are built. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself. Nothing is recorded on iOS and the web yet, and nothing is published.**
 
 Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature specs 013, 014 and 015. They are drafts. The example app is [`apps/kmp`](../../apps/kmp/README.md), which uses this SDK by local path.
 
@@ -16,11 +16,17 @@ Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature
 
 ## What is built
 
+- **Android**, as a thin layer over the Android SDK, which does the recording there (feature spec 014, rules 1 to 7):
+  - `RRMobile.record(application, options, emit)`, `RRMobile.recordAsFlow(application, options)` and `RRMobileUploader.start(application, options)` start the Android SDK with the same options, the functions and the plugins in them included;
+  - the shared calls of the recorder and of the uploader are the Android SDK's, and reach a recording that the app started with the Android SDK itself too;
+  - `RRMobile.recordWebView(webView, WebViewOptions(...))` is the Android SDK's;
+  - the markers `rrBlock`, `rrIgnore`, `rrMask`, `rrUnmask` and `rrImageUrl` are the Android SDK's modifiers, and `RRMobileRoot` does nothing: the SDK's own reader does not run on Android;
+  - `recorder` and `uploader` bring the Android SDK's artifacts, `io.rrmobile.android:recorder` and `io.rrmobile.android:uploader`, so an app adds none itself and can still call them.
 - **The recorder on the desktop.** `RRMobile.record(options, desktopOptions, emit)` and `RRMobile.recordAsFlow(options, desktopOptions)`, called on the thread that runs Compose. It emits the meta event, full snapshots, UI changes, scroll, input and viewport resize events, custom events and annotations, with checkouts, plugins and `errorHandler`.
 - **The lifecycle on the desktop.** The app is in the background while its first window is minimized or hidden, or, with `DesktopOptions(background = DesktopBackground.UNFOCUSED)`, while none of its windows has the focus. The recorder emits the lifecycle events, reads nothing in the background and takes a checkout after the return.
 - **The uploader on the desktop.** `RRMobileUploader.start(options, visitorStore, desktopOptions)` and the common calls `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta`. It sends over a WebSocket and by POST from a queue in memory, with Ktor's client, and keeps the rules of [`specs/api/uploader.md`](../../specs/api/uploader.md): the recording ID and the session timeout, the numbering, the metadata, the calls kept before the recording starts, the queue limit and the redirects. `VisitorStore.preferences(name)` and `VisitorStore.file(folder)` say where the visitor ID is kept.
 - **Pointers on the desktop.** A press and a release of a mouse button are touch interactions, and the way of the mouse is a mouse move, with a button down or not, as rrweb records it, each with the wireframe under the pointer. The SDK listens to the mouse events of the window toolkit and changes none. `sampling.touchMove`, `sampling.touchMoveCallback` and `sampling.touchInteraction` hold. The converter writes a mouse as rrweb's mouse events, so a replay shows a cursor.
-- **The shared calls.** `takeFullSnapshot`, `setScreenName`, `addCustomEvent` and `addAnnotation` are in common Kotlin. They do their work on the desktop and nothing on the other targets yet.
+- **The shared calls.** `takeFullSnapshot`, `setScreenName`, `addCustomEvent` and `addAnnotation` are in common Kotlin. They do their work on Android and the desktop, and nothing on iOS and the web yet.
 - **The reader**, in common Kotlin for iOS, the desktop and the web. It reads:
   - views with a background, a gradient, a border, rounded corners, opacity, a clip, a rotation, a scale and an elevation, and the boxes of one node;
   - rectangles, circles and straight lines that a node draws in code;
@@ -31,11 +37,13 @@ Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature
   - pictures drawn from paths, with their tint;
   - dialogs and popups, after the screen under them;
   - a Swing component as a placeholder labelled `native`.
-- **Privacy.** The markers `rrBlock`, `rrIgnore`, `rrMask` and `rrUnmask`, the selectors, the keywords and the patterns, the rule for passwords, and Compose's own mark for sensitive data.
+- **Privacy**, in the reader. The markers `rrBlock`, `rrIgnore`, `rrMask` and `rrUnmask`, the selectors, the keywords and the patterns, the rule for passwords, and Compose's own mark for sensitive data.
 - **The reading without text**, for a Compose release whose internal declarations the reader cannot use.
 
 ## What was checked
 
+- 24 tests of the Android target, run on the development machine with no device. 15 are the recorder's common tests. The other 9 are of the layer over the Android SDK: every option, function, plugin, annotation and web view option that is handed to the Android SDK arrives as it was given, the defaults are the Android SDK's, and an event keeps the data the Android SDK made.
+- The example app on an Android 10 emulator, started with `RRMobileUploader.start(application, options)`: the collector service received one recording made by the Android SDK and replayed it. It held the screens by the names shared code set, taps, typing, scrolls, a text masked by `rrMask`, images with the address `rrImageUrl` gave, a custom event, a timeline marker and a full snapshot asked for from shared code. Pause, resume, stop and a new start from shared code did what the Android uploader does.
 - 77 unit tests on the desktop: the events and the comparing of readings, the pointer events and the wireframe under a point, the mouse of a real window, the privacy rules, the reader on real Compose screens, the lifecycle with a real window, the uploader's rules with a clock the test moves, and what the uploader really sends, to a backend on the same machine.
 - The example app recorded on the desktop and replayed in the collector service: the shop's login screen and the catalog's graphics screen.
 - The example app sent its recording to the collector service with the uploader, over the WebSocket. Minimizing its window gave the background event, the return gave the foreground event and a checkout, and quitting the app sent the close event before the process ended.
@@ -45,14 +53,19 @@ Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature
 
 ## What is not built yet
 
-- **Android, iOS and the web.** There is no `record` on these targets, and no `attach` on iOS. The reader runs there, and nothing takes what it reads. `RRMobileRoot` and the markers do nothing on Android.
-- **The uploader on Android and iOS**, where it will be the native SDK's. Its calls do nothing there yet. The uploader's own code is common Kotlin with Ktor, in the source set `ktorMain`, and only the desktop uses it.
+- **iOS and the web.** There is no `record` on these targets, and no `attach` on iOS. The reader runs there, and nothing takes what it reads.
+- **The uploader on iOS**, where it will be the iOS SDK's. Its calls do nothing there yet. The uploader's own code is common Kotlin with Ktor, in the source set `ktorMain`, and only the desktop uses it.
+- **On Android:**
+  - a recording says `platform: android` and has no `os`, and `appVersion` and `appBuild` given in Kotlin are not used: the Android SDK cannot be told yet which SDK started it (feature spec 014, rules 46 and 47);
+  - `UploaderOptions.domain` is not used: the Android SDK gives the app's ID;
+  - the Android SDK is pinned at 0.2.0, which is not published yet: Maven Central has 0.1.0. In this repo Gradle builds it from `sdks/android`, and the Android target cannot be released before that version is;
+  - not checked: Android 17, a real device, a release build shrunk by R8, `recordWebView`, `recordAsFlow` and a plugin in a running app, and an app that starts the Android SDK itself and uses the shared calls.
 - **On the desktop:** what the reader costs. A pointer in a dialog that is a window of its own, a real mouse in a hand, a touch screen and a pen were not checked. A dialog that is a window of its own, and a Swing component, are written and were not checked. `DesktopBackground.UNFOCUSED` is written and was not checked.
 - **In the reader:**
   - a drawing made in code beyond rectangles, circles and straight lines. Material draws the marks of its check boxes and radio buttons, and its progress indicators, that way: the replay draws its own control for them;
   - parts of a text that look different (spans), inline content, a text's shadow, a text cut short with an ellipsis as the screen showed it, and a text sized to fit its box;
   - the input kinds `email`, `number`, `tel` and `url`;
-  - the image URL marker: a picture that is not drawn from paths is an empty image box;
+  - the image URL marker: `rrImageUrl` is declared and changes nothing on iOS, the desktop and the web, where a picture that is not drawn from paths is an empty image box;
   - a border with corners of different sizes, and a shape that is a free path;
   - the still frame of a progress indicator, and a `RangeSlider` as two sliders.
 - **Not checked in the uploader:** a backend reached over TLS or through a proxy, a network that goes away and comes back while the app runs, and a packaged app.
@@ -64,10 +77,34 @@ From this folder, with Android Studio's JDK as `JAVA_HOME`:
 
 ```sh
 ./gradlew :recorder:jvmTest :compose:jvmTest :uploader:jvmTest
+./gradlew :recorder:testAndroidHostTest :uploader:testAndroidHostTest
 ./gradlew :compose:compileKotlinIosSimulatorArm64 :compose:compileKotlinWasmJs :compose:compileAndroidMain :uploader:compileKotlinIosSimulatorArm64 :uploader:compileAndroidMain
 ```
 
-The first runs the unit tests, on the desktop. Two of them open a window, and do nothing on a machine with no screen. The second compiles the other targets. To see a recording, run the example app on the desktop: [`apps/kmp/README.md`](../../apps/kmp/README.md#recording).
+The first runs the unit tests, on the desktop. Two of them open a window, and do nothing on a machine with no screen. The second runs the tests of the Android target, on the development machine and with no device. The third compiles the other targets. To see a recording, run the example app on Android or on the desktop: [`apps/kmp/README.md`](../../apps/kmp/README.md#recording).
+
+On Android the SDK names the Android SDK by its published address, `io.rrmobile.android`. `settings.gradle.kts` includes `sdks/android` as a build, so Gradle builds it from its sources in place of a release, here and in an app that includes this build.
+
+## Using the SDK in an Android app
+
+```kotlin
+class MyApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        RRMobileUploader.start(
+            this,
+            UploaderOptions(
+                serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
+                publicApiKey = "public_key_...",
+            ),
+        )
+    }
+}
+```
+
+- This is the Android SDK's uploader: [`sdks/android/README.md`](../android/README.md) and [`specs/platforms/android.md`](../../specs/platforms/android.md) say how it records and sends.
+- Shared code calls `RRMobile.setScreenName(name)` on every navigation, and puts the markers of `io.rrmobile.kmp.compose` on what is private.
+- `RecordOptions.emitExecutor` is the Android SDK's own option. An app that needs it starts the Android SDK itself, and the shared calls still reach that recording.
 
 ## Using the uploader in a desktop app
 
@@ -94,4 +131,4 @@ Text, the order nodes are drawn in, a gradient's colors and a vector picture's p
 
 Every such use is in one file, `compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/ComposeInternals.kt`. A Compose release that changes one of those declarations is found there. When you build with another Compose Multiplatform, change `BUILT_WITH` in that file with the version catalog.
 
-The reader is in the source set `skikoMain`, which the iOS, desktop and web targets share. Android has none of it: the Android SDK reads the screen there.
+The reader is in the source set `skikoMain`, which the iOS, desktop and web targets share. Android has none of it: the Android SDK reads the screen there, and the markers of `androidMain` are the Android SDK's.

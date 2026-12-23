@@ -2,11 +2,13 @@ package io.rrmobile.demo.kmp.sdk
 
 import androidx.compose.ui.Modifier
 import io.rrmobile.kmp.compose.rrBlock as sdkBlock
+import io.rrmobile.kmp.compose.rrImageUrl as sdkImageUrl
 import io.rrmobile.kmp.compose.rrMask as sdkMask
 import io.rrmobile.kmp.compose.rrUnmask as sdkUnmask
 
-// The SDK's privacy markers, under the names the screens use. They do their work on the desktop,
-// where sdks/kmp records; on the other targets the SDK does not record yet.
+// The SDK's markers, under the names the screens use. They do their work on Android, where they
+// are the Android SDK's, and on the desktop, where sdks/kmp records. On iOS and the web the SDK
+// does not record yet.
 
 /** What is inside is recorded with its text masked. */
 fun Modifier.rrMask(): Modifier = sdkMask()
@@ -18,8 +20,7 @@ fun Modifier.rrUnmask(): Modifier = sdkUnmask()
 fun Modifier.rrBlock(): Modifier = sdkBlock()
 
 /**
- * The address an image was loaded from, which Compose does not keep. A stand-in: the SDK has no
- * such marker yet, so this changes nothing.
+ * The address an image was loaded from, which Compose does not keep. Recorded on Android; the
+ * SDK's own reader does not read it yet on the other targets.
  */
-@Suppress("UNUSED_PARAMETER")
-fun Modifier.rrImageUrl(url: String): Modifier = this
+fun Modifier.rrImageUrl(url: String): Modifier = sdkImageUrl(url)

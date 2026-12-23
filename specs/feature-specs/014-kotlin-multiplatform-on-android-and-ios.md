@@ -23,7 +23,7 @@ On iOS the rules build on the entry for a guest, which the Flutter SDK's work ad
 2. Every call of this SDK on Android is a call of the Android SDK's. The options are handed over as they are, the functions in them included.
 3. The Android SDK reads every screen, by its own rules. This SDK's reader MUST NOT run on Android.
 4. A marker of this SDK's on Android is the Android SDK's modifier of the same name, so the Android SDK reads it as its own.
-5. An event reaches a Kotlin `emit` as the object the Android SDK made, with no copy.
+5. An event reaches a Kotlin `emit` as this SDK's `Event`, which holds the `data` the Android SDK made. The data is not copied.
 6. A recording that the app started with the Android SDK's own API is reached by this SDK's common calls.
 7. The Android SDK is not changed for this SDK, with one exception: a caller can name the `platform` of the recording it starts (rule 40). That is part of the guest entry, and not public.
 
@@ -92,6 +92,11 @@ On iOS the rules build on the entry for a guest, which the Flutter SDK's work ad
 44. Such an app has no guest and needs no `attach`.
 45. An app MAY have both: native screens started and recorded natively, and Compose screens that join.
 
+### Until the Android SDK has the guest entry
+
+46. The guest entry of the Android SDK is on the Flutter SDK's branch, as the iOS one is. Until the Android SDK this SDK is built with has it, this SDK cannot name the `platform` (rule 7): a recording it starts on Android says `platform: android`, and has no `os`.
+47. Until then `appVersion` and `appBuild` given in Kotlin are not used on Android. The meta event holds what the Android SDK reads from the app's package.
+
 ## Format and API
 
 - A placeholder MAY carry any short label ([Wireframes](/format/wireframes#placeholder)); this spec uses `compose`.
@@ -122,7 +127,7 @@ On iOS the rules build on the entry for a guest, which the Flutter SDK's work ad
 
 Each check maps to a conformance scenario.
 
-- [ ] Given the example app on Android started with this SDK's `RRMobileUploader.start(application, options)`, the backend receives one recording made by the Android SDK, whose meta event says `platform: kmp` and `toolkit: compose`.
+- [ ] Given the example app on Android started with this SDK's `RRMobileUploader.start(application, options)`, the backend receives one recording made by the Android SDK, whose meta event says `toolkit: compose`, and `platform: kmp` once rule 46 no longer holds.
 - [ ] Given `Modifier.rrMask()` of this SDK on a text on Android, the Android SDK records the text masked.
 - [ ] Given the example app on iOS started from Kotlin, the backend receives one recording whose full snapshot holds a `view` for the Compose view with the screen's wireframes inside it.
 - [ ] Given a recording started in Swift and no `attach`, the Compose view is a placeholder labelled `compose`; after `attach` it is replaced by the screen's wireframes.

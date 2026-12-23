@@ -22,6 +22,8 @@ kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
+        // Tests of what is handed to the Android SDK, on this machine and with no device.
+        withHostTest {}
     }
 
     iosArm64()
@@ -59,6 +61,13 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.websockets)
+        }
+        androidMain.dependencies {
+            // The Android SDK's uploader sends on Android.
+            api(libs.rrmobile.android.uploader)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(kotlin("test"))
         }
         jvmMain.dependencies {
             // Ktor's engine on the desktop. It needs no module of the JDK beyond `java.base`.

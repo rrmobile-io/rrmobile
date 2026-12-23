@@ -9,6 +9,9 @@ composeMultiplatform = "1.13.0"
 coroutines = "1.11.0"
 # The uploader of the desktop sends with Ktor's client (specs/platforms/kmp.md, "Uploader").
 ktor = "3.6.3"
+# The Android SDK that records on Android (feature spec 014, rule 1). The first release that
+# records Android Views, as the React Native SDK pins.
+rrmobileAndroid = "0.2.0"
 
 [libraries]
 compose-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "composeMultiplatform" }
@@ -20,6 +23,8 @@ compose-desktop-current-os = { group = "org.jetbrains.compose.desktop", name = "
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+rrmobile-android-recorder = { group = "io.rrmobile.android", name = "recorder", version.ref = "rrmobileAndroid" }
+rrmobile-android-uploader = { group = "io.rrmobile.android", name = "uploader", version.ref = "rrmobileAndroid" }
 ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
 ktor-client-websockets = { group = "io.ktor", name = "ktor-client-websockets", version.ref = "ktor" }
 ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }

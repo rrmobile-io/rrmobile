@@ -106,6 +106,8 @@ stop()
 2. The Android SDK reads the screen, Compose and Views alike, by the rules of the [Android page](/platforms/android). This SDK's reader does not run on Android.
 3. A marker of this SDK's is the Android SDK's modifier of the same name ([Markers](#markers)).
 4. An app MAY start the Android SDK itself, with `io.rrmobile.android.RRMobile`. The common calls reach that recording too.
+5. An event that reaches `emit` is this SDK's `Event`, with the `data` the Android SDK made.
+6. For now a recording that this SDK starts on Android says `platform: android`, as one that the app starts with the Android SDK itself, has no `os`, and takes the app's version and build from the app's package ([Meta event](#meta-event)). The Android SDK cannot be told yet which SDK started it ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios)).
 
 ### iOS
 
@@ -196,7 +198,7 @@ RRMobileUploader.stop(resetRecordingId = false)
 3. `setScreenName` and `takeFullSnapshot` stay calls of `RRMobile`.
 4. On Android and iOS every call is a call of the native uploader's, and the [Android](/platforms/android#uploader) and [iOS](/platforms/ios#uploader) pages say how it sends, what it keeps and what its metadata holds. Rules 5 to 9 are for the uploader of the desktop, which is written in Kotlin.
 5. It is written with Ktor's client, in common Kotlin where it can be, so that another target could use it later. Only the desktop uses it: on Android and iOS the calls stay the native uploaders'.
-6. `domain` in the [recording's metadata](/api/uploader#recording-metadata) is what the app gives in `UploaderOptions.domain`, and left out when it gives none: a desktop app has no application ID.
+6. `domain` in the [recording's metadata](/api/uploader#recording-metadata) is what the app gives in `UploaderOptions.domain`, and left out when it gives none: a desktop app has no application ID. On Android the option is not used: there `domain` is the application ID, from the Android SDK.
 7. `visitor` is kept across starts, where the app says. The desktop's `start` takes a `VisitorStore` as its second argument: `VisitorStore.preferences(name)` keeps it in the user's preferences (`java.util.prefs`) under the node `rrmobile-uploader/<name>`, so that two apps of one user do not share it, and `VisitorStore.file(folder)` keeps it in a small file in a folder the app gives.
 8. `screenWidth` and `screenHeight` are the size of the screen the app's window is on, in dp, and `devicePixelRatio` is the window's density.
 9. A request that failed is written to standard error with the prefix `rrmobile`. Only the first 200 characters of what a backend said when it refused are written.
@@ -358,6 +360,7 @@ AsyncImage(product.imageUrl, contentDescription = null, Modifier.rrImageUrl(prod
 
 1. `Modifier.rrImageUrl(url)` is the image URL marker, in common code. It works with any image library.
 2. A module that reads the address from an image library by itself, as the Android SDK's module for Coil does, is not part of v1 ([To be decided](#to-be-decided)).
+3. On Android it is the Android SDK's marker of the same name.
 
 ### Sensitive data
 
@@ -396,6 +399,7 @@ RRMobile.recordWebView(wkWebView, WebViewOptions(allowedOrigins = setOf("https:/
 2. Each is the native SDK's `recordWebView`, with its rules ([Android](/platforms/android#web-views), [iOS](/platforms/ios#web-views)): it is called before the web view loads the page to record.
 3. A web view that was not handed over is a placeholder labelled `web`.
 4. The desktop has no web view in Compose Multiplatform. On the web a page inside an `<iframe>` is rrweb's to record, by its rules for frames.
+5. `recordWebView` returns a `WebViewHandle`, a common type, whose `stop()` ends the recording of that web view.
 
 ### Meta event
 
@@ -403,9 +407,9 @@ In the [meta event](/format/events#meta), on Android, iOS and the desktop. On th
 
 | Field             | Value                                                                                                                                                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `platform`        | `kmp` when a call of this SDK started the recording. `android` or `ios` when the app's native code started the native SDK itself                                                                                               |
+| `platform`        | `kmp` when a call of this SDK started the recording. `android` or `ios` when the app's native code started the native SDK itself. On Android it is `android` in both cases for now ([Android](#android), rule 6)               |
 | `toolkit`         | `compose` for a Compose screen. On a screen that also has native views, the native SDK's toolkit comes first, joined by `+`: `swiftui+compose`. On Android it is the Android SDK's own value                                   |
-| `os`              | This SDK's own field: `android`, `ios`, `macos`, `windows` or `linux`                                                                                                                                                          |
+| `os`              | This SDK's own field: `android`, `ios`, `macos`, `windows` or `linux`. Not written on Android yet                                                                                                                              |
 | `appVersion`      | What the app gives in `RecordOptions.appVersion`. When it gives none: the app's version on Android and iOS, from the native SDK; on the desktop the version of a packaged app, where the JVM says it; otherwise the empty text |
 | `appBuild`        | What the app gives in `RecordOptions.appBuild`. When it gives none: the app's build on Android and iOS, and the empty text elsewhere                                                                                           |
 | `osVersion`       | On Android and iOS, from the native SDK. On the desktop the system's version as the JVM gives it                                                                                                                               |

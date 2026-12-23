@@ -1,21 +1,56 @@
 package io.rrmobile.kmp.uploader
 
+import android.app.Application
 import io.rrmobile.kmp.Annotation
+import io.rrmobile.kmp.internal.Native
+import io.rrmobile.android.uploader.AllowedRedirects as NativeAllowedRedirects
+import io.rrmobile.android.uploader.RRMobileUploader as NativeUploader
+import io.rrmobile.android.uploader.UploaderOptions as NativeUploaderOptions
 
 /**
- * Not built yet on this target: the native SDK's uploader sends there, and this SDK does not
- * call it yet. The common calls do nothing, and there is no `start`.
+ * The uploader on Android: the Android SDK's uploader. Every call here is a call of its own,
+ * and the Android page says how it sends, what it keeps and what its metadata holds
+ * (specs/platforms/kmp.md, "Uploader", rule 4).
  */
 public actual object RRMobileUploader {
-    public actual fun stop(resetRecordingId: Boolean) {}
+    /**
+     * Starts the Android SDK's recorder and starts sending its events. Call it on the main
+     * thread, in the `Application`. `domain` is not handed over: on Android it is the app's ID.
+     */
+    public fun start(application: Application, options: UploaderOptions) {
+        NativeUploader.start(application, native(options))
+    }
 
-    public actual fun getRecordingId(): String = ""
+    public actual fun stop(resetRecordingId: Boolean) {
+        NativeUploader.stop(resetRecordingId)
+    }
 
-    public actual fun addCustomEvent(tag: String, payload: Any?) {}
+    public actual fun getRecordingId(): String = NativeUploader.getRecordingId()
 
-    public actual fun addAnnotation(annotation: Annotation) {}
+    public actual fun addCustomEvent(tag: String, payload: Any?) {
+        NativeUploader.addCustomEvent(tag, payload)
+    }
 
-    public actual fun addMeta(payload: Map<String, Any>) {}
+    public actual fun addAnnotation(annotation: Annotation) {
+        NativeUploader.addAnnotation(Native.annotation(annotation))
+    }
 
-    public actual fun addPageviewMeta(payload: Map<String, Any>) {}
+    public actual fun addMeta(payload: Map<String, Any>) {
+        NativeUploader.addMeta(payload)
+    }
+
+    public actual fun addPageviewMeta(payload: Map<String, Any>) {
+        NativeUploader.addPageviewMeta(payload)
+    }
+
+    internal fun native(options: UploaderOptions): NativeUploaderOptions = NativeUploaderOptions(
+        serverUrl = options.serverUrl,
+        publicApiKey = options.publicApiKey,
+        meta = options.meta,
+        sessionTimeout = options.sessionTimeout,
+        maxQueueBytes = options.maxQueueBytes,
+        record = Native.options(options.record),
+        emit = options.emit?.let { emit -> { event, isCheckout, sequenceId -> emit(Native.event(event), isCheckout, sequenceId) } },
+        allowedRedirects = NativeAllowedRedirects.valueOf(options.allowedRedirects.name),
+    )
 }

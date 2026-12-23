@@ -2,20 +2,28 @@ package io.rrmobile.kmp.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import io.rrmobile.android.rrBlock as nativeBlock
+import io.rrmobile.android.rrIgnore as nativeIgnore
+import io.rrmobile.android.rrImageUrl as nativeImageUrl
+import io.rrmobile.android.rrMask as nativeMask
+import io.rrmobile.android.rrUnmask as nativeUnmask
 
-// Not built yet on Android. The Android SDK records there, and this SDK does not call it yet:
-// no recording can be started from this SDK on Android, so nothing is read and nothing recorded.
-// When it is built, each marker is the Android SDK's modifier of the same name.
+// On Android the Android SDK reads the screen, and this SDK's reader does not run. Each marker
+// is the Android SDK's modifier of the same name, so the Android SDK reads it as its own
+// (feature spec 014, rules 3 and 4).
 
+/** Does nothing on Android: the Android SDK finds the screen itself. */
 @Composable
 public actual fun RRMobileRoot(content: @Composable () -> Unit) {
     content()
 }
 
-public actual fun Modifier.rrBlock(): Modifier = this
+public actual fun Modifier.rrBlock(): Modifier = nativeBlock()
 
-public actual fun Modifier.rrIgnore(): Modifier = this
+public actual fun Modifier.rrIgnore(): Modifier = nativeIgnore()
 
-public actual fun Modifier.rrMask(): Modifier = this
+public actual fun Modifier.rrMask(): Modifier = nativeMask()
 
-public actual fun Modifier.rrUnmask(): Modifier = this
+public actual fun Modifier.rrUnmask(): Modifier = nativeUnmask()
+
+public actual fun Modifier.rrImageUrl(url: String?): Modifier = nativeImageUrl(url)

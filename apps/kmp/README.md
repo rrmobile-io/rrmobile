@@ -132,7 +132,11 @@ A check can open one screen directly: `shop`, `catalog`, or `catalog/<CODE>` wit
 
 The app uses the SDK from `sdks/kmp` by local path: `settings.gradle.kts` includes its build, so Gradle builds the SDK with the app.
 
-On the desktop the app records from its start and sends the recording to the [collector service](../collector-service/README.md) at `http://localhost:4100`, with the SDK's uploader. Start the service first, run the app, and the recording appears in the service's admin UI. `DesktopRecorder` in `desktopApp/` is the one place that starts the uploader. Three system properties change a run, for checks:
+On Android and on the desktop the app records from its start and sends the recording to the [collector service](../collector-service/README.md) at `http://localhost:4100`, with the SDK's uploader. Start the service first, run the app, and the recording appears in the service's admin UI.
+
+On Android the SDK hands every call to the Android SDK, which Gradle builds from `sdks/android`. `AndroidRecorder` in `androidApp/` is the one place that starts the uploader. An emulator or a phone reaches the service through `adb reverse tcp:4100 tcp:4100`, which makes port 4100 of the development machine the device's own `localhost`. `COLLECTOR_URL` in `local.properties` names another address, such as `http://10.0.2.2:4100`; `res/xml/network_security_config.xml` allows plain HTTP to `localhost`, `127.0.0.1` and `10.0.2.2` only. The exported session is a file in the app's cache.
+
+On the desktop `DesktopRecorder` in `desktopApp/` is the one place that starts the uploader. Three system properties change a run, for checks:
 
 | Property              | What it does                                                                                                     |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -142,11 +146,11 @@ On the desktop the app records from its start and sends the recording to the [co
 
 The exported session is a file of one event per line, which is what the converter reads.
 
-On Android, iOS and the web nothing is recorded yet. What is in place on every target:
+On iOS and the web nothing is recorded yet. What is in place on every target:
 
-- **One place per target to start recording.** `KmpApplication` on Android, `RrmobileKmpApp` in `iosApp/` on iOS, and `main` in `desktopApp/` and `webApp/`. The desktop's calls the SDK; the others are marked with a comment. Shared code never starts a recording.
-- **One object for everything else.** The screens talk to `sdk/Recording.kt` in the shared code: screen names, custom events, pause, resume, stop, markers on the timeline and the exported session. It calls the SDK's shared calls, which do their work on the desktop and nothing elsewhere yet.
-- **The root and the markers.** `RRMobileRoot` is around the app's content in `RrmobileApp.kt`. `rrMask`, `rrUnmask` and `rrBlock` in `sdk/Markers.kt` are the SDK's modifiers; `rrImageUrl` is still a stand-in that does nothing, because the SDK has no such marker yet. The screens carry them where `android` does.
+- **One place per target to start recording.** `KmpApplication` on Android, `RrmobileKmpApp` in `iosApp/` on iOS, and `main` in `desktopApp/` and `webApp/`. Android's and the desktop's call the SDK; the others are marked with a comment. Shared code never starts a recording.
+- **One object for everything else.** The screens talk to `sdk/Recording.kt` in the shared code: screen names, custom events, pause, resume, stop, markers on the timeline and the exported session. It calls the SDK's shared calls, which do their work on Android and the desktop, and nothing on iOS and the web yet.
+- **The root and the markers.** `RRMobileRoot` is around the app's content in `RrmobileApp.kt`. `rrMask`, `rrUnmask`, `rrBlock` and `rrImageUrl` in `sdk/Markers.kt` are the SDK's modifiers. On Android they are the Android SDK's; `rrImageUrl` changes nothing on the other targets yet. The screens carry them where `android` does.
 
 The catalog's notes say what the SDK is to do with each row, as they do in `android`; read them as the plan, not as what happens now. [`sdks/kmp/README.md`](../../sdks/kmp/README.md) lists what the SDK records today.
 

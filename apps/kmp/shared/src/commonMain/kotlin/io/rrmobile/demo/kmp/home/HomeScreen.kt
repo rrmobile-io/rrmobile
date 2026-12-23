@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.rrmobile.demo.kmp.catalog.CatalogSections
 import io.rrmobile.demo.kmp.platform.currentTarget
+import io.rrmobile.demo.kmp.sdk.Recording
 import io.rrmobile.demo.kmp.ui.components.AppTopBar
 
 /** The app's first screen: the shop and the catalog, the same Compose code on every target. */
@@ -96,8 +97,10 @@ fun HomeScreen(
 
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Nothing is recorded yet: the Kotlin Multiplatform SDK is not built. " +
-                    "Everything uses fake data. Shop photos load from the network.",
+                text = (
+                    if (Recording.available) "This app records itself and sends the recording to the collector service. "
+                    else "Nothing is recorded here yet: the Kotlin Multiplatform SDK does not record on this target. "
+                    ) + "Everything uses fake data. Shop photos load from the network.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

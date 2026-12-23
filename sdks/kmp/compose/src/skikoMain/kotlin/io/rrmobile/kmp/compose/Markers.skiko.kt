@@ -12,6 +12,10 @@ public actual fun Modifier.rrMask(): Modifier = this then MarkerElement(Marker.M
 
 public actual fun Modifier.rrUnmask(): Modifier = this then MarkerElement(Marker.Unmask)
 
+/** Not read yet by this SDK's own reader: on iOS, the desktop and the web the marker changes nothing so far. */
+@Suppress("UNUSED_PARAMETER")
+public actual fun Modifier.rrImageUrl(url: String?): Modifier = this
+
 /** A marker is a modifier that does nothing: the reader finds it among a node's modifiers. */
 internal data class MarkerElement(val marker: Marker) : ModifierNodeElement<MarkerNode>() {
     override fun create(): MarkerNode = MarkerNode()

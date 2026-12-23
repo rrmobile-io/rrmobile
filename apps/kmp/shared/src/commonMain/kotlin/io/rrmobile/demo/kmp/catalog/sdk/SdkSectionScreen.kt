@@ -86,7 +86,7 @@ fun RecordingControls(modifier: Modifier = Modifier) {
                 RecordingStatus.Paused -> "Recording ${Recording.recordingId} is paused. Resume carries on with it."
                 RecordingStatus.Stopped ->
                     if (Recording.available) "Nothing is recorded. Start begins a new recording."
-                    else "Nothing is recorded: the SDK for Kotlin Multiplatform is not built yet."
+                    else "Nothing is recorded: the SDK for Kotlin Multiplatform does not record on this target yet."
             },
             modifier = Modifier.testTag("SDK-01-recording"),
             style = MaterialTheme.typography.bodySmall,

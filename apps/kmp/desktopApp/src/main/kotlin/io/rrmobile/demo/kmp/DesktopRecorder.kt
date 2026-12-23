@@ -26,9 +26,11 @@ internal class DesktopRecorder : PlatformRecorder {
     private var writer: Writer? = null
     private var fileOf: String? = null
 
+    override val serverUrl: String = System.getProperty("rrmobile.server") ?: Recording.defaultServerUrl
+
     override fun start(): String? {
         val options = UploaderOptions(
-            serverUrl = System.getProperty("rrmobile.server") ?: Recording.serverUrl,
+            serverUrl = serverUrl,
             publicApiKey = PUBLIC_API_KEY,
             meta = mapOf("app" to "kmp-desktop"),
             record = RecordOptions(

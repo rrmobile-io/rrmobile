@@ -20,6 +20,8 @@ kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
+        // Tests of what is handed to the Android SDK, on this machine and with no device.
+        withHostTest {}
     }
 
     iosArm64()
@@ -47,6 +49,13 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+        androidMain.dependencies {
+            // The Android SDK records on Android. An app can call it directly too.
+            api(libs.rrmobile.android.recorder)
+        }
+        getByName("androidHostTest").dependencies {
             implementation(kotlin("test"))
         }
     }
