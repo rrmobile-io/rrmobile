@@ -244,6 +244,7 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 5. A [checkout](/api/recorder#checkout) made by `checkoutEveryNth` or `checkoutEveryNms` is written from the last reading and has the timestamp of the event that caused it.
 6. A reading that fails is reported to `errorHandler` and tried again. After five failures in a row the recording stops on the desktop ([Recorder](/api/recorder#errors)). On iOS and the web the guest leaves the recording, and the host's recording goes on: a Compose screen is then a placeholder labelled `compose` on iOS, and the empty canvas on the web.
 7. A Compose release whose internal declarations the reader cannot use is no such failure. The reader then records what Compose's public declarations give: the boxes and their styles, with no text. `errorHandler` is told once, and the recording gains one custom event with the tag `rrmobile-reader-limited`, so that someone who watches the replay can be told ([feature spec 013](/feature-specs/013-compose-multiplatform-screens)).
+8. A window that is opening or being resized has a new size many times a second, and every new size is a full snapshot ([Window size](#window-size)). So a reading whose size differs from the reading before it is not emitted: the SDK reads again one `sampling.mutation` later, and emits once two readings in a row have the same size.
 
 ### How a screen is read
 
@@ -319,6 +320,8 @@ TextField(query, onQueryChange, Modifier.rrIgnore())
 The identifier that [selectors](/api/privacy#selectors) and [keywords](/api/privacy#keywords-and-patterns) are matched against is the node's test tag, set with `Modifier.testTag`, as on Android.
 
 ### What is recorded of a node
+
+A text field that shows one sign for every letter typed, as a field with `PasswordVisualTransformation` does, is a [password input](/api/privacy#password-inputs), also when it does not tell Compose that it is one. An expression of `maskTextPatterns` that fails on a text masks that text.
 
 The rules of the [Android page](/platforms/android) for Compose hold for this SDK's reader: [Inputs](/platforms/android#inputs), [Controls](/platforms/android#controls), [Images and placeholders](/platforms/android#images-and-placeholders), [Views that show nothing](/platforms/android#views-that-show-nothing), [Scrolling](/platforms/android#scrolling) and [Boxes of one view](/platforms/android#boxes-of-one-view). These differ:
 

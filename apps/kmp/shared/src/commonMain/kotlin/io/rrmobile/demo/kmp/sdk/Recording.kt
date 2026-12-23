@@ -3,6 +3,8 @@ package io.rrmobile.demo.kmp.sdk
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.rrmobile.kmp.Annotation
+import io.rrmobile.kmp.RRMobile
 
 enum class RecordingStatus(val label: String) {
     Recording("Recording"),
@@ -24,15 +26,18 @@ interface PlatformRecorder {
 
     /** Stops recording. With [reset] the next start begins a new recording. */
     fun stop(reset: Boolean)
+
+    /** Where the session is kept as a file of one event per line, or null when there is none. */
+    fun export(): String? = null
 }
 
 /**
  * The one place where shared code talks to the SDK. Everything else in the app either calls this
  * object or puts one of the markers of Markers.kt on a view.
  *
- * sdks/kmp does not exist yet. Until it does, no target gives a [recorder], nothing is recorded,
- * and the SDK section of the catalog says so. The calls that will be shared in the SDK
- * (the screen name, custom events, annotations, a full snapshot) are marked below.
+ * Only the desktop gives a [recorder] so far: sdks/kmp records there and nowhere else yet. On
+ * the other targets nothing is recorded, the SDK section of the catalog says so, and the SDK's
+ * shared calls below (the screen name, custom events, annotations, a full snapshot) do nothing.
  */
 object Recording {
     /** The collector service of this repo, on the development machine. */
@@ -73,7 +78,7 @@ object Recording {
     fun start() {
         val recorder = recorder
         if (recorder == null) {
-            lastError = "No SDK yet: sdks/kmp is not built"
+            lastError = "sdks/kmp does not record on this target yet"
             return
         }
         recordingId = recorder.start()
@@ -101,13 +106,12 @@ object Recording {
      */
     fun screen(name: String) {
         screenName = name
-        // The SDK's setScreenName(name) goes here.
+        RRMobile.setScreenName(name)
     }
 
     /** A custom event from somewhere in the app, such as the shop. */
-    @Suppress("UNUSED_PARAMETER")
     fun event(tag: String, payload: Map<String, Any> = emptyMap()) {
-        // The SDK's addCustomEvent(tag, payload) goes here.
+        RRMobile.addCustomEvent(tag, payload)
     }
 
     /** The custom event of the SDK controls (SDK-04). Returns its number. */
@@ -120,17 +124,26 @@ object Recording {
     /** A timeline marker, which a player shows on its timeline. Returns its number. */
     fun addMarker(): Int {
         markers++
-        // The SDK's addAnnotation(Annotation.TimelineMarker("Marker $markers")) goes here.
+        RRMobile.addAnnotation(Annotation.TimelineMarker("Marker $markers"))
         return markers
     }
 
     fun takeFullSnapshot() {
-        // The SDK's takeFullSnapshot() goes here.
+        RRMobile.takeFullSnapshot()
     }
+
+    /** A target's recorder says here that the SDK handed it an event, for the counters and the log (SDK-05). */
+    fun emitted(kind: String, millis: Long, size: Int) {
+        events++
+        bytes += size
+        log = (log + LoggedEvent(events, millis, kind, size)).takeLast(LOG_LINES)
+    }
+
+    private const val LOG_LINES = 50
 
     /**
      * Saves the session as a file of one event per line, which is what the converter reads
      * (SDK-06). Returns where the file is, or null when nothing was recorded.
      */
-    fun export(): String? = null
+    fun export(): String? = recorder?.export()
 }

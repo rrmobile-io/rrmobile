@@ -7,12 +7,17 @@ import io.rrmobile.demo.kmp.settings.AppEnvironment
 import io.rrmobile.demo.kmp.settings.AppSettingsHolder
 import io.rrmobile.demo.kmp.settings.LocalAppSettings
 import io.rrmobile.demo.kmp.ui.theme.AppTheme
+import io.rrmobile.kmp.compose.RRMobileRoot
 
 /** The whole app: settings, theme, then navigation. [openRoute] opens one screen at once, for checks. */
 @Composable
 fun RrmobileApp(openShop: Boolean = false, openRoute: String? = null) {
     AppFrame {
-        AppNavHost(openShop = openShop, openRoute = openRoute)
+        // The SDK's root: it shows nothing, and is how the SDK finds the screen on iOS, the
+        // desktop and the web.
+        RRMobileRoot {
+            AppNavHost(openShop = openShop, openRoute = openRoute)
+        }
     }
 }
 

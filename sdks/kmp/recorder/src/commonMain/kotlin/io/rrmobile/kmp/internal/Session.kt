@@ -1,0 +1,378 @@
+package io.rrmobile.kmp.internal
+
+import io.rrmobile.kmp.Annotation
+import io.rrmobile.kmp.Event
+import io.rrmobile.kmp.RRMobileInternalApi
+import io.rrmobile.kmp.RecordOptions
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+
+/** What the meta event says of where the recording was made (specs/platforms/kmp.md, "Meta event"). */
+@RRMobileInternalApi
+public class PlatformInfo(
+    public val os: String,
+    public val osVersion: String,
+    public val locale: String?,
+    public val appVersion: String,
+    public val appBuild: String,
+)
+
+/**
+ * A recording that this SDK makes itself, from the readings of its Compose reader: the desktop's.
+ *
+ * Everything but the reading runs on one background thread, in the order it was asked for:
+ * comparing, making events and calling `emit` (specs/platforms/kmp.md, "Threads").
+ */
+@RRMobileInternalApi
+public class RecordingSession(
+    override val options: RecordOptions,
+    private val emit: (Event, Boolean) -> Unit,
+    private val platform: PlatformInfo,
+) : ReaderHost {
+    private sealed class Message(val timestamp: Long) {
+        class Read(val reading: Reading, timestamp: Long) : Message(timestamp)
+        class ScreenName(val name: String, timestamp: Long) : Message(timestamp)
+        class Custom(val tag: String, val payload: Any?, timestamp: Long) : Message(timestamp)
+        class Note(val annotation: Annotation, timestamp: Long) : Message(timestamp)
+        class Plugin(val name: String, val payload: Any?, timestamp: Long) : Message(timestamp)
+        class Snapshot(val isCheckout: Boolean, timestamp: Long) : Message(timestamp)
+        class NoRoot(timestamp: Long) : Message(timestamp)
+        class Failed(val error: Throwable, timestamp: Long) : Message(timestamp)
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
+    private val inbox = Channel<Message>(Channel.UNLIMITED)
+    private val stopped = MutableStateFlow(false)
+    private val pluginStops = ArrayList<() -> Unit>()
+
+    // Everything below is touched only by the one coroutine that reads the inbox.
+    private var last: Reading? = null
+    private var started = false
+    private var screenName: String? = null
+    private var currentName = ""
+    private var lastTimestamp = 0L
+    private var sinceCheckout = 0
+    private var lastCheckoutAt = 0L
+    private var limitedReported = false
+    private var limitedSaid = false
+    private var rootMissingReported = false
+    private var failures = 0
+    private val waiting = ArrayList<Message>()
+
+    public val isStopped: Boolean get() = stopped.value
+
+    public fun start() {
+        scope.launch {
+            for (message in inbox) {
+                if (stopped.value) break
+                try {
+                    handle(message)
+                } catch (error: Throwable) {
+                    report(error)
+                }
+            }
+        }
+        // A recording with no root composable on screen starts all the same, and says so once
+        // (specs/platforms/kmp.md, "How a screen is read", rule 6).
+        scope.launch {
+            delay(ROOT_WAIT_MS)
+            inbox.trySend(Message.NoRoot(now()))
+        }
+        for (plugin in options.plugins) {
+            val observer = plugin.observer ?: continue
+            try {
+                pluginStops.add(observer({ payload -> inbox.trySend(Message.Plugin(plugin.name, payload, now())) }, null, plugin.options))
+            } catch (error: Throwable) {
+                report(error)
+            }
+        }
+    }
+
+    public fun stop() {
+        if (stopped.value) return
+        stopped.value = true
+        for (stop in pluginStops) {
+            try {
+                stop()
+            } catch (error: Throwable) {
+                report(error)
+            }
+        }
+        inbox.close()
+        scope.cancel()
+    }
+
+    override fun onReading(reading: Reading) {
+        inbox.trySend(Message.Read(reading, now()))
+    }
+
+    override fun onReaderError(error: Throwable) {
+        inbox.trySend(Message.Failed(error, now()))
+    }
+
+    public fun setScreenName(name: String) {
+        inbox.trySend(Message.ScreenName(name, now()))
+    }
+
+    public fun addCustomEvent(tag: String, payload: Any?) {
+        inbox.trySend(Message.Custom(tag, payload, now()))
+    }
+
+    public fun addAnnotation(annotation: Annotation) {
+        inbox.trySend(Message.Note(annotation, now()))
+    }
+
+    public fun takeFullSnapshot(isCheckout: Boolean) {
+        inbox.trySend(Message.Snapshot(isCheckout, now()))
+    }
+
+    private fun handle(message: Message) {
+        when (message) {
+            is Message.Read -> read(message.reading, message.timestamp)
+            is Message.NoRoot -> if (!started) noRoot(message.timestamp)
+            is Message.Failed -> failed(message.error)
+            is Message.ScreenName -> {
+                if (message.name == screenName) return
+                screenName = message.name
+                // A name set before the first reading is the name the recording starts with.
+                if (started) screenChanged(message.timestamp)
+            }
+            // The first two events of a recording are the meta event and the full snapshot
+            // (specs/api/recorder.md): what the app adds before them waits for them.
+            else -> if (started) add(message) else waiting.add(message)
+        }
+    }
+
+    private fun add(message: Message) {
+        when (message) {
+            is Message.Custom -> send(EVENT_CUSTOM, linkedMapOf("tag" to message.tag, "payload" to message.payload), message.timestamp)
+            is Message.Note -> {
+                val data = LinkedHashMap<String, Any?>()
+                when (val annotation = message.annotation) {
+                    is Annotation.Caption -> {
+                        data["type"] = "caption"
+                        annotation.text?.let { data["text"] = it }
+                    }
+                    is Annotation.TimelineMarker -> {
+                        data["type"] = "timelineMarker"
+                        data["text"] = annotation.text
+                    }
+                }
+                send(EVENT_ANNOTATION, data, message.timestamp)
+            }
+            is Message.Plugin -> send(EVENT_PLUGIN, linkedMapOf("plugin" to message.name, "payload" to message.payload), message.timestamp)
+            is Message.Snapshot -> last?.let { snapshot(it, message.timestamp, message.isCheckout) }
+            else -> Unit
+        }
+    }
+
+    private fun read(reading: Reading, timestamp: Long) {
+        failures = 0
+        val before = last
+        last = reading
+        if (reading.limited && !limitedReported) {
+            limitedReported = true
+            report(IllegalStateException("rrmobile cannot read this Compose release in full: the recording has no text."))
+        }
+        if (!started || before == null) {
+            begin(reading, timestamp)
+            return
+        }
+        val name = screenName ?: reading.defaultScreenName
+        if (before.root.width != reading.root.width || before.root.height != reading.root.height) {
+            send(
+                EVENT_INCREMENTAL,
+                linkedMapOf(
+                    "source" to SOURCE_VIEWPORT_RESIZE,
+                    "width" to Wireframe.point(reading.root.width),
+                    "height" to Wireframe.point(reading.root.height),
+                ),
+                timestamp,
+            )
+            snapshot(reading, timestamp, isCheckout = true)
+            return
+        }
+        if (name != currentName) {
+            snapshot(reading, timestamp, isCheckout = true)
+            return
+        }
+        Differ.holdIgnored(before.root, reading.root)
+        val changes = Differ.diff(before.root, reading.root)
+        if (changes.hasUiChange) {
+            send(
+                EVENT_INCREMENTAL,
+                linkedMapOf(
+                    "source" to SOURCE_MUTATION,
+                    "removes" to changes.removes,
+                    "adds" to changes.adds,
+                    "texts" to changes.texts,
+                    "attributes" to changes.attributes,
+                ),
+                timestamp,
+            )
+        }
+        for (scroll in changes.scrolls) send(EVENT_INCREMENTAL, linkedMapOf<String, Any?>("source" to SOURCE_SCROLL) + scroll, timestamp)
+        for (input in changes.inputs) send(EVENT_INCREMENTAL, linkedMapOf<String, Any?>("source" to SOURCE_INPUT) + input, timestamp)
+        sayLimited(reading, timestamp)
+        checkoutIfDue(reading, timestamp)
+    }
+
+    /** A recording that has no text says so of itself, once (feature spec 013, rule 7). */
+    private fun sayLimited(reading: Reading, timestamp: Long) {
+        if (!reading.limited || limitedSaid) return
+        limitedSaid = true
+        send(EVENT_CUSTOM, linkedMapOf("tag" to "rrmobile-reader-limited", "payload" to linkedMapOf("builtWith" to reading.builtWith)), timestamp)
+    }
+
+    private fun begin(reading: Reading, timestamp: Long) {
+        snapshot(reading, timestamp, isCheckout = started)
+        started = true
+        sayLimited(reading, timestamp)
+        flushWaiting()
+    }
+
+    /** No root composable was on screen: the recording starts with an empty screen. */
+    private fun noRoot(timestamp: Long) {
+        if (!rootMissingReported) {
+            rootMissingReported = true
+            report(IllegalStateException("rrmobile found no RRMobileRoot around the app's content: the recording holds no screen."))
+        }
+        val empty = Reading(Wireframe(ROOT_ID, "root"), density = 1.0, rightToLeft = false, defaultScreenName = "")
+        snapshot(empty, timestamp, isCheckout = false)
+        started = true
+        flushWaiting()
+    }
+
+    private fun flushWaiting() {
+        val messages = ArrayList(waiting)
+        waiting.clear()
+        for (message in messages) add(message)
+    }
+
+    private fun screenChanged(timestamp: Long) {
+        last?.let { snapshot(it, timestamp, isCheckout = true) }
+    }
+
+    /** Five failed readings in a row stop the recording (specs/platforms/kmp.md, "How the UI is observed"). */
+    private fun failed(error: Throwable) {
+        report(error)
+        failures += 1
+        if (failures >= MAX_FAILURES) {
+            report(IllegalStateException("rrmobile stopped the recording after $MAX_FAILURES failed readings in a row."))
+            stop()
+        }
+    }
+
+    private fun checkoutIfDue(reading: Reading, timestamp: Long) {
+        val nth = options.checkoutEveryNth
+        val ms = options.checkoutEveryNms
+        val due = (nth != null && nth > 0 && sinceCheckout >= nth) || (ms != null && ms > 0 && timestamp - lastCheckoutAt >= ms)
+        if (due) snapshot(reading, timestamp, isCheckout = true)
+    }
+
+    /** A meta event and then a full snapshot. */
+    private fun snapshot(reading: Reading, timestamp: Long, isCheckout: Boolean) {
+        currentName = screenName ?: reading.defaultScreenName
+        val rrmobile = LinkedHashMap<String, Any?>()
+        rrmobile["version"] = FORMAT_VERSION
+        rrmobile["platform"] = "kmp"
+        rrmobile["toolkit"] = "compose"
+        rrmobile["sdk"] = SDK_VERSION
+        rrmobile["appVersion"] = options.appVersion ?: platform.appVersion
+        rrmobile["appBuild"] = options.appBuild ?: platform.appBuild
+        rrmobile["osVersion"] = platform.osVersion
+        rrmobile["density"] = reading.density
+        rrmobile["layoutDirection"] = if (reading.rightToLeft) "rtl" else "ltr"
+        rrmobile["os"] = platform.os
+        platform.locale?.let { rrmobile["locale"] = it }
+        val meta = linkedMapOf<String, Any?>(
+            "href" to currentName,
+            "width" to Wireframe.point(reading.root.width),
+            "height" to Wireframe.point(reading.root.height),
+            "rrmobile" to rrmobile,
+        )
+        send(EVENT_META, meta, timestamp, isCheckout, counts = false)
+        send(
+            EVENT_FULL_SNAPSHOT,
+            linkedMapOf("node" to reading.root.toMap(isRoot = true), "initialOffset" to linkedMapOf("top" to 0, "left" to 0)),
+            timestamp,
+            isCheckout,
+            counts = false,
+        )
+        sinceCheckout = 0
+        lastCheckoutAt = timestamp
+    }
+
+    private fun send(type: Int, data: Map<String, Any?>, timestamp: Long, isCheckout: Boolean = false, counts: Boolean = true) {
+        // An event's timestamp is never lower than the one before it (specs/format/events.md).
+        val at = if (timestamp < lastTimestamp) lastTimestamp else timestamp
+        lastTimestamp = at
+        var event = Event(type, data, at)
+        for (plugin in options.plugins) {
+            val processor = plugin.eventProcessor ?: continue
+            try {
+                event = processor(event)
+            } catch (error: Throwable) {
+                report(error)
+            }
+        }
+        if (counts && type == EVENT_INCREMENTAL) sinceCheckout += 1
+        try {
+            emit(event, isCheckout)
+        } catch (error: Throwable) {
+            report(error)
+        }
+    }
+
+    /** Nothing the SDK does may throw into the app (principle 5). */
+    private fun report(error: Throwable) {
+        try {
+            options.errorHandler?.invoke(error)
+        } catch (_: Throwable) {
+        }
+    }
+
+    @OptIn(ExperimentalTime::class)
+    private fun now(): Long = Clock.System.now().toEpochMilliseconds()
+
+    public companion object {
+        public const val SDK_VERSION: String = "0.1.0"
+        public const val ROOT_ID: Int = 1
+        private const val FORMAT_VERSION = 1
+        private const val ROOT_WAIT_MS = 2_000L
+        private const val MAX_FAILURES = 5
+        private const val EVENT_FULL_SNAPSHOT = 2
+        private const val EVENT_INCREMENTAL = 3
+        private const val EVENT_META = 4
+        private const val EVENT_CUSTOM = 5
+        private const val EVENT_PLUGIN = 6
+        private const val EVENT_ANNOTATION = 8
+        private const val SOURCE_MUTATION = 0
+        private const val SOURCE_SCROLL = 3
+        private const val SOURCE_VIEWPORT_RESIZE = 4
+        private const val SOURCE_INPUT = 5
+    }
+}
+
+/** The recording the common calls reach, on a target where this SDK makes the recording itself. */
+@RRMobileInternalApi
+public object ActiveRecording {
+    private val state = MutableStateFlow<RecordingSession?>(null)
+
+    public val current: RecordingSession? get() = state.value
+
+    /** Makes [session] the active recording. False when another one is active. */
+    public fun begin(session: RecordingSession): Boolean = state.compareAndSet(null, session)
+
+    public fun end(session: RecordingSession) {
+        state.compareAndSet(session, null)
+    }
+}

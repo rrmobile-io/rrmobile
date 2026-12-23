@@ -1,0 +1,120 @@
+package io.rrmobile.kmp.compose.internal
+
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.runtime.tooling.CompositionData
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutInfo
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.requireDensity
+import io.rrmobile.kmp.internal.Privacy
+import io.rrmobile.kmp.internal.ReaderHost
+import io.rrmobile.kmp.internal.Reading
+import io.rrmobile.kmp.internal.RecorderBridge
+import kotlin.time.TimeSource
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+
+/** The name the window gives the screen, where the platform has one. */
+internal expect fun windowTitle(): String
+
+/** What one root composable keeps: where its tree is, and the loop that reads it while a recording wants readings. */
+internal class RootState(given: MutableSet<CompositionData>?) {
+    val roots = Roots(given)
+    private val reader = Reader(roots)
+    private var anchor: Modifier.Node? = null
+
+    /** `null` until the first reading finds out whether Compose's internal declarations can be used. */
+    private var full: Boolean? = null
+
+    val element: Modifier = Element()
+
+    private inner class Element : ModifierNodeElement<Anchor>() {
+        override fun create(): Anchor = Anchor()
+
+        override fun update(node: Anchor) {}
+
+        override fun hashCode(): Int = 1
+
+        override fun equals(other: Any?): Boolean = other === this
+    }
+
+    /** A modifier node that does nothing: it is where the reader starts from. */
+    private inner class Anchor : Modifier.Node() {
+        override fun onAttach() {
+            anchor = this
+        }
+
+        override fun onDetach() {
+            if (anchor === this) anchor = null
+        }
+    }
+
+    /** Reads while a recording wants readings. Runs on the thread that runs Compose, for as long as the root is on screen. */
+    suspend fun run() {
+        RecorderBridge.host.collectLatest { host ->
+            if (host != null) coroutineScope { readFor(host) }
+        }
+    }
+
+    private suspend fun readFor(host: ReaderHost) = coroutineScope {
+        val privacy = Privacy(host.options)
+        privacy.onError = host::onReaderError
+        val interval = host.options.sampling.mutation.coerceAtLeast(0)
+        // Compose says when state changed. Nothing is read while nothing changes: there is no loop per frame.
+        val changed = Channel<Unit>(Channel.CONFLATED)
+        val observer = Snapshot.registerApplyObserver { _, _ -> changed.trySend(Unit) }
+        val asked = launch { RecorderBridge.readRequests.drop(1).collect { changed.trySend(Unit) } }
+        try {
+            changed.trySend(Unit)
+            var lastRead = TimeSource.Monotonic.markNow()
+            var first = true
+            var settled: Pair<Double, Double>? = null
+            for (signal in changed) {
+                // After the frame that shows the change, and at most once per `sampling.mutation`.
+                withFrameNanos { }
+                val since = lastRead.elapsedNow().inWholeMilliseconds
+                delay(if (first) 1 else (interval - since).coerceAtLeast(1))
+                first = false
+                lastRead = TimeSource.Monotonic.markNow()
+                val reading = read(host, privacy) ?: continue
+                // A window that is opening or being resized changes its size many times a second,
+                // and every new size is a full snapshot. A reading is handed over once the size
+                // has been the same for two readings in a row.
+                val size = reading.root.width to reading.root.height
+                if (size != settled) {
+                    settled = size
+                    changed.trySend(Unit)
+                    continue
+                }
+                host.onReading(reading)
+            }
+        } finally {
+            observer.dispose()
+            asked.cancel()
+        }
+    }
+
+    private fun read(host: ReaderHost, privacy: Privacy): Reading? {
+        val anchor = anchor ?: return null
+        return try {
+            val internals = full ?: try {
+                ComposeInternals.check(anchor)
+                true
+            } catch (_: Throwable) {
+                // A Compose release in which a declaration this reader uses is gone or changed.
+                false
+            }.also { full = it }
+            val main: LayoutInfo? = if (internals) ComposeInternals.top(anchor) else null
+            val tree = if (internals) FullTree else LimitedTree(roots.tables.toList())
+            reader.read(main, anchor.requireDensity().density, tree, privacy, windowTitle())
+        } catch (error: Throwable) {
+            host.onReaderError(error)
+            null
+        }
+    }
+}

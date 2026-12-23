@@ -60,6 +60,9 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            // The SDK: the recorder's calls, the root composable and the markers. `api`, so that
+            // each target's entry point can call the SDK's record().
+            api("io.rrmobile.kmp:compose")
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)

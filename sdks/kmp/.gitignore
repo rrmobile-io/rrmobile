@@ -1,0 +1,11 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+# Kotlin's Gradle plugin writes a yarn.lock here for the web target. This repo commits none.
+kotlin-js-store/

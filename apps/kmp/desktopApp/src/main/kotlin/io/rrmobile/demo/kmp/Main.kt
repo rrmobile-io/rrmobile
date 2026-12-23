@@ -31,16 +31,22 @@ import androidx.compose.ui.window.rememberWindowState
 import io.rrmobile.demo.kmp.navigation.TestLink
 import io.rrmobile.demo.kmp.platform.DesktopShell
 import io.rrmobile.demo.kmp.platform.NativeScreen
+import io.rrmobile.demo.kmp.sdk.Recording
 
 /**
- * The desktop entry point, and the one place on desktop where the SDK's `record()` will be
- * called. sdks/kmp does not exist yet, so nothing is recorded.
+ * The desktop entry point, and the one place on desktop where the SDK's `record()` is called,
+ * through [DesktopRecorder].
  *
  * A check can name a screen as the first argument, such as `catalog/TXT`.
  */
 fun main(args: Array<String>) = application {
     val link = remember { TestLink.parse(args.firstOrNull()) }
-    // Recording.recorder = DesktopRecorder(); Recording.start()
+    // The recording starts with the app, on the thread that runs Compose, and ends with it.
+    DisposableEffect(Unit) {
+        Recording.recorder = DesktopRecorder()
+        Recording.start()
+        onDispose { Recording.stop() }
+    }
 
     // Catalog row NAV-21: on desktop the screen in front of the app is a window of its own.
     var nativeWindow by remember { mutableStateOf<((String?) -> Unit)?>(null) }

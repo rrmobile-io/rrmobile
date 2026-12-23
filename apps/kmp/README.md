@@ -4,7 +4,7 @@ The Kotlin Multiplatform example app. Like [`android`](../android/README.md), [`
 
 It is one app for the four targets Compose Multiplatform runs on: Android, iOS, the desktop (JVM) and the web (Wasm). The screens are written once, in Kotlin, with Compose Multiplatform and Material 3. The iOS app starts in SwiftUI and also has a few SwiftUI screens of its own, so both kinds of Kotlin Multiplatform app are here: shared UI, and shared logic under a native UI.
 
-**Status: the app is built; nothing is recorded yet.** The SDK for Kotlin Multiplatform does not exist, so the app has no SDK in it. Each target has one marked place where recording will start, and the catalog's SDK section and the settings sheet's SDK panel show "not built yet". See [Recording](#recording).
+**Status: the app is built, and it is recorded on the desktop only.** The SDK for Kotlin Multiplatform, [`sdks/kmp`](../../sdks/kmp/README.md), records on the desktop so far. On Android, iOS and the web the app has the SDK in it and nothing is recorded: each has one marked place where recording will start. See [Recording](#recording).
 
 - Rules for example apps: [`apps/README.md`](../README.md)
 
@@ -130,13 +130,21 @@ A check can open one screen directly: `shop`, `catalog`, or `catalog/<CODE>` wit
 
 ## Recording
 
-Nothing is recorded yet. What is ready for the SDK:
+The app uses the SDK from `sdks/kmp` by local path: `settings.gradle.kts` includes its build, so Gradle builds the SDK with the app.
 
-- **One place per target to start recording.** `KmpApplication` on Android, `RrmobileKmpApp` in `iosApp/` on iOS, and `main` in `desktopApp/` and `webApp/`. Each is marked with a comment. Shared code never starts a recording.
-- **One object for everything else.** The screens talk to `sdk/Recording.kt` in the shared code: screen names, custom events, pause, resume, stop, markers on the timeline and the exported session. Today it only keeps its own state and a log for the SDK panel. Each call the SDK will take over is marked.
-- **Markers.** `rrMask`, `rrUnmask`, `rrBlock` and `rrImageUrl` in `sdk/Markers.kt` do nothing; they stand where the SDK's modifiers of the same names will go. The screens already carry them where `android` does.
+On the desktop the app records from its start. The SDK has no uploader yet, so `DesktopRecorder` in `desktopApp/` writes the events to a file, one event per line, which is what the converter and the collector service read. The file is in the folder named by the system property `rrmobile.sessions`, or in `rrmobile-kmp` under the system's folder for temporary files. To see a session, send its file to the [collector service](../collector-service/README.md):
 
-The catalog's notes say what the SDK is to do with each row, as they do in `android`; read them as the plan, not as what happens now.
+```sh
+curl -X POST "http://localhost:4100/recordings/my-session/events" -H "Content-Type: application/x-ndjson" -H "Authorization: Bearer local" --data-binary @<the file>
+```
+
+On Android, iOS and the web nothing is recorded yet. What is in place on every target:
+
+- **One place per target to start recording.** `KmpApplication` on Android, `RrmobileKmpApp` in `iosApp/` on iOS, and `main` in `desktopApp/` and `webApp/`. The desktop's calls the SDK; the others are marked with a comment. Shared code never starts a recording.
+- **One object for everything else.** The screens talk to `sdk/Recording.kt` in the shared code: screen names, custom events, pause, resume, stop, markers on the timeline and the exported session. It calls the SDK's shared calls, which do their work on the desktop and nothing elsewhere yet.
+- **The root and the markers.** `RRMobileRoot` is around the app's content in `RrmobileApp.kt`. `rrMask`, `rrUnmask` and `rrBlock` in `sdk/Markers.kt` are the SDK's modifiers; `rrImageUrl` is still a stand-in that does nothing, because the SDK has no such marker yet. The screens carry them where `android` does.
+
+The catalog's notes say what the SDK is to do with each row, as they do in `android`; read them as the plan, not as what happens now. [`sdks/kmp/README.md`](../../sdks/kmp/README.md) lists what the SDK records today.
 
 ## What was checked
 

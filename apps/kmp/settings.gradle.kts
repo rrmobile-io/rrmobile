@@ -27,6 +27,14 @@ dependencyResolutionManagement {
 
 rootProject.name = "kmp"
 
+// The SDK, used by local path: Gradle builds it from sdks/kmp in place of a published release.
+includeBuild("../../sdks/kmp") {
+    dependencySubstitution {
+        substitute(module("io.rrmobile.kmp:recorder")).using(project(":recorder"))
+        substitute(module("io.rrmobile.kmp:compose")).using(project(":compose"))
+    }
+}
+
 // The Compose UI and the shop's logic, written once for every target.
 include(":shared")
 // One small module per target that only starts the shared app.
