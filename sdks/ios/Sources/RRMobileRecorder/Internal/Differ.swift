@@ -65,7 +65,9 @@ enum Differ {
         var moved: Set<Int> = []
         for (id, entry) in after {
             guard let was = before[id] else { continue }
-            if was.parent != entry.parent || was.node.type != entry.node.type { moved.insert(id) }
+            // So is the view of a guest when another guest draws in it: what is added then holds the
+            // new guest's wireframes (feature spec 012, rule 19).
+            if was.parent != entry.parent || was.node.type != entry.node.type || was.node.guest !== entry.node.guest { moved.insert(id) }
         }
         for (id, entry) in after where entry.node.children.count > 1 && before[id] != nil {
             reordered(entry.node, before, &moved)

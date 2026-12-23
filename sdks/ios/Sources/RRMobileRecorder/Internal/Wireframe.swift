@@ -290,6 +290,13 @@ final class Node: @unchecked Sendable {
     var edge: MarkerView?
     /// For a `web` wireframe: the web view it stands for.
     var webKey: ObjectIdentifier?
+    /// For the view that shows Flutter: the guest that draws inside it (feature spec 012, rule 20).
+    /// What the guest shows is not read here: the guest hands it over.
+    var guestKey: Guest?
+    /// The host's copy of what that guest shows, which the pipeline sets on its queue. Its wireframes
+    /// are written after this one's own children. The copy changes with what the guest hands over and is
+    /// not compared by `Differ`: the guest's changes are emitted as they arrive.
+    var guest: GuestTree?
 
     /// True for a UIKit view that draws nothing itself. It is no wireframe: what it holds is recorded in
     /// the view around it. Set while the UI is read, and gone before the reading is handed on.
@@ -306,7 +313,9 @@ final class Node: @unchecked Sendable {
 
     var json: JSONValue {
         var out = properties
-        if !children.isEmpty { out["children"] = .array(children.map(\.json)) }
+        var inside = children.map(\.json)
+        if let shown = guest?.json { inside.append(shown) }
+        if !inside.isEmpty { out["children"] = .array(inside) }
         return .object(out)
     }
 

@@ -88,6 +88,9 @@ final class TouchRecorder {
     private var lastMoveAt: [Int: Int64] = [:]
     private var positions: [TouchPosition] = []
     private var collectingSince: Int64 = 0
+    /// The touches that began on the view of a guest. The guest hands those over itself, so they are
+    /// not recorded here (feature spec 012, rule 23).
+    private var guestTouches: Set<ObjectIdentifier> = []
 
     init(sampling: Sampling, output: Output, now: @escaping () -> Int64 = Recorder.now) {
         self.sampling = sampling
@@ -111,7 +114,12 @@ final class TouchRecorder {
             let observer = TouchObserver()
             observer.onTouches = { [weak self, weak window] touches, phase in
                 guard let self, let window else { return }
-                self.handle(touches.map { touch in
+                let own = touches.filter { !self.isGuests($0, phase) }
+                guard !own.isEmpty else {
+                    self.output.activity()
+                    return
+                }
+                self.handle(own.map { touch in
                     (ObjectIdentifier(touch), touch.location(in: window), TouchRecorder.pointerType(of: touch), window.frame.origin)
                 }, phase)
             }
@@ -123,12 +131,28 @@ final class TouchRecorder {
         }
     }
 
+    /// True for a touch that began on the view of a guest, from when it goes down until it is gone.
+    private func isGuests(_ touch: UITouch, _ phase: TouchObserver.Phase) -> Bool {
+        let key = ObjectIdentifier(touch)
+        switch phase {
+        case .began:
+            guard Guests.shared.owns(touch.view) else { return false }
+            guestTouches.insert(key)
+            return true
+        case .moved:
+            return guestTouches.contains(key)
+        case .ended, .cancelled:
+            return guestTouches.remove(key) != nil
+        }
+    }
+
     func detachAll() {
         for entry in observers { entry.window.removeGestureRecognizer(entry.observer) }
         observers.removeAll()
         fingers.removeAll()
         positions.removeAll()
         lastMoveAt.removeAll()
+        guestTouches.removeAll()
     }
 
     /// Emits the collected positions once they have been collected for long enough.
