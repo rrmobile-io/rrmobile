@@ -149,17 +149,56 @@ class _PackageWebViewState extends State<PackageWebView> {
           ),
         ),
       );
-      final html = widget.source.html;
-      unawaited(
-        _guard(
-          () => html != null
-              ? controller.loadHtmlString(html, baseUrl: '$pageOrigin/')
-              : controller.loadRequest(Uri.parse(widget.source.url!)),
-        ),
-      );
     } on Object catch (error) {
       _controller = null;
       _problem = 'The web view could not be made here: $error';
+    }
+  }
+
+  iaw.InAppWebViewController? _inApp;
+  bool _ready = false;
+  bool _loaded = false;
+
+  /// Loads the page once the recorder has the web view, so the page is recorded from its start.
+  void _load() {
+    if (!_ready || _loaded || !mounted) {
+      return;
+    }
+    final html = widget.source.html;
+    switch (widget.package) {
+      case WebPackage.webviewFlutter:
+        final controller = _controller;
+        if (controller == null) {
+          return;
+        }
+        _loaded = true;
+        unawaited(
+          _guard(
+            () => html != null
+                ? controller.loadHtmlString(html, baseUrl: '$pageOrigin/')
+                : controller.loadRequest(Uri.parse(widget.source.url!)),
+          ),
+        );
+      case WebPackage.inAppWebView:
+        final controller = _inApp;
+        if (controller == null) {
+          return;
+        }
+        _loaded = true;
+        unawaited(
+          _guard(
+            () => html != null
+                ? controller.loadData(
+                    data: html,
+                    baseUrl: iaw.WebUri('$pageOrigin/'),
+                  )
+                : controller.loadUrl(
+                    urlRequest: iaw.URLRequest(
+                      url: iaw.WebUri(widget.source.url!),
+                    ),
+                  ),
+          ),
+        );
     }
   }
 
@@ -184,6 +223,10 @@ class _PackageWebViewState extends State<PackageWebView> {
           widget.source.html == null ? website : pageOrigin,
         ],
       ),
+      onReady: () {
+        _ready = true;
+        _load();
+      },
       child: switch (widget.package) {
         WebPackage.webviewFlutter => wv.WebViewWidget(controller: _controller!),
         WebPackage.inAppWebView => _inAppWebView(),
@@ -210,17 +253,11 @@ class _PackageWebViewState extends State<PackageWebView> {
   }
 
   Widget _inAppWebView() {
-    final html = widget.source.html;
     return iaw.InAppWebView(
-      initialData: html == null
-          ? null
-          : iaw.InAppWebViewInitialData(
-              data: html,
-              baseUrl: iaw.WebUri('$pageOrigin/'),
-            ),
-      initialUrlRequest: html == null
-          ? iaw.URLRequest(url: iaw.WebUri(widget.source.url!))
-          : null,
+      onWebViewCreated: (controller) {
+        _inApp = controller;
+        _load();
+      },
       onLoadStart: (controller, url) => _setState('loading'),
       onLoadStop: (controller, url) =>
           _setState(_state.startsWith('failed') ? _state : 'loaded'),
