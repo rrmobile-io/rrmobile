@@ -30,6 +30,7 @@ It is the same question that Android and iOS raised, where the project owner cho
 9. `RRMobile.record` with a Dart `emit` stays a recording made wholly in Dart, in the wireframe format, on the web as elsewhere. This is the drafter's call, for one meaning of `record` on every platform.
 10. macOS, Windows and Linux are not changed.
 11. The converted events enter rrweb's stream through an rrweb record plugin of rrmobile's. Its callback adds each event, and its `eventProcessor` replaces the plugin event with the event it carries, so the stream holds plain rrweb events. The screen goes into an empty frame that the SDK puts under Flutter's view. A prototype with the example app tried three ways, and rrweb's player played each as it is: the SDK holding `emit`, which only works for a recording Dart started; the plugin; and messages to the window as a frame of another origin sends them, which use a format of rrweb's that is not documented. The owner chose the plugin on 2026-12-23: it uses only rrweb's public API, and it is one mechanism for a recording Dart started and for one the page started.
+12. What Flutter draws over HTML is shown over it in a replay, with a frame for each layer. With the one frame of point 11, under Flutter's whole view, every HTML view is over everything Flutter drew: a second prototype showed two HTML boxes covering a Flutter dialog. So the guest splits its subtree by draw order, and what is drawn over an HTML view goes into a layer above it. The lowest layer stays in the frame under Flutter's view. Each other layer goes into a frame that exists only in the recording: the plugin adds it to rrweb's stream inside Flutter's own scene element, right after the element of the HTML view it is over, and nothing is added to the live page. The prototype, with the SDK's Dart recorder, showed a dialog, its dimming and a badge over HTML at the right places in rrweb's player as it is. On 2026-12-23 the owner chose this over one frame with the limit written down, and over one frame with a covered HTML view not shown.
 
 ## Consequences
 
@@ -40,6 +41,8 @@ It is the same question that Android and iOS raised, where the project owner cho
 - The plugin is public API for a page's JavaScript, beside the Dart API.
 - A backend that receives recordings from the Flutter uploader gets rrweb events from the web and wireframe events from the other platforms, and has to tell them apart.
 - The `rrmobile_recorder` package ships a script of its own, with the plugin, and two JavaScript files that are not its own, and a release of it names their versions.
-- What Flutter draws over HTML and under it has to end up on both sides of that HTML in a replay. That is not solved, and is an [open question](/open-questions#flutter-on-the-web): the frame is under Flutter's whole view.
+- A Flutter view that shows HTML has a subtree and a comparison for each layer, and a frame for each. A view that shows none has one.
+- The placing of the layers follows Flutter's own elements in the page. A version of Flutter that changes them puts everything back into one frame, with the HTML over it, until the SDK follows.
+- The converter's document is white, and the SDK makes it clear in every layer but the lowest.
 - `AGENTS.md` names the exception for the converter.
 - The Dart recorder's making of events and the Dart uploader's sending of wireframe events are used on macOS, Windows and Linux, and for a recording with a Dart `emit`.

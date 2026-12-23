@@ -13,7 +13,7 @@ The rules of [Flutter on the web](/features/016-flutter-on-the-web), whose page 
 
 A Flutter app on the web is a page with a canvas that Flutter draws on. rrweb records a page, and records such a canvas as one empty element: what Flutter draws is pixels to it. Today the Flutter SDK makes the whole recording in Dart there, in the wireframe format, so the page around the canvas, the HTML inside a Flutter screen and the mouse are missing, and a page that already runs rrweb would be recorded twice. The project owner chose that rrweb is the recorder on the web, and that the Flutter SDK's work is to put the right events into its recording ([decision 0037](/architecture/decisions/0037-rrweb-records-a-flutter-app-on-the-web)).
 
-Nothing of it is built. A prototype with the example app showed that a recording made this way plays in rrweb's player, and the project owner chose the way its events enter rrweb's stream from the three it tried: an rrweb record plugin (rules 43 to 49). Until it is built, the web is recorded as [feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 51, says. Three [open questions](/open-questions#flutter-on-the-web) come before the build.
+Nothing of it is built. A prototype with the example app showed that a recording made this way plays in rrweb's player, and the project owner chose the way its events enter rrweb's stream from the three it tried: an rrweb record plugin (rules 43 to 49). A second prototype showed that a frame for each layer puts what Flutter draws over HTML over it in a replay, and the owner chose that over one frame (rules 50 to 58). Until it is built, the web is recorded as [feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 51, says. Two [open questions](/open-questions#flutter-on-the-web) come before the build.
 
 ## Behavior
 
@@ -23,7 +23,7 @@ Nothing of it is built. A prototype with the example app showed that a recording
 2. The guest reads the Flutter screen by [feature spec 011](/feature-specs/011-flutter-screens), masks what it read, and compares each reading with the one before it, as the guest of a native recorder does ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rules 13 to 15). It hands over its whole subtree first, and then only what changed. A reading that changed nothing hands over nothing.
 3. The guest MUST mask before anything else is done with a reading: no unmasked text, value or image address reaches the converter or rrweb ([Privacy](/api/privacy)).
 4. The [converter](/format/rrweb-mapping) turns what the guest hands over into rrweb events, in the browser. The SDK MUST NOT hold a second way to make rrweb events from wireframes: the converter is the only one.
-5. The converted events go into rrweb's stream (rules 43 to 49), so that a replay shows what Flutter drew where the Flutter view is on the page, at its size.
+5. The converted events go into rrweb's stream (rules 43 to 58), so that a replay shows what Flutter drew where the Flutter view is on the page, at its size.
 6. The node IDs of the converted content MUST NOT meet rrweb's own node IDs. Between two hand-overs of the whole subtree a wireframe keeps its node ID for as long as it keeps its wireframe ID. Each hand-over of the whole subtree MUST use node IDs that the recording has not used before: rrweb's player keeps the node it already has under an ID, with its old children.
 7. A recording made this way is an rrweb recording. A player plays it with no converter, and it holds no event in the wireframe format.
 8. The guest hands over its whole subtree again when rrweb takes a full snapshot, and when the Flutter view comes back to the page after it was taken out. It answers from the subtree it already holds, and does not wait for the next frame: until it has answered, a replay shows nothing where Flutter is.
@@ -93,11 +93,23 @@ Nothing of it is built. A prototype with the example app showed that a recording
 
 43. The SDK's events enter rrweb's stream through an rrweb record plugin of rrmobile's, named `rrmobile/flutter@1`, in the `plugins` of the `record` call. When Dart starts rrweb, the SDK lists it. A page that starts rrweb itself lists it (rule 23). One plugin serves every Flutter view of the page.
 44. The plugin hands each of the SDK's events to the callback that rrweb gives its `observer`, and its `eventProcessor` replaces that plugin event with the event it carries, before `emit`. So the stream holds the snapshot, custom and plugin events themselves, each with the timestamp rrweb gave it, and no event of the plugin's own name.
-45. The `eventProcessor` returns every event that is not the plugin's own as it is. It reads rrweb's events as they pass, and learns from them the node ID of the frame (rule 46) and when rrweb took a full snapshot.
-46. The SDK puts one empty `<iframe>` in the page for each Flutter view, under the view and at its box, once Flutter's own view is in the page. It takes no pointer and no focus, and is hidden from assistive tools. On the live page it stays empty, so it shows nothing and costs no layout.
+45. The `eventProcessor` returns every event that is not the plugin's own as it is. It reads rrweb's events as they pass, and learns from them the node ID of the frame (rule 46), the node IDs of Flutter's elements that rule 55 names, and when rrweb took a full snapshot.
+46. The SDK puts one empty `<iframe>` in the page for each Flutter view, under the view and at its box, for the view's lowest layer (rule 54), once Flutter's own view is in the page. It takes no pointer and no focus, and is hidden from assistive tools. On the live page it stays empty, so it shows nothing and costs no layout.
 47. A hand-over of the whole subtree enters the stream as the frame's document, the way rrweb adds the document of a frame. The converter's document is used as it is made: its node IDs are moved (rule 6) and its meta event is dropped, and nothing else changes. Its style sheet stays inside the frame. A change enters as the converter's mutation, with its node IDs moved the same way. rrweb's player does not set the scroll positions that a document holds when it comes into a frame, so each scroll position of the subtree follows a hand-over of the whole subtree as a scroll event.
 48. rrweb records the frame's own empty document after each of its full snapshots, and when the frame comes into the page. In a replay that empties the frame. The guest hands over its whole subtree after each (rule 8).
 49. The plugin is the only way in. The SDK MUST NOT replace or wrap the page's `emit`, and MUST NOT send the messages that rrweb's recorders send each other between frames.
+
+### Layers over HTML
+
+50. A Flutter view that shows no HTML (rule 15) has one layer, in the frame of rule 46, and nothing of rules 51 to 58 is done for it.
+51. A Flutter view that shows HTML is split into layers by draw order. The HTML views are numbered from 0 in the order Flutter draws them. Going through the subtree in draw order, a wireframe that draws something, and whose box on the screen meets the box of an HTML view drawn before it, goes into the layer above that view: view 0 has layer 1 above it. A wireframe never goes into a lower layer than the wireframe drawn before it, so two wireframes keep their order. Layer n is shown over the HTML views before view n and under the others.
+52. A box on the screen is the part that is seen: after the scrolling, the cutting off and the transform of every parent. Of a wireframe that is rotated, it is the upright box around it. An HTML view that is scrolled out, or cut off at an edge, makes no layer for what it does not reach: Flutter cuts its element off the same way in the page, and rrweb records that.
+53. A layer holds the subtree with only its own wireframes drawing. A wireframe that holds something of the layer and is not in it itself stays in the layer as a box that draws nothing: it keeps its place, its size, its cutting off, its scroll position, its opacity and its transform. A wireframe with nothing of the layer in it is left out.
+54. Layer 0 goes into the frame under Flutter's view (rule 46). Every other layer goes into a frame that exists only in the recording: the plugin adds an `<iframe>` node to the stream, inside Flutter's own scene element and right after the element that shows the HTML view the layer is over, at the box of the Flutter view. Nothing is added to the live page for it. Its node ID is one of the SDK's own (rule 6).
+55. The plugin learns the node IDs of Flutter's scene element and of the element of each HTML view from rrweb's events as they pass (rule 45). The guest tells it which HTML view is which, by the name Flutter gives the view's place in the page.
+56. The document of a layer above 0 is clear, so what is under it shows: the plugin adds one style rule to the converter's document that takes its background away. That is the one change to it beside rule 47.
+57. Each layer is compared with its own reading before, and handed over as rules 4 to 8 and 47 say, with node IDs of its own. A wireframe that moves to another layer is removed from the one and added to the other. A layer that holds nothing any more is removed with its frame, and a layer that is new gets a frame. After each full snapshot of rrweb's, the plugin adds the frames again and the guest hands over every layer (rule 48).
+58. Where the plugin cannot find Flutter's scene element or the element of an HTML view, as with a version of Flutter that changed them, the whole subtree is layer 0, in one frame: the HTML is then shown over everything Flutter drew. That is reported to `errorHandler` once.
 
 ## Format and API
 
@@ -105,7 +117,7 @@ Nothing of it is built. A prototype with the example app showed that a recording
 - [Flutter](/platforms/flutter#android-and-ios): `RRMobileUploader.start` and `attach` on the web, and the option that names the scripts, when this is built.
 - [Uploader](/api/uploader): on Flutter's web the events it sends are rrweb's.
 - [rrweb parity](/api/rrweb-parity#in-the-flutter-sdk): on the web every option that reaches rrweb is rrweb's own.
-- The converter is used as it is published: its document goes into a frame of the page's recording (rule 47).
+- The converter is used as it is published: its document goes into a frame of the page's recording (rule 47), one for each layer (rule 56).
 - The plugin is new public API for a page's JavaScript. Its name in code, and how a page that bundles its JavaScript gets it, such as a package on npm, are not decided.
 
 ## Errors and edge cases
@@ -121,7 +133,10 @@ Nothing of it is built. A prototype with the example app showed that a recording
 - A hot restart starts Dart anew: the guest leaves and joins again, and a recording that Dart started stops.
 - The page is hidden: Flutter draws no frame, and nothing is read.
 - A long conversion on the one thread a page has delays a frame. The first build measures it.
-- What Flutter draws over an `HtmlElementView` and what it draws under it are one subtree to the guest. Placing it on both sides of the HTML in a replay (rule 16) is part of the first open question.
+- A dialog, a menu or a sheet over an `HtmlElementView`: its wireframes, and the dimming behind it, go into the layer above the view (rule 51), and back when it closes.
+- A parent with an opacity that has children in two layers: the opacity is applied to each layer's part by itself. Where the two parts lie over each other, a replay differs a little from the screen.
+- An animation over an `HtmlElementView` changes its layer with every frame, as it changes the one subtree elsewhere: only what changed is handed over (rule 57).
+- Flutter changes the order of its scene's elements, or makes a new element for an HTML view: the plugin sees rrweb record it, removes the layer's frame and adds it at the new place (rules 54 and 55).
 
 ## Out of scope
 
@@ -149,6 +164,12 @@ Each check maps to a conformance scenario.
 - [ ] Given `RRBlock` around a widget, the stream holds an empty box at its place.
 - [ ] Given a click on a Flutter button, the stream holds rrweb's own mouse events at that place, and none made by this SDK.
 - [ ] Given an `HtmlElementView` with a paragraph in a Flutter screen, rrweb's snapshot holds the paragraph as the element it is, and `RRBlock` around the view leaves it out.
+- [ ] Given a Flutter screen with no `HtmlElementView`, the stream holds one frame for the Flutter view and no frame that the plugin added.
+- [ ] Given a Flutter dialog opened over an `HtmlElementView`, a player shows the dialog and its dimming over the HTML, and the HTML over the screen under it; given the dialog closed, the stream holds a removal of the layer's frame.
+- [ ] Given a Flutter badge drawn over the edge of an `HtmlElementView`, a player shows the whole badge.
+- [ ] Given an `HtmlElementView` scrolled half under a Flutter app bar, a player shows the app bar over it, and the stream holds no layer for the app bar.
+- [ ] Given a full snapshot of rrweb's while a dialog is open over an `HtmlElementView`, a player shows the dialog over the HTML right after it.
+- [ ] Given a page where Flutter's scene element cannot be found, the stream holds the Flutter screen in one frame, and `errorHandler` was called once.
 - [ ] Given a page that turned on rrweb's recording of canvases, no event holds a picture of Flutter's canvas.
 - [ ] Given no option for the scripts and a page that has neither, the SDK loads both from the app's own assets; given an option that names another version, that one is loaded; given a page that has both, nothing is loaded.
 - [ ] Given `RRMobile.record` with a Dart `emit` on the web, `emit` receives a recording in the wireframe format, and rrweb is not started.

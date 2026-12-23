@@ -53,6 +53,7 @@ rrweb and the converter are two scripts. The package brings a copy of each, and 
 - The Flutter screens, as on every platform.
 - The page around the Flutter app, when the app is a part of a page.
 - HTML inside a Flutter screen, such as a map, a video or a frame, as the HTML it is.
+- What Flutter draws over that HTML, such as a dialog over a map, over it, as on the screen.
 - The mouse and the touches, as rrweb records them.
 
 ## Privacy
@@ -71,4 +72,5 @@ When Dart starts rrweb, the inputs of the page's own HTML are masked unless the 
 - `RRWebView` does nothing on the web: a web view there is a frame, which rrweb records by its own rules for frames.
 - A page that started rrweb itself sends its recording itself, and can only be joined when its rrweb call lists rrmobile's plugin.
 - `RRMobile.record` with a Dart `emit` still makes a recording in Dart, in rrmobile's own format, and not an rrweb recording.
+- Showing what Flutter draws over HTML at the right place follows how Flutter builds its page. With a version of Flutter that builds it another way, the HTML is shown over everything Flutter drew until the SDK follows it.
 - macOS, Windows and Linux are not changed.
