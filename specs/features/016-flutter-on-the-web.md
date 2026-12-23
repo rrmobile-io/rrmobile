@@ -65,7 +65,9 @@ Texts and typed values of a Flutter screen are masked in Dart, before the conver
 
 Flutter keeps a hidden input in the page for typing, and, when accessibility is on, a copy of the screen's texts. The SDK keeps both out of rrweb's recording, from the moment the app starts, whether it records or not. Flutter's canvas is kept out too, so no picture of it is recorded even where the page turned that on in rrweb.
 
-The SDK does that with the mark rrweb blocks by default, so a page that kept rrweb's defaults has nothing to do. A page that changed rrweb's `blockClass` has to pass the SDK's selector in `blockSelector`, as the setup above shows. Without it, the page's rrweb records Flutter's hidden input with what the user types. The plugin warns about it in the log, and the Flutter app does not join until it is set. A page that runs rrweb with another `blockClass` and without the plugin gets no warning.
+The SDK does that with the mark rrweb blocks by default, so a page that kept rrweb's defaults has nothing to do. A page that changed rrweb's `blockClass` has to pass the SDK's selector in `blockSelector`, as the setup above shows. Without it, what the user types into a Flutter field is still not recorded: the SDK marks Flutter's hidden input as a password field for rrweb, so rrweb records a star for each character. But the copy of the screen's texts that Flutter keeps while accessibility is on is then recorded as it is. The plugin warns about the missing selector in the log, and the Flutter app does not join until it is set. A page that runs rrweb with another `blockClass` and without the plugin gets no warning.
+
+A page that turned rrweb's masking of passwords off has to pass the selector: nothing else keeps what is typed out of its recording.
 
 HTML inside a Flutter screen is recorded by rrweb, by rrweb's own options. `RRBlock`, `RRIgnore` and `RRMask` around it in Dart reach it; `RRUnmask` does not.
 

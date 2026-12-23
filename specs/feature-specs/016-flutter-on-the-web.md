@@ -113,11 +113,11 @@ Nothing of it is built. A prototype with the example app showed that a recording
 
 ### How Flutter's own elements are kept out
 
-59. The SDK keeps Flutter's own elements out of rrweb's recording (rule 10) in two ways. From the moment the Flutter engine starts, it puts the mark that rrweb blocks by default, the class `rr-block`, on each of them, and on each that Flutter adds later. And the SDK's script gives one CSS selector that names them all, for rrweb's `blockSelector` option.
+59. The SDK keeps Flutter's own elements out of rrweb's recording (rule 10) in three ways. From the moment the Flutter engine starts, it puts the mark that rrweb blocks by default, the class `rr-block`, on each of them, and on each that Flutter adds later. On every input and text area that Flutter types into, it also puts the attribute `data-rr-is-password`, which rrweb reads as a password field whatever the page named its classes: rrweb then records a star for each character of its value. And the SDK's script gives one CSS selector that names them all, for rrweb's `blockSelector` option.
 60. When Dart starts rrweb, the SDK gives rrweb that selector itself.
 61. A page that starts rrweb itself gives it in the `blockSelector` of its `record` call, beside the plugin, joined with a selector of its own where it has one. The marks of rule 59 cover a page that kept rrweb's default `blockClass` without it. The selector also covers a page that changed that name.
 62. The plugin checks what rrweb recorded, and not the page's options, which it cannot read. In each of rrweb's full snapshots that passes (rule 45), every one of Flutter's own elements has to be recorded as rrweb records a blocked element: with its size and nothing inside. Where one is not, the guest does not join, or leaves. That is reported to `errorHandler` once, and one warning in the log names the option of rule 61.
-63. The SDK cannot keep Flutter's own elements out of the recording of a page that changed rrweb's `blockClass` and does not give the selector. With the plugin, rule 62 tells the page. A page that records with rrweb and neither lists the plugin nor gives the selector is told by nothing: the SDK cannot see its rrweb. So rule 11 holds for every page that kept rrweb's defaults or gives the selector.
+63. The SDK cannot keep Flutter's own elements out of the recording of a page that changed rrweb's `blockClass` and does not give the selector. What is typed is still masked there by the attribute of rule 59: its text is in no event, and its length is, as stars. Two things are left. The texts that Flutter writes for accessibility are recorded as they are while accessibility is on, since every mark of rrweb's for a text has a name the page can change. And a page that turned rrweb's masking of passwords off records what is typed. With the plugin, rule 62 tells the page. A page that records with rrweb and neither lists the plugin nor gives the selector is told by nothing: the SDK cannot see its rrweb. So rule 11 holds for every page that kept rrweb's masking of passwords, and the rest of rule 10 for every page that kept rrweb's `blockClass` or gives the selector.
 
 ### What a backend is told
 
@@ -137,7 +137,7 @@ Nothing of it is built. A prototype with the example app showed that a recording
 
 - A script that cannot be loaded, because the network failed, its integrity hash does not match or the page's content security policy forbids it: reported to `errorHandler`, and the Flutter view does not join.
 - `attach` on a page whose rrweb does not list the plugin, or that runs no rrweb: nothing is added, and one warning is written to the log (rule 23).
-- A page that lists the plugin, changed rrweb's `blockClass` and does not give the selector: the guest does not join, and the log names the option (rule 62). Its rrweb still records what Flutter's own elements hold until the page gives the selector (rule 63).
+- A page that lists the plugin, changed rrweb's `blockClass` and does not give the selector: the guest does not join, and the log names the option (rule 62). Until the page gives the selector, its rrweb records stars for what is typed into a Flutter field, and Flutter's accessibility texts as they are (rule 63).
 - Flutter adds a canvas or another element of its own later: the SDK marks it as it comes (rule 59), and the selector names it from the start.
 - The page lists the plugin and the Flutter app never attaches: the plugin adds nothing and changes no event.
 - A reading or a conversion that fails is reported and tried again with the next frame. After five failures in a row the guest leaves, and the Flutter view shows nothing in the recording. Rule 11 still holds.
@@ -175,6 +175,7 @@ Each check maps to a conformance scenario.
 - [ ] Given a Flutter list that is scrolled and a full snapshot of rrweb's, a player shows the list at the same position after the snapshot as before it.
 - [ ] Given a page that started rrweb in JavaScript with its default options and a Flutter app that has not attached, a text typed into a Flutter field is in no event.
 - [ ] Given a page that started rrweb with another `blockClass`, the plugin and the SDK's selector in `blockSelector`, a text typed into a Flutter field is in no event, and the Flutter screen joins.
+- [ ] Given a page that started rrweb with another `blockClass`, no plugin and no selector, a text typed into a Flutter text field, a password field and a field of several lines is in no event, and the events hold a star for each of its characters.
 - [ ] Given a page that started rrweb with another `blockClass`, the plugin and no selector, the Flutter screen does not join, `errorHandler` was called once, and the log names `blockSelector`.
 - [ ] Given `RRMobileUploader.start` on the web, the first `recording-meta` event holds `eventFormat` with the value `rrweb`; on another platform it holds `wireframe`.
 - [ ] Given a password typed into a Flutter text field, no event holds it.
