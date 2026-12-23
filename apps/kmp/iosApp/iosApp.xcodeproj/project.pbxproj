@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		5B0000000000000000000080 /* RRMobileUploader in Frameworks */ = {isa = PBXBuildFile; productRef = 5B0000000000000000000081 /* RRMobileUploader */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		5B0000000000000000000010 /* iosApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5B0000000000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -24,6 +28,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5B0000000000000000000080 /* RRMobileUploader in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -68,6 +73,7 @@
 			);
 			name = iosApp;
 			packageProductDependencies = (
+				5B0000000000000000000081 /* RRMobileUploader */,
 			);
 			productName = iosApp;
 			productReference = 5B0000000000000000000010 /* iosApp.app */;
@@ -97,6 +103,9 @@
 			);
 			mainGroup = 5B0000000000000000000001;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5B0000000000000000000082 /* XCLocalSwiftPackageReference "../../.." */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5B0000000000000000000002 /* Products */;
 			projectDirPath = "";
@@ -341,6 +350,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		5B0000000000000000000082 /* XCLocalSwiftPackageReference "../../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5B0000000000000000000081 /* RRMobileUploader */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RRMobileUploader;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 5B0000000000000000000050 /* Project object */;
 }

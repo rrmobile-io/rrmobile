@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // io.rrmobile.kmp:uploader: sends a recording to a backend with the rrweb Cloud protocol. No
 // Compose. On the desktop it is written here, with Ktor's client; on Android it is the Android SDK's
-// uploader, on iOS it will be the iOS SDK's, and on the web it is rrweb's browser client
+// uploader, on iOS it is the iOS SDK's, and on the web it is rrweb's browser client
 // (specs/platforms/kmp.md, "Uploader").
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -27,8 +27,11 @@ kotlin {
         withHostTest {}
     }
 
-    iosArm64()
-    iosSimulatorArm64()
+    // On iOS the iOS SDK records and sends. Kotlin is compiled against a description of that SDK's
+    // Objective-C face and links nothing of it (feature spec 014, rule 15).
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.compilations.getByName("main").cinterops.create("RRMobileUploaderFace")
+    }
 
     jvm {
         compilerOptions {
@@ -73,6 +76,9 @@ kotlin {
             api(libs.rrmobile.android.uploader)
         }
         getByName("androidHostTest").dependencies {
+            implementation(kotlin("test"))
+        }
+        iosTest.dependencies {
             implementation(kotlin("test"))
         }
         wasmJsMain.dependencies {

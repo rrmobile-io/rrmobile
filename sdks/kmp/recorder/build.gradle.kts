@@ -24,8 +24,11 @@ kotlin {
         withHostTest {}
     }
 
-    iosArm64()
-    iosSimulatorArm64()
+    // On iOS the iOS SDK records and sends. Kotlin is compiled against a description of that SDK's
+    // Objective-C face and links nothing of it (feature spec 014, rule 15).
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.compilations.getByName("main").cinterops.create("RRMobileRecorderFace")
+    }
 
     jvm {
         compilerOptions {
@@ -56,6 +59,9 @@ kotlin {
             api(libs.rrmobile.android.recorder)
         }
         getByName("androidHostTest").dependencies {
+            implementation(kotlin("test"))
+        }
+        iosTest.dependencies {
             implementation(kotlin("test"))
         }
         wasmJsMain.dependencies {

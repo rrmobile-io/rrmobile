@@ -4,7 +4,7 @@ The Kotlin Multiplatform example app. Like [`android`](../android/README.md), [`
 
 It is one app for the four targets Compose Multiplatform runs on: Android, iOS, the desktop (JVM) and the web (Wasm). The screens are written once, in Kotlin, with Compose Multiplatform and Material 3. The iOS app starts in SwiftUI and also has a few SwiftUI screens of its own, so both kinds of Kotlin Multiplatform app are here: shared UI, and shared logic under a native UI.
 
-**Status: the app is built, and it is recorded on the desktop only.** The SDK for Kotlin Multiplatform, [`sdks/kmp`](../../sdks/kmp/README.md), records on the desktop so far. On Android, iOS and the web the app has the SDK in it and nothing is recorded: each has one marked place where recording will start. See [Recording](#recording).
+**Status: the app is built, and it is recorded on every target.** The SDK for Kotlin Multiplatform, [`sdks/kmp`](../../sdks/kmp/README.md), records on the desktop itself, through the Android SDK on Android, through rrweb on the web and through the iOS SDK on iOS, where the Compose screens are not in the recording yet. See [Recording](#recording).
 
 - Rules for example apps: [`apps/README.md`](../README.md)
 
@@ -89,7 +89,7 @@ MAPS_API_KEY=your-key
 
 ### iOS
 
-Needs a Mac with Xcode 26. Open `iosApp/iosApp.xcodeproj` and run the `iosApp` scheme on a simulator. The project's first build phase runs Gradle to build the shared code as a framework, so there is no step to do by hand. Xcode does not pass the shell's `JAVA_HOME` on; the build phase falls back to Android Studio's JDK.
+Needs a Mac with Xcode 26. Open `iosApp/iosApp.xcodeproj` and run the `iosApp` scheme on a simulator. The project's first build phase runs Gradle to build the shared code as a framework, so there is no step to do by hand. Xcode does not pass the shell's `JAVA_HOME` on; the build phase falls back to Android Studio's JDK. The project takes the iOS SDK from this repo as a local Swift package, the `Package.swift` at the repo root, and links its product `RRMobileUploader`.
 
 From the command line:
 
@@ -169,10 +169,18 @@ On the web rrweb records the page, and the SDK adds the Compose canvas to rrweb'
 
 The app's own navigation takes the `?` part out of the address once the page has loaded, so a reload needs it again. The collector service keeps a recording that rrweb made as it is, and replays it with no conversion.
 
-On iOS nothing is recorded yet. What is in place on every target:
+On iOS the iOS SDK records and sends, and the SDK for Kotlin Multiplatform starts it: `RrmobileKmpApp` calls `startRecording` in the shared code's `IosRecorder.kt`, which calls `RRMobileUploader.start`. A simulator reaches the collector service on the Mac as `localhost`. Two launch arguments change that for a check:
 
-- **One place per target to start recording.** `KmpApplication` on Android, `RrmobileKmpApp` in `iosApp/` on iOS, and `main` in `desktopApp/` and `webApp/`. Android's, the desktop's and the web's call the SDK; the iOS one is marked with a comment. Shared code never starts a recording.
-- **One object for everything else.** The screens talk to `sdk/Recording.kt` in the shared code: screen names, custom events, pause, resume, stop, markers on the timeline and the exported session. It calls the SDK's shared calls, which do their work on Android, the desktop and the web, and nothing on iOS yet.
+```bash
+xcrun simctl launch booted io.rrmobile.demo.kmp -rrmobileCollector http://localhost:4110 -rrmobileWay swift
+```
+
+`-rrmobileCollector` names a collector on this machine at another port; any other address is not taken. With `-rrmobileWay swift` the shell starts the iOS SDK's uploader in Swift, as an app that shares only logic does, and the shared code's screen names, custom events and markers go to that recording. The Compose screens are not in an iOS recording yet: a Compose view is an empty view there, with the native views inside it, and the SDK says so once in the log. The live event log (SDK-05) counts what a Kotlin `emit` receives, so it stays empty when Swift started the recording.
+
+What is in place on every target:
+
+- **One place per target to start recording.** `KmpApplication` on Android, `RrmobileKmpApp` in `iosApp/` on iOS, and `main` in `desktopApp/` and `webApp/`. Each calls the SDK's `start` of its target. Shared code never starts a recording.
+- **One object for everything else.** The screens talk to `sdk/Recording.kt` in the shared code: screen names, custom events, pause, resume, stop, markers on the timeline and the exported session. It calls the SDK's shared calls, which do their work on every target.
 - **The root and the markers.** `RRMobileRoot` is around the app's content in `RrmobileApp.kt`. `rrMask`, `rrUnmask`, `rrBlock` and `rrImageUrl` in `sdk/Markers.kt` are the SDK's modifiers. On Android they are the Android SDK's; `rrImageUrl` changes nothing on the other targets yet. The screens carry them where `android` does.
 
 The catalog's notes say what the SDK is to do with each row, as they do in `android`; read them as the plan, not as what happens now. [`sdks/kmp/README.md`](../../sdks/kmp/README.md) lists what the SDK records today.

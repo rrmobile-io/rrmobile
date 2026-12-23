@@ -742,13 +742,18 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `UIApplic
 
 ### For the Kotlin Multiplatform SDK
 
-Planned with the [Kotlin Multiplatform SDK](/platforms/kmp), and not built. [Feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios) has the rules.
+Built for the [Kotlin Multiplatform SDK](/platforms/kmp), without the entry for a guest, which this SDK does not have yet. [Feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios) has the rules.
 
 1. Kotlin on iOS can call Objective-C and not Swift. The two products gain a face that Objective-C can see: starting and stopping the recorder and the uploader, the calls of a running recording, `recordWebView` and the entry for a guest, with options and events as dictionaries.
 2. The face is not part of the API for apps. It MAY change in any release, and each of its calls does what the Swift call of the same name does.
 3. An app with Compose Multiplatform screens adds this package itself. The Kotlin library does not hold it.
 4. The face is part of the two products, and not a product of its own: such an app adds the package as any app does. Its classes have fixed names for Objective-C, and the Kotlin library finds them by those names when it runs.
 5. The face over the API for apps comes first. The entry for a guest is added to the face when this SDK has that entry.
+6. The face is one protocol and one class in each product: `RRMobileRecorderFace` and its class `RRMobileRecorderFaceImpl`, and `RRMobileUploaderFace` and `RRMobileUploaderFaceImpl`, by their Objective-C names. In Swift they are behind `@_spi(Face)`, so an app that imports the module does not see them.
+7. Options cross as a dictionary of the options that are data, by their names. A regular expression is a dictionary with `pattern` and `flags`, where `i` ignores case and `m` matches `^` and `$` at each line. One that `NSRegularExpression` does not take is reported to `errorHandler`, without the pattern, and left out. An option the dictionary does not hold keeps its default.
+8. `errorHandler` and `emit` are blocks. An error crosses as its text. An event crosses as a dictionary with `type`, `data` and `timestamp`, where a whole number is an integer and `null` is `NSNull`; the uploader's `emit` also gets the event's place in the recording.
+9. `record` returns the block that stops the recording, or nothing when no recording was started. `record` and the uploader's `start` called off the main thread report that and start nothing, as the Swift calls do.
+10. Each face has a number, `face`, which grows when a call changes in a way an older caller cannot use. It is 1.
 
 ### Private structure and the App Store
 

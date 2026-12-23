@@ -112,6 +112,9 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
         }
         iosMain.dependencies {
+            // The SDK's uploader, which starts the iOS SDK's. The iOS shell adds that SDK itself,
+            // as the rrmobile Swift package.
+            implementation("io.rrmobile.kmp:uploader")
             implementation(libs.ktor.client.darwin)
         }
         wasmJsMain.dependencies {

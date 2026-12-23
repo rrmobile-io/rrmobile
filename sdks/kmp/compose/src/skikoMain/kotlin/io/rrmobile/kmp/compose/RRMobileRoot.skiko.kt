@@ -10,6 +10,7 @@ import androidx.compose.runtime.currentComposer
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.tooling.LocalInspectionTables
 import io.rrmobile.kmp.compose.internal.RootState
+import io.rrmobile.kmp.compose.internal.rootShown
 import io.rrmobile.kmp.internal.RecorderBridge
 
 @Composable
@@ -26,6 +27,7 @@ public actual fun RRMobileRoot(content: @Composable () -> Unit) {
         Box(state.element, propagateMinConstraints = true) { content() }
     }
     DisposableEffect(state) {
+        rootShown()
         RecorderBridge.rootEntered()
         onDispose { RecorderBridge.rootLeft() }
     }

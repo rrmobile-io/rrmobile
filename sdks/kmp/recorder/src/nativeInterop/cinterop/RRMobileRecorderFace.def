@@ -1,0 +1,25 @@
+# A description of the Objective-C face of the iOS SDK's recorder (feature spec 014, rules 12 to 15).
+# The library is compiled against it and holds no code of the iOS SDK: it finds the class
+# `RRMobileRecorderFaceImpl` by name when the app runs. The face itself is
+# sdks/ios/Sources/RRMobileRecorder/Face.swift, and this file changes with it.
+language = Objective-C
+package = io.rrmobile.kmp.face
+---
+#import <Foundation/Foundation.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+@protocol RRMobileRecorderFace <NSObject>
+@property (nonatomic, readonly) NSInteger face;
+@property (nonatomic, readonly, copy) NSString *version;
+- (void (^_Nullable)(void))record:(NSDictionary<NSString *, id> *)options
+                             emit:(void (^)(NSDictionary<NSString *, id> *event, BOOL isCheckout))emit
+                            error:(void (^_Nullable)(NSString *message))error;
+- (void)setScreenName:(NSString *)name;
+- (void)addCustomEvent:(NSString *)tag payload:(nullable id)payload;
+- (void)addAnnotation:(NSString *)type text:(nullable NSString *)text;
+- (void)takeFullSnapshot:(BOOL)isCheckout;
+- (void (^)(void))recordWebView:(id)webView options:(NSDictionary<NSString *, id> *)options;
+@end
+
+NS_ASSUME_NONNULL_END

@@ -1,6 +1,6 @@
 # Kotlin Multiplatform SDK
 
-**Status: Android, the desktop and the web are built. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself; on the web rrweb records the page and the SDK adds the Compose canvas to rrweb's recording. Nothing is recorded on iOS yet, and nothing is published.**
+**Status: Android, the desktop and the web are built, and the first of two steps on iOS. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself; on the web rrweb records the page and the SDK adds the Compose canvas to rrweb's recording. On iOS it starts and stops the iOS SDK, which records and sends, and Compose screens are not in the recording yet. Nothing is published.**
 
 Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature specs 013, 014 and 015. They are drafts. The example app is [`apps/kmp`](../../apps/kmp/README.md), which uses this SDK by local path.
 
@@ -33,7 +33,7 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
   - `WebOptions` holds rrweb's own options for the HTML of the page that are plain data and record no pixel;
   - the canvas is read by the SDK's reader, masked, turned into rrweb events by the converter in the page, and added after the canvas element at its place and size. After each full snapshot of rrweb's the whole canvas is added again;
   - the HTML Compose keeps beside its canvas, with the screen's texts for screen readers and the field that takes typed text, is blocked in rrweb's recording.
-- **The shared calls.** `takeFullSnapshot`, `setScreenName`, `addCustomEvent` and `addAnnotation` are in common Kotlin. They do their work on Android, the desktop and the web, and nothing on iOS yet. On the web `takeFullSnapshot` works where `RRMobile.record` started rrweb.
+- **The shared calls.** `takeFullSnapshot`, `setScreenName`, `addCustomEvent` and `addAnnotation` are in common Kotlin. They do their work on every target. On iOS they reach the iOS SDK's recording, also one that the app started in Swift. On the web `takeFullSnapshot` works where `RRMobile.record` started rrweb.
 - **The reader**, in common Kotlin for iOS, the desktop and the web. It reads:
   - views with a background, a gradient, a border, rounded corners, opacity, a clip, a rotation, a scale and an elevation, and the boxes of one node;
   - rectangles, circles and straight lines that a node draws in code;
@@ -63,17 +63,24 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
 - The example app recorded a mouse that moved over its home screen, clicked the catalog's card and dragged over the catalog. The replay in the collector service showed the cursor's way and the click that opened the catalog, with rrweb's mouse events and no touch. The mouse events were made up by the check: no hand moved a mouse.
 - The reader as a library of its own, used from the example app's build, reads the catalog's graphics screen in full on the iOS simulator and in a browser, with the same wireframes as on the desktop.
 - The Android, iOS, desktop and web apps of `apps/kmp` build with the SDK in them.
+- On iOS, in a simulator on iOS 26.5, the example app started the iOS SDK's uploader from Kotlin and its recording reached the collector service: the meta event, full snapshots, the screen names shared code set, touches, a custom event, a timeline marker and a full snapshot asked for in Kotlin, a pause and a resume under the same recording ID, and each event at a Kotlin `emit`. Started in Swift instead, the recording took the screen names, the custom event and the marker from shared code. With `recordWebView` called from Kotlin for a web view inside a Compose screen, the recording held the `web` wireframe and the page's events.
 
 ## What is not built yet
 
-- **iOS.** There is no `record` and no `attach` there. The reader runs, and nothing takes what it reads.
+- **On iOS**, the second step (feature spec 014, rules 50 to 54):
+  - Compose screens do not join the iOS SDK's recording, and the reader does not run for a recording: a Compose view is in the recording as an empty view, with the native views inside it, which the iOS SDK reads itself. `RRMobileRoot` says so once in the log, and `attach` reports it and does nothing. It waits for the iOS SDK's entry for a guest;
+  - the markers do nothing on iOS, also not around a native view inside a Compose screen: that view is recorded by the iOS SDK's own rules, and hidden only by the iOS SDK's marker on the native view itself;
+  - the options that are Kotlin functions are called for nothing, and a Kotlin plugin is not run and is reported;
+  - a recording says `platform: ios` and has no `os`, and `appVersion` and `appBuild` given in Kotlin are not used;
+  - the iOS SDK that has the Objective-C face is not released: release 0.1.0 has none. In this repo the example app takes the iOS SDK from the repo's own Swift package;
+  - not checked: an iPhone, iOS 17 and 18, a release build, `recordAsFlow`, an iOS SDK whose face has another number, an Xcode project without the Swift package (the Kotlin tests run with none, and cover what the calls do then), and what crossing costs for a Kotlin `emit`.
 - **On the web:**
   - the converter the SDK needs, 0.2.0, is not published: npm has 0.1.0. In this repo the example app takes it from `sdks/converter`, and the web target cannot be released before that version is;
   - one canvas joins, the first of the page. Two canvases on one page are not built;
   - `RRMobile.takeFullSnapshot` reports an error where rrweb's browser client or the page started rrweb, and `UploaderOptions.emit`, a Kotlin plugin and a Kotlin `eventProcessor` are not used;
   - the web target has no tests in Kotlin: it was checked in a browser, and the converter's part has tests;
   - not checked: Firefox and Safari, a production build, a canvas that does not fill the page, a page that scrolls, an HTML element over the canvas, scrolling and dialogs inside the canvas, rrweb's checkouts by time or count, the browser client starting rrweb anew after the page was frozen, a tab opened in the background, `WebOptions` beyond its defaults, `recordAsFlow`, and what a reading and its conversion cost.
-- **The uploader on iOS**, where it will be the iOS SDK's. Its calls do nothing there yet. The uploader's own code is common Kotlin with Ktor, in the source set `ktorMain`, and only the desktop uses it.
+- **The uploader's own code** is common Kotlin with Ktor, in the source set `ktorMain`, and only the desktop uses it. On Android and iOS the native SDK's uploader sends.
 - **On Android:**
   - a recording says `platform: android` and has no `os`, and `appVersion` and `appBuild` given in Kotlin are not used: the Android SDK cannot be told yet which SDK started it (feature spec 014, rules 46 and 47);
   - `UploaderOptions.domain` is not used: the Android SDK gives the app's ID;
@@ -97,10 +104,11 @@ From this folder, with Android Studio's JDK as `JAVA_HOME`:
 ```sh
 ./gradlew :recorder:jvmTest :compose:jvmTest :uploader:jvmTest
 ./gradlew :recorder:testAndroidHostTest :uploader:testAndroidHostTest
+./gradlew :recorder:iosSimulatorArm64Test :uploader:iosSimulatorArm64Test
 ./gradlew :compose:compileKotlinIosSimulatorArm64 :compose:compileKotlinWasmJs :compose:compileAndroidMain :uploader:compileKotlinIosSimulatorArm64 :uploader:compileAndroidMain
 ```
 
-The first runs the unit tests, on the desktop. Two of them open a window, and do nothing on a machine with no screen. The second runs the tests of the Android target, on the development machine and with no device. The third compiles the other targets; `:recorder:compileKotlinWasmJs :uploader:compileKotlinWasmJs` compiles the web target. To see a recording, run the example app on Android, on the desktop or on the web: [`apps/kmp/README.md`](../../apps/kmp/README.md#recording).
+The first runs the unit tests, on the desktop. Two of them open a window, and do nothing on a machine with no screen. The second runs the tests of the Android target, on the development machine and with no device. The third runs the tests of the iOS target in an iPhone simulator, on a Mac with Xcode: they have no iOS SDK in them, and test what is handed to it and what the calls do without it. The fourth compiles the other targets; `:recorder:compileKotlinWasmJs :uploader:compileKotlinWasmJs` compiles the web target. To see a recording, run the example app on Android, on iOS, on the desktop or on the web: [`apps/kmp/README.md`](../../apps/kmp/README.md#recording).
 
 On Android the SDK names the Android SDK by its published address, `io.rrmobile.android`. `settings.gradle.kts` includes `sdks/android` as a build, so Gradle builds it from its sources in place of a release, here and in an app that includes this build.
 

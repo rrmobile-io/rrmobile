@@ -38,11 +38,11 @@ interface PlatformRecorder {
  * The one place where shared code talks to the SDK. Everything else in the app either calls this
  * object or puts one of the markers of Markers.kt on a view.
  *
- * Android, the desktop and the web give a [recorder]: on Android the SDK hands every call to the
- * Android SDK, on the desktop it records itself, and on the web rrweb records the page and the
- * SDK adds the Compose canvas to rrweb's recording. On iOS nothing is recorded yet, the SDK
- * section of the catalog says so, and the SDK's shared calls below (the screen name, custom
- * events, annotations, a full snapshot) do nothing.
+ * Every target gives a [recorder]: on Android the SDK hands every call to the Android SDK, on the
+ * desktop it records itself, on the web rrweb records the page and the SDK adds the Compose
+ * canvas to rrweb's recording, and on iOS the SDK starts the iOS SDK, which records the native
+ * views and, for now, no Compose screen. The SDK's shared calls below (the screen name, custom
+ * events, annotations, a full snapshot) reach the recording on each.
  */
 object Recording {
     /** The collector service of this repo, on the development machine. */

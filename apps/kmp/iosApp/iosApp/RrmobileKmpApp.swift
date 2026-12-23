@@ -1,14 +1,33 @@
+import RRMobileUploader
 import Shared
 import SwiftUI
 
 /// The iOS shell: a SwiftUI app whose root shows the shared Compose app (catalog row NAV-K01).
 ///
-/// This is also the one place on iOS where the SDK's `record()` will be called. sdks/kmp does not
-/// exist yet, so nothing is recorded. When it does, `init` starts the recording, the way an app
-/// that ships the SDK would.
+/// This is also the one place on iOS where the recording starts. The iOS SDK records and sends: the
+/// app adds it as the rrmobile Swift package, and the Kotlin Multiplatform SDK in the shared code
+/// starts it. With the launch argument `-rrmobileWay swift` the shell starts the iOS SDK in Swift
+/// instead, as an app that shares only logic does, and the shared code reaches that recording.
 @main
 struct RrmobileKmpApp: App {
     @State private var shell = Shell()
+
+    init() {
+        if UserDefaults.standard.string(forKey: "rrmobileWay") == "swift" {
+            IosRecorderKt.startRecording {
+                MainActor.assumeIsolated {
+                    RRMobileUploader.start(UploaderOptions(
+                        serverUrl: IosRecorderKt.recordingServerUrl(),
+                        // Made up. The collector service stores which key a recording used and does not check it.
+                        publicApiKey: "public_key_kmp_ios_swift",
+                        meta: ["app": "kmp-ios-swift"]
+                    ))
+                }
+            }
+        } else {
+            IosRecorderKt.startRecording(startInSwift: nil)
+        }
+    }
 
     var body: some Scene {
         WindowGroup {

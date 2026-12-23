@@ -9,7 +9,7 @@ platforms: [android, ios, kmp]
 
 A Kotlin Multiplatform app on a phone is rarely only shared code. It can show a Compose screen, then a SwiftUI one, a map inside a Compose screen, and a web view. A replay shows all of it as one recording, in order. Its rules are in its spec, `specs/feature-specs/014-kotlin-multiplatform-on-android-and-ios.md`.
 
-**This feature is built on Android and not published yet. On iOS it is planned, in two steps: starting the recording from Kotlin and the calls of shared code first, Compose screens after.**
+**This feature is built on Android and not published yet. On iOS the first of two steps is built: Kotlin starts the recording, and shared code reaches it. Compose screens are not in an iOS recording yet.**
 
 ## How it works
 
@@ -73,10 +73,13 @@ RRMobile.recordWebView(webView, WebViewOptions(allowedOrigins = setOf("https://h
 
 The markers of the Kotlin Multiplatform SDK work on Compose screens on both platforms. Around a native view they hold for the whole view: a blocked one is an empty box. Inside native screens the markers of the Android and iOS SDKs hold. Nothing a Compose screen shows leaves Kotlin unmasked on iOS.
 
+For now, on iOS, the markers of the Kotlin Multiplatform SDK do nothing: a Compose screen is not recorded there yet, and a native view inside it is recorded by the iOS SDK's own rules whatever marker Compose has around it. To hide such a view, put the iOS SDK's marker on the native view itself.
+
 A function given in Kotlin to mask text or to change an image address is used for Compose screens. On iOS, native screens use the functions given in Swift. In a recording started from Kotlin, native screens on iOS have no such function and follow the other options: to give them one, start the iOS SDK in Swift and call `attach` in Kotlin.
 
 ## Limits
 
+- For now, nothing a Compose screen draws is in an iOS recording: the screen is an empty box, and `attach` only reports that. Native screens, a native view inside a Compose screen and web views are recorded, and so is what shared code adds.
 - On iOS a Compose screen that has not joined the recording is an empty box labelled `compose`. A recording started in Swift before Kotlin attached begins with that box, and the screen follows.
 - On iOS a Kotlin function that changes events before they are delivered is not called.
 - A view the system shows, such as a permission dialog, is not recorded.
