@@ -23,7 +23,7 @@ On 2026-12-19 the project owner chose the converter's name, how a release reache
 4. A staged version is not published. The project owner approves it on npmjs.com, or with `npm stage approve`, with 2FA. Nothing reaches the people who install the converter without that step.
 5. The workflow holds no npm token. npm trusts it through GitHub's OIDC token, by the repo and the workflow's file name, and allows it to stage and not to publish. The package allows no token to publish. The job that can ask for the OIDC token installs nothing and runs no code of the project or its dependencies: another job tests and packs the package, without that permission, and hands on the tarball. The workflow pins every action to the commit of a release and restores no build state from an earlier run.
 6. The project owner publishes `0.1.0` by hand, from the release commit, because trusted publishing is set on a package that exists. Every later version comes from the workflow. The project owner published `0.1.0` this way on 2026-12-19.
-7. The published package holds the built JavaScript and its type declarations, the README and the license. Inside the repo the package keeps pointing at its source, and pnpm puts the published `exports`, `main` and `types` in place when it packs.
+7. The published package holds the built JavaScript and its type declarations, the README and the license. From 0.2.0 the built JavaScript is also there as one file that sets a global, for a page that loads the converter with a script tag. Inside the repo the package keeps pointing at its source, and pnpm puts the published `exports`, `main` and `types` in place when it packs.
 
 ## Consequences
 

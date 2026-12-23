@@ -12,7 +12,11 @@ final class Recorder: @unchecked Sendable {
         let emit: @Sendable (Event, Bool) -> Void
         /// Called once when the recording has stopped, whoever stopped it.
         let onStop: (@Sendable () -> Void)?
+        /// What the guest's code that started this recording says about it, or nil (feature spec 012, rule 48).
+        let startedBy: Guests.Description?
         // Used on the main thread only.
+        /// True while a full snapshot waits for a guest's subtree.
+        var waitingForGuest = false
         let ids = IDStore()
         let pictures = Pictures()
         lazy var reader = TreeReader(options: options, ids: ids, pictures: pictures)
@@ -46,11 +50,15 @@ final class Recorder: @unchecked Sendable {
         /// The recording's options as a recorded page takes them.
         lazy var pageOptions = WebPageOptions.options(options)
 
-        init(token: Int, options: RecordOptions, emit: @escaping @Sendable (Event, Bool) -> Void, onStop: (@Sendable () -> Void)?) {
+        init(
+            token: Int, options: RecordOptions, emit: @escaping @Sendable (Event, Bool) -> Void, onStop: (@Sendable () -> Void)?,
+            startedBy: Guests.Description? = nil
+        ) {
             self.token = token
             self.options = options
             self.emit = emit
             self.onStop = onStop
+            self.startedBy = startedBy
         }
     }
 
@@ -95,15 +103,18 @@ final class Recorder: @unchecked Sendable {
         // A name that starts with rrmobile/ is the recorder's own (specs/api/plugins.md#names).
         let reserved = options.plugins.map(\.name).filter(Recorder.isReserved)
         options.plugins.removeAll { Recorder.isReserved($0.name) }
-        let started = Session(token: nextToken, options: options, emit: emit, onStop: onStop)
+        let started = Session(token: nextToken, options: options, emit: emit, onStop: onStop, startedBy: Guests.shared.next)
+        Guests.shared.next = nil
         nextToken += 1
         session = started
         state.unlock()
 
-        started.pipeline = Pipeline(options: options) { [weak self, weak started] event, isCheckout in
+        let pipeline = Pipeline(options: options) { [weak self, weak started] event, isCheckout in
             guard let self, let started else { return }
             self.deliver(event, isCheckout: isCheckout, in: started)
         }
+        pipeline.onTreeWanted = { Guests.shared.wantTree($0) }
+        started.pipeline = pipeline
         for text in invalid { report(RRMobileError.invalidOption(text), in: started) }
         for name in reserved { report(RRMobileError.reservedPluginName(name), in: started) }
         observe(with: options.plugins, in: started, application: UIApplication.shared)
@@ -117,6 +128,8 @@ final class Recorder: @unchecked Sendable {
         }
         started.watcher = watcher
         WebViewRegistry.shared.recordingStarted(started)
+        // Before the first reading, which waits for what the guests hand over.
+        Guests.shared.recordingStarted(started)
         snapshot(started, isCheckout: false)
         watcher.start()
         return StopHandle(token: started.token)
@@ -227,16 +240,35 @@ final class Recorder: @unchecked Sendable {
                 self.addLifecycle("background", to: recording)
             },
             center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self, weak recording] _ in
-                guard let self, let recording, self.isActive(recording), recording.inBackground else { return }
-                recording.inBackground = false
-                self.addLifecycle("foreground", to: recording)
-                // The checkout is read at the next look, when SwiftUI has drawn again. Until then its list
-                // holds what it drew last in the background, for the pictures iOS takes of the app there,
-                // which can be the screen in the other appearance.
-                recording.returned = true
-                recording.watcher?.poke()
+                guard let self, let recording else { return }
+                self.cameToFront(recording)
+            },
+            // An app that is launched is active without having entered the foreground first, on some
+            // releases of iOS. After a return from the background this finds nothing left to do.
+            center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self, weak recording] _ in
+                guard let self, let recording else { return }
+                self.cameToFront(recording)
             },
         ]
+    }
+
+    private func cameToFront(_ recording: Session) {
+        guard isActive(recording), recording.inBackground else { return }
+        recording.inBackground = false
+        guard recording.emittedName != nil else {
+            // The recording started before the app was in front, as one started while the app launches
+            // is: iOS says such an app is in the background. It has shown nothing yet, so it has no
+            // background to return from. It begins now (specs/platforms/ios.md, Lifecycle and keyboard,
+            // rule 4).
+            snapshot(recording, isCheckout: false)
+            return
+        }
+        addLifecycle("foreground", to: recording)
+        // The checkout is read at the next look, when SwiftUI has drawn again. Until then its list
+        // holds what it drew last in the background, for the pictures iOS takes of the app there,
+        // which can be the screen in the other appearance.
+        recording.returned = true
+        recording.watcher?.poke()
     }
 
     private func addLifecycle(_ state: String, to recording: Session) {
@@ -273,6 +305,7 @@ final class Recorder: @unchecked Sendable {
             stopping.watcher?.stop()
             stopping.touches?.detachAll()
             WebViewRegistry.shared.recordingStopped(stopping)
+            Guests.shared.recordingStopped(stopping)
         }
     }
 
@@ -321,6 +354,20 @@ final class Recorder: @unchecked Sendable {
             return
         }
         recording.touches?.attach(to: windows, key: key)
+        // A full snapshot does not hold an empty Flutter screen: it waits for the subtree of a guest that
+        // is on the screen and has handed over none yet, for at most 300 ms (feature spec 012, rule 18).
+        // That is the recording's first reading, or the one after a guest joined a recording that had
+        // begun, as when native code starts the recording and Dart attaches later.
+        if Guests.shared.waiting() {
+            // One reading waits. Another that is asked for meanwhile is that same reading.
+            guard !recording.waitingForGuest else { return }
+            recording.waitingForGuest = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.016) { [self] in
+                recording.waitingForGuest = false
+                snapshot(recording, isCheckout: isCheckout)
+            }
+            return
+        }
         let signature = Look.signature(of: windows, key: key)
         guard let root = read(recording, key: key, windows: windows) else {
             if isActive(recording) {
@@ -328,6 +375,7 @@ final class Recorder: @unchecked Sendable {
             }
             return
         }
+        let guestsOnly = Recorder.showsOnlyGuests(root)
 
         let name = name(of: key)
         recording.returned = false
@@ -338,9 +386,12 @@ final class Recorder: @unchecked Sendable {
         // that is leaving, such as a SwiftUI screen popped off a UIKit one, does not count.
         let front = Recorder.frontController(in: key)?.viewIfLoaded
         let toolkit = recording.reader.sawSwiftUI(inside: front) ? "swiftui" : "uikit"
-        let meta = Meta.data(screenName: name, size: key.bounds.size, window: key, includePii: recording.options.includePii, toolkit: toolkit)
+        let meta = Meta.data(
+            screenName: name, size: key.bounds.size, window: key, includePii: recording.options.includePii, toolkit: toolkit,
+            startedBy: recording.startedBy
+        )
         let timestamp = Recorder.now()
-        queue.async { recording.pipeline?.snapshot(root, meta: meta, timestamp: timestamp, isCheckout: isCheckout) }
+        queue.async { recording.pipeline?.snapshot(root, meta: meta, timestamp: timestamp, isCheckout: isCheckout, guestsOnly: guestsOnly) }
         // After the UI it read, so a web view's events follow its wireframe.
         WebViewRegistry.shared.afterRead(recording, found: recording.reader.webViews)
         recording.watcher?.poke()
@@ -383,7 +434,8 @@ final class Recorder: @unchecked Sendable {
         }
         guard let root = read(recording, key: key, windows: windows) else { return true }
         recording.signature = signature
-        queue.async { recording.pipeline?.update(root, timestamp: timestamp) }
+        let guestsOnly = Recorder.showsOnlyGuests(root)
+        queue.async { recording.pipeline?.update(root, timestamp: timestamp, guestsOnly: guestsOnly) }
         WebViewRegistry.shared.afterRead(recording, found: recording.reader.webViews)
         return true
     }
@@ -480,6 +532,113 @@ final class Recorder: @unchecked Sendable {
         guard isActive(recording) else { return }
         recording.signature = nil
         recording.watcher?.poke()
+    }
+
+    // MARK: Guests (feature spec 012)
+
+    /// True when a reading recorded the view of a guest and nothing else that a native view shows:
+    /// only views with nothing in them around it.
+    static func showsOnlyGuests(_ root: Node) -> Bool {
+        var guests = false
+        func onlyViews(_ node: Node) -> Bool {
+            if node.guestKey != nil {
+                guests = true
+                // A native view inside what the guest shows is the host's toolkit, when it shows something.
+                return (node.natives ?? []).allSatisfy { onlyViews($0.node) }
+            }
+            guard node.type == .view || node.type == .root else { return false }
+            return node.children.allSatisfy(onlyViews)
+        }
+        return onlyViews(root) && guests
+    }
+
+    /// The options that are data, for a guest that joins a recording native code started (rule 30).
+    static func guestOptions(_ options: RecordOptions) -> [String: Any] {
+        func selectors(_ list: [IdentifierMatcher]) -> [Any] {
+            list.map { matcher -> Any in
+                switch matcher {
+                case .exact(let value): return value
+                case .regex(let expression): return ["pattern": expression.pattern]
+                }
+            }
+        }
+        let sampling = options.sampling
+        return [
+            "maskAllInputs": options.maskAllInputs,
+            "maskInputOptions": Dictionary(uniqueKeysWithValues: options.maskInputOptions.map { ($0.key.rawValue, $0.value) }),
+            "maskTextKeywords": options.maskTextKeywords,
+            "maskTextPatterns": options.maskTextPatterns.map(\.pattern),
+            "blockSelector": selectors(options.blockSelector),
+            "ignoreSelector": selectors(options.ignoreSelector),
+            "maskTextSelector": selectors(options.maskTextSelector),
+            "inlineIconSize": options.inlineIconSize,
+            "includePii": options.includePii,
+            "sampling": [
+                "touchMove": sampling.touchMove.map { $0 as Any } ?? NSNull(),
+                "touchMoveCallback": sampling.touchMoveCallback,
+                "touchInteraction": sampling.touchInteraction,
+                "touchInteractions": Dictionary(uniqueKeysWithValues: sampling.touchInteractions.map { ($0.key.number, $0.value) }),
+                "scroll": sampling.scroll,
+                "input": sampling.input == .last ? "last" : "all",
+                "mutation": sampling.mutation,
+            ] as [String: Any],
+        ]
+    }
+
+    /// Main thread. A guest got a view, lost it or joined: the next reading says so.
+    func guestsChanged(_ recording: Session) {
+        guard isActive(recording) else { return }
+        onMain {
+            recording.signature = nil
+            recording.watcher?.poke()
+        }
+    }
+
+    /// Main thread.
+    func guestLeft(_ guest: Guest, in recording: Session) {
+        let timestamp = Recorder.now()
+        queue.async { recording.pipeline?.guestLeft(guest, timestamp: timestamp) }
+        guestsChanged(recording)
+    }
+
+    /// Any thread.
+    func guestTree(_ guest: Guest, _ node: JSONValue?, toolkit: String, in recording: Session) {
+        let timestamp = Recorder.now()
+        queue.async { recording.pipeline?.guestTree(guest, node, toolkit: toolkit, timestamp: timestamp) }
+    }
+
+    /// Any thread. `origin` is where the guest's view starts in the root wireframe.
+    func guestChange(_ guest: Guest, _ data: JSONValue, origin: CGPoint, in recording: Session) {
+        let placed = Recorder.place(data, at: origin)
+        let timestamp = Recorder.now()
+        queue.async { recording.pipeline?.guestChange(guest, placed, timestamp: timestamp) }
+    }
+
+    /// Any thread.
+    func guestPlugin(_ name: String, _ payload: JSONValue, in recording: Session) {
+        guard !Recorder.isReserved(name) else { return }
+        addPlugin(name, payload, to: recording)
+    }
+
+    /// The places of a guest's touches are measured in its view. In the recording they are measured
+    /// from the root wireframe, as every touch is.
+    static func place(_ data: JSONValue, at origin: CGPoint) -> JSONValue {
+        guard origin != .zero, case .object(var fields) = data else { return data }
+        func moved(_ value: JSONValue) -> JSONValue {
+            guard case .object(var fields) = value else { return value }
+            if case .number(let x)? = fields["x"] { fields["x"] = .number(r1(CGFloat(x) + origin.x)) }
+            if case .number(let y)? = fields["y"] { fields["y"] = .number(r1(CGFloat(y) + origin.y)) }
+            return .object(fields)
+        }
+        switch fields["source"]?.integer {
+        case 2:
+            return fields["x"] == nil ? data : moved(data)
+        case 6:
+            if case .array(let positions)? = fields["positions"] { fields["positions"] = .array(positions.map(moved)) }
+            return .object(fields)
+        default:
+            return data
+        }
     }
 
     // MARK: Delivery

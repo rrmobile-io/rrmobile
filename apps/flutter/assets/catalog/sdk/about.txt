@@ -1,0 +1,1 @@
+Assets of the SDK section go in this folder.

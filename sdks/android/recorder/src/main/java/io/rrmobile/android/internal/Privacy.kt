@@ -97,6 +97,9 @@ internal class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit)
 internal class Masker(private val options: RecordOptions, private val report: (Throwable) -> Unit) {
     private val patterns = options.maskTextPatterns
 
+    /** Gives the copy of what a guest shows, for the wireframe of the view that shows it. */
+    var guestTree: ((guest: Any) -> GuestTree)? = null
+
     fun node(wireframe: Wireframe): Node {
         var type = wireframe.type
         val props = LinkedHashMap<String, Any?>()
@@ -184,7 +187,10 @@ internal class Masker(private val options: RecordOptions, private val report: (T
             }
         }
         val children = wireframe.children?.map { node(it) } ?: emptyList()
-        return Node(wireframe.id, type, props, children, wireframe.ignored, wireframe.focused)
+        val node = Node(wireframe.id, type, props, children, wireframe.ignored, wireframe.focused)
+        wireframe.guest?.let { node.guest = guestTree?.invoke(it) }
+        wireframe.natives?.let { natives -> node.natives = natives.map { NativeNode(it.anchor, node(it.wireframe)) } }
+        return node
     }
 
     private fun maskText(text: String, wireframe: Wireframe): String {

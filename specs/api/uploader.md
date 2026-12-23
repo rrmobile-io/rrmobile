@@ -105,22 +105,25 @@ The uploader sends every event the recorder emits. It adds these, each a [custom
 
 The payload of the first `recording-meta` event, in this order. A later entry replaces an earlier one with the same name.
 
-| Name               | Value                                                              | Sent                                    |
-| ------------------ | ------------------------------------------------------------------ | --------------------------------------- |
-| `domain`           | The app's ID: the application ID on Android, the bundle ID on iOS  | Always                                  |
-| `includePii`       | The `includePii` option                                            | Always                                  |
-| `recordingId`      | The recording ID                                                   | When `serverUrl` has no `{recordingId}` |
-| `visitor`          | A random UUID that the uploader keeps in the app's private storage | With `includePii`                       |
-| `timezone`         | The device's time zone, such as `Europe/Berlin`                    | With `includePii`                       |
-| `language`         | The user's first language, such as `en-US`                         | Always                                  |
-| `screenWidth`      | The screen's width in [points](/glossary)                          | With `includePii`                       |
-| `screenHeight`     | The screen's height in points                                      | With `includePii`                       |
-| `devicePixelRatio` | Pixels per point                                                   | With `includePii`                       |
-| the `meta` option  | Each of its entries                                                | Always                                  |
-| `recordVersion`    | The uploader's version                                             | Always                                  |
+| Name               | Value                                                                                                             | Sent                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `domain`           | The app's ID: the application ID on Android, the bundle ID on iOS                                                 | Always                                  |
+| `includePii`       | The `includePii` option                                                                                           | Always                                  |
+| `recordingId`      | The recording ID                                                                                                  | When `serverUrl` has no `{recordingId}` |
+| `visitor`          | A random UUID that the uploader keeps in the app's private storage                                                | With `includePii`                       |
+| `timezone`         | The device's time zone, such as `Europe/Berlin`                                                                   | With `includePii`                       |
+| `language`         | The user's first language, such as `en-US`                                                                        | Always                                  |
+| `screenWidth`      | The screen's width in [points](/glossary)                                                                         | With `includePii`                       |
+| `screenHeight`     | The screen's height in points                                                                                     | With `includePii`                       |
+| `devicePixelRatio` | Pixels per point                                                                                                  | With `includePii`                       |
+| the `meta` option  | Each of its entries                                                                                               | Always                                  |
+| `recordVersion`    | The uploader's version                                                                                            | Always                                  |
+| `eventFormat`      | What the recording's events are: `wireframe` for the [wireframe format](/format/), `rrweb` for rrweb's own events | Always                                  |
 
 1. `includePii: false` tells the backend not to store the sender's network address or device details either.
 2. The `visitor` value stays the same until the app's data is cleared. Without `includePii` the uploader MUST NOT create or read it.
+3. `recordVersion` and `eventFormat` are the uploader's to say: an entry of the same name in the `meta` option does not replace them.
+4. A backend reads `eventFormat` before any event, and converts only a `wireframe` recording. A recording whose metadata does not say is in the wireframe format.
 
 ### Before the recording starts
 
@@ -211,6 +214,7 @@ A queue on disk would close the first and the third. It is planned and not speci
 | `serverUrl` defaults to rrweb Cloud                        | Required. rrweb Cloud does not replay the wireframe format                            |
 | `autostart`, `jsSource`, `jsEntrypoint`                    | Not applicable. They belong to a script tag                                           |
 | `recordCommitHash`, `jsSource`, `jsEntrypoint` metadata    | Not sent                                                                              |
+| No `eventFormat` metadata: its events are always rrweb's   | Sent, so a backend knows which events to convert                                      |
 | `domain` is the page's host name                           | The app's ID                                                                          |
 | `title` and `referrer` in the meta event                   | Not applicable. The meta event carries the [screen name](/format/events#meta)         |
 | `page-hidden` and `page-visible` custom events             | Not sent. The recorder's [lifecycle events](/api/recorder#app-lifecycle) say the same |

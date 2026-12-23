@@ -673,7 +673,8 @@ final class UploaderTests: XCTestCase {
         XCTAssertEqual(meta["trial"] as? Bool, false)
         XCTAssertEqual(meta["recordVersion"] as? String, RRMobileUploader.version)
         XCTAssertEqual(meta["language"] as? String, "en-US", "the language is sent with and without includePii")
-        XCTAssertEqual(Set(meta.keys), ["domain", "includePii", "language", "plan", "seats", "trial", "recordVersion"])
+        XCTAssertEqual(meta["eventFormat"] as? String, "wireframe")
+        XCTAssertEqual(Set(meta.keys), ["domain", "includePii", "language", "plan", "seats", "trial", "recordVersion", "eventFormat"])
         XCTAssertEqual(rig.personalReads, 0, "the visitor ID is neither made nor read")
         XCTAssertNil(sequenceId(rig.socket.sent[0]))
         XCTAssertEqual(rig.recorder.options?.includePii, false)
@@ -681,7 +682,7 @@ final class UploaderTests: XCTestCase {
 
     func testMetadataWithPersonalDetails() {
         let rig = Rig()
-        rig.start(rig.options(serverUrl: "https://host.example/events/ws", meta: ["domain": "mine", "recordVersion": "9"], includePii: true))
+        rig.start(rig.options(serverUrl: "https://host.example/events/ws", meta: ["domain": "mine", "recordVersion": "9", "eventFormat": "rrweb"], includePii: true))
         rig.recorder.emitSnapshot(at: rig.now)
         rig.openSocket()
         let meta = payload(rig.socket.sent[0])
@@ -694,9 +695,10 @@ final class UploaderTests: XCTestCase {
         XCTAssertEqual(meta["devicePixelRatio"] as? Int, 3)
         // The address has no place for the recording ID, so the metadata carries it.
         XCTAssertEqual(meta["recordingId"] as? String, rig.uploader.getRecordingId())
-        // A later entry replaces an earlier one: the meta option after the app's ID, the version after the meta option.
+        // A later entry replaces an earlier one: the meta option after the app's ID, the version and the format after the meta option.
         XCTAssertEqual(meta["domain"] as? String, "mine")
         XCTAssertEqual(meta["recordVersion"] as? String, RRMobileUploader.version)
+        XCTAssertEqual(meta["eventFormat"] as? String, "wireframe")
         XCTAssertEqual(rig.recorder.options?.includePii, true)
     }
 

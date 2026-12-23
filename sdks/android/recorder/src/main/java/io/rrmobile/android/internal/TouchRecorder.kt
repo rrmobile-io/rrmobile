@@ -16,7 +16,11 @@ import io.rrmobile.android.TouchInteraction
  */
 internal class TouchRecorder(
     private val sampling: Sampling,
-    /** The wireframe under a point of a window, and that point measured from the root wireframe, in points. */
+    /**
+     * The wireframe under a point of a window, and that point measured from the root wireframe,
+     * in points. [GUEST] for a point on the view of a guest, whose touches the guest hands over
+     * (feature spec 012, rule 23).
+     */
     private val locate: (window: View, x: Float, y: Float, out: FloatArray) -> Int,
     /** Queues an incremental event. The data is built when the event's timestamp is known. */
     private val emit: (build: (timestamp: Long) -> Map<String, Any?>) -> Unit,
@@ -27,6 +31,9 @@ internal class TouchRecorder(
     /** Android's pointer IDs of the fingers that are down, by the number the format gives each: 0 for the first. */
     private val fingers = ArrayList<Int?>()
     private val lastMoveAt = HashMap<Int, Long>()
+
+    /** The fingers that went down on the view of a guest. Nothing of them is recorded here. */
+    private val guestFingers = HashSet<Int>()
 
     private class Position(val x: Float, val y: Float, val id: Int, val at: Long, val finger: Int)
 
@@ -64,8 +71,15 @@ internal class TouchRecorder(
     private fun onTouch(window: View, event: MotionEvent) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                if (event.actionMasked == MotionEvent.ACTION_DOWN) fingers.clear()
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                    fingers.clear()
+                    guestFingers.clear()
+                }
                 val index = event.actionIndex
+                if (locate(window, event.getX(index), event.getY(index), point) == GUEST) {
+                    guestFingers.add(event.getPointerId(index))
+                    return
+                }
                 val finger = take(event.getPointerId(index))
                 interaction(TouchInteraction.TouchStart, window, event, index, finger)
             }
@@ -79,12 +93,15 @@ internal class TouchRecorder(
                     if (last != null && now - last < every) continue
                     lastMoveAt[finger] = now
                     val id = locate(window, event.getX(index), event.getY(index), point)
+                    // The finger went down on a native view and is over a guest's now: the guest does not know of it.
+                    if (id == GUEST) continue
                     if (positions.isEmpty()) collectingSince = now
                     positions.add(Position(point[0], point[1], id, now, finger))
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val index = event.actionIndex
+                if (guestFingers.remove(event.getPointerId(index))) return
                 val finger = fingers.indexOf(event.getPointerId(index))
                 if (finger < 0) return
                 // Where the finger went comes before the event that says it left.
@@ -101,6 +118,7 @@ internal class TouchRecorder(
                 }
                 fingers.clear()
                 lastMoveAt.clear()
+                guestFingers.clear()
             }
         }
     }
@@ -118,7 +136,9 @@ internal class TouchRecorder(
 
     private fun interaction(type: TouchInteraction, window: View, event: MotionEvent, index: Int, finger: Int) {
         if (!sampling.touchInteraction || sampling.touchInteractions[type] == false) return
-        val id = locate(window, event.getX(index), event.getY(index), point)
+        var id = locate(window, event.getX(index), event.getY(index), point)
+        // A finger that went down on a native view and left over a guest's: the root stands for the place.
+        if (id == GUEST) id = IdRegistry.ROOT_ID
         val x = point[0]
         val y = point[1]
         val pointerType = when (event.getToolType(index)) {
@@ -203,10 +223,13 @@ internal class TouchRecorder(
         }
     }
 
-    private companion object {
+    companion object {
         // rrweb's PointerTypes.
         const val POINTER_MOUSE = 0
         const val POINTER_PEN = 1
         const val POINTER_TOUCH = 2
+
+        /** What `locate` answers for a point on the view of a guest. */
+        const val GUEST = -1
     }
 }

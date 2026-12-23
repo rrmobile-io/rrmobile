@@ -1,0 +1,112 @@
+name: rrmobile_demo
+description: "The rrmobile Flutter example app"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+
+  # The SDK under test, by local path.
+  rrmobile_recorder:
+    path: ../../sdks/flutter/rrmobile_recorder
+  rrmobile_uploader:
+    path: ../../sdks/flutter/rrmobile_uploader
+
+  # The two widget sets. From Flutter 3.47 they are packages of their own.
+  material_ui: ^1.1.0
+  cupertino_ui: ^1.1.8
+  cupertino_icons: ^1.0.8
+
+  # The app's own frame: routes and saved settings.
+  go_router: ^18.2.1
+  shared_preferences: ^2.5.6
+  path_provider: ^2.1.7
+
+  # Text, languages and fonts.
+  intl: ^0.20.3
+  google_fonts: ^9.0.0
+  font_awesome_flutter: ^11.0.0
+  material_symbols_icons: ^4.2960.0
+
+  # Pictures.
+  cached_network_image: ^4.1.2
+  flutter_svg: ^2.6.0
+  vector_graphics: ^1.3.2
+
+  # Lists and motion.
+  flutter_staggered_grid_view: ^0.8.0
+  two_dimensional_scrollables: ^0.5.9
+  flutter_slidable: ^5.2.0
+  animations: ^3.0.0
+
+  # Theme.
+  dynamic_color: ^2.1.0
+
+  # Content the recorder cannot read as Flutter widgets: web views, maps, video, camera,
+  # animation files and charts. Two web view and two map packages are in on purpose.
+  webview_flutter: ^4.14.1
+  flutter_inappwebview: ^6.1.5
+  google_maps_flutter: ^2.20.1
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  video_player: ^2.14.1
+  chewie: ^1.18.1
+  camera: ^0.12.2
+  lottie: ^3.8.2
+  fl_chart: ^1.3.2
+
+  # Screens the system shows.
+  url_launcher: ^6.3.3
+  share_plus: ^13.3.1
+  image_picker: ^1.2.4
+  file_selector: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Flutter takes the files of a folder, not of the folders inside it, so each is named.
+  assets:
+    - assets/catalog/txt/
+    - assets/catalog/inp/
+    - assets/catalog/btn/
+    - assets/catalog/sel/
+    - assets/catalog/srf/
+    - assets/catalog/lay/
+    - assets/catalog/scr/
+    - assets/catalog/nav/
+    - assets/catalog/ovl/
+    - assets/catalog/prg/
+    - assets/catalog/gfx/
+    - assets/catalog/ani/
+    - assets/catalog/ges/
+    - assets/catalog/plc/
+    - assets/catalog/thm/
+    - assets/catalog/sdk/
+    - assets/shop/
+    - assets/fonts/RobotoCondensed-LICENSE.txt
+
+  # The shaders of the catalog row GFX-52.
+  shaders:
+    - shaders/catalog_waves.frag
+    - shaders/catalog_gray.frag
+
+  fonts:
+    - family: RobotoCondensed
+      fonts:
+        - asset: assets/fonts/RobotoCondensed-Regular.ttf
+        - asset: assets/fonts/RobotoCondensed-Bold.ttf
+          weight: 700

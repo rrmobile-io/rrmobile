@@ -199,6 +199,7 @@ class UploaderTest {
         assertEquals("com.example.app", payload.getString("domain"))
         assertEquals(false, payload.getBoolean("includePii"))
         assertEquals(Uploader.VERSION, payload.getString("recordVersion"))
+        assertEquals("wireframe", payload.getString("eventFormat"))
         assertFalse(payload.has("visitor"))
         assertFalse(payload.has("recordingId"))
         // The language is sent with and without includePii.
@@ -675,7 +676,7 @@ class UploaderTest {
     fun metadataWithPersonalDetails() {
         val uploader = uploader()
         val url = "http://${server.hostName}:${server.port}/ingest"
-        uploader.start(options(serverUrl = url, includePii = true, meta = mapOf("userId" to "user-123", "language" to "de-DE", "beta" to true)), platform)
+        uploader.start(options(serverUrl = url, includePii = true, meta = mapOf("userId" to "user-123", "language" to "de-DE", "beta" to true, "eventFormat" to "rrweb")), platform)
         recorder.send(meta(1_000))
 
         val post = posts.poll(5, TimeUnit.SECONDS)!!
@@ -686,7 +687,7 @@ class UploaderTest {
         assertEquals("/ingest?recordingId=${uploader.getRecordingId()}&token=key_1", upgrades.first())
         val payload = line.getJSONObject("data").getJSONObject("payload")
         // org.json does not keep the order of names, so the order is read from the text.
-        val names = listOf("domain", "includePii", "recordingId", "visitor", "timezone", "language", "screenWidth", "screenHeight", "devicePixelRatio", "userId", "beta", "recordVersion")
+        val names = listOf("domain", "includePii", "recordingId", "visitor", "timezone", "language", "screenWidth", "screenHeight", "devicePixelRatio", "userId", "beta", "recordVersion", "eventFormat")
         assertEquals(names.toSet(), payload.keys().asSequence().toSet())
         assertEquals(names, names.sortedBy { body.indexOf("\"$it\":") })
         assertEquals(true, payload.getBoolean("includePii"))
@@ -695,6 +696,8 @@ class UploaderTest {
         // The meta option replaces an entry of the same name.
         assertEquals("de-DE", payload.getString("language"))
         assertEquals(true, payload.getBoolean("beta"))
+        // The format of the events is the uploader's to say.
+        assertEquals("wireframe", payload.getString("eventFormat"))
     }
 
     @Test

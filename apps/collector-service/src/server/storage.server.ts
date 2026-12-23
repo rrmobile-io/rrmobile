@@ -254,7 +254,7 @@ export async function getRecording(id: string): Promise<RecordingMeta | null> {
   return isRecordingId(id) ? readMeta(id) : null
 }
 
-/** The stored wireframe-format events, in order. Null when there is no such recording. */
+/** The stored events, as they were sent, in order. Null when there is no such recording. */
 export async function readEvents(id: string): Promise<RecordedEvent[] | null> {
   if (!isRecordingId(id)) return null
   try {

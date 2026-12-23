@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!--
+  The page of catalog row PLC-03, shown in a WebView whose pages the SDK records (feature 004).
+  Bundled with the app and served by WebViewAssetLoader from https://appassets.androidplatform.net,
+  an origin the app lists. The app replaces {{theme}} with "light" or "dark" when it serves the page.
+  The page has no script of its own. The frame comes from a second listed origin.
+-->
+<html lang="en" class="{{theme}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A web page</title>
+<style>
+  :root { --ink: #121212; --paper: #ffffff; --muted: #55504a; --line: #d6d0c7; --accent: #3f51b5; }
+  .dark { --ink: #ede8e1; --paper: #121212; --muted: #beb8af; --line: #44403b; --accent: #9fa8da; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--paper); color: var(--ink); font: 15px/1.45 sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { color: var(--muted); margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  label { display: block; margin: 12px 0 4px; }
+  input { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit;
+          background: var(--paper); color: var(--ink); }
+  details { margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  summary { color: var(--accent); font-weight: 700; }
+  iframe { display: block; width: 100%; height: 96px; margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; }
+</style>
+</head>
+<body>
+  <h1>A web page</h1>
+  <p>HTML drawn by the WebView. The SDK records it with rrweb, inside the page.</p>
+  <ul>
+    <li>A heading, a paragraph and this list</li>
+    <li>Two text fields, a part that opens and a frame</li>
+  </ul>
+  <p>Card on file: <span id="card_number">ends in 4242</span></p>
+  <label for="name">A text field, masked</label>
+  <input id="name" type="text" placeholder="Type here">
+  <div class="rrm-unmask">
+    <label for="city">A text field inside rrm-unmask, recorded as typed</label>
+    <input id="city" type="text" placeholder="Type here">
+  </div>
+  <details>
+    <summary>Tap to open</summary>
+    <p>The WebView opened this part itself. The app was not told.</p>
+  </details>
+  <iframe src="https://frame.appassets.androidplatform.net/pages/{{theme}}/catalog_frame.html" title="A frame"></iframe>
+</body>
+</html>

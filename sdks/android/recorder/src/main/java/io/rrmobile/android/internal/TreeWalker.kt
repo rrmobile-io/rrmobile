@@ -1,3 +1,5 @@
+@file:OptIn(RRMobileGuestApi::class)
+
 package io.rrmobile.android.internal
 
 import android.graphics.Color
@@ -13,6 +15,8 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
+import io.rrmobile.android.guest.Guest
+import io.rrmobile.android.guest.RRMobileGuestApi
 import java.util.WeakHashMap
 
 /**
@@ -63,6 +67,24 @@ internal class TreeWalker(
     var toolkit = TOOLKIT_VIEWS
         private set
 
+    /**
+     * True when the last reading recorded the view of a guest, and nothing else that a native
+     * view shows: the meta event's `toolkit` is then the guest's alone (feature spec 012, rule 49).
+     */
+    var guestsOnly = false
+        private set
+
+    /** The reading recorded the view of a guest. */
+    private var guests = false
+
+    /** True while a native view is read that a marker of its guest's ignores: every input inside it is ignored (rule 35). */
+    private var ignoreInside = false
+
+    /** Where the root wireframe starts on the screen, in pixels. */
+    private var rootX = 0
+    private var rootY = 0
+    private val guestLocation = IntArray(2)
+
     /** The reading met a Compose tree. */
     private var composed = false
 
@@ -104,14 +126,19 @@ internal class TreeWalker(
         webViews.clear()
         composed = false
         viewContent = false
+        guests = false
         reading.walk++
         reading.labelled = null
         compose?.begin()
         main.getLocationOnScreen(location)
         val originX = location[0]
         val originY = location[1]
+        rootX = originX
+        rootY = originY
         val root = Wireframe(IdRegistry.ROOT_ID, Wireframe.TYPE_ROOT, 0f, 0f, points(main.width.toFloat()), points(main.height.toFloat()))
         for (window in windows) {
+            // A window Flutter made to draw a native view in: the view is read inside its guest's subtree.
+            if (window !== main && Guests.holdsNative(window)) continue
             window.getLocationOnScreen(location)
             val x = (location[0] - originX).toFloat()
             val y = (location[1] - originY).toFloat()
@@ -123,6 +150,7 @@ internal class TreeWalker(
         compose?.end()
         controls.forget(reading.walk)
         toolkit = if (!composed) TOOLKIT_VIEWS else if (viewContent) TOOLKIT_BOTH else TOOLKIT_COMPOSE
+        guestsOnly = guests && !composed && !viewContent
         return root
     }
 
@@ -171,6 +199,9 @@ internal class TreeWalker(
             if (WebViewRegistry.isRecordingAny()) blockWebViews(view)
             return blocked
         }
+        // A view that shows Flutter. Nothing inside it says what Flutter drew: its guest hands
+        // that over, and with no guest it is a placeholder (feature spec 012, rules 10 and 20).
+        val guest = Guests.of(view)
         // What this view says about masking, and what holds for it and for the views inside it.
         val own = when {
             markers and ViewMarks.MASK != 0 -> Wireframe.MASK_ALWAYS
@@ -179,6 +210,14 @@ internal class TreeWalker(
             else -> Wireframe.MASK_DEFAULT
         }
         val scope = if (own != Wireframe.MASK_DEFAULT) own else inherited
+        if (guest != null || Guests.isFlutter(view)) {
+            // A mask or an ignore of this SDK's does not reach what the guest reads. Until it
+            // does, a guest's view under one shows nothing of the guest (feature spec 012, rule 20).
+            val hidden = scope == Wireframe.MASK_ALWAYS || markers and ViewMarks.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0
+            // The pages of the web views inside it are not recorded while it is hidden.
+            if (guest != null) Guests.readWebs(guest, hidden, webViews)
+            return flutter(view, if (hidden) null else guest, x, y, identifier, hidden)
+        }
 
         val wireframe = Wireframe(ids.of(view), Wireframe.TYPE_VIEW, points(x), points(y), points(width.toFloat()), points(height.toFloat()))
         wireframe.box = view
@@ -187,7 +226,7 @@ internal class TreeWalker(
 
         // The reading is shared with every view, so it is filled in here and not looked at
         // again once the views inside have been read.
-        val ignores = (markers and ViewMarks.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0) && Inputs.takesInput(view, trait) ||
+        val ignores = (ignoreInside || markers and ViewMarks.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0) && Inputs.takesInput(view, trait) ||
             trait and ViewTraits.TEXT_FIELD != 0 && Inputs.fieldIgnored(view, marks, rules)
         reading.scope = scope
         reading.markers = markers
@@ -200,6 +239,59 @@ internal class TreeWalker(
         // next full snapshot ([Ignored]).
         if (ignores) recorded.ignored = true
         return recorded
+    }
+
+    private fun flutter(view: View, guest: Guest?, x: Float, y: Float, identifier: String?, hidden: Boolean): Wireframe {
+        val type = if (guest != null) Wireframe.TYPE_VIEW else Wireframe.TYPE_PLACEHOLDER
+        val wireframe = Wireframe(ids.of(view), type, points(x), points(y), points(view.width.toFloat()), points(view.height.toFloat()))
+        wireframe.box = view
+        wireframe.identifier = identifier
+        if (guest == null) {
+            wireframe.put("label", "flutter")
+            viewContent = true
+            if (hidden) Guests.warnHidden() else Guests.warnNoGuest()
+        } else {
+            wireframe.guest = guest
+            guests = true
+            // The places of the guest's touches are measured in its view (rule 23).
+            view.getLocationOnScreen(guestLocation)
+            guest.originX = points((guestLocation[0] - rootX).toFloat())
+            guest.originY = points((guestLocation[1] - rootY).toFloat())
+            wireframe.natives = natives(guest)
+        }
+        return wireframe
+    }
+
+    /**
+     * Reads the native views inside what [guest] shows, each by the rules of any view, from the
+     * mask and the ignore the guest's own markers gave it (feature spec 012, rules 33 and 35).
+     * A web view to record is left out: its wireframe is the guest's, and has nothing inside it.
+     */
+    private fun natives(guest: Guest): List<NativeWireframe>? {
+        val named = guest.natives
+        if (named.isEmpty()) return null
+        var list: ArrayList<NativeWireframe>? = null
+        for (native in named) {
+            if (native.web != null) continue
+            val view = native.view
+            if (!view.isAttachedToWindow) continue
+            val inherited = when (native.mask) {
+                true -> Wireframe.MASK_ALWAYS
+                false -> Wireframe.MASK_NEVER
+                null -> Wireframe.MASK_DEFAULT
+            }
+            ignoreInside = native.ignore
+            compose?.ignoreInside = native.ignore
+            val read = try {
+                // At the start of the guest's wireframe, which has the native view's box.
+                view(view, 0f, 0f, inherited, null, false)
+            } finally {
+                ignoreInside = false
+                compose?.ignoreInside = false
+            }
+            if (read != null) (list ?: ArrayList<NativeWireframe>().also { list = it }).add(NativeWireframe(native.id, read))
+        }
+        return list
     }
 
     /** What [view] shows, and the views inside it: the rest of [view], for a view that is recorded. */

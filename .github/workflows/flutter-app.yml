@@ -1,0 +1,77 @@
+# Checks the Flutter example app and builds it for the two platforms no one builds by hand: Linux and
+# Windows. The app is one project for Android, iOS, the web, macOS, Windows and Linux; the first four
+# are built and looked at on a Mac. A change to nothing but Markdown files in the app is skipped.
+name: flutter-app
+
+on:
+  pull_request:
+    paths:
+      - 'apps/flutter/**'
+      - '!apps/flutter/**/*.md'
+      # The app uses the SDK by local path, so a change to the SDK builds the app again.
+      - 'sdks/flutter/**'
+      - '!sdks/flutter/**/*.md'
+      - '.github/workflows/flutter-app.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/flutter/**'
+      - '!apps/flutter/**/*.md'
+      # The app uses the SDK by local path, so a change to the SDK builds the app again.
+      - 'sdks/flutter/**'
+      - '!sdks/flutter/**/*.md'
+      - '.github/workflows/flutter-app.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-app-${{ github.ref }}
+  # Cancel superseded runs on a pull request; let every run on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+    working-directory: apps/flutter
+
+jobs:
+  linux:
+    name: Checks, and the Linux build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install what Flutter needs to build for Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - name: Install the Flutter version the app pins
+        run: |
+          version="$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' .fvmrc)"
+          git clone --depth 1 --branch "$version" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --version
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build linux --debug
+
+  windows:
+    name: The Windows build
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the Flutter version the app pins
+        run: |
+          version="$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' .fvmrc)"
+          git clone --depth 1 --branch "$version" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --version
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build windows --debug

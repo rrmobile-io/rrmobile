@@ -49,6 +49,18 @@ internal class Wireframe(
     var source: Any? = null
 
     /**
+     * The guest that draws inside this view, for the native view that shows Flutter (feature
+     * spec 012, rule 20). What the guest shows is not read here: the guest hands it over.
+     */
+    var guest: Any? = null
+
+    /**
+     * The native views inside what [guest] shows, as this reading found them: each with the ID of
+     * the guest's wireframe it belongs in (feature spec 012, rule 33).
+     */
+    var natives: List<NativeWireframe>? = null
+
+    /**
      * The identifier of the view this wireframe is a part of, when the view's own wireframe is
      * another one: the text of a button belongs to the button. The app's mask functions see it.
      */
@@ -125,6 +137,12 @@ internal class Wireframe(
  */
 internal class Glyphs(val left: Float, val top: Float, val width: Float, val height: Float, val vector: Map<String, Any?>)
 
+/** A native view inside what a guest shows: what was read of it, and the guest's wireframe it belongs in. */
+internal class NativeWireframe(val anchor: Long, val wireframe: Wireframe)
+
+/** The same after masking. */
+internal class NativeNode(val anchor: Long, val node: Node)
+
 /**
  * One wireframe as it goes into an event, as specs/format/wireframes.md defines it. Made on the
  * background thread, after masking, and never changed afterwards.
@@ -138,13 +156,33 @@ internal class Node(
     val ignored: Boolean,
     val focused: Boolean,
 ) {
+    /**
+     * The host's copy of what a guest shows inside this wireframe, for the view that shows
+     * Flutter (feature spec 012, rule 20). Set once, when the node is made. The copy changes
+     * with what the guest hands over, and is not compared by [Differ]: the guest's changes are
+     * emitted as they arrive.
+     */
+    var guest: GuestTree? = null
+
+    /**
+     * The native views inside what [guest] shows, as this reading found them. They are not among
+     * [children]: each goes into the guest's subtree, under the wireframe that stands for it
+     * (feature spec 012, rule 33).
+     */
+    var natives: List<NativeNode>? = null
+
     /** The JSON shape, with everything inside it. */
     fun toMap(): Map<String, Any?> {
         val map = LinkedHashMap<String, Any?>(props.size + 3)
         map["id"] = id
         map["type"] = type
         map.putAll(props)
-        if (children.isNotEmpty()) map["children"] = children.map { it.toMap() }
+        val inside = guest?.toMap()
+        if (inside != null) {
+            map["children"] = children.map { it.toMap() } + inside
+        } else if (children.isNotEmpty()) {
+            map["children"] = children.map { it.toMap() }
+        }
         return map
     }
 }

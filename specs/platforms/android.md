@@ -158,6 +158,30 @@ handle.stop()
 9. The SDK depends on `androidx.webkit`.
 10. A `web` wireframe has the WebView's own box, where the page is drawn: inside any padding that modifiers put around the WebView ([Boxes of one view](#boxes-of-one-view), rule 2).
 
+### A guest
+
+The entry another recorder uses to put its own UI into a recording of this SDK's. The Flutter SDK is the one that uses it ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios)).
+
+1. The entry is the package `io.rrmobile.android.guest`. It is not part of the public API: every name in it carries `@RRMobileGuestApi`, which a caller MUST opt in to, and it MAY change in any release.
+2. `GuestHost.join(listener)` returns a `Guest`. A guest joins on the main thread, with or without a recording, and stays joined across recordings until `leave()`.
+3. `Guest.idBase` is the first of the IDs the guest may give: 1,000,000,000 for the first guest of a process, 2,000,000,000 for the second, and so on. A guest that joins again gets a new one.
+4. `Guest.setView(view)` names the view the guest draws into. The SDK records that view as a `view` wireframe at its box, does not read inside it, and puts the guest's subtree under it.
+5. `Guest.tree(node, toolkit)` hands over the guest's whole subtree, as one wireframe of the [wireframe format](/format/wireframes), already masked, placed in the guest's view in points. `Guest.change(data)` hands over the `data` of one [UI change](/format/events#ui-change), [scroll](/format/events#scroll), [input](/format/events#input) or [touch](/format/events#touch). The SDK emits it with its own clock, and moves a touch by the place of the guest's view in the window. `Guest.plugin(name, payload)` hands over a [plugin event](/format/events#plugin).
+6. The SDK keeps a copy of the guest's subtree and changes it with each change, so a full snapshot holds the subtree without asking the guest. A change that does not fit the copy empties it, and the SDK asks for the whole subtree with `GuestListener.onTreeWanted()`.
+7. `GuestListener.onRecording(options)` is called on the main thread when a recording starts, with its options that are data, and with `null` when it stops. `Guest.recording` holds the same. The guest hands over its whole subtree each time a recording starts.
+8. A reading waits for the subtree of a guest that has joined, whose view is on the screen and that has handed over none yet in this recording, for at most 300 ms for each guest and recording. That holds for the first reading of a recording and for a guest that joins one that already runs.
+9. A touch that starts on a guest's view is the guest's to hand over. The SDK does not record it itself.
+10. `GuestHost.starting(platform, appVersion, appBuild) { ... }` runs the block that starts the recording. The meta event of a recording started inside it has that `platform`, `os: android`, and the app's version and build as given.
+11. The meta event's `toolkit` names the SDK's own toolkit and then each guest's, joined by `+`. A screen whose only view of the app's is a guest's view has the guest's toolkit alone.
+12. A view of the class `io.flutter.embedding.android.FlutterView` that no guest named is a placeholder labelled `flutter`. The SDK writes one warning to the log once such a view has been recorded for five seconds with no guest joined.
+13. What a guest hands over while no recording runs, or after it left, is dropped.
+14. A block on a guest's view, or around it, holds as for any view. A mask or an ignore of this SDK's does not reach what a guest reads. A guest's view that stands under a mask, by a marker, a selector or a sensitive view, or that carries an ignore, is a placeholder labelled `flutter`: nothing the guest hands over is emitted for it, and the SDK writes one warning to the log.
+15. `Guest.setNativeViews(views)` names, on the main thread, the native views inside what the guest shows, all of them: the list replaces the one before, and holds until the guest leaves. Each `GuestNativeView` has the `id` of the guest's wireframe that stands for the view, the view, and what the guest's own markers around it say: `mask` (true to mask, false to unmask, null for neither) and `ignore`.
+16. In each reading that records the guest's view, the SDK reads every named view that is attached to a window by the rules of any view, starting from that `mask`, and with every input inside it ignored when `ignore` is true. It puts what it read under the guest's wireframe with that `id`, at the start of it, for as long as its copy of the guest's subtree holds that wireframe: a native view goes with a wireframe the guest takes out, and is added again with a wireframe the guest adds again. A named view with no such wireframe is not recorded.
+17. What changes inside a named view is emitted as the SDK's own [UI change](/format/events#ui-change), [scroll](/format/events#scroll) and [input](/format/events#input), after the changes of the reading itself. A full snapshot holds each named view as it was read last. A window that holds a named view and is not the window of the guest's view, as the one Flutter makes for a virtual display, is not recorded as a window.
+18. A `GuestNativeView` with `web` options is a web view to record. The SDK does not read it. It records the pages of the first `WebView` in it, the view itself or one inside it, by the rules of [Web views](#web-views), and each [web page event](/format/events#web-pages) carries the guest's `id`, whose wireframe the guest hands over as a [`web`](/format/wireframes#web). A `WebView` that is not found two seconds after the view was named is reported to `errorHandler` once. The pages are no longer recorded when the view is no longer named, when it is named with other options, when the guest leaves, and while the guest's view is hidden by rule 14.
+19. `Guest.prepareWebView(view, options)` has the pages of the first `WebView` in a view recorded before the guest names that view, with or without a recording: a page that starts to load after the call is recorded from its start. It returns false when the view holds no web view yet. Until the guest names the view with the same `web` options, what the page sends waits, since no wireframe is known for it; it is then emitted with the guest's `id`. A prepared web view the guest has not named two seconds after a reading held the guest's subtree is not recorded, as one in a blocked view is not. `Guest.forgetWebView(view)` stops recording a prepared web view the guest has not named, and so does the guest's leaving.
+
 ### Threads
 
 1. The SDK reads the UI on the main thread and does everything else on one background thread of its own.
@@ -480,7 +504,7 @@ One Compose view can draw in several boxes: `background(a).padding(4.dp).backgro
 These parts of the [wireframe format](/format/wireframes) are left out on Android for now:
 
 - The name of a font that is not one of `sans-serif`, `serif`, `monospace` and `cursive`.
-- A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle: the format can cut a view off only at a rounded rectangle ([open question 9](/open-questions#format)).
+- A shape that is not a rectangle or a rounded rectangle. It is recorded as a rectangle: the format can cut a view off only at a rounded rectangle ([open question 8](/open-questions#format)).
 - The `shadow` style property. Compose gives the height a view is raised to, which is recorded as `elevation`.
 - What a modifier node of a library's own draws, rather than `Canvas`, `drawBehind`, `drawWithContent` or `drawWithCache`, outside a progress indicator. The line under Material's filled `TextField` is one.
 
@@ -554,7 +578,7 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 
 - Minimum Compose version. The SDK is built against Compose 1.13, and its tests pass with 1.10 and 1.12. It does not compile against 1.9 or older without changes. The published artifacts no longer depend on Compose ([Android Views](#the-recorder-and-the-toolkits)), so they do not move an app to another Compose release. The project owner chooses the minimum.
 - The performance budget ([open question 5](/open-questions)).
-- Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 7](/open-questions).
+- Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 6](/open-questions).
 - How the Coil module reads the URL from `AsyncImage`.
-- Whether the format can cut a view to any shape, so a clip that is not a rounded rectangle is no longer recorded as a rectangle ([open question 9](/open-questions#format)).
-- Whether `rrMask` and `rrUnmask` around a recorded WebView reach into its page ([open question 8](/open-questions#api)).
+- Whether the format can cut a view to any shape, so a clip that is not a rounded rectangle is no longer recorded as a rectangle ([open question 8](/open-questions#format)).
+- Whether `rrMask` and `rrUnmask` around a recorded WebView reach into its page ([open question 7](/open-questions#api)).

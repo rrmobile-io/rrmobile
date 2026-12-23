@@ -19,8 +19,8 @@ export const fetchRecording = createServerFn({ method: 'GET' })
   .handler(({ data }) => getRecording(data))
 
 /**
- * A recording's events for its page: the stored wireframe-format events and
- * what the converter makes of them. Null when there is no such recording.
+ * A recording's events for its page: the stored events, and the events for
+ * rrweb's player, which the converter makes of a wireframe-format recording. Null when there is no such recording.
  *
  * The answer is JSON text, which the page parses into `SessionEvents`. Events
  * hold arbitrary JSON, and as text they travel as they are.

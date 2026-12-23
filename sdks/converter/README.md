@@ -32,6 +32,31 @@ for (const event of wireframeEvents)
   player.addEvent(...converter.convert(event));
 ```
 
+### In a page, without a bundler
+
+The package also holds the converter as one file, `dist/rrmobile-converter.js`: a classic script that sets the global `rrmobileConverter` to everything the package exports. It is in the package from version 0.2.0.
+
+```html
+<script
+  src="https://unpkg.com/@rrmobile/converter@VERSION/dist/rrmobile-converter.js"
+  integrity="sha384-HASH"
+  crossorigin="anonymous"
+></script>
+<script>
+  const rrwebEvents = rrmobileConverter.convertEvents(wireframeEvents);
+</script>
+```
+
+Name the version and give the file's hash, so the browser runs that file and no other. To make the hash of a version you have installed:
+
+```sh
+openssl dgst -sha384 -binary node_modules/@rrmobile/converter/dist/rrmobile-converter.js | openssl base64 -A
+```
+
+The file can be served from your own site as well. It is what the Flutter SDK loads on the web, where rrweb records the page.
+
+### Notes
+
 - `convert` answers with a list: usually one rrweb event, none for an event the replay cannot use, and two when the converter adds one, such as the click after a tap.
 - A converter keeps a copy of the wireframe tree. A piece of a recording can be converted by itself when it starts at a full snapshot.
 - A recording in a format version the converter does not read throws a `ConverterError`.
@@ -55,7 +80,9 @@ pnpm --filter @rrmobile/converter test
 pnpm --filter @rrmobile/converter typecheck
 ```
 
-Inside the repo the package is used from source: its `exports` point at `src/`. `pnpm pack` builds `dist/` afresh and writes the published `package.json`, with `exports`, `main` and `types` taken from `publishConfig`. The tarball holds `dist/`, this README and the license.
+Inside the repo the package is used from source: its `exports` point at `src/`. `pnpm pack` builds `dist/` afresh and writes the published `package.json`, with `exports`, `main`, `types` and `unpkg` taken from `publishConfig`. The tarball holds `dist/`, this README and the license.
+
+`dist/` holds the modules that TypeScript writes, their type declarations, and the one file for a page. `scripts/build-global.mjs` makes that file from the same source with [esbuild](https://esbuild.github.io/), the package's one build tool besides TypeScript: `pnpm --filter @rrmobile/converter build` runs both. `test/global.test.mjs` builds the file, runs it as a page would, and compares what it converts with the source.
 
 ## Releases
 

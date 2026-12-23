@@ -62,6 +62,8 @@ internal class ComposeWalker(
 
     override fun isRoot(view: View): Boolean = ComposeInternals.isComposeRoot(view)
 
+    override var ignoreInside = false
+
     override fun root(root: View, x: Float, y: Float, inherited: Int): Wireframe? =
         node(ComposeInternals.rootOf(root), null, null, x, y, inherited, false, false, false)
 
@@ -269,7 +271,7 @@ internal class ComposeWalker(
             ownLayer.style.writeTo(style)
             scroll(ownLayer, node, wireframe)
         }
-        val ignored = marker and MarkerElement.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0
+        val ignored = ignoreInside || marker and MarkerElement.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0
         val disabled = semantics?.contains(SemanticsProperties.Disabled) == true
         when (type) {
             Wireframe.TYPE_TEXT -> {

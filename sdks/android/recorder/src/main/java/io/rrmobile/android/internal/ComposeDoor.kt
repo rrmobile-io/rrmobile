@@ -10,6 +10,12 @@ import android.view.View
  * [Toolkits.hasCompose] says Compose is there.
  */
 internal interface ComposeDoor {
+    /**
+     * True while a native view is read that a marker of its guest's ignores: every input inside
+     * it is ignored (feature spec 012, rule 35).
+     */
+    var ignoreInside: Boolean
+
     /** True for the Android view that hosts a Compose tree. */
     fun isRoot(view: View): Boolean
 

@@ -6,7 +6,10 @@ enum Meta {
     /// The format version this SDK emits.
     static let formatVersion = 1
 
-    static func data(screenName: String, size: CGSize, window: UIWindow?, includePii: Bool, toolkit: String = "swiftui") -> JSONValue {
+    /// - Parameter startedBy: what a guest's code that started the recording says about it (feature spec 012, rules 48 and 50).
+    static func data(
+        screenName: String, size: CGSize, window: UIWindow?, includePii: Bool, toolkit: String = "swiftui", startedBy: Guests.Description? = nil
+    ) -> JSONValue {
         let info = Bundle.main.infoDictionary ?? [:]
         let rightToLeft = window.map { $0.effectiveUserInterfaceLayoutDirection == .rightToLeft }
             ?? (UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft)
@@ -23,6 +26,13 @@ enum Meta {
             // iOS draws its system font under private names, so these are the names Apple publishes.
             "fonts": ["sans-serif": "SF Pro", "serif": "New York", "monospace": "SF Mono"],
         ]
+        if let startedBy {
+            rrmobile["platform"] = .string(startedBy.platform)
+            rrmobile["os"] = "ios"
+            // What the guest's code gave wins over what the platform says.
+            if let version = startedBy.appVersion { rrmobile["appVersion"] = .string(version) }
+            if let build = startedBy.appBuild { rrmobile["appBuild"] = .string(build) }
+        }
         if let language = Locale.preferredLanguages.first { rrmobile["locale"] = .string(language) }
         if includePii { rrmobile["deviceModel"] = .string(deviceModel()) }
         return [

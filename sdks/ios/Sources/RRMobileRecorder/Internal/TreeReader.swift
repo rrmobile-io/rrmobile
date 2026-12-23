@@ -50,6 +50,8 @@ final class TreeReader {
     private var listPath: [String]?
     private var rightToLeft = false
     private var screenScale: CGFloat = 3
+    /// Where the key window is on the screen, in this reading.
+    private var keyOrigin = CGPoint.zero
     /// Whether the hosting view that is being read is in the dark appearance.
     private var dark = false
     /// The hosting views of the app's SwiftUI that the last reading met: the meta event's toolkit
@@ -104,6 +106,7 @@ final class TreeReader {
     func read(key: UIWindow, windows: [UIWindow]) throws -> Node {
         rightToLeft = key.effectiveUserInterfaceLayoutDirection == .rightToLeft
         screenScale = key.screen.scale
+        keyOrigin = key.frame.origin
         let root = Node(id: IDStore.root, type: .root, frame: CGRect(origin: .zero, size: key.bounds.size))
         reading += 1
         swiftUIHosts.removeAllObjects()
@@ -185,6 +188,32 @@ final class TreeReader {
             if matched(options.ignoreSelector) { context.ignore = true }
             node.identifier = identifier
             node.otherIdentifier = otherIdentifier
+        }
+
+        // A view that shows Flutter. Nothing inside it says what Flutter drew: its guest hands that
+        // over, and with no guest it is a placeholder (feature spec 012, rules 10 and 20).
+        let guest = Guests.shared.guest(of: view)
+        if guest != nil || Guests.shared.isFlutter(view) {
+            // A mask or an ignore of this SDK's does not reach what the guest reads. Until it does, a
+            // guest's view under one shows nothing of the guest (rule 20).
+            let hidden = context.mask == true || context.ignore
+            if let guest {
+                // The places of the guest's touches are measured in its view (rule 23).
+                let inWindow = view.convert(CGPoint.zero, to: nil)
+                let window = view.window?.frame.origin ?? keyOrigin
+                Guests.shared.place(guest, origin: CGPoint(x: inWindow.x + window.x - keyOrigin.x, y: inWindow.y + window.y - keyOrigin.y), hidden: hidden)
+                // The pages of the web views inside it are not recorded while it is hidden.
+                Guests.shared.readWebs(guest, hidden: hidden, into: &webViews)
+            }
+            if let guest, !hidden {
+                node.guestKey = guest
+                node.natives = try natives(of: guest)
+            } else {
+                node.type = .placeholder
+                node.label = "flutter"
+                if hidden { Guests.shared.warnHidden() } else { Guests.shared.warnNoGuest() }
+            }
+            return node
         }
 
         if let webView = view as? WKWebView, WebViewRegistry.shared.isRecorded(webView) {
@@ -2124,6 +2153,32 @@ final class TreeReader {
             }
         }
         return nodes
+    }
+
+    // MARK: Native views inside what a guest shows
+
+    /// Reads the native views inside what `guest` shows, each by the rules of any view, from the mask and
+    /// the ignore the guest's own markers gave it (feature spec 012, rules 33 and 35). A web view to
+    /// record is left out: its wireframe is the guest's, and has nothing inside it.
+    private func natives(of guest: Guest) throws -> [NativeNode]? {
+        var list: [NativeNode] = []
+        for native in guest.natives where native.web == nil {
+            let view = native.view
+            guard view.window != nil else { continue }
+            var context = Context()
+            context.mask = native.mask
+            context.ignore = native.ignore
+            // At the start of the guest's wireframe, which has the native view's box.
+            guard let read = try self.view(view, at: .zero, context: context, collapse: false) else { continue }
+            if read.passes {
+                // A scrolling view and what lies over it: the view that holds them is one wireframe here,
+                // since a native view is one wireframe under the guest's.
+                read.id = ids.id(for: view.layer)
+                read.passes = false
+            }
+            list.append(NativeNode(anchor: native.id, node: read))
+        }
+        return list.isEmpty ? nil : list
     }
 
     // MARK: Web views

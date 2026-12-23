@@ -1,0 +1,42 @@
+name: rrmobile_recorder
+description: Session replay for Flutter apps. Records the UI as structure, never as pixels.
+version: 0.1.0
+homepage: https://www.rrmobile.io
+repository: https://github.com/rrmobile-io/rrmobile
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  cupertino_icons: ^1.0.8
+
+# On Android and iOS the package has a native side, which works with the Android SDK and the iOS SDK
+# (specs/feature-specs/012-flutter-on-android-and-ios.md). On the web it has a Dart side that runs
+# when the engine starts (specs/feature-specs/016-flutter-on-the-web.md, rule 59). On every other
+# platform it is Dart only.
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: io.rrmobile.flutter.recorder
+        pluginClass: RRMobileRecorderPlugin
+      ios:
+        pluginClass: RRMobileRecorderPlugin
+      web:
+        pluginClass: RRMobileRecorderWeb
+        fileName: rrmobile_recorder_web.dart
+
+  # The package's script for the web: the rrweb record plugin and the frames of a Flutter view
+  # (specs/feature-specs/016-flutter-on-the-web.md).
+  assets:
+    - assets/rrmobile_flutter.js

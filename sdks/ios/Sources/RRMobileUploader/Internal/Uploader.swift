@@ -60,6 +60,9 @@ final class Uploader: @unchecked Sendable {
     /// One version number for the recorder and the uploader (decision 0014). The recorder's is `RRMobile.version`.
     static let version = "0.1.0"
 
+    /// What the events are, for the backend: this uploader sends the wireframe format.
+    static let eventFormat = "wireframe"
+
     private let recorder: RecorderPort
     private let network: Network
     private let scheduler: Scheduler
@@ -264,6 +267,8 @@ final class Uploader: @unchecked Sendable {
         if let language = run.language { payload["language"] = .string(language) }
         for (name, value) in options.meta { payload[name] = value.json }
         payload["recordVersion"] = .string(Uploader.version)
+        // After the meta option, which cannot replace it: a backend converts by it.
+        payload["eventFormat"] = .string(Uploader.eventFormat)
         run.recordingMeta = Uploader.custom("recording-meta", .object(payload), timestamp)
         return true
     }

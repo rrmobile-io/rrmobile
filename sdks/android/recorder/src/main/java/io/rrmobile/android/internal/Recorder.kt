@@ -1,3 +1,5 @@
+@file:OptIn(RRMobileGuestApi::class)
+
 package io.rrmobile.android.internal
 
 import android.app.Activity
@@ -20,6 +22,8 @@ import io.rrmobile.android.Event
 import io.rrmobile.android.RecordOptions
 import io.rrmobile.android.RecordPlugin
 import io.rrmobile.android.Sampling
+import io.rrmobile.android.guest.Guest
+import io.rrmobile.android.guest.RRMobileGuestApi
 import java.lang.ref.WeakReference
 import java.util.Collections
 import java.util.WeakHashMap
@@ -62,7 +66,12 @@ internal class Recorder(
     }
 
     // Background thread only.
-    private val pipeline = Pipeline(this.options, plugins, ::deliver, ::report)
+    private val pipeline = Pipeline(this.options, plugins, ::deliver, ::report).also { it.onTreeWanted = { guest -> Guests.wantTree(guest as Guest) } }
+
+    /** What the guest's code that started this recording says about it, or null (feature spec 012, rule 48). */
+    private val startedBy = Guests.next.also { Guests.next = null }
+
+    /** When the first reading began to wait for a guest's subtree. */
     private val pluginStops = ArrayList<() -> Unit>()
     private val webPages = WebPages(this.options.transformImageUrlFn, ::report)
 
@@ -297,12 +306,21 @@ internal class Recorder(
             watch(current)
         }
         if (!started) {
+            // The recording does not begin with an empty Flutter screen: the reading waits for
+            // the subtree of a guest that is on the screen, for at most 300 ms.
+            if (Guests.waiting(now)) {
+                tries--
+                return
+            }
             read()
             return
         }
         touches.tick(System.currentTimeMillis())
         keyboard()
         if ((dirty || force != 0) && now - lastReadAt >= sampling.mutation) {
+            // So does a reading after a guest joined a recording that had begun, as when native
+            // code starts the recording and Dart attaches later: its snapshot holds the guest's screen.
+            if (Guests.waiting(now)) return
             read()
         } else {
             enqueue { timestamp -> pipeline.tick(timestamp) }
@@ -378,6 +396,7 @@ internal class Recorder(
         // Which toolkits this reading recorded. It goes into the meta event of the snapshot
         // that holds this tree, also one the pipeline writes later as a checkout.
         val toolkit = walker.toolkit
+        val guestsOnly = walker.guestsOnly
         main.getLocationOnScreen(origin)
         lastTree = root
 
@@ -391,7 +410,7 @@ internal class Recorder(
         force = 0
         started = true
         if (!full) {
-            enqueue { timestamp -> pipeline.update(root, timestamp, toolkit) }
+            enqueue { timestamp -> pipeline.update(root, timestamp, toolkit, guestsOnly) }
         } else {
             val meta = linkedMapOf<String, Any?>(
                 "href" to screen,
@@ -403,7 +422,7 @@ internal class Recorder(
                 if (resized) {
                     pipeline.interaction(linkedMapOf("source" to Pipeline.SOURCE_RESIZE, "width" to root.width, "height" to root.height), timestamp)
                 }
-                pipeline.snapshot(root, meta, timestamp, isCheckout)
+                pipeline.snapshot(root, meta, timestamp, isCheckout, guestsOnly)
             }
         }
         // After the UI it read, so a web view's events follow its wireframe.
@@ -412,15 +431,18 @@ internal class Recorder(
 
     /** Main thread. An event of the page in [webView], as the message the page sent (feature 004). */
     fun webEvent(webView: WebView, message: String) {
-        val id = ids.of(webView)
+        val id = webId(webView)
         enqueue { timestamp -> webPages.event(id, message)?.let { web(it, timestamp) } }
     }
 
     /** Main thread. The page in [webView] is no longer recorded. */
     fun webLeft(webView: WebView) {
-        val id = ids.of(webView)
+        val id = webId(webView)
         enqueue { timestamp -> web(webPages.left(id), timestamp) }
     }
+
+    /** The wireframe a web view's page events belong to: the guest's, for a web view inside what a guest shows (feature spec 012, rule 42). */
+    private fun webId(webView: WebView): Number = Guests.webId(webView) ?: ids.of(webView)
 
     /** A web page event: a plugin event, which does not count towards a checkout (specs/format/events.md#web-pages). */
     private fun web(payload: Map<String, Any?>, timestamp: Long) {
@@ -435,7 +457,7 @@ internal class Recorder(
         val configuration = application.resources.configuration
         val map = linkedMapOf<String, Any?>(
             "version" to FORMAT_VERSION,
-            "platform" to "android",
+            "platform" to (startedBy?.platform ?: "android"),
             "toolkit" to toolkit,
             "sdk" to SDK_VERSION,
         )
@@ -447,6 +469,12 @@ internal class Recorder(
         } catch (_: Exception) {
             map["appVersion"] = ""
             map["appBuild"] = ""
+        }
+        if (startedBy != null) {
+            // What the guest's code gave wins over what the platform says (rule 50).
+            startedBy.appVersion?.let { map["appVersion"] = it }
+            startedBy.appBuild?.let { map["appBuild"] = it }
+            map["os"] = "android"
         }
         map["osVersion"] = Build.VERSION.RELEASE.orEmpty()
         map["apiLevel"] = Build.VERSION.SDK_INT
@@ -472,7 +500,9 @@ internal class Recorder(
         val wireframe = root.children?.firstOrNull { it.id == windowId } ?: return IdRegistry.ROOT_ID
         return try {
             val walker = walker ?: return wireframe.id
-            under(walker, wireframe, x, y) ?: wireframe.id
+            val found = under(walker, wireframe, x, y) ?: return wireframe.id
+            // A touch on the view of a guest is the guest's to hand over (feature spec 012, rule 23).
+            if (found.guest != null) TouchRecorder.GUEST else found.id
         } catch (_: Throwable) {
             // The view left between the reading and the touch.
             wireframe.id
@@ -480,14 +510,109 @@ internal class Recorder(
     }
 
     /** The deepest wireframe inside [wireframe] that contains the point, looking at the frontmost child first. */
-    private fun under(walker: TreeWalker, wireframe: Wireframe, x: Float, y: Float): Int? {
+    private fun under(walker: TreeWalker, wireframe: Wireframe, x: Float, y: Float): Wireframe? {
         val children = wireframe.children ?: return null
         for (index in children.indices.reversed()) {
             val child = children[index]
             if (!walker.contains(child.box, x, y)) continue
-            return under(walker, child, x, y) ?: child.id
+            return under(walker, child, x, y) ?: child
         }
         return null
+    }
+
+    // The guests (feature spec 012).
+
+    /** Main thread. The options that are data, for a guest that joins a recording native code started (rule 30). */
+    fun guestOptions(): Map<String, Any?> {
+        fun selectors(list: List<Any>): List<Any?> = list.mapNotNull { matcher ->
+            when (matcher) {
+                is String -> matcher
+                is Regex -> linkedMapOf("pattern" to matcher.pattern)
+                else -> null
+            }
+        }
+        return linkedMapOf(
+            "maskAllInputs" to options.maskAllInputs,
+            "maskInputOptions" to options.maskInputOptions.entries.associate { it.key.key to it.value },
+            "maskTextKeywords" to options.maskTextKeywords,
+            "maskTextPatterns" to options.maskTextPatterns.map { it.pattern },
+            "blockSelector" to selectors(options.blockSelector),
+            "ignoreSelector" to selectors(options.ignoreSelector),
+            "maskTextSelector" to selectors(options.maskTextSelector),
+            "inlineIconSize" to options.inlineIconSize,
+            "includePii" to options.includePii,
+            "sampling" to linkedMapOf(
+                "touchMove" to sampling.touchMove,
+                "touchMoveCallback" to sampling.touchMoveCallback,
+                "touchInteraction" to sampling.touchInteraction,
+                "touchInteractions" to sampling.touchInteractions.entries.associate { it.key.number to it.value },
+                "scroll" to sampling.scroll,
+                "input" to if (sampling.input == io.rrmobile.android.InputSampling.Last) "last" else "all",
+                "mutation" to sampling.mutation,
+            ),
+        )
+    }
+
+    /** Main thread. A guest got a view, lost it or joined: the next reading says so. */
+    fun guestsChanged() {
+        dirty = true
+        schedule(0)
+    }
+
+    /** Main thread. */
+    fun guestLeft(guest: Guest) {
+        enqueue { timestamp -> pipeline.guestLeft(guest, timestamp) }
+        guestsChanged()
+    }
+
+    /** Any thread. */
+    fun guestTree(guest: Guest, node: Map<String, Any?>?, toolkit: String) {
+        enqueue { timestamp -> pipeline.guestTree(guest, node, toolkit, timestamp) }
+    }
+
+    /** Any thread. */
+    fun guestChange(guest: Guest, data: Map<String, Any?>) {
+        val placed = try {
+            place(guest, data)
+        } catch (_: Throwable) {
+            return
+        }
+        enqueue { timestamp -> pipeline.guestChange(guest, placed, timestamp) }
+    }
+
+    /** Any thread. */
+    fun guestPlugin(name: String, payload: Any?) {
+        enqueue { timestamp -> pipeline.extra(Pipeline.EVENT_PLUGIN, linkedMapOf("plugin" to name, "payload" to payload), timestamp) }
+    }
+
+    /**
+     * The places of a guest's touches are measured in its view. In the recording they are
+     * measured from the root wireframe, as every touch is.
+     */
+    private fun place(guest: Guest, data: Map<String, Any?>): Map<String, Any?> {
+        val left = guest.originX
+        val top = guest.originY
+        if (left == 0f && top == 0f) return data
+        fun moved(map: Map<*, *>): Map<String, Any?> {
+            val out = LinkedHashMap<String, Any?>(map.size)
+            for ((key, value) in map) {
+                out[key.toString()] = when (key) {
+                    "x" -> if (value is Number) Math.round((value.toDouble() + left) * 10.0) / 10.0 else value
+                    "y" -> if (value is Number) Math.round((value.toDouble() + top) * 10.0) / 10.0 else value
+                    else -> value
+                }
+            }
+            return out
+        }
+        return when ((data["source"] as? Number)?.toInt()) {
+            Pipeline.SOURCE_INTERACTION -> if (data.containsKey("x")) moved(data) else data
+            Pipeline.SOURCE_TOUCH_MOVE -> {
+                val out = LinkedHashMap<String, Any?>(data)
+                out["positions"] = (data["positions"] as? List<*>)?.map { if (it is Map<*, *>) moved(it) else it }
+                out
+            }
+            else -> data
+        }
     }
 
     /** Emits a keyboard event when the on-screen keyboard opens, closes or changes height. */

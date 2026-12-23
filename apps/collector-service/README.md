@@ -28,7 +28,7 @@ Content-Type: application/x-ndjson
 Authorization: Bearer <any key>
 ```
 
-The body is one wireframe-format event per line. This is the route `@rrweb/browser-client` posts to when it has no WebSocket.
+The body is one event per line: wireframe-format events, or rrweb's own events when the recording's metadata says `eventFormat: rrweb`, which the service then replays as they are. This is the route `@rrweb/browser-client` posts to when it has no WebSocket.
 
 The WebSocket it tries first is here too: `ws://localhost:4100/recordings/{recordingId}/events/ws?token=<public API key>`, one event as JSON per text message. An uploader that speaks the rrweb Cloud protocol can be pointed at this service with either address.
 
@@ -47,8 +47,8 @@ An Android app needs cleartext traffic allowed for the address, because the serv
 | ---------------------------------------------- | ----------------------------------------------------- |
 | `GET /api/recordings`                          | Every recording's summary, newest first               |
 | `GET /api/recordings/{id}`                     | One recording's summary                               |
-| `GET /api/recordings/{id}/events`              | The stored wireframe-format events                    |
-| `GET /api/recordings/{id}/events?format=rrweb` | The events the converter makes of them                |
+| `GET /api/recordings/{id}/events`              | The stored events, as they were sent                  |
+| `GET /api/recordings/{id}/events?format=rrweb` | The events for rrweb's player, converted where needed |
 | `GET /api/recordings/{id}/live`                | The same events as they arrive, as server-sent events |
 | `DELETE /api/recordings/{id}`                  | Deletes the recording                                 |
 

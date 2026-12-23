@@ -1,0 +1,10 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.cxx
+# Flutter writes its plugin list here when it reads the package.
+/app
