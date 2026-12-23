@@ -44,6 +44,7 @@ public class RecordingSession(
         class Note(val annotation: Annotation, timestamp: Long) : Message(timestamp)
         class Plugin(val name: String, val payload: Any?, timestamp: Long) : Message(timestamp)
         class Snapshot(val isCheckout: Boolean, timestamp: Long) : Message(timestamp)
+        class Lifecycle(val background: Boolean, timestamp: Long) : Message(timestamp)
         class NoRoot(timestamp: Long) : Message(timestamp)
         class Failed(val error: Throwable, timestamp: Long) : Message(timestamp)
     }
@@ -66,6 +67,8 @@ public class RecordingSession(
     private var rootMissingReported = false
     private var failures = 0
     private val waiting = ArrayList<Message>()
+    private var inBackground = false
+    private var checkoutNext = false
 
     public val isStopped: Boolean get() = stopped.value
 
@@ -134,9 +137,34 @@ public class RecordingSession(
         inbox.trySend(Message.Snapshot(isCheckout, now()))
     }
 
+    /**
+     * The app went to the background: a lifecycle event is emitted, and readings are not taken
+     * until [foreground] (specs/api/recorder.md, "App lifecycle").
+     */
+    public fun background() {
+        inbox.trySend(Message.Lifecycle(true, now()))
+    }
+
+    /** The app returned: a lifecycle event is emitted, and the next reading is a checkout. */
+    public fun foreground() {
+        inbox.trySend(Message.Lifecycle(false, now()))
+    }
+
     private fun handle(message: Message) {
         when (message) {
-            is Message.Read -> read(message.reading, message.timestamp)
+            is Message.Read -> if (!inBackground) read(message.reading, message.timestamp)
+            is Message.Lifecycle -> {
+                if (message.background == inBackground) return
+                inBackground = message.background
+                if (!started) return
+                send(
+                    EVENT_PLUGIN,
+                    linkedMapOf("plugin" to LIFECYCLE_PLUGIN, "payload" to linkedMapOf("state" to if (message.background) "background" else "foreground")),
+                    message.timestamp,
+                )
+                // What changed in the background is recorded in the checkout that follows the return.
+                if (!message.background) checkoutNext = true
+            }
             is Message.NoRoot -> if (!started) noRoot(message.timestamp)
             is Message.Failed -> failed(message.error)
             is Message.ScreenName -> {
@@ -153,21 +181,8 @@ public class RecordingSession(
 
     private fun add(message: Message) {
         when (message) {
-            is Message.Custom -> send(EVENT_CUSTOM, linkedMapOf("tag" to message.tag, "payload" to message.payload), message.timestamp)
-            is Message.Note -> {
-                val data = LinkedHashMap<String, Any?>()
-                when (val annotation = message.annotation) {
-                    is Annotation.Caption -> {
-                        data["type"] = "caption"
-                        annotation.text?.let { data["text"] = it }
-                    }
-                    is Annotation.TimelineMarker -> {
-                        data["type"] = "timelineMarker"
-                        data["text"] = annotation.text
-                    }
-                }
-                send(EVENT_ANNOTATION, data, message.timestamp)
-            }
+            is Message.Custom -> send(EVENT_CUSTOM, Events.custom(message.tag, message.payload), message.timestamp)
+            is Message.Note -> Events.annotation(message.annotation)?.let { send(EVENT_ANNOTATION, it, message.timestamp) }
             is Message.Plugin -> send(EVENT_PLUGIN, linkedMapOf("plugin" to message.name, "payload" to message.payload), message.timestamp)
             is Message.Snapshot -> last?.let { snapshot(it, message.timestamp, message.isCheckout) }
             else -> Unit
@@ -184,6 +199,12 @@ public class RecordingSession(
         }
         if (!started || before == null) {
             begin(reading, timestamp)
+            return
+        }
+        if (checkoutNext) {
+            checkoutNext = false
+            snapshot(reading, timestamp, isCheckout = true)
+            sayLimited(reading, timestamp)
             return
         }
         val name = screenName ?: reading.defaultScreenName
@@ -359,6 +380,33 @@ public class RecordingSession(
         private const val SOURCE_SCROLL = 3
         private const val SOURCE_VIEWPORT_RESIZE = 4
         private const val SOURCE_INPUT = 5
+        private const val LIFECYCLE_PLUGIN = "rrmobile/lifecycle@1"
+    }
+}
+
+/** The data of the events an app adds, for the uploader, which adds some of them itself. */
+@RRMobileInternalApi
+public object Events {
+    public const val CUSTOM: Int = 5
+    public const val ANNOTATION: Int = 8
+
+    public fun custom(tag: String, payload: Any?): Map<String, Any?> = linkedMapOf("tag" to tag, "payload" to payload)
+
+    /** Null for a timeline marker with no text, which is ignored (specs/api/recorder.md). */
+    public fun annotation(annotation: Annotation): Map<String, Any?>? {
+        val data = LinkedHashMap<String, Any?>()
+        when (annotation) {
+            is Annotation.Caption -> {
+                data["type"] = "caption"
+                annotation.text?.let { data["text"] = it }
+            }
+            is Annotation.TimelineMarker -> {
+                if (annotation.text.isEmpty()) return null
+                data["type"] = "timelineMarker"
+                data["text"] = annotation.text
+            }
+        }
+        return data
     }
 }
 

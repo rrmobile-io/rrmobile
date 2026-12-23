@@ -132,7 +132,7 @@ val detach = RRMobile.attach(AttachOptions(maskTextFn = { text, _ -> "*".repeat(
 1. There is no native SDK. `record` reads the Compose screens of the app, makes the events and calls `emit`; `RRMobileUploader.start` also sends them.
 2. Content that Compose does not draw is a placeholder ([Native content](#native-content)).
 3. A mouse is recorded as rrweb records one, also while no button is down ([Touches and the mouse](#touches-and-the-mouse)).
-4. The desktop's `record` and `start` take a second, optional argument, `DesktopOptions`, for what only the desktop has. `DesktopOptions(background = DesktopBackground.UNFOCUSED)` changes when the app counts as in the background ([Lifecycle and keyboard](#lifecycle-and-keyboard)).
+4. The desktop's `record` and `start` take an optional argument, `DesktopOptions`, for what only the desktop has: `record` as its second argument, and `start` as its third, after the visitor store. `DesktopOptions(background = DesktopBackground.UNFOCUSED)` changes when the app counts as in the background ([Lifecycle and keyboard](#lifecycle-and-keyboard)).
 
 ### Web
 
@@ -201,6 +201,12 @@ RRMobileUploader.stop(resetRecordingId = false)
 8. `screenWidth` and `screenHeight` are the size of the screen the app's window is on, in dp, and `devicePixelRatio` is the window's density.
 9. A request that failed is written to standard error with the prefix `rrmobile`. Only the first 200 characters of what a backend said when it refused are written.
 10. `allowedRedirects` is `AllowedRedirects.ANY`, `AllowedRedirects.SAME_HOST` or `AllowedRedirects.NONE`.
+11. The desktop's `start` MUST be called on the event dispatch thread of AWT, like `record`. Called on another thread, it reports an error to `errorHandler` and starts nothing. Its third argument is the optional `DesktopOptions` ([Desktop](#desktop), rule 4). `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta` MAY be called from any thread.
+12. The uploader of the desktop does its work on one thread of its own, never on the thread that runs the UI. The `emit` option and `errorHandler` are called on that thread. Its network threads are daemon threads, so an open WebSocket does not keep an app from ending.
+13. Ktor's engine on the desktop is OkHttp. The client follows no redirect by itself and stores no cookie: the uploader follows a redirect of a request itself, by the [rules for redirects](/api/uploader#redirects-and-cookies).
+14. The opening of the WebSocket follows no redirect on the desktop, whatever `allowedRedirects` says, as a browser follows none there. A backend that answers the opening with a redirect has no socket, and gets the events by POST.
+15. `VisitorStore.file(folder)` keeps the visitor ID in the file `rrmobile-visitor`, which it makes readable for the user who runs the app and no one else. When the place a `VisitorStore` names cannot be read or written, the uploader reports the error to `errorHandler` and the metadata has no `visitor`. A packaged app needs the JDK's module `java.prefs` in its runtime for `VisitorStore.preferences`.
+16. What the desktop's log holds of a failure never holds `publicApiKey`, also when an error quotes the WebSocket's address, and is one line.
 
 ### Options in Kotlin
 

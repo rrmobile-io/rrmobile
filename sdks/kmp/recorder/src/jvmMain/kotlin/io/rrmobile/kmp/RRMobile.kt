@@ -21,8 +21,13 @@ public actual object RRMobile {
     /**
      * Starts a recording of the app's first window. Call it on the event dispatch thread of AWT.
      * The app's content has to be inside the root composable of the artifact `compose`.
+     * [desktop] holds what only the desktop has.
      */
-    public fun record(options: RecordOptions = RecordOptions(), emit: (event: Event, isCheckout: Boolean) -> Unit): StopHandle {
+    public fun record(
+        options: RecordOptions = RecordOptions(),
+        desktop: DesktopOptions = DesktopOptions(),
+        emit: (event: Event, isCheckout: Boolean) -> Unit,
+    ): StopHandle {
         if (!EventQueue.isDispatchThread()) {
             report(options, IllegalStateException("RRMobile.record must be called on the event dispatch thread. Nothing was started."))
             return StopHandle {}
@@ -34,7 +39,20 @@ public actual object RRMobile {
         }
         session.start()
         RecorderBridge.setHost(session)
+        // In the background the app is not read (specs/platforms/kmp.md, "Lifecycle and keyboard").
+        val lifecycle = DesktopLifecycle(desktop.background) { background ->
+            if (session.isStopped) return@DesktopLifecycle
+            if (background) {
+                session.background()
+                if (RecorderBridge.host.value === session) RecorderBridge.setHost(null)
+            } else {
+                session.foreground()
+                if (RecorderBridge.host.value == null && ActiveRecording.current === session) RecorderBridge.setHost(session)
+            }
+        }
+        lifecycle.start()
         return StopHandle {
+            lifecycle.stop()
             if (RecorderBridge.host.value === session) RecorderBridge.setHost(null)
             ActiveRecording.end(session)
             session.stop()
@@ -45,12 +63,12 @@ public actual object RRMobile {
      * The events as a cold flow: collecting it starts the recording, and cancelling the
      * collector stops it. No event is dropped because the collector is slow.
      */
-    public fun recordAsFlow(options: RecordOptions = RecordOptions()): Flow<RecordedEvent> = callbackFlow {
+    public fun recordAsFlow(options: RecordOptions = RecordOptions(), desktop: DesktopOptions = DesktopOptions()): Flow<RecordedEvent> = callbackFlow {
         if (ActiveRecording.current != null) {
             close(IllegalStateException("A recording is active already."))
             return@callbackFlow
         }
-        val stop = record(options) { event, isCheckout -> trySend(RecordedEvent(event, isCheckout)) }
+        val stop = record(options, desktop) { event, isCheckout -> trySend(RecordedEvent(event, isCheckout)) }
         awaitClose { stop() }
     }.buffer(Channel.UNLIMITED)
 

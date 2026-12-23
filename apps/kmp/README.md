@@ -132,11 +132,15 @@ A check can open one screen directly: `shop`, `catalog`, or `catalog/<CODE>` wit
 
 The app uses the SDK from `sdks/kmp` by local path: `settings.gradle.kts` includes its build, so Gradle builds the SDK with the app.
 
-On the desktop the app records from its start. The SDK has no uploader yet, so `DesktopRecorder` in `desktopApp/` writes the events to a file, one event per line, which is what the converter and the collector service read. The file is in the folder named by the system property `rrmobile.sessions`, or in `rrmobile-kmp` under the system's folder for temporary files. To see a session, send its file to the [collector service](../collector-service/README.md):
+On the desktop the app records from its start and sends the recording to the [collector service](../collector-service/README.md) at `http://localhost:4100`, with the SDK's uploader. Start the service first, run the app, and the recording appears in the service's admin UI. `DesktopRecorder` in `desktopApp/` is the one place that starts the uploader. Three system properties change a run, for checks:
 
-```sh
-curl -X POST "http://localhost:4100/recordings/my-session/events" -H "Content-Type: application/x-ndjson" -H "Authorization: Bearer local" --data-binary @<the file>
-```
+| Property              | What it does                                                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `rrmobile.server`     | Where the events go, in place of `http://localhost:4100/recordings/{recordingId}/events/ws`                      |
+| `rrmobile.includePii` | `true` records with `includePii`, which adds the visitor ID, the time zone and the screen's size to the metadata |
+| `rrmobile.sessions`   | The folder of the exported session, in place of `rrmobile-kmp` under the system's folder for temporary files     |
+
+The exported session is a file of one event per line, which is what the converter reads.
 
 On Android, iOS and the web nothing is recorded yet. What is in place on every target:
 

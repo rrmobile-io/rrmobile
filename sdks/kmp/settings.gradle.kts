@@ -25,7 +25,8 @@ dependencyResolutionManagement {
     }
 }
 
-// Builds io.rrmobile.kmp:recorder and :compose. The third artifact, :uploader, is not started.
+// Builds io.rrmobile.kmp:recorder, :compose and :uploader.
 rootProject.name = "rrmobile-kmp"
 include(":recorder")
 include(":compose")
+include(":uploader")

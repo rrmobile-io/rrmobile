@@ -72,6 +72,36 @@ class SessionTest {
     }
 
     @Test
+    fun inTheBackgroundNothingIsReadAndTheReturnIsACheckout() {
+        val events = record(expected = 7) {
+            it.onReading(reading("Total: 1"))
+            it.background()
+            // The same as before, and a reading that still arrives: neither is recorded.
+            it.background()
+            it.onReading(reading("Total: 2"))
+            it.foreground()
+            it.onReading(reading("Total: 3"))
+            it.onReading(reading("Total: 4"))
+        }
+        assertEquals(listOf(4, 2, 6, 6, 4, 2, 3), events.map { it.first.type })
+        assertEquals(mapOf("plugin" to "rrmobile/lifecycle@1", "payload" to mapOf("state" to "background")), events[2].first.map())
+        assertEquals(mapOf("state" to "foreground"), events[3].first.map()["payload"])
+        // What changed in the background is in the checkout that follows the return.
+        assertEquals(listOf(false, false, false, false, true, true, false), events.map { it.second })
+        assertTrue(events[5].first.toJson().contains("Total: 3"))
+    }
+
+    @Test
+    fun aTimelineMarkerWithNoTextIsIgnored() {
+        val events = record(expected = 3) {
+            it.onReading(reading("Total: 1"))
+            it.addAnnotation(Annotation.TimelineMarker(""))
+            it.addAnnotation(Annotation.TimelineMarker("Checkout started"))
+        }
+        assertEquals(listOf(4, 2, 8), events.map { it.first.type })
+    }
+
+    @Test
     fun aNewWindowSizeIsAViewportResizeAndACheckout() {
         val events = record(expected = 5) {
             it.onReading(reading("A"))

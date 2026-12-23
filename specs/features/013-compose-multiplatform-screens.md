@@ -32,8 +32,11 @@ Add the SDK's `compose` artifact to the app and start a recording in the code of
 // Android
 RRMobileUploader.start(application, UploaderOptions(serverUrl = url, publicApiKey = key))
 
-// iOS and the desktop
+// iOS
 RRMobileUploader.start(UploaderOptions(serverUrl = url, publicApiKey = key))
+
+// The desktop: the app also says where the visitor ID is kept
+RRMobileUploader.start(UploaderOptions(serverUrl = url, publicApiKey = key), VisitorStore.preferences("my-app"))
 
 // The web: rrweb records the page, and the app sends what it emits
 RRMobile.record(options) { event, _ -> send(event) }

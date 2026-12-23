@@ -170,7 +170,7 @@ Drafted and partly built: on the web rrweb itself records a Flutter app, and eve
 
 ## In the Kotlin Multiplatform SDK
 
-The Kotlin Multiplatform SDK is drafted and not built ([Kotlin Multiplatform](/platforms/kmp)). On Android every row above holds as in the Android SDK, which records there. On the web rrweb itself records, so every option that reaches it is rrweb's own. These differ.
+The Kotlin Multiplatform SDK is drafted, and built for the desktop only so far ([Kotlin Multiplatform](/platforms/kmp)). On Android every row above holds as in the Android SDK, which records there. On the web rrweb itself records, so every option that reaches it is rrweb's own. These differ.
 
 | rrweb or rrmobile                                               | Status in Kotlin Multiplatform | Why                                                                                                                                                                                                                |
 | --------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -202,6 +202,7 @@ Things in the rrmobile API that rrweb does not have.
 | `appVersion`, `appBuild`, Kotlin Multiplatform                         | The desktop does not know an app's version. [Kotlin Multiplatform](/platforms/kmp#meta-event)                                                                                                          |
 | `DesktopOptions.background`, Kotlin Multiplatform                      | A desktop window stays on screen without the focus, so an app chooses when it counts as in the background. [Kotlin Multiplatform](/platforms/kmp#lifecycle-and-keyboard)                               |
 | `VisitorStore`, Kotlin Multiplatform on the desktop                    | A desktop app has no store of its own for the visitor ID. [Kotlin Multiplatform](/platforms/kmp#uploader)                                                                                              |
+| `UploaderOptions.domain`, Kotlin Multiplatform on the desktop          | A desktop app has no ID of its own for `domain` in the metadata, so the app gives one. [Kotlin Multiplatform](/platforms/kmp#uploader)                                                                 |
 | The `os` field in meta events, Kotlin Multiplatform                    | One SDK runs on five systems. [Kotlin Multiplatform](/platforms/kmp#meta-event)                                                                                                                        |
 | `setScreenName(name)`                                                  | An app has screens, not page addresses. [Recorder](/api/recorder#screens)                                                                                                                              |
 | `recordWebView(webView, options)`                                      | On the web the recorder already runs in the page. In an app it has to be put in. [Web views](/api/web-views)                                                                                           |

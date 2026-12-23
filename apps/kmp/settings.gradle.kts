@@ -32,6 +32,7 @@ includeBuild("../../sdks/kmp") {
     dependencySubstitution {
         substitute(module("io.rrmobile.kmp:recorder")).using(project(":recorder"))
         substitute(module("io.rrmobile.kmp:compose")).using(project(":compose"))
+        substitute(module("io.rrmobile.kmp:uploader")).using(project(":uploader"))
     }
 }
 

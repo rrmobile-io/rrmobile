@@ -1,0 +1,75 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+// io.rrmobile.kmp:uploader: sends a recording to a backend with the rrweb Cloud protocol. No
+// Compose. On the desktop it is written here, with Ktor's client; on Android and iOS it will be
+// the native uploader's, and it is not built for the web (specs/platforms/kmp.md, "Uploader").
+plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
+}
+
+kotlin {
+    explicitApi()
+
+    android {
+        namespace = "io.rrmobile.kmp.uploader"
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
+        minSdk = 24
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+
+    iosArm64()
+    iosSimulatorArm64()
+
+    jvm {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+
+    // `ktorMain` holds the uploader that this SDK writes itself. It is common Kotlin with Ktor
+    // and nothing of the JVM in it, so that another target could use it later. Only the desktop
+    // does: Android and iOS do not get Ktor.
+    applyDefaultHierarchyTemplate {
+        common {
+            group("ktor") {
+                withJvm()
+            }
+        }
+    }
+
+    compilerOptions {
+        // `RRMobileUploader` is an expect object: each target adds its own `start` to it.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+        optIn.add("io.rrmobile.kmp.RRMobileInternalApi")
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            // The uploader brings the recorder with it.
+            api(project(":recorder"))
+        }
+        getByName("ktorMain").dependencies {
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.websockets)
+        }
+        jvmMain.dependencies {
+            // Ktor's engine on the desktop. It needs no module of the JDK beyond `java.base`.
+            implementation(libs.ktor.client.okhttp)
+        }
+        jvmTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+            // A backend on this machine, for the tests of what is really sent.
+            implementation(libs.ktor.server.cio)
+            implementation(libs.ktor.server.websockets)
+        }
+    }
+}
