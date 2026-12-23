@@ -56,16 +56,16 @@ This is how the [SDK API](/api/) looks in Kotlin Multiplatform. It is a draft. T
 
 ### Where a call is declared
 
-| Call                                                                                                     | Declared in                                 |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `RRMobile.record`, `RRMobile.recordAsFlow`                                                               | Each target, with its own arguments         |
-| `RRMobileUploader.start`                                                                                 | Android, iOS and the desktop                |
-| `RRMobile.recordWebView`                                                                                 | Android and iOS                             |
-| `RRMobile.attach`                                                                                        | iOS                                         |
-| `setScreenName`, `addCustomEvent`, `addAnnotation`, `takeFullSnapshot`                                   | Common code                                 |
-| The uploader's `stop`, `getRecordingId`, `addMeta`, `addPageviewMeta`, `addCustomEvent`, `addAnnotation` | Common code of the uploader's three targets |
-| `RecordOptions`, `UploaderOptions`, `Event`, `Annotation` and the other types                            | Common code                                 |
-| The markers                                                                                              | Common code of the artifact `compose`       |
+| Call                                                                                                     | Declared in                           |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `RRMobile.record`, `RRMobile.recordAsFlow`                                                               | Each target, with its own arguments   |
+| `RRMobileUploader.start`                                                                                 | Each target, with its own arguments   |
+| `RRMobile.recordWebView`                                                                                 | Android and iOS                       |
+| `RRMobile.attach`                                                                                        | iOS and the web                       |
+| `setScreenName`, `addCustomEvent`, `addAnnotation`, `takeFullSnapshot`                                   | Common code                           |
+| The uploader's `stop`, `getRecordingId`, `addMeta`, `addPageviewMeta`, `addCustomEvent`, `addAnnotation` | Common code                           |
+| `RecordOptions`, `UploaderOptions`, `Event`, `Annotation` and the other types                            | Common code                           |
+| The markers                                                                                              | Common code of the artifact `compose` |
 
 1. A call that is declared for a target does not exist in common code: shared code that tries to start a recording does not compile.
 2. The types are common, so an app MAY build its `RecordOptions` in shared code and hand them to the code of each target that starts the recording.
@@ -95,7 +95,7 @@ stop()
 3. `RecordOptions` is an immutable class with one property per [option](/api/options) other than `emit`. Every property has a default, and `copy(...)` returns the options with some properties changed.
 4. `record` returns a `StopHandle`. Calling it stops the recording.
 5. `record` MUST be called on the thread that runs the app's UI: the main thread on Android and iOS, the event dispatch thread of AWT on the desktop, and the one thread the web has. Called on another thread it reports an error to `errorHandler` and starts nothing.
-6. An event is an `Event` with `type`, `data` and `timestamp`. `data` is a map of strings, numbers, booleans, lists and maps. `toJson()` returns the event as one JSON object.
+6. An event is an `Event` with `type`, `data` and `timestamp`. `data` is a map of strings, numbers, booleans, lists and maps. `toJson()` returns the event as one JSON object. On the web `emit` receives an `RRWebEvent` instead, rrweb's own object ([Web](#web), rule 6).
 7. An annotation is `Annotation.Caption(text)` or `Annotation.TimelineMarker(text)`. A caption's `text` may be left out.
 8. On Android and iOS the events are the native SDK's. Each one reaches `emit` as the same map the native SDK made: on Android with no copy, and on iOS after one crossing from Swift to Kotlin for each event. An app that sends its recordings with the [uploader](#uploader) gives no `emit`, and no event crosses. On the web the events are rrweb's own ([Web](#web)).
 9. On iOS a Kotlin function can be called from Swift: an app MAY write a function in its iOS source set that calls `record` or `start`, and call it from its `App` or its app delegate.
@@ -139,21 +139,28 @@ val detach = RRMobile.attach(AttachOptions(maskTextFn = { text, _ -> "*".repeat(
 ### Web
 
 ```kotlin
-// rrweb records the page, and the Compose canvas joins.
-val stop = RRMobile.record(options) { event, isCheckout -> queue.add(event) }
+// rrweb's browser client records the page and sends, and the Compose canvas joins.
+RRMobileUploader.start(UploaderOptions(serverUrl = url, publicApiKey = key))
+
+// Or: rrweb records the page, and the app sends what emit receives.
+val stop = RRMobile.record(options, WebOptions(blockClass = "private")) { event, isCheckout -> send(event.toJson()) }
+
+// Or, on a page whose JavaScript started rrweb with the SDK's plugin: join that recording.
+val detach = RRMobile.attach(options)
 ```
 
 [Feature spec 015](/feature-specs/015-compose-multiplatform-on-the-web) has the rules.
 
 1. On the web rrweb owns the recording. It records the page, makes every event and calls `emit`. This SDK is its guest: it reads the Compose canvas, which rrweb sees as one empty element, and adds what the canvas shows to rrweb's recording.
-2. The SDK reads the canvas into wireframes, as on every target. The [converter](/format/rrweb-mapping) turns them into rrweb events in the browser. The SDK holds the `emit` rrweb was started with, and puts those events between rrweb's own, so that a replay shows them at the place of the canvas.
-3. `record` in Kotlin starts rrweb and joins. The options that mean the same in rrweb are handed to it for the page; all of them hold for the canvas.
-4. Only `record` in Kotlin makes a recording that holds the canvas. There is no `attach` on the web: where a page started rrweb itself, the SDK does not hold `emit`, and the canvas stays the empty element rrweb records.
+2. The SDK reads the canvas into wireframes, as on every target. The [converter](/format/rrweb-mapping) turns them into rrweb events in the browser. They enter rrweb's recording through a record plugin of rrweb's, `composePlugin()`, which is JavaScript in the converter's npm package, so that a replay shows them at the place of the canvas.
+3. `record` in Kotlin starts rrweb with the plugin, and joins. `RRMobileUploader.start` starts rrweb's browser client with the plugin, and joins ([Uploader](#uploader), rule 17).
+4. A page MAY start rrweb, or rrweb's browser client, in its own JavaScript instead, with `composePlugin()` among its `plugins`. Kotlin then joins with `RRMobile.attach(options)`, which returns a `StopHandle` that leaves the recording. `attach` MAY be called before rrweb starts. Until the canvas has joined, it is the empty element rrweb records.
 5. A recording made on the web is an rrweb recording: its events are rrweb's, its meta event is rrweb's, and it needs no converter afterwards.
-6. rrweb records the mouse, the touches, the scrolling of the page and its size. This SDK records no pointer on the web.
-7. There is no uploader on the web: rrweb has none. An app sends what `emit` receives with the client it uses for rrweb.
-8. `addCustomEvent` and `takeFullSnapshot` are rrweb's calls of the same names. `setScreenName` and `addAnnotation`, which rrweb does not have, add the events the converter makes of them.
-9. The web target is for an app drawn by Compose Multiplatform on a canvas. A web app built with HTML is recorded with rrweb alone.
+6. `emit` receives each event as an `RRWebEvent`: rrweb's own JavaScript object under a Kotlin type, not copied. `type` and `timestamp` are readable in Kotlin, `data` is the JavaScript object, and `toJson()` writes rrweb's JSON. `recordAsFlow` gives the same events.
+7. The options given in Kotlin hold for the canvas. When Kotlin starts rrweb, the ones that mean the same in rrweb are handed to it for the page, and rrweb's own options for the HTML are a `WebOptions`, the second argument of `record` and of `start`: one property for each record option of rrweb's that is plain data and records no pixel. An option that is a function, and rrweb's own plugins, are given in JavaScript, by a page that starts rrweb itself.
+8. rrweb records the mouse, the touches, the scrolling of the page and its size. This SDK records no pointer on the web.
+9. `addCustomEvent`, `addAnnotation` and `setScreenName` add their events through the plugin. `takeFullSnapshot` is rrweb's call of the same name where Kotlin started rrweb; in a recording the page started, the page calls rrweb's own.
+10. The web target is for an app drawn by Compose Multiplatform on a canvas. A web app built with HTML is recorded with rrweb alone.
 
 ### Shared logic under a native UI
 
@@ -175,7 +182,7 @@ class CheckoutViewModel {
 
 ### Uploader
 
-The [uploader](/api/uploader) in Kotlin. It is its own artifact, `uploader`, and brings the recorder with it. It is built for Android, iOS and the desktop, and not for the web ([Web](#web), rule 7).
+The [uploader](/api/uploader) in Kotlin. It is its own artifact, `uploader`, and brings the recorder with it. On the web it is rrweb's browser client (rule 17).
 
 ```kotlin
 // Android
@@ -186,7 +193,10 @@ RRMobileUploader.start(uploaderOptions)
 // The desktop: where the visitor ID is kept is given too
 RRMobileUploader.start(uploaderOptions, VisitorStore.preferences("my-app"))
 
-// Common code of those three targets
+// The web: rrweb's browser client
+RRMobileUploader.start(uploaderOptions)
+
+// Common code
 RRMobileUploader.addMeta(mapOf("plan" to "pro"))
 RRMobileUploader.addAnnotation(Annotation.TimelineMarker("Checkout started"))
 val id = RRMobileUploader.getRecordingId()
@@ -209,6 +219,7 @@ RRMobileUploader.stop(resetRecordingId = false)
 14. The opening of the WebSocket follows no redirect on the desktop, whatever `allowedRedirects` says, as a browser follows none there. A backend that answers the opening with a redirect has no socket, and gets the events by POST.
 15. `VisitorStore.file(folder)` keeps the visitor ID in the file `rrmobile-visitor`, which it makes readable for the user who runs the app and no one else. When the place a `VisitorStore` names cannot be read or written, the uploader reports the error to `errorHandler` and the metadata has no `visitor`. A packaged app needs the JDK's module `java.prefs` in its runtime for `VisitorStore.preferences`.
 16. What the desktop's log holds of a failure never holds `publicApiKey`, also when an error quotes the WebSocket's address, and is one line.
+17. On the web rrmobile has no uploader of its own. `start(options, web)` starts rrweb's browser client, `@rrweb/browser-client`, with the SDK's plugin: the client starts rrweb, sends, keeps the queue and the recording ID and numbers the events, by its own rules. `serverUrl`, `publicApiKey`, `meta` and `record.includePii` are handed to it. `sessionTimeout`, `maxQueueBytes`, `allowedRedirects`, `domain` and the `emit` option are not used there. The common calls are the client's calls of the same names ([feature spec 015](/feature-specs/015-compose-multiplatform-on-the-web)).
 
 ### Options in Kotlin
 
@@ -435,14 +446,14 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 | Artifact                   | Holds                                                                       | Targets                       | Needs Compose |
 | -------------------------- | --------------------------------------------------------------------------- | ----------------------------- | ------------- |
 | `io.rrmobile.kmp:recorder` | `record` for each target, the common calls, the options and the other types | Android, iOS, desktop and web | No            |
-| `io.rrmobile.kmp:uploader` | The uploader. Brings `recorder`                                             | Android, iOS and desktop      | No            |
+| `io.rrmobile.kmp:uploader` | The uploader. Brings `recorder`                                             | Android, iOS, desktop and web | No            |
 | `io.rrmobile.kmp:compose`  | The Compose reader and the markers. Brings `recorder`                       | Android, iOS, desktop and web | Yes           |
 
 | On      | `recorder` calls               | `uploader` calls               | `compose` calls                            |
 | ------- | ------------------------------ | ------------------------------ | ------------------------------------------ |
 | Android | `io.rrmobile.android:recorder` | `io.rrmobile.android:uploader` | The Android SDK's markers, in its recorder |
 | iOS     | `RRMobileRecorder`             | `RRMobileUploader`             | The guest entry of `RRMobileRecorder`      |
-| Web     | rrweb                          |                                | The converter, `@rrmobile/converter`       |
+| Web     | rrweb                          | `@rrweb/browser-client`        | The converter, `@rrmobile/converter`       |
 | Desktop | Nothing                        | Nothing                        | Nothing                                    |
 
 The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rrmobile.kmp.compose`.
@@ -452,7 +463,7 @@ The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rr
 3. On Android each artifact depends on the Android artifact of the table, at the version the release pins. An app adds no Android artifact itself.
 4. On iOS the Kotlin library does not hold the iOS SDK. The app adds the rrmobile Swift package in Xcode, at the version the release names, and links it. The library is compiled against the Objective-C face of the iOS SDK ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios)) and finds it when the app runs.
 5. An app whose build uses Kotlin's own import of Swift packages MAY add the iOS SDK that way instead. It is experimental in Kotlin, and documented as a second way.
-6. On the web `recorder` depends on rrweb's npm package and `compose` on the converter's. Each is named as a range of versions, the lowest one the release was tested with, and not as one exact version: the app's own lock file, which Kotlin's Gradle plugin writes, holds the exact versions.
+6. On the web `recorder` depends on rrweb's npm package, `uploader` on `@rrweb/browser-client` and `compose` on the converter's. Each is named as a range of versions, the lowest one the release was tested with, and not as one exact version: the app's own lock file, which Kotlin's Gradle plugin writes, holds the exact versions.
 7. The web target is the one place where an SDK imports the converter. The converter imports no SDK.
 8. While the SDK is built in this repo, it uses the native SDKs and the converter from their sources: Gradle includes `sdks/android` as a build, the example app's Xcode project adds the Swift package from the repo's root, and the web build takes the converter from `sdks/converter`. The example app uses the SDK by local path.
 9. The reader in `compose` learns of a recording that `recorder` started through the composable around the app's content ([How a screen is read](#how-a-screen-is-read), rule 5). Nothing registers itself when the app starts.
@@ -461,8 +472,9 @@ The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rr
 
 - What the reader does in an app with a newer Compose than the SDK was built with, and whether the published library links on iOS and the web ([open question 11](/open-questions#kotlin-multiplatform)).
 - Whether `attach` stays on iOS, now that the composable around the app's content is always there.
+- How the plugin on the web learns the node IDs rrweb gave the canvas and its parent, from rrweb's events alone. The first build settles it.
+- Whether rrweb's browser client and the SDK's own import of rrweb are one copy in a page that Kotlin's Gradle plugin builds. The first build checks it.
 - The lowest Kotlin and Compose Multiplatform a release supports ([open question 12](/open-questions#kotlin-multiplatform)).
-- Which of the options are handed to rrweb for the page when Kotlin starts it, name by name, and how a page gives rrweb's own options for its HTML, such as its CSS selectors, now that only Kotlin starts rrweb there.
 - Whether a dependency on rrweb that the page provides, a peer dependency, can be declared for the web target, or whether a range is all Kotlin's Gradle plugin offers there.
 - What one reading and its conversion cost on the web, which has one thread, and what handing a reading's changes to the iOS SDK costs on a device. The first build measures both.
 - Whether a Kotlin `eventProcessor` is called on iOS, where the events are made in Swift.
