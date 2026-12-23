@@ -96,7 +96,8 @@ The Swift side of each package is in its `ios/` folder, and does the same with t
 
 ## Not done yet
 
-- On the web the recording is made and sent in Dart. Recording through rrweb there, with the page, its HTML and the mouse in one recording, is drafted in `specs/feature-specs/016-flutter-on-the-web.md` and not built.
+- On the web `RRMobileUploader.start` still makes and sends the recording in Dart. Recording through rrweb there, with the page, its HTML and the mouse in one recording, is drafted in `specs/feature-specs/016-flutter-on-the-web.md` and partly built: `RRMobile.attach()` joins a recording that the page started with rrweb and the plugin of the package's script. The package ships no copy of rrweb or of the converter yet, so the page provides both, the converter as `rrmobileConverter`, or the app names them in `webScripts`. A screen's name adds nothing to such a recording yet, and the markers and `RRWebView` do nothing for HTML inside a Flutter screen there.
+- `attach` on the web is tried in one Chromium browser, with a test page. Safari, Firefox, a Wasm build, a page with a content security policy and accessibility turned on are not tried.
 - The published Android and iOS SDKs, 0.2.0, do not hold the entry for a guest yet. Until their next release the packages build only inside this repo, against the SDKs' source.
 - A page that a web view inside `RRWebView` loaded before `onReady` was called is not recorded: the next page it loads is. Starting to record a page that is already loaded is not built.
 - A video, and any other texture that is not a native view, is a placeholder labelled `video`.

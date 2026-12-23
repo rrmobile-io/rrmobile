@@ -29,6 +29,13 @@ abstract interface class GuestSink {
   /// The `data` of one incremental event: a UI change, a scroll, an input, a change of focus, a
   /// touch interaction or a touch move.
   void change(Map<String, Object?> data);
+
+  /// Called with every reading after the first, before anything of it is handed over: [old] is
+  /// the tree the host has, and [now] the new one. True when the guest hands over what changed
+  /// in the wireframes itself, as it does where the screen is split into layers
+  /// (specs/feature-specs/016-flutter-on-the-web.md, rule 57). The UI change is then not given
+  /// to [change]; scrolls, inputs and focus still are.
+  bool reading(Node old, Node now);
 }
 
 /// Turns readings of the UI into events, in order. It keeps the last tree it emitted, so a UI
@@ -175,7 +182,8 @@ class Pipeline {
     _tree = node;
     _ids = changes.ids;
 
-    if (changes.hasMutation) {
+    final bool handed = _guest?.reading(old, node) ?? false;
+    if (changes.hasMutation && !handed) {
       _incremental(changes.mutation(), at);
     }
     for (final ScrollChange scroll in changes.scrolls) {

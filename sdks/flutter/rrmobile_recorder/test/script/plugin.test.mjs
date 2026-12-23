@@ -345,3 +345,241 @@ test('start gives rrweb the plugin and the selector of Flutter\'s own elements, 
   given.emit({ type: 4, data: {}, timestamp: 1 }, true)
   assert.deepEqual(emitted, [[{ type: 4, data: {}, timestamp: 1 }, true]])
 })
+
+test('an annotation is passed on, and no meta event or snapshot enters beside rrweb\'s own', () => {
+  const { guest, recording } = setUp()
+  // Before anything was handed over: an annotation needs no layer.
+  guest.event('v', JSON.stringify({ type: 8, data: { type: 'timelineMarker', text: 'Paid' } }), true)
+  assert.equal(recording.out.at(-1).type, 8)
+  assert.deepEqual(recording.out.at(-1).data, { type: 'timelineMarker', text: 'Paid' })
+  guest.tree('v', 0, screen([text(2, 'Hello')]), null)
+  const before = recording.out.length
+  // rrweb's player starts from the last meta event before the time it is sent to, and expects a
+  // full snapshot of the page after it: a meta event of the guest's would leave a replay empty.
+  guest.event('v', JSON.stringify({ type: 4, data: { href: 'Checkout', width: 412, height: 700 } }), true)
+  guest.event('v', JSON.stringify({ type: 2, data: { node: { id: 1, type: 'root', width: 1, height: 1 } } }), true)
+  assert.equal(recording.out.length, before)
+})
+
+test('a second copy of the script leaves the first in place', () => {
+  const { rrmobileFlutter, page } = load()
+  new Function('globalThis', source)(page)
+  assert.equal(page.rrmobileFlutter, rrmobileFlutter)
+  assert.equal(page.rrmobileFlutter(), rrmobileFlutter())
+})
+
+test('the view\'s frame goes under Flutter\'s own element, found by Flutter\'s ID of the view', () => {
+  const made = []
+  const view = {
+    offsetLeft: 10, offsetTop: 20, offsetWidth: 300, offsetHeight: 400,
+    parentNode: { insertBefore: (frame, before) => made.push([frame, before]) },
+  }
+  const asked = []
+  const document = {
+    querySelector: (selector) => {
+      asked.push(selector)
+      return selector.includes('flt-view-id') ? view : null
+    },
+    createElement: (tag) => ({ tag, attributes: {}, setAttribute(name, value) { this.attributes[name] = value } }),
+  }
+  view.ownerDocument = document
+  const { rrmobileFlutter } = load({ document, getComputedStyle: () => ({ position: 'static' }) })
+  rrmobileFlutter.guest.addView(3)
+  assert.deepEqual(asked, ['flutter-view[flt-view-id="3"]'])
+  const [frame, before] = made[0]
+  assert.equal(before, view)
+  assert.equal(frame.tag, 'iframe')
+  assert.equal(frame.attributes['data-rrmobile-view'], '3')
+  assert.equal(frame.attributes['aria-hidden'], 'true')
+  assert.match(frame.attributes.style, /left:10px;top:20px;width:300px;height:400px;/)
+  assert.match(frame.attributes.style, /pointer-events:none/)
+})
+
+test('a script named in the options is loaded with its integrity hash', () => {
+  const added = []
+  const document = {
+    createElement: () => ({}),
+    head: { appendChild: (script) => added.push(script) },
+  }
+  const { rrmobileFlutter } = load({ document })
+  const results = []
+  rrmobileFlutter.guest.loadScript('https://cdn.example.com/rrweb.js', 'sha384-abc', (ok) => results.push(ok))
+  const script = added[0]
+  assert.equal(script.src, 'https://cdn.example.com/rrweb.js')
+  assert.equal(script.integrity, 'sha384-abc')
+  assert.equal(script.crossOrigin, 'anonymous')
+  script.onerror()
+  script.onload()
+  assert.deepEqual(results, [false, true])
+})
+
+test('where an HTML view stands, for a layer that waits for its place (rule 58)', () => {
+  const page = { visibilityState: 'visible', content: null }
+  const document = {
+    get visibilityState() {
+      return page.visibilityState
+    },
+    querySelector: (selector) => (selector === '[slot="flt-pv-slot-7"]' ? page.content : null),
+  }
+  const frames = []
+  const { guest, recording, flush } = setUp({ extra: { document, requestAnimationFrame: (run) => frames.push(run) } })
+  const draw = () => frames.splice(0).forEach((run) => run())
+  // rrweb recorded its place.
+  assert.equal(guest.place('flt-pv-slot-0'), 'known')
+  // The browser has drawn no frame since the last look: Flutter drew nothing either.
+  assert.equal(guest.place('flt-pv-slot-7'), 'hidden')
+  assert.equal(guest.place('flt-pv-slot-7'), 'hidden')
+  // It drew, and Flutter does not show the view.
+  draw()
+  assert.equal(guest.place('flt-pv-slot-7'), 'none')
+  assert.equal(guest.place('flt-pv-slot-7'), 'hidden')
+  // A page that is told it is hidden.
+  draw()
+  page.visibilityState = 'hidden'
+  assert.equal(guest.place('flt-pv-slot-7'), 'hidden')
+  page.visibilityState = 'visible'
+  // Flutter shows it inside its scene, and rrweb has yet to record that.
+  page.content = { assignedSlot: { closest: (selector) => (selector === 'flt-scene' ? {} : null) } }
+  assert.equal(guest.place('flt-pv-slot-7'), 'coming')
+  // Flutter shows it somewhere the plugin does not look.
+  page.content = { assignedSlot: { closest: () => null } }
+  assert.equal(guest.place('flt-pv-slot-7'), 'unknown')
+  recording.stop()
+  flush()
+})
+
+/** A page that started rrweb before Flutter: Flutter's elements come as changes, in one event. */
+function flutterArrives(recording, own = {}) {
+  const add = (parentId, node) => ({ parentId, nextId: null, node })
+  recording.emit({
+    type: 3,
+    data: {
+      source: 0, removes: [], texts: [], attributes: [],
+      adds: [
+        add(3, element(44, 'iframe', { 'data-rrmobile-view': 'v' })),
+        add(3, element(45, 'flutter-view')),
+        add(45, element(47, 'flt-text-editing-host', own)),
+        add(45, element(48, 'flt-semantics-host', own)),
+        add(45, element(46, 'flt-glass-pane')),
+        add(46, element(50, 'flt-scene-host')),
+        add(50, element(51, 'flt-scene')),
+        add(51, element(60, 'flt-canvas-container', own)),
+        // rrweb read the canvas with its container, before the SDK's mark reached the container.
+        ...(own.rr_width ? [] : [add(60, element(62, 'canvas', { width: '10' }))]),
+      ],
+    },
+  })
+  // The SDK's marks, a moment later.
+  recording.emit({
+    type: 3,
+    data: { source: 0, removes: [], texts: [], adds: [], attributes: [47, 48, 60].map((id) => ({ id, attributes: { class: 'rr-block' } })) },
+  })
+}
+const emptyPage = () => ({ type: 0, id: 1, childNodes: [element(2, 'html', {}, [element(3, 'body')])] })
+
+test('Flutter starts after rrweb: its elements come unmarked for a moment, and that is not held against the page', () => {
+  const { guest, calls, recording, flush } = setUp({ tree: emptyPage() })
+  flutterArrives(recording)
+  flush()
+  assert.deepEqual(calls.filter(([name]) => name === 'unblocked'), [])
+  assert.equal(guest.tree('v', 0, screen([text(2, 'Hello')]), null), true)
+})
+
+test('rrweb records a change inside one of Flutter\'s own elements later: it does not block them, and the guest is told (rule 62)', () => {
+  const { guest, calls, recording, flush } = setUp({ tree: emptyPage() })
+  flutterArrives(recording)
+  flush()
+  assert.equal(guest.tree('v', 0, screen([text(2, 'Hello')]), null), true)
+  // The user puts the cursor into a Flutter field: Flutter makes its input. A page whose rrweb
+  // blocked the host would record nothing of it.
+  recording.emit({
+    type: 3,
+    data: { source: 0, removes: [], texts: [], attributes: [], adds: [{ parentId: 47, nextId: null, node: element(63, 'input', { 'data-rr-is-password': 'true' }) }] },
+  })
+  flush()
+  assert.deepEqual(calls.at(-1), ['unblocked', ['flt-text-editing-host']])
+  assert.equal(guest.tree('v', 0, screen([text(2, 'Hello')]), null), false)
+})
+
+test('a later change to a canvas that rrweb read before the mark is not held against the page', () => {
+  const { guest, calls, recording, flush } = setUp({ tree: emptyPage() })
+  flutterArrives(recording)
+  flush()
+  // rrweb records a changed attribute of a node it knows, inside a blocked element too.
+  recording.emit({ type: 3, data: { source: 0, removes: [], texts: [], adds: [], attributes: [{ id: 62, attributes: { width: '824' } }] } })
+  flush()
+  assert.deepEqual(calls.filter(([name]) => name === 'unblocked'), [])
+  assert.equal(guest.tree('v', 0, screen([text(2, 'Hello')]), null), true)
+})
+
+test('a page that gives the selector records nothing inside them, whenever Flutter starts', () => {
+  const { guest, calls, recording, flush } = setUp({ tree: emptyPage() })
+  flutterArrives(recording, blocked)
+  flush()
+  // What rrweb records of a blocked element later is the element itself only.
+  recording.emit({ type: 3, data: { source: 0, removes: [], texts: [], adds: [], attributes: [{ id: 60, attributes: { style: 'width: 824px' } }] } })
+  flush()
+  assert.deepEqual(calls.filter(([name]) => name === 'unblocked'), [])
+  assert.equal(guest.tree('v', 0, screen([text(2, 'Hello')]), null), true)
+})
+
+// A page whose rrweb started before Flutter, blocks nothing of Flutter's and masks passwords
+// only: rrweb reads a new input before the SDK's mark has reached it.
+const input = (id, attributes = {}) => element(id, 'input', { class: 'flt-text-editing', ...attributes })
+const mutation = (data) => ({ type: 3, data: { source: 0, removes: [], texts: [], attributes: [], adds: [], ...data } })
+
+test('the text rrweb read in a Flutter field is replaced by stars before emit (rule 59)', () => {
+  const { calls, recording, flush } = setUp({ tree: emptyPage() })
+  flutterArrives(recording)
+  flush()
+  // The field gets the focus again: Flutter makes a new input that holds the field's text.
+  recording.emit(mutation({ adds: [{ parentId: 47, nextId: null, node: input(63, { value: 'Made up' }) }] }))
+  const added = recording.out.at(-1).data.adds[0].node
+  assert.equal(added.attributes.value, '*******')
+  assert.equal(added.attributes.class, 'flt-text-editing')
+  // A changed value, a changed input and a text inside the host, each the same way.
+  recording.emit(mutation({ attributes: [{ id: 63, attributes: { value: 'Made up 2', style: 'top: 1px' } }] }))
+  assert.deepEqual(recording.out.at(-1).data.attributes[0].attributes, { value: '*********', style: 'top: 1px' })
+  recording.emit({ type: 3, data: { source: 5, id: 63, text: 'Made up 3', isChecked: false } })
+  assert.deepEqual(recording.out.at(-1).data, { source: 5, id: 63, text: '*********', isChecked: false })
+  recording.emit(
+    mutation({
+      adds: [
+        { parentId: 47, nextId: null, node: element(64, 'textarea', { value: 'Two\nlines' }) },
+        { parentId: 64, nextId: null, node: { type: 3, id: 65, textContent: 'Two\nlines' } },
+      ],
+    }),
+  )
+  assert.equal(recording.out.at(-1).data.adds[0].node.attributes.value, '*********')
+  assert.equal(recording.out.at(-1).data.adds[1].node.textContent, '*********')
+  recording.emit(mutation({ texts: [{ id: 65, value: 'Three' }] }))
+  assert.equal(recording.out.at(-1).data.texts[0].value, '*****')
+  // And the page is told that its rrweb does not block Flutter's elements (rule 62).
+  flush()
+  assert.deepEqual(calls.at(-1), ['unblocked', ['flt-text-editing-host']])
+})
+
+test('a full snapshot that holds a Flutter field\'s text gets stars too', () => {
+  const tree = pageTree({ own: {} })
+  const host = tree.childNodes[0].childNodes[0].childNodes[1].childNodes[1]
+  assert.equal(host.tagName, 'flt-text-editing-host')
+  host.childNodes.push(element(100, 'form', {}, [input(101, { value: 'Made up' }), input(102, { type: 'submit' })]))
+  const { recording } = setUp({ tree })
+  const full = recording.out.find((event) => event.type === 2)
+  const form = full.data.node.childNodes[0].childNodes[0].childNodes[1].childNodes[1].childNodes[0]
+  assert.equal(form.childNodes[0].attributes.value, '*******')
+  assert.deepEqual(form.childNodes[1].attributes, { class: 'flt-text-editing', type: 'submit' })
+})
+
+test('an input of the page\'s own is rrweb\'s: the plugin does not touch it', () => {
+  const { recording, flush } = setUp({ tree: emptyPage() })
+  flutterArrives(recording)
+  flush()
+  const add = mutation({ adds: [{ parentId: 3, nextId: null, node: element(63, 'input', { value: 'The page' }) }] })
+  recording.emit(add)
+  assert.equal(recording.out.at(-1).data.adds[0].node.attributes.value, 'The page')
+  recording.emit({ type: 3, data: { source: 5, id: 63, text: 'The page 2', isChecked: false } })
+  assert.equal(recording.out.at(-1).data.text, 'The page 2')
+  recording.emit(mutation({ attributes: [{ id: 63, attributes: { value: 'The page 3' } }] }))
+  assert.equal(recording.out.at(-1).data.attributes[0].attributes.value, 'The page 3')
+})

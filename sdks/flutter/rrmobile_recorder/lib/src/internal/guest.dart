@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../event.dart';
 import '../options.dart';
+import 'host_calls.dart';
 import 'recorder.dart';
 import 'screen_reader.dart' show NativeView, webViewOptionsMap;
 import 'wireframe.dart';
@@ -15,7 +16,7 @@ import 'wireframe.dart';
 /// sends. This class joins it. While a recording is active it has the screen read as a
 /// recording made in Dart would, and hands over the whole subtree once and then only what
 /// changed. Nothing it hands over is unmasked (rule 14).
-class Guest {
+class Guest implements HostCalls {
   Guest._();
 
   static final Guest instance = Guest._();
@@ -302,16 +303,20 @@ class Guest {
 
   // The calls that are the host's on this platform (rule 6).
 
+  @override
   void setScreenName(String name) => _call('setScreenName', name);
 
+  @override
   void addCustomEvent(String tag, Object? payload) =>
       _call('addCustomEvent', <Object?>[tag, payload]);
 
+  @override
   void addAnnotation(RRAnnotation annotation) => _call(
     'addAnnotation',
     <String, Object?>{'type': annotation.type, 'text': annotation.text},
   );
 
+  @override
   void takeFullSnapshot({required bool isCheckout}) =>
       _call('takeFullSnapshot', isCheckout);
 

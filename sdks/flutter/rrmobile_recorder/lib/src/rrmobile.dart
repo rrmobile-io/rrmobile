@@ -3,6 +3,7 @@ import 'dart:async';
 import 'event.dart';
 import 'internal/guest.dart';
 import 'internal/recorder.dart';
+import 'internal/web_guest.dart';
 import 'options.dart';
 
 /// Stops the recording that `RRMobile.record` started. Calling it a second time does nothing.
@@ -65,10 +66,25 @@ abstract final class RRMobile {
   /// Flutter screen is in it. It may be called before that recording starts. The handle leaves
   /// the recording, and the Flutter screen is then a placeholder in it.
   ///
+  /// On the web it joins the recording that the page started with rrweb in JavaScript, with
+  /// rrmobile's plugin in its `plugins`. The handle leaves it, and rrweb goes on.
+  ///
   /// An app that starts the recording from Dart, with the uploader's `start`, has joined
-  /// already. On macOS, Windows, Linux and the web there is no native recording: this does
-  /// nothing there, and so does its handle.
+  /// already. On macOS, Windows and Linux there is no recording to join: this does nothing
+  /// there, and so does its handle.
   static StopHandle attach({AttachOptions options = const AttachOptions()}) {
+    if (WebGuest.supported) {
+      if (!WebGuest.instance.join(attach: options)) {
+        return StopHandle._(() {});
+      }
+      bool left = false;
+      return StopHandle._(() {
+        if (!left) {
+          left = true;
+          WebGuest.instance.leave();
+        }
+      });
+    }
     if (!Guest.supported || !Guest.instance.join(attach: options)) {
       return StopHandle._(() {});
     }

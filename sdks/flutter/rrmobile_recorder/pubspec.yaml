@@ -11,6 +11,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:
@@ -19,7 +21,9 @@ dev_dependencies:
   cupertino_icons: ^1.0.8
 
 # On Android and iOS the package has a native side, which works with the Android SDK and the iOS SDK
-# (specs/feature-specs/012-flutter-on-android-and-ios.md). On every other platform it is Dart only.
+# (specs/feature-specs/012-flutter-on-android-and-ios.md). On the web it has a Dart side that runs
+# when the engine starts (specs/feature-specs/016-flutter-on-the-web.md, rule 59). On every other
+# platform it is Dart only.
 flutter:
   plugin:
     platforms:
@@ -28,6 +32,9 @@ flutter:
         pluginClass: RRMobileRecorderPlugin
       ios:
         pluginClass: RRMobileRecorderPlugin
+      web:
+        pluginClass: RRMobileRecorderWeb
+        fileName: rrmobile_recorder_web.dart
 
   # The package's script for the web: the rrweb record plugin and the frames of a Flutter view
   # (specs/feature-specs/016-flutter-on-the-web.md).

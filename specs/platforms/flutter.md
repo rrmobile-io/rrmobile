@@ -54,9 +54,9 @@ final detach = RRMobile.attach(
 5. `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot` in Dart are calls of the native SDK's there.
 6. No event comes back from the native side to Dart. `RRMobile.record` and `recordAsStream`, which hand events to Dart, make a recording of their own in Dart on every platform, of Flutter's own UI only ([Recording](#recording), rule 9).
 7. Where a section below says that the SDK emits an event, in a recording of the native SDK's the Flutter SDK hands over what the event would hold, and the native SDK emits it. The lifecycle, the keyboard, the size of the window, checkouts and the meta event are the native SDK's there, by the [Android](/platforms/android) and [iOS](/platforms/ios) pages.
-8. On macOS, Windows, Linux and the web there is no native SDK: `RRMobileUploader.start` records and sends in Dart, and `attach` does nothing.
+8. On macOS, Windows, Linux and the web there is no native SDK: `RRMobileUploader.start` records and sends in Dart. `attach` does nothing on macOS, Windows and Linux. On the web it joins a recording that the page started with rrweb and rrmobile's plugin.
 
-For the web another way is drafted and not built: rrweb records the page, and the Flutter SDK adds what Flutter draws to its recording ([feature spec 016](/feature-specs/016-flutter-on-the-web)). Until it is built, rule 8 and every rule on this page hold for the web as they are written.
+For the web another way is drafted and partly built: rrweb records the page, and the Flutter SDK adds what Flutter draws to its recording ([feature spec 016](/feature-specs/016-flutter-on-the-web)). `attach` works that way on the web, and that spec says what differs from this page in a recording it joined. `webScripts`, in the record options and in `attach`'s, names the scripts it needs where the page does not provide them. Until `RRMobileUploader.start` is built that way too, every other rule on this page holds for the web as it is written.
 
 ### Recording
 

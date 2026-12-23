@@ -12,12 +12,14 @@ import '../options.dart';
 import '../rrmobile.dart' show RRMobile;
 import 'affine.dart';
 import 'guest.dart';
+import 'host_calls.dart';
 import 'icons.dart';
 import 'ids.dart';
 import 'os/os_io.dart' if (dart.library.js_interop) 'os/os_web.dart';
 import 'pipeline.dart';
 import 'privacy.dart';
 import 'screen_reader.dart';
+import 'web_guest.dart';
 import 'wireframe.dart';
 
 /// A position a moving pointer had, kept until the positions are sent together.
@@ -117,6 +119,13 @@ class Recorder {
     required void Function(String plugin, Object? payload) plugin,
     required void Function() failed,
     required void Function(Object error) report,
+    void Function(
+      int viewId,
+      List<NativeView> views,
+      Map<String, Object?> Function() meta,
+    )?
+    before,
+    bool Function(Node old, Node now)? reading,
   }) {
     if (_session != null) {
       report(const RRMobileError('a recording is already active'));
@@ -133,7 +142,7 @@ class Recorder {
         options,
         (RREvent event, bool isCheckout) {},
         report,
-        guest: _Guest(tree, change, natives, plugin, failed),
+        guest: _Guest(tree, change, natives, plugin, failed, before, reading),
         idBase: idBase,
       );
       _session = session;
@@ -166,14 +175,27 @@ class Recorder {
 
   /// True when the app's calls are the native recorder's: on a platform where it owns the
   /// recording, unless a recording made in Dart is active (feature spec 012, rule 6).
-  bool get _hosted => Guest.supported && (_session == null || isGuest);
+  bool get _hosted => _host != null;
+
+  /// The host that takes the app's calls: the native recorder on Android and iOS, and rrweb on
+  /// the web while the Flutter view has joined it
+  /// (specs/feature-specs/016-flutter-on-the-web.md, rules 32 and 33).
+  HostCalls? get _host {
+    if (_session != null && !isGuest) {
+      return null;
+    }
+    if (WebGuest.instance.joined) {
+      return WebGuest.instance;
+    }
+    return Guest.supported ? Guest.instance : null;
+  }
 
   /// Tells the host the name Dart gave the screen. A recording of the host's that starts, and a
   /// native screen that was in front, know nothing of it (feature spec 012, rule 25).
   void announceScreenName() {
     final String? name = _screenName;
     if (name != null && _hosted) {
-      Guest.instance.setScreenName(name);
+      _host!.setScreenName(name);
     }
   }
 
@@ -184,7 +206,7 @@ class Recorder {
     _screenName = name;
     if (_hosted) {
       // A name set from Dart is a name set on the host (rule 25).
-      Guest.instance.setScreenName(name);
+      _host!.setScreenName(name);
       return;
     }
     _session?.screenChanged();
@@ -192,7 +214,7 @@ class Recorder {
 
   void addCustomEvent(String tag, Object? payload) {
     if (_hosted) {
-      Guest.instance.addCustomEvent(tag, payload);
+      _host!.addCustomEvent(tag, payload);
       return;
     }
     _session?.extra(Pipeline.eventCustom, <String, Object?>{
@@ -208,7 +230,7 @@ class Recorder {
       return;
     }
     if (_hosted) {
-      Guest.instance.addAnnotation(annotation);
+      _host!.addAnnotation(annotation);
       return;
     }
     _session?.extra(Pipeline.eventAnnotation, <String, Object?>{
@@ -219,7 +241,7 @@ class Recorder {
 
   void takeFullSnapshot({required bool isCheckout}) {
     if (_hosted) {
-      Guest.instance.takeFullSnapshot(isCheckout: isCheckout);
+      _host!.takeFullSnapshot(isCheckout: isCheckout);
       return;
     }
     _session?.snapshotNow(isCheckout: isCheckout);
@@ -228,7 +250,15 @@ class Recorder {
 
 /// What a guest's session hands to its host.
 class _Guest implements GuestSink {
-  _Guest(this._tree, this._change, this.natives, this.plugin, this.failed);
+  _Guest(
+    this._tree,
+    this._change,
+    this.natives,
+    this.plugin,
+    this.failed,
+    this.before,
+    this._reading,
+  );
 
   final void Function(Node root, String toolkit) _tree;
   final void Function(Map<String, Object?> data) _change;
@@ -237,6 +267,20 @@ class _Guest implements GuestSink {
   final void Function(List<NativeView> views) natives;
   final void Function(String plugin, Object? payload) plugin;
   final void Function() failed;
+
+  /// Flutter's ID of the view that was read, the native views of the reading and what a meta
+  /// event would say of it, before anything of the reading is handed over. A host on the web
+  /// needs them for the hand-over itself.
+  final void Function(
+    int viewId,
+    List<NativeView> views,
+    Map<String, Object?> Function() meta,
+  )?
+  before;
+  final bool Function(Node old, Node now)? _reading;
+
+  @override
+  bool reading(Node old, Node now) => _reading?.call(old, now) ?? false;
 
   /// Set by the session: the toolkit of its last reading.
   String Function() toolkit = () => 'flutter';
@@ -531,6 +575,11 @@ class _Session with WidgetsBindingObserver {
         // The whole subtree at the start and when the host asks for it, and what changed
         // otherwise. The size of the window, the screen's name, the keyboard and the meta
         // event are the host's (feature spec 012, rule 24).
+        _guest.before?.call(
+          view.flutterView.viewId,
+          reading.natives,
+          () => _meta(view, name),
+        );
         if (!_pipeline.started || _snapshotDue) {
           _snapshotDue = false;
           _snapshotCheckout = false;

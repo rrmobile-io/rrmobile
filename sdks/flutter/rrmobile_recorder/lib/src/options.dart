@@ -155,6 +155,7 @@ class RecordOptions {
     this.inlineIconSize = 36,
     this.appVersion,
     this.appBuild,
+    this.webScripts = const WebScripts(),
   });
 
   final List<RecordPlugin> plugins;
@@ -202,6 +203,9 @@ class RecordOptions {
   /// The app's build number, for the meta event.
   final String? appBuild;
 
+  /// On the web: another version of rrweb or of the converter than the package's own.
+  final WebScripts webScripts;
+
   static const Object _unset = Object();
 
   /// These options with some properties changed. Pass null to clear a property that may be
@@ -226,6 +230,7 @@ class RecordOptions {
     int? inlineIconSize,
     Object? appVersion = _unset,
     Object? appBuild = _unset,
+    WebScripts? webScripts,
   }) {
     return RecordOptions(
       plugins: plugins ?? this.plugins,
@@ -263,6 +268,7 @@ class RecordOptions {
       appBuild: identical(appBuild, _unset)
           ? this.appBuild
           : appBuild as String?,
+      webScripts: webScripts ?? this.webScripts,
     );
   }
 }
@@ -277,6 +283,7 @@ class AttachOptions {
     this.maskInputFn,
     this.maskTextFn,
     this.transformImageUrlFn,
+    this.webScripts = const WebScripts(),
   });
 
   /// Record plugins whose `observer` runs in Dart. An `eventProcessor` is not called: the
@@ -286,6 +293,37 @@ class AttachOptions {
   final String Function(String text, ViewInfo view)? maskInputFn;
   final String Function(String text, ViewInfo view)? maskTextFn;
   final String? Function(String url, ViewInfo view)? transformImageUrlFn;
+
+  /// On the web: another version of the converter than the package's own.
+  final WebScripts webScripts;
+}
+
+/// One script the web needs, named by its address and its integrity hash, as the `scriptUrl`
+/// and `scriptIntegrity` of a web view are (`specs/feature-specs/016-flutter-on-the-web.md`,
+/// rule 39).
+@immutable
+class WebScript {
+  const WebScript({required this.url, required this.integrity});
+
+  final String url;
+
+  /// The script's hash, such as `sha384-…`. The browser loads nothing else from [url].
+  final String integrity;
+}
+
+/// The scripts a recording on the web needs that are not the package's own: rrweb's recorder
+/// and the converter. One that is left out comes from the page, where the app added it, or
+/// else from the copy the package ships.
+@immutable
+class WebScripts {
+  const WebScripts({this.rrweb, this.converter});
+
+  /// rrweb's recorder, as a script that sets `rrweb` or `rrwebRecord` on the page.
+  final WebScript? rrweb;
+
+  /// The converter, as a script that sets `rrmobileConverter` on the page: an object with the
+  /// converter's `Converter` and `rrwebIdOf`.
+  final WebScript? converter;
 }
 
 /// The options of a recorded web view, as `specs/api/web-views.md` defines them.

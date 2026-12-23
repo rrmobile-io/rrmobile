@@ -15,6 +15,11 @@
 (function (global) {
   'use strict'
 
+  // A page that lists the plugin loads this script itself, and the Dart recorder loads it where
+  // the page did not. The first copy stays: a second would be a second plugin, which the guest
+  // does not talk to.
+  if (typeof global.rrmobileFlutter === 'function' && global.rrmobileFlutter.guest) return
+
   var NAME = 'rrmobile/flutter@1'
   var VERSION = '0.1.0'
 
@@ -36,6 +41,8 @@
 
   var ELEMENT = 2
   var TEXT = 3
+  var INPUT = 5 // rrweb's incremental source for a changed input
+  var TEXT_HOST = 'flt-text-editing-host'
   var FRAME_STYLE = 'border:0;pointer-events:none;'
 
   var callback = null // rrweb's callback for this plugin: non-null while rrweb records
@@ -48,6 +55,8 @@
   var nextFrame = FIRST_FRAME
   var asking = false
   var refused = false // rule 62: an element of Flutter's own was recorded unblocked
+  var frames = 0 // the browser's frames since `place` was last asked, as far as it counted
+  var waitingFrame = false
   var unblocked = new Set()
 
   // What the plugin learned from rrweb's events (rules 45 and 55).
@@ -57,6 +66,9 @@
   var parentOf = new Map() // node ID -> parent's ID, for what is inside a scene
   var slots = new Map() // node ID of a <slot> in a scene -> its name
   var clips = new Map() // slot name -> { clip, scene }: the scene's child that shows the HTML view
+  var ownIds = new Map() // node ID of one of Flutter's own elements -> its tag
+  var insideOwn = new Map() // node ID of a node inside one of them -> that element's node ID
+  var ownFresh = new Set() // the own elements that the event being read added
 
   function tell(name, a, b) {
     var call = listener && listener[name]
@@ -100,14 +112,23 @@
     parentOf.clear()
     slots.clear()
     clips.clear()
+    ownIds.clear()
+    insideOwn.clear()
+    ownFresh.clear()
   }
 
-  function learn(node, parent, inScene, whole) {
+  function learn(node, parent, inScene, whole, owner) {
     if (!node) return
     var inside = inScene
+    if (owner) insideOwn.set(node.id, owner)
     if (node.type === ELEMENT) {
       var tag = node.tagName
       var attributes = node.attributes || {}
+      if (!owner && OWN.indexOf(tag) >= 0) {
+        ownIds.set(node.id, tag)
+        if (!whole) ownFresh.add(node.id)
+        owner = node.id
+      }
       if (attributes['data-rrmobile-view'] !== undefined) {
         var key = String(attributes['data-rrmobile-view'])
         baseFrames.set(key, node.id)
@@ -127,7 +148,20 @@
       }
     }
     var children = node.childNodes
-    if (children) for (var i = 0; i < children.length; i++) learn(children[i], node.id, inside, whole)
+    if (children) for (var i = 0; i < children.length; i++) learn(children[i], node.id, inside, whole, owner)
+  }
+
+  /**
+   * The one of Flutter's own elements that rrweb recorded a new node inside, in an event after
+   * the one that added the element, or 0. rrweb adds nothing inside an element it blocks, so such
+   * a node shows that it does not block this one (rule 62). What comes in the same event as the
+   * element does not count: where rrweb started before Flutter, the SDK's mark reaches a new
+   * element a moment after rrweb read it. Nor does a changed attribute of a node read in that
+   * moment, such as the size of a canvas: rrweb records that inside a blocked element too.
+   */
+  function openOwner(id) {
+    var owner = ownIds.has(id) ? id : insideOwn.get(id)
+    return owner !== undefined && !ownFresh.has(owner) ? owner : 0
   }
 
   /** Finds, for each slot, the child of the scene that holds it: Flutter's element for that HTML view. */
@@ -153,6 +187,10 @@
       frameKeys.delete(id)
     }
     if (scenes.has(id)) scenes.delete(id)
+    ownIds.delete(id)
+    insideOwn.forEach(function (owner, inner) {
+      if (owner === id || inner === id) insideOwn.delete(inner)
+    })
     if (!parentOf.has(id)) return
     var gone = new Set([id])
     var more = true
@@ -172,6 +210,7 @@
   }
 
   /** Reads one of rrweb's own events as it passes (rule 45). It changes nothing in it. */
+  // `starTyped`, which follows it for each event, does.
   function hear(event) {
     if (event.type === 2) {
       forgetPage()
@@ -202,10 +241,14 @@
       })
       forgetNode(id)
     }
+    ownFresh.clear()
     var adds = data.adds || []
     for (var a = 0; a < adds.length; a++) {
       var parent = adds[a].parentId
-      learn(adds[a].node, parent, scenes.has(parent) || parentOf.has(parent), false)
+      var open = openOwner(parent)
+      if (open) unblocked.add(ownIds.get(open))
+      var owner = ownIds.has(parent) ? parent : insideOwn.get(parent)
+      learn(adds[a].node, parent, scenes.has(parent) || parentOf.has(parent), false, owner)
     }
     if (removes.length || adds.length) resolveSlots()
     if (data.isAttachIframe && adds.length && frameKeys.has(adds[0].parentId)) {
@@ -215,6 +258,69 @@
       if (lowest) lowest.handed = false
     }
     ask()
+  }
+
+  // ---- what is typed into a Flutter field ---------------------------------------------------
+
+  /** Whether rrweb's node is Flutter's text host, or inside it: where what the user types is. */
+  function typedInto(id) {
+    var owner = ownIds.has(id) ? id : insideOwn.get(id)
+    return owner !== undefined && ownIds.get(owner) === TEXT_HOST
+  }
+
+  function stars(value) {
+    return new Array(String(value).length + 1).join('*')
+  }
+
+  function starNode(node, inside) {
+    if (!node) return
+    var within = inside
+    if (node.type === ELEMENT) {
+      if (node.tagName === TEXT_HOST) within = true
+      else if (within && node.attributes && typeof node.attributes.value === 'string') {
+        node.attributes.value = stars(node.attributes.value)
+      }
+    } else if (within && node.type === TEXT && typeof node.textContent === 'string') {
+      node.textContent = stars(node.textContent)
+    }
+    var children = node.childNodes
+    if (children) for (var i = 0; i < children.length; i++) starNode(children[i], within)
+  }
+
+  /**
+   * Puts a star for each character of whatever rrweb recorded of the text in Flutter's text
+   * host, in the event itself, before `emit` (rule 59). The mark that has rrweb do so reaches a
+   * new input a moment after an rrweb that started before Flutter has read it, with the text
+   * the field already holds. This is the one change the plugin makes to an event of rrweb's
+   * own, and it changes nothing on a page that blocks Flutter's elements: rrweb records nothing
+   * inside them there.
+   */
+  function starTyped(event) {
+    if (!event || !event.data) return
+    var data = event.data
+    if (event.type === 2) {
+      starNode(data.node, false)
+      return
+    }
+    if (event.type !== 3) return
+    if (data.source === INPUT) {
+      if (typedInto(data.id) && typeof data.text === 'string') data.text = stars(data.text)
+      return
+    }
+    if (data.source !== 0) return
+    var adds = data.adds || []
+    for (var a = 0; a < adds.length; a++) starNode(adds[a].node, typedInto(adds[a].parentId))
+    var attributes = data.attributes || []
+    for (var c = 0; c < attributes.length; c++) {
+      var changed = attributes[c].attributes
+      if (changed && typeof changed.value === 'string' && typedInto(attributes[c].id)) {
+        changed.value = stars(changed.value)
+      }
+    }
+    var texts = data.texts || []
+    for (var t = 0; t < texts.length; t++) {
+      if (typeof texts[t].value === 'string' && typedInto(texts[t].id)) texts[t].value = stars(texts[t].value)
+    }
   }
 
   // ---- asking the guest for what a replay is missing ---------------------------------------
@@ -442,9 +548,23 @@
     )
   }
 
+  // Flutter's own element of the view with Flutter's ID `key`, or of its only view.
+  function findView(key) {
+    var document = global.document
+    if (!document || typeof document.querySelector !== 'function') return null
+    var found = null
+    try {
+      found = document.querySelector('flutter-view[flt-view-id="' + String(key).replace(/[^0-9A-Za-z_-]/g, '') + '"]')
+    } catch (error) {
+      // A selector the page's document does not take.
+    }
+    return found || document.querySelector('flutter-view')
+  }
+
   function addView(key, element) {
     key = String(key)
     removeView(key)
+    if (!element) element = findView(key)
     var view = { element: element, frame: null, layers: new Map(), observer: null }
     views.set(key, view)
     var document = element && element.ownerDocument
@@ -503,6 +623,32 @@
     },
     addView: addView,
     removeView: removeView,
+
+    /**
+     * Loads a script that is not this package's: rrweb's recorder, or the converter. With
+     * `integrity` the browser runs nothing whose hash is another (rule 39). `done` is called with
+     * true once it ran, and with false when it was not loaded.
+     */
+    loadScript: function (url, integrity, done) {
+      var document = global.document
+      try {
+        var script = document.createElement('script')
+        script.src = String(url)
+        if (integrity) {
+          script.integrity = String(integrity)
+          script.crossOrigin = 'anonymous'
+        }
+        script.onload = function () {
+          done(true)
+        }
+        script.onerror = function () {
+          done(false)
+        }
+        ;(document.head || document.documentElement).appendChild(script)
+      } catch (error) {
+        done(false)
+      }
+    },
 
     /**
      * A hand-over of a whole layer of the view `key`. `json` holds `{ meta, node }`: the data of a
@@ -572,6 +718,40 @@
     },
 
     /**
+     * Where the HTML view of `slot` stands, for a layer that waits for its place (rule 58):
+     *   known    the plugin knows its place in the recording
+     *   coming   Flutter shows it where the plugin looks, and rrweb has yet to record that
+     *   hidden   the browser draws no frame of the page, so Flutter draws nothing
+     *   none     the browser draws, and Flutter does not show it
+     *   unknown  Flutter shows it somewhere the plugin does not look
+     */
+    place: function (slot) {
+      slot = String(slot)
+      if (clips.has(slot)) return 'known'
+      var document = global.document
+      if (!document || typeof document.querySelector !== 'function') return 'none'
+      try {
+        var content = document.querySelector('[slot="' + slot.replace(/[^0-9A-Za-z_-]/g, '') + '"]')
+        var assigned = content && content.assignedSlot
+        if (assigned) return typeof assigned.closest === 'function' && assigned.closest('flt-scene') ? 'coming' : 'unknown'
+      } catch (error) {
+        // A selector the page's document does not take.
+      }
+      // Flutter draws with the browser's frames. A page that is hidden, or a frame that is out
+      // of sight, gets none, whatever the page is told: so the frames are counted themselves.
+      var drawn = frames
+      frames = 0
+      if (!waitingFrame && typeof global.requestAnimationFrame === 'function') {
+        waitingFrame = true
+        global.requestAnimationFrame(function () {
+          waitingFrame = false
+          frames++
+        })
+      }
+      return drawn > 0 && document.visibilityState !== 'hidden' ? 'none' : 'hidden'
+    },
+
+    /**
      * An event beside the screen. With `convert`, `json` is an event in the wireframe format, such
      * as a screen change or an annotation, and the stream gains what the converter makes of it.
      * Without, it is rrweb's own event, such as a custom event or a Dart plugin's event.
@@ -586,11 +766,18 @@
         }
         var view = views.get(String(key))
         var layer = view && view.layers.get(0)
-        if (!layer || !layer.converter) return
+        var module = converter()
+        var own = layer && layer.converter ? layer.converter : module ? new module.Converter() : null
+        if (!own) return
         event.timestamp = Date.now()
-        var converted = layer.converter.convert(event)
+        var converted = own.convert(event)
         for (var i = 0; i < converted.length; i++) {
-          if (converted[i].type === 5 || converted[i].type === 6) put(converted[i].type, converted[i].data)
+          var type = converted[i].type
+          // A screen is handed over as a layer, never as a snapshot here. And the meta event is
+          // rrweb's (rule 21): rrweb's player starts from the last meta event before the time it
+          // is sent to, and expects a full snapshot of the page right after it.
+          if (type === 2 || type === 3 || type === 4) continue
+          put(type, converted[i].data)
         }
       } catch (error) {
         fail(error)
@@ -671,6 +858,11 @@
       }
       try {
         hear(event)
+      } catch (error) {
+        fail(error)
+      }
+      try {
+        starTyped(event)
       } catch (error) {
         fail(error)
       }

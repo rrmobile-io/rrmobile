@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -749,7 +750,9 @@ class _Context extends ClipContext implements PaintingContext {
       final Wireframe native =
           _wire(
               reader.ids.of(child),
-              web != null ? WireframeType.web : WireframeType.view,
+              // On the web a web view is a frame of the page, which rrweb records by its own
+              // rules (specs/feature-specs/016-flutter-on-the-web.md, rule 18).
+              web != null && !kIsWeb ? WireframeType.web : WireframeType.view,
               at,
               size,
             )

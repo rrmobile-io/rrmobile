@@ -1,13 +1,13 @@
 ---
 title: Flutter on the web
-description: On the web a Flutter app is recorded by rrweb, with the Flutter screens added by the Flutter SDK, so the page around the app, the HTML inside it and the mouse are in the same recording. Drafted, not built.
+description: On the web a Flutter app is recorded by rrweb, with the Flutter screens added by the Flutter SDK, so the page around the app, the HTML inside it and the mouse are in the same recording. Drafted, partly built.
 status: draft
 platforms: [flutter]
 ---
 
 # Flutter on the web
 
-A Flutter app on the web draws on a canvas, and to rrweb a canvas is an empty box. With this feature rrweb records the page, and the Flutter SDK adds what Flutter draws, so a replay shows the Flutter screens, the page around them and the mouse in one recording. It is drafted and not built: today the Flutter SDK records the web by itself, in Dart. Its rules are in its spec, `specs/feature-specs/016-flutter-on-the-web.md`.
+A Flutter app on the web draws on a canvas, and to rrweb a canvas is an empty box. With this feature rrweb records the page, and the Flutter SDK adds what Flutter draws, so a replay shows the Flutter screens, the page around them and the mouse in one recording. It is drafted and partly built. Joining a recording that the page started works. Starting one from Dart does not yet: `RRMobileUploader.start` still records the web by itself, in Dart. Its rules are in its spec, `specs/feature-specs/016-flutter-on-the-web.md`.
 
 ## How it works
 
@@ -47,7 +47,7 @@ RRMobile.attach();
 
 The `blockSelector` line keeps Flutter's hidden elements out of the page's recording. A page that has a selector of its own joins the two with a comma.
 
-The plugin is how the Flutter screens get into rrweb's recording. It changes none of rrweb's own events, and does nothing until the Flutter app attaches.
+The plugin is how the Flutter screens get into rrweb's recording. It leaves rrweb's own events as they are, with one exception: whatever rrweb recorded of the text in Flutter's hidden input becomes stars. It adds nothing until the Flutter app attaches.
 
 rrweb and the converter are two scripts. The package brings a copy of each, and loads it from the app's own files, so there is nothing to add. An app that wants another version names it in the options, by its address and its integrity hash. An app that has the scripts in its page already, in its HTML or in its own bundle, needs no option: the SDK uses those.
 
@@ -65,9 +65,9 @@ Texts and typed values of a Flutter screen are masked in Dart, before the conver
 
 Flutter keeps a hidden input in the page for typing, and, when accessibility is on, a copy of the screen's texts. The SDK keeps both out of rrweb's recording, from the moment the app starts, whether it records or not. Flutter's canvas is kept out too, so no picture of it is recorded even where the page turned that on in rrweb.
 
-The SDK does that with the mark rrweb blocks by default, so a page that kept rrweb's defaults has nothing to do. A page that changed rrweb's `blockClass` has to pass the SDK's selector in `blockSelector`, as the setup above shows. Without it, what the user types into a Flutter field is still not recorded: the SDK marks Flutter's hidden input as a password field for rrweb, so rrweb records a star for each character. But the copy of the screen's texts that Flutter keeps while accessibility is on is then recorded as it is. The plugin warns about the missing selector in the log, and the Flutter app does not join until it is set. A page that runs rrweb with another `blockClass` and without the plugin gets no warning.
+The SDK does that with the mark rrweb blocks by default, so a page that kept rrweb's defaults has nothing to do. A page that changed rrweb's `blockClass` has to pass the SDK's selector in `blockSelector`, as the setup above shows. Without it, what the user types into a Flutter field is still not recorded: the SDK marks Flutter's hidden input as a password field for rrweb, so rrweb records a star for each character, and the plugin puts stars over anything of it that rrweb read before that mark was on. But the copy of the screen's texts that Flutter keeps while accessibility is on is then recorded as it is. The plugin warns about the missing selector in the log, and the Flutter app does not join until it is set. A page that runs rrweb with another `blockClass` and without the plugin gets no warning. Where such a page started rrweb before the Flutter app, the text a field already holds is recorded when the field gets the focus.
 
-A page that turned rrweb's masking of passwords off has to pass the selector: nothing else keeps what is typed out of its recording.
+A page that turned rrweb's masking of passwords off has to pass the selector or list the plugin: nothing else keeps what is typed out of its recording.
 
 HTML inside a Flutter screen is recorded by rrweb, by rrweb's own options. `RRBlock`, `RRIgnore` and `RRMask` around it in Dart reach it; `RRUnmask` does not.
 
@@ -75,7 +75,10 @@ When Dart starts rrweb, the inputs of the page's own HTML are masked unless the 
 
 ## Limits
 
-- Not built yet. Until it is, a Flutter app on the web is recorded in Dart, and HTML inside a Flutter screen is a box labelled `native`.
+- Partly built. `RRMobile.attach()` joins a recording the page started. `RRMobileUploader.start` still records the web in Dart, and there HTML inside a Flutter screen is a box labelled `native`.
+- The package ships no copy of rrweb or of the converter yet. The page provides both, or the app names them in `webScripts`.
+- A screen's name is not in the recording yet. rrweb has no event for it, and what it becomes is not decided.
+- With `attach`, the Flutter screens are read with the default options and the functions given to `attach`.
 - `RRWebView` does nothing on the web: a web view there is a frame, which rrweb records by its own rules for frames.
 - A page that started rrweb itself sends its recording itself, and can only be joined when its rrweb call lists rrmobile's plugin.
 - `RRMobile.record` with a Dart `emit` still makes a recording in Dart, in rrmobile's own format, and not an rrweb recording.
