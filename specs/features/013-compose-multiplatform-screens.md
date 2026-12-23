@@ -1,0 +1,67 @@
+---
+title: Compose Multiplatform screens
+description: A screen built with Compose Multiplatform is replayed on iOS, the desktop and the web as it is on Android, with its text, its controls, its shapes and its drawings.
+status: draft
+platforms: [kmp]
+---
+
+# Compose Multiplatform screens
+
+An app built with Compose Multiplatform shows the same screens on Android, iOS, the desktop and the web. A replay shows them on every one of the four: the texts, the inputs, the controls, the backgrounds and shapes, the icons and what the app draws in code. Its rules are in its spec, `specs/feature-specs/013-compose-multiplatform-screens.md`.
+
+**This feature is planned, not built.**
+
+## How it works
+
+On Android, Compose Multiplatform is Jetpack Compose, and the Android SDK records it as it records any Compose screen.
+
+On iOS, the desktop and the web, Compose draws the whole screen itself, and nothing outside it can tell a button from a text. There the Kotlin Multiplatform SDK reads the screen from inside the app, the same way on all three:
+
+1. After Compose has drawn a frame, the SDK walks what Compose laid out, in the order it is drawn.
+2. It finds texts, inputs, controls and scrolling views by what Compose says about them for accessibility.
+3. It records each box with its background, border, shape and shadow, and what the app draws in code as shapes and lines.
+4. It masks what must be masked, compares the screen with the one before, and records only what changed.
+
+No picture of the screen is ever taken.
+
+## Set it up
+
+Add the SDK to the app and start a recording in the code of each target. On Android the call takes the `Application`:
+
+```kotlin
+// Android
+RRMobileUploader.start(application, UploaderOptions(serverUrl = url, publicApiKey = key))
+
+// iOS, the desktop and the web
+RRMobileUploader.start(UploaderOptions(serverUrl = url, publicApiKey = key))
+```
+
+Shared code names the screens and marks what is private:
+
+```kotlin
+RRMobile.setScreenName("Checkout")
+
+Text(cardNumber, Modifier.rrMask())
+Box(Modifier.rrBlock()) { AccountMap() }
+AsyncImage(photo.url, contentDescription = null, Modifier.rrImageUrl(photo.url))
+```
+
+## What a replay shows
+
+- The screen as the app drew it: texts with their fonts, sizes and colors, buttons and cards with their shapes, icons, and charts the app draws itself.
+- Dialogs, menus, sheets and tooltips, over the screen they opened on.
+- Taps and scrolls. On the desktop and the web, clicks of a mouse too.
+- The same replay for the same screen, whichever target it was recorded on.
+
+## Privacy
+
+What a user types is masked unless the app unmasks it. `rrMask()`, `rrUnmask()`, `rrBlock()` and `rrIgnore()` work on every target, and so do the selectors and keywords of the options, matched against a view's test tag. A blocked view is an empty box in the replay, and the SDK does not look inside it.
+
+## Limits
+
+- Content that Compose does not draw is an empty box on the desktop and the web: a Swing component, an HTML element laid over the app, a page in a frame.
+- On the desktop only the app's first window is recorded. A second window, the menu bar, the tray icon and a file dialog are not.
+- A picture from a file, such as a PNG, is replayed as an empty box unless the app gives its address with `rrImageUrl`.
+- A font the app brings itself is replayed in the device's default font.
+- A few details the Android SDK records are not read on the other targets yet, such as the exact letters of a text that was cut short.
+- A web app built with HTML is recorded with rrweb, not with this SDK.

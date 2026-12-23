@@ -58,7 +58,7 @@ specs/          source of truth, and the source of the docs site (VitePress)
   features/                 one page per feature, for developers
   feature-specs/            the rules and acceptance checks of each feature; internal
   conformance/              shared test scenarios
-sdks/           android/  ios/  flutter/  react-native/  and converter/ (wireframe format -> rrweb events)
+sdks/           android/  ios/  flutter/  react-native/  kmp/ (drafted, not built)  and converter/ (wireframe format -> rrweb events)
 apps/           example apps for testing the SDKs, one folder per platform or <platform>-<variant>, plus collector-service/ and website/
 .agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/security-review checks every commit, skills/rrweb-sync follows rrweb releases, skills/catalog-audit compares the Android app's catalog with its replay, skills/ios-catalog-audit compares every row of the iOS app's catalog with its replay, skills/react-native-catalog-audit compares every row of the React Native app's catalog with its replay on Android and iOS
 .githooks/      local git hooks that format Markdown and run the repo check: pre-commit, post-commit, pre-push

@@ -86,7 +86,7 @@ The fields of `rrmobile`:
 | Field             | Type   | Required | Meaning                                                                                                            |
 | ----------------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------ |
 | `version`         | number | yes      | The [format version](/format/versioning)                                                                           |
-| `platform`        | string | yes      | `android`, `ios`, `flutter` or `react-native`                                                                      |
+| `platform`        | string | yes      | `android`, `ios`, `flutter`, `react-native` or `kmp`                                                               |
 | `toolkit`         | string | yes      | The toolkit that was recorded, such as `compose`. A screen built with two has both, joined by `+`: `compose+views` |
 | `sdk`             | string | yes      | The version of the SDK that made the recording                                                                     |
 | `appVersion`      | string | yes      | The app's version, as its users see it                                                                             |

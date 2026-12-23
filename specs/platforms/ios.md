@@ -740,6 +740,14 @@ The meta event's [`fonts`](/format/events#fonts) names the font the device draws
 
 The `context` a [record plugin](/api/plugins#observer) receives is the `UIApplication`.
 
+### For the Kotlin Multiplatform SDK
+
+Planned with the [Kotlin Multiplatform SDK](/platforms/kmp), and not built. [Feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios) has the rules.
+
+1. Kotlin on iOS can call Objective-C and not Swift. The two products gain a face that Objective-C can see: starting and stopping the recorder and the uploader, the calls of a running recording, `recordWebView` and the entry for a guest, with options and events as dictionaries.
+2. The face is not part of the API for apps. It MAY change in any release, and each of its calls does what the Swift call of the same name does.
+3. An app with Compose Multiplatform screens adds this package itself. The Kotlin library does not hold it.
+
 ### Private structure and the App Store
 
 1. The SDK MUST NOT call a private function or a private selector, and MUST NOT link a private framework.

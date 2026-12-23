@@ -168,6 +168,20 @@ The Flutter SDK reads Flutter's own UI in Dart. On Android and iOS the native SD
 
 Drafted and partly built: on the web rrweb itself records a Flutter app, and every option that reaches it is rrweb's own ([feature spec 016](/feature-specs/016-flutter-on-the-web)). `RRMobile.attach` joins a page's rrweb recording there, and `RRMobileUploader.start` starts rrweb with the record options that mean the same for a page. One option is added for both, `webScripts`, which names rrweb's record build and the converter where the page does not provide them. This table changes when the rest is built.
 
+## In the Kotlin Multiplatform SDK
+
+The Kotlin Multiplatform SDK is drafted and not built ([Kotlin Multiplatform](/platforms/kmp)). On Android every row above holds as in the Android SDK, which records there. These differ on its other targets.
+
+| rrweb or rrmobile                                       | Status in Kotlin Multiplatform | Why                                                                                                                                                                                       |
+| ------------------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `record(options)`                                       | Adapted                        | Declared for each target and not in common code. On Android it takes the `Application` first. [Kotlin Multiplatform](/platforms/kmp#recording)                                            |
+| `maskInputFn`, `maskTextFn`, `transformImageUrlFn`, iOS | Adapted                        | Given in Kotlin, they are called for Compose screens only. Native screens use the functions given to the iOS SDK in Swift. [Kotlin Multiplatform](/platforms/kmp#ios)                     |
+| `eventProcessor`, iOS                                   | Later                          | The events are made by the iOS SDK, in Swift. A Kotlin plugin has an observer only there                                                                                                  |
+| `observer`                                              | Adapted                        | Receives the `Application` on Android and nothing on the other targets, which have no such object                                                                                         |
+| `sampling.touchMove`, desktop and web                   | Adapted                        | A mouse is recorded while a button is down. Whether it is recorded with no button down, as rrweb's `mousemove` is, is [open question 14](/open-questions#kotlin-multiplatform)            |
+| `recordWebView`                                         | Adapted                        | Declared for Android and iOS, with the web view of each. The desktop has no web view, and a page in a frame on the web is a placeholder. [Kotlin Multiplatform](/platforms/kmp#web-views) |
+| `inlineIconSize`                                        | Not applicable                 | The SDK's own reader records no pixels. The option holds for what the native SDKs read on Android and iOS                                                                                 |
+
 ## Added by rrmobile
 
 Things in the rrmobile API that rrweb does not have.
@@ -183,6 +197,9 @@ Things in the rrmobile API that rrweb does not have.
 | `RRIdentifier`, `appVersion`, `appBuild`, `domain`, `visitor`, Flutter | A Flutter widget has no identifier of its own, and Dart cannot ask the platform for the app's version, its ID or a place to keep a visitor without a plugin. [Flutter](/platforms/flutter#identifiers) |
 | `RRScreenObserver`, Flutter                                            | Names each screen by its route, in place of a call on every navigation. [Flutter](/platforms/flutter#screen-names)                                                                                     |
 | `attach()`, Flutter                                                    | Joins a recording that native code started: on Android and iOS the native SDK owns the recording, and cannot read what Flutter draws. [Flutter](/platforms/flutter#android-and-ios)                    |
+| `attach(options)`, Kotlin Multiplatform on iOS                         | Joins the Compose screens to a recording the app started in Swift. [Kotlin Multiplatform](/platforms/kmp#ios)                                                                                          |
+| `appVersion`, `appBuild`, Kotlin Multiplatform                         | The desktop and the web do not know an app's version. [Kotlin Multiplatform](/platforms/kmp#meta-event)                                                                                                |
+| The `os` field in meta events, Kotlin Multiplatform                    | One SDK runs on six systems. [Kotlin Multiplatform](/platforms/kmp#meta-event)                                                                                                                         |
 | `setScreenName(name)`                                                  | An app has screens, not page addresses. [Recorder](/api/recorder#screens)                                                                                                                              |
 | `recordWebView(webView, options)`                                      | On the web the recorder already runs in the page. In an app it has to be put in. [Web views](/api/web-views)                                                                                           |
 | The `rrm-unmask` class in a web page                                   | The unmask marker of [decision 0007](/architecture/decisions/0007-default-masking) in a web page. [Web views](/api/web-views#privacy-in-a-page)                                                        |
