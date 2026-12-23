@@ -74,6 +74,16 @@ RRMobile.record(options, WebOptions(blockClass = "private", maskTextSelector = "
 
 `WebOptions` has rrweb's options that are plain values: the classes and selectors for blocking, ignoring and masking, and the options for how the page is captured. An option that is a function, and rrweb's own plugins, are given in JavaScript, with the third way above.
 
+## Planned, not built yet
+
+A function in `WebOptions` that changes each event in Kotlin before it is delivered or sent, rrweb's own events and the Compose screen's alike. It gets rrweb's event and gives one back:
+
+```kotlin
+RRMobile.record(options, WebOptions(eventProcessor = { event -> scrub(event) })) { event, _ -> send(event.toJson()) }
+```
+
+It cannot drop an event, as in rrweb. A page that starts rrweb in JavaScript gives rrweb its function there.
+
 ## What a replay shows
 
 - The page, as rrweb records it, with the Compose screen where the canvas is.
@@ -93,7 +103,7 @@ The SDK never turns on rrweb's recording of canvases or of image data, and `WebO
 - Until the canvas has joined the recording, it is an empty box.
 - Start rrweb once: from Kotlin, or in the page's JavaScript, not both.
 - rrmobile's selectors and keywords name Compose views, and rrweb's name HTML elements. Neither reaches the other's part of the page.
-- A Kotlin function that changes events before they are delivered is not called on the web. A Kotlin plugin that adds events of its own works: they are rrweb plugin events under its name.
+- A Kotlin plugin's function that changes events before they are delivered is not called on the web. A Kotlin plugin that adds events of its own works: they are rrweb plugin events under its name.
 - `RRMobile.takeFullSnapshot()` works where `RRMobile.record` started rrweb. In a recording that the page's JavaScript or `RRMobileUploader.start` started, a full snapshot is asked for with rrweb's own call.
 - A page with more than one Compose canvas has each of them recorded, when each has an `RRMobileRoot`.
 - After a recording stops and a new one starts, call `setScreenName` again.

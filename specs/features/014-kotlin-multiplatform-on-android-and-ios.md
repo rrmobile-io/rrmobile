@@ -64,6 +64,16 @@ Hand the web view over in the code of the platform that made it, before it loads
 RRMobile.recordWebView(webView, WebViewOptions(allowedOrigins = setOf("https://help.example.com")))
 ```
 
+Planned, and not built yet: a wrapper that does this for a web view composable of any library, from shared code. It finds the web view itself, on Android and on iOS, and tells the app when the first page may load, so that page is recorded from its start.
+
+```kotlin
+RRWebView(WebViewOptions(allowedOrigins = setOf("https://help.example.com")), onReady = { state.load(helpUrl) }) {
+    HelpWebView(state)
+}
+```
+
+`recordWebView` stays for an app that has the web view at hand.
+
 ## What a replay shows
 
 - Compose screens and native screens in one recording, in the order the user saw them.

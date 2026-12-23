@@ -90,6 +90,35 @@ Compose Multiplatform draws its own screen on iOS, the desktop and the web, and 
 45. A control that draws itself holds what it draws as its children, so the replay shows the app's own mark and not a control of its own ([Android](/platforms/android#controls)). A `RangeSlider` is a view with its track and two `slider` wireframes, one for each thumb, as Compose says them for accessibility.
 46. A progress indicator keeps a still frame: it is read when it appears, once more a second later, and whenever its value or its size changes. In between, the last reading of it is recorded again, so an animation alone makes no UI change.
 
+### Screen names
+
+These rules are drafted and not built yet. The owner chose both helpers on 2026-12-23, beside `RRMobile.setScreenName`. They hold on every target, Android included: each ends in `setScreenName`, which on Android and iOS is the native SDK's.
+
+47. `RRScreenName(name)` is a composable of the artifact `compose`, in common code. A screen calls it in its own content. When it enters the composition, and each time `name` changes, the screen has that name, as with a call of `RRMobile.setScreenName(name)` ([Kotlin Multiplatform](/platforms/kmp#screen-names)). It works with any navigation library, and with none.
+48. When an `RRScreenName` leaves the composition, nothing happens: the name stays as it is, as with the React Native SDK's `useScreenName`. A screen that enters the composition again when the one over it closes, as a destination of Navigation Compose does, names itself again. A screen that stayed composed under a dialog, a sheet or another screen does not: the app calls `RRMobile.setScreenName` when it returns to it, or changes the `name` it passes.
+49. `RRMobile.setScreenName` still works. The name is whatever was set last, by the call or by a composable.
+50. `RRScreenName` draws nothing, adds no node to the layout, and needs no `RRMobileRoot` around it. With no recording active, the name it sets is the name the next recording starts with, where the target keeps a name between recordings.
+51. A second artifact, `io.rrmobile.kmp:navigation`, names screens from Navigation Compose, the multiplatform `org.jetbrains.androidx.navigation:navigation-compose`. `recorder`, `uploader` and `compose` MUST NOT depend on a navigation library.
+52. `RRScreenNames(navController, name)` is its composable, put beside the `NavHost`: while it is in the composition, each destination the controller goes to names the screen. `navController.recordScreenNames(name)` does the same outside a composition and returns a handle whose `stop()` ends it, as the React Native SDK's `recordScreenNames` returns a function that stops it.
+53. The default name is the destination's route as the app declared it, such as `product/{id}`, or the pattern Navigation makes for a route that is a class. It holds the names of a route's arguments and never their values. A destination with no route keeps the current name.
+54. `name` is a function from the back stack entry to a name. Returning `null` keeps the current name, which is how an app leaves a dialog or a sheet that is a destination unnamed. An app that builds a name from an entry's arguments puts those values in the recording itself.
+55. A destination inside a nested graph is named by its own route, not the graph's. The first name is set when the helper starts, from the controller's current destination, if it has one.
+56. Navigation 3 has no controller: its back stack is a list the app owns. An app on Navigation 3, or on another navigation library, uses `RRScreenName` in each screen.
+
+### Image addresses from Coil
+
+These rules are drafted and not built yet. The owner chose the module on 2026-12-23, beside the image URL marker.
+
+57. A third optional artifact, `io.rrmobile.kmp:coil`, reads the address of an image that Coil 3 shows, so that an app need not put `Modifier.rrImageUrl` on each. `compose` MUST NOT depend on an image library ([Privacy](/api/privacy#where-the-url-comes-from), rule 5): the module depends on `compose` and on Coil's `coil-compose-core`.
+58. The module reads where this SDK's reader reads: on iOS, the desktop and the web. On Android the Android SDK reads Compose, so there the module does nothing and the marker gives the address, until the Android SDK has a Coil module of its own.
+59. It reads the address of `AsyncImage`, of `SubcomposeAsyncImage`, and of a painter from `rememberAsyncImagePainter` that an `Image` or `Modifier.paint` shows. It reads it from what the image's modifier says about itself, the request or the painter with its request, and from the request's `data`, all through declarations Coil publishes. It uses no reflection, reads no private field, and names Coil as no friend module.
+60. Only `data` that is a string, or an address type of Coil's, and that starts with `http://` or `https://` and has a host is an address. With any other, such as a file, a resource, bytes or a model class of the app's, the image is read as without the module.
+61. An address the module found is recorded as one the marker gave (rule 42): it is the image's `src`, `transformImageUrlFn` is called for it, and a result that is nothing makes the wireframe a placeholder labelled `image`. Inside a blocked node nothing is read and the function is not called.
+62. When a node has both the marker and an address from the module, the marker wins ([Privacy](/api/privacy#where-the-url-comes-from), rule 3).
+63. Nothing starts by itself (the Kotlin Multiplatform page's rule 5 of [Rules](/platforms/kmp#rules)): an app calls `RRMobileCoil.install()` once, from common code, before or after a recording starts. A second call does nothing. Without the call the module reads nothing.
+64. `compose` gains one internal entry, behind the SDK's own opt-in, through which a module gives the reader a way to find an address in what a modifier says about itself. It is not part of the public API.
+65. A Coil release whose modifiers say something else gives no address: the image is recorded as without the module, nothing is reported for each image, and the recording goes on. Each release of the module names the Coil versions it was tested with; the first is 3.7.0.
+
 ## Format and API
 
 - The [wireframe format](/format/wireframes) is not changed. A placeholder MAY carry any short label; this spec uses `native`.
@@ -97,6 +126,7 @@ Compose Multiplatform draws its own screen on iOS, the desktop and the web, and 
 - The custom event `rrmobile-reader-limited` is this SDK's own (rule 7). Its payload is `{ "builtWith": "1.13.0" }`: the Compose Multiplatform release the SDK was built with. Compose does not tell common Kotlin which release an app runs, so the payload cannot name that one.
 - The events gain a **mouse move**, for a mouse that moves, with a button down or not. It is an incremental snapshot with `source` 1, rrweb's `MouseMove`, and the `positions` of a [touch move](/format/events#touch-move), without `pointerId`. Only an SDK on a platform with a mouse emits it. The converter passes it on as rrweb's mouse move, and turns a press and a release with `pointerType` 0 into rrweb's `MouseDown` and `MouseUp`, so that a replay shows a cursor and not a finger. The [events page](/format/events#mouse-move), the [rrweb mapping](/format/rrweb-mapping#taps) and the converter have all of this. The mouse move is part of format version 1, which can still change while the format pages are drafts ([Versioning](/format/versioning)).
 - [Kotlin Multiplatform](/platforms/kmp): the API, and what differs from Android.
+- `RRScreenName`, the artifact `navigation` with `RRScreenNames` and `recordScreenNames`, and the artifact `coil` with `RRMobileCoil.install()` are new. They add no event and no wireframe property: a name is a [screen change](/api/recorder#screens), and an address is an image's `src`.
 - [rrweb parity](/api/rrweb-parity#in-the-kotlin-multiplatform-sdk): what differs from the other SDKs.
 
 ## Errors and edge cases
@@ -105,6 +135,10 @@ Compose Multiplatform draws its own screen on iOS, the desktop and the web, and 
 - Drawing code that throws, or that cannot run in the reader's canvas: what it drew before that point is kept, and a node that drew nothing before it is a placeholder labelled `drawing` (rule 44).
 - A Compose release whose text fields keep their keyboard, or whose texts keep the size they were laid out at, another way than this SDK knows: the kind of an input falls back (rule 38) and a fitted text has the size its style says. It is asked once, and the reading goes on.
 - A link in a text: its address is never recorded (rule 39).
+- Two screens that both call `RRScreenName` and are in the composition at once, as during a transition: the one that entered last gives the name (rule 47).
+- `RRScreenName` in a screen that is composed and not shown, such as the next page of a pager: it names the screen all the same. An app calls it where the screen is shown, or passes the name only when it is.
+- An address in an image's request that carries a token: it is recorded in full unless `transformImageUrlFn` changes it, as with the marker ([Privacy](/api/privacy#image-urls)).
+- An image Coil shows from its cache with no network: its request still holds the address, and it is recorded.
 - Five failed readings in a row stop the recording on the desktop. On iOS and the web the guest leaves, and the host's recording goes on.
 - A Compose release the reader cannot fully read: rule 7. The recording goes on with boxes and no text, and says so.
 - A Compose release that keeps a dialog's layer another way than this SDK knows: the dialog is recorded without its scrim (rule 36).
@@ -143,6 +177,13 @@ Each check maps to a conformance scenario.
 - [ ] Given a `RangeSlider`, the recording holds two `slider` wireframes.
 - [ ] Given a progress indicator that only animates, no UI change is emitted for it after its second reading.
 - [ ] Given a text field that gains and then loses the focus, the SDK emits a focus and a blur with its ID.
+- [ ] Given a screen with `RRScreenName("Checkout")` that enters the composition, the SDK emits a screen change with the name `Checkout`.
+- [ ] Given a second screen with `RRScreenName("Payment")` over the first, which stays composed, and that then leaves, the names are `Checkout`, `Payment`, and no screen change follows.
+- [ ] Given a destination of Navigation Compose with `RRScreenName("Checkout")` that is left for another and returned to, the names are `Checkout`, the other's, `Checkout`.
+- [ ] Given `RRScreenNames(navController)` and a navigation to the route `product/{id}` with the argument 42, the screen's name is `product/{id}` and no event holds 42 because of it.
+- [ ] Given `RRMobileCoil.install()` and an `AsyncImage` of `https://example.com/a.png` with no marker, on the desktop, the image's `src` is that address; without the call it has no `src`.
+- [ ] Given the same image with `rrImageUrl("https://example.com/b.png")`, the `src` is the marker's.
+- [ ] Given an `AsyncImage` of a file, the image has no `src`.
 - [ ] Given a `SwingPanel` on the desktop, the recording holds a placeholder labelled `native` at its box.
 - [ ] Given a `DialogWindow` opened from the first window on the desktop, its wireframes come after the root's content, at the dialog's place on the screen.
 - [ ] Given a mouse that moves over the window with no button down, the SDK emits mouse moves with its positions, and none with `sampling.touchMove: false`.

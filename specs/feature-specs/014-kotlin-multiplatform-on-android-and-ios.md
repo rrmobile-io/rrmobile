@@ -80,7 +80,7 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 36. A node that shows a native view, with `UIKitView` or `UIKitViewController`, is a `view` at its box in the guest's subtree. The guest tells the host which native view it stands for, and the host reads that view by its own rules and emits its wireframes as children of the guest's `view`.
 37. Compose shows a native view through a hole in its own drawing, so nothing Compose draws behind the view is on the screen there. The guest MUST give that `view` the background color of what is behind the Compose view: the color of the Compose view itself, or of the nearest native view around it that has one. A native view with a clear background is then replayed over the color the screen showed.
 38. What Compose draws over a native view is recorded over it, by its place in the drawing order. `rrBlock()` around a native view makes it a placeholder labelled `blocked`, and the host is not told of it. `rrMask()` and `rrUnmask()` around it are handed over as the mask the host's reading of it starts with. `rrIgnore()` around it holds for every input inside it. A marker of the iOS SDK's that the native view itself carries holds too, by the host's rules.
-39. A screen that Compose does not draw, such as a SwiftUI screen or a presented view controller, is recorded by the host as in a native app, with its touches. A Compose view inside such a screen is a guest like any other. A web view is recorded when the app hands it to `recordWebView` in the code of its target ([Kotlin Multiplatform](/platforms/kmp#web-views)).
+39. A screen that Compose does not draw, such as a SwiftUI screen or a presented view controller, is recorded by the host as in a native app, with its touches. A Compose view inside such a screen is a guest like any other. A web view is recorded when the app hands it to `recordWebView` in the code of its target, or puts `RRWebView` around it (rules 57 to 69; [Kotlin Multiplatform](/platforms/kmp#web-views)).
 
 ### The meta event
 
@@ -114,11 +114,30 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 55. The event processors of Kotlin's plugins are handed to the host when Kotlin starts a recording, as one block of the face's `record` and of the uploader's `start`. The host calls it with every event of the recording, native content included, already masked, on its own queue, after the processors of its own plugins and before `emit` and before the uploader sends. The event crosses as a dictionary. The block answers with the event to go on with, or with nothing when no processor changed the event, which then does not cross back. A processor that fails is reported to `errorHandler` and skipped for that event. An app whose plugins have no processor hands over no block, and no event crosses for one.
 56. The scrim behind a dialog is read by the reader ([feature spec 013](/feature-specs/013-compose-multiplatform-screens), rule 36), and is one of the wireframes of the guest that shows the dialogs, under its dialog's own. On iOS Compose draws the scrim over the whole of the view that shows the dialogs, so there it has that view's size.
 
+### A wrapper for a web view in Compose
+
+These rules are drafted and not built yet. The owner chose the wrapper on 2026-12-23, beside `recordWebView`.
+
+57. `RRWebView(options, enabled, onReady) { content }` is a composable of the artifact `compose`, in common code. An app puts it around the composable that shows a web view, of any library, as an app puts the Flutter SDK's `RRWebView` around a web view widget. `options` is a `WebViewOptions`, the [options](/api/web-views#options) of `recordWebView`.
+58. On Android and iOS the SDK finds the first `WebView` or `WKWebView` among the native views that Compose shows inside the wrapper, a native view itself or the first web view inside one, and hands it to the native SDK's `recordWebView` with the options. From there on [feature spec 004](/feature-specs/004-web-views) and the native SDK's own rules hold, as for a web view the app handed over itself: the web view is a `web` wireframe in its place, and its pages are recorded with the app's allowed origins.
+59. The SDK looks when the wrapper enters the composition and each time what it holds is laid out again, with or without a recording, and with or without `RRMobileRoot` around it. It does not wait for a reading. A web view that Compose makes later, such as one a library creates after its first layout, is found then.
+60. A page that starts to load after the web view was handed over is recorded from its start. A page the web view had already loaded is recorded from the next page it loads ([feature spec 004](/feature-specs/004-web-views), rule 6).
+61. `onReady` is called once each time the wrapper enters the composition: when the native SDK has the web view. An app loads the first page in it, so that page is recorded from its start. It is called without waiting where there is nothing to wait for: on the desktop and the web, with `enabled = false`, and when no web view shows up inside the wrapper within two seconds, which is also reported to `errorHandler` once.
+62. When the wrapper leaves the composition, the recording of the web view's pages stops, as `stop()` of the handle does. When its options change, it stops and starts again with the new options. When the web view inside it is replaced by another, the first one stops and the new one is handed over.
+63. With `enabled = false` the wrapper hands nothing over and stops what it had handed over. The web view is then a placeholder labelled `web`.
+64. A web view inside a blocked node is not recorded, by the native SDK's own rule for a recorded web view inside a blocked view: this SDK's `rrBlock()` on Android is the Android SDK's marker, and on iOS the reader names no native view inside a blocked node to the host, and the host emits the events of a web view in a guest's view only once the guest named it. `rrMask()` and `rrUnmask()` around the wrapper do not reach the page, as around a web view in a native app ([Privacy in a page](/api/web-views#privacy-in-a-page)).
+65. Only the first web view inside a wrapper is handed over. An app with two web views puts a wrapper around each.
+66. An app MAY still call `RRMobile.recordWebView` itself. A call for a web view that a wrapper handed over replaces the wrapper's, by the [rule for a second call](/api/web-views#calls), and the wrapper then leaves that web view alone until its own options change.
+67. The wrapper changes nothing on screen: it adds no node that draws, and its content is measured and placed as without it.
+68. On the desktop and the web the wrapper shows its content and does nothing else. The desktop has no web view in Compose Multiplatform, and a frame on the web is rrweb's to record.
+69. The wrapper needs nothing new from the native SDKs: it uses their `recordWebView`, on iOS through the face (rule 12). The guest entry's own calls for a web view stay off the face (rule 52).
+
 ## Format and API
 
 - A placeholder MAY carry any short label ([Wireframes](/format/wireframes#placeholder)); this spec uses `compose`.
 - The [meta event](/format/events#meta) gains the platform `kmp`.
-- [Kotlin Multiplatform](/platforms/kmp): what a developer sees, `attach` and `recordWebView`.
+- [Kotlin Multiplatform](/platforms/kmp): what a developer sees, `attach`, `recordWebView` and `RRWebView`.
+- `RRWebView` is a new composable of `compose`. It adds no event and no wireframe type: a web view it finds is recorded as one the app handed over.
 - [rrweb parity](/api/rrweb-parity#in-the-kotlin-multiplatform-sdk): `attach` is rrmobile's own.
 - [iOS](/platforms/ios#for-the-kotlin-multiplatform-sdk): the Objective-C face.
 
@@ -134,6 +153,9 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 - What a guest hands over after it left, or after the recording stopped, is dropped.
 - With `sampling.input` set to `last`, a full snapshot taken while a text is typed into a Compose field holds the value the guest last handed over, since the host's copy has no newer one. The typed value follows when the field loses the focus.
 - A native view that the host cannot find stays an empty `view`.
+- A web view library that draws its page itself, with no `WebView` or `WKWebView` of the system's: the wrapper finds none, reports it once after two seconds, calls `onReady`, and the content is recorded as Compose shows it.
+- `RRWebView` with options the native SDK refuses, such as no allowed origin: the native SDK reports it and records nothing, by the [rules of the options](/api/web-views#options).
+- A wrapper in a Compose screen that is not on the screen yet, such as one in a pager's next page: it looks each time its content is laid out, and the two seconds start when it enters the composition.
 - A change in a Compose view and a change in a native view that happen in the same frame can reach the recording one reading apart.
 - On Android, an app that starts both this SDK's `record` and the Android SDK's: the second reports that a recording is already active, by the Android SDK's rule.
 
@@ -164,3 +186,8 @@ Each check maps to a conformance scenario.
 - [ ] Given the example app on iOS started from Kotlin, the backend receives one recording made by the iOS SDK, whose meta event says `platform: kmp` and `os: ios`, with the screen names, custom events and annotations of shared code, and a Kotlin `emit` receives each of its events.
 - [ ] Given a dialog opened from a Compose screen on iOS, the recording holds its wireframes in front of the screen's, and a tap on its button has the ID of the button's wireframe.
 - [ ] Given a tap on a `UIKitView` inside a Compose screen, the host emits the touch with the ID of the wireframe it read for the native view.
+- [ ] Given a web view composable inside `RRWebView` with an allowed origin, on Android and on iOS, the recording holds a `web` wireframe and `rrmobile/web@1` events with its ID, and the app called no `recordWebView`.
+- [ ] Given the same wrapper whose first page the app loads in `onReady`, the recording holds that page's full snapshot.
+- [ ] Given `RRWebView` inside a node with `rrBlock()`, the recording holds a placeholder labelled `blocked` and no `rrmobile/web@1` event.
+- [ ] Given `RRWebView` that leaves the composition, the recording holds a web page event with `left: true`.
+- [ ] Given `RRWebView` on the desktop or the web, or with `enabled = false`, `onReady` is called when the wrapper enters the composition.

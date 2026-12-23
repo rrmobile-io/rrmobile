@@ -56,16 +56,19 @@ This is how the [SDK API](/api/) looks in Kotlin Multiplatform. It is a draft. T
 
 ### Where a call is declared
 
-| Call                                                                                                     | Declared in                           |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `RRMobile.record`, `RRMobile.recordAsFlow`                                                               | Each target, with its own arguments   |
-| `RRMobileUploader.start`                                                                                 | Each target, with its own arguments   |
-| `RRMobile.recordWebView`                                                                                 | Android and iOS                       |
-| `RRMobile.attach`                                                                                        | iOS and the web                       |
-| `setScreenName`, `addCustomEvent`, `addAnnotation`, `takeFullSnapshot`                                   | Common code                           |
-| The uploader's `stop`, `getRecordingId`, `addMeta`, `addPageviewMeta`, `addCustomEvent`, `addAnnotation` | Common code                           |
-| `RecordOptions`, `UploaderOptions`, `Event`, `Annotation` and the other types                            | Common code                           |
-| The markers                                                                                              | Common code of the artifact `compose` |
+| Call                                                                                                     | Declared in                              |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `RRMobile.record`, `RRMobile.recordAsFlow`                                                               | Each target, with its own arguments      |
+| `RRMobileUploader.start`                                                                                 | Each target, with its own arguments      |
+| `RRMobile.recordWebView`                                                                                 | Android and iOS                          |
+| `RRMobile.attach`                                                                                        | iOS and the web                          |
+| `setScreenName`, `addCustomEvent`, `addAnnotation`, `takeFullSnapshot`                                   | Common code                              |
+| The uploader's `stop`, `getRecordingId`, `addMeta`, `addPageviewMeta`, `addCustomEvent`, `addAnnotation` | Common code                              |
+| `RecordOptions`, `UploaderOptions`, `Event`, `Annotation` and the other types                            | Common code                              |
+| The markers                                                                                              | Common code of the artifact `compose`    |
+| `RRScreenName`, `RRWebView`                                                                              | Common code of the artifact `compose`    |
+| `RRScreenNames`, `recordScreenNames`                                                                     | Common code of the artifact `navigation` |
+| `RRMobileCoil.install`                                                                                   | Common code of the artifact `coil`       |
 
 1. A call that is declared for a target does not exist in common code: shared code that tries to start a recording does not compile.
 2. The types are common, so an app MAY build its `RecordOptions` in shared code and hand them to the code of each target that starts the recording.
@@ -166,6 +169,7 @@ val detach = RRMobile.attach(options)
 11. Compose keeps the texts of the screen and what a user types as invisible HTML beside the canvas. The plugin, and every way to start from Kotlin, makes rrweb block that HTML, so that the recording holds the screen only as the reader read and masked it.
 12. Each Compose canvas of a page that has an `RRMobileRoot` on it joins, as a guest of its own, with node IDs of its own. Where a Compose release does not let the SDK tell which canvas a root composable draws on, the first Compose canvas of the page joins, and no other.
 13. A Kotlin plugin's `observer` runs while an rrweb with the SDK's plugin records, in each way of starting, and what it reports is a plugin event of rrweb's under its name. A Kotlin `eventProcessor` is not called on the web, and is reported to `errorHandler` once: the events are rrweb's own objects, and a page gives rrweb an `eventProcessor` in JavaScript.
+14. `WebOptions.eventProcessor` changes an event in Kotlin before `emit` receives it and before rrweb's browser client sends it: it takes an `RRWebEvent` and returns one, for rrweb's own events and the canvas's, with `record` and with `start`. A Kotlin plugin's `eventProcessor` is not called on the web. It is drafted and not built yet ([feature spec 015](/feature-specs/015-compose-multiplatform-on-the-web), rules 66 to 72).
 
 ### Shared logic under a native UI
 
@@ -288,6 +292,16 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 2. Until the app sets a name: on Android and iOS it is the native SDK's own name for the screen, and on the desktop it is the title of the window. On the web rrweb records the page's address itself.
 3. A change of name is a [screen change](/api/recorder#screens).
 4. A name set before the first reading is the name the recording starts with.
+5. `RRScreenName(name)`, a composable of `compose`, names the screen from inside its content: when it enters the composition and each time `name` changes. When it leaves, the name stays as it is, as with the React Native SDK's `useScreenName`: a screen that is composed again when the one over it closes names itself again, and one that stayed composed under it does not. It works with any navigation library. It is drafted and not built yet ([feature spec 013](/feature-specs/013-compose-multiplatform-screens), rules 47 to 50).
+6. The optional artifact `navigation` names screens from Navigation Compose: `RRScreenNames(navController)` beside the `NavHost`, or `navController.recordScreenNames()`, which returns a handle to stop it. The name is the destination's route as the app declared it, such as `product/{id}`, never with the values of its arguments, and a `name` function MAY give another or keep the current one. It is drafted and not built yet (rules 51 to 56 there).
+
+```kotlin
+// In a screen, with any navigation library
+RRScreenName("Checkout")
+
+// With Navigation Compose, once, beside the NavHost
+RRScreenNames(navController)
+```
 
 ### Window size
 
@@ -378,7 +392,7 @@ AsyncImage(product.imageUrl, contentDescription = null, Modifier.rrImageUrl(prod
 ```
 
 1. `Modifier.rrImageUrl(url)` is the image URL marker, in common code. It works with any image library.
-2. A module that reads the address from an image library by itself, as the Android SDK's module for Coil does, is not part of v1 ([To be decided](#to-be-decided)).
+2. The optional artifact `coil` reads the address of an image Coil 3 shows by itself, on iOS, the desktop and the web, once the app called `RRMobileCoil.install()`. The marker wins where both give an address, and on Android the marker gives it. It is drafted and not built yet ([feature spec 013](/feature-specs/013-compose-multiplatform-screens), rules 57 to 65).
 3. On Android it is the Android SDK's marker of the same name.
 4. On the other targets the reader records a node with the marker as an image with that address, and calls `transformImageUrlFn` for it ([Privacy](/api/privacy#image-urls)). Only an address that starts with `http://` or `https://` counts. With any other address the node is read as if it had no marker.
 
@@ -420,6 +434,14 @@ RRMobile.recordWebView(wkWebView, WebViewOptions(allowedOrigins = setOf("https:/
 3. A web view that was not handed over is a placeholder labelled `web`.
 4. The desktop has no web view in Compose Multiplatform. On the web a page inside an `<iframe>` is rrweb's to record, by its rules for frames.
 5. `recordWebView` returns a `WebViewHandle`, a common type, whose `stop()` ends the recording of that web view.
+6. `RRWebView(options, enabled, onReady) { content }`, a composable of `compose` in common code, does the call for the app: it finds the first `WebView` or `WKWebView` among the native views Compose shows inside it and hands it to the native SDK, so a web view of a library that keeps the native view to itself is recorded too. `onReady` says when the first page may load, so that it is recorded from its start. On the desktop and the web it shows its content and does nothing else. It is drafted and not built yet ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios), rules 57 to 69).
+
+```kotlin
+// Common code, around a web view composable of any library
+RRWebView(WebViewOptions(allowedOrigins = setOf("https://help.example.com")), onReady = { state.load(helpUrl) }) {
+    HelpWebView(state)
+}
+```
 
 ### Meta event
 
@@ -467,6 +489,8 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 
 The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rrmobile.kmp.compose`.
 
+Two optional artifacts are drafted and not built yet: `io.rrmobile.kmp:navigation`, which names screens from Navigation Compose and brings `recorder` and Navigation Compose, and `io.rrmobile.kmp:coil`, which reads image addresses from Coil 3 and brings `compose` and Coil's `coil-compose-core`. Their packages are `io.rrmobile.kmp.navigation` and `io.rrmobile.kmp.coil`. `recorder`, `uploader` and `compose` depend on neither library.
+
 1. The artifacts are Kotlin Multiplatform libraries, published to Maven Central. They share one version, and a release is tagged `kmp-v<version>`. Nothing is published yet.
 2. An app with Compose screens adds `compose`, and `uploader` when it uses the uploader. An app that shares only logic adds `recorder`, and `uploader` when it uses it, and gets no Compose.
 3. On Android each artifact depends on the Android artifact of the table, at the version the release pins. An app adds no Android artifact itself.
@@ -479,12 +503,12 @@ The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rr
 
 ## Decided, not built yet
 
-The owner chose these on 2026-12-23. Each gets its rules in a feature spec before it is built.
+The owner chose these on 2026-12-23. Their rules are drafted, and none is built.
 
-- **A wrapper for web views.** A composable around a web view composable of any library, as the Flutter SDK's `RRWebView`: the SDK finds the native web view inside it and records its pages, on Android and iOS. `RRMobile.recordWebView` stays.
-- **Screen names.** A composable in the artifact `compose` that names the screen while it is shown, for any navigation library, and a separate artifact for Navigation Compose that names each screen from its route, as the React Native SDK names them from React Navigation. `RRMobile.setScreenName` stays.
-- **A Coil module.** A separate artifact that reads an image's address from Coil by itself on iOS, the desktop and the web. `Modifier.rrImageUrl` stays, and wins where both give an address.
-- **Changing events on the web.** `WebOptions` gains an `eventProcessor` that takes and returns rrweb's event, typed, for `RRMobile.record` and `RRMobileUploader.start`. A Kotlin plugin's `eventProcessor` stays uncalled on the web.
+- **A wrapper for web views**, `RRWebView`: [Web views](#web-views), rule 6.
+- **Screen names**, `RRScreenName` and the artifact `navigation`: [Screen names](#screen-names), rules 5 and 6.
+- **A Coil module**, the artifact `coil`: [Image URLs](#image-urls), rule 2.
+- **Changing events on the web**, `WebOptions.eventProcessor`: [Web](#web), rule 14.
 
 ## To be decided
 
