@@ -747,6 +747,8 @@ Planned with the [Kotlin Multiplatform SDK](/platforms/kmp), and not built. [Fea
 1. Kotlin on iOS can call Objective-C and not Swift. The two products gain a face that Objective-C can see: starting and stopping the recorder and the uploader, the calls of a running recording, `recordWebView` and the entry for a guest, with options and events as dictionaries.
 2. The face is not part of the API for apps. It MAY change in any release, and each of its calls does what the Swift call of the same name does.
 3. An app with Compose Multiplatform screens adds this package itself. The Kotlin library does not hold it.
+4. The face is part of the two products, and not a product of its own: such an app adds the package as any app does. Its classes have fixed names for Objective-C, and the Kotlin library finds them by those names when it runs.
+5. The face over the API for apps comes first. The entry for a guest is added to the face when this SDK has that entry.
 
 ### Private structure and the App Store
 

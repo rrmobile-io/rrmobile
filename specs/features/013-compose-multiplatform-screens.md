@@ -9,7 +9,7 @@ platforms: [kmp]
 
 An app built with Compose Multiplatform shows the same screens on Android, iOS, the desktop and the web. A replay shows them on every one of the four: the texts, the inputs, the controls, the backgrounds and shapes, the icons and what the app draws in code. Its rules are in its spec, `specs/feature-specs/013-compose-multiplatform-screens.md`.
 
-**This feature is planned, not built.**
+**This feature is built on the desktop and the web, and not published yet. On iOS it is planned.**
 
 ## How it works
 

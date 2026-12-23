@@ -9,7 +9,7 @@ platforms: [android, ios, kmp]
 
 A Kotlin Multiplatform app on a phone is rarely only shared code. It can show a Compose screen, then a SwiftUI one, a map inside a Compose screen, and a web view. A replay shows all of it as one recording, in order. Its rules are in its spec, `specs/feature-specs/014-kotlin-multiplatform-on-android-and-ios.md`.
 
-**This feature is planned, not built.**
+**This feature is built on Android and not published yet. On iOS it is planned, in two steps: starting the recording from Kotlin and the calls of shared code first, Compose screens after.**
 
 ## How it works
 
@@ -35,13 +35,15 @@ fun startRecording() {
 }
 ```
 
-On iOS, add the rrmobile Swift package to the app in Xcode as well. The Kotlin library works with it and does not bring it.
+On iOS, add the rrmobile Swift package to the app in Xcode as well. The Kotlin library works with it and does not bring it. An app without the package still builds and runs: the SDK reports that it found no iOS SDK, and records nothing.
 
 An iOS app that already starts the iOS SDK in Swift joins its Compose screens from Kotlin instead:
 
 ```kotlin
 val detach = RRMobile.attach()
 ```
+
+Nothing joins by itself. The options of such a recording are the ones given in Swift, for Compose screens too; `attach` takes only what has to be Kotlin code, such as a function that masks text.
 
 ### An app that shares only logic
 
@@ -71,7 +73,7 @@ RRMobile.recordWebView(webView, WebViewOptions(allowedOrigins = setOf("https://h
 
 The markers of the Kotlin Multiplatform SDK work on Compose screens on both platforms. Around a native view they hold for the whole view: a blocked one is an empty box. Inside native screens the markers of the Android and iOS SDKs hold. Nothing a Compose screen shows leaves Kotlin unmasked on iOS.
 
-A function given in Kotlin to mask text or to change an image address is used for Compose screens. On iOS, native screens use the functions given in Swift.
+A function given in Kotlin to mask text or to change an image address is used for Compose screens. On iOS, native screens use the functions given in Swift. In a recording started from Kotlin, native screens on iOS have no such function and follow the other options: to give them one, start the iOS SDK in Swift and call `attach` in Kotlin.
 
 ## Limits
 

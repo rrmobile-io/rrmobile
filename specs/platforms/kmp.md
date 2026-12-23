@@ -121,13 +121,14 @@ val detach = RRMobile.attach(AttachOptions(maskTextFn = { text, _ -> "*".repeat(
 
 1. The iOS SDK owns the recording: it makes every event, keeps the clock, calls `emit` and sends. This SDK is its guest. It reads the Compose screens, masks what it read, compares it with its last reading and hands the iOS SDK what changed.
 2. `record` and `RRMobileUploader.start` in Kotlin start the iOS SDK's recorder or uploader with the same options, and join.
-3. An app that started the iOS SDK in Swift joins from Kotlin with `RRMobile.attach()`. `attach` returns a `StopHandle` that leaves the recording. It MAY be called before the recording starts, and joins it when it does.
-4. `AttachOptions` holds the options that are Kotlin functions: `maskTextFn`, `maskInputFn`, `transformImageUrlFn`, `plugins` and `errorHandler`. Every other option is the recording's own, set in Swift.
+3. An app that started the iOS SDK in Swift joins from Kotlin with `RRMobile.attach()`, and nothing joins by itself: until then a Compose screen is the placeholder of rule 5. `attach` returns a `StopHandle` that leaves the recording. It MAY be called before the recording starts, and joins it when it does.
+4. `AttachOptions` holds the options that are Kotlin code: `maskTextFn`, `maskInputFn`, `transformImageUrlFn`, `plugins` and `errorHandler`. Every other option is the recording's own, set in Swift, and holds for the Compose screens too. That differs from the web, where `attach` takes every option, since the canvas has no others.
 5. A Compose screen that has not joined is a placeholder labelled `compose`, where the iOS SDK can tell that the view is Compose's.
-6. The functions given in Kotlin are called for what this SDK reads, a Compose screen, and never for native content. Functions given to the iOS SDK in Swift are called for native content, and never for a Compose screen.
+6. The functions given in Kotlin are called for what this SDK reads, a Compose screen, and never for native content. Functions given to the iOS SDK in Swift are called for native content, and never for a Compose screen. In a recording that Kotlin started, native content therefore has no function and follows the options that are data. That differs from Android, where the Android SDK calls the Kotlin functions for everything.
 7. A plugin's `observer` runs in Kotlin, and what it reports is handed to the iOS SDK, which emits the plugin event. A Kotlin `eventProcessor` is not called on iOS in v1: the events are made in Swift. One is reported to `errorHandler` once.
 8. Where a section below says that the SDK emits an event, on iOS it hands over what the event would hold, and the iOS SDK emits it. The lifecycle, the keyboard, the size of the window, checkouts and the meta event are the iOS SDK's there, by the [iOS page](/platforms/ios).
-9. The app adds the rrmobile Swift package itself, in Xcode. The Kotlin library does not hold the iOS SDK ([Name and package](#name-and-package)).
+9. The app adds the rrmobile Swift package itself, in Xcode. The Kotlin library does not hold the iOS SDK ([Name and package](#name-and-package)). It finds the iOS SDK when a call first needs it. In an app without the package, `record`, `RRMobileUploader.start` and `attach` report that to `errorHandler` and start nothing, every other call does nothing, and the app builds and runs.
+10. iOS is built in two steps. The first starts and stops the iOS SDK from Kotlin, hands `emit` its events and has the common calls and `recordWebView`, which is all an app that shares only logic needs. A recording Kotlin starts says `platform: ios` then, a Compose screen is not read, and `attach` reports that. The Compose screens join in the second step, once the iOS SDK has its entry for a guest ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios), rules 50 to 54).
 
 ### Desktop
 
@@ -473,7 +474,6 @@ The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rr
 ## To be decided
 
 - What the reader does in an app with a newer Compose than the SDK was built with, and whether the published library links on iOS and the web ([open question 11](/open-questions#kotlin-multiplatform)).
-- Whether `attach` stays on iOS, now that the composable around the app's content is always there.
 - The lowest Kotlin and Compose Multiplatform a release supports ([open question 12](/open-questions#kotlin-multiplatform)).
 - Whether a dependency on rrweb that the page provides, a peer dependency, can be declared for the web target, or whether a range is all Kotlin's Gradle plugin offers there.
 - What one reading and its conversion cost on the web, which has one thread, and what handing a reading's changes to the iOS SDK costs on a device. Neither is measured yet.
