@@ -1,5 +1,8 @@
 package io.rrmobile.kmp.internal
 
+import android.os.Looper
+import io.rrmobile.android.guest.GuestHost
+import io.rrmobile.android.guest.RRMobileGuestApi
 import io.rrmobile.kmp.Annotation
 import io.rrmobile.kmp.Event
 import io.rrmobile.kmp.InputKind
@@ -39,13 +42,31 @@ public object Native {
     public fun webView(options: WebViewOptions): NativeWebViewOptions =
         NativeWebViewOptions(options.allowedOrigins, options.scriptUrl, options.scriptIntegrity, options.keepDataUrls)
 
+    /** The meta event's `platform` of a recording that a call of this SDK started (feature spec 014, rule 40). */
+    public const val PLATFORM: String = "kmp"
+
     /**
-     * The options for the Android SDK. `appVersion` and `appBuild` are left out: the Android SDK
-     * reads them from the app's package, and cannot be told another value yet.
+     * Runs [start], in which this SDK starts a recording of the Android SDK's: its meta event then
+     * says `kmp` and `os: android`, and `appVersion` and `appBuild` given in Kotlin win over the
+     * app's package (feature spec 014, rules 46 and 47). The Android SDK reads this on the main
+     * thread, where a recording starts. On another thread [start] runs as it is, and the Android
+     * SDK reports the wrong thread itself.
      */
-    public fun options(options: RecordOptions): NativeRecordOptions = NativeRecordOptions(
+    @OptIn(RRMobileGuestApi::class)
+    public fun <T> starting(options: RecordOptions, start: () -> T): T =
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            GuestHost.starting(PLATFORM, options.appVersion, options.appBuild, start)
+        } else {
+            start()
+        }
+
+    /**
+     * The options for the Android SDK. `appVersion` and `appBuild` are not among them: they are
+     * said when the recording starts ([starting]).
+     */
+    public fun options(options: RecordOptions, errorHandler: ((Throwable) -> Unit)? = options.errorHandler): NativeRecordOptions = NativeRecordOptions(
         plugins = options.plugins.map(::plugin),
-        errorHandler = options.errorHandler,
+        errorHandler = errorHandler,
         checkoutEveryNth = options.checkoutEveryNth,
         checkoutEveryNms = options.checkoutEveryNms,
         maskAllInputs = options.maskAllInputs,

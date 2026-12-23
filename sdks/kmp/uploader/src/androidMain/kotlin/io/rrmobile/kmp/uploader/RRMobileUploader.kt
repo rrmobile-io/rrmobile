@@ -16,9 +16,10 @@ public actual object RRMobileUploader {
     /**
      * Starts the Android SDK's recorder and starts sending its events. Call it on the main
      * thread, in the `Application`. `domain` is not handed over: on Android it is the app's ID.
+     * The recording says `platform: kmp` and `os: android` (feature spec 014, rules 40 and 46).
      */
     public fun start(application: Application, options: UploaderOptions) {
-        NativeUploader.start(application, native(options))
+        Native.starting(options.record) { NativeUploader.start(application, native(options)) }
     }
 
     public actual fun stop(resetRecordingId: Boolean) {

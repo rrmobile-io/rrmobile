@@ -94,10 +94,10 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 44. Such an app has no guest and needs no `attach`.
 45. An app MAY have both: native screens started and recorded natively, and Compose screens that join.
 
-### Until this SDK uses the Android SDK's guest entry
+### Who started the recording, on Android
 
-46. The Android SDK has an entry for a guest, through which a caller names the `platform` of the recording it starts ([Android](/platforms/android#a-guest)). This SDK does not use it yet. Until it does, it does not name the `platform` (rule 7): a recording it starts on Android says `platform: android`, and has no `os`.
-47. Until then `appVersion` and `appBuild` given in Kotlin are not used on Android. The meta event holds what the Android SDK reads from the app's package.
+46. The Android SDK has an entry for a guest, through which a caller names the `platform` of the recording it starts ([Android](/platforms/android#a-guest)). Each call of this SDK that starts a recording on Android goes through it: `record`, `recordAsFlow` and the uploader's `start`. The recording then says `platform: kmp` and `os: android` (rule 40). This SDK joins no guest on Android: the Android SDK reads Compose itself.
+47. `appVersion` and `appBuild` given in Kotlin go the same way, and win over what the Android SDK reads from the app's package (rule 42). An app that gives none gets the package's. The Android SDK takes these on the main thread, where a recording starts. A call from another thread starts nothing, and the Android SDK reports it. `recordAsFlow` is this SDK's own flow over the Android SDK's `record`, because that SDK's flow starts its recording where this SDK cannot name itself. It behaves as that flow does: collecting starts the recording, cancelling stops it, no event is dropped, and it fails when a recording is already active.
 
 ### An iOS app without the iOS SDK
 

@@ -160,7 +160,7 @@ handle.stop()
 
 ### A guest
 
-The entry another recorder uses to put its own UI into a recording of this SDK's. The Flutter SDK is the one that uses it ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios)).
+The entry another recorder uses to put its own UI into a recording of this SDK's. The Flutter SDK uses it ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios)). The Kotlin Multiplatform SDK uses one part of it, `starting`, to say that it started a recording, and joins no guest ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios)).
 
 1. The entry is the package `io.rrmobile.android.guest`. It is not part of the public API: every name in it carries `@RRMobileGuestApi`, which a caller MUST opt in to, and it MAY change in any release.
 2. `GuestHost.join(listener)` returns a `Guest`. A guest joins on the main thread, with or without a recording, and stays joined across recordings until `leave()`.

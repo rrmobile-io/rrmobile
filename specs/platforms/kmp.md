@@ -107,7 +107,7 @@ stop()
 3. A marker of this SDK's is the Android SDK's modifier of the same name ([Markers](#markers)).
 4. An app MAY start the Android SDK itself, with `io.rrmobile.android.RRMobile`. The common calls reach that recording too.
 5. An event that reaches `emit` is this SDK's `Event`, with the `data` the Android SDK made.
-6. For now a recording that this SDK starts on Android says `platform: android`, as one that the app starts with the Android SDK itself, has no `os`, and takes the app's version and build from the app's package ([Meta event](#meta-event)). The Android SDK cannot be told yet which SDK started it ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios)).
+6. A recording that this SDK starts on Android says `platform: kmp` and `os: android`, and takes `appVersion` and `appBuild` from the options when the app gives them ([Meta event](#meta-event)). This SDK tells the Android SDK so when it starts the recording, on the main thread. A recording that the app starts with the Android SDK itself says `android` ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios)).
 
 ### iOS
 
@@ -234,7 +234,7 @@ The options have the types of the [Android page](/platforms/android#options-in-k
 2. A pattern or a selector is a `Regex` of Kotlin's. Each target runs it with the engine Kotlin has there, and the engines differ a little. On iOS a pattern is also handed to the iOS SDK for native content, as its text, and compiled there with `NSRegularExpression`. On iOS a pattern that one of the two engines does not take cannot say what is safe to record: there it matches everything, so a mask pattern masks every text and a selector takes everything that has an identifier, and it is reported to `errorHandler` and written to the log.
 3. `RecordOptions.emitExecutor` is Android's own option and is not in the common class. An Android app that needs it starts the Android SDK itself.
 4. `inlineIconSize` holds for native content on Android and iOS, where the native SDKs record a [small one-color picture](/features/005-small-one-color-pictures) with its pixels. This SDK's reader records no pixels.
-5. `appVersion` and `appBuild` are options of this SDK's own, for the [meta event](#meta-event) on the desktop, where the system does not know them.
+5. `appVersion` and `appBuild` are options of this SDK's own, for the [meta event](#meta-event). The desktop does not know them, and on Android and iOS an app MAY say another value than the system's.
 6. On the web a selector, a keyword and a pattern hold for the canvas. rrweb's own selectors are CSS and name HTML elements. How a page gives them for its HTML is [to be decided](#to-be-decided).
 
 ### Events as a Flow
@@ -423,7 +423,7 @@ In the [meta event](/format/events#meta), on Android, iOS and the desktop. On th
 
 | Field             | Value                                                                                                                                                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `platform`        | `kmp` when a call of this SDK started the recording. `android` or `ios` when the app's native code started the native SDK itself. On Android it is `android` in both cases for now ([Android](#android), rule 6)               |
+| `platform`        | `kmp` when a call of this SDK started the recording. `android` or `ios` when the app's native code started the native SDK itself.                                                                                              |
 | `toolkit`         | `compose` for a Compose screen. On a screen that also has native views, the native SDK's toolkit comes first, joined by `+`: `swiftui+compose`. On Android it is the Android SDK's own value                                   |
 | `os`              | This SDK's own field: `android`, `ios`, `macos`, `windows` or `linux`. Not written on Android yet                                                                                                                              |
 | `appVersion`      | What the app gives in `RecordOptions.appVersion`. When it gives none: the app's version on Android and iOS, from the native SDK; on the desktop the version of a packaged app, where the JVM says it; otherwise the empty text |

@@ -18,6 +18,7 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
 
 - **Android**, as a thin layer over the Android SDK, which does the recording there (feature spec 014, rules 1 to 7):
   - `RRMobile.record(application, options, emit)`, `RRMobile.recordAsFlow(application, options)` and `RRMobileUploader.start(application, options)` start the Android SDK with the same options, the functions and the plugins in them included;
+  - a recording they start says `platform: kmp` and `os: android`, with `appVersion` and `appBuild` from the options when the app gives them: the SDK tells the Android SDK who starts it, through that SDK's entry for a guest (feature spec 014, rules 46 and 47);
   - the shared calls of the recorder and of the uploader are the Android SDK's, and reach a recording that the app started with the Android SDK itself too;
   - `RRMobile.recordWebView(webView, WebViewOptions(...))` is the Android SDK's;
   - the markers `rrBlock`, `rrIgnore`, `rrMask`, `rrUnmask` and `rrImageUrl` are the Android SDK's modifiers, and `RRMobileRoot` does nothing: the SDK's own reader does not run on Android;
@@ -60,7 +61,7 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
 ## What was checked
 
 - 24 tests of the Android target, run on the development machine with no device. 15 are the recorder's common tests. The other 9 are of the layer over the Android SDK: every option, function, plugin, annotation and web view option that is handed to the Android SDK arrives as it was given, the defaults are the Android SDK's, and an event keeps the data the Android SDK made.
-- The example app on an Android 10 emulator, started with `RRMobileUploader.start(application, options)`: the collector service received one recording made by the Android SDK and replayed it. It held the screens by the names shared code set, taps, typing, scrolls, a text masked by `rrMask`, images with the address `rrImageUrl` gave, a custom event, a timeline marker and a full snapshot asked for from shared code. Pause, resume, stop and a new start from shared code did what the Android uploader does.
+- The example app on an Android 10 emulator, started with `RRMobileUploader.start(application, options)`: the collector service received one recording made by the Android SDK and replayed it. It held the screens by the names shared code set, taps, typing, scrolls, a text masked by `rrMask`, images with the address `rrImageUrl` gave, a custom event, a timeline marker and a full snapshot asked for from shared code. Pause, resume, stop and a new start from shared code did what the Android uploader does. Its meta event said `platform: kmp`, `os: android` and `toolkit: compose`.
 - The example app in a Chromium browser, on 2026-12-23, in each of the three ways to start:
   - with `RRMobileUploader.start`, the collector service received one rrweb recording from rrweb's browser client, numbered without a gap, and replayed the Compose screens at the place of the canvas: the home screen, the shop's login and the SDK section. It held the screen names shared code set, a custom event, a timeline marker, and a text masked by `rrMask` as stars. Pause and resume carried on under the same recording ID, and the canvas was added again after the new start;
   - an email and a password typed into Compose text fields were in Compose's own HTML in clear, and in no event of the recording;
@@ -104,7 +105,6 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
   - not checked: Firefox and Safari, a production build, a canvas that does not fill the page, a page that scrolls, an HTML element over the canvas, scrolling and dialogs inside the canvas, rrweb's checkouts by time or count, the browser client starting rrweb anew after the page was frozen, a tab opened in the background, `WebOptions` beyond its defaults, `recordAsFlow`, and what a reading and its conversion cost.
 - **The uploader's own code** is common Kotlin with Ktor, in the source set `ktorMain`, and only the desktop uses it. On Android and iOS the native SDK's uploader sends.
 - **On Android:**
-  - a recording says `platform: android` and has no `os`, and `appVersion` and `appBuild` given in Kotlin are not used: the Android SDK cannot be told yet which SDK started it (feature spec 014, rules 46 and 47);
   - `UploaderOptions.domain` is not used: the Android SDK gives the app's ID;
   - the Android SDK is pinned at 0.2.0, which is not published yet: Maven Central has 0.1.0. In this repo Gradle builds it from `sdks/android`, and the Android target cannot be released before that version is;
   - not checked: Android 17, a real device, a release build shrunk by R8, `recordWebView`, `recordAsFlow` and a plugin in a running app, and an app that starts the Android SDK itself and uses the shared calls.
