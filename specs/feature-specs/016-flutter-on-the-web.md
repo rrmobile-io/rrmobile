@@ -13,7 +13,7 @@ The rules of [Flutter on the web](/features/016-flutter-on-the-web), whose page 
 
 A Flutter app on the web is a page with a canvas that Flutter draws on. rrweb records a page, and records such a canvas as one empty element: what Flutter draws is pixels to it. Today the Flutter SDK makes the whole recording in Dart there, in the wireframe format, so the page around the canvas, the HTML inside a Flutter screen and the mouse are missing, and a page that already runs rrweb would be recorded twice. The project owner chose that rrweb is the recorder on the web, and that the Flutter SDK's work is to put the right events into its recording ([decision 0037](/architecture/decisions/0037-rrweb-records-a-flutter-app-on-the-web)).
 
-Nothing of it is built. Until it is, the web is recorded as [feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 51, says. Three [open questions](/open-questions#flutter-on-the-web) come before the build.
+Nothing of it is built; a prototype with the example app showed that a recording made this way plays in rrweb's player. Until it is built, the web is recorded as [feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 51, says. Three [open questions](/open-questions#flutter-on-the-web) come before the build.
 
 ## Behavior
 
@@ -24,9 +24,9 @@ Nothing of it is built. Until it is, the web is recorded as [feature spec 012](/
 3. The guest MUST mask before anything else is done with a reading: no unmasked text, value or image address reaches the converter or rrweb ([Privacy](/api/privacy)).
 4. The [converter](/format/rrweb-mapping) turns what the guest hands over into rrweb events, in the browser. The SDK MUST NOT hold a second way to make rrweb events from wireframes: the converter is the only one.
 5. The converted events go into rrweb's stream, so that a replay shows what Flutter drew where the Flutter view is on the page, at its size.
-6. The node IDs of the converted content MUST NOT meet rrweb's own node IDs, and MUST stay the same for a wireframe for as long as its wireframe ID does.
+6. The node IDs of the converted content MUST NOT meet rrweb's own node IDs. Between two hand-overs of the whole subtree a wireframe keeps its node ID for as long as it keeps its wireframe ID. Each hand-over of the whole subtree MUST use node IDs that the recording has not used before: rrweb's player keeps the node it already has under an ID, with its old children.
 7. A recording made this way is an rrweb recording. A player plays it with no converter, and it holds no event in the wireframe format.
-8. The guest hands over its whole subtree again when rrweb takes a full snapshot, and when the Flutter view comes back to the page after it was taken out.
+8. The guest hands over its whole subtree again when rrweb takes a full snapshot, and when the Flutter view comes back to the page after it was taken out. It answers from the subtree it already holds, and does not wait for the next frame: until it has answered, a replay shows nothing where Flutter is.
 
 ### Flutter's own elements
 
@@ -95,7 +95,7 @@ Nothing of it is built. Until it is, the web is recorded as [feature spec 012](/
 - [Flutter](/platforms/flutter#android-and-ios): `RRMobileUploader.start` and `attach` on the web, and the option that names the scripts, when this is built.
 - [Uploader](/api/uploader): on Flutter's web the events it sends are rrweb's.
 - [rrweb parity](/api/rrweb-parity#in-the-flutter-sdk): on the web every option that reaches rrweb is rrweb's own.
-- The converter gains a way to be given wireframe events one at a time and to answer with rrweb events for a place inside another recording, with node IDs the caller keeps apart. Its spec says how when this is built.
+- Whether the converter gains a new output is part of the first open question. A prototype put the converter's document, as it is made today, into a frame of the page's recording, and moved only its node IDs.
 
 ## Errors and edge cases
 

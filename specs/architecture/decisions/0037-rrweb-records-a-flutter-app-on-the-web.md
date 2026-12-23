@@ -34,7 +34,7 @@ It is the same question that Android and iOS raised, where the project owner cho
 
 - A Flutter app in a page has one recorder and one stream of events, with the page, the HTML and the mouse in it.
 - The converter runs in the browser, on the thread that draws. What that costs is not measured.
-- The converter has to make events for a place inside another recording, with node IDs of its own range. How they enter rrweb's stream is an [open question](/open-questions#flutter-on-the-web), and blocks the build.
+- The converted events need node IDs of a range of their own, new at each hand-over of the whole screen. A prototype with the example app showed three ways for them to enter rrweb's stream, each played by rrweb's player as it is, with the screen in a frame under Flutter's view. Which of them is built is an [open question](/open-questions#flutter-on-the-web), and blocks the build.
 - A backend that receives recordings from the Flutter uploader gets rrweb events from the web and wireframe events from the other platforms, and has to tell them apart.
 - The `rrmobile_recorder` package ships two JavaScript files that are not its own, and a release of it names their versions.
 - What Flutter draws over HTML and under it has to end up on both sides of that HTML in a replay. That is not solved.
