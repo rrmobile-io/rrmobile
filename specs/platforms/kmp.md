@@ -22,7 +22,7 @@ order: 5
 | Example app   | `apps/kmp`                                                                                                                   |
 | Artifacts     | `io.rrmobile.kmp:recorder`, `io.rrmobile.kmp:uploader` and `io.rrmobile.kmp:compose` ([Name and package](#name-and-package)) |
 
-**Nothing of this SDK is built.** This page is the draft the build starts from. A prototype read Compose on iOS, the desktop and the web with one reader in common Kotlin. It needs declarations that Compose keeps internal, and how the SDK reaches them is [open question 11](/open-questions#kotlin-multiplatform).
+**Nothing of this SDK is built.** This page is the draft the build starts from. A prototype read Compose on iOS, the desktop and the web with one reader in common Kotlin. It needs declarations that Compose keeps internal, so a Compose release can break it. What the SDK does with a Compose it was not built with is [open question 11](/open-questions#kotlin-multiplatform).
 
 A Kotlin Multiplatform app shares Kotlin code between its targets. Some share the UI as well, with Compose Multiplatform; others share only logic and keep a native UI. The SDK serves both ([decision 0033](/architecture/decisions/0033-the-kotlin-multiplatform-sdk)). Where a recorder exists already, it owns the recording: the Android SDK, the iOS SDK, and rrweb on the web. On the desktop there is none, and this SDK does everything in Kotlin.
 
@@ -246,7 +246,7 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 [Feature spec 013](/feature-specs/013-compose-multiplatform-screens) has the rules.
 
 1. The reader walks Compose's own tree of laid-out nodes, in the order they are drawn, as the Android SDK does.
-2. It reads with no reflection. Compose's public declarations give the nodes, their modifiers and what a modifier says about itself. The order nodes are drawn in, what a node says for accessibility, a gradient's colors, a graphics layer set in a block and a vector picture's paths are in declarations Compose keeps internal. A prototype read them on the three targets; how the SDK reaches them is [open question 11](/open-questions#kotlin-multiplatform).
+2. It reads with no reflection. Compose's public declarations give the nodes, their modifiers and what a modifier says about itself. The order nodes are drawn in, what a node says for accessibility, a gradient's colors, a graphics layer set in a block and a vector picture's paths are in declarations Compose keeps internal. The SDK's own build names Compose's modules as friend modules to use them, and an app adds nothing for it. A prototype read them so on the three targets.
 3. A text, an input, a control and a scrolling view are found by what Compose says about a node for accessibility, as on Android.
 4. What a node draws in code is recorded as a [drawing made in code](/features/003-drawings-made-in-code): the reader runs the drawing code into a canvas of its own that writes down each call and draws nothing.
 5. The app puts one composable of the SDK's around its content, such as `RRMobileRoot { App() }`. It changes nothing on screen. The reader finds the tree through it, and through it the dialogs and popups opened under it, which Compose keeps as trees of their own. Compose's public declarations give no other way to either. On Android it does nothing: the Android SDK reads.
@@ -436,7 +436,7 @@ The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rr
 
 ## To be decided
 
-- How the SDK reaches what Compose keeps internal, and what it does in an app with a newer Compose ([open question 11](/open-questions#kotlin-multiplatform)).
+- What the reader does in an app with a newer Compose than the SDK was built with, and whether the published library links on iOS and the web ([open question 11](/open-questions#kotlin-multiplatform)).
 - Whether `attach` stays on iOS, now that the composable around the app's content is always there.
 - The minimum Kotlin and Compose Multiplatform, and whether the SDK is also built for Kotlin/JS and for the iOS simulator of an Intel Mac ([open question 12](/open-questions#kotlin-multiplatform)).
 - Which of the options are handed to rrweb for the page when Kotlin starts it, name by name, and how a page gives rrweb's own options for its HTML, such as its CSS selectors, now that only Kotlin starts rrweb there.
