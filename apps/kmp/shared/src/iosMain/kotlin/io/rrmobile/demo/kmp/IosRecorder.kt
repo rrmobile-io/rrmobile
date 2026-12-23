@@ -2,8 +2,11 @@ package io.rrmobile.demo.kmp
 
 import io.rrmobile.demo.kmp.sdk.PlatformRecorder
 import io.rrmobile.demo.kmp.sdk.Recording
+import io.rrmobile.kmp.AttachOptions
 import io.rrmobile.kmp.Event
+import io.rrmobile.kmp.RRMobile
 import io.rrmobile.kmp.RecordOptions
+import io.rrmobile.kmp.StopHandle
 import io.rrmobile.kmp.uploader.RRMobileUploader
 import io.rrmobile.kmp.uploader.UploaderOptions
 import platform.Foundation.NSUserDefaults
@@ -13,8 +16,8 @@ import platform.Foundation.NSUserDefaults
  * when the app starts.
  *
  * With no [startInSwift], Kotlin starts the SDK's uploader, which starts the iOS SDK's. With one,
- * the shell's Swift code starts the iOS SDK itself, as an app that shares only logic does, and the
- * shared code only reaches that recording.
+ * the shell's Swift code starts the iOS SDK itself, as an app that shares only logic does: the
+ * shared code reaches that recording, and attaches its Compose screens to it.
  */
 fun startRecording(startInSwift: (() -> Unit)?) {
     Recording.recorder = IosRecorder(startInSwift)
@@ -41,6 +44,9 @@ private class IosRecorder(private val startInSwift: (() -> Unit)?) : PlatformRec
 
     override fun start(): String? {
         if (startInSwift != null) {
+            // The shell's Swift code starts the recording, so the Compose screens are attached to it
+            // by hand. A recording that Kotlin starts has them without this call.
+            if (attached == null) attached = RRMobile.attach(AttachOptions(errorHandler = ::report))
             startInSwift()
         } else {
             // Must be called on the main thread: the shell calls this when the app starts, and the
@@ -50,13 +56,19 @@ private class IosRecorder(private val startInSwift: (() -> Unit)?) : PlatformRec
                     serverUrl = serverUrl,
                     publicApiKey = PUBLIC_API_KEY,
                     meta = mapOf("app" to "kmp-ios"),
-                    record = RecordOptions(errorHandler = { error -> println("rrmobile-kmp: ${error.message}") }),
+                    record = RecordOptions(errorHandler = ::report),
                     emit = ::emitted,
                 ),
             )
         }
         // Empty when the app was built without the rrmobile Swift package: nothing started.
         return RRMobileUploader.getRecordingId().ifEmpty { null }
+    }
+
+    private var attached: StopHandle? = null
+
+    private fun report(error: Throwable) {
+        println("rrmobile-kmp: ${error.message}")
     }
 
     override fun stop(reset: Boolean) {

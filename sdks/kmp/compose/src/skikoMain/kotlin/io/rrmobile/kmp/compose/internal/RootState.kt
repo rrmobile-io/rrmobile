@@ -32,7 +32,10 @@ internal expect fun watchPointers(state: RootState, host: ReaderHost): () -> Uni
 /** What one root composable keeps: where its tree is, and the loop that reads it while a recording wants readings. */
 internal class RootState(given: MutableSet<CompositionData>?) {
     val roots = Roots(given)
-    private val reader = Reader(roots)
+    private val reader = Reader(roots, idSource())
+
+    /** What the platform shows this root composable in, where the target needs it. */
+    var platformView: Any? = null
     private var anchor: Modifier.Node? = null
 
     /** `null` until the first reading finds out whether Compose's internal declarations can be used. */
@@ -66,7 +69,7 @@ internal class RootState(given: MutableSet<CompositionData>?) {
 
     /** Reads while a recording wants readings. Runs on the thread that runs Compose, for as long as the root is on screen. */
     suspend fun run() {
-        RecorderBridge.host.collectLatest { host ->
+        readerHosts(this).collectLatest { host ->
             if (host != null) coroutineScope { readFor(host) }
         }
     }
@@ -83,21 +86,35 @@ internal class RootState(given: MutableSet<CompositionData>?) {
         try {
             changed.trySend(Unit)
             var lastRead = TimeSource.Monotonic.markNow()
-            var first = true
+            // True when the next reading does not wait for `sampling.mutation`: the first one, and the
+            // ones that follow a reading that could not be handed over when the recording began.
+            var soon = true
             var settled: Pair<Double, Double>? = null
+            var unsized = 0
             for (signal in changed) {
                 // After the frame that shows the change, and at most once per `sampling.mutation`.
                 withFrameNanos { }
                 val since = lastRead.elapsedNow().inWholeMilliseconds
-                delay(if (first) 1 else (interval - since).coerceAtLeast(1))
-                first = false
+                delay(if (soon) 1 else (interval - since).coerceAtLeast(1))
+                soon = false
                 lastRead = TimeSource.Monotonic.markNow()
                 val reading = read(host, privacy) ?: continue
+                val size = reading.root.width to reading.root.height
+                if (size.first <= 0.0 || size.second <= 0.0) {
+                    // The screen has no size yet: Compose has not laid it out. There is nothing to
+                    // record, and it is read again with each frame, for a while, in case nothing else changes.
+                    if (unsized++ < UNSIZED_READINGS) {
+                        soon = true
+                        changed.trySend(Unit)
+                    }
+                    continue
+                }
+                unsized = 0
                 // A window that is opening or being resized changes its size many times a second,
                 // and every new size is a full snapshot. A reading is handed over once the size
                 // has been the same for two readings in a row.
-                val size = reading.root.width to reading.root.height
-                if (size != settled) {
+                if (SIZE_STARTS_A_SNAPSHOT && size != settled) {
+                    soon = settled == null
                     settled = size
                     changed.trySend(Unit)
                     continue
@@ -128,5 +145,10 @@ internal class RootState(given: MutableSet<CompositionData>?) {
             host.onReaderError(error)
             null
         }
+    }
+
+    private companion object {
+        /** How many readings in a row may find a screen with no size before the reader waits for a change. */
+        const val UNSIZED_READINGS = 60
     }
 }

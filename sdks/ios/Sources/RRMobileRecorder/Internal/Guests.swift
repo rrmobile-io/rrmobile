@@ -26,10 +26,10 @@ final class Guests: @unchecked Sendable {
     private var count = 0
     private var recording: Recorder.Session?
     // Main thread only.
-    private var warned = false
+    private var warned: Set<String> = []
     private var noGuestSince: CFTimeInterval?
-    private var warnedHidden = false
-    private var flutter: [ObjectIdentifier: Bool] = [:]
+    private var warnedHidden: Set<String> = []
+    private var toolkits: [ObjectIdentifier: String] = [:]
 
     /// For the next recording, when a guest's code starts it. Main thread.
     var next: Description?
@@ -42,12 +42,12 @@ final class Guests: @unchecked Sendable {
 
     // MARK: The guest's calls
 
-    func join(_ listener: GuestListener) -> Guest {
+    func join(_ listener: GuestListener, traits: GuestTraits = GuestTraits()) -> Guest {
         // Main thread, as the warning is.
         noGuestSince = nil
         return locked {
             count += 1
-            let guest = Guest(idBase: count * Guests.idRange, listener: listener)
+            let guest = Guest(idBase: count * Guests.idRange, listener: listener, traits: traits)
             joined.append(guest)
             return guest
         }
@@ -263,26 +263,32 @@ final class Guests: @unchecked Sendable {
         }
     }
 
-    /// True while there is a guest at all: a reading with none looks for no Flutter view.
+    /// True while there is a guest at all.
     var isEmpty: Bool { locked { joined.isEmpty } }
 
-    /// True for a view that shows Flutter. One with no guest is a placeholder (rule 10): nothing inside
-    /// it says what Flutter drew.
-    func isFlutter(_ view: UIView) -> Bool {
+    /// The classes by which the host knows a view that a guest's toolkit draws in, and the toolkit's
+    /// name. Flutter's is `FlutterView`. Compose Multiplatform's is `CMPContainerView`, the class its
+    /// own Objective-C code gives the view that holds a Compose screen, and the one that holds its
+    /// dialogs and popups.
+    private static let toolkitClasses = ["FlutterView": "flutter", "CMPContainerView": "compose"]
+
+    /// The name of the guest's toolkit that draws in `view`, or nil for any other view. A view of such
+    /// a toolkit with no guest is a placeholder (rule 10): nothing inside it says what the toolkit drew.
+    func toolkit(of view: UIView) -> String? {
         let kind: AnyClass = type(of: view)
         let key = ObjectIdentifier(kind)
-        if let known = flutter[key] { return known }
+        if let known = toolkits[key] { return known.isEmpty ? nil : known }
         var current: AnyClass? = kind
-        var found = false
+        var found = ""
         while let known = current, known != UIView.self {
-            if NSStringFromClass(known) == "FlutterView" {
-                found = true
+            if let name = Guests.toolkitClasses[NSStringFromClass(known)] {
+                found = name
                 break
             }
             current = known.superclass()
         }
-        flutter[key] = found
-        return found
+        toolkits[key] = found
+        return found.isEmpty ? nil : found
     }
 
     /// What the reading found out about a guest's view: where it is, and whether it is hidden.
@@ -299,30 +305,39 @@ final class Guests: @unchecked Sendable {
             guard !joined.isEmpty else { return false }
             var current = touched
             while let view = current {
-                if joined.contains(where: { $0.view === view && !$0.hidden }) { return true }
+                // A guest that leaves its touches to the host owns none (specs/platforms/ios.md, A guest, rule 22).
+                if joined.contains(where: { $0.view === view && !$0.hidden && !$0.traits.hostRecordsTouches }) { return true }
                 current = view.superview
             }
             return false
         }
     }
 
-    /// One warning, when a Flutter view has been recorded with no guest for five seconds (rule 10). A
-    /// recording that native code starts sees the view before Dart has attached.
-    func warnNoGuest() {
-        guard !warned else { return }
+    /// One warning for each toolkit, when a view of it has been recorded with no guest for five seconds
+    /// (rule 10). A recording that native code starts sees the view before the guest's code has attached.
+    func warnNoGuest(_ toolkit: String) {
+        guard !warned.contains(toolkit) else { return }
         let now = CACurrentMediaTime()
         let since = noGuestSince ?? now
         noGuestSince = since
         guard now - since >= Guests.noGuest else { return }
-        warned = true
-        Guests.log.warning("A Flutter view is recorded as a placeholder: call RRMobile.attach() in Dart to record what it shows.")
+        warned.insert(toolkit)
+        if toolkit == "compose" {
+            Guests.log.warning("A Compose view is recorded as a placeholder: call RRMobile.attach() in Kotlin, and put RRMobileRoot around the screen, to record what it shows.")
+        } else {
+            Guests.log.warning("A Flutter view is recorded as a placeholder: call RRMobile.attach() in Dart to record what it shows.")
+        }
     }
 
-    /// One warning, the first time a guest's view is hidden by a mask or an ignore of this SDK's.
-    func warnHidden() {
-        guard !warnedHidden else { return }
-        warnedHidden = true
-        Guests.log.warning("A Flutter view under a mask or an ignore marker of the iOS SDK is recorded as a placeholder: put the markers in Dart.")
+    /// One warning for each toolkit, the first time a guest's view is hidden by a mask or an ignore of
+    /// this SDK's.
+    func warnHidden(_ toolkit: String) {
+        guard warnedHidden.insert(toolkit).inserted else { return }
+        if toolkit == "compose" {
+            Guests.log.warning("A Compose view under a mask or an ignore marker of the iOS SDK is recorded as a placeholder: put the markers in Compose.")
+        } else {
+            Guests.log.warning("A Flutter view under a mask or an ignore marker of the iOS SDK is recorded as a placeholder: put the markers in Dart.")
+        }
     }
 
     /// True while the host waits for a guest that is on the screen and has handed over no subtree yet

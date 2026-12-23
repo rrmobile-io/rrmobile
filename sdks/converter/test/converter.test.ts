@@ -159,6 +159,18 @@ describe('full snapshot', () => {
 
 // ---------------------------------------------------------- wireframes -----
 
+describe('IDs', () => {
+  it('numbers its own nodes clear of the wireframes of a guest, which start at 1,000,000,000', () => {
+    const base = 1_000_000_000
+    const texts: Wireframe[] = []
+    for (let index = 0; index < 40; index++) {
+      texts.push({ id: base + index, type: 'text', x: 0, y: index * 20, width: 100, height: 20, text: `Line ${index}` })
+    }
+    const ids = allIds(documentOf([meta(), snapshot(texts)]))
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
 describe('wireframe types', () => {
   const one = (wireframe: Wireframe) => element(documentOf([meta(), snapshot([wireframe])]), wireframe.id)
   const box = { x: 0, y: 0, width: 100, height: 40 }

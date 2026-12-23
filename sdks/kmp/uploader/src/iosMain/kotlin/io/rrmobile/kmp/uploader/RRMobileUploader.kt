@@ -2,9 +2,12 @@ package io.rrmobile.kmp.uploader
 
 import io.rrmobile.kmp.Annotation
 import io.rrmobile.kmp.RRMobile
+import io.rrmobile.kmp.RRMobileInternalApi
+import io.rrmobile.kmp.internal.IosAttach
 import io.rrmobile.kmp.internal.IosSdk
 import io.rrmobile.kmp.uploader.face.RRMobileUploaderFaceProtocol
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlin.concurrent.AtomicReference
 
 /**
  * The uploader on iOS: the iOS SDK's uploader. Every call here is a call of its own, and the iOS
@@ -12,11 +15,14 @@ import kotlinx.cinterop.ExperimentalForeignApi
  * "Uploader"). In an app without the rrmobile Swift package, `start` reports that and starts
  * nothing, and every other call does nothing (feature spec 014, rules 48 and 49).
  */
-@OptIn(ExperimentalForeignApi::class)
+@OptIn(ExperimentalForeignApi::class, RRMobileInternalApi::class)
 public actual object RRMobileUploader {
     private val uploaderFace: RRMobileUploaderFaceProtocol? by lazy {
         IosSdk.make("RRMobileUploaderFaceImpl") as? RRMobileUploaderFaceProtocol
     }
+
+    /** What ends the Compose screens' part in the recording that `start` began. */
+    private val attached = AtomicReference<(() -> Unit)?>(null)
 
     /** The face for a call that starts nothing: null when the app has no iOS SDK this SDK works with. */
     private val face: RRMobileUploaderFaceProtocol? get() = uploaderFace?.takeIf { it.face == IosSdk.FACE }
@@ -34,28 +40,36 @@ public actual object RRMobileUploader {
             IosSdk.reportProblem(report, problem ?: IosSdk.MISSING)
             return
         }
-        if (options.record.plugins.isNotEmpty()) IosSdk.report(report, IllegalStateException(RRMobile.PLUGINS_NOT_RUN))
+        // The Compose screens join the recording that starts now, with these options (rule 18).
+        val ended = IosAttach.started(options.record)
+        attached.getAndSet(ended)?.invoke()
         val emit = options.emit
-        found.start(
-            native(options),
-            emit = if (emit == null) {
-                // With no `emit`, no event crosses to Kotlin (feature spec 014, rule 35).
-                null
-            } else {
-                { event, isCheckout, sequenceId ->
-                    try {
-                        if (event != null) emit(IosSdk.event(event), isCheckout, sequenceId?.longLongValue)
-                    } catch (error: Throwable) {
-                        IosSdk.report(report, error)
+        val start = {
+            found.start(
+                native(options),
+                emit = if (emit == null) {
+                    // With no `emit`, no event crosses to Kotlin (feature spec 014, rule 35).
+                    null
+                } else {
+                    { event, isCheckout, sequenceId ->
+                        try {
+                            if (event != null) emit(IosSdk.event(event), isCheckout, sequenceId?.longLongValue)
+                        } catch (error: Throwable) {
+                            IosSdk.report(report, error)
+                        }
                     }
-                }
-            },
-            error = IosSdk.errors(report),
-        )
+                },
+                error = IosSdk.errors(report),
+            )
+        }
+        // A call of this SDK starts the recording, so its meta event says `kmp` (rule 40).
+        val recorder = IosSdk.recorder
+        if (recorder == null) start() else recorder.starting(RRMobile.PLATFORM, options.record.appVersion, options.record.appBuild, start)
     }
 
     public actual fun stop(resetRecordingId: Boolean) {
         face?.stop(resetRecordingId)
+        attached.getAndSet(null)?.invoke()
     }
 
     public actual fun getRecordingId(): String = face?.recordingId().orEmpty()

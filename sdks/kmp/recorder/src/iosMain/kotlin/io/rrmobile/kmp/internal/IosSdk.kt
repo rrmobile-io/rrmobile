@@ -49,6 +49,32 @@ public object IosSdk {
         return null
     }
 
+    /**
+     * Main thread. A guest joins the iOS SDK's recorder (specs/platforms/ios.md, "A guest"): the
+     * iOS SDK records the touches on its view itself, and its placeholder is labelled `compose`.
+     * [recordingChanged] is called on the main thread with the options of a recording that
+     * started, or null when it stopped, and [treeWanted] on any thread. Null in an app that has
+     * no iOS SDK this SDK works with.
+     */
+    public fun join(recordingChanged: (Map<String, Any?>?) -> Unit, treeWanted: () -> Unit): IosGuest? {
+        val face = recorder ?: return null
+        val joined = face.join(
+            mapOf("label" to GuestSession.TOOLKIT, "hostRecordsTouches" to true),
+            recordingChanged = { options -> recordingChanged(IosGuest.options(options)) },
+            treeWanted = treeWanted,
+        )
+        if (idBase == 0L) idBase = joined.idBase
+        return IosGuest(joined)
+    }
+
+    /**
+     * Added to every wireframe ID this SDK makes on iOS, so its IDs never meet the iOS SDK's: the
+     * range of the first guest that joined. Every guest of this SDK's numbers its wireframes from
+     * one source, so the one range serves them all. Main thread.
+     */
+    public var idBase: Long = 0
+        private set
+
     /** Why a face cannot be used, or null when it can: the app has none (rule 49), or it has another number (rule 16). */
     public fun problem(found: Boolean, face: Long?, version: String?): String? = when {
         !found -> MISSING
@@ -94,7 +120,7 @@ public object IosSdk {
     /**
      * The options that are data, by their names (rule 32). The options that are Kotlin functions
      * stay in Kotlin: they are for what this SDK reads, and never for native content (rule 31).
-     * `plugins`, `appVersion` and `appBuild` are not handed over yet (rules 52 and 53).
+     * `appVersion` and `appBuild` are said when the recording starts (rule 42).
      */
     public fun options(options: RecordOptions): Map<Any?, Any?> = buildMap {
         options.checkoutEveryNth?.let { put("checkoutEveryNth", it) }

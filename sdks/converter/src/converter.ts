@@ -38,11 +38,14 @@ const HEAD_ID = 4
 const STYLE_ID = 5
 const STYLE_TEXT_ID = 6
 const WIREFRAME_ID_BASE = 16
-const INNER_ID_BASE = 1_000_000_000
 // The nodes of recorded web pages (specs/format/rrweb-mapping.md#web-views).
 // They are numbered from here on through the whole recording, so no two pages
 // share an ID, also when a page is put back after a full snapshot of the app.
 const PAGE_ID_BASE = 2 ** 40
+// Above every wireframe ID: a guest of a native SDK, such as a Flutter or a
+// Compose screen, numbers its wireframes from 1,000,000,000 on
+// (specs/format/rrweb-mapping.md#ids, rule 7).
+const INNER_ID_BASE = 2 ** 41
 
 /** A tap: a finger that comes up this soon and this close to where it went down. */
 const TAP_MAX_MS = 500

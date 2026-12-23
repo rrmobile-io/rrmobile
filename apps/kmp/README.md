@@ -4,7 +4,7 @@ The Kotlin Multiplatform example app. Like [`android`](../android/README.md), [`
 
 It is one app for the four targets Compose Multiplatform runs on: Android, iOS, the desktop (JVM) and the web (Wasm). The screens are written once, in Kotlin, with Compose Multiplatform and Material 3. The iOS app starts in SwiftUI and also has a few SwiftUI screens of its own, so both kinds of Kotlin Multiplatform app are here: shared UI, and shared logic under a native UI.
 
-**Status: the app is built, and it is recorded on every target.** The SDK for Kotlin Multiplatform, [`sdks/kmp`](../../sdks/kmp/README.md), records on the desktop itself, through the Android SDK on Android, through rrweb on the web and through the iOS SDK on iOS, where the Compose screens are not in the recording yet. See [Recording](#recording).
+**Status: the app is built, and it is recorded on every target.** The SDK for Kotlin Multiplatform, [`sdks/kmp`](../../sdks/kmp/README.md), records on the desktop itself, through the Android SDK on Android, through rrweb on the web and through the iOS SDK on iOS, where the Compose screens join that SDK's recording. See [Recording](#recording).
 
 - Rules for example apps: [`apps/README.md`](../README.md)
 
@@ -175,7 +175,7 @@ On iOS the iOS SDK records and sends, and the SDK for Kotlin Multiplatform start
 xcrun simctl launch booted io.rrmobile.demo.kmp -rrmobileCollector http://localhost:4110 -rrmobileWay swift
 ```
 
-`-rrmobileCollector` names a collector on this machine at another port; any other address is not taken. With `-rrmobileWay swift` the shell starts the iOS SDK's uploader in Swift, as an app that shares only logic does, and the shared code's screen names, custom events and markers go to that recording. The Compose screens are not in an iOS recording yet: a Compose view is an empty view there, with the native views inside it, and the SDK says so once in the log. The live event log (SDK-05) counts what a Kotlin `emit` receives, so it stays empty when Swift started the recording.
+`-rrmobileCollector` names a collector on this machine at another port; any other address is not taken. With `-rrmobileWay swift` the shell starts the iOS SDK's uploader in Swift, as an app that shares only logic does, the shared code calls `RRMobile.attach()` so that the Compose screens join that recording, and its screen names, custom events and markers go there too. Either way the Compose screens are in the recording, with the native views inside them in their places. The website of PLC-10 is handed to `RRMobile.recordWebView` and recorded. The bundled pages of PLC-03 are not: on iOS they have a scheme of the app's own, which is no origin a recording can list, so the replay shows a placeholder for them. The live event log (SDK-05) counts what a Kotlin `emit` receives, so it stays empty when Swift started the recording.
 
 What is in place on every target:
 

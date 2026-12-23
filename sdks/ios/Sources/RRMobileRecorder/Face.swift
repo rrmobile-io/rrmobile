@@ -1,4 +1,6 @@
 import Foundation
+import os
+import UIKit
 import WebKit
 
 /// The Objective-C face of the recorder (specs/platforms/ios.md#for-the-kotlin-multiplatform-sdk;
@@ -35,6 +37,50 @@ public protocol RecorderFace: NSObjectProtocol {
 
     /// `RRMobile.recordWebView`. `webView` is a `WKWebView`. Returns what stops recording its pages.
     func recordWebView(_ webView: Any, options: [String: Any]) -> () -> Void
+
+    /// `GuestHost.join`, on the main thread (specs/platforms/ios.md#a-guest). `traits` holds `label`
+    /// and `hostRecordsTouches` of `GuestTraits`. The two blocks are the calls of `GuestListener`:
+    /// `recordingChanged` runs on the main thread with the options of the recording that started, or
+    /// nil when it stopped, and `treeWanted` on any thread. The guest that is returned holds them.
+    func join(
+        _ traits: [String: Any], recordingChanged: @escaping ([String: Any]?) -> Void, treeWanted: @escaping () -> Void
+    ) -> GuestFace
+
+    /// `GuestHost.starting`, on the main thread: a recording that `start` starts names `platform` in its
+    /// meta event, with `appVersion` and `appBuild` when they are given.
+    func starting(_ platform: String, appVersion: String?, appBuild: String?, start: () -> Void)
+}
+
+/// One guest that joined through the face: the calls of `Guest`, with wireframes and event data as
+/// dictionaries. The web views of a guest's own, `GuestNativeView.web`, `prepareWebView` and
+/// `forgetWebView`, are not on the face: its one caller records a web view with `recordWebView`.
+@_spi(Face)
+@objc(RRMobileGuestFace)
+public protocol GuestFace: NSObjectProtocol {
+    /// `Guest.idBase`.
+    var idBase: Int { get }
+
+    /// `Guest.recording`, on the main thread.
+    var recording: [String: Any]? { get }
+
+    /// `Guest.setView`, on the main thread. `view` is a `UIView`, or nil.
+    func setView(_ view: Any?)
+
+    /// `Guest.tree`. `node` is a wireframe with everything inside it, or nil.
+    func tree(_ node: [String: Any]?, toolkit: String)
+
+    /// `Guest.change`. `data` is the `data` of one incremental event.
+    func change(_ data: [String: Any])
+
+    /// `Guest.setNativeViews`, on the main thread. Each entry holds `id`, the `UIView` as `view`, `mask`
+    /// when the guest's markers mask or unmask, and `ignore`.
+    func setNativeViews(_ views: [[String: Any]])
+
+    /// `Guest.plugin`.
+    func plugin(_ name: String, payload: Any?)
+
+    /// `Guest.leave`, on the main thread.
+    func leave()
 }
 
 /// The one class of the face in this module. A caller finds it by its Objective-C name, makes one with
@@ -93,6 +139,84 @@ public final class RecorderFaceImpl: NSObject, RecorderFace {
             : DispatchQueue.main.sync { MainActor.assumeIsolated(record) }
         return { handle.stop() }
     }
+
+    public func join(
+        _ traits: [String: Any], recordingChanged: @escaping ([String: Any]?) -> Void, treeWanted: @escaping () -> Void
+    ) -> GuestFace {
+        GuestFaceImpl(
+            traits: GuestTraits(
+                label: traits["label"] as? String ?? GuestTraits().label,
+                hostRecordsTouches: FaceValues.bool(traits["hostRecordsTouches"]) ?? false
+            ),
+            listener: GuestFaceListener(recordingChanged: recordingChanged, treeWanted: treeWanted)
+        )
+    }
+
+    public func starting(_ platform: String, appVersion: String?, appBuild: String?, start: () -> Void) {
+        GuestHost.starting(platform: platform, appVersion: appVersion, appBuild: appBuild, start)
+    }
+}
+
+/// The two blocks of a guest that joined through the face, as the listener the host calls.
+final class GuestFaceListener: GuestListener {
+    private let changed: FaceBlock<([String: Any]?) -> Void>
+    private let wanted: FaceBlock<() -> Void>
+
+    init(recordingChanged: @escaping ([String: Any]?) -> Void, treeWanted: @escaping () -> Void) {
+        changed = FaceBlock(recordingChanged)
+        wanted = FaceBlock(treeWanted)
+    }
+
+    func recordingChanged(_ options: [String: Any]?) {
+        changed.block(options.map(FaceValues.objects))
+    }
+
+    func treeWanted() {
+        wanted.block()
+    }
+}
+
+final class GuestFaceImpl: NSObject, GuestFace {
+    private let guest: Guest
+    /// The host holds its listener weakly, so the guest's face keeps it.
+    private let listener: GuestFaceListener
+
+    init(traits: GuestTraits, listener: GuestFaceListener) {
+        self.listener = listener
+        guest = GuestHost.join(listener, traits: traits)
+        super.init()
+    }
+
+    var idBase: Int { guest.idBase }
+
+    var recording: [String: Any]? { guest.recording.map(FaceValues.objects) }
+
+    func setView(_ view: Any?) {
+        guest.setView(view as? UIView)
+    }
+
+    func tree(_ node: [String: Any]?, toolkit: String) {
+        guest.tree(node.map { FaceValues.json($0) }, toolkit: toolkit)
+    }
+
+    func change(_ data: [String: Any]) {
+        guest.change(FaceValues.json(data))
+    }
+
+    func setNativeViews(_ views: [[String: Any]]) {
+        guest.setNativeViews(views.compactMap { entry in
+            guard let id = FaceValues.int(entry["id"]), let view = entry["view"] as? UIView else { return nil }
+            return GuestNativeView(id: id, view: view, mask: FaceValues.bool(entry["mask"]), ignore: FaceValues.bool(entry["ignore"]) ?? false)
+        })
+    }
+
+    func plugin(_ name: String, payload: Any?) {
+        guest.plugin(name, payload: FaceValues.json(payload))
+    }
+
+    func leave() {
+        guest.leave()
+    }
 }
 
 /// A block of the caller's, which this SDK calls on its own queue.
@@ -136,6 +260,18 @@ public enum FaceValues {
         }
     }
 
+    /// The options a guest is handed, with keys that Objective-C's callers can all read: a dictionary
+    /// whose keys are numbers gets their text as keys.
+    public static func objects(_ map: [String: Any]) -> [String: Any] {
+        map.mapValues { value in
+            if let inner = value as? [String: Any] { return objects(inner) }
+            if let numbered = value as? [Int: Any] {
+                return Dictionary(uniqueKeysWithValues: numbered.map { (String($0.key), $0.value) }) as [String: Any]
+            }
+            return value
+        }
+    }
+
     public static func event(_ event: Event) -> [String: Any] {
         ["type": NSNumber(value: event.type), "data": object(event.data), "timestamp": NSNumber(value: event.timestamp)]
     }
@@ -158,8 +294,9 @@ public enum FaceValues {
     }
 
     /// The record options that are data. An option the dictionary does not hold, or holds with a value of
-    /// another kind, keeps its default. A pattern that `NSRegularExpression` does not take is reported to
-    /// `error` and left out (feature spec 014, rule 32). `error` becomes the `errorHandler`.
+    /// another kind, keeps its default. A pattern that `NSRegularExpression` does not take cannot say what is
+    /// safe to record: in its place stands one that matches everything, and it is reported to `error` and
+    /// written to the log (feature spec 014, rule 32). `error` becomes the `errorHandler`.
     public static func recordOptions(_ map: [String: Any], error: ((String) -> Void)?) -> RecordOptions {
         var options = RecordOptions()
         if let error {
@@ -228,12 +365,20 @@ public enum FaceValues {
         if flags.contains("i") { options.insert(.caseInsensitive) }
         if flags.contains("m") { options.insert(.anchorsMatchLines) }
         guard let expression = try? NSRegularExpression(pattern: pattern, options: options) else {
-            // The pattern itself is not written out: it can say what an app looks for.
-            report?(RRMobileError.invalidOption("\(option) is a pattern that NSRegularExpression does not take. It is left out").description)
-            return nil
+            // The pattern itself is not written out: it can say what an app looks for. A pattern
+            // that matches every text, the empty one too, stands in its place.
+            let problem = "\(option) is a pattern that NSRegularExpression does not take. For native content it matches everything, until the pattern is one the system takes"
+            log.error("\(problem, privacy: .public)")
+            report?(RRMobileError.invalidOption(problem).description)
+            return try? NSRegularExpression(pattern: everything)
         }
         return expression
     }
+
+    /// Matches every text: any characters, line ends too, and none at all.
+    static let everything = "(?s).*"
+
+    private static let log = Logger(subsystem: "io.rrmobile", category: "recorder")
 
     public static func int(_ value: Any?) -> Int? {
         guard let number = value as? NSNumber, !isBool(number) else { return nil }

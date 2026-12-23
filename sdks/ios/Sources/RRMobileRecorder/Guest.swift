@@ -1,6 +1,7 @@
 import UIKit
 
-/// What the host tells a guest. A system programming interface for rrmobile's own Flutter packages:
+/// What the host tells a guest. A system programming interface for rrmobile's own Flutter packages,
+/// and for its Kotlin Multiplatform SDK through the Objective-C face (`Face.swift`):
 /// `@_spi(Guest) import RRMobileRecorder` (feature spec 012, rule 3). It is not part of the SDK's API
 /// and changes without notice.
 @_spi(Guest)
@@ -14,6 +15,24 @@ public protocol GuestListener: AnyObject {
     func treeWanted()
 }
 
+/// What a guest's toolkit asks of the host, said once when the guest joins
+/// (specs/platforms/ios.md#a-guest, rules 20 to 22). The defaults are Flutter's.
+@_spi(Guest)
+public struct GuestTraits: Sendable {
+    /// The toolkit's name: the label of the placeholder that stands for the guest's view while a mask or
+    /// an ignore of the host's hides it.
+    public var label: String
+    /// True when the host records the touches on the guest's view as it records any touch, and finds
+    /// the wireframe under each in its copy of the guest's subtree. False when the guest hands its
+    /// touches over itself.
+    public var hostRecordsTouches: Bool
+
+    public init(label: String = "flutter", hostRecordsTouches: Bool = false) {
+        self.label = label
+        self.hostRecordsTouches = hostRecordsTouches
+    }
+}
+
 /// A toolkit that draws its own screens inside a native view and reads them itself, such as Flutter.
 /// The native recorder is its host: it owns the recording and makes every event (feature spec 012,
 /// rule 2). The guest hands over what its view shows, already masked.
@@ -21,6 +40,7 @@ public protocol GuestListener: AnyObject {
 public final class Guest: @unchecked Sendable {
     /// Added to every wireframe ID the guest makes, so its IDs never meet the host's (rule 21).
     public let idBase: Int
+    public let traits: GuestTraits
     weak var listener: GuestListener?
 
     // Guarded by `Guests.shared`.
@@ -43,9 +63,10 @@ public final class Guest: @unchecked Sendable {
     /// The web views the guest prepared, which it has not named among `natives` yet.
     var prepared: [ObjectIdentifier: Guests.Prepared] = [:]
 
-    init(idBase: Int, listener: GuestListener) {
+    init(idBase: Int, listener: GuestListener, traits: GuestTraits = GuestTraits()) {
         self.idBase = idBase
         self.listener = listener
+        self.traits = traits
     }
 
     /// Main thread. The options that are data of the active recording, or nil when none is active.
@@ -116,7 +137,9 @@ public struct GuestNativeView {
 @_spi(Guest)
 public enum GuestHost {
     /// Main thread. The guest is in every recording from now on, until it leaves.
-    public static func join(_ listener: GuestListener) -> Guest { Guests.shared.join(listener) }
+    public static func join(_ listener: GuestListener, traits: GuestTraits = GuestTraits()) -> Guest {
+        Guests.shared.join(listener, traits: traits)
+    }
 
     /// Main thread. Runs `start`, in which the guest's own code starts a recording: its meta event then
     /// names `platform` and not `ios` (rule 48). `appVersion` and `appBuild` win over what the platform

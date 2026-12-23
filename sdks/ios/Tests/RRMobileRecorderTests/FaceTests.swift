@@ -10,7 +10,8 @@ final class FaceTests: XCTestCase {
         XCTAssertTrue(face.conforms(to: description))
         for name in [
             "face", "version", "record:emit:error:", "setScreenName:", "addCustomEvent:payload:", "addAnnotation:text:",
-            "takeFullSnapshot:", "recordWebView:options:",
+            "takeFullSnapshot:", "recordWebView:options:", "join:recordingChanged:treeWanted:",
+            "starting:appVersion:appBuild:start:",
         ] {
             XCTAssertTrue(face.responds(to: NSSelectorFromString(name)), name)
         }
@@ -91,14 +92,19 @@ final class FaceTests: XCTestCase {
         if case .last = options.sampling.input {} else { XCTFail("input sampling") }
     }
 
-    func testAPatternTheSystemDoesNotTakeIsReportedAndLeftOut() {
+    func testAPatternTheSystemDoesNotTakeIsReportedAndMatchesEverything() {
         let reports = Reports()
         let options = FaceValues.recordOptions([
             "maskTextPatterns": [["pattern": "(", "flags": ""], ["pattern": "ok", "flags": ""]],
             "blockSelector": [["pattern": "[", "flags": ""]],
         ], error: { reports.add($0) })
-        XCTAssertEqual(options.maskTextPatterns.map(\.pattern), ["ok"])
-        XCTAssertTrue(options.blockSelector.isEmpty)
+        // A pattern that cannot be made cannot say what is safe: one that matches every text stands in its place.
+        XCTAssertEqual(options.maskTextPatterns.map(\.pattern), ["(?s).*", "ok"])
+        for text in ["any text", ""] {
+            XCTAssertNotNil(options.maskTextPatterns[0].firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)))
+        }
+        guard case .regex(let block)? = options.blockSelector.first else { return XCTFail("the selector was left out") }
+        XCTAssertNotNil(block.firstMatch(in: "checkout-total", range: NSRange(location: 0, length: 14)))
         XCTAssertEqual(reports.all.count, 2)
         XCTAssertTrue(reports.all.allSatisfy { $0.contains("NSRegularExpression") && !$0.contains("(") && !$0.contains("[\"") })
         options.errorHandler?(RRMobileError.alreadyRecording)

@@ -9,7 +9,7 @@ platforms: [android, ios, kmp]
 
 A Kotlin Multiplatform app on a phone is rarely only shared code. It can show a Compose screen, then a SwiftUI one, a map inside a Compose screen, and a web view. A replay shows all of it as one recording, in order. Its rules are in its spec, `specs/feature-specs/014-kotlin-multiplatform-on-android-and-ios.md`.
 
-**This feature is built on Android and not published yet. On iOS the first of two steps is built: Kotlin starts the recording, and shared code reaches it. Compose screens are not in an iOS recording yet.**
+**This feature is built on Android and on iOS, and not published yet.**
 
 ## How it works
 
@@ -45,6 +45,8 @@ val detach = RRMobile.attach()
 
 Nothing joins by itself. The options of such a recording are the ones given in Swift, for Compose screens too; `attach` takes only what has to be Kotlin code, such as a function that masks text.
 
+On iOS every Compose view the app shows needs `RRMobileRoot` around its content: the whole app in one view controller, or each piece of Compose that a SwiftUI or UIKit screen holds.
+
 ### An app that shares only logic
 
 Start the Android SDK in the Android app and the iOS SDK in the iOS app, as a native app does. Shared code cannot use those SDKs, so it adds the Kotlin Multiplatform SDK's `recorder` artifact, which needs no Compose, and uses the same recording:
@@ -73,14 +75,15 @@ RRMobile.recordWebView(webView, WebViewOptions(allowedOrigins = setOf("https://h
 
 The markers of the Kotlin Multiplatform SDK work on Compose screens on both platforms. Around a native view they hold for the whole view: a blocked one is an empty box. Inside native screens the markers of the Android and iOS SDKs hold. Nothing a Compose screen shows leaves Kotlin unmasked on iOS.
 
-For now, on iOS, the markers of the Kotlin Multiplatform SDK do nothing: a Compose screen is not recorded there yet, and a native view inside it is recorded by the iOS SDK's own rules whatever marker Compose has around it. To hide such a view, put the iOS SDK's marker on the native view itself.
-
 A function given in Kotlin to mask text or to change an image address is used for Compose screens. On iOS, native screens use the functions given in Swift. In a recording started from Kotlin, native screens on iOS have no such function and follow the other options: to give them one, start the iOS SDK in Swift and call `attach` in Kotlin.
 
 ## Limits
 
-- For now, nothing a Compose screen draws is in an iOS recording: the screen is an empty box, and `attach` only reports that. Native screens, a native view inside a Compose screen and web views are recorded, and so is what shared code adds.
-- On iOS a Compose screen that has not joined the recording is an empty box labelled `compose`. A recording started in Swift before Kotlin attached begins with that box, and the screen follows.
+- On iOS a Compose screen that has not joined the recording is an empty box labelled `compose`, with nothing inside it. A recording started in Swift before Kotlin attached begins with that box, and the screen follows.
+- On iOS a recording that starts while the app is launching can begin a moment before Compose has drawn. The Compose screen then follows the first picture of the recording within a moment.
+- On iOS a web view inside a Compose screen is recorded when the app hands it to `recordWebView`. Without that it is an empty box labelled `web`.
+- On iOS a change of focus inside a Compose screen is not recorded.
+- On iOS a pattern is used by two engines, Kotlin's for Compose screens and the system's for native ones, and they differ a little. A pattern that one of them cannot use hides everything it could have matched there: a mask pattern masks every text, and a selector takes everything that has an identifier. The SDK reports it and writes a line to the log.
 - On iOS a Kotlin function that changes events before they are delivered is not called.
 - A view the system shows, such as a permission dialog, is not recorded.
 - On the desktop there is no native SDK, and on the web rrweb records: see Compose Multiplatform screens and Compose Multiplatform on the web.

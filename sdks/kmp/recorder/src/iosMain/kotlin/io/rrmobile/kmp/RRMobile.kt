@@ -1,5 +1,6 @@
 package io.rrmobile.kmp
 
+import io.rrmobile.kmp.internal.IosAttach
 import io.rrmobile.kmp.internal.IosSdk
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.channels.Channel
@@ -16,16 +17,17 @@ import platform.WebKit.WKWebView
  * `attach` report that and start nothing, and every other call does nothing (feature spec 014,
  * rules 48 and 49).
  *
- * This is the first of two steps (rules 50 to 54): the Compose screens do not join the
- * recording yet, and are not read.
+ * The Compose screens of the app join that recording as its guests: this SDK reads them and
+ * hands the iOS SDK what they show, already masked (rules 8 to 10). They join a recording that
+ * Kotlin started, and one that Swift started once the app has called `attach`.
  */
 @OptIn(RRMobileInternalApi::class, ExperimentalForeignApi::class)
 public actual object RRMobile {
     /**
      * Starts a recording with the iOS SDK and returns the handle that stops it. Call it on the
      * main thread. The options that are data are handed to the iOS SDK. The ones that are Kotlin
-     * functions are for Compose screens, which do not join yet, so they are called for nothing.
-     * [emit] receives each event after the iOS SDK made it, on that SDK's own queue.
+     * functions are called for what the Compose screens show, and never for native content
+     * (rule 31). [emit] receives each event after the iOS SDK made it, on that SDK's own queue.
      */
     public fun record(
         options: RecordOptions = RecordOptions(),
@@ -47,16 +49,16 @@ public actual object RRMobile {
     }.buffer(Channel.UNLIMITED)
 
     /**
-     * Joins the Compose screens to a recording that the app started in Swift, and returns the
-     * handle that leaves it. Not built yet: Compose screens are not recorded on iOS in this
-     * step. It reports that to `errorHandler` and returns a handle that does nothing (feature
-     * spec 014, rule 51).
+     * Joins the Compose screens to the recordings that the app starts in Swift, and returns the
+     * handle that leaves them. Call it on the main thread. It may be called before a recording
+     * starts: each Compose screen inside an `RRMobileRoot` then joins when one starts, and again
+     * each time a new one starts, until the handle is called (rules 19 and 20). The options that
+     * are data are the recording's own, set in Swift.
      */
     public fun attach(options: AttachOptions = AttachOptions()): StopHandle {
-        if (IosSdk.recorderOrReport(options.errorHandler) != null) {
-            IosSdk.report(options.errorHandler, IllegalStateException(COMPOSE_NOT_RECORDED))
-        }
-        return StopHandle {}
+        if (IosSdk.recorderOrReport(options.errorHandler) == null) return StopHandle {}
+        val detach = IosAttach.attach(options)
+        return StopHandle { detach() }
     }
 
     /**
@@ -91,26 +93,35 @@ public actual object RRMobile {
     /** Starts the iOS SDK's recorder. Null when nothing was started: the reason was reported. */
     private fun start(options: RecordOptions, emit: (event: Event, isCheckout: Boolean) -> Unit): StopHandle? {
         val face = IosSdk.recorderOrReport(options.errorHandler) ?: return null
-        if (options.plugins.isNotEmpty()) IosSdk.report(options.errorHandler, IllegalStateException(PLUGINS_NOT_RUN))
-        val stop = face.record(
-            IosSdk.options(options),
-            emit = { event, isCheckout ->
-                try {
-                    if (event != null) emit(IosSdk.event(event), isCheckout)
-                } catch (error: Throwable) {
-                    IosSdk.report(options.errorHandler, error)
-                }
-            },
-            error = IosSdk.errors(options.errorHandler),
-        ) ?: return null
-        return StopHandle { stop() }
+        // The Compose screens join the recording that starts now, with these options (rule 18).
+        val ended = IosAttach.started(options)
+        var stop: (() -> Unit)? = null
+        // A call of this SDK starts the recording, so its meta event says `kmp` (rule 40).
+        face.starting(PLATFORM, options.appVersion, options.appBuild) {
+            stop = face.record(
+                IosSdk.options(options),
+                emit = { event, isCheckout ->
+                    try {
+                        if (event != null) emit(IosSdk.event(event), isCheckout)
+                    } catch (error: Throwable) {
+                        IosSdk.report(options.errorHandler, error)
+                    }
+                },
+                error = IosSdk.errors(options.errorHandler),
+            )
+        }
+        val started = stop
+        if (started == null) {
+            ended()
+            return null
+        }
+        return StopHandle {
+            started()
+            ended()
+        }
     }
 
-    private const val COMPOSE_NOT_RECORDED =
-        "rrmobile does not record Compose screens on iOS yet. Nothing was attached."
-
-    /** Also what the uploader reports for the plugins of its `record` options. */
+    /** The meta event's `platform` of a recording that a call of this SDK started. */
     @RRMobileInternalApi
-    public const val PLUGINS_NOT_RUN: String =
-        "rrmobile does not run Kotlin plugins on iOS yet. The plugins were left out."
+    public const val PLATFORM: String = "kmp"
 }

@@ -13,9 +13,9 @@ The rules of [Kotlin Multiplatform on Android and iOS](/features/014-kotlin-mult
 
 Android and iOS have SDKs that record native screens. A Kotlin Multiplatform app there can have Compose screens, native screens, native views inside Compose and web views, in one app. [Decision 0038](/architecture/decisions/0038-the-kotlin-multiplatform-sdk) gives such an app one recorder on each platform: the native one. These rules say what the Kotlin Multiplatform SDK does beside it, what the native SDKs gain, and how shared code reaches the recording.
 
-On iOS the rules build on the entry for a guest, which the Flutter SDK's work added to the iOS SDK, in Swift only ([iOS](/platforms/ios#a-guest), [feature spec 012](/feature-specs/012-flutter-on-android-and-ios)). Where a rule here says "the guest entry", it means that entry as it is specified there. The rules here were written before that entry was in this repo's iOS SDK, and are aligned with it when the second step on iOS is built.
+On iOS the rules build on the entry for a guest, which the Flutter SDK's work added to the iOS SDK, in Swift only ([iOS](/platforms/ios#a-guest), [feature spec 012](/feature-specs/012-flutter-on-android-and-ios)). Where a rule here says "the guest entry", it means that entry as it is specified there.
 
-The project owner chose the order of the work on iOS. The Objective-C face and the calls that need nothing else come first, and are built. The Compose screens join in a second step, when the face shows the guest entry to Objective-C (rules 50 to 54), and are not built.
+The project owner chose the order of the work on iOS. The Objective-C face and the calls that need nothing else came first. The Compose screens join since the second step, in which the face shows the guest entry to Objective-C (rules 50 to 54). Both are built.
 
 ## Behavior
 
@@ -33,7 +33,7 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 
 8. On iOS the iOS recorder is the host. It owns the recording: it makes every event, keeps the clock and calls `emit`, and its uploader sends. The Kotlin Multiplatform recorder is its guest. While it is a guest it MUST NOT make an event or send anything to a server.
 9. The guest reads each Compose view of the app by [feature spec 013](/feature-specs/013-compose-multiplatform-screens), and uses the guest entry of the iOS SDK to hand over what it read.
-10. Each Compose view is a guest of its own, with a range of IDs of its own, as the guest entry gives them. A guest joins when its view is shown in a recording it attached to, and leaves when its view is destroyed, when the app detaches, or when the recording stops.
+10. Each Compose view is a guest of its own. It joins when the app is attached (rules 18 to 20) and a root composable of the view is on the screen, with or without a recording, stays joined across recordings as the guest entry has it, and leaves when the root composable leaves the screen or the app detaches. Compose shows the dialogs and popups of every screen in one view of its own, in front of the rest of the window: that view is one more guest, joined while a dialog or a popup is open. Every guest of this SDK's takes its wireframe IDs from one counter and adds the range the guest entry gave the first of them, so no two guests give the same ID, also when a dialog's wireframes are in another guest's subtree than its screen's.
 11. There is no recording made wholly in Kotlin on iOS or on Android. A recording there is always the native SDK's.
 
 ### The Objective-C face of the iOS SDK
@@ -50,36 +50,36 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 18. `RRMobile.record` and `RRMobileUploader.start` in Kotlin start the host with the same options, and attach.
 19. A recording that the app started in Swift is joined from Kotlin with `RRMobile.attach()`, and by nothing else: a Compose screen does not join because `RRMobileRoot` is around it. `attach` takes the options that are Kotlin code, `maskTextFn`, `maskInputFn`, `transformImageUrlFn`, `plugins` and `errorHandler`, and returns a handle that detaches. Every option that is data is the recording's own, set in Swift (rule 33).
 20. `attach` MAY be called before the recording starts. Each Compose view then joins when the recording starts, and joins again each time a new one starts, until the handle is called.
-21. A Compose view that no guest has joined is a placeholder labelled `compose` at the view's box, where the host can tell that the view is Compose's. The host writes one warning to the log once such a view has been recorded for five seconds.
+21. A Compose view that no guest has joined is a placeholder labelled `compose` at the view's box. The host knows the view by the class Compose Multiplatform gives it, `CMPContainerView`. Nothing inside such a view is read, a native view included. The host writes one warning to the log once such a view has been recorded for five seconds.
 22. A recording that Kotlin started stops when its `StopHandle` is called or the uploader's `stop` is. It does not stop because a Compose view was destroyed.
 
 ### What the guest hands over
 
 23. The guest masks what it read before it hands anything over: no unmasked text, value or image address leaves the reader ([feature spec 013](/feature-specs/013-compose-multiplatform-screens), rule 20).
-24. The guest compares each reading with the one before it and hands over only what changed: wireframes added, removed and changed, and the scrolls, input values and changes of focus it found. A reading that changed nothing hands over nothing.
+24. The guest compares each reading with the one before it and hands over only what changed: wireframes added, removed and changed, and the scrolls and input values it found. A reading that changed nothing hands over nothing. A change of focus inside a Compose screen is not recorded.
 25. The guest hands over its whole subtree when it joins, each time a recording starts, and when the host asks for it.
 26. The host emits what it is handed as events of its recording, with its own clock, and keeps a copy of each guest's subtree so that a full snapshot holds the Compose screen without waiting for Kotlin. These are rules of the guest entry.
-27. The root of a guest's subtree is a child of the wireframe of the native view that shows Compose, which the host records as a `view` at its box. The guest's wireframes are placed in that view, in points.
+27. The root of a guest's subtree is a child of the wireframe of the native view that shows Compose, which the host records as a `view` at its box. The root is a `view` of the size of that native view, with the screen inside it, or with the open dialogs and popups for the guest of rule 10 that shows those. The guest's wireframes are placed in that view, in points.
 28. A block of the host's on a Compose view, or around it, holds as for any view. A mask or an ignore of the host's does not reach what the guest reads: a Compose view that stands under a mask of the host's, or that carries an ignore of the host's, is a placeholder labelled `compose`, and the host writes one warning to the log.
 29. Kotlin and Swift run in one process. What crosses between them is made of the collections Objective-C has; its shape is the SDK's own, is no part of the format or of any API, and changes with the SDK.
 
 ### Touches, names and the rest on iOS
 
-30. The host records the touches of the whole app. A touch whose target is a Compose view with a guest is recorded from what the guest hands over: the pointer, its place in the Compose view and the wireframe under it. The host does not record that touch a second time. The lifecycle, the keyboard, a change of the window's size, checkouts and the meta event are the host's.
+30. The host records the touches of the whole app, the ones on a Compose view included: this SDK's guests leave their touches to the host, and hand none over ([iOS](/platforms/ios#a-guest), rule 22). For a touch on a Compose view the host finds the wireframe under it in its copy of the guest's subtree. A tap on a Compose button has the ID of the button's wireframe, and a tap on a native view inside a Compose screen the ID of the wireframe the host read for that view. The pointers of the whole app are numbered by the host alone. The lifecycle, the keyboard, a change of the window's size, checkouts and the meta event are the host's.
 
 ### Options on iOS
 
 31. The options that are functions, `maskTextFn`, `maskInputFn` and `transformImageUrlFn`, are Kotlin code when given in Kotlin. They are called for what the guest reads, and never for native content, whether Kotlin or Swift started the recording. Functions given to the iOS SDK in Swift are called for native content, and never for what a guest reads. In a recording that Kotlin started, native content follows the options that are data and no function: an app that needs one there starts the iOS SDK in Swift and attaches.
-32. When Kotlin starts the recording, the host gets the options that are data from Kotlin. A pattern or a selector is handed over as its text and its options, and one that `NSRegularExpression` does not take is reported to `errorHandler` and left out for native content.
-33. When Swift starts the recording, the host hands the guest the options that are data when it joins. A pattern that Kotlin's `Regex` does not take is reported to `errorHandler` and left out for what the guest reads.
-34. A Kotlin plugin's `observer` runs in Kotlin, and what it reports is handed to the host, which emits the [plugin event](/format/events#plugin). A Kotlin `eventProcessor` is not called in v1, and is reported to `errorHandler` once.
+32. When Kotlin starts the recording, the host gets the options that are data from Kotlin. A pattern or a selector is handed over as its text and its options. One that `NSRegularExpression` does not take cannot say what is safe to record: for native content it matches everything, so a mask pattern masks every text, and a selector takes every view that has an identifier. It is reported to `errorHandler` and written to the log, without the pattern.
+33. When Swift starts the recording, the host hands the guest the options that are data when the recording starts. A pattern comes with what it was made with, so that it ignores case in Kotlin where it does in Swift. A pattern that Kotlin's `Regex` does not take cannot say what is safe to record: for what the guest reads it matches everything, so a mask pattern masks every text, and a selector takes every node that has an identifier. It is reported to `errorHandler` and written to the log, without the pattern.
+34. A Kotlin plugin's `observer` runs in Kotlin, and what it reports is handed to the host, which emits the [plugin event](/format/events#plugin). A Kotlin `eventProcessor` is not called in v1, and is reported to `errorHandler` once for each `attach` and each start. The observers run while the app is attached and a recording runs, whether or not a Compose view is on the screen.
 35. A Kotlin `emit` receives each event of the host's after the host made it, as one map. With no `emit`, no event crosses to Kotlin.
 
 ### Native views and screens on iOS
 
 36. A node that shows a native view, with `UIKitView` or `UIKitViewController`, is a `view` at its box in the guest's subtree. The guest tells the host which native view it stands for, and the host reads that view by its own rules and emits its wireframes as children of the guest's `view`.
-37. Compose shows a native view through a hole in its own drawing, so nothing Compose draws behind the view is on the screen there. The host MUST give the guest's `view` the background of what is behind the Compose view at that place, so that a native view with a clear background is replayed over the color the screen showed.
-38. What Compose draws over a native view is recorded over it, by its place in the drawing order. `rrBlock()` around a native view makes it a placeholder labelled `blocked`, and the host is not told of it. `rrMask()` and `rrUnmask()` around it are handed over as the mask the host's reading of it starts with. `rrIgnore()` around it holds for every input inside it.
+37. Compose shows a native view through a hole in its own drawing, so nothing Compose draws behind the view is on the screen there. The guest MUST give that `view` the background color of what is behind the Compose view: the color of the Compose view itself, or of the nearest native view around it that has one. A native view with a clear background is then replayed over the color the screen showed.
+38. What Compose draws over a native view is recorded over it, by its place in the drawing order. `rrBlock()` around a native view makes it a placeholder labelled `blocked`, and the host is not told of it. `rrMask()` and `rrUnmask()` around it are handed over as the mask the host's reading of it starts with. `rrIgnore()` around it holds for every input inside it. A marker of the iOS SDK's that the native view itself carries holds too, by the host's rules.
 39. A screen that Compose does not draw, such as a SwiftUI screen or a presented view controller, is recorded by the host as in a native app, with its touches. A Compose view inside such a screen is a guest like any other. A web view is recorded when the app hands it to `recordWebView` in the code of its target ([Kotlin Multiplatform](/platforms/kmp#web-views)).
 
 ### The meta event
@@ -104,13 +104,13 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 48. The face fixes the names of its classes for Objective-C, and the Kotlin library finds them by those names when a call first needs the iOS SDK. It names no symbol of the iOS SDK's that the linker must find.
 49. In an app whose build has no rrmobile Swift package, `RRMobile.record`, `RRMobileUploader.start` and `RRMobile.attach` report that to `errorHandler`, once for each call, and start nothing. The handle they return does nothing. The first such report of a process is also written to the log, since an app can have no `errorHandler`. Every other call does nothing there, as it does while no recording runs: `getRecordingId` returns an empty string.
 
-### Until the face has the guest entry
+### The two steps on iOS
 
-50. The first step on iOS is the face over the iOS SDK's API for apps, and in Kotlin `RRMobile.record`, `RRMobileUploader.start`, stopping, the common calls, `recordWebView` and `emit` (rule 35). That is all an app that shares only logic needs (rules 43 and 44).
-51. In that step no Compose screen joins, and this SDK's reader reads for no recording on iOS. The iOS SDK records a Compose view as it records any view: nothing Compose draws is in the recording, and a native view inside the Compose screen is, read by the iOS SDK's own rules, as is a web view the app handed to `recordWebView`. A touch on the Compose view is the iOS SDK's own, with the ID of that view. This SDK's markers reach nothing in that step, also not around a native view (rule 38): such a view is recorded by the iOS SDK's defaults, and by a marker of the iOS SDK's that the native view itself carries. The project owner chose that over recording nothing inside a Compose view until the second step. `RRMobile.attach` reports to `errorHandler` that Compose screens are not recorded yet and returns a handle that does nothing, and the artifact `compose` writes one warning to the log the first time `RRMobileRoot` is shown, which says both.
-52. The options that are Kotlin functions are called for nothing in that step, since nothing is read in Kotlin (rule 31). A Kotlin plugin is not run, and is reported to `errorHandler` once for each start.
-53. Until then this SDK does not name the `platform` either (rule 40), as on Android (rule 46): a recording it starts on iOS says `platform: ios`, has no `os`, and `appVersion` and `appBuild` given in Kotlin are not used.
-54. In the second step the face shows the guest entry of the iOS SDK to Objective-C, and every rule above holds.
+50. The first step on iOS was the face over the iOS SDK's API for apps, and in Kotlin `RRMobile.record`, `RRMobileUploader.start`, stopping, the common calls, `recordWebView` and `emit` (rule 35). That is all an app that shares only logic needs (rules 43 and 44).
+51. In that step no Compose screen joined, and the iOS SDK recorded a Compose view as it records any view. That is no longer so: a Compose view that no guest has joined is the placeholder of rule 21.
+52. In the second step the face shows the guest entry of the iOS SDK to Objective-C, without its calls for a web view inside a guest's view: a web view in a Compose screen is recorded with `recordWebView` (rule 39). Every rule above holds since.
+53. The face's number did not grow with the second step: no release of the iOS SDK held the face before.
+54. A recording that Kotlin started is known to the Compose screens until its `StopHandle` is called or the uploader's `stop` is. When Swift code stops such a recording, the Compose screens stay attached until Kotlin stops it too. A recording that Swift starts meanwhile is read as rule 33 has it, with the options that recording hands over: the options Kotlin gave are used only while they block, ignore and mask what the running recording's options do.
 
 ## Format and API
 
@@ -125,7 +125,10 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 - An iOS app whose build has no iOS SDK builds, links and runs, and records nothing (rules 48 and 49). It MUST NOT crash the app.
 - `attach` in an app where no recording ever starts: nothing happens, and nothing is reported.
 - A recording that Swift starts while the app is launching begins before Kotlin has attached. Its first full snapshot holds the placeholder of rule 21, and the screen's wireframes follow as a UI change when the guest joins.
-- A reading of the guest's that fails is reported and tried again. After five failures in a row the guest leaves, its view becomes the placeholder of rule 21, and the host's recording goes on.
+- A recording that begins before Compose has drawn its first frame, as one started while the app is launching does: the host waits for a guest's subtree for 300 ms, by the guest entry. When Compose takes longer, the first full snapshot holds an empty `view` for the Compose view, the meta event's `toolkit` does not name `compose`, and the screen's wireframes follow as a UI change.
+- A reading of the guest's that fails is reported and tried again with the next change. After five failures in a row the guest leaves, its view becomes the placeholder of rule 21, and the host's recording goes on.
+- A Compose release whose declarations this SDK's reader cannot use is read without its text ([feature spec 013](/feature-specs/013-compose-multiplatform-screens), rule 7). The guest reports that to `errorHandler` once, and the recording holds the custom event `rrmobile-reader-limited`.
+- A Compose release that keeps its native views, or its dialogs, in other classes than this SDK knows: a native view is a placeholder labelled `native`, and dialogs and popups are not recorded.
 - What a guest hands over after it left, or after the recording stopped, is dropped.
 - A native view that the host cannot find stays an empty `view`.
 - A change in a Compose view and a change in a native view that happen in the same frame can reach the recording one reading apart.
@@ -155,4 +158,6 @@ Each check maps to a conformance scenario.
 - [ ] Given shared code that calls `setScreenName` in an app whose Swift code started the iOS SDK, the recording holds a screen change with that name.
 - [ ] Given a Kotlin `emit` on iOS, it receives the meta event and the full snapshot first, in order.
 - [ ] Given the example app on iOS built without the rrmobile Swift package, `RRMobileUploader.start` reports once to `errorHandler`, nothing is sent, and the app runs.
-- [ ] Given the example app on iOS started from Kotlin before the second step is built, the backend receives one recording made by the iOS SDK, with the screen names, custom events and annotations of shared code, and a Kotlin `emit` receives each of its events.
+- [ ] Given the example app on iOS started from Kotlin, the backend receives one recording made by the iOS SDK, whose meta event says `platform: kmp` and `os: ios`, with the screen names, custom events and annotations of shared code, and a Kotlin `emit` receives each of its events.
+- [ ] Given a dialog opened from a Compose screen on iOS, the recording holds its wireframes in front of the screen's, and a tap on its button has the ID of the button's wireframe.
+- [ ] Given a tap on a `UIKitView` inside a Compose screen, the host emits the touch with the ID of the wireframe it read for the native view.

@@ -37,6 +37,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 4. The same wireframe MUST get the same rrweb ID every time, so a recording can be converted in pieces. The converter works the ID out from the wireframe's `id` alone.
 5. A node that no wireframe stands for, such as a text node, is numbered by the converter. The numbering starts again at every full snapshot, so a piece of a recording can be converted by itself when it starts at a full snapshot.
 6. The nodes of a recorded web page get IDs of their own. See [Web views](#web-views).
+7. The converter's own numbers MUST NOT meet the ID of any wireframe's element. A wireframe ID can be large: a toolkit that is a guest of a native SDK, such as Flutter or Compose Multiplatform, numbers its wireframes from 1,000,000,000 on. The converter numbers the nodes of web pages from 2^40 and the nodes of rule 5 from 2^41, and reads a wireframe ID below 2^40.
 
 ## Taps
 

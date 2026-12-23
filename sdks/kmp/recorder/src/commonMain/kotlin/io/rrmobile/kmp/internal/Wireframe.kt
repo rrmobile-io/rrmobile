@@ -49,6 +49,22 @@ public class Wireframe(public val id: Int, public val type: String) {
     }
 }
 
+/**
+ * A node of a reading that shows a view of the platform's own, where another SDK reads that view
+ * (feature spec 014, rules 36 and 38): the wireframe that stands for it, the view, what this
+ * SDK's markers around it say about masking and ignoring, and which window of the reading it is
+ * in, the main one being 0.
+ */
+@RRMobileInternalApi
+public class NativeRead(
+    public val wireframe: Wireframe,
+    public val view: Any,
+    /** True to mask, false to unmask, null when no marker says either. */
+    public val mask: Boolean?,
+    public val ignore: Boolean,
+    public val window: Int,
+)
+
 /** One reading of the UI: the root wireframe and what the meta event says of the window. */
 @RRMobileInternalApi
 public class Reading(
@@ -61,4 +77,6 @@ public class Reading(
     public val limited: Boolean = false,
     /** The Compose Multiplatform release the reader was built with, said in a limited recording. */
     public val builtWith: String = "",
+    /** The native views the reading found, on a target where another SDK reads them. */
+    public val natives: List<NativeRead> = emptyList(),
 )

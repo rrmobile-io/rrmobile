@@ -226,6 +226,10 @@ enum HitTest {
             inner.x += scroll.x
             inner.y += scroll.y
         }
+        // What a guest shows is drawn over the view's own children, and the host's copy of it says what
+        // is where (specs/platforms/ios.md, A guest, rule 22). A touch that began on the view of a
+        // guest that hands its touches over itself does not come here.
+        if inside, let hit = node.guest?.hit(at: inner) { return hit }
         for child in node.children.reversed() {
             if let hit = find(child, inner) { return hit }
         }

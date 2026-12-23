@@ -1,5 +1,6 @@
 package io.rrmobile.kmp.compose.internal
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.tooling.CompositionData
 import androidx.compose.runtime.tooling.CompositionGroup
 import androidx.compose.ui.Modifier
@@ -7,6 +8,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.LayoutInfo
 import androidx.compose.ui.semantics.SemanticsConfiguration
+import io.rrmobile.kmp.internal.ReaderHost
+import io.rrmobile.kmp.internal.RecordingSession
+import kotlinx.coroutines.flow.Flow
 
 /** How the reader reaches the tree: through Compose's internal declarations, or without them. */
 internal interface Tree {
@@ -26,7 +30,39 @@ internal interface Tree {
     fun offset(box: LayoutCoordinates, ancestor: LayoutCoordinates): Offset
 
     fun holdsNativeView(info: LayoutInfo): Boolean
+
+    /**
+     * The native view a node holds, on a target where the platform's own SDK reads native views:
+     * iOS. `null` on every other target, and where the view cannot be reached.
+     */
+    fun nativeView(info: LayoutInfo): Any? = null
 }
+
+/** Gives the wireframes of a reader their IDs. Readers that share one never give the same ID twice. */
+internal class IdSource {
+    private var next = RecordingSession.ROOT_ID + 1
+
+    fun take(): Int = next++
+}
+
+/** The native view the node holds, for a target where another SDK reads it. */
+internal expect fun nativeViewOf(info: LayoutInfo): Any?
+
+/**
+ * True where a new size of the screen makes this SDK begin a full snapshot, so a size is waited
+ * for until it stays. False where another SDK records the size and this one hands over changes.
+ */
+internal expect val SIZE_STARTS_A_SNAPSHOT: Boolean
+
+/** The source of IDs for the reader of a new root composable. */
+internal expect fun idSource(): IdSource
+
+/** The recordings that want the readings of [state], one after another, and `null` while none does. */
+internal expect fun readerHosts(state: RootState): Flow<ReaderHost?>
+
+/** What the platform shows the root composable in, where the reader's target needs it: the `UIView` on iOS. */
+@Composable
+internal expect fun platformView(): Any?
 
 /** The whole tree, through [ComposeInternals]. */
 internal object FullTree : Tree {
@@ -55,6 +91,13 @@ internal object FullTree : Tree {
     }
 
     override fun holdsNativeView(info: LayoutInfo): Boolean = ComposeInternals.holdsNativeView(info)
+
+    override fun nativeView(info: LayoutInfo): Any? = try {
+        nativeViewOf(info)
+    } catch (_: Throwable) {
+        // A Compose release that keeps the view elsewhere: the node is a placeholder.
+        null
+    }
 }
 
 /**

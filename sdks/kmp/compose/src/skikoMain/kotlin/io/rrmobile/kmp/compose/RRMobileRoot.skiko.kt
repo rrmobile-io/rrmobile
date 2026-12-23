@@ -10,7 +10,7 @@ import androidx.compose.runtime.currentComposer
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.tooling.LocalInspectionTables
 import io.rrmobile.kmp.compose.internal.RootState
-import io.rrmobile.kmp.compose.internal.rootShown
+import io.rrmobile.kmp.compose.internal.platformView
 import io.rrmobile.kmp.internal.RecorderBridge
 
 @Composable
@@ -26,8 +26,8 @@ public actual fun RRMobileRoot(content: @Composable () -> Unit) {
         // A box that lays its content out as if it were not there, and draws nothing.
         Box(state.element, propagateMinConstraints = true) { content() }
     }
+    state.platformView = platformView()
     DisposableEffect(state) {
-        rootShown()
         RecorderBridge.rootEntered()
         onDispose { RecorderBridge.rootLeft() }
     }

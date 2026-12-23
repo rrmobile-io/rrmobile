@@ -47,6 +47,7 @@ import io.rrmobile.kmp.InputKind
 import io.rrmobile.kmp.compose.MarkerElement
 import io.rrmobile.kmp.internal.Inherited
 import io.rrmobile.kmp.internal.Marker
+import io.rrmobile.kmp.internal.NativeRead
 import io.rrmobile.kmp.internal.Privacy
 import io.rrmobile.kmp.internal.Reading
 import io.rrmobile.kmp.internal.RecordingSession
@@ -58,11 +59,14 @@ import kotlin.math.round
  * Reads the Compose trees on screen into wireframes (feature spec 013). It runs on the thread
  * that runs Compose, changes nothing, and makes and reads no pixel.
  */
-internal class Reader(private val roots: Roots) {
+internal class Reader(private val roots: Roots, private val source: IdSource = IdSource()) {
     /** Wireframe IDs by node and by box of that node. A node keeps its ID for as long as Compose keeps the node. */
     private val ids = HashMap<Long, Int>()
-    private var nextId = RecordingSession.ROOT_ID + 1
     private var live = HashSet<Long>()
+
+    /** The native views of the reading that is being made, and the window it is in now. */
+    private var natives = ArrayList<NativeRead>()
+    private var windowIndex = 0
 
     private var tree: Tree = FullTree
     private lateinit var privacy: Privacy
@@ -84,7 +88,8 @@ internal class Reader(private val roots: Roots) {
         return frames.takeIf { it.isNotEmpty() }
     }
 
-    private class Context(val masking: Inherited, val insideControl: Boolean)
+    /** [ignored] is an ignore marker around the node: it reaches a native view, which the platform's SDK reads. */
+    private class Context(val masking: Inherited, val insideControl: Boolean, val ignored: Boolean = false)
 
     /** One box of a node: the place of one layout step of its modifiers. */
     private class Box(val coordinates: LayoutCoordinates, val index: Int) {
@@ -110,6 +115,7 @@ internal class Reader(private val roots: Roots) {
         this.privacy = privacy
         live = HashSet()
         drawnPainters = HashSet()
+        natives = ArrayList()
         val tops = roots.tops(main).filter { it.isAttached }
         this.tops = tops
         val first = tops.firstOrNull() ?: return null
@@ -120,6 +126,7 @@ internal class Reader(private val roots: Roots) {
         root.height = (first.height / scale).toDouble()
         val origin = screenPosition(first)
         for ((index, top) in tops.withIndex()) {
+            windowIndex = root.children.size
             val window = node(top, null, Context(Inherited.None, false), keep = true) ?: continue
             if (index > 0) {
                 // A dialog that is a window of its own stands where it is on the screen (rule 24).
@@ -133,7 +140,9 @@ internal class Reader(private val roots: Roots) {
         }
         ids.keys.retainAll(live)
         vectors.keys.retainAll(drawnPainters)
-        return Reading(root, scale.toDouble(), first.layoutDirection == LayoutDirection.Rtl, screenName, tree.limited, ComposeInternals.BUILT_WITH)
+        return Reading(
+            root, scale.toDouble(), first.layoutDirection == LayoutDirection.Rtl, screenName, tree.limited, ComposeInternals.BUILT_WITH, natives,
+        )
     }
 
     private fun screenPosition(info: LayoutInfo): Offset? = try {
@@ -145,7 +154,7 @@ internal class Reader(private val roots: Roots) {
     private fun id(info: LayoutInfo, part: Int): Int {
         val key = (info.semanticsId.toLong() shl 12) or part.toLong()
         live.add(key)
-        return ids.getOrPut(key) { nextId++ }
+        return ids.getOrPut(key) { source.take() }
     }
 
     /** The wireframe of a node with everything inside it, or `null` when the node is left out. */
@@ -160,7 +169,19 @@ internal class Reader(private val roots: Roots) {
 
         // Block wins over everything, and nothing inside a blocked node is read (rule 22).
         if (privacy.isBlocked(markers, identifier)) return placeholder(info, outer, parent, "blocked")
-        if (tree.holdsNativeView(info)) return placeholder(info, outer, parent, "native")
+        if (tree.holdsNativeView(info)) {
+            // Where the platform's own SDK reads native views, the node is a view that SDK fills, and
+            // this SDK's markers around it go with it (feature spec 014, rules 36 and 38).
+            val view = tree.nativeView(info) ?: return placeholder(info, outer, parent, "native")
+            val wireframe = placeholder(info, outer, parent, null)
+            val mask = when (privacy.inherit(context.masking, markers, identifier, false)) {
+                Inherited.Mask -> true
+                Inherited.Unmask -> false
+                Inherited.None -> null
+            }
+            natives.add(NativeRead(wireframe, view, mask, context.ignored || privacy.isIgnored(markers, identifier), windowIndex))
+            return wireframe
+        }
 
         val sensitive = semantics?.contains(SemanticsProperties.IsSensitiveData) == true
         val editable = semantics?.getOrNull(SemanticsProperties.EditableText)
@@ -176,6 +197,7 @@ internal class Reader(private val roots: Roots) {
         val inside = Context(
             privacy.inherit(context.masking, markers, identifier, sensitive),
             context.insideControl || control != null,
+            context.ignored || privacy.isIgnored(markers, identifier),
         )
         val children = ArrayList<Wireframe>()
         for (child in tree.children(info)) {
@@ -296,14 +318,15 @@ internal class Reader(private val roots: Roots) {
         return extra ?: LinkedHashMap<String, Any?>().also { extra = it }
     }
 
-    private fun placeholder(info: LayoutInfo, box: LayoutCoordinates, parent: LayoutCoordinates?, label: String): Wireframe {
-        val wireframe = Wireframe(id(info, 0), "placeholder")
+    /** A placeholder with [label], or with none a view with nothing inside it, at the box of the node. */
+    private fun placeholder(info: LayoutInfo, box: LayoutCoordinates, parent: LayoutCoordinates?, label: String?): Wireframe {
+        val wireframe = Wireframe(id(info, 0), if (label == null) "view" else "placeholder")
         val at = if (parent == null) Offset.Zero else tree.offset(box, parent)
         wireframe.x = (at.x / scale).toDouble()
         wireframe.y = (at.y / scale).toDouble()
         wireframe.width = (box.size.width / scale).toDouble()
         wireframe.height = (box.size.height / scale).toDouble()
-        wireframe.props["label"] = label
+        if (label != null) wireframe.props["label"] = label
         return wireframe
     }
 

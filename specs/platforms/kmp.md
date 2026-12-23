@@ -22,7 +22,7 @@ order: 5
 | Example app   | `apps/kmp`                                                                                                                   |
 | Artifacts     | `io.rrmobile.kmp:recorder`, `io.rrmobile.kmp:uploader` and `io.rrmobile.kmp:compose` ([Name and package](#name-and-package)) |
 
-**Android, the desktop and the web are built, and the first of two steps on iOS: the SDK starts and stops the iOS SDK there, and Compose screens are not in the recording yet.** This page is a draft, and the README in `sdks/kmp` lists what is built and what was checked. A prototype read Compose on iOS, the desktop and the web with one reader in common Kotlin. It needs declarations that Compose keeps internal, so a Compose release can break it. What the SDK does with a Compose it was not built with is [open question 11](/open-questions#kotlin-multiplatform).
+**All four targets are built: Android, iOS, the desktop and the web. On iOS the SDK starts and stops the iOS SDK, and the Compose screens join its recording.** This page is a draft, and the README in `sdks/kmp` lists what is built and what was checked. A prototype read Compose on iOS, the desktop and the web with one reader in common Kotlin. It needs declarations that Compose keeps internal, so a Compose release can break it. What the SDK does with a Compose it was not built with is [open question 11](/open-questions#kotlin-multiplatform).
 
 A Kotlin Multiplatform app shares Kotlin code between its targets. Some share the UI as well, with Compose Multiplatform; others share only logic and keep a native UI. The SDK serves both ([decision 0038](/architecture/decisions/0038-the-kotlin-multiplatform-sdk)). Where a recorder exists already, it owns the recording: the Android SDK, the iOS SDK, and rrweb on the web. On the desktop there is none, and this SDK does everything in Kotlin.
 
@@ -121,14 +121,15 @@ val detach = RRMobile.attach(AttachOptions(maskTextFn = { text, _ -> "*".repeat(
 
 1. The iOS SDK owns the recording: it makes every event, keeps the clock, calls `emit` and sends. This SDK is its guest. It reads the Compose screens, masks what it read, compares it with its last reading and hands the iOS SDK what changed.
 2. `record` and `RRMobileUploader.start` in Kotlin start the iOS SDK's recorder or uploader with the same options, and join.
-3. An app that started the iOS SDK in Swift joins from Kotlin with `RRMobile.attach()`, and nothing joins by itself: until then a Compose screen is the placeholder of rule 5. `attach` returns a `StopHandle` that leaves the recording. It MAY be called before the recording starts, and joins it when it does.
+3. An app that started the iOS SDK in Swift joins from Kotlin with `RRMobile.attach()`, and nothing joins by itself: until then a Compose screen is the placeholder of rule 5. `attach` returns a `StopHandle` that leaves the recording. It MAY be called before the recording starts, and joins it when it does. A Compose screen joins when `RRMobileRoot` is around it: each Compose view of the app, a view controller that `ComposeUIViewController` makes, needs one of its own.
 4. `AttachOptions` holds the options that are Kotlin code: `maskTextFn`, `maskInputFn`, `transformImageUrlFn`, `plugins` and `errorHandler`. Every other option is the recording's own, set in Swift, and holds for the Compose screens too. That differs from the web, where `attach` takes every option, since the canvas has no others.
-5. A Compose screen that has not joined is a placeholder labelled `compose`, where the iOS SDK can tell that the view is Compose's.
+5. A Compose screen that has not joined is a placeholder labelled `compose`, with nothing inside it, a native view included. The iOS SDK writes one warning to the log when it has recorded one for five seconds.
 6. The functions given in Kotlin are called for what this SDK reads, a Compose screen, and never for native content. Functions given to the iOS SDK in Swift are called for native content, and never for a Compose screen. In a recording that Kotlin started, native content therefore has no function and follows the options that are data. That differs from Android, where the Android SDK calls the Kotlin functions for everything.
 7. A plugin's `observer` runs in Kotlin, and what it reports is handed to the iOS SDK, which emits the plugin event. A Kotlin `eventProcessor` is not called on iOS in v1: the events are made in Swift. One is reported to `errorHandler` once.
 8. Where a section below says that the SDK emits an event, on iOS it hands over what the event would hold, and the iOS SDK emits it. The lifecycle, the keyboard, the size of the window, checkouts and the meta event are the iOS SDK's there, by the [iOS page](/platforms/ios).
 9. The app adds the rrmobile Swift package itself, in Xcode. The Kotlin library does not hold the iOS SDK ([Name and package](#name-and-package)). It finds the iOS SDK when a call first needs it. In an app without the package, `record`, `RRMobileUploader.start` and `attach` report that to `errorHandler` and start nothing, every other call does nothing, and the app builds and runs.
-10. iOS is built in two steps, and the first is built. It starts and stops the iOS SDK from Kotlin, hands `emit` its events and has the common calls and `recordWebView`, which is all an app that shares only logic needs. A recording Kotlin starts says `platform: ios` for now, nothing Compose draws is in it, and `attach` reports that Compose screens are not recorded yet. A native view inside a Compose screen is in it, read by the iOS SDK's own rules: this SDK's markers around it do not hold yet, and a marker of the iOS SDK's on the native view itself does. The Compose screens join in the second step, once the iOS SDK has its entry for a guest ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios), rules 50 to 54).
+10. iOS was built in two steps ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios), rules 50 to 54). The first started and stopped the iOS SDK from Kotlin, handed `emit` its events and had the common calls and `recordWebView`, which is all an app that shares only logic needs. The second added the Compose screens, as guests of the iOS SDK's recording.
+11. The dialogs and popups of a Compose screen are recorded in front of everything else in the window, where Compose shows them.
 
 ### Desktop
 
@@ -230,7 +231,7 @@ RRMobileUploader.stop(resetRecordingId = false)
 The options have the types of the [Android page](/platforms/android#options-in-kotlin): the same classes, properties and defaults, in the package `io.rrmobile.kmp`.
 
 1. `ViewInfo` is what `maskInputFn`, `maskTextFn` and `transformImageUrlFn` receive. It has `kind`, `inputKind`, `isPassword` and `identifier`, and gives no access to the view.
-2. A pattern or a selector is a `Regex` of Kotlin's. Each target runs it with the engine Kotlin has there, and the engines differ a little. On iOS a pattern is also handed to the iOS SDK for native content, as its text, and compiled there with `NSRegularExpression`. A pattern a target's engine does not take is reported to `errorHandler` and left out there.
+2. A pattern or a selector is a `Regex` of Kotlin's. Each target runs it with the engine Kotlin has there, and the engines differ a little. On iOS a pattern is also handed to the iOS SDK for native content, as its text, and compiled there with `NSRegularExpression`. On iOS a pattern that one of the two engines does not take cannot say what is safe to record: there it matches everything, so a mask pattern masks every text and a selector takes everything that has an identifier, and it is reported to `errorHandler` and written to the log.
 3. `RecordOptions.emitExecutor` is Android's own option and is not in the common class. An Android app that needs it starts the Android SDK itself.
 4. `inlineIconSize` holds for native content on Android and iOS, where the native SDKs record a [small one-color picture](/features/005-small-one-color-pictures) with its pixels. This SDK's reader records no pixels.
 5. `appVersion` and `appBuild` are options of this SDK's own, for the [meta event](#meta-event) on the desktop, where the system does not know them.
@@ -250,7 +251,7 @@ RRMobile.recordAsFlow(options).collect { (event, isCheckout) -> queue.add(event)
 ### Threads
 
 1. On Android the threads are the Android SDK's ([Android](/platforms/android#threads)).
-2. On iOS this SDK reads a Compose screen on the main thread, and masks and compares on one background thread of its own, before it hands anything over. The functions of `AttachOptions` are called on that thread. The rest is the iOS SDK's.
+2. On iOS this SDK reads a Compose screen on the main thread, and masks it and compares it with its last reading there too, before it hands anything over. The functions of `AttachOptions` are called on the main thread. The rest is the iOS SDK's. Whether the comparing moves to a thread of its own waits for a measurement on a device ([To be decided](#to-be-decided)).
 3. On the desktop the SDK reads on the thread that runs Compose and does everything else on one background thread of its own: masking, comparing, making events and calling `emit`.
 4. The web has one thread. The SDK reads after a frame, and compares and converts in pieces between frames, so that no frame waits for a whole reading. What that costs is not measured ([To be decided](#to-be-decided)).
 5. Events reach `emit` one at a time and in order, on every target.
@@ -306,7 +307,7 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 
 ### Touches and the mouse
 
-1. On Android and iOS touches are the native SDK's. On iOS a touch that lands on a Compose screen is handed over by this SDK, with the wireframe under it, and the iOS SDK does not record it a second time.
+1. On Android and iOS touches are the native SDK's. On iOS the iOS SDK records a touch on a Compose screen as any touch, and finds the wireframe under it among the wireframes this SDK handed over: a tap on a Compose button has the ID of the button's wireframe.
 2. On the web rrweb records the mouse and the touches of the whole page, the canvas included. This SDK records none.
 3. On the desktop the SDK sees every pointer event Compose receives, before any composable does, and changes none.
 4. A finger has `pointerType` 2, a pen 1 and a mouse 0. `pointerId` is the lowest number that no pointer on the screen has.
@@ -391,7 +392,7 @@ A node that Compose marks with the `isSensitiveData` semantics property is maske
 | A web view                                                          | [Web views](#web-views)     | [Web views](#web-views)               | Does not exist                  | A frame, recorded by rrweb           |
 
 1. On iOS a native view inside a Compose screen, shown with `UIKitView` or `UIKitViewController`, is a `view` at its box among this SDK's wireframes. This SDK tells the iOS SDK which native view it stands for, and the iOS SDK reads that view by its own rules and puts its wireframes inside.
-2. On iOS Compose shows such a view through a hole in its own drawing: what Compose draws behind the view is not on the screen there. The `view` that stands for the native view therefore has, as its background, what is behind the Compose view, which the iOS SDK reads.
+2. On iOS Compose shows such a view through a hole in its own drawing: what Compose draws behind the view is not on the screen there. The `view` that stands for the native view therefore has, as its background, the color behind the Compose view: the color of the Compose view itself, or of the nearest native view around it that has one.
 3. What Compose draws over a native view is recorded over it, by its place in the drawing order.
 4. A SwiftUI view inside a Compose screen is a native view like any other: it arrives in a view controller.
 5. The markers of the native SDKs hold inside native content. This SDK's markers around it hold for it as a whole ([Markers](#markers), rule 4).
@@ -481,7 +482,8 @@ The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rr
 - Two Compose canvases on one page, each a guest of its own.
 - `takeFullSnapshot` in a recording that rrweb's browser client started, which has no such call.
 - Whether a Kotlin `eventProcessor` is called on iOS, where the events are made in Swift.
+- A change of focus inside a Compose screen on iOS, which is not recorded.
+- A web view inside a Compose screen on iOS that is recorded without a call of `recordWebView`, as the Flutter SDK records one.
 - A helper that names screens from Navigation Compose, as the React Native SDK names them from React Navigation.
 - A module that reads an image's address from Coil by itself.
-- How the iOS SDK tells that a view is Compose's, to label a screen that has not joined.
 - A second window on the desktop that is no dialog of the first.

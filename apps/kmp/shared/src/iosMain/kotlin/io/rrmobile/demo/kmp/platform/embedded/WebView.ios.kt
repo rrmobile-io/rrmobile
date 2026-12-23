@@ -5,6 +5,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
+import io.rrmobile.kmp.RRMobile
+import io.rrmobile.kmp.WebViewHandle
+import io.rrmobile.kmp.WebViewOptions
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride
@@ -45,6 +48,8 @@ actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebVi
         // both are kept here.
         val pages = remember { (content as? WebContent.Pages)?.let(::BundledPagesHandler) }
         val history = remember { HistoryWatcher(state) }
+        // What ends the recording of the web view's pages, once it has begun.
+        val recorded = remember { arrayOfNulls<WebViewHandle>(1) }
         UIKitView(
             factory = {
                 val configuration = WKWebViewConfiguration()
@@ -55,9 +60,19 @@ actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebVi
                 WKWebView(frame = CGRectZero.readValue(), configuration = configuration).apply {
                     navigationDelegate = history
                     val address = when (content) {
-                        is WebContent.Site -> content.url
+                        is WebContent.Site -> {
+                            // The pages of the site are recorded, with rrweb inside the page (catalog
+                            // row PLC-10). The SDK is told before the first page loads.
+                            originOf(content.url)?.let { origin ->
+                                recorded[0] = RRMobile.recordWebView(this, WebViewOptions(allowedOrigins = setOf(origin)))
+                            }
+                            content.url
+                        }
                         is WebContent.Pages -> {
-                            // The page paints its own background, in the app's theme.
+                            // The page paints its own background, in the app's theme. The bundled
+                            // pages have a scheme of the app's own, which is no origin a recording
+                            // can list: on iOS they are not recorded, and the replay shows a
+                            // placeholder for the web view.
                             opaque = false
                             backgroundColor = UIColor.clearColor
                             PAGE_ORIGIN + BundledPages.path(content.entry, content.dark)
@@ -70,6 +85,8 @@ actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebVi
             },
             modifier = modifier,
             onRelease = {
+                recorded[0]?.stop()
+                recorded[0] = null
                 state?.onGoBack = null
                 state?.onLoad = null
                 state?.canGoBack = false
@@ -77,6 +94,15 @@ actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebVi
             },
         )
     }
+}
+
+/** The origin of an address, such as `https://example.com`, or null for one with no http scheme or no host. */
+private fun originOf(address: String): String? {
+    val url = NSURL.URLWithString(address) ?: return null
+    val scheme = url.scheme?.lowercase()?.takeIf { it == "https" || it == "http" } ?: return null
+    val host = url.host ?: return null
+    val port = url.port?.let { ":$it" } ?: ""
+    return "$scheme://$host$port"
 }
 
 private fun WKWebView.open(address: String) {

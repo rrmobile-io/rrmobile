@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeUIViewController
 import io.rrmobile.demo.kmp.navigation.TestLink
+import io.rrmobile.kmp.compose.RRMobileRoot
 import platform.UIKit.UIViewController
 
 /**
@@ -30,20 +31,24 @@ fun MainViewController(link: String?): UIViewController {
 
 /**
  * A small piece of Compose for a SwiftUI screen to place between its own views (catalog row
- * NAV-K02): a card with a counter, under the app's theme and settings.
+ * NAV-K02): a card with a counter, under the app's theme and settings. It has a root composable
+ * of its own, as every Compose view that is to be recorded has.
  */
 fun ComposeCardViewController(): UIViewController = ComposeUIViewController {
     AppFrame {
-        var count by rememberSaveable { mutableIntStateOf(0) }
-        Card(modifier = Modifier.fillMaxWidth().testTag("NAV-K02-compose")) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(text = "This card is Compose", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = "Drawn by the shared Kotlin code, inside a SwiftUI screen. Taps: $count.",
-                    modifier = Modifier.testTag("NAV-K02-count"),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Button(onClick = { count++ }, modifier = Modifier.testTag("NAV-K02-tap")) { Text(text = "Tap") }
+        // A second Compose view of the app's: it is read, and recorded, as a guest of its own.
+        RRMobileRoot {
+            var count by rememberSaveable { mutableIntStateOf(0) }
+            Card(modifier = Modifier.fillMaxWidth().testTag("NAV-K02-compose")) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(text = "This card is Compose", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = "Drawn by the shared Kotlin code, inside a SwiftUI screen. Taps: $count.",
+                        modifier = Modifier.testTag("NAV-K02-count"),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Button(onClick = { count++ }, modifier = Modifier.testTag("NAV-K02-tap")) { Text(text = "Tap") }
+                }
             }
         }
     }

@@ -1,6 +1,6 @@
 # Kotlin Multiplatform SDK
 
-**Status: Android, the desktop and the web are built, and the first of two steps on iOS. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself; on the web rrweb records the page and the SDK adds the Compose canvas to rrweb's recording. On iOS it starts and stops the iOS SDK, which records and sends, and Compose screens are not in the recording yet. Nothing is published.**
+**Status: all four targets are built: Android, iOS, the desktop and the web. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself; on the web rrweb records the page and the SDK adds the Compose canvas to rrweb's recording. On iOS it starts and stops the iOS SDK, which records and sends, and each Compose view joins that recording as its guest. Nothing is published.**
 
 Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature specs 013, 014 and 015. They are drafts. The example app is [`apps/kmp`](../../apps/kmp/README.md), which uses this SDK by local path.
 
@@ -22,6 +22,16 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
   - `RRMobile.recordWebView(webView, WebViewOptions(...))` is the Android SDK's;
   - the markers `rrBlock`, `rrIgnore`, `rrMask`, `rrUnmask` and `rrImageUrl` are the Android SDK's modifiers, and `RRMobileRoot` does nothing: the SDK's own reader does not run on Android;
   - `recorder` and `uploader` bring the Android SDK's artifacts, `io.rrmobile.android:recorder` and `io.rrmobile.android:uploader`, so an app adds none itself and can still call them.
+- **iOS**, over the iOS SDK, which does the recording there (feature spec 014, rules 8 to 45):
+  - `RRMobile.record(options, emit)`, `RRMobile.recordAsFlow(options)` and `RRMobileUploader.start(options)` start the iOS SDK through its Objective-C face, with the options that are data. The recording's meta event says `platform: kmp` and `os: ios`, with the app's version and build when Kotlin gives them;
+  - each Compose view with `RRMobileRoot` around its content is a guest of the iOS SDK's recording: the SDK's reader reads it, masks it, compares it with its last reading and hands the iOS SDK the whole screen first and what changed after that. A second Compose view, such as a card inside a SwiftUI screen, is a guest of its own;
+  - `RRMobile.attach(options)` joins a recording that the app started in Swift. The options that are data are that recording's own, and `attach` takes the ones that are Kotlin code;
+  - dialogs and popups, which Compose shows in a view of its own over the window, are one more guest;
+  - a native view in a Compose screen, shown with `UIKitView` or `UIKitViewController`, is read by the iOS SDK and recorded in its place, with what `rrMask`, `rrUnmask` and `rrIgnore` around it say. `rrBlock` around it leaves a placeholder. A web view there is recorded when the app hands it to `RRMobile.recordWebView`;
+  - touches are the iOS SDK's: it finds the wireframe under a touch on a Compose screen among the wireframes the SDK handed over;
+  - the functions `maskTextFn`, `maskInputFn` and `transformImageUrlFn` given in Kotlin are called for Compose screens, and a Kotlin plugin's `observer` runs and its events are emitted by the iOS SDK;
+  - the shared calls of the recorder and of the uploader are the iOS SDK's, and reach a recording that the app started in Swift too;
+  - an app whose build has no rrmobile Swift package builds and runs, and `record`, `start` and `attach` report that.
 - **The recorder on the desktop.** `RRMobile.record(options, desktopOptions, emit)` and `RRMobile.recordAsFlow(options, desktopOptions)`, called on the thread that runs Compose. It emits the meta event, full snapshots, UI changes, scroll, input and viewport resize events, custom events and annotations, with checkouts, plugins and `errorHandler`.
 - **The lifecycle on the desktop.** The app is in the background while its first window is minimized or hidden, or, with `DesktopOptions(background = DesktopBackground.UNFOCUSED)`, while none of its windows has the focus. The recorder emits the lifecycle events, reads nothing in the background and takes a checkout after the return.
 - **The uploader on the desktop.** `RRMobileUploader.start(options, visitorStore, desktopOptions)` and the common calls `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta`. It sends over a WebSocket and by POST from a queue in memory, with Ktor's client, and keeps the rules of [`specs/api/uploader.md`](../../specs/api/uploader.md): the recording ID and the session timeout, the numbering, the metadata, the calls kept before the recording starts, the queue limit and the redirects. `VisitorStore.preferences(name)` and `VisitorStore.file(folder)` say where the visitor ID is kept.
@@ -63,17 +73,29 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
 - The example app recorded a mouse that moved over its home screen, clicked the catalog's card and dragged over the catalog. The replay in the collector service showed the cursor's way and the click that opened the catalog, with rrweb's mouse events and no touch. The mouse events were made up by the check: no hand moved a mouse.
 - The reader as a library of its own, used from the example app's build, reads the catalog's graphics screen in full on the iOS simulator and in a browser, with the same wireframes as on the desktop.
 - The Android, iOS, desktop and web apps of `apps/kmp` build with the SDK in them.
-- On iOS, in a simulator on iOS 26.5, the example app started the iOS SDK's uploader from Kotlin and its recording reached the collector service: the meta event, full snapshots, the screen names shared code set, touches, a custom event, a timeline marker and a full snapshot asked for in Kotlin, a pause and a resume under the same recording ID, and each event at a Kotlin `emit`. Started in Swift instead, the recording took the screen names, the custom event and the marker from shared code. With `recordWebView` called from Kotlin for a web view inside a Compose screen, the recording held the `web` wireframe and the page's events.
+- 30 tests of the iOS target, run in an iPhone simulator with no iOS SDK in them: what crosses to the iOS SDK and back, what a guest hands over (the whole screen first, then what changed, with the guest's ID range on every ID, and the native views with what the markers say), the options of a recording that Swift started, and attaching and detaching.
+- On iOS, in a simulator on iOS 26.5, the example app started the iOS SDK's uploader from Kotlin and its recording reached the collector service: the meta event, full snapshots, the screen names shared code set, touches, a custom event, a timeline marker and a full snapshot asked for in Kotlin, a pause and a resume under the same recording ID, and each event at a Kotlin `emit`. Started in Swift instead, the recording took the screen names, the custom event and the marker from shared code.
+- On iOS, in the same simulator, on 2026-12-23, with the Compose screens joined:
+  - started from Kotlin, the recording said `platform: kmp` and `os: ios`, and the collector service replayed the Compose screens: the catalog's text screen, its SDK controls, its overlays and its screen of content with no structure;
+  - started in Swift with `RRMobile.attach()` called in Kotlin, the first full snapshot held the Compose screen, the meta event said `toolkit: compose`, and a value typed into a Compose text field was masked by the options given in Swift;
+  - a tap on a Compose text had the ID of its wireframe, a tap on a `UIView` inside the Compose screen the ID of the wireframe the iOS SDK read for it, and a drag gave scroll events for the Compose list;
+  - a `UILabel` and a SwiftUI card inside a Compose screen were replayed in their places, with their texts;
+  - `https://example.com` in a `WKWebView` inside a Compose screen, handed to `recordWebView`, was a `web` wireframe with the page's events;
+  - an `AlertDialog` was recorded in front of its screen, a tap on its button had the ID of the button's wireframe, and the dialog left the recording when it closed;
+  - a Compose card inside a SwiftUI screen was recorded between the SwiftUI views around it, and its text changed in the recording after a tap.
 
 ## What is not built yet
 
-- **On iOS**, the second step (feature spec 014, rules 50 to 54):
-  - Compose screens do not join the iOS SDK's recording, and the reader does not run for a recording: a Compose view is in the recording as an empty view, with the native views inside it, which the iOS SDK reads itself. `RRMobileRoot` says so once in the log, and `attach` reports it and does nothing. It waits for the face to offer the iOS SDK's entry for a guest, which that SDK has in Swift;
-  - the markers do nothing on iOS, also not around a native view inside a Compose screen: that view is recorded by the iOS SDK's own rules, and hidden only by the iOS SDK's marker on the native view itself;
-  - the options that are Kotlin functions are called for nothing, and a Kotlin plugin is not run and is reported;
-  - a recording says `platform: ios` and has no `os`, and `appVersion` and `appBuild` given in Kotlin are not used;
+- **On iOS:**
+  - a recording that starts while the app is launching can begin before Compose has drawn its first frame: the iOS SDK waits 300 ms for a guest. In the simulator, with a debug build, the Compose screen reached a recording that Kotlin started 15 to 50 ms after its first full snapshot, as a UI change, and the first meta event did not name `compose`. A release build on an iPhone is not measured;
+  - the reader masks and compares on the main thread, where it also reads. What that costs on a device is not measured;
+  - a change of focus inside a Compose screen is not recorded, and the scrim behind a dialog is not in the recording;
+  - a web view in a Compose screen is recorded only when the app hands it to `recordWebView`: the face does not have the iOS SDK's calls for a web view inside a guest's view. The example app's bundled pages have a scheme of the app's own, which is no origin a recording can list, so the replay shows a placeholder for them;
+  - a pattern or a selector that the other language's engine does not take matches everything there, and is reported and logged: a mask pattern masks every text, a selector takes everything that has an identifier;
+  - a Kotlin `eventProcessor` is not called, and is reported;
+  - a recording that Kotlin started and Swift code stopped leaves the Compose screens attached until Kotlin stops it too. A recording that Swift starts meanwhile is read with its own options;
   - the iOS SDK that has the Objective-C face is not released: release 0.1.0 has none. In this repo the example app takes the iOS SDK from the repo's own Swift package;
-  - not checked: an iPhone, iOS 17 and 18, a release build, `recordAsFlow`, an iOS SDK whose face has another number, an Xcode project without the Swift package (the Kotlin tests run with none, and cover what the calls do then), and what crossing costs for a Kotlin `emit`.
+  - not checked: an iPhone, iOS 17 and 18, a release build, `recordAsFlow`, a Kotlin plugin, `maskTextFn` given in Kotlin, a popup, `rrBlock`, `rrMask` and `rrIgnore` around a native view (the tests cover what is handed over), a right-to-left screen, a rotation, an iOS SDK whose face has another number, an Xcode project without the Swift package (the Kotlin tests run with none, and cover what the calls do then), and what crossing costs for a Kotlin `emit`.
 - **On the web:**
   - the converter the SDK needs, 0.2.0, is not published: npm has 0.1.0. In this repo the example app takes it from `sdks/converter`, and the web target cannot be released before that version is;
   - one canvas joins, the first of the page. Two canvases on one page are not built;

@@ -1,4 +1,5 @@
-# A description of the Objective-C face of the iOS SDK's recorder (feature spec 014, rules 12 to 15).
+# A description of the Objective-C face of the iOS SDK's recorder, with its entry for a guest
+# (feature spec 014, rules 12 to 15).
 # The library is compiled against it and holds no code of the iOS SDK: it finds the class
 # `RRMobileRecorderFaceImpl` by name when the app runs. The face itself is
 # sdks/ios/Sources/RRMobileRecorder/Face.swift, and this file changes with it.
@@ -8,6 +9,18 @@ package = io.rrmobile.kmp.face
 #import <Foundation/Foundation.h>
 
 NS_ASSUME_NONNULL_BEGIN
+
+// One guest that joined: a Compose view, or the view that holds Compose's dialogs and popups.
+@protocol RRMobileGuestFace <NSObject>
+@property (nonatomic, readonly) NSInteger idBase;
+@property (nonatomic, readonly, copy, nullable) NSDictionary<NSString *, id> *recording;
+- (void)setView:(nullable id)view;
+- (void)tree:(nullable NSDictionary<NSString *, id> *)node toolkit:(NSString *)toolkit;
+- (void)change:(NSDictionary<NSString *, id> *)data;
+- (void)setNativeViews:(NSArray<NSDictionary<NSString *, id> *> *)views;
+- (void)plugin:(NSString *)name payload:(nullable id)payload;
+- (void)leave;
+@end
 
 @protocol RRMobileRecorderFace <NSObject>
 @property (nonatomic, readonly) NSInteger face;
@@ -20,6 +33,13 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)addAnnotation:(NSString *)type text:(nullable NSString *)text;
 - (void)takeFullSnapshot:(BOOL)isCheckout;
 - (void (^)(void))recordWebView:(id)webView options:(NSDictionary<NSString *, id> *)options;
+- (id<RRMobileGuestFace>)join:(NSDictionary<NSString *, id> *)traits
+             recordingChanged:(void (^)(NSDictionary<NSString *, id> *_Nullable options))recordingChanged
+                   treeWanted:(void (^)(void))treeWanted;
+- (void)starting:(NSString *)platform
+      appVersion:(nullable NSString *)appVersion
+        appBuild:(nullable NSString *)appBuild
+           start:(void (NS_NOESCAPE ^)(void))start;
 @end
 
 NS_ASSUME_NONNULL_END
