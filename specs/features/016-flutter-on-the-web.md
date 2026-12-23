@@ -69,19 +69,19 @@ The SDK does that with the mark rrweb blocks by default, so a page that kept rrw
 
 A page that turned rrweb's masking of passwords off has to pass the selector or list the plugin: nothing else keeps what is typed out of its recording.
 
-HTML inside a Flutter screen is recorded by rrweb, by rrweb's own options. `RRBlock`, `RRIgnore` and `RRMask` around it in Dart reach it; `RRUnmask` does not.
+HTML inside a Flutter screen is recorded by rrweb, by rrweb's own options. `RRBlock`, `RRIgnore` and `RRMask` around it in Dart reach it; `RRUnmask` does not. The HTML is recorded only once the SDK has read the markers around it, so nothing of a blocked one is in the recording at any moment.
 
 When Dart starts rrweb, the inputs of the page's own HTML are masked unless the app turns that off.
 
 ## Limits
 
 - Partly built. The package ships no copy of rrweb or of the converter yet. The page provides both, or the app names them in `webScripts`. On a page with neither, `RRMobileUploader.start` records the web in Dart, and there HTML inside a Flutter screen is a box labelled `native`.
-- The markers and `RRWebView` do nothing yet for HTML inside a Flutter screen.
 - A new recording after a long time in the background, which `sessionTimeout` gives elsewhere, is not started in a recording that rrweb makes.
 - A screen's name is not in the recording yet. rrweb has no event for it, and what it becomes is not decided.
 - With `attach`, the Flutter screens are read with the default options and the functions given to `attach`.
 - `RRWebView` does nothing on the web: a web view there is a frame, which rrweb records by its own rules for frames.
 - A page that started rrweb itself sends its recording itself, and can only be joined when its rrweb call lists rrmobile's plugin.
+- When the recording starts with HTML already on the screen, that HTML comes into the replay a moment after the rest.
 - `RRMobile.record` with a Dart `emit` still makes a recording in Dart, in rrmobile's own format, and not an rrweb recording.
 - Showing what Flutter draws over HTML at the right place follows how Flutter builds its page. With a version of Flutter that builds it another way, the HTML is shown over everything Flutter drew until the SDK follows it.
 - A backend that receives recordings from the Flutter uploader gets rrweb's events from the web and rrmobile's own format from the other platforms. The recording's metadata says which, in `eventFormat`.

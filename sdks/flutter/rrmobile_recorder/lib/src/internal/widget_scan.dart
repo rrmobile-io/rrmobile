@@ -4,6 +4,12 @@ import 'package:flutter/widgets.dart';
 import '../markers.dart';
 import '../options.dart';
 
+/// Counts the markers that were turned on or off, or given another identifier, since the app
+/// started. On the web the guest reads the screen in the frame of such a change while an HTML
+/// view is shown: rrweb records that view without waiting for the next reading (feature spec
+/// 016, rule 17).
+int markerChanges = 0;
+
 /// What the widgets say about a render object, which the render object does not know itself:
 /// its markers, its identifier, the address of its picture, the field it types into
 /// (decision 0033, point 4).

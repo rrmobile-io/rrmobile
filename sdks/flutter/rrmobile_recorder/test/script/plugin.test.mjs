@@ -583,3 +583,225 @@ test('an input of the page\'s own is rrweb\'s: the plugin does not touch it', ()
   recording.emit(mutation({ attributes: [{ id: 63, attributes: { value: 'The page 3' } }] }))
   assert.equal(recording.out.at(-1).data.attributes[0].attributes.value, 'The page 3')
 })
+
+// ---- the HTML inside a Flutter screen (rule 17) -------------------------------------------------
+
+const textNode = (id, textContent, more = {}) => ({ type: 3, id, textContent, ...more })
+const NOTHING = { source: 0, texts: [], attributes: [], removes: [], adds: [] }
+
+/** What an app put into its HTML view: a text, a form control, a style and a meter. */
+const htmlContent = () =>
+  element(201, 'div', {}, [
+    textNode(202, 'Made up 4111'),
+    element(203, 'input', { value: 'typed here' }),
+    element(204, 'style', {}, [textNode(205, '.a { color: red }', { isStyle: true })]),
+    element(206, 'meter', { value: '0.5' }),
+  ])
+
+/** The page with an HTML view in Flutter's element for it, and `word` as the Dart guest said it. */
+function htmlPage(word = {}, content = [htmlContent()]) {
+  const tree = pageTree()
+  const pane = tree.childNodes[0].childNodes[0].childNodes[1].childNodes[0]
+  assert.equal(pane.tagName, 'flt-glass-pane')
+  pane.childNodes.push(element(200, 'flt-platform-view', { slot: 'flt-pv-slot-0', ...word }, content))
+  return tree
+}
+const viewIn = (event) => event.data.node.childNodes[0].childNodes[0].childNodes[1].childNodes[0].childNodes.at(-1)
+const OPEN = { 'data-rrmobile-html': 'open' }
+
+test('the selector blocks an HTML view that the guest said nothing of', () => {
+  const { rrmobileFlutter } = load()
+  assert.match(rrmobileFlutter.blockSelector, /, flt-platform-view:not\(\[data-rrmobile-html\]\)$/)
+})
+
+test('an HTML view that nothing was said of is taken out of the snapshot and of every later event (rule 17)', () => {
+  const { recording, calls } = setUp({ tree: htmlPage() })
+  const view = viewIn(recording.out.find((event) => event.type === 2))
+  assert.equal(view.tagName, 'flt-platform-view')
+  assert.deepEqual(view.childNodes, [])
+  const emit = (event) => {
+    recording.emit(event)
+    return recording.out.at(-1).data
+  }
+  // What changes inside it, node by node as rrweb adds it.
+  assert.deepEqual(
+    emit(
+      mutation({
+        adds: [
+          { parentId: 201, nextId: null, node: element(210, 'p') },
+          { parentId: 210, nextId: null, node: textNode(211, 'Made up 4222') },
+          { parentId: 3, nextId: null, node: element(300, 'p') },
+        ],
+        texts: [{ id: 202, value: 'Made up 4333' }, { id: 211, value: 'Made up 4444' }],
+        attributes: [{ id: 203, attributes: { value: 'typed more' } }],
+        removes: [{ parentId: 201, id: 206 }],
+      }),
+    ),
+    { ...NOTHING, adds: [{ parentId: 3, nextId: null, node: element(300, 'p') }] },
+  )
+  // A frame inside it, and the page that the frame loads.
+  emit(mutation({ adds: [{ parentId: 201, nextId: null, node: element(220, 'iframe', { src: 'https://example.com/' }) }] }))
+  const framed = { type: 0, id: 221, childNodes: [element(222, 'html', {}, [textNode(223, 'Made up 4555')])] }
+  assert.deepEqual(emit(mutation({ isAttachIframe: true, adds: [{ parentId: 220, nextId: null, node: framed }] })).adds, [])
+  assert.deepEqual(emit(mutation({ texts: [{ id: 223, value: 'Made up 4666' }] })).texts, [])
+  // What the user does inside it.
+  assert.deepEqual(emit({ type: 3, data: { source: 5, id: 203, text: 'typed', isChecked: false } }), NOTHING)
+  assert.deepEqual(emit({ type: 3, data: { source: 2, type: 2, id: 201, x: 10, y: 10 } }), NOTHING)
+  assert.deepEqual(emit({ type: 3, data: { source: 3, id: 201, x: 0, y: 40 } }), NOTHING)
+  assert.deepEqual(emit({ type: 3, data: { source: 14, ranges: [{ start: 202, startOffset: 0, end: 202, endOffset: 4 }] } }), NOTHING)
+  // The pointer is over the view, and a replay knows no node inside it.
+  assert.deepEqual(emit({ type: 3, data: { source: 1, positions: [{ x: 10, y: 10, id: 202, timeOffset: 0 }] } }).positions, [
+    { x: 10, y: 10, id: 200, timeOffset: 0 },
+  ])
+  assert.doesNotMatch(JSON.stringify(recording.out), /Made up|typed|example\.com/)
+  assert.deepEqual(calls.filter(([name]) => name === 'failed'), [])
+})
+
+test('an HTML view that the guest opened is recorded as rrweb read it', () => {
+  const { recording } = setUp({ tree: htmlPage(OPEN) })
+  assert.deepEqual(viewIn(recording.out.find((event) => event.type === 2)).childNodes, [htmlContent()])
+  const events = [
+    mutation({
+      adds: [{ parentId: 201, nextId: 204, node: textNode(211, 'Made up 4222') }],
+      texts: [{ id: 202, value: 'Made up 4333' }],
+      attributes: [{ id: 203, attributes: { value: 'typed more' } }],
+      removes: [{ parentId: 201, id: 206 }],
+    }),
+    { type: 3, data: { source: 5, id: 203, text: 'typed', isChecked: false } },
+    { type: 3, data: { source: 2, type: 2, id: 201, x: 10, y: 10 } },
+    { type: 3, data: { source: 1, positions: [{ x: 10, y: 10, id: 202, timeOffset: 0 }] } },
+  ]
+  for (const event of events) {
+    recording.emit(structuredClone(event))
+    assert.deepEqual(recording.out.at(-1).data, event.data)
+  }
+})
+
+test('a masked HTML view: stars for its texts and typed values, and its styles as they are', () => {
+  const { recording } = setUp({ tree: htmlPage({ ...OPEN, 'data-rrmobile-mask': '' }) })
+  const [div] = viewIn(recording.out.find((event) => event.type === 2)).childNodes
+  // The white space stays, as where rrweb masks a text.
+  assert.equal(div.childNodes[0].textContent, '**** ** ****')
+  assert.equal(div.childNodes[1].attributes.value, '**********')
+  assert.equal(div.childNodes[2].childNodes[0].textContent, '.a { color: red }')
+  assert.equal(div.childNodes[3].attributes.value, '0.5')
+  const emit = (event) => {
+    recording.emit(event)
+    return recording.out.at(-1).data
+  }
+  const changed = emit(
+    mutation({
+      adds: [
+        { parentId: 201, nextId: null, node: textNode(211, 'Made up') },
+        { parentId: 204, nextId: null, node: textNode(212, '.b { top: 0 }') },
+        { parentId: 201, nextId: null, node: element(213, 'textarea', { value: 'typed' }) },
+      ],
+      texts: [{ id: 202, value: 'Made up 2' }, { id: 205, value: '.a { color: blue }' }],
+      attributes: [{ id: 203, attributes: { value: 'typed more' } }, { id: 206, attributes: { value: '0.7' } }],
+    }),
+  )
+  assert.deepEqual(changed.adds.map((add) => add.node.textContent ?? add.node.attributes.value), ['**** **', '.b { top: 0 }', '*****'])
+  assert.deepEqual(changed.texts, [{ id: 202, value: '**** ** *' }, { id: 205, value: '.a { color: blue }' }])
+  assert.deepEqual(changed.attributes, [{ id: 203, attributes: { value: '**********' } }, { id: 206, attributes: { value: '0.7' } }])
+  assert.deepEqual(emit({ type: 3, data: { source: 5, id: 203, text: 'typed', isChecked: false } }), { source: 5, id: 203, text: '*****', isChecked: false })
+  // What is outside the view is the page's.
+  assert.equal(emit(mutation({ adds: [{ parentId: 3, nextId: null, node: textNode(300, 'The page') }] })).adds[0].node.textContent, 'The page')
+})
+
+test('an ignored HTML view: what is typed into it is not recorded', () => {
+  const { recording } = setUp({ tree: htmlPage({ ...OPEN, 'data-rrmobile-ignore': '' }) })
+  recording.emit({ type: 3, data: { source: 5, id: 203, text: 'typed', isChecked: false } })
+  assert.deepEqual(recording.out.at(-1).data, NOTHING)
+  const click = { source: 2, type: 2, id: 201, x: 10, y: 10 }
+  recording.emit({ type: 3, data: { ...click } })
+  assert.deepEqual(recording.out.at(-1).data, click)
+  // The marker is taken away: the next typed value is recorded, and no snapshot is needed.
+  recording.emit(mutation({ attributes: [{ id: 200, attributes: { 'data-rrmobile-ignore': null } }] }))
+  recording.emit({ type: 3, data: { source: 5, id: 203, text: 'typed', isChecked: false } })
+  assert.equal(recording.out.at(-1).data.text, 'typed')
+})
+
+test('what is said of an HTML view changes: it is left out until the full snapshot the plugin asks for', () => {
+  const asked = []
+  const record = Object.assign(() => () => {}, { takeFullSnapshot: (isCheckout) => asked.push(isCheckout) })
+  const { recording, flush } = setUp({ tree: htmlPage(), extra: { rrweb: { record } } })
+  const emit = (event) => {
+    recording.emit(event)
+    return recording.out.at(-1).data
+  }
+  const add = () => mutation({ adds: [{ parentId: 201, nextId: null, node: textNode(211, 'Made up') }] })
+  // The guest read the markers a moment after rrweb read the view: it opens late.
+  const opened = { id: 200, attributes: { 'data-rrmobile-html': 'open' } }
+  assert.deepEqual(emit(mutation({ attributes: [opened] })).attributes, [opened])
+  // A replay knows nothing inside the view yet, so nothing is added there.
+  assert.deepEqual(emit(add()).adds, [])
+  flush()
+  assert.deepEqual(asked, [false])
+  recording.snapshot(htmlPage(OPEN))
+  assert.deepEqual(viewIn(recording.out.at(-1)).childNodes, [htmlContent()])
+  assert.equal(emit(add()).adds.length, 1)
+  flush()
+  assert.deepEqual(asked, [false])
+  // A marker blocks it now, or the guest left: a replay must lose what it holds of the view.
+  emit(mutation({ attributes: [{ id: 200, attributes: { 'data-rrmobile-html': 'closed' } }] }))
+  assert.deepEqual(emit(mutation({ texts: [{ id: 202, value: 'Made up 2' }] })).texts, [])
+  assert.deepEqual(emit({ type: 3, data: { source: 5, id: 203, text: 'typed', isChecked: false } }), NOTHING)
+  flush()
+  assert.deepEqual(asked, [false, false])
+  recording.snapshot(htmlPage({ 'data-rrmobile-html': 'closed' }))
+  assert.deepEqual(viewIn(recording.out.at(-1)).childNodes, [])
+  // And a mask that comes to an open view.
+  recording.snapshot(htmlPage(OPEN))
+  emit(mutation({ attributes: [{ id: 200, attributes: { 'data-rrmobile-mask': '' } }] }))
+  assert.deepEqual(emit(mutation({ texts: [{ id: 202, value: 'Made up 3' }] })).texts, [])
+  flush()
+  assert.deepEqual(asked, [false, false, false])
+})
+
+test('Flutter takes an HTML view away, and a node leaves one: nothing of it is kept', () => {
+  const { recording } = setUp({ tree: htmlPage() })
+  const emit = (event) => {
+    recording.emit(event)
+    return recording.out.at(-1).data
+  }
+  // A node that was left out moves into the page, where rrweb records it anew.
+  const moved = emit(mutation({ removes: [{ parentId: 201, id: 206 }], adds: [{ parentId: 3, nextId: null, node: element(206, 'meter', { value: '0.5' }) }] }))
+  assert.deepEqual(moved.removes, [])
+  assert.equal(moved.adds.length, 1)
+  assert.deepEqual(emit(mutation({ attributes: [{ id: 206, attributes: { value: '0.7' } }] })).attributes.length, 1)
+  // The view goes: a replay knows its element, and loses it.
+  assert.deepEqual(emit(mutation({ removes: [{ parentId: 46, id: 200 }] })).removes, [{ parentId: 46, id: 200 }])
+})
+
+test('an event the plugin cannot read leaves with nothing of an HTML view in it, and so does all that follows until a full snapshot', () => {
+  const asked = []
+  const record = Object.assign(() => () => {}, { takeFullSnapshot: (isCheckout) => asked.push(isCheckout) })
+  const { recording, calls, flush } = setUp({ tree: htmlPage(OPEN), extra: { rrweb: { record } } })
+  const emit = (event) => {
+    recording.emit(event)
+    return recording.out.at(-1).data
+  }
+  const add = () => mutation({ adds: [{ parentId: 201, nextId: null, node: textNode(211, 'Made up') }] })
+  assert.equal(emit(add()).adds.length, 1)
+  // A change in a shape that rrweb does not send.
+  assert.deepEqual(emit(mutation({ adds: [null] })), NOTHING)
+  assert.ok(calls.some(([name]) => name === 'failed'))
+  assert.deepEqual(emit(add()), NOTHING)
+  assert.deepEqual(emit({ type: 3, data: { source: 5, id: 203, text: 'typed', isChecked: false } }), NOTHING)
+  // Where the pointer is names no content.
+  const move = { source: 1, positions: [{ x: 1, y: 2, id: 3, timeOffset: 0 }] }
+  assert.deepEqual(emit({ type: 3, data: { ...move } }), move)
+  flush()
+  assert.deepEqual(asked, [false])
+  recording.snapshot(htmlPage(OPEN))
+  assert.deepEqual(viewIn(recording.out.at(-1)).childNodes, [htmlContent()])
+  assert.equal(emit(add()).adds.length, 1)
+  // A full snapshot it cannot read: every HTML view leaves empty, and the plugin does not ask again.
+  const broken = htmlContent()
+  Object.defineProperty(broken.childNodes[0], 'isStyle', { get: () => { throw new Error('made up') } })
+  recording.snapshot(htmlPage(OPEN, [broken]))
+  assert.deepEqual(viewIn(recording.out.at(-1)).childNodes, [])
+  assert.deepEqual(emit(add()), NOTHING)
+  flush()
+  assert.deepEqual(asked, [false])
+})

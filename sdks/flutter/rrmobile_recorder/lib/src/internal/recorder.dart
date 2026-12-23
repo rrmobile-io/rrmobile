@@ -163,6 +163,16 @@ class Recorder {
     }
   }
 
+  /// Reads the screen now, in the frame Flutter has just drawn, whatever `sampling.mutation`
+  /// says. For the guest of rrweb: what it says of an HTML view has to be in the page before
+  /// rrweb reads the view (specs/feature-specs/016-flutter-on-the-web.md, rule 17).
+  void readNow(Object? token) {
+    final _Session? session = _session;
+    if (session != null && identical(session, token)) {
+      session.readNow();
+    }
+  }
+
   /// Stops the recording that [token] stands for. A second call does nothing.
   void stop(Object token) {
     final _Session? session = _session;
@@ -494,6 +504,15 @@ class _Session with WidgetsBindingObserver {
     } else {
       _later ??= Timer(Duration(milliseconds: wait), _idle);
     }
+  }
+
+  void readNow() {
+    if (_ended) {
+      return;
+    }
+    _later?.cancel();
+    _later = null;
+    _read();
   }
 
   /// Asks for a reading although no frame was drawn: at the start, and when something the

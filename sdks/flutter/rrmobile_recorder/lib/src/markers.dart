@@ -4,7 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/guest.dart';
-import 'internal/widget_scan.dart' show nativeViewId;
+import 'internal/widget_scan.dart' show markerChanges, nativeViewId;
 import 'options.dart';
 
 /// A widget that tells the recorder something about its child and shows nothing itself. It adds
@@ -20,6 +20,27 @@ abstract class RRMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => child;
+
+  @override
+  StatelessElement createElement() => _MarkerElement(this);
+}
+
+/// Counts when the app turns its marker on or off, or gives it another identifier.
+class _MarkerElement extends StatelessElement {
+  _MarkerElement(RRMarker super.widget);
+
+  @override
+  void update(StatelessWidget newWidget) {
+    final RRMarker before = widget as RRMarker;
+    final RRMarker after = newWidget as RRMarker;
+    if (before.enabled != after.enabled ||
+        (before is RRIdentifier &&
+            after is RRIdentifier &&
+            before.identifier != after.identifier)) {
+      markerChanges++;
+    }
+    super.update(newWidget);
+  }
 }
 
 /// Blocks its child: the recording holds a box of its size and nothing of what it shows. Its
@@ -96,7 +117,7 @@ class RRWebView extends RRMarker {
 
 /// Tells the native SDK of the web view as soon as Flutter has made it, with or without a
 /// recording, and calls `onReady` (feature spec 012, rules 52 and 54).
-class _WebViewElement extends StatelessElement {
+class _WebViewElement extends _MarkerElement {
   _WebViewElement(RRWebView super.widget);
 
   static const Duration _again = Duration(milliseconds: 50);

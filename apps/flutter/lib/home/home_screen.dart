@@ -103,7 +103,7 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 20),
             Text(
               '${builtSections.length} of ${catalogSections.length} catalog sections are '
-              'built. The app does not record itself yet: the Flutter SDK is not built.',
+              'built. The app records itself with the Flutter SDK.',
               style: AppType.bodySmall.copyWith(
                 color: palette.onSurfaceVariant,
               ),

@@ -1,4 +1,5 @@
 // ignore_for_file: deprecated_member_use
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -638,6 +639,155 @@ void main() {
     },
   );
 
+  /// A screen with one HTML view, inside whatever [around] puts around it.
+  Widget marked([Widget Function(Widget child)? around]) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    home: Scaffold(
+      body: SizedBox(
+        width: 200,
+        height: 100,
+        child: around == null ? const _Html() : around(const _Html()),
+      ),
+    ),
+  );
+
+  testWidgets(
+    'the markers around an HTML view reach rrweb as its marks (rule 17)',
+    (WidgetTester tester) async {
+      clock(tester);
+      await tester.pumpWidget(marked());
+      await attach(tester);
+      expect(errors, isEmpty);
+      expect(page.html, <int, String>{_Html.viewId: 'open'});
+
+      Future<void> show(Widget Function(Widget child)? around) async {
+        await tester.pumpWidget(marked(around));
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+
+      await show((Widget child) => RRMask(child: child));
+      expect(page.html[_Html.viewId], 'open mask');
+      await show((Widget child) => RRIgnore(child: child));
+      expect(page.html[_Html.viewId], 'open ignore');
+      await show((Widget child) => RRMask(child: RRIgnore(child: child)));
+      expect(page.html[_Html.viewId], 'open mask ignore');
+      // rrweb has no mark that unmasks.
+      await show((Widget child) => RRUnmask(child: child));
+      expect(page.html[_Html.viewId], 'open');
+      // The reading does not look into a blocked widget: the word is taken back.
+      await show((Widget child) => RRBlock(child: child));
+      expect(page.html[_Html.viewId], 'closed');
+      await show((Widget child) => RRBlock(enabled: false, child: child));
+      expect(page.html[_Html.viewId], 'open');
+    },
+  );
+
+  testWidgets('an HTML view is read in the frame that first shows it (rule 17)', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    await tester.pumpWidget(app());
+    await attach(tester);
+    // A reading was made a moment ago, so the next one would wait for `sampling.mutation`.
+    await tester.pumpWidget(app(text: 'Now'));
+    expect(page.changes, hasLength(1));
+    await tester.pumpWidget(marked((Widget child) => RRMask(child: child)));
+    await tester.pump();
+    expect(page.html, <int, String>{_Html.viewId: 'open mask'});
+    expect(page.said, <String>['${_Html.viewId} open mask']);
+  });
+
+  testWidgets(
+    'a marker turned on closes an open HTML view in the same frame (rule 17)',
+    (WidgetTester tester) async {
+      clock(tester);
+      Widget blocked(bool enabled) =>
+          marked((Widget child) => RRBlock(enabled: enabled, child: child));
+      await tester.pumpWidget(blocked(true));
+      await attach(tester);
+      expect(page.html, isEmpty);
+      await tester.pumpWidget(blocked(false));
+      expect(page.html, <int, String>{_Html.viewId: 'open'});
+      // That reading was made a moment ago, so the next one would wait for `sampling.mutation`.
+      await tester.pumpWidget(blocked(true));
+      expect(page.html, <int, String>{_Html.viewId: 'closed'});
+      await tester.pumpWidget(blocked(false));
+      expect(page.html, <int, String>{_Html.viewId: 'open'});
+      // A frame in which no marker changed reads nothing before its time.
+      final int said = page.said.length;
+      await tester.pumpWidget(blocked(false));
+      await tester.pump();
+      expect(page.said, hasLength(said));
+    },
+  );
+
+  testWidgets(
+    'no HTML view is open before a reading, or after the guest left (rule 17)',
+    (WidgetTester tester) async {
+      clock(tester);
+      await tester.pumpWidget(marked());
+      await tester.pump(const Duration(milliseconds: 200));
+      // Nobody has read the markers: nothing is said, and rrweb records no HTML view.
+      expect(page.said, isEmpty);
+      page.isRecording = true;
+      final StopHandle leave = RRMobile.attach();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(page.html[_Html.viewId], 'open');
+      leave();
+      expect(page.html[_Html.viewId], 'closed');
+    },
+  );
+
+  testWidgets(
+    'RRWebView adds nothing on the web: its frame is rrweb\'s, and onReady does not wait (rule 18)',
+    (WidgetTester tester) async {
+      clock(tester);
+      int ready = 0;
+      await tester.pumpWidget(
+        marked(
+          (Widget child) => RRWebView(
+            options: const WebViewOptions(
+              allowedOrigins: <String>['https://help.example.com'],
+            ),
+            onReady: () => ready++,
+            child: child,
+          ),
+        ),
+      );
+      await attach(tester);
+      expect(errors, isEmpty);
+      expect(ready, 1);
+      // rrweb records the frame as it records any HTML view.
+      expect(page.html, <int, String>{_Html.viewId: 'open'});
+    },
+  );
+
+  testWidgets(
+    'an HTML view on a screen that is not drawn keeps what was said of it',
+    (WidgetTester tester) async {
+      clock(tester);
+      await tester.pumpWidget(marked());
+      await attach(tester);
+      expect(page.html[_Html.viewId], 'open');
+      final NavigatorState navigator = tester.state(find.byType(Navigator));
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) =>
+                const Scaffold(body: Text('Another screen')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(page.said, <String>['${_Html.viewId} open']);
+      navigator.pop();
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(page.said, <String>['${_Html.viewId} open']);
+    },
+  );
+
   testWidgets(
     'a recording made in Dart and a host recording never run at once (rule 27)',
     (WidgetTester tester) async {
@@ -791,6 +941,28 @@ class _Page implements WebPort {
 
   @override
   void takeFullSnapshot(bool isCheckout) => snapshots.add(isCheckout);
+
+  /// What was last said of each HTML view: `open`, `open mask`, `open ignore`, or `closed`.
+  final Map<int, String> html = <int, String>{};
+
+  /// Every word on an HTML view, in order.
+  final List<String> said = <String>[];
+
+  @override
+  void markHtml(
+    int viewId, {
+    required bool open,
+    required bool mask,
+    required bool ignore,
+  }) {
+    final String word = open
+        ? <String>['open', if (mask) 'mask', if (ignore) 'ignore'].join(' ')
+        : 'closed';
+    if (html[viewId] != word) {
+      said.add('$viewId $word');
+    }
+    html[viewId] = word;
+  }
 
   @override
   void warn(String message) => warnings.add(message);

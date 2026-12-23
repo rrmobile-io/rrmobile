@@ -71,7 +71,10 @@ extension type _Element._(JSObject _) implements JSObject {
   external _Element? closest(String selector);
   external _NodeList querySelectorAll(String selector);
   external bool hasAttribute(String name);
+  external String? getAttribute(String name);
   external void setAttribute(String name, String value);
+  external void removeAttribute(String name);
+  external _Element? get parentElement;
   external void appendChild(JSObject child);
   external set src(String value);
   external set onload(JSFunction? value);
@@ -423,6 +426,47 @@ class _BrowserPort implements WebPort {
   @override
   void takeFullSnapshot(bool isCheckout) =>
       _guest?.takeFullSnapshot(isCheckout);
+
+  @override
+  void markHtml(
+    int viewId, {
+    required bool open,
+    required bool mask,
+    required bool ignore,
+  }) {
+    final _Element? wrapper;
+    try {
+      // Flutter keeps the view's element in one of its own, `flt-platform-view`, from the
+      // moment it makes the view, and puts that into the page with the first frame that shows
+      // it.
+      final Object view = ui_web.platformViewRegistry.getViewById(viewId);
+      wrapper = _Element._(view as JSObject).parentElement;
+    } catch (_) {
+      // Flutter has let go of the view.
+      return;
+    }
+    if (wrapper == null || wrapper.localName != 'flt-platform-view') {
+      return;
+    }
+    // `closed` and not nothing: rrweb records no change of an element it blocks, and the
+    // plugin has to hear that the view is no longer open.
+    _say(wrapper, 'data-rrmobile-html', open ? 'open' : 'closed');
+    _say(wrapper, 'data-rrmobile-mask', open && mask ? '' : null);
+    _say(wrapper, 'data-rrmobile-ignore', open && ignore ? '' : null);
+  }
+
+  /// Sets or takes away one attribute, and changes nothing that is as asked already: rrweb
+  /// records every change.
+  static void _say(_Element element, String name, String? value) {
+    if (element.getAttribute(name) == value) {
+      return;
+    }
+    if (value == null) {
+      element.removeAttribute(name);
+    } else {
+      element.setAttribute(name, value);
+    }
+  }
 
   @override
   void warn(String message) => _warn(message);

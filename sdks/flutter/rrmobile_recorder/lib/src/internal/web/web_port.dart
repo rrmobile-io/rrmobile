@@ -49,6 +49,17 @@ abstract interface class WebPort {
 
   void takeFullSnapshot(bool isCheckout);
 
+  /// Says of the HTML view with Flutter's ID [viewId] what the markers around it ask of rrweb,
+  /// on the element Flutter keeps the view in (rule 17). With [open] rrweb records the view,
+  /// with [mask] its texts as stars, and with [ignore] without what is typed into it. Without
+  /// [open] the word is taken back: nothing inside a view is recorded that is not open.
+  void markHtml(
+    int viewId, {
+    required bool open,
+    required bool mask,
+    required bool ignore,
+  });
+
   /// Writes one warning to the browser's log.
   void warn(String message);
 }
