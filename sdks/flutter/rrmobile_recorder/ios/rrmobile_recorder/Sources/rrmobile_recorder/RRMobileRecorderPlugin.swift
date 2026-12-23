@@ -1,0 +1,202 @@
+import Flutter
+import UIKit
+@_spi(Guest) import RRMobileRecorder
+
+/// The iOS side of the Flutter recorder: the guest of the iOS SDK's recorder (feature spec 012). One
+/// for each Flutter engine (rule 4). It reads nothing itself. Dart reads the Flutter screen, masks it
+/// and hands over what changed; this class passes it on to the host, and tells the host which native
+/// view shows this engine.
+public final class RRMobileRecorderPlugin: NSObject, FlutterPlugin, @unchecked Sendable {
+    private static let tree = 0
+    private static let change = 1
+    private static let lookAgain: TimeInterval = 0.1
+    /// How often in a row the view is looked for. An engine with no view shows nothing to record.
+    private static let lookLimit = 50
+
+    /// What the host tells the guest. The host keeps no hold on it: this plugin does.
+    private final class Listener: GuestListener {
+        weak var plugin: RRMobileRecorderPlugin?
+        func recordingChanged(_ options: [String: Any]?) { plugin?.recordingChanged(options) }
+        func treeWanted() { plugin?.treeWanted() }
+    }
+
+    private let listener = Listener()
+    private weak var registrar: FlutterPluginRegistrar?
+    private var control: FlutterMethodChannel?
+    private var handover: FlutterBasicMessageChannel?
+
+    private let lock = NSLock()
+    // Guarded by `lock`: the hand-over reads them away from the main thread.
+    private var joined: Guest?
+    private var hasView = false
+    // Main thread only.
+    private var looking = false
+    private var looks = 0
+
+    public static func register(with registrar: FlutterPluginRegistrar) {
+        let messenger = registrar.messenger()
+        let plugin = RRMobileRecorderPlugin()
+        plugin.listener.plugin = plugin
+        plugin.registrar = registrar
+        let control = FlutterMethodChannel(name: "io.rrmobile.recorder/control", binaryMessenger: messenger)
+        registrar.addMethodCallDelegate(plugin, channel: control)
+        plugin.control = control
+        // What Dart hands over is decoded and passed on away from the main thread (rule 22).
+        let handover: FlutterBasicMessageChannel
+        if let queue = messenger.makeBackgroundTaskQueue?() {
+            handover = FlutterBasicMessageChannel(
+                name: "io.rrmobile.recorder/handover", binaryMessenger: messenger, codec: FlutterStandardMessageCodec.sharedInstance(),
+                taskQueue: queue
+            )
+        } else {
+            handover = FlutterBasicMessageChannel(
+                name: "io.rrmobile.recorder/handover", binaryMessenger: messenger, codec: FlutterStandardMessageCodec.sharedInstance()
+            )
+        }
+        handover.setMessageHandler { [weak plugin] message, reply in
+            // What cannot be read is dropped. The host asks for the whole subtree when its copy no longer fits.
+            plugin?.handed(message)
+            reply(nil)
+        }
+        plugin.handover = handover
+    }
+
+    /// The engine is destroyed: the guest leaves (rule 4).
+    public func detachFromEngine(for registrar: FlutterPluginRegistrar) {
+        handover?.setMessageHandler(nil)
+        handover = nil
+        control = nil
+        onMain { self.leave() }
+    }
+
+    public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+        switch call.method {
+        case "join":
+            // Dart starts anew after a hot restart with the same engine: the guest it had left with it.
+            leave()
+            let guest = GuestHost.join(listener)
+            lock.lock()
+            joined = guest
+            lock.unlock()
+            looks = 0
+            look()
+            result(["idBase": guest.idBase, "recording": guest.recording as Any? ?? NSNull()] as [String: Any])
+        case "leave":
+            leave()
+            result(nil)
+        case "setScreenName":
+            if let name = call.arguments as? String { RRMobile.setScreenName(name) }
+            result(nil)
+        case "addCustomEvent":
+            let arguments = call.arguments as? [Any] ?? []
+            if let tag = arguments.first as? String { RRMobile.addCustomEvent(tag, payload: Values.json(arguments.count > 1 ? arguments[1] : nil)) }
+            result(nil)
+        case "addAnnotation":
+            if let annotation = RRMobileRecorderPlugin.annotation(call.arguments) { RRMobile.addAnnotation(annotation) }
+            result(nil)
+        case "takeFullSnapshot":
+            RRMobile.takeFullSnapshot(isCheckout: call.arguments as? Bool == true)
+            result(nil)
+        case "plugin":
+            let arguments = call.arguments as? [Any] ?? []
+            if let name = arguments.first as? String { guest?.plugin(name, payload: Values.json(arguments.count > 1 ? arguments[1] : nil)) }
+            result(nil)
+        default:
+            result(FlutterMethodNotImplemented)
+        }
+    }
+
+    // MARK: What the host tells the guest. Both go to Dart on the main thread.
+
+    private func recordingChanged(_ options: [String: Any]?) {
+        control?.invokeMethod("recording", arguments: options)
+        if options != nil {
+            looks = 0
+            look()
+        }
+    }
+
+    private func treeWanted() {
+        onMain { self.control?.invokeMethod("treeWanted", arguments: nil) }
+    }
+
+    // MARK: The hand-over
+
+    private var guest: Guest? {
+        lock.lock()
+        defer { lock.unlock() }
+        return joined
+    }
+
+    /// One message of the hand-over, on the channel's background queue.
+    private func handed(_ message: Any?) {
+        guard let list = message as? [Any], let kind = (list.first as? NSNumber)?.intValue, let guest else { return }
+        switch kind {
+        case RRMobileRecorderPlugin.tree:
+            let node = Values.json(list.count > 1 ? list[1] : nil)
+            guest.tree(node == .null ? nil : node, toolkit: list.count > 2 ? list[2] as? String ?? "" : "")
+            // A subtree with no view to show it in: the view was made after the guest joined.
+            lock.lock()
+            let missing = !hasView
+            lock.unlock()
+            if missing {
+                DispatchQueue.main.async {
+                    self.looks = 0
+                    self.look()
+                }
+            }
+        case RRMobileRecorderPlugin.change:
+            guard list.count > 1 else { return }
+            let data = Values.json(list[1])
+            if case .object = data { guest.change(data) }
+        default:
+            break
+        }
+    }
+
+    /// Finds the native view that shows this engine and tells the host (rule 20). Main thread.
+    private func look() {
+        guard let guest else { return }
+        let controller = registrar?.viewController
+        let view: UIView? = controller.flatMap { $0.isViewLoaded ? $0.view : nil }
+        lock.lock()
+        hasView = view != nil
+        lock.unlock()
+        guest.setView(view)
+        guard view == nil, !looking, looks < RRMobileRecorderPlugin.lookLimit else { return }
+        // The app gives the engine its view controller after the plugins are registered.
+        looking = true
+        looks += 1
+        DispatchQueue.main.asyncAfter(deadline: .now() + RRMobileRecorderPlugin.lookAgain) { [weak self] in
+            guard let self else { return }
+            self.looking = false
+            self.lock.lock()
+            let missing = !self.hasView
+            self.lock.unlock()
+            if missing { self.look() }
+        }
+    }
+
+    private func leave() {
+        lock.lock()
+        let leaving = joined
+        joined = nil
+        hasView = false
+        lock.unlock()
+        leaving?.leave()
+    }
+
+    private func onMain(_ work: @escaping () -> Void) {
+        if Thread.isMainThread { work() } else { DispatchQueue.main.async(execute: work) }
+    }
+
+    private static func annotation(_ value: Any?) -> Annotation? {
+        guard let map = value as? [String: Any] else { return nil }
+        let text = map["text"] as? String
+        switch map["type"] as? String {
+        case "caption": return .caption(text)
+        case "timelineMarker": return text.flatMap { $0.isEmpty ? nil : .timelineMarker($0) }
+        default: return nil
+        }
+    }
+}

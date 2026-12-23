@@ -1,0 +1,477 @@
+// ignore_for_file: deprecated_member_use
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rrmobile_recorder/guest.dart';
+import 'package:rrmobile_recorder/rrmobile_recorder.dart';
+import 'package:rrmobile_recorder/src/internal/guest.dart';
+import 'package:rrmobile_recorder/src/internal/recorder.dart';
+
+/// The Flutter recorder as the guest of a native recorder (feature spec 012). A made-up native
+/// side stands behind the two channels.
+void main() {
+  const MethodChannel control = MethodChannel('io.rrmobile.recorder/control');
+  const BasicMessageChannel<Object?> handover = BasicMessageChannel<Object?>(
+    'io.rrmobile.recorder/handover',
+    StandardMessageCodec(),
+  );
+  const int base = 1000000000;
+
+  /// The options that are data of a recording native code started.
+  Map<String, Object?> hostOptions({
+    // The Android SDK's own expression for an email address.
+    List<String> patterns = const <String>[
+      r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+',
+    ],
+  }) => <String, Object?>{
+    'maskAllInputs': true,
+    'maskInputOptions': <String, Object?>{},
+    'maskTextKeywords': <String>['secret'],
+    'maskTextPatterns': patterns,
+    'blockSelector': <Object?>[],
+    'ignoreSelector': <Object?>[],
+    'maskTextSelector': <Object?>[],
+    'inlineIconSize': 36,
+    'includePii': false,
+    'sampling': <String, Object?>{
+      'touchMove': 50,
+      'touchMoveCallback': 500,
+      'touchInteraction': true,
+      'touchInteractions': <Object?, Object?>{},
+      'scroll': 100,
+      'input': 'all',
+      'mutation': 100,
+    },
+  };
+
+  late List<MethodCall> calls;
+  late List<List<Object?>> handed;
+  late List<Object> errors;
+
+  /// What the native side answers to `join`: the recording that is active, or none.
+  Map<String, Object?>? recording;
+  bool missing = false;
+
+  /// Not null: the native side's answer to `join` waits for this.
+  Completer<void>? held;
+
+  /// The native side tells Dart something.
+  Future<void> tell(WidgetTester tester, String method, [Object? arguments]) =>
+      tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        control.name,
+        const StandardMethodCodec().encodeMethodCall(
+          MethodCall(method, arguments),
+        ),
+        (ByteData? _) {},
+      );
+
+  List<List<Object?>> trees() =>
+      handed.where((List<Object?> message) => message[0] == 0).toList();
+  List<Map<Object?, Object?>> changes() => <Map<Object?, Object?>>[
+    for (final List<Object?> message in handed)
+      if (message[0] == 1) message[1]! as Map<Object?, Object?>,
+  ];
+
+  List<Map<Object?, Object?>> wireframes(Object? node) {
+    final Map<Object?, Object?> map = node! as Map<Object?, Object?>;
+    return <Map<Object?, Object?>>[
+      map,
+      for (final Object? child
+          in (map['children'] as List<Object?>?) ?? const <Object?>[])
+        ...wireframes(child),
+    ];
+  }
+
+  setUp(() {
+    calls = <MethodCall>[];
+    handed = <List<Object?>>[];
+    errors = <Object>[];
+    recording = null;
+    missing = false;
+    held = null;
+    final TestDefaultBinaryMessenger messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(control, (MethodCall call) async {
+      if (missing) {
+        throw MissingPluginException();
+      }
+      calls.add(call);
+      if (call.method == 'join') {
+        final Map<String, Object?> answer = <String, Object?>{
+          'idBase': base,
+          'recording': recording,
+        };
+        await held?.future;
+        return answer;
+      }
+      return null;
+    });
+    messenger.setMockDecodedMessageHandler<Object?>(handover, (
+      Object? message,
+    ) async {
+      handed.add(message! as List<Object?>);
+      return null;
+    });
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(control, null);
+      messenger.setMockDecodedMessageHandler<Object?>(handover, null);
+    });
+  });
+
+  /// Called first in every test: what it tears down must go before the test's own checks of
+  /// what is left running.
+  void clock(WidgetTester tester) {
+    Recorder.clock = () => tester.binding.clock.now().millisecondsSinceEpoch;
+    addTearDown(() {
+      Guest.instance.reset();
+      Recorder.resetClock();
+    });
+  }
+
+  Widget app({String text = 'Hello', VoidCallback? onTap}) => MaterialApp(
+    home: Scaffold(
+      body: Column(
+        children: <Widget>[
+          Text(text),
+          const Text('a.person@example.com'),
+          ElevatedButton(
+            key: const Key('pay'),
+            onPressed: onTap ?? () {},
+            child: const Text('Pay'),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  testWidgets('a guest that joins a recording hands over its whole subtree', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    recording = hostOptions();
+    await tester.pumpWidget(app());
+    final StopHandle detach = RRMobile.attach(
+      options: AttachOptions(errorHandler: errors.add),
+    );
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(errors, isEmpty);
+    expect(calls.map((MethodCall call) => call.method), <String>['join']);
+    expect(trees(), hasLength(1));
+    expect(changes(), isEmpty);
+    final Map<Object?, Object?> root =
+        trees().single[1]! as Map<Object?, Object?>;
+    // The guest's root is a view at the start of the native view that shows Flutter (rule 20).
+    expect(root['id'], base + 1);
+    expect(root['type'], 'view');
+    expect(root['x'], 0);
+    expect(root['y'], 0);
+    expect(root['width'], 800);
+    expect(root['height'], 600);
+    expect(trees().single[2], 'material');
+    final List<Map<Object?, Object?>> all = wireframes(root);
+    // Every ID is the guest's (rule 21), and none is used twice.
+    expect(
+      all.every((Map<Object?, Object?> w) => (w['id']! as int) > base),
+      isTrue,
+    );
+    expect(
+      all.map((Map<Object?, Object?> w) => w['id']).toSet(),
+      hasLength(all.length),
+    );
+    expect(all.any((Map<Object?, Object?> w) => w['text'] == 'Hello'), isTrue);
+    // Nothing unmasked leaves Dart (rule 14): the built-in pattern masks the email.
+    expect(
+      all.any((Map<Object?, Object?> w) => '${w['text']}'.contains('example')),
+      isFalse,
+    );
+    expect(
+      all.where((Map<Object?, Object?> w) => w['masked'] == true),
+      hasLength(1),
+    );
+    detach();
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(calls.last.method, 'leave');
+  });
+
+  testWidgets('after the subtree a guest hands over only what changed', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    recording = hostOptions();
+    await tester.pumpWidget(app());
+    RRMobile.attach(options: AttachOptions(errorHandler: errors.add));
+    await tester.pump(const Duration(milliseconds: 10));
+    final Map<Object?, Object?> hello = wireframes(
+      trees().single[1],
+    ).firstWhere((Map<Object?, Object?> w) => w['text'] == 'Hello');
+    // A frame that changed nothing hands over nothing (rule 15).
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(handed, hasLength(1));
+    await tester.pumpWidget(app(text: 'Goodbye'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(errors, isEmpty);
+    expect(trees(), hasLength(1));
+    expect(changes(), hasLength(1));
+    final Map<Object?, Object?> change = changes().single;
+    expect(change['source'], 0);
+    expect(change['removes'], isEmpty);
+    expect(change['adds'], isEmpty);
+    expect(change['texts'], <Object?>[
+      <String, Object?>{'id': hello['id'], 'value': 'Goodbye'},
+    ]);
+  });
+
+  testWidgets('a tap is handed over with the wireframe under it', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    recording = hostOptions();
+    await tester.pumpWidget(app());
+    RRMobile.attach(options: AttachOptions(errorHandler: errors.add));
+    await tester.pump(const Duration(milliseconds: 10));
+    final Set<Object?> ids = wireframes(
+      trees().single[1],
+    ).map((Map<Object?, Object?> w) => w['id']).toSet();
+    await tester.tap(find.byKey(const Key('pay')));
+    await tester.pump(const Duration(milliseconds: 10));
+    final List<Map<Object?, Object?>> touches = changes()
+        .where((Map<Object?, Object?> data) => data['source'] == 2)
+        .toList();
+    expect(touches.map((Map<Object?, Object?> t) => t['type']), <int>[7, 9]);
+    expect(ids.contains(touches[0]['id']), isTrue);
+    expect(touches[0]['id'], isNot(base + 1));
+    expect(touches[0]['x'], isA<num>());
+  });
+
+  testWidgets('the guest reads only while a recording is active', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    await tester.pumpWidget(app());
+    // attach before the native recording starts (rule 9).
+    RRMobile.attach(options: AttachOptions(errorHandler: errors.add));
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pumpWidget(app(text: 'Early'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(handed, isEmpty);
+    await tell(tester, 'recording', hostOptions());
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(trees(), hasLength(1));
+    // The recording stops: nothing more is handed over.
+    await tell(tester, 'recording');
+    await tester.pumpWidget(app(text: 'Late'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(handed, hasLength(1));
+    // It joins again when the next one starts, with the whole subtree.
+    await tell(tester, 'recording', hostOptions());
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(trees(), hasLength(2));
+    expect(
+      wireframes(
+        trees().last[1],
+      ).any((Map<Object?, Object?> w) => w['text'] == 'Late'),
+      isTrue,
+    );
+    expect(errors, isEmpty);
+  });
+
+  testWidgets(
+    'a recording that starts before the answer to join has come is joined',
+    (WidgetTester tester) async {
+      clock(tester);
+      await tester.pumpWidget(app());
+      // The host answered `join` with no recording, and then one started. Its word about the
+      // recording can reach Dart before its answer does.
+      final Completer<void> answer = held = Completer<void>();
+      RRMobile.attach(options: AttachOptions(errorHandler: errors.add));
+      await tester.pump(const Duration(milliseconds: 10));
+      await tell(tester, 'recording', hostOptions());
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(handed, isEmpty);
+      answer.complete();
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(trees(), hasLength(1));
+      expect(errors, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'a recording that stops before the answer to join has come is not joined',
+    (WidgetTester tester) async {
+      clock(tester);
+      await tester.pumpWidget(app());
+      // The host answered `join` with its recording, which then stopped.
+      recording = hostOptions();
+      final Completer<void> answer = held = Completer<void>();
+      RRMobile.attach(options: AttachOptions(errorHandler: errors.add));
+      await tester.pump(const Duration(milliseconds: 10));
+      await tell(tester, 'recording');
+      answer.complete();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(handed, isEmpty);
+      expect(errors, isEmpty);
+    },
+  );
+
+  testWidgets('the host can ask for the whole subtree again', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    recording = hostOptions();
+    await tester.pumpWidget(app());
+    RRMobile.attach();
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(trees(), hasLength(1));
+    await tell(tester, 'treeWanted');
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(trees(), hasLength(2));
+    expect(changes(), isEmpty);
+  });
+
+  testWidgets('the options that are data come from the host', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    // A pattern Dart cannot read is reported and left out (rule 30).
+    recording = hostOptions(patterns: <String>['Hel+o', '(unclosed']);
+    await tester.pumpWidget(app());
+    RRMobile.attach(
+      options: AttachOptions(
+        errorHandler: errors.add,
+        maskTextFn: (String text, ViewInfo view) => '#' * text.length,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(errors, hasLength(1));
+    final List<Map<Object?, Object?>> all = wireframes(trees().single[1]);
+    // The host's pattern decides what is masked, and the Dart function masks it (rule 28).
+    expect(all.any((Map<Object?, Object?> w) => w['text'] == '#####'), isTrue);
+    expect(
+      all.any((Map<Object?, Object?> w) => w['text'] == 'a.person@example.com'),
+      isTrue,
+    );
+  });
+
+  testWidgets('the app\'s calls are the host\'s', (WidgetTester tester) async {
+    clock(tester);
+    recording = hostOptions();
+    await tester.pumpWidget(app());
+    RRMobile.attach();
+    await tester.pump(const Duration(milliseconds: 10));
+    RRMobile.setScreenName('checkout');
+    RRMobile.addCustomEvent('paid', <String, Object?>{'total': 12});
+    RRMobile.addAnnotation(const RRAnnotation.timelineMarker('here'));
+    RRMobile.takeFullSnapshot(isCheckout: true);
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(calls.skip(1).map((MethodCall call) => call.method), <String>[
+      'setScreenName',
+      'addCustomEvent',
+      'addAnnotation',
+      'takeFullSnapshot',
+    ]);
+    expect(calls[1].arguments, 'checkout');
+    expect(calls[2].arguments, <Object?>[
+      'paid',
+      <String, Object?>{'total': 12},
+    ]);
+    expect(calls[4].arguments, true);
+    // Nothing of them is handed over as an event: a full snapshot is the host's to make.
+    expect(trees(), hasLength(1));
+    expect(changes(), isEmpty);
+  });
+
+  testWidgets('each recording that starts is told the screen\'s name', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    await tester.pumpWidget(app());
+    RRMobile.setScreenName('cart');
+    RRMobile.attach();
+    await tester.pump(const Duration(milliseconds: 10));
+    int named() => calls
+        .where(
+          (MethodCall call) =>
+              call.method == 'setScreenName' && call.arguments == 'cart',
+        )
+        .length;
+    expect(named(), 1);
+    // A recording of the host's that starts knows nothing of a name set before it (rule 25).
+    await tell(tester, 'recording', hostOptions());
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(named(), 2);
+    expect(calls.last.method, 'setScreenName');
+    expect(trees(), hasLength(1));
+  });
+
+  testWidgets('a guest and a recording made in Dart never run at once', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    recording = hostOptions();
+    await tester.pumpWidget(app());
+    expect(RRMobileGuest.join(RecordOptions(errorHandler: errors.add)), isTrue);
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(trees(), hasLength(1));
+    final List<RREvent> events = <RREvent>[];
+    final StopHandle stop = RRMobile.record(
+      emit: (RREvent event, bool isCheckout) => events.add(event),
+      options: RecordOptions(errorHandler: errors.add),
+    );
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(events, isEmpty);
+    expect(errors, hasLength(1));
+    stop();
+    RRMobileGuest.leave();
+    await tester.pump(const Duration(milliseconds: 10));
+    // The other way round: a recording made in Dart is active, and attach starts nothing.
+    final StopHandle own = RRMobile.record(
+      emit: (RREvent event, bool isCheckout) => events.add(event),
+      options: RecordOptions(errorHandler: errors.add),
+    );
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(events, hasLength(2));
+    final int joins = calls
+        .where((MethodCall call) => call.method == 'join')
+        .length;
+    RRMobile.attach(options: AttachOptions(errorHandler: errors.add));
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(errors, hasLength(2));
+    expect(
+      calls.where((MethodCall call) => call.method == 'join'),
+      hasLength(joins),
+    );
+    own();
+  });
+
+  testWidgets('a missing native recorder is reported', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    missing = true;
+    await tester.pumpWidget(app());
+    RRMobile.attach(options: AttachOptions(errorHandler: errors.add));
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(errors, hasLength(1));
+    expect(handed, isEmpty);
+  });
+
+  testWidgets('attach does nothing where there is no native recorder', (
+    WidgetTester tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    try {
+      await tester.pumpWidget(app());
+      final StopHandle detach = RRMobile.attach();
+      await tester.pump(const Duration(milliseconds: 10));
+      detach();
+      expect(calls, isEmpty);
+      expect(handed, isEmpty);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+}

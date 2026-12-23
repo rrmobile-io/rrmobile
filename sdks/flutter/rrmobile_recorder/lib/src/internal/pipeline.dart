@@ -20,6 +20,17 @@ class _Outgoing {
   final bool isCheckout;
 }
 
+/// Where the pipeline of a guest hands over what a recording made in Dart would emit (feature
+/// spec 012, rules 15 and 19). The native recorder, its host, makes the events.
+abstract interface class GuestSink {
+  /// The whole subtree, after masking.
+  void tree(Node root);
+
+  /// The `data` of one incremental event: a UI change, a scroll, an input, a change of focus, a
+  /// touch interaction or a touch move.
+  void change(Map<String, Object?> data);
+}
+
 /// Turns readings of the UI into events, in order. It keeps the last tree it emitted, so a UI
 /// change is the difference from it and a checkout is written without reading the UI again.
 ///
@@ -35,13 +46,22 @@ class _Outgoing {
 class Pipeline {
   /// [plugins] are the plugins whose event processors run, in order; the recorder passes the
   /// plugins it kept after leaving out reserved names. Without it, `options.plugins` is used.
+  ///
+  /// With [guest] the pipeline is a guest's: it reads, masks, compares and samples as ever, and
+  /// hands over what an event would hold. It makes no meta event, no full snapshot and no
+  /// checkout, and [extra] does nothing: those are the host's.
   Pipeline(
     this._options,
     this._emit,
     this._report, {
     List<RecordPlugin>? plugins,
+    GuestSink? guest,
   }) : _plugins = plugins ?? _options.plugins,
+       // ignore: prefer_initializing_formals
+       _guest = guest,
        _masker = Masker(_options, _report);
+
+  final GuestSink? _guest;
 
   static const int eventFullSnapshot = 2;
   static const int eventIncremental = 3;
@@ -113,6 +133,14 @@ class Pipeline {
     final Node node = _masker.node(root);
     _tree = node;
     _ids = _collect(node, <int>{});
+    final GuestSink? guest = _guest;
+    if (guest != null) {
+      // The whole subtree holds every value as it is now, so nothing older is still owed.
+      _waitingScrolls.clear();
+      _waitingInputs.clear();
+      guest.tree(node);
+      return;
+    }
     final Object? plain = wholeNumbers(meta);
     _meta = plain is Map<String, Object?> ? plain : meta;
     // The snapshot holds every value as it is now, so nothing older is still owed.
@@ -237,7 +265,7 @@ class Pipeline {
   /// [eventPlugin]. These do not count towards a checkout (specs/api/recorder.md, Checkout,
   /// rule 1). Before the first snapshot they are held, and follow it.
   void extra(int type, Map<String, Object?> data, int timestamp) {
-    if (_closed) {
+    if (_closed || _guest != null) {
       return;
     }
     final RREvent event = RREvent(
@@ -321,6 +349,12 @@ class Pipeline {
       _sampling.touchInteractions[interaction] != false;
 
   void _incremental(Map<String, Object?> data, int at) {
+    final GuestSink? guest = _guest;
+    if (guest != null) {
+      // The host makes the event, with its own clock, and counts it towards its checkouts.
+      guest.change(data);
+      return;
+    }
     _send(RREvent(type: eventIncremental, data: data, timestamp: at), false);
     _incrementalSinceSnapshot++;
     final int? nth = _options.checkoutEveryNth;

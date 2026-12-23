@@ -4,10 +4,17 @@
 /// IDs are held on the objects themselves through an [Expando], so an object that goes away
 /// takes its IDs with it, and an ID is never given out twice.
 class IdRegistry {
-  /// The root wireframe.
+  /// [base] is added to every ID. A guest of a native recorder gets one, so its IDs never meet
+  /// the host's (feature spec 012, rule 21).
+  IdRegistry({int base = 0}) : rootId = base + root, _next = base + root + 1;
+
+  /// The root wireframe of a recording that Dart makes.
   static const int root = 1;
 
-  int _next = root + 1;
+  /// The ID of this registry's root wireframe.
+  final int rootId;
+
+  int _next;
   final Expando<int> _ids = Expando<int>('rrmobile id');
   final Expando<Map<Object, int>> _parts = Expando<Map<Object, int>>(
     'rrmobile parts',

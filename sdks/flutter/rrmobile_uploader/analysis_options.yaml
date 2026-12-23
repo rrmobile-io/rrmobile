@@ -3,6 +3,8 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - build/**
+    - android/**
+    - ios/**
   errors:
     # The recorder is a path dependency while both packages live in this repo. A release
     # replaces it with the published recorder of the same version.

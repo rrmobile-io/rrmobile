@@ -26,10 +26,10 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 ### Starting and joining
 
 6. On Android and iOS `RRMobileUploader.start` in Dart starts the native uploader with the same options, which starts the native recorder, and joins the guest of the engine it was called on. Its other calls, and `RRMobile.setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot`, are calls of the host's. Every call returns at once, and they reach the host in the order they were made.
-7. The host tells the guest the recording's ID when it joins and whenever it changes, so `getRecordingId` answers at once in Dart. Before the first answer it returns the empty string.
+7. The native uploader answers every call of Dart's with the recording's ID. Dart asks for it when the uploader is first used, when the Flutter screen's part of a recording begins, whoever started that recording, and when the app comes back to the front. `getRecordingId` answers at once in Dart, with the ID it was last told. Before the first answer it returns the empty string.
 8. A recording that native code started, in Kotlin or Swift, is joined from Dart with `RRMobile.attach()`. `attach` takes the options that are Dart functions (rule 28), and returns a handle that leaves the recording.
 9. `attach` MAY be called before the native recording starts. The guest then joins when it starts, and joins again each time a new one starts, until its handle is called.
-10. A Flutter view that no guest has joined is a placeholder labelled `flutter`, at the view's box. The host writes one warning to the log the first time it records one.
+10. A Flutter view that no guest has joined is a placeholder labelled `flutter`, at the view's box. The host writes one warning to the log once such a view has been recorded for five seconds with no guest joined: a recording that native code starts sees the view before Dart can attach.
 11. A recording that Dart started stops when its engine is destroyed or Dart is restarted, as one that JavaScript started does in React Native. A recording that native code started goes on, with the Flutter view as the placeholder of rule 10 until a guest joins again.
 12. On macOS, Windows, Linux and the web `attach` does nothing, and returns a handle that does nothing.
 
@@ -39,10 +39,10 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 14. The guest masks what it read before it hands anything over: no unmasked text, value or image address leaves Dart ([Privacy](/api/privacy)).
 15. The guest compares each reading with the one before it and hands the host only what changed: the wireframes added, removed and changed, in the fields of a [UI change](/format/events#ui-change), and the scrolls, input values and changes of focus it found. A reading that changed nothing hands over nothing.
 16. The host emits what it is handed as [UI change](/format/events#ui-change), [scroll](/format/events#scroll) and [input](/format/events#input) events of its recording, with its own clock, in the order it was handed. `sampling.scroll` and `sampling.input` are applied by the guest, by the rules of the [Flutter page](/platforms/flutter#how-the-ui-is-observed).
-17. The host MUST NOT keep a copy of the guest's tree.
-18. When the host makes a full snapshot, it asks every guest for its whole subtree and waits for the answers, for at most 300 ms. The subtree of a guest that did not answer in time is left out of the snapshot, and is emitted as a UI change when it arrives.
-19. The guest also hands over its whole subtree when it joins, and when its view is shown again after it was taken off the screen. The host then removes the subtree it had emitted for that guest and adds the new one.
-20. The root of a guest's subtree is a child of the wireframe of the native view that shows Flutter, which the host records as a `view` at its box. The guest's wireframes are placed in that view, in logical pixels, which are the host's points.
+17. The host keeps a copy of each guest's subtree, as it was handed over: masked. It changes the copy with every change the guest hands over, by the rules a reader of the events follows. The copy is the host's own, and it is dropped when the guest leaves or the recording stops.
+18. A full snapshot holds each guest's subtree from the host's copy. The host asks the guest for nothing and waits for nothing. The one exception is a guest that has joined, whose view is on the screen and that has handed over no subtree yet in this recording: the host's readings wait for it, for at most 300 ms for each guest and recording. That holds at the start of a recording and when a guest joins one that already runs, so the full snapshot that follows `attach` holds the Flutter screen. A subtree that arrives later is emitted as a UI change.
+19. The guest hands over its whole subtree when it joins, each time a recording of the host's starts, and when the host asks for it because a change did not fit its copy. The host then removes the subtree it had emitted for that guest and adds the new one. A view that is shown again after it was taken off the screen needs none: the copy still holds.
+20. The root of a guest's subtree is a child of the wireframe of the native view that shows Flutter, which the host records as a `view` at its box. The guest's wireframes are placed in that view, in logical pixels, which are the host's points. A block of the host's on that view, or around it, holds as for any view. A mask or an ignore of the host's does not reach what the guest reads: a Flutter view that stands under a mask of the host's, or that carries an ignore of the host's, is a placeholder labelled `flutter`, nothing the guest hands over for it is emitted, and the host writes one warning to the log. How the host's markers reach the guest is a rule of the work on Flutter inside a native app (Out of scope).
 21. The IDs of the first guest of a process are 1,000,000,000 more than the IDs the Flutter recorder would give in a recording of its own, those of the second 2,000,000,000 more, and so on. A widget keeps its ID across readings, as in feature spec 011.
 22. What crosses between Dart and the native side is an encoding of the SDK's own, in binary. It is not part of the wireframe format or of any API, and it changes with the SDK.
 
@@ -105,14 +105,17 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 - [Flutter](/platforms/flutter#android-and-ios): what a developer sees, `attach` and `RRWebView`.
 - [rrweb parity](/api/rrweb-parity): `attach` is rrmobile's own.
 - [Web views](/api/web-views): the options, and what a page records.
-- The Android and iOS pages gain a section on the entry for a guest when it is built.
+- [Android](/platforms/android#a-guest) and [iOS](/platforms/ios#a-guest): the entry for a guest.
 
 ## Errors and edge cases
 
 - A native recorder that is missing, because the app's build left it out: `RRMobileUploader.start` and `attach` report it to `errorHandler` and start nothing.
+- A change that names a wireframe the host's copy does not hold: the host removes the guest's subtree from the recording, empties its copy and asks the guest for the whole subtree (rule 19).
 - The app's UI is blocked and the guest does not read: the host goes on recording native content and touches, and the Flutter subtree stays as it was last handed over.
 - A reading of the guest's that fails is reported and tried again. After five failures in a row the guest leaves the recording, its view becomes the placeholder of rule 10, and the host's recording goes on.
 - What a guest hands over after it left, or after the recording stopped, is dropped.
+- The host's word that a recording started can reach Dart before its answer to the guest's joining does. The guest joins that recording when the answer has come.
+- A recording that Swift starts while the app is launching, before it is in front, begins when the app comes to the front ([iOS](/platforms/ios#lifecycle-and-keyboard)). The Flutter view has no guest then: the recording's first full snapshot holds the placeholder of rule 10, and the screen's wireframes are in the next one, after `attach`.
 - A native view that the host cannot find, such as one whose box on iOS matches no view, stays an empty `view`.
 - A native view inside a Flutter screen that is itself a Flutter view is a placeholder labelled `flutter` unless its own engine's guest has joined.
 - A Flutter engine with no view, as one that runs a background task has, has nothing to read and joins nothing.
@@ -133,9 +136,11 @@ Each check maps to a conformance scenario.
 - [ ] Given the same on iOS, the same.
 - [ ] Given a text that changes in a Flutter screen, the host emits one UI change with that text's ID, and nothing for a frame that changed nothing.
 - [ ] Given a recording started in Kotlin and no `attach`, the Flutter view is a placeholder labelled `flutter`; after `attach` it is replaced by the screen's wireframes.
+- [ ] Given a full snapshot that the app asks for while a Flutter screen shows, the snapshot holds the screen's wireframes as they are now, and the guest was asked for nothing.
 - [ ] Given a tap on a Flutter button, the host emits one touch start and one touch end, with the ID of the button's wireframe.
 - [ ] Given a Flutter screen with an Android `TextView` as a platform view, the recording holds a view at its box with a text with the `TextView`'s words inside it, whose ID is the host's own.
 - [ ] Given `RRBlock` around a platform view, the recording holds a placeholder labelled `blocked` and nothing inside it.
+- [ ] Given a Flutter view inside a native view that carries the host's mask marker, the recording holds a placeholder labelled `flutter` at its box and no text of the Flutter screen.
 - [ ] Given a native activity opened over the Flutter one, the recording holds its views and a touch on it, with no call from Dart.
 - [ ] Given a `WebViewWidget` inside `RRWebView` with an allowed origin, the recording holds a `web` wireframe and `rrmobile/web@1` events with its ID.
 - [ ] Given a text with a password in a Flutter screen, what crosses to the native side holds its mask and not its value.

@@ -2,7 +2,9 @@
 
 The uploader of the rrmobile Flutter SDK. It starts the recorder of `rrmobile_recorder`, gives the recording an ID, numbers its events and sends them to a backend with the rrweb Cloud protocol: over a WebSocket, and by POST when the socket is not open, from a queue in memory.
 
-It is written in Dart only, so it works the same on Android, iOS, macOS, Windows, Linux and the web. Off the web it uses `dart:io`; on the web it uses the browser's `WebSocket` and `fetch`. It depends on Flutter and the recorder and on nothing else.
+On Android and iOS it starts the native SDK's uploader, which records and sends, and every call below is a call of that uploader's ([feature spec 012](../../../specs/feature-specs/012-flutter-on-android-and-ios.md)). `UploaderOptions.emit` is not called there, and `getRecordingId` returns the empty string until the native uploader has answered the first call. An app whose native code started the uploader itself calls `RRMobile.attach()` of the recorder in Dart, and not `start`.
+
+On macOS, Windows, Linux and the web it is Dart only. Off the web it uses `dart:io`; on the web it uses the browser's `WebSocket` and `fetch`. In Dart it depends on Flutter and the recorder and on nothing else.
 
 Specs: [`specs/api/uploader.md`](../../../specs/api/uploader.md) for what it does, and the section "Uploader" of [`specs/platforms/flutter.md`](../../../specs/platforms/flutter.md) for how it looks in Dart.
 

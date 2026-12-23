@@ -267,6 +267,27 @@ class RecordOptions {
   }
 }
 
+/// The options of `RRMobile.attach`: the ones that are Dart code. Every other option is the
+/// native recording's (`specs/platforms/flutter.md`, Android and iOS).
+@immutable
+class AttachOptions {
+  const AttachOptions({
+    this.plugins = const <RecordPlugin>[],
+    this.errorHandler,
+    this.maskInputFn,
+    this.maskTextFn,
+    this.transformImageUrlFn,
+  });
+
+  /// Record plugins whose `observer` runs in Dart. An `eventProcessor` is not called: the
+  /// events are made by the native SDK.
+  final List<RecordPlugin> plugins;
+  final RecordErrorHandler? errorHandler;
+  final String Function(String text, ViewInfo view)? maskInputFn;
+  final String Function(String text, ViewInfo view)? maskTextFn;
+  final String? Function(String url, ViewInfo view)? transformImageUrlFn;
+}
+
 /// The options of a recorded web view, as `specs/api/web-views.md` defines them.
 @immutable
 class WebViewOptions {

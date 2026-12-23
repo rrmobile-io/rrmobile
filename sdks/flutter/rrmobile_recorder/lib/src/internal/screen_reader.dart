@@ -185,7 +185,7 @@ class ScreenReader {
     }
     final ui.Size size = view.size;
     final Wireframe root = Wireframe(
-      IdRegistry.root,
+      ids.rootId,
       WireframeType.root,
       0,
       0,

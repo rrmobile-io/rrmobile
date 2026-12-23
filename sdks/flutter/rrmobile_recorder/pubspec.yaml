@@ -17,3 +17,14 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   cupertino_icons: ^1.0.8
+
+# On Android and iOS the package has a native side, which works with the Android SDK and the iOS SDK
+# (specs/feature-specs/012-flutter-on-android-and-ios.md). On every other platform it is Dart only.
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: io.rrmobile.flutter.recorder
+        pluginClass: RRMobileRecorderPlugin
+      ios:
+        pluginClass: RRMobileRecorderPlugin

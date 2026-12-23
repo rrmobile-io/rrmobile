@@ -11,6 +11,7 @@ import '../event.dart';
 import '../options.dart';
 import '../rrmobile.dart' show RRMobile;
 import 'affine.dart';
+import 'guest.dart';
 import 'icons.dart';
 import 'ids.dart';
 import 'os/os_io.dart' if (dart.library.js_interop) 'os/os_web.dart';
@@ -100,6 +101,58 @@ class Recorder {
     }
   }
 
+  /// True while the active recording is a guest's part of a native recorder's.
+  bool get isGuest => _session?._guest != null;
+
+  /// Starts the guest's part of a recording that the native recorder owns (feature spec 012):
+  /// the screen is read, masked and compared as in a recording made in Dart, and what an event
+  /// would hold goes to [sink]. [toolkit] goes with each whole subtree. Gives back what [stop]
+  /// takes, or null when a recording made in Dart is active (rule 5).
+  Object? startGuest(
+    RecordOptions options, {
+    required int idBase,
+    required void Function(Node root, String toolkit) tree,
+    required void Function(Map<String, Object?> data) change,
+    required void Function(String plugin, Object? payload) plugin,
+    required void Function() failed,
+    required void Function(Object error) report,
+  }) {
+    if (_session != null) {
+      report(const RRMobileError('a recording is already active'));
+      return null;
+    }
+    try {
+      try {
+        WidgetsBinding.instance;
+      } catch (_) {
+        WidgetsFlutterBinding.ensureInitialized();
+      }
+      final _Session session = _Session(
+        this,
+        options,
+        (RREvent event, bool isCheckout) {},
+        report,
+        guest: _Guest(tree, change, plugin, failed),
+        idBase: idBase,
+      );
+      _session = session;
+      session.begin();
+      return session;
+    } catch (error) {
+      report(error);
+      _session = null;
+      return null;
+    }
+  }
+
+  /// The host asks for the guest's whole subtree again.
+  void guestTreeWanted() {
+    final _Session? session = _session;
+    if (session != null && session._guest != null) {
+      session.snapshotNow(isCheckout: false);
+    }
+  }
+
   /// Stops the recording that [token] stands for. A second call does nothing.
   void stop(Object token) {
     final _Session? session = _session;
@@ -110,15 +163,37 @@ class Recorder {
     session.end();
   }
 
+  /// True when the app's calls are the native recorder's: on a platform where it owns the
+  /// recording, unless a recording made in Dart is active (feature spec 012, rule 6).
+  bool get _hosted => Guest.supported && (_session == null || isGuest);
+
+  /// Tells the host the name Dart gave the screen. A recording of the host's that starts, and a
+  /// native screen that was in front, know nothing of it (feature spec 012, rule 25).
+  void announceScreenName() {
+    final String? name = _screenName;
+    if (name != null && _hosted) {
+      Guest.instance.setScreenName(name);
+    }
+  }
+
   void setScreenName(String name) {
     if (name == _screenName) {
       return;
     }
     _screenName = name;
+    if (_hosted) {
+      // A name set from Dart is a name set on the host (rule 25).
+      Guest.instance.setScreenName(name);
+      return;
+    }
     _session?.screenChanged();
   }
 
   void addCustomEvent(String tag, Object? payload) {
+    if (_hosted) {
+      Guest.instance.addCustomEvent(tag, payload);
+      return;
+    }
     _session?.extra(Pipeline.eventCustom, <String, Object?>{
       'tag': tag,
       'payload': payload,
@@ -131,6 +206,10 @@ class Recorder {
     if (annotation.type == 'timelineMarker' && (text == null || text.isEmpty)) {
       return;
     }
+    if (_hosted) {
+      Guest.instance.addAnnotation(annotation);
+      return;
+    }
     _session?.extra(Pipeline.eventAnnotation, <String, Object?>{
       'type': annotation.type,
       'text': ?text,
@@ -138,13 +217,44 @@ class Recorder {
   }
 
   void takeFullSnapshot({required bool isCheckout}) {
+    if (_hosted) {
+      Guest.instance.takeFullSnapshot(isCheckout: isCheckout);
+      return;
+    }
     _session?.snapshotNow(isCheckout: isCheckout);
   }
 }
 
+/// What a guest's session hands to its host.
+class _Guest implements GuestSink {
+  _Guest(this._tree, this._change, this.plugin, this.failed);
+
+  final void Function(Node root, String toolkit) _tree;
+  final void Function(Map<String, Object?> data) _change;
+  final void Function(String plugin, Object? payload) plugin;
+  final void Function() failed;
+
+  /// Set by the session: the toolkit of its last reading.
+  String Function() toolkit = () => 'flutter';
+
+  @override
+  void tree(Node root) => _tree(root, toolkit());
+
+  @override
+  void change(Map<String, Object?> data) => _change(data);
+}
+
 /// One recording, from `record` to `stop`.
 class _Session with WidgetsBindingObserver {
-  _Session(this._recorder, this._options, RecordEmit emit, this._report) {
+  _Session(
+    this._recorder,
+    this._options,
+    RecordEmit emit,
+    this._report, {
+    _Guest? guest,
+    int idBase = 0,
+  }) : _guest = guest,
+       _ids = IdRegistry(base: idBase) {
     final List<RecordPlugin> plugins = <RecordPlugin>[];
     for (final RecordPlugin plugin in _options.plugins) {
       if (plugin.name.startsWith('rrmobile/')) {
@@ -155,7 +265,24 @@ class _Session with WidgetsBindingObserver {
       }
     }
     _plugins = plugins;
-    _pipeline = Pipeline(_options, emit, _report, plugins: plugins);
+    if (guest != null) {
+      guest.toolkit = () => _reader.scan.toolkit;
+      // The events are not made in Dart (feature spec 012, rule 26).
+      if (plugins.any((RecordPlugin plugin) => plugin.eventProcessor != null)) {
+        _report(
+          const RRMobileError(
+            'a plugin\'s eventProcessor is not called in a recording that the native SDK makes',
+          ),
+        );
+      }
+    }
+    _pipeline = Pipeline(
+      _options,
+      emit,
+      _report,
+      plugins: plugins,
+      guest: guest,
+    );
     _icons = IconFonts()..onReady = _request;
     _reader = ScreenReader(
       options: _options,
@@ -168,11 +295,14 @@ class _Session with WidgetsBindingObserver {
   final Recorder _recorder;
   final RecordOptions _options;
   final void Function(Object error) _report;
+
+  /// Not null in the guest's part of a native recorder's recording (feature spec 012).
+  final _Guest? _guest;
   late final List<RecordPlugin> _plugins;
   late final Pipeline _pipeline;
   late final IconFonts _icons;
   late final ScreenReader _reader;
-  final IdRegistry _ids = IdRegistry();
+  final IdRegistry _ids;
   final List<void Function()> _pluginStops = <void Function()>[];
 
   bool _ended = false;
@@ -231,6 +361,14 @@ class _Session with WidgetsBindingObserver {
       try {
         _pluginStops.add(
           observer((Object? payload) {
+            final _Guest? guest = _guest;
+            if (guest != null) {
+              // The plugin observes in Dart, and the host emits its event (rule 26).
+              if (!_ended) {
+                guest.plugin(plugin.name, payload);
+              }
+              return;
+            }
             extra(Pipeline.eventPlugin, <String, Object?>{
               'plugin': plugin.name,
               'payload': payload,
@@ -384,6 +522,20 @@ class _Session with WidgetsBindingObserver {
       final bool resized = _size != null && _size != size;
       _size = size;
       final String name = _recorder._screenName ?? _defaultName();
+      if (_guest != null) {
+        // The whole subtree at the start and when the host asks for it, and what changed
+        // otherwise. The size of the window, the screen's name, the keyboard and the meta
+        // event are the host's (feature spec 012, rule 24).
+        if (!_pipeline.started || _snapshotDue) {
+          _snapshotDue = false;
+          _snapshotCheckout = false;
+          _pipeline.snapshot(reading.root, const <String, Object?>{}, now);
+        } else {
+          _pipeline.update(reading.root, now);
+        }
+        _reading = false;
+        return;
+      }
       if (!_pipeline.started) {
         _snapshotDue = false;
         _snapshotCheckout = false;
@@ -420,12 +572,23 @@ class _Session with WidgetsBindingObserver {
       _failures++;
       _report(error);
       if (_failures >= 5) {
+        _reading = false;
+        final _Guest? guest = _guest;
+        if (guest != null) {
+          // The guest leaves, and the host's recording goes on (feature spec 012, Errors).
+          _report(
+            const RRMobileError(
+              'the Flutter screen is no longer recorded: five readings failed in a row',
+            ),
+          );
+          guest.failed();
+          return;
+        }
         _report(
           const RRMobileError(
             'the recording stopped after five readings failed in a row',
           ),
         );
-        _reading = false;
         _recorder.stop(this);
         return;
       }
@@ -562,6 +725,17 @@ class _Session with WidgetsBindingObserver {
       if (background) {
         _flushMoves(now, force: true);
       }
+      if (_guest != null) {
+        // The lifecycle is the host's to record (feature spec 012, rule 24). What changed
+        // in the background is in the next reading.
+        if (!background) {
+          // A native screen that was in front took the host's screen name with it. The
+          // Flutter screen is back, and so is the name Dart gave it (rule 25).
+          _recorder.announceScreenName();
+          _request();
+        }
+        return;
+      }
       _pipeline.extra(Pipeline.eventPlugin, <String, Object?>{
         'plugin': 'rrmobile/lifecycle@1',
         'payload': <String, Object?>{
@@ -633,7 +807,7 @@ class _Session with WidgetsBindingObserver {
   int _locate(double x, double y) {
     final Wireframe? root = _root;
     if (root == null) {
-      return IdRegistry.root;
+      return _ids.rootId;
     }
     final ui.Offset point = ui.Offset(x, y);
     final int? viewId = _viewId;
@@ -644,7 +818,7 @@ class _Session with WidgetsBindingObserver {
         RendererBinding.instance.hitTestInView(result, point, viewId);
         for (final HitTestEntry<HitTestTarget> entry in result.path) {
           final int? id = _ids.peek(entry.target);
-          if (id != null && id != IdRegistry.root && recorded.contains(id)) {
+          if (id != null && id != _ids.rootId && recorded.contains(id)) {
             return id;
           }
         }
@@ -652,7 +826,7 @@ class _Session with WidgetsBindingObserver {
         // The boxes of the last reading answer instead.
       }
     }
-    return _under(root, point) ?? IdRegistry.root;
+    return _under(root, point) ?? _ids.rootId;
   }
 
   static Set<int> _collect(Wireframe wireframe, Set<int> into) {

@@ -24,8 +24,8 @@ On 2026-12-23 the project owner looked at that build and chose the other directi
 1. On Android and iOS the native recorder owns a recording that has Flutter in it. It makes every event, keeps the clock, and calls `emit`; its uploader sends. It is the host, and the Flutter SDK is its guest.
 2. The Flutter recorder and the Flutter uploader are Flutter plugins. On Android their native sides depend on the published Android recorder and uploader, and on iOS on the published iOS ones, as the React Native SDK does. This is the second exception to decision 0002, and the last sentence of decision 0004's point 3 no longer holds.
 3. The guest still reads Flutter's own tree itself, by decision 0033. It reads on the isolate that runs the app's UI, masks what it read, and compares it with its reading before.
-4. The guest hands the host only what changed, in the shapes of the wireframe format: wireframes added, removed and changed, and the scrolls, inputs and focus it found. A reading that changed nothing hands over nothing. The guest hands over its whole subtree when the host asks for it, for a full snapshot, and when it joins.
-5. The host keeps no copy of the Flutter tree. It emits what the guest hands it as events of its own recording, with its own clock, and places the guest's subtree under the wireframe of the native view that shows Flutter.
+4. The guest hands the host only what changed, in the shapes of the wireframe format: wireframes added, removed and changed, and the scrolls, inputs and focus it found. A reading that changed nothing hands over nothing. The guest hands over its whole subtree when it joins, when a recording starts, and when the host asks for it.
+5. The host emits what the guest hands it as events of its own recording, with its own clock, and places the guest's subtree under the wireframe of the native view that shows Flutter. It also keeps a copy of that subtree, masked as it was handed over, and changes the copy with each change, so that a full snapshot or a checkout holds the Flutter screen at once. The first draft of this point had no copy: the host asked the guest at every full snapshot and waited for the answer. When the Android side was built, on 2026-12-23, the project owner chose the copy, so that no snapshot waits for Dart.
 6. Nothing unmasked leaves Dart: the guest masks before it hands over.
 7. Each Flutter engine has a guest of its own, with a range of IDs of its own: the first from 1,000,000,001, the second from 2,000,000,001. An ID of a guest never meets one of the host or of another guest.
 8. A recording starts from Dart or from native code. Started from Dart, the uploader's `start` starts the native uploader and recorder and joins them. Started from Kotlin or Swift, the app joins it from Dart with `RRMobile.attach()`. A Flutter view that no guest has joined is a placeholder labelled `flutter`.
@@ -40,7 +40,8 @@ On 2026-12-23 the project owner looked at that build and chose the other directi
 ## Consequences
 
 - An app with native and Flutter screens has one recorder and one stream of events. Nothing is joined afterwards.
-- Every reading that changed something crosses from Dart to the native side. What that costs is not measured yet; the first build measures it.
+- Every reading that changed something crosses from Dart to the native side. What that costs is not measured yet.
+- The host holds the Flutter screen twice over the guest's own reading: once in Dart and once in its copy. The copy is the price of a full snapshot that waits for nothing.
 - The native SDKs gain an entry that only a guest uses, and their specs gain rules for it ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios)). A release of each native SDK with that entry comes before the Flutter SDK's first release.
 - The Dart recorder keeps its comparing of readings on every platform. Its making of events and the Dart uploader are used on macOS, Windows, Linux and the web, and for a recording with a Dart `emit`.
 - On Android and iOS the meta event gets the system's version, the device's model and the app's version from the native SDK, which Dart could not give.

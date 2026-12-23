@@ -11,7 +11,7 @@ Specs: [`specs/platforms/flutter.md`](../../specs/platforms/flutter.md) for the 
 | [`rrmobile_recorder`](rrmobile_recorder)           | The recorder: `RRMobile.record`, the options, the marker widgets and `RRScreenObserver`             |
 | [`rrmobile_uploader`](rrmobile_uploader/README.md) | The uploader: starts the recorder and sends the recording to a backend. Brings the recorder with it |
 
-Both are Dart only and depend on Flutter and on nothing else. Flutter 3.44 and later; they are built and tested here with the Flutter version in `.fvmrc`, through [FVM](https://fvm.app).
+Both are Dart, and depend on Flutter and on nothing else in Dart. On Android each is also a Flutter plugin with a small Kotlin side, which depends on the Android SDK of this repo, `io.rrmobile.android:recorder` and `:uploader`. Flutter 3.44 and later; they are built and tested here with the Flutter version in `.fvmrc`, through [FVM](https://fvm.app).
 
 ## Use
 
@@ -26,6 +26,30 @@ final stop = RRMobile.record(
 RRMobile.setScreenName('Checkout');
 stop();
 ```
+
+On Android and iOS the native SDK owns the recording ([feature spec 012](../../specs/feature-specs/012-flutter-on-android-and-ios.md)): `RRMobileUploader.start` in Dart starts the native uploader and recorder, and the Flutter screen joins their recording. An app that started the native SDK itself, in Kotlin or Swift, joins from Dart:
+
+```dart
+final leave = RRMobile.attach(
+  options: AttachOptions(maskTextFn: (text, view) => '*' * text.length),
+);
+```
+
+`RRMobile.record` with a Dart `emit` stays a recording made wholly in Dart, of Flutter's own UI.
+
+Starting in native code, as the example app does, begins the recording before any Dart code runs:
+
+```kotlin
+// Android, in Application.onCreate
+RRMobileUploader.start(this, UploaderOptions(serverUrl = url, publicApiKey = key))
+```
+
+```swift
+// iOS, in application(_:didFinishLaunchingWithOptions:)
+RRMobileUploader.start(UploaderOptions(serverUrl: url, publicApiKey: key))
+```
+
+Such a recording's meta event says `platform: android` or `ios`, and one that Dart started says `flutter`. Until Dart has called `attach`, the Flutter screen is a placeholder labelled `flutter`.
 
 The markers are widgets: `RRBlock`, `RRMask`, `RRUnmask` and `RRIgnore`, each around one child. `RRIdentifier` names a widget for the selectors, as a string `Key` and a `Semantics` identifier do.
 
@@ -47,21 +71,30 @@ The example app, [`apps/flutter`](../../apps/flutter/README.md), uses both packa
 
 ## How the recorder is laid out
 
-| File in `rrmobile_recorder/lib/src`                                                   | What it holds                                                                                   |
-| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `rrmobile.dart`, `options.dart`, `event.dart`, `markers.dart`, `screen_observer.dart` | The public API                                                                                  |
-| `internal/recorder.dart`                                                              | A recording: when the UI is read, touches, lifecycle, keyboard, screen names and the meta event |
-| `internal/screen_reader.dart`                                                         | The `PaintingContext` and the `Canvas` that Flutter paints into, and the wireframes made of it  |
-| `internal/widget_scan.dart`                                                           | Markers, identifiers and image addresses, found in the widgets before a reading                 |
-| `internal/text_reader.dart`, `box_reader.dart`, `drawing.dart`, `affine.dart`         | Texts and inputs, decorations, drawings made in code, and the arithmetic of placing them        |
-| `internal/icons.dart`, `internal/fonts/`                                              | The outline of an icon, read from its font file                                                 |
-| `internal/privacy.dart`                                                               | Block, ignore, mask and unmask: selectors, keywords, patterns and the functions                 |
-| `internal/differ.dart`, `internal/pipeline.dart`                                      | What changed between two readings, and the events made of it, with sampling and checkouts       |
-| `internal/ids.dart`, `internal/wireframe.dart`                                        | IDs that last as long as their render object, and the wireframe as it is kept                   |
+The Kotlin side of each package is in its `android/` folder: `rrmobile_recorder/android` joins the Android recorder as a guest and passes on what Dart hands over, and `rrmobile_uploader/android` starts and stops the Android uploader. An app in this repo builds the Android SDK from `sdks/android` with them, through `includeBuild` in its `android/settings.gradle.kts`.
+
+The Swift side of each package is in its `ios/` folder, and does the same with the iOS SDK. It is a Swift package, with no podspec: an app needs Flutter's Swift Package Manager support, and iOS 17 or later, as the iOS SDK does. Each `Package.swift` takes the iOS SDK from this repo's root when the package is used from inside this repo, and from its published release otherwise.
+
+| File in `rrmobile_recorder/lib/src`                                                   | What it holds                                                                                                 |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `rrmobile.dart`, `options.dart`, `event.dart`, `markers.dart`, `screen_observer.dart` | The public API                                                                                                |
+| `internal/recorder.dart`                                                              | A recording: when the UI is read, touches, lifecycle, keyboard, screen names and the meta event               |
+| `internal/screen_reader.dart`                                                         | The `PaintingContext` and the `Canvas` that Flutter paints into, and the wireframes made of it                |
+| `internal/widget_scan.dart`                                                           | Markers, identifiers and image addresses, found in the widgets before a reading                               |
+| `internal/text_reader.dart`, `box_reader.dart`, `drawing.dart`, `affine.dart`         | Texts and inputs, decorations, drawings made in code, and the arithmetic of placing them                      |
+| `internal/icons.dart`, `internal/fonts/`                                              | The outline of an icon, read from its font file                                                               |
+| `internal/privacy.dart`                                                               | Block, ignore, mask and unmask: selectors, keywords, patterns and the functions                               |
+| `internal/differ.dart`, `internal/pipeline.dart`                                      | What changed between two readings, and the events made of it, with sampling and checkouts                     |
+| `internal/ids.dart`, `internal/wireframe.dart`                                        | IDs that last as long as their render object, and the wireframe as it is kept                                 |
+| `internal/guest.dart`, `../guest.dart`                                                | The guest of a native recording: joining, the hand-over of what changed, and the calls that become the host's |
 
 ## Not done yet
 
-- The native SDK's recording on Android and iOS, feature spec 012, is not built. Today the packages record and send in Dart on every platform, Flutter's own UI only: a native view inside Flutter and a web view are placeholders, labelled `native`, `web` or `video`, and a native screen in front of Flutter is not recorded. The plugins have no native side yet, so the meta event also has no Android version.
+- The published Android and iOS SDKs, 0.2.0, do not hold the entry for a guest yet. Until their next release the packages build only inside this repo, against the SDKs' source.
+- On Android and iOS, a native view inside a Flutter screen and a web view are still placeholders, labelled `native`, `web` or `video`: the rules for them in feature spec 012 are not built. A native screen in front of Flutter is recorded.
+- A mask or an ignore marker of the native SDK around a Flutter view does not reach Flutter's texts. Until it does, such a Flutter view is recorded as an empty placeholder; a block holds as it is.
+- On Android and iOS the recording's ID reaches Dart a moment after `RRMobileUploader.start` returns. A new ID after that is seen when the Flutter screen joins the new recording, when the app comes back to the front, or at the next call.
+- A recording that Swift starts while the app launches begins with one full snapshot that holds the placeholder for the Flutter screen: Dart has not attached yet. The screen is in the next one.
 - Nothing is published, and how a release is made is not written.
 - Looked at with the example app on an Android emulator, an iOS simulator, macOS and the web: a handful of screens on each, compared with their replay. No row-by-row audit of the catalog is done yet, and Windows and Linux are not tried.
 - Only Flutter 3.50 is tried. The oldest version the packages say they take, 3.44, is not.

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'event.dart';
+import 'internal/guest.dart';
 import 'internal/recorder.dart';
 import 'options.dart';
 
@@ -58,6 +59,26 @@ abstract final class RRMobile {
       onCancel: () => stop?.call(),
     );
     return controller.stream;
+  }
+
+  /// Joins the recording that the app's native code started, in Kotlin or Swift, so the
+  /// Flutter screen is in it. It may be called before that recording starts. The handle leaves
+  /// the recording, and the Flutter screen is then a placeholder in it.
+  ///
+  /// An app that starts the recording from Dart, with the uploader's `start`, has joined
+  /// already. On macOS, Windows, Linux and the web there is no native recording: this does
+  /// nothing there, and so does its handle.
+  static StopHandle attach({AttachOptions options = const AttachOptions()}) {
+    if (!Guest.supported || !Guest.instance.join(attach: options)) {
+      return StopHandle._(() {});
+    }
+    bool left = false;
+    return StopHandle._(() {
+      if (!left) {
+        left = true;
+        Guest.instance.leave();
+      }
+    });
   }
 
   /// Names the screen in front. A change of name is a screen change.
