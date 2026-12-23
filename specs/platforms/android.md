@@ -158,6 +158,25 @@ handle.stop()
 9. The SDK depends on `androidx.webkit`.
 10. A `web` wireframe has the WebView's own box, where the page is drawn: inside any padding that modifiers put around the WebView ([Boxes of one view](#boxes-of-one-view), rule 2).
 
+### A guest
+
+The entry another recorder uses to put its own UI into a recording of this SDK's. The Flutter SDK is the one that uses it ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios)).
+
+1. The entry is the package `io.rrmobile.android.guest`. It is not part of the public API: every name in it carries `@RRMobileGuestApi`, which a caller MUST opt in to, and it MAY change in any release.
+2. `GuestHost.join(listener)` returns a `Guest`. A guest joins on the main thread, with or without a recording, and stays joined across recordings until `leave()`.
+3. `Guest.idBase` is the first of the IDs the guest may give: 1,000,000,000 for the first guest of a process, 2,000,000,000 for the second, and so on. A guest that joins again gets a new one.
+4. `Guest.setView(view)` names the view the guest draws into. The SDK records that view as a `view` wireframe at its box, does not read inside it, and puts the guest's subtree under it.
+5. `Guest.tree(node, toolkit)` hands over the guest's whole subtree, as one wireframe of the [wireframe format](/format/wireframes), already masked, placed in the guest's view in points. `Guest.change(data)` hands over the `data` of one [UI change](/format/events#ui-change), [scroll](/format/events#scroll), [input](/format/events#input) or [touch](/format/events#touch). The SDK emits it with its own clock, and moves a touch by the place of the guest's view in the window. `Guest.plugin(name, payload)` hands over a [plugin event](/format/events#plugin).
+6. The SDK keeps a copy of the guest's subtree and changes it with each change, so a full snapshot holds the subtree without asking the guest. A change that does not fit the copy empties it, and the SDK asks for the whole subtree with `GuestListener.onTreeWanted()`.
+7. `GuestListener.onRecording(options)` is called on the main thread when a recording starts, with its options that are data, and with `null` when it stops. `Guest.recording` holds the same. The guest hands over its whole subtree each time a recording starts.
+8. A reading waits for the subtree of a guest that has joined, whose view is on the screen and that has handed over none yet in this recording, for at most 300 ms for each guest and recording. That holds for the first reading of a recording and for a guest that joins one that already runs.
+9. A touch that starts on a guest's view is the guest's to hand over. The SDK does not record it itself.
+10. `GuestHost.starting(platform, appVersion, appBuild) { ... }` runs the block that starts the recording. The meta event of a recording started inside it has that `platform`, `os: android`, and the app's version and build as given.
+11. The meta event's `toolkit` names the SDK's own toolkit and then each guest's, joined by `+`. A screen whose only view of the app's is a guest's view has the guest's toolkit alone.
+12. A view of the class `io.flutter.embedding.android.FlutterView` that no guest named is a placeholder labelled `flutter`. The SDK writes one warning to the log once such a view has been recorded for five seconds with no guest joined.
+13. What a guest hands over while no recording runs, or after it left, is dropped.
+14. A block on a guest's view, or around it, holds as for any view. A mask or an ignore of this SDK's does not reach what a guest reads. A guest's view that stands under a mask, by a marker, a selector or a sensitive view, or that carries an ignore, is a placeholder labelled `flutter`: nothing the guest hands over is emitted for it, and the SDK writes one warning to the log.
+
 ### Threads
 
 1. The SDK reads the UI on the main thread and does everything else on one background thread of its own.

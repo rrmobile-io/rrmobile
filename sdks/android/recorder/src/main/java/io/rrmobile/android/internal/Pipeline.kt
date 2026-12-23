@@ -18,6 +18,23 @@ internal class Pipeline(
     private val report: (Throwable) -> Unit,
 ) {
     private val masker = Masker(options, report)
+
+    /** The copy of what each guest shows (feature spec 012, rule 17), by the guest. */
+    private val guestTrees = HashMap<Any, GuestTree>()
+
+    /** The guests whose view is in [tree], with the ID of that view's wireframe, in the tree's order. */
+    private val mounts = LinkedHashMap<GuestTree, Int>()
+
+    /** Called when the copy of a guest's subtree is of no use and the guest has to hand it over again. */
+    var onTreeWanted: ((guest: Any) -> Unit)? = null
+
+    /** The toolkits of the host's own reading, and whether that reading recorded nothing but the views of guests. */
+    private var hostToolkit = ""
+    private var guestsOnly = false
+
+    init {
+        masker.guestTree = { guest -> guestTrees.getOrPut(guest) { GuestTree() } }
+    }
     private val sampling = options.sampling
 
     private var tree: Node? = null
@@ -39,13 +56,21 @@ internal class Pipeline(
     /** With `sampling.input` set to last: the latest value of each input still being edited. */
     private val waitingInputs = LinkedHashMap<Int, WaitingInput>()
 
-    /** Emits a meta event and a full snapshot of [root]. */
-    fun snapshot(root: Wireframe, meta: Map<String, Any?>, timestamp: Long, isCheckout: Boolean) {
+    /**
+     * Emits a meta event and a full snapshot of [root]. [guestsOnly] says that the reading
+     * recorded nothing a native view shows but the views of guests: the meta event's `toolkit`
+     * is then the guests' alone (feature spec 012, rule 49).
+     */
+    fun snapshot(root: Wireframe, meta: Map<String, Any?>, timestamp: Long, isCheckout: Boolean, guestsOnly: Boolean = false) {
         val first = tree == null
         val node = masker.node(root)
         tree = node
         ids = collect(node, HashSet())
         this.meta = meta
+        hostToolkit = (meta["rrmobile"] as? Map<*, *>)?.get("toolkit") as? String ?: ""
+        this.guestsOnly = guestsOnly
+        mount(node)
+        retool()
         // The snapshot holds every value as it is now, so nothing older is still owed.
         waitingScrolls.clear()
         waitingInputs.clear()
@@ -62,14 +87,17 @@ internal class Pipeline(
      * Emits what changed since the last reading. [toolkit] is which toolkits this reading
      * recorded: a checkout written from this tree says so in its meta event.
      */
-    fun update(root: Wireframe, timestamp: Long, toolkit: String) {
+    fun update(root: Wireframe, timestamp: Long, toolkit: String, guestsOnly: Boolean = false) {
         val old = tree ?: return
         // An ignored input stays as it was recorded until the next full snapshot.
         val node = Ignored.freeze(old, masker.node(root))
         val changes = Differ.diff(old, node)
         tree = node
         ids = changes.ids
-        retool(toolkit)
+        hostToolkit = toolkit
+        this.guestsOnly = guestsOnly
+        mount(node)
+        retool()
 
         if (changes.hasMutation) incremental(changes.mutation(), timestamp)
         for (scroll in changes.scrolls) {
@@ -99,9 +127,126 @@ internal class Pipeline(
         finish(timestamp)
     }
 
-    /** Keeps the meta event that goes with the tree in step with the toolkits its reading recorded. */
-    private fun retool(toolkit: String) {
+    /**
+     * A guest's whole subtree (feature spec 012, rule 19): [node] is a wireframe with everything
+     * inside it, or null when the guest shows nothing. It replaces what the guest showed before.
+     */
+    fun guestTree(guest: Any, node: Map<String, Any?>?, toolkit: String, timestamp: Long) {
+        val copy = guestTrees.getOrPut(guest) { GuestTree() }
+        val before = copy.rootId
+        copy.replace(node)
+        copy.toolkit = toolkit
+        val host = mounts[copy]
+        if (tree == null || host == null) return
+        retool()
+        val inside = copy.toMap()
+        if (before == null && inside == null) return
+        incremental(
+            linkedMapOf(
+                "source" to SOURCE_MUTATION,
+                "removes" to if (before == null) emptyList() else listOf(linkedMapOf("parentId" to host, "id" to before)),
+                "adds" to if (inside == null) emptyList() else listOf(linkedMapOf("parentId" to host, "nextId" to null, "node" to inside)),
+                "texts" to emptyList<Any?>(),
+                "attributes" to emptyList<Any?>(),
+            ),
+            timestamp,
+        )
+        finish(timestamp)
+    }
+
+    /**
+     * The `data` of one incremental event that a guest hands over (rules 15 and 16). It is
+     * emitted as it is, and the copy of the guest's subtree follows it. Dropped while the guest
+     * has handed over no subtree, and while its view is not in the recording.
+     */
+    fun guestChange(guest: Any, data: Map<String, Any?>, timestamp: Long) {
+        val copy = guestTrees[guest] ?: return
+        if (copy.isEmpty) return
+        val before = copy.rootId
+        copy.apply(data)
+        val host = mounts[copy]
+        if (copy.broken) {
+            // The change names a wireframe the copy does not have. What was emitted for the
+            // guest is taken out, and the guest hands over its whole subtree again.
+            if (tree != null && host != null && before != null) {
+                incremental(
+                    linkedMapOf(
+                        "source" to SOURCE_MUTATION,
+                        "removes" to listOf(linkedMapOf("parentId" to host, "id" to before)),
+                        "adds" to emptyList<Any?>(),
+                        "texts" to emptyList<Any?>(),
+                        "attributes" to emptyList<Any?>(),
+                    ),
+                    timestamp,
+                )
+                finish(timestamp)
+            }
+            copy.replace(null)
+            onTreeWanted?.invoke(guest)
+            return
+        }
+        if (tree == null || host == null) return
+        incremental(data, timestamp)
+        finish(timestamp)
+    }
+
+    /** A guest left the recording (rule 4): what it showed is taken out. */
+    fun guestLeft(guest: Any, timestamp: Long) {
+        val copy = guestTrees.remove(guest) ?: return
+        val before = copy.rootId
+        val host = mounts.remove(copy)
+        // The wireframe of its view may live on in [tree] for one more reading. It is empty from now on.
+        copy.replace(null)
+        if (tree == null || host == null || before == null) return
+        retool()
+        incremental(
+            linkedMapOf(
+                "source" to SOURCE_MUTATION,
+                "removes" to listOf(linkedMapOf("parentId" to host, "id" to before)),
+                "adds" to emptyList<Any?>(),
+                "texts" to emptyList<Any?>(),
+                "attributes" to emptyList<Any?>(),
+            ),
+            timestamp,
+        )
+        finish(timestamp)
+    }
+
+    /** Finds the views of guests in the tree that was just read. */
+    private fun mount(node: Node) {
+        if (guestTrees.isEmpty()) {
+            if (mounts.isNotEmpty()) mounts.clear()
+            return
+        }
+        mounts.clear()
+        find(node)
+    }
+
+    private fun find(node: Node) {
+        node.guest?.let { mounts[it] = node.id }
+        for (child in node.children) find(child)
+    }
+
+    /**
+     * The meta event's `toolkit`: the host's, then each guest's, joined by `+`. A screen whose
+     * only native content is the view of a guest has the guest's alone (rule 49).
+     */
+    private fun toolkit(): String {
+        var guests: ArrayList<String>? = null
+        for (copy in mounts.keys) {
+            val name = copy.toolkit
+            if (name.isEmpty() || copy.isEmpty) continue
+            val list = guests ?: ArrayList<String>().also { guests = it }
+            if (name !in list) list.add(name)
+        }
+        val list = guests ?: return hostToolkit
+        return if (guestsOnly) list.joinToString("+") else (listOf(hostToolkit) + list).joinToString("+")
+    }
+
+    /** Keeps the meta event that goes with the tree in step with the toolkits on the screen. */
+    private fun retool() {
         val about = meta["rrmobile"] as? Map<*, *> ?: return
+        val toolkit = toolkit()
         if (about["toolkit"] == toolkit) return
         val changed = LinkedHashMap<String, Any?>(meta)
         changed["rrmobile"] = LinkedHashMap<Any?, Any?>(about).also { it["toolkit"] = toolkit }
@@ -228,6 +373,7 @@ internal class Pipeline(
         const val EVENT_CUSTOM = 5
         const val EVENT_PLUGIN = 6
         const val EVENT_ANNOTATION = 8
+        const val SOURCE_MUTATION = 0
         const val SOURCE_INTERACTION = 2
         const val SOURCE_SCROLL = 3
         const val SOURCE_RESIZE = 4

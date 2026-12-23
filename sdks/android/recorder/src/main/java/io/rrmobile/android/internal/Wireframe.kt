@@ -49,6 +49,12 @@ internal class Wireframe(
     var source: Any? = null
 
     /**
+     * The guest that draws inside this view, for the native view that shows Flutter (feature
+     * spec 012, rule 20). What the guest shows is not read here: the guest hands it over.
+     */
+    var guest: Any? = null
+
+    /**
      * The identifier of the view this wireframe is a part of, when the view's own wireframe is
      * another one: the text of a button belongs to the button. The app's mask functions see it.
      */
@@ -138,13 +144,26 @@ internal class Node(
     val ignored: Boolean,
     val focused: Boolean,
 ) {
+    /**
+     * The host's copy of what a guest shows inside this wireframe, for the view that shows
+     * Flutter (feature spec 012, rule 20). Set once, when the node is made. The copy changes
+     * with what the guest hands over, and is not compared by [Differ]: the guest's changes are
+     * emitted as they arrive.
+     */
+    var guest: GuestTree? = null
+
     /** The JSON shape, with everything inside it. */
     fun toMap(): Map<String, Any?> {
         val map = LinkedHashMap<String, Any?>(props.size + 3)
         map["id"] = id
         map["type"] = type
         map.putAll(props)
-        if (children.isNotEmpty()) map["children"] = children.map { it.toMap() }
+        val inside = guest?.toMap()
+        if (inside != null) {
+            map["children"] = children.map { it.toMap() } + inside
+        } else if (children.isNotEmpty()) {
+            map["children"] = children.map { it.toMap() }
+        }
         return map
     }
 }

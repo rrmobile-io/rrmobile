@@ -64,7 +64,9 @@ internal object Differ {
         val moved = HashSet<Int>()
         for ((id, entry) in after) {
             val was = before[id] ?: continue
-            if (was.parent != entry.parent || was.node.type != entry.node.type) moved.add(id)
+            // So is the view of a guest when another guest draws in it: what is added then holds the
+            // new guest's wireframes (feature spec 012, rule 19).
+            if (was.parent != entry.parent || was.node.type != entry.node.type || was.node.guest !== entry.node.guest) moved.add(id)
         }
         for ((id, entry) in after) {
             if (entry.node.children.size > 1 && before.containsKey(id)) reordered(entry.node, before, moved)
@@ -266,7 +268,7 @@ internal object Ignored {
             if (next !== child) (children ?: ArrayList(node.children).also { children = it })[index] = next
         }
         val changed = children ?: return node
-        return Node(node.id, node.type, node.props, changed, node.ignored, node.focused)
+        return Node(node.id, node.type, node.props, changed, node.ignored, node.focused).also { it.guest = node.guest }
     }
 
     /** [before] in the place of [now], with the focus of what is inside [now]. */

@@ -3,6 +3,7 @@ package io.rrmobile.android
 import android.app.Application
 import android.os.Looper
 import android.webkit.WebView
+import io.rrmobile.android.internal.Guests
 import io.rrmobile.android.internal.Recorder
 import io.rrmobile.android.internal.WebViewRegistry
 import kotlinx.coroutines.Dispatchers
@@ -78,6 +79,7 @@ object RRMobile {
         } ?: return null
         recorder.start()
         WebViewRegistry.recordingStarted(recorder)
+        Guests.recordingStarted(recorder)
         return StopHandle { release(recorder) }
     }
 
@@ -85,6 +87,7 @@ object RRMobile {
         synchronized(lock) { if (active === recorder) active = null }
         recorder.stop()
         WebViewRegistry.recordingStopped(recorder)
+        Guests.recordingStopped(recorder)
     }
 
     /**
