@@ -1,8 +1,9 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // io.rrmobile.kmp:uploader: sends a recording to a backend with the rrweb Cloud protocol. No
-// Compose. On the desktop it is written here, with Ktor's client; on Android and iOS it will be
-// the native uploader's, and it is not built for the web (specs/platforms/kmp.md, "Uploader").
+// Compose. On the desktop it is written here, with Ktor's client; on Android it is the Android SDK's
+// uploader, on iOS it will be the iOS SDK's, and on the web it is rrweb's browser client
+// (specs/platforms/kmp.md, "Uploader").
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
@@ -33,6 +34,11 @@ kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
+    }
+
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+    wasmJs {
+        browser()
     }
 
     // `ktorMain` holds the uploader that this SDK writes itself. It is common Kotlin with Ktor
@@ -68,6 +74,10 @@ kotlin {
         }
         getByName("androidHostTest").dependencies {
             implementation(kotlin("test"))
+        }
+        wasmJsMain.dependencies {
+            // rrweb's browser client sends on the web.
+            implementation(npm("@rrweb/browser-client", libs.versions.rrwebBrowserClient.get()))
         }
         jvmMain.dependencies {
             // Ktor's engine on the desktop. It needs no module of the JDK beyond `java.base`.

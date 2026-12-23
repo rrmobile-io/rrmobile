@@ -37,6 +37,8 @@ public class RecordingSession(
     override val options: RecordOptions,
     private val emit: (Event, Boolean) -> Unit,
     private val platform: PlatformInfo,
+    /** How long the recording waits for a root composable before it says that there is none. */
+    private val rootWaitMs: Long = ROOT_WAIT_MS,
 ) : ReaderHost {
     private sealed class Message(val timestamp: Long) {
         class Read(val reading: Reading, timestamp: Long) : Message(timestamp)
@@ -105,7 +107,7 @@ public class RecordingSession(
         // A recording with no root composable on screen starts all the same, and says so once
         // (specs/platforms/kmp.md, "How a screen is read", rule 6).
         scope.launch {
-            delay(ROOT_WAIT_MS)
+            delay(rootWaitMs)
             inbox.trySend(Message.NoRoot(now()))
         }
         for (plugin in options.plugins) {

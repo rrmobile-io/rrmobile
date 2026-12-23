@@ -11,7 +11,7 @@ The rules of [Compose Multiplatform on the web](/features/015-compose-multiplatf
 
 ## Purpose
 
-A Compose Multiplatform app on the web is a page with a canvas that Compose draws on. rrweb records a page, and records such a canvas as one empty element: what Compose draws is pixels to it. The project owner chose that rrweb stays the recorder there, and that the Kotlin Multiplatform SDK's work is to put the right events into its recording ([decision 0033](/architecture/decisions/0033-the-kotlin-multiplatform-sdk)). These rules say how. Nothing of it is built.
+A Compose Multiplatform app on the web is a page with a canvas that Compose draws on. rrweb records a page, and records such a canvas as one empty element: what Compose draws is pixels to it. The project owner chose that rrweb stays the recorder there, and that the Kotlin Multiplatform SDK's work is to put the right events into its recording ([decision 0033](/architecture/decisions/0033-the-kotlin-multiplatform-sdk)). These rules say how. The web target is built by them, and was checked with the example app in a Chromium browser, in each of the three ways to start.
 
 A prototype with rrweb 2.4.0 and the converter in a page tried four ways to add the content. The owner first chose to put events between rrweb's own through the `emit` the SDK holds. That way does not work with rrweb's browser client, which starts rrweb itself with an `emit` of its own and takes no event made elsewhere, and the owner wants a web app to send with that client. So the owner chose the fourth way: a record plugin of rrweb's. It works whoever starts rrweb. In the prototype it played in rrweb's own player, with the page's own changes around it, numbered by a second plugin as the browser client numbers events, and with no warning.
 
@@ -36,7 +36,7 @@ A prototype with rrweb 2.4.0 and the converter in a page tried four ways to add 
 12. Each later converted event enters the stream as it is, with its node IDs moved (rule 14).
 13. rrweb's full snapshot holds the page, and nothing the guest added. The plugin sees each full snapshot of rrweb's as it passes, the first one and each checkout. After each, the guest adds the whole canvas again (rule 10), from a new reading.
 14. The node IDs of the converted content MUST NOT meet rrweb's own, which count up from 1. The guest moves every converted ID up by one fixed amount that rrweb's IDs do not reach; the prototype used 2^42. A wireframe keeps its node ID for as long as it keeps its wireframe ID.
-15. The guest needs the node IDs rrweb gave the canvas and its parent. It learns them from rrweb's own events as they pass the plugin, so that it does not need the page's copy of rrweb. How is settled by the first build ([Kotlin Multiplatform](/platforms/kmp#to-be-decided)).
+15. The guest needs the node IDs rrweb gave the canvas and its parent. rrweb hands a record plugin its mirror of the page's nodes (`getMirror`), and the plugin asks that mirror, so that it does not need the page's copy of rrweb. A canvas rrweb has not recorded yet, or blocks, has no ID, and the guest waits and asks again.
 16. Scrolling inside the canvas and what a user types into a Compose text field are found by the reading and converted. Typed text keeps the masking of the [privacy](/api/privacy) rules before it is converted.
 17. rrweb counts the guest's events as plugin events. They do not count toward `checkoutEveryNth`.
 
@@ -77,44 +77,60 @@ A prototype with rrweb 2.4.0 and the converter in a page tried four ways to add 
 
 ### The calls
 
-41. `addCustomEvent`, `addAnnotation` and `setScreenName` add their events through the plugin, in every way of starting: a custom event and an annotation as rrweb's own events of those kinds, and a screen change as a meta event with the name as its `href` and the page's own width and height.
-42. `takeFullSnapshot` is rrweb's call of the same name where Kotlin started rrweb. In a recording that the page started, the SDK cannot reach the page's rrweb: the page calls rrweb's own, and the Kotlin call reports to `errorHandler` once.
+41. `addCustomEvent`, `addAnnotation` and `setScreenName` add their events through the plugin, in every way of starting: a custom event and an annotation as rrweb's own events of those kinds, and a screen change as a meta event with the name as its `href` and the page's own width and height. A name that is empty, or the same as the last one, adds no meta event: rrweb's own meta event has the page's address.
+42. `takeFullSnapshot` is rrweb's call of the same name where `RRMobile.record` started rrweb. In a recording that the page started, the SDK cannot reach the page's rrweb, and in one that `RRMobileUploader.start` started it cannot either: rrweb's browser client holds a copy of rrweb's recorder of its own and offers no such call. There the Kotlin call reports to `errorHandler` once, and a page calls rrweb's own.
 
 ### Sending
 
 43. rrmobile has no uploader of its own on the web. `RRMobileUploader.start(options, web)` starts rrweb's browser client, `@rrweb/browser-client`, with the plugin. The client starts rrweb, sends, keeps the queue and the recording ID and numbers the events, by its own rules and not by those of the [uploader page](/api/uploader).
-44. `serverUrl`, `publicApiKey`, `meta` and `record.includePii` are handed to the client. `serverUrl` is required in Kotlin, as on every target: the client's own default is rrweb's service.
+44. `serverUrl`, `publicApiKey`, `meta` and `record.includePii` are handed to the client. `serverUrl` is required in Kotlin, as on every target: the client's own default is rrweb's service, and a `start` with an empty one reports to `errorHandler` and starts nothing. The client's metadata names what started it, its `jsEntrypoint`, as `rrmobile-kmp`.
 45. `sessionTimeout`, `maxQueueBytes`, `allowedRedirects` and `domain` are not used on the web: the client has no such option, and a browser decides about redirects itself. `UploaderOptions.emit` is not called on the web in v1, and is reported to `errorHandler` once.
 46. The uploader's common calls are the client's calls of the same names. `getRecordingId` returns the empty text while the client has no ID.
 47. An app that starts the browser client in JavaScript adds `composePlugin()` to its `plugins`, which the client hands to rrweb, and attaches from Kotlin (rule 18).
 
 ### Packages
 
-48. The artifact `recorder` depends on rrweb's npm package, `compose` on the converter's npm package, `@rrmobile/converter`, and `uploader` on `@rrweb/browser-client`. This is the one place where an SDK imports the converter.
+48. The artifact `recorder` depends on rrweb's recorder, the npm package `@rrweb/record`, and on the converter's npm package, `@rrmobile/converter`: `record` is in `recorder`, and needs the plugin when it starts rrweb. `uploader` depends on `@rrweb/browser-client`. `compose` has no npm dependency. This is the one place where an SDK imports the converter.
 49. `composePlugin()` is part of the converter's package and holds no Kotlin. The converter still imports no SDK: the guest finds the plugin in the page, and hands it wireframe events.
 50. Each dependency is a range of versions that starts at the lowest one the release was tested with. The exact versions are in the app's own lock file.
 51. The plugin leans on a record plugin's `eventProcessor` returning an event of another type than it was given, which rrweb 2.4.0 allows and its guide does not promise. A release of this SDK names the versions of rrweb it was tested with. With a version of rrweb, of the browser client or of the converter that the SDK cannot work with, starting reports it to `errorHandler`, and the canvas does not join.
+
+### Compose's own HTML
+
+52. Beside its canvas, Compose Multiplatform keeps HTML of its own in the canvas's shadow root: a tree of invisible elements that holds every text of the screen for a screen reader, with the app's test tags as their IDs, and a hidden field that takes what a user types. rrweb would record both as the HTML they are, in clear, whatever the app masks in the canvas.
+53. The plugin MUST keep that HTML out of the recording. It puts rrweb's class for a blocked element on every element in the canvas's shadow root that is not the canvas, does not hold the canvas and is not a style sheet, from the moment `composePlugin()` is called, which is before rrweb takes its first full snapshot. It does the same for each element Compose adds later, and puts the class back when it is taken off. rrweb records a blocked element as a box of its size, with nothing inside it and no input.
+54. The class is `rr-block`, rrweb's default. A page that gives rrweb another `blockClass` gives the plugin the same name, `composePlugin({ blockClass })`. `WebOptions.blockClass` does that when Kotlin starts rrweb. The plugin takes a name and not a pattern.
+55. Those elements also get the class `rrm-compose-own`, and the guest's style sheet (rule 11) hides them in a replay: rrweb keeps the classes of a blocked element and not its style, so a box that was invisible on the page would otherwise take room.
+56. `RRMobile.attach`, `record` and `start` in Kotlin block the same elements under the name `rr-block` as soon as they are called, also on a page whose rrweb has no plugin. Nothing can be added to such a recording (rule 22), and Compose's own HTML still stays out of it from then on.
+57. A page that runs rrweb with no plugin and never calls the SDK records Compose's own HTML as it is. The SDK is not in that page's recording and cannot prevent it. The guide says to add the plugin wherever rrweb records a page with a Compose canvas.
+
+### Joining
+
+58. The plugin and the Kotlin code MAY come from two copies of the converter's package, one in the page's bundle and one in the app's. They meet through one object kept on the page under a symbol both copies know, whose shape has a version. A copy that finds an object of another version reports it to `errorHandler`, and the canvas does not join.
+59. One canvas joins in v1: the first Compose canvas of the page.
+60. In a tab nobody sees, Compose draws nothing. The guest starts reading when the page is seen. It waits ten seconds for the root composable before it reports that there is none, since a page starts rrweb before Compose has loaded its fonts and drawn its first frame.
 
 ## Format and API
 
 - The wireframe format is not changed. On the web it does not leave the browser.
 - [Kotlin Multiplatform](/platforms/kmp#web): `record`, `attach`, `WebOptions`, `RRWebEvent` and the uploader on the web.
 - [rrweb parity](/api/rrweb-parity#in-the-kotlin-multiplatform-sdk): on the web every option that reaches rrweb is rrweb's own.
-- The converter answers a full snapshot with a whole page of its own. For a guest it gains a way to answer with the elements to put under a parent in another page, with node IDs moved by an amount the caller gives, and with a style sheet that holds only inside that parent. It also gains `composePlugin()`, the record plugin of rule 4. Its spec says how when the web target is built.
+- The converter answers a full snapshot with a whole page of its own. For a guest it gains a way to answer with the elements to put under a parent in another page, with node IDs moved by an amount the caller gives, and with a style sheet that holds only inside that parent. It also gains `composePlugin()`, the record plugin of rule 4. [A guest in another page](/format/rrweb-mapping#a-guest-in-another-page) says how.
 - The collector service of this repo, an internal tool, keeps a recording whose meta event has no `rrmobile` field as it is, with no conversion, so that the example app's web recording can be sent to it and replayed.
 
 ## Errors and edge cases
 
 - A reading or a conversion that fails is reported and tried again with the next frame. After five failures in a row the guest leaves, and the canvas is empty in the recording.
 - The page takes the canvas out, or puts it back: the guest follows the element rrweb recorded, and hands over the whole canvas again when it returns.
-- Two Compose canvases on one page are two guests, each with an element of its own and a range of node IDs of its own.
+- Two Compose canvases on one page: only the first joins in v1 (rule 59). Two guests, each with an element of its own and a range of node IDs of its own, are not built.
 - A canvas inside a frame of another origin: rrweb's rules for frames hold, and the guest joins the rrweb of its own frame.
 - The page is hidden: Compose draws no frame, and nothing is read.
 - A Compose canvas that fills the page: the guest's element is as large, and in a replay it covers what the page has behind the canvas, as the canvas does.
-- A long conversion on the one thread a page has delays a frame. The first build measures it.
+- A long conversion on the one thread a page has delays a frame. What a reading and its conversion cost was not measured yet.
 - A page that starts rrweb in JavaScript and turns `recordCanvas` on has rrweb record the pixels of every canvas, the Compose one included. The SDK cannot see or change the options of a page's rrweb. The guide says not to turn it on, and that the SDK never does.
 - A later rrweb that no longer lets a plugin's `eventProcessor` change an event's type: the guest's events would reach `emit` as plugin events, which a player does not show. Rule 51 is the guard, and the SDK's tests run against each rrweb release it names.
-- rrweb's browser client was read, in its source, and not run: that the client and the SDK's own import of rrweb are one copy in a page built by Kotlin's Gradle plugin, which `takeFullSnapshot` needs, is checked by the first build.
+- rrweb's browser client 2.4.1 is one file with its own copy of rrweb's recorder inside, so the client and the SDK's own import of rrweb are two copies in a page. The plugin works with both, and `takeFullSnapshot` reaches only the SDK's own (rule 42).
+- The client stops rrweb when the page is hidden for good or frozen, and starts it again with the same plugin when the page returns. The canvas joins again, as after any start (rule 20). This was read in the client's source and not run.
 
 ## Out of scope
 

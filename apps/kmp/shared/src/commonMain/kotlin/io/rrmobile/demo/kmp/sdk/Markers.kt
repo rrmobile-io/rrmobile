@@ -7,8 +7,8 @@ import io.rrmobile.kmp.compose.rrMask as sdkMask
 import io.rrmobile.kmp.compose.rrUnmask as sdkUnmask
 
 // The SDK's markers, under the names the screens use. They do their work on Android, where they
-// are the Android SDK's, and on the desktop, where sdks/kmp records. On iOS and the web the SDK
-// does not record yet.
+// are the Android SDK's, and on the desktop and the web, where sdks/kmp reads the screen itself.
+// On iOS the SDK does not record yet.
 
 /** What is inside is recorded with its text masked. */
 fun Modifier.rrMask(): Modifier = sdkMask()

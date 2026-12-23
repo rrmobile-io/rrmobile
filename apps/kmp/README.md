@@ -115,7 +115,19 @@ The window opens in a phone's shape and can be resized. `:desktopApp:assemble` o
 
 This serves the app and opens it in a browser. `:webApp:wasmJsBrowserDevelopmentExecutableDistribution` writes the files to `webApp/build/dist/wasmJs/developmentExecutable/`, which any static server can serve. The app needs a browser with WebAssembly garbage collection: a current Chrome, Firefox or Safari.
 
-Two of the Kotlin libraries bring an npm package each, which Kotlin's Gradle plugin installs with the Yarn it brings. `kotlin-js-store/wasm/yarn.lock` locks them and is committed; a build that would change it fails. After a library update changes what is needed, `./gradlew kotlinWasmUpgradeYarnLock` rewrites the file.
+The web app needs the converter of this repo, packed as it would be published. Before the first build, and after a change in `sdks/converter`, run from the repo root:
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm --filter @rrmobile/converter pack:local
+```
+
+The SDK names the converter's next version, which is not on npm yet, so `build.gradle.kts` points Yarn at `sdks/converter/build/package`, and a build without it stops and says so.
+
+Two of the Kotlin libraries bring an npm package each, and the SDK brings rrweb's recorder, rrweb's browser client and the converter. Kotlin's Gradle plugin installs them with the Yarn it brings. `kotlin-js-store/wasm/yarn.lock` locks them and is committed; a build that would change it fails. After a library update changes what is needed, `./gradlew kotlinWasmUpgradeYarnLock` rewrites the file.
 
 ### Test links
 
@@ -132,7 +144,7 @@ A check can open one screen directly: `shop`, `catalog`, or `catalog/<CODE>` wit
 
 The app uses the SDK from `sdks/kmp` by local path: `settings.gradle.kts` includes its build, so Gradle builds the SDK with the app.
 
-On Android and on the desktop the app records from its start and sends the recording to the [collector service](../collector-service/README.md) at `http://localhost:4100`, with the SDK's uploader. Start the service first, run the app, and the recording appears in the service's admin UI.
+On Android, on the desktop and on the web the app records from its start and sends the recording to the [collector service](../collector-service/README.md) at `http://localhost:4100`, with the SDK's uploader. Start the service first, run the app, and the recording appears in the service's admin UI.
 
 On Android the SDK hands every call to the Android SDK, which Gradle builds from `sdks/android`. `AndroidRecorder` in `androidApp/` is the one place that starts the uploader. An emulator or a phone reaches the service through `adb reverse tcp:4100 tcp:4100`, which makes port 4100 of the development machine the device's own `localhost`. `COLLECTOR_URL` in `local.properties` names another address, such as `http://10.0.2.2:4100`; `res/xml/network_security_config.xml` allows plain HTTP to `localhost`, `127.0.0.1` and `10.0.2.2` only. The exported session is a file in the app's cache.
 
@@ -146,10 +158,21 @@ On the desktop `DesktopRecorder` in `desktopApp/` is the one place that starts t
 
 The exported session is a file of one event per line, which is what the converter reads.
 
-On iOS and the web nothing is recorded yet. What is in place on every target:
+On the web rrweb records the page, and the SDK adds the Compose canvas to rrweb's recording. `WebRecorder` in `webApp/` is the one place that starts it. The SDK has three ways to start there, and the page's address picks one, for checks:
 
-- **One place per target to start recording.** `KmpApplication` on Android, `RrmobileKmpApp` in `iosApp/` on iOS, and `main` in `desktopApp/` and `webApp/`. Android's and the desktop's call the SDK; the others are marked with a comment. Shared code never starts a recording.
-- **One object for everything else.** The screens talk to `sdk/Recording.kt` in the shared code: screen names, custom events, pause, resume, stop, markers on the timeline and the exported session. It calls the SDK's shared calls, which do their work on Android and the desktop, and nothing on iOS and the web yet.
+| Address                            | What it does                                                                                                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| no `way`                           | `RRMobileUploader.start`: rrweb's browser client records the page and sends it to the collector service                                              |
+| `?way=record`                      | `RRMobile.record`: the events stay in the page and feed the app's counters and its log (SDK-05). A full snapshot can be asked for (SDK-04)           |
+| `?way=attach`                      | `RRMobile.attach`: the app waits for an rrweb that the page's own JavaScript starts with the converter's `composePlugin()`. A check adds that script |
+| `?collector=http://localhost:4110` | Sends to another collector service on this machine than the one on port 4100. Any other address is not taken                                         |
+
+The app's own navigation takes the `?` part out of the address once the page has loaded, so a reload needs it again. The collector service keeps a recording that rrweb made as it is, and replays it with no conversion.
+
+On iOS nothing is recorded yet. What is in place on every target:
+
+- **One place per target to start recording.** `KmpApplication` on Android, `RrmobileKmpApp` in `iosApp/` on iOS, and `main` in `desktopApp/` and `webApp/`. Android's, the desktop's and the web's call the SDK; the iOS one is marked with a comment. Shared code never starts a recording.
+- **One object for everything else.** The screens talk to `sdk/Recording.kt` in the shared code: screen names, custom events, pause, resume, stop, markers on the timeline and the exported session. It calls the SDK's shared calls, which do their work on Android, the desktop and the web, and nothing on iOS yet.
 - **The root and the markers.** `RRMobileRoot` is around the app's content in `RrmobileApp.kt`. `rrMask`, `rrUnmask`, `rrBlock` and `rrImageUrl` in `sdk/Markers.kt` are the SDK's modifiers. On Android they are the Android SDK's; `rrImageUrl` changes nothing on the other targets yet. The screens carry them where `android` does.
 
 The catalog's notes say what the SDK is to do with each row, as they do in `android`; read them as the plan, not as what happens now. [`sdks/kmp/README.md`](../../sdks/kmp/README.md) lists what the SDK records today.

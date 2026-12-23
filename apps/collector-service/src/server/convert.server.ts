@@ -1,7 +1,8 @@
-// Runs the converter from sdks/converter over a stored recording, unless the
-// recording's metadata says that its events are rrweb's already.
+// Runs the converter from sdks/converter over a stored recording, unless its
+// events are rrweb's already.
 
 import { Converter, ConverterError } from '@rrmobile/converter'
+import type { ConverterOptions } from '@rrmobile/converter'
 
 import type { ConverterWarning, RecordedEvent, Replay } from '../lib/types.ts'
 
@@ -14,42 +15,107 @@ export function isUploaderEvent(event: RecordedEvent): boolean {
   return tag === 'recording-meta' || tag === 'pageview-meta'
 }
 
+const META = 4
+
+/** Whether a meta event is one of the wireframe format: only those have an `rrmobile` object. */
+function isWireframeMeta(event: RecordedEvent): boolean {
+  const info = (event.data as { rrmobile?: unknown } | null)?.rrmobile
+  return typeof info === 'object' && info !== null
+}
+
 /**
- * What a recording's events are: `wireframe`, or `rrweb` for rrweb's own events.
- * The uploader says it as `eventFormat` in the recording's metadata, which it
- * sends before any event (specs/api/uploader.md#recording-metadata). A
- * recording that does not say is in the wireframe format. Null while no event
- * of the recording has arrived, and any other word as the uploader wrote it.
+ * Tells what a recording's events are from its first events: `wireframe`, or
+ * `rrweb` for rrweb's own events.
+ *
+ * An uploader of rrmobile says it as `eventFormat` in the recording's
+ * metadata, which it sends before any event
+ * (specs/api/uploader.md#recording-metadata). Metadata that comes after an
+ * event says nothing about it. When the metadata does not say, the first meta
+ * event tells: rrweb's own has no `rrmobile` object. That is how a recording
+ * from rrweb's browser client is known, which sends no `eventFormat`: the
+ * Kotlin Multiplatform SDK's web target sends through it.
+ */
+class FormatOf {
+  /** Null while nothing told, and any other word as the uploader wrote it. */
+  value: string | null = null
+  private begun = false
+
+  see(event: RecordedEvent): void {
+    if (this.value !== null) return
+    if (isUploaderEvent(event)) {
+      if (this.begun) return
+      const data = event.data as { tag?: unknown; payload?: unknown }
+      if (data.tag !== 'recording-meta') return
+      const format = (data.payload as { eventFormat?: unknown } | null)?.eventFormat
+      if (typeof format === 'string') this.value = format
+      return
+    }
+    this.begun = true
+    if (event.type === META) this.value = isWireframeMeta(event) ? 'wireframe' : 'rrweb'
+  }
+}
+
+/**
+ * What a recording's events are: `wireframe`, `rrweb`, or any other word as
+ * the uploader wrote it. A recording that tells nothing is in the wireframe
+ * format. Null while no event of the recording has arrived.
  */
 export function eventFormatOf(events: RecordedEvent[]): string | null {
+  const format = new FormatOf()
   for (const event of events) {
-    if (!isUploaderEvent(event)) return 'wireframe'
-    const data = event.data as { tag?: unknown; payload?: unknown }
-    if (data.tag !== 'recording-meta') continue
-    const format = (data.payload as { eventFormat?: unknown } | null)?.eventFormat
-    return typeof format === 'string' ? format : 'wireframe'
+    format.see(event)
+    if (format.value !== null) return format.value
   }
-  return events.length ? 'wireframe' : null
+  return events.some((event) => !isUploaderEvent(event)) ? 'wireframe' : null
 }
 
 export const unknownFormat = (format: string) =>
   `The recording says its events are "${format.slice(0, 40)}". This service knows "wireframe" and "rrweb".`
 
+/**
+ * Reads a recording from its first event and gives the rrweb events to replay.
+ *
+ * A recording in the wireframe format is converted. A recording that rrweb
+ * made itself is kept as it is: the player takes its events as they are. One
+ * reader reads a recording that arrives in pieces, so what it gives later fits
+ * what it gave before.
+ */
+export class ReplayReader {
+  private readonly converter: Converter
+  private readonly format = new FormatOf()
+
+  constructor(options: ConverterOptions = {}) {
+    this.converter = new Converter(options)
+  }
+
+  /**
+   * The events to replay for the next events of the recording, in order.
+   * Throws a ConverterError as the converter does, and for a format this
+   * service does not know.
+   */
+  read(events: RecordedEvent[]): RecordedEvent[] {
+    const out: RecordedEvent[] = []
+    for (const event of events) {
+      this.format.see(event)
+      if (isUploaderEvent(event)) continue
+      const format = this.format.value
+      if (format === 'rrweb') out.push(event)
+      else if (format === null || format === 'wireframe') out.push(...(this.converter.convert(event as never) as RecordedEvent[]))
+      else throw new ConverterError(unknownFormat(format))
+    }
+    return out
+  }
+}
+
 export function convertRecording(events: RecordedEvent[]): Replay {
-  const format = eventFormatOf(events)
-  const own = events.filter((event) => !isUploaderEvent(event))
-  // rrweb's own events need no converter: the player takes them as they are.
-  if (format === 'rrweb') return { events: own, warnings: [], error: null }
-  if (format !== null && format !== 'wireframe') return { events: [], warnings: [], error: unknownFormat(format) }
   const warnings: ConverterWarning[] = []
-  const converter = new Converter({
+  const reader = new ReplayReader({
     onWarning: (message, event) => {
       if (warnings.length < MAX_WARNINGS) warnings.push({ message, timestamp: event.timestamp })
     },
   })
   try {
-    const converted = converter.convertAll(own)
-    return { events: converted, warnings, error: null }
+    return { events: reader.read(events), warnings, error: null }
   } catch (error) {
     if (error instanceof ConverterError) return { events: [], warnings, error: error.message }
     throw error

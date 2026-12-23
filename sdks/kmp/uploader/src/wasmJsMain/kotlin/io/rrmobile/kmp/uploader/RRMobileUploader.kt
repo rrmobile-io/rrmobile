@@ -1,0 +1,116 @@
+@file:OptIn(ExperimentalWasmJsInterop::class)
+
+package io.rrmobile.kmp.uploader
+
+import io.rrmobile.kmp.Annotation
+import io.rrmobile.kmp.RRMobile
+import io.rrmobile.kmp.StopHandle
+import io.rrmobile.kmp.WebOptions
+import io.rrmobile.kmp.internal.WebRecording
+import io.rrmobile.kmp.uploader.internal.clientAddAnnotation
+import io.rrmobile.kmp.uploader.internal.clientAddCustomEvent
+import io.rrmobile.kmp.uploader.internal.clientAddMeta
+import io.rrmobile.kmp.uploader.internal.clientAddPageviewMeta
+import io.rrmobile.kmp.uploader.internal.clientRecordingId
+import io.rrmobile.kmp.uploader.internal.clientStart
+import io.rrmobile.kmp.uploader.internal.clientStop
+import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.JsAny
+
+/**
+ * The uploader on the web (specs/platforms/kmp.md, "Uploader", rule 17). rrmobile has no uploader
+ * of its own there: this starts rrweb's browser client, `@rrweb/browser-client`, with the plugin
+ * that adds the Compose canvas. The client starts rrweb, sends, keeps the queue and the recording
+ * ID and numbers the events, by its own rules.
+ */
+public actual object RRMobileUploader {
+    private var leave: StopHandle? = null
+    private var errorHandler: ((Throwable) -> Unit)? = null
+
+    /**
+     * Starts rrweb's browser client for the page, and joins the canvas. `serverUrl`,
+     * `publicApiKey`, `meta` and `record.includePii` are handed to the client; [web] are rrweb's
+     * own options for the HTML. `sessionTimeout`, `maxQueueBytes`, `allowedRedirects`, `domain`
+     * and `emit` are not used on the web. When it is already started, it is stopped first as
+     * `stop(false)` does. Never throws.
+     */
+    public fun start(options: UploaderOptions, web: WebOptions = WebOptions()) {
+        errorHandler = options.record.errorHandler
+        guarded {
+            if (leave != null) stop(resetRecordingId = false)
+            // The client's own default is rrweb's service. Nothing goes where the app did not say.
+            require(options.serverUrl.isNotBlank()) { "RRMobileUploader.start needs a serverUrl. Nothing was started." }
+            if (options.emit != null) {
+                report(IllegalArgumentException("UploaderOptions.emit is not called on the web: rrweb's browser client holds the events."))
+            }
+            val client = WebRecording.rrwebOptions(options.record, web)
+            setString(client, "serverUrl", options.serverUrl)
+            setString(client, "publicApiKey", options.publicApiKey)
+            setBoolean(client, "includePii", options.record.includePii)
+            setString(client, "jsEntrypoint", "rrmobile-kmp")
+            if (options.meta.isNotEmpty()) set(client, "meta", WebRecording.toJs(options.meta))
+            // The canvas first: it joins once the client's rrweb has taken its first full snapshot.
+            val handle = RRMobile.attach(options.record)
+            try {
+                clientStart(client)
+            } catch (error: Throwable) {
+                handle()
+                throw error
+            }
+            leave = handle
+        }
+    }
+
+    public actual fun stop(resetRecordingId: Boolean) {
+        val handle = leave ?: return
+        leave = null
+        guarded { clientStop(resetRecordingId) }
+        guarded { handle() }
+    }
+
+    /** The client's recording ID, which it keeps for the tab. The empty text while it has none. */
+    public actual fun getRecordingId(): String = try {
+        clientRecordingId()?.toString().orEmpty()
+    } catch (error: Throwable) {
+        report(error)
+        ""
+    }
+
+    public actual fun addCustomEvent(tag: String, payload: Any?) {
+        guarded { clientAddCustomEvent(tag, WebRecording.toJs(payload)) }
+    }
+
+    public actual fun addAnnotation(annotation: Annotation) {
+        guarded { WebRecording.annotation(annotation)?.let { clientAddAnnotation(it) } }
+    }
+
+    public actual fun addMeta(payload: Map<String, Any>) {
+        guarded { WebRecording.toJs(payload)?.let { clientAddMeta(it) } }
+    }
+
+    public actual fun addPageviewMeta(payload: Map<String, Any>) {
+        guarded { WebRecording.toJs(payload)?.let { clientAddPageviewMeta(it) } }
+    }
+
+    private fun report(error: Throwable) {
+        try {
+            errorHandler?.invoke(error)
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** Nothing the SDK does may throw into the app (principle 5). */
+    private inline fun guarded(block: () -> Unit) {
+        try {
+            block()
+        } catch (error: Throwable) {
+            report(error)
+        }
+    }
+}
+
+private fun set(target: JsAny, key: String, value: JsAny?): Unit = js("{ target[key] = value; }")
+
+private fun setString(target: JsAny, key: String, value: String): Unit = js("{ target[key] = value; }")
+
+private fun setBoolean(target: JsAny, key: String, value: Boolean): Unit = js("{ target[key] = value; }")

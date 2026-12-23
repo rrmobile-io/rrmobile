@@ -1,6 +1,6 @@
 # Kotlin Multiplatform SDK
 
-**Status: Android and the desktop are built. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself. Nothing is recorded on iOS and the web yet, and nothing is published.**
+**Status: Android, the desktop and the web are built. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself; on the web rrweb records the page and the SDK adds the Compose canvas to rrweb's recording. Nothing is recorded on iOS yet, and nothing is published.**
 
 Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature specs 013, 014 and 015. They are drafts. The example app is [`apps/kmp`](../../apps/kmp/README.md), which uses this SDK by local path.
 
@@ -12,7 +12,7 @@ Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature
 | `compose`  | `io.rrmobile.kmp:compose`  | `RRMobileRoot`, the markers, and the reader that turns a Compose screen into wireframes      |
 | `uploader` | `io.rrmobile.kmp:uploader` | Sends a recording to a backend with the rrweb Cloud protocol. It brings the recorder with it |
 
-`recorder` and `compose` are built for Android, iOS (arm64 and the simulator on arm64), the desktop (JVM) and the web (Wasm); `uploader` for all of these but the web, which has no uploader. They are built with Kotlin 2.5.0 and Compose Multiplatform 1.13.0 only.
+All three are built for Android, iOS (arm64 and the simulator on arm64), the desktop (JVM) and the web (Wasm). They are built with Kotlin 2.5.0 and Compose Multiplatform 1.13.0 only. On the web `recorder` brings the npm packages `@rrweb/record` and `@rrmobile/converter`, and `uploader` brings `@rrweb/browser-client`.
 
 ## What is built
 
@@ -26,7 +26,14 @@ Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature
 - **The lifecycle on the desktop.** The app is in the background while its first window is minimized or hidden, or, with `DesktopOptions(background = DesktopBackground.UNFOCUSED)`, while none of its windows has the focus. The recorder emits the lifecycle events, reads nothing in the background and takes a checkout after the return.
 - **The uploader on the desktop.** `RRMobileUploader.start(options, visitorStore, desktopOptions)` and the common calls `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta`. It sends over a WebSocket and by POST from a queue in memory, with Ktor's client, and keeps the rules of [`specs/api/uploader.md`](../../specs/api/uploader.md): the recording ID and the session timeout, the numbering, the metadata, the calls kept before the recording starts, the queue limit and the redirects. `VisitorStore.preferences(name)` and `VisitorStore.file(folder)` say where the visitor ID is kept.
 - **Pointers on the desktop.** A press and a release of a mouse button are touch interactions, and the way of the mouse is a mouse move, with a button down or not, as rrweb records it, each with the wireframe under the pointer. The SDK listens to the mouse events of the window toolkit and changes none. `sampling.touchMove`, `sampling.touchMoveCallback` and `sampling.touchInteraction` hold. The converter writes a mouse as rrweb's mouse events, so a replay shows a cursor.
-- **The shared calls.** `takeFullSnapshot`, `setScreenName`, `addCustomEvent` and `addAnnotation` are in common Kotlin. They do their work on Android and the desktop, and nothing on iOS and the web yet.
+- **The web**, as a guest of rrweb, which records the page there (feature spec 015):
+  - `RRMobile.record(options, web, emit)` and `RRMobile.recordAsFlow(options, web)` start rrweb with the converter's plugin. `emit` receives every event of the page, rrweb's and the canvas's, as an `RRWebEvent`: rrweb's own object under a Kotlin type;
+  - `RRMobileUploader.start(options, web)` starts rrweb's browser client with the plugin, which records and sends. The common calls of the uploader are the client's;
+  - `RRMobile.attach(options)` joins a recording that the page's own JavaScript started with `composePlugin()` from `@rrmobile/converter`;
+  - `WebOptions` holds rrweb's own options for the HTML of the page that are plain data and record no pixel;
+  - the canvas is read by the SDK's reader, masked, turned into rrweb events by the converter in the page, and added after the canvas element at its place and size. After each full snapshot of rrweb's the whole canvas is added again;
+  - the HTML Compose keeps beside its canvas, with the screen's texts for screen readers and the field that takes typed text, is blocked in rrweb's recording.
+- **The shared calls.** `takeFullSnapshot`, `setScreenName`, `addCustomEvent` and `addAnnotation` are in common Kotlin. They do their work on Android, the desktop and the web, and nothing on iOS yet. On the web `takeFullSnapshot` works where `RRMobile.record` started rrweb.
 - **The reader**, in common Kotlin for iOS, the desktop and the web. It reads:
   - views with a background, a gradient, a border, rounded corners, opacity, a clip, a rotation, a scale and an elevation, and the boxes of one node;
   - rectangles, circles and straight lines that a node draws in code;
@@ -44,6 +51,12 @@ Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature
 
 - 24 tests of the Android target, run on the development machine with no device. 15 are the recorder's common tests. The other 9 are of the layer over the Android SDK: every option, function, plugin, annotation and web view option that is handed to the Android SDK arrives as it was given, the defaults are the Android SDK's, and an event keeps the data the Android SDK made.
 - The example app on an Android 10 emulator, started with `RRMobileUploader.start(application, options)`: the collector service received one recording made by the Android SDK and replayed it. It held the screens by the names shared code set, taps, typing, scrolls, a text masked by `rrMask`, images with the address `rrImageUrl` gave, a custom event, a timeline marker and a full snapshot asked for from shared code. Pause, resume, stop and a new start from shared code did what the Android uploader does.
+- The example app in a Chromium browser, on 2026-12-23, in each of the three ways to start:
+  - with `RRMobileUploader.start`, the collector service received one rrweb recording from rrweb's browser client, numbered without a gap, and replayed the Compose screens at the place of the canvas: the home screen, the shop's login and the SDK section. It held the screen names shared code set, a custom event, a timeline marker, and a text masked by `rrMask` as stars. Pause and resume carried on under the same recording ID, and the canvas was added again after the new start;
+  - an email and a password typed into Compose text fields were in Compose's own HTML in clear, and in no event of the recording;
+  - with `RRMobile.record`, the app's log counted rrweb's events and the canvas's, and `takeFullSnapshot` gave rrweb's meta event and full snapshot and the canvas again;
+  - with `RRMobile.attach` and a script of the page's own, bundled apart from the app with its own copy of the converter, the canvas joined rrweb's recording, and no plugin event reached `emit`.
+- 20 tests of the converter's guest output and plugin, with a stand-in for rrweb and for a page, in `sdks/converter`.
 - 77 unit tests on the desktop: the events and the comparing of readings, the pointer events and the wireframe under a point, the mouse of a real window, the privacy rules, the reader on real Compose screens, the lifecycle with a real window, the uploader's rules with a clock the test moves, and what the uploader really sends, to a backend on the same machine.
 - The example app recorded on the desktop and replayed in the collector service: the shop's login screen and the catalog's graphics screen.
 - The example app sent its recording to the collector service with the uploader, over the WebSocket. Minimizing its window gave the background event, the return gave the foreground event and a checkout, and quitting the app sent the close event before the process ended.
@@ -53,7 +66,13 @@ Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature
 
 ## What is not built yet
 
-- **iOS and the web.** There is no `record` on these targets, and no `attach` on iOS. The reader runs there, and nothing takes what it reads.
+- **iOS.** There is no `record` and no `attach` there. The reader runs, and nothing takes what it reads.
+- **On the web:**
+  - the converter the SDK needs, 0.2.0, is not published: npm has 0.1.0. In this repo the example app takes it from `sdks/converter`, and the web target cannot be released before that version is;
+  - one canvas joins, the first of the page. Two canvases on one page are not built;
+  - `RRMobile.takeFullSnapshot` reports an error where rrweb's browser client or the page started rrweb, and `UploaderOptions.emit`, a Kotlin plugin and a Kotlin `eventProcessor` are not used;
+  - the web target has no tests in Kotlin: it was checked in a browser, and the converter's part has tests;
+  - not checked: Firefox and Safari, a production build, a canvas that does not fill the page, a page that scrolls, an HTML element over the canvas, scrolling and dialogs inside the canvas, rrweb's checkouts by time or count, the browser client starting rrweb anew after the page was frozen, a tab opened in the background, `WebOptions` beyond its defaults, `recordAsFlow`, and what a reading and its conversion cost.
 - **The uploader on iOS**, where it will be the iOS SDK's. Its calls do nothing there yet. The uploader's own code is common Kotlin with Ktor, in the source set `ktorMain`, and only the desktop uses it.
 - **On Android:**
   - a recording says `platform: android` and has no `os`, and `appVersion` and `appBuild` given in Kotlin are not used: the Android SDK cannot be told yet which SDK started it (feature spec 014, rules 46 and 47);
@@ -81,7 +100,7 @@ From this folder, with Android Studio's JDK as `JAVA_HOME`:
 ./gradlew :compose:compileKotlinIosSimulatorArm64 :compose:compileKotlinWasmJs :compose:compileAndroidMain :uploader:compileKotlinIosSimulatorArm64 :uploader:compileAndroidMain
 ```
 
-The first runs the unit tests, on the desktop. Two of them open a window, and do nothing on a machine with no screen. The second runs the tests of the Android target, on the development machine and with no device. The third compiles the other targets. To see a recording, run the example app on Android or on the desktop: [`apps/kmp/README.md`](../../apps/kmp/README.md#recording).
+The first runs the unit tests, on the desktop. Two of them open a window, and do nothing on a machine with no screen. The second runs the tests of the Android target, on the development machine and with no device. The third compiles the other targets; `:recorder:compileKotlinWasmJs :uploader:compileKotlinWasmJs` compiles the web target. To see a recording, run the example app on Android, on the desktop or on the web: [`apps/kmp/README.md`](../../apps/kmp/README.md#recording).
 
 On Android the SDK names the Android SDK by its published address, `io.rrmobile.android`. `settings.gradle.kts` includes `sdks/android` as a build, so Gradle builds it from its sources in place of a release, here and in an app that includes this build.
 
@@ -105,6 +124,25 @@ class MyApplication : Application() {
 - This is the Android SDK's uploader: [`sdks/android/README.md`](../android/README.md) and [`specs/platforms/android.md`](../../specs/platforms/android.md) say how it records and sends.
 - Shared code calls `RRMobile.setScreenName(name)` on every navigation, and puts the markers of `io.rrmobile.kmp.compose` on what is private.
 - `RecordOptions.emitExecutor` is the Android SDK's own option. An app that needs it starts the Android SDK itself, and the shared calls still reach that recording.
+
+## Using the SDK in a web app
+
+```kotlin
+fun main() {
+    RRMobileUploader.start(
+        UploaderOptions(
+            serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
+            publicApiKey = "public_key_...",
+        ),
+    )
+    ComposeViewport { RRMobileRoot { App() } }
+}
+```
+
+- This starts rrweb's browser client, `@rrweb/browser-client`, which records the whole page and sends by its own rules: [`specs/feature-specs/015-compose-multiplatform-on-the-web.md`](../../specs/feature-specs/015-compose-multiplatform-on-the-web.md).
+- `RRMobile.record(options, WebOptions()) { event, isCheckout -> ... }` records without sending, and `RRMobile.attach(options)` joins an rrweb that the page's JavaScript started with `composePlugin()`. Start rrweb once.
+- The markers and the options given in Kotlin hold for the canvas. The HTML around it follows rrweb's own options, which `WebOptions` holds.
+- The SDK names its npm packages by a range. The app's own lock file, `kotlin-js-store/wasm/yarn.lock`, holds the exact versions.
 
 ## Using the uploader in a desktop app
 
@@ -130,5 +168,7 @@ RRMobileUploader.start(
 Text, the order nodes are drawn in, a gradient's colors and a vector picture's paths are only in declarations that Compose marks `internal`. The build of `compose` names Compose's `ui` and `ui-graphics` as friend modules, the compiler option that lets a module's tests use the module's internal declarations. No source file turns the compiler's visibility check off, and nothing is read by reflection.
 
 Every such use is in one file, `compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/ComposeInternals.kt`. A Compose release that changes one of those declarations is found there. When you build with another Compose Multiplatform, change `BUILT_WITH` in that file with the version catalog.
+
+On the web the code that talks to JavaScript is in `recorder/src/wasmJsMain`: `internal/Rrweb.kt` and `internal/Converter.kt` name what is imported from the npm packages, and `internal/WebRecording.kt` is the guest. It makes no rrweb event itself: the converter does, in JavaScript.
 
 The reader is in the source set `skikoMain`, which the iOS, desktop and web targets share. Android has none of it: the Android SDK reads the screen there, and the markers of `androidMain` are the Android SDK's.

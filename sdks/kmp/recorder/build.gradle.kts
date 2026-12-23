@@ -58,5 +58,10 @@ kotlin {
         getByName("androidHostTest").dependencies {
             implementation(kotlin("test"))
         }
+        wasmJsMain.dependencies {
+            // rrweb records the page, and the converter's plugin adds the Compose canvas to it.
+            implementation(npm("@rrweb/record", libs.versions.rrwebRecord.get()))
+            implementation(npm("@rrmobile/converter", libs.versions.rrmobileConverter.get()))
+        }
     }
 }

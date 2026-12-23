@@ -184,6 +184,20 @@ A recorded web page arrives in rrweb's own events ([Web pages](/format/events#we
 | `paragraphSpacing`           | `margin-bottom` in pixels, on every paragraph but the last. See [Paragraphs](#paragraphs)                                                                                                                                               |
 | `colorGradient`              | The gradient as `background-image` over the text's box, clipped to the letters with `background-clip: text`, and its first color as `color`. In a text whose box has a background of its own, and in a span, only the first color       |
 
+## A guest in another page
+
+On the web, rrweb records a page, and the Kotlin Multiplatform SDK adds what a Compose canvas shows to that recording ([Kotlin Multiplatform](/platforms/kmp#web)). The converter runs in the browser for it, and answers in another way: with events that add to rrweb's recording of the page, and not with a page of its own.
+
+1. The guest converter takes the same events in the same order. Its answer to a full snapshot is one UI change of rrweb's that adds a container element, a `div` with the class `rrm-guest`, under a parent and before a sibling that the caller names by their rrweb IDs, at a place and size the caller gives. The style sheet, the root wireframe's element as a `div`, and every element inside it follow as adds of their own, a parent before what is inside it.
+2. Every node ID the converter makes is moved up by one amount, 2^42 unless the caller gives another, so that none meets an ID of rrweb's, which count up from 1.
+3. Every rule of the style sheet holds only inside the container: each selector is written under `.rrm-guest`, the rule for `html` is left out, and the root's rule is for the root element inside the container. An at-rule is kept as it is.
+4. A second full snapshot removes the container first, in the same UI change. After a full snapshot of rrweb's, which holds nothing the guest added, the caller says so, and the next full snapshot removes nothing.
+5. A later event is converted as always, with its node IDs moved. A viewport resize is left out: the size of the page is rrweb's. A meta event is read and yields nothing.
+6. When the element the container stands for moves or changes its size, the caller asks for an attribute change of the container's `style`.
+7. `composePlugin()` is the record plugin that puts those events into rrweb's stream. It hands each to rrweb as a plugin event, and its `eventProcessor` returns the event it carries in its place, with rrweb's timestamp, so that no plugin event of the guest's reaches `emit`. It reads rrweb's events as they pass and changes none of them.
+8. The plugin and the code that reads the canvas meet through one object on the page, kept under the symbol `Symbol.for('rrmobile.compose')`, so that they MAY come from two copies of the package. The object has a `version`, and a copy that finds another version does not join.
+9. The plugin puts rrweb's class for a blocked element, and the class `rrm-compose-own`, on the elements Compose Multiplatform keeps beside its canvas: they hold the screen's texts and what a user types as HTML, which rrweb would record in clear. The guest's style sheet hides `rrm-compose-own` in a replay.
+
 ## What the replay cannot match
 
 - A blur is replayed with the browser's blur and one color over it. What a platform's material does besides, to saturation and to each luminance, is not replayed, and glass does not bend what is behind it.

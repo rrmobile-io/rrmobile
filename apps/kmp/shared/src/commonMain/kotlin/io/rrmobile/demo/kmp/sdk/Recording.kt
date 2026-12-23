@@ -38,8 +38,9 @@ interface PlatformRecorder {
  * The one place where shared code talks to the SDK. Everything else in the app either calls this
  * object or puts one of the markers of Markers.kt on a view.
  *
- * Android and the desktop give a [recorder]: on Android the SDK hands every call to the Android
- * SDK, and on the desktop it records itself. On iOS and the web nothing is recorded yet, the SDK
+ * Android, the desktop and the web give a [recorder]: on Android the SDK hands every call to the
+ * Android SDK, on the desktop it records itself, and on the web rrweb records the page and the
+ * SDK adds the Compose canvas to rrweb's recording. On iOS nothing is recorded yet, the SDK
  * section of the catalog says so, and the SDK's shared calls below (the screen name, custom
  * events, annotations, a full snapshot) do nothing.
  */
@@ -91,6 +92,8 @@ object Recording {
         recordingId = recorder.start()
         status = RecordingStatus.Recording
         lastError = null
+        // A recording that starts anew does not know the screen the app is on.
+        screenName?.let { RRMobile.setScreenName(it) }
     }
 
     /** Stops recording for now. [start] carries on with the same recording (SDK-01). */

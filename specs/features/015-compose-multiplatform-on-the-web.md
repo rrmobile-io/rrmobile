@@ -9,7 +9,7 @@ platforms: [kmp]
 
 On the web, a Compose Multiplatform app draws on a canvas in a page. rrweb records pages, and it records that canvas as an empty box. With the Kotlin Multiplatform SDK the same rrweb recording also holds what the canvas shows. Its rules are in its spec, `specs/feature-specs/015-compose-multiplatform-on-the-web.md`.
 
-**This feature is planned, not built.**
+**This feature is built and not published yet.** It was checked with the example app in a Chromium browser.
 
 ## How it works
 
@@ -50,7 +50,7 @@ An event is rrweb's own object, not a copy. `event.type` and `event.timestamp` c
 **Start rrweb in the page's JavaScript.** Use this when the page already uses rrweb, or needs an rrweb option that Kotlin does not offer. Add the plugin where rrweb is started, and attach from Kotlin:
 
 ```js
-import { record } from "rrweb";
+import { record } from "@rrweb/record";
 import { composePlugin } from "@rrmobile/converter";
 
 record({ emit, blockClass: "private", plugins: [composePlugin()] });
@@ -60,7 +60,9 @@ record({ emit, blockClass: "private", plugins: [composePlugin()] });
 val detach = RRMobile.attach(options)
 ```
 
-The page can start rrweb before the app's Kotlin code has loaded. The canvas is an empty box in the recording until Kotlin attaches. It works the same with rrweb's browser client started in JavaScript.
+The page can start rrweb before the app's Kotlin code has loaded. The canvas is an empty box in the recording until Kotlin attaches. It works the same with rrweb's browser client started in JavaScript, and with `record` from the package `rrweb`.
+
+A page that gives rrweb its own `blockClass` gives the plugin the same name: `composePlugin({ blockClass: "private" })`.
 
 ## rrweb's options for the page
 
@@ -82,6 +84,8 @@ RRMobile.record(options, WebOptions(blockClass = "private", maskTextSelector = "
 
 The options and the markers given in Kotlin hold for the canvas: `rrMask()`, `rrBlock()` and the others, and typed text is masked unless the app unmasks it. The HTML of the page follows rrweb's own options, such as its classes for blocking and masking.
 
+Compose keeps a hidden copy of the screen as HTML beside its canvas: every text, for screen readers, and a field that takes what the user types. rrweb would record that HTML as it is, masked or not. The plugin makes rrweb block it, and so does every way to start from Kotlin, so the recording holds the screen only as the SDK read and masked it. On a page with a Compose canvas, always give rrweb the plugin.
+
 The SDK never turns on rrweb's recording of canvases or of image data, and `WebOptions` has no option for either. A page that starts rrweb itself should leave `recordCanvas` off: with it on, rrweb records the pixels of every canvas, the Compose one included.
 
 ## Limits
@@ -90,5 +94,7 @@ The SDK never turns on rrweb's recording of canvases or of image data, and `WebO
 - Start rrweb once: from Kotlin, or in the page's JavaScript, not both.
 - rrmobile's selectors and keywords name Compose views, and rrweb's name HTML elements. Neither reaches the other's part of the page.
 - A Kotlin function that changes events before they are delivered is not called on the web.
-- In a recording that the page's JavaScript started, a full snapshot is asked for with rrweb's own call, not from Kotlin.
+- `RRMobile.takeFullSnapshot()` works where `RRMobile.record` started rrweb. In a recording that the page's JavaScript or `RRMobileUploader.start` started, a full snapshot is asked for with rrweb's own call.
+- One Compose canvas per page is recorded: the first.
+- After a recording stops and a new one starts, call `setScreenName` again.
 - A web app built with HTML needs rrweb only.

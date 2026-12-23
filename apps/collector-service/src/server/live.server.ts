@@ -4,10 +4,10 @@
 // The page gives the events to rrweb's player, which has a live mode of its
 // own. Nothing here replays anything; this only carries events to the page.
 
-import { Converter, ConverterError } from '@rrmobile/converter'
+import { ConverterError } from '@rrmobile/converter'
 
 import type { RecordedEvent } from '../lib/types.ts'
-import { eventFormatOf, isUploaderEvent, unknownFormat } from './convert.server.ts'
+import { ReplayReader } from './convert.server.ts'
 import { isRecordingId, watchEvents } from './storage.server.ts'
 
 const META = 4
@@ -35,8 +35,9 @@ export function lastCheckpoint(events: RecordedEvent[]): number {
  * - `events`, for every batch that is stored after that: `{ events, closed, lead }`
  * - `failure`, once, when the converter refuses an event: `{ error }`; the stream ends
  *
- * One converter reads the recording from its first event, so what it sends
- * later fits what it sent before.
+ * One reader reads the recording from its first event, so what it sends
+ * later fits what it sent before. A recording that rrweb made itself is sent
+ * as it is.
  *
  * `lead` is the newest event's time minus the time the service stored it, in
  * milliseconds, or null when there is no event. It is how far the device's
@@ -47,17 +48,8 @@ export async function liveStream(request: Request, recordingId: string): Promise
   if (!isRecordingId(recordingId)) return Response.json({ ok: false, error: 'There is no such recording.' }, { status: 404 })
 
   const encoder = new TextEncoder()
-  const converter = new Converter()
-  // What the recording's events are, known from its first events on.
-  let format: string | null = null
-  const convert = (events: RecordedEvent[]): RecordedEvent[] => {
-    format ??= eventFormatOf(events)
-    const own = events.filter((event) => !isUploaderEvent(event))
-    // rrweb's own events are sent on as they are.
-    if (format === 'rrweb') return own
-    if (format !== null && format !== 'wireframe') throw new ConverterError(unknownFormat(format))
-    return own.flatMap((event) => converter.convert(event as never) as RecordedEvent[])
-  }
+  const reader = new ReplayReader()
+  const convert = (events: RecordedEvent[]): RecordedEvent[] => reader.read(events)
 
   let controller: ReadableStreamDefaultController<Uint8Array> | null = null
   let stopWatching = () => undefined as void
