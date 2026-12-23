@@ -30,11 +30,21 @@ RRMobileUploader.start(
 );
 ```
 
-A page that already runs rrweb keeps its own recording and its own way of sending. The Flutter app joins it:
+A page that already runs rrweb keeps its own recording and its own way of sending. It adds rrmobile's plugin to its own rrweb call, and the Flutter app joins:
+
+```js
+// The page's own JavaScript. The plugin's name in code is not final.
+record({
+  emit: (event) => send(event),
+  plugins: [rrmobileFlutter()],
+});
+```
 
 ```dart
 RRMobile.attach();
 ```
+
+The plugin is how the Flutter screens get into rrweb's recording. It changes none of rrweb's own events, and does nothing until the Flutter app attaches.
 
 rrweb and the converter are two scripts. The package brings a copy of each, and loads it from the app's own files, so there is nothing to add. An app that wants another version names it in the options, by its address and its integrity hash. An app that has the scripts in its page already, in its HTML or in its own bundle, needs no option: the SDK uses those.
 
@@ -59,6 +69,6 @@ When Dart starts rrweb, the inputs of the page's own HTML are masked unless the 
 
 - Not built yet. Until it is, a Flutter app on the web is recorded in Dart, and HTML inside a Flutter screen is a box labelled `native`.
 - `RRWebView` does nothing on the web: a web view there is a frame, which rrweb records by its own rules for frames.
-- A page that started rrweb itself sends its recording itself.
+- A page that started rrweb itself sends its recording itself, and can only be joined when its rrweb call lists rrmobile's plugin.
 - `RRMobile.record` with a Dart `emit` still makes a recording in Dart, in rrmobile's own format, and not an rrweb recording.
 - macOS, Windows and Linux are not changed.

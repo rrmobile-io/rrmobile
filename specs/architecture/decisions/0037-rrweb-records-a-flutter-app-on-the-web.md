@@ -22,21 +22,24 @@ It is the same question that Android and iOS raised, where the project owner cho
 1. On the web rrweb owns a recording that has Flutter in it. It makes every event, keeps the clock and calls `emit`. The Flutter recorder is its guest: it reads Flutter's screen in Dart, masks it, compares it with its reading before, and hands over only what changed.
 2. The converter turns what the guest hands over into rrweb events, in the browser. The recording is a plain rrweb recording, and needs no converter afterwards. The other way was put to the owner the same day: to carry the wireframe events inside rrweb's recording as custom events and convert them at replay, as the page of a web view is carried in a native recording. It needs only rrweb's public calls and no converter in the page, but a player with no converter would show an empty box where Flutter is. The owner kept the conversion in the browser.
 3. `RRMobileUploader.start` stays the one call for every platform. On the web it starts rrweb, joins, and the Dart uploader sends rrweb's events. The owner chose this over having no uploader on the web.
-4. A page that started rrweb itself is joined with `RRMobile.attach()`, and sends its recording itself.
+4. A page that started rrweb itself is joined with `RRMobile.attach()`, when its rrweb call lists rrmobile's plugin (point 11), and sends its recording itself.
 5. HTML inside a Flutter screen is recorded by rrweb, as the HTML it is. The owner chose this over a placeholder.
 6. Flutter's own elements that hold typed text, the screen's texts or the canvas are kept out of rrweb's recording, from the moment the app starts.
 7. The two scripts, rrweb and the converter, come from the first of three places that has them: the options, where an app names a version by its address and integrity hash; the page, where the app added them itself; and the package, which ships a pinned copy of each. The owner chose the copy in the package, asked that an app can change the version of each from the options, and that an app that adds the scripts itself works too. The owner confirmed the order of the three.
 8. The Flutter SDK uses the published converter on the web. It calls it and copies nothing from it.
 9. `RRMobile.record` with a Dart `emit` stays a recording made wholly in Dart, in the wireframe format, on the web as elsewhere. This is the drafter's call, for one meaning of `record` on every platform.
 10. macOS, Windows and Linux are not changed.
+11. The converted events enter rrweb's stream through an rrweb record plugin of rrmobile's. Its callback adds each event, and its `eventProcessor` replaces the plugin event with the event it carries, so the stream holds plain rrweb events. The screen goes into an empty frame that the SDK puts under Flutter's view. A prototype with the example app tried three ways, and rrweb's player played each as it is: the SDK holding `emit`, which only works for a recording Dart started; the plugin; and messages to the window as a frame of another origin sends them, which use a format of rrweb's that is not documented. The owner chose the plugin on 2026-12-23: it uses only rrweb's public API, and it is one mechanism for a recording Dart started and for one the page started.
 
 ## Consequences
 
 - A Flutter app in a page has one recorder and one stream of events, with the page, the HTML and the mouse in it.
 - The converter runs in the browser, on the thread that draws. What that costs is not measured.
-- The converted events need node IDs of a range of their own, new at each hand-over of the whole screen. A prototype with the example app showed three ways for them to enter rrweb's stream, each played by rrweb's player as it is, with the screen in a frame under Flutter's view. Which of them is built is an [open question](/open-questions#flutter-on-the-web), and blocks the build.
+- The converted events need node IDs of a range of their own, new at each hand-over of the whole screen.
+- A page that starts rrweb itself has to list rrmobile's plugin, and so has to load the SDK's script before it starts rrweb. A page that does not cannot be joined.
+- The plugin is public API for a page's JavaScript, beside the Dart API.
 - A backend that receives recordings from the Flutter uploader gets rrweb events from the web and wireframe events from the other platforms, and has to tell them apart.
-- The `rrmobile_recorder` package ships two JavaScript files that are not its own, and a release of it names their versions.
-- What Flutter draws over HTML and under it has to end up on both sides of that HTML in a replay. That is not solved.
+- The `rrmobile_recorder` package ships a script of its own, with the plugin, and two JavaScript files that are not its own, and a release of it names their versions.
+- What Flutter draws over HTML and under it has to end up on both sides of that HTML in a replay. That is not solved, and is an [open question](/open-questions#flutter-on-the-web): the frame is under Flutter's whole view.
 - `AGENTS.md` names the exception for the converter.
 - The Dart recorder's making of events and the Dart uploader's sending of wireframe events are used on macOS, Windows and Linux, and for a recording with a Dart `emit`.
