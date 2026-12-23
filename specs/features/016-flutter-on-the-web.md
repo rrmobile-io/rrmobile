@@ -75,7 +75,7 @@ When Dart starts rrweb, the inputs of the page's own HTML are masked unless the 
 
 ## Limits
 
-- Where rrweb or the converter cannot be loaded, because the CDN cannot be reached or the page's content security policy forbids it, the recording does not start, and the error handler is told.
+- Where rrweb or the converter cannot be loaded from its default address, because the CDN cannot be reached or the page's content security policy forbids it, `RRMobileUploader.start` records the web in Dart, and there the page around the app is missing and HTML inside a Flutter screen is a box labelled `native`. A script the app named that cannot be loaded is an error, and nothing is recorded.
 - A new recording after a long time in the background, which `sessionTimeout` gives elsewhere, is not started in a recording that rrweb makes.
 - A screen's name is not in the recording yet. rrweb has no event for it, and what it becomes is not decided.
 - With `attach`, the Flutter screens are read with the default options and the functions given to `attach`.

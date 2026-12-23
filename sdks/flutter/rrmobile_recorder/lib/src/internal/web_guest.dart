@@ -154,8 +154,9 @@ class WebGuest implements HostCalls {
   /// starts rrweb itself, with these options, and [emit] receives rrweb's events (rule 22).
   /// With [attach] the page started rrweb, or will (rule 23).
   ///
-  /// [absent] is called, and nothing is reported, when Dart was to start rrweb on a page that
-  /// was not set up for it: the app named no script and the page has not both.
+  /// [absent] is called when Dart was to start rrweb and a default script could not be loaded
+  /// (rule 39): the caller makes the recording in Dart. That is one warning in the browser's
+  /// log, and no error.
   ///
   /// Returns false, having reported why, when a recording made in Dart is active (rule 27).
   bool join({
@@ -195,6 +196,7 @@ class WebGuest implements HostCalls {
               // Flutter view does not join (rule 41).
               _joined = false;
               if (loaded.absent && own != null && absent != null) {
+                port.warn('rrmobile: $problem. The recording is made in Dart.');
                 absent();
               } else {
                 _report(RRMobileError(problem));

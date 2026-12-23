@@ -145,8 +145,8 @@ class ScriptSource {
   /// The one the app named in the options, if it did.
   final WebScript? named;
 
-  /// The default one, if the script has a default address.
-  final WebScript? fallback;
+  /// The default one (rule 40).
+  final WebScript fallback;
 
   /// Whether the page has the script now.
   final bool Function() present;
@@ -156,25 +156,13 @@ class ScriptSource {
 /// name, else the one the page has, else the default one. [add] puts a script with an integrity
 /// hash into the page and says whether it loaded.
 ///
-/// Where the app named nothing and the page lacks a script that has no default, nothing is
-/// loaded at all.
+/// A script that the options name and that cannot be loaded is an error, and the default is
+/// not tried in its place (rule 41). A default that cannot be loaded leaves the page without
+/// what rrweb's recording needs: [WebLoad.absent].
 Future<WebLoad> loadScripts(
   List<ScriptSource> scripts,
   Future<bool> Function(String url, String integrity) add,
 ) async {
-  final bool anyNamed = scripts.any(
-    (ScriptSource script) => script.named != null,
-  );
-  String lacking(ScriptSource script) =>
-      '${script.name} is not in the page: add its script to the page, or name it in '
-      'the options';
-  if (!anyNamed) {
-    for (final ScriptSource script in scripts) {
-      if (script.fallback == null && !script.present()) {
-        return WebLoad.absent(lacking(script));
-      }
-    }
-  }
   for (final ScriptSource script in scripts) {
     final WebScript? named = script.named;
     if (named != null) {
@@ -201,12 +189,9 @@ Future<WebLoad> loadScripts(
     if (script.present()) {
       continue;
     }
-    final WebScript? fallback = script.fallback;
-    if (fallback == null) {
-      return WebLoad.failed(lacking(script));
-    }
+    final WebScript fallback = script.fallback;
     if (!await add(fallback.url, fallback.integrity) || !script.present()) {
-      return WebLoad.failed(
+      return WebLoad.absent(
         '${script.name} could not be loaded from ${fallback.url}: add its script '
         'to the page, or name an address in the options',
       );
@@ -223,9 +208,9 @@ class WebLoad {
   /// A script could not be loaded, or is not what the SDK can work with.
   const WebLoad.failed(String this.problem) : absent = false;
 
-  /// The app named no script, the page lacks one, and that one has no default address: a page
-  /// which was not set up for a recording of rrweb's. Both scripts have a default (rule 40), so
-  /// this does not come up.
+  /// The page lacks a script, the app did not name it, and its default could not be loaded:
+  /// the CDN cannot be reached, or the page's content security policy forbids it. rrweb cannot
+  /// record this page, and the uploader's recording is made in Dart (rule 39).
   const WebLoad.absent(String this.problem) : absent = true;
 
   /// Null when every script is in the page.

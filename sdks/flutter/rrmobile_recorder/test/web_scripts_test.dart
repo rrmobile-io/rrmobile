@@ -18,14 +18,15 @@ class _Site {
     return true;
   }
 
-  ScriptSource rrweb({WebScript? named, WebScript? fallback}) => ScriptSource(
-    name: 'rrweb\'s recorder',
-    named: named,
-    fallback: fallback,
-    present: () => has.contains('rrweb'),
-  );
+  ScriptSource rrweb({WebScript? named, required WebScript fallback}) =>
+      ScriptSource(
+        name: 'rrweb\'s recorder',
+        named: named,
+        fallback: fallback,
+        present: () => has.contains('rrweb'),
+      );
 
-  ScriptSource converter({WebScript? named, WebScript? fallback}) =>
+  ScriptSource converter({WebScript? named, required WebScript fallback}) =>
       ScriptSource(
         name: 'the converter',
         named: named,
@@ -115,6 +116,7 @@ void main() {
     final WebLoad load = await loadScripts(<ScriptSource>[
       site.rrweb(
         named: const WebScript(url: 'https://app.example/r.js', integrity: ''),
+        fallback: _cdnRrweb,
       ),
       site.converter(fallback: _cdnConverter),
     ], site.add);
@@ -130,42 +132,32 @@ void main() {
     expect(load.problem, contains('is not the converter'));
   });
 
-  test('a default that cannot be loaded is an error that names its '
-      'address', () async {
+  test('a default that cannot be loaded leaves the page without the script, '
+      'and the problem names its address', () async {
     site.brings.remove(_cdnConverter.url);
     final WebLoad load = await loadScripts(<ScriptSource>[
       site.rrweb(fallback: _cdnRrweb),
       site.converter(fallback: _cdnConverter),
     ], site.add);
     expect(load.problem, contains('https://cdn.example/converter.js'));
-    expect(load.absent, isFalse);
+    expect(load.absent, isTrue);
   });
 
-  test('a script with no default, not named and not in the page: the page '
-      'was not set up, and nothing is loaded', () async {
+  test('the same when the app named the other script, which loaded', () async {
+    site.brings.remove(_cdnRrweb.url);
     final WebLoad load = await loadScripts(<ScriptSource>[
       site.rrweb(fallback: _cdnRrweb),
-      site.converter(),
+      site.converter(named: _ownConverter, fallback: _cdnConverter),
     ], site.add);
     expect(load.absent, isTrue);
-    expect(load.problem, contains('the converter is not in the page'));
-    expect(site.loaded, isEmpty);
-  });
-
-  test('the same with another script named is an error', () async {
-    final WebLoad load = await loadScripts(<ScriptSource>[
-      site.rrweb(named: _ownRrweb, fallback: _cdnRrweb),
-      site.converter(),
-    ], site.add);
-    expect(load.absent, isFalse);
-    expect(load.problem, contains('the converter is not in the page'));
+    expect(load.problem, contains('https://cdn.example/rrweb.js'));
   });
 
   test('a named script may bring the other one with it', () async {
     site.brings[_ownRrweb.url] = <String>['rrweb', 'converter'];
     final WebLoad load = await loadScripts(<ScriptSource>[
       site.rrweb(named: _ownRrweb, fallback: _cdnRrweb),
-      site.converter(),
+      site.converter(fallback: _cdnConverter),
     ], site.add);
     expect(load.problem, isNull);
     expect(site.loaded, <String>['https://app.example/rrweb.js sha384-or']);

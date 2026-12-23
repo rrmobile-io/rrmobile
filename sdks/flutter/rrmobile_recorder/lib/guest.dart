@@ -42,11 +42,12 @@ abstract final class RRMobileWebHost {
 
   /// Starts the recording, and returns what stops it.
   ///
-  /// rrweb makes it where the page has rrweb's record build and the converter, or the options
-  /// name them (rule 39): Dart starts rrweb, the Flutter screen joins it, and [emit] receives
-  /// rrweb's events (rules 22 and 35). On a page that has not both, with none named, the
-  /// recording is made in Dart, in the wireframe format, as it is off the web: the package
-  /// ships no copy of the two scripts yet (rule 40).
+  /// rrweb makes it: Dart starts rrweb, the Flutter screen joins it, and [emit] receives
+  /// rrweb's events (rules 22 and 35). rrweb's record build and the converter are the ones the
+  /// options name, else the page's own, else the default ones (rule 39). Where a default one
+  /// cannot be loaded, the recording is made in Dart, in the wireframe format, as it is off the
+  /// web. A script the options name that cannot be loaded is an error, and nothing is recorded
+  /// (rule 41).
   ///
   /// [format] is called with [rrweb] or [wireframe] before the first event reaches [emit].
   static void Function() record(

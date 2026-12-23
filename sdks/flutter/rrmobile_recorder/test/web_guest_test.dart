@@ -534,11 +534,11 @@ void main() {
   );
 
   testWidgets(
-    'on a page that was not set up for rrweb the uploader\'s recording is made in Dart',
+    'where a default script cannot be loaded the uploader\'s recording is made in Dart (rule 39)',
     (WidgetTester tester) async {
       clock(tester);
       await tester.pumpWidget(app());
-      page.problem = 'rrweb\'s recorder is not in the page';
+      page.problem = 'the converter could not be loaded from its address';
       page.absent = true;
       final List<RREvent> emitted = <RREvent>[];
       final List<String> formats = <String>[];
@@ -549,8 +549,10 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 10));
       await tester.pump(const Duration(milliseconds: 200));
-      // Not an error: the package ships no copy of the scripts yet (rule 40).
+      // Not an error: one warning in the browser's log.
       expect(errors, isEmpty);
+      expect(page.warnings, hasLength(1));
+      expect(page.warnings.single, contains('The recording is made in Dart'));
       expect(formats, <String>['wireframe']);
       expect(page.started, isNull);
       expect(WebGuest.instance.joined, isFalse);
@@ -636,6 +638,22 @@ void main() {
       expect(WebGuest.instance.joined, isFalse);
       expect(page.listener, isNull);
       expect(page.trees, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'with attach a default script that cannot be loaded is reported too: '
+    'there is no recording in Dart to make',
+    (WidgetTester tester) async {
+      clock(tester);
+      await tester.pumpWidget(app());
+      page.problem = 'the converter could not be loaded from its address';
+      page.absent = true;
+      await attach(tester);
+      expect(errors.single.toString(), contains('the converter'));
+      expect(page.warnings, isEmpty);
+      expect(WebGuest.instance.joined, isFalse);
+      expect(Recorder.instance.isRecording, isFalse);
     },
   );
 
@@ -832,7 +850,7 @@ class _Event {
 class _Page implements WebPort {
   String? problem;
 
-  /// With [problem]: the app named no script and the page has not both.
+  /// With [problem]: a default script could not be loaded.
   bool absent = false;
   bool isRecording = false;
 
