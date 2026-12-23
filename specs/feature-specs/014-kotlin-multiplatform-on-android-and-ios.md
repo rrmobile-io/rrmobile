@@ -53,7 +53,7 @@ On iOS the rules build on the entry for a guest, which the Flutter SDK's work ad
 
 ### What the guest hands over
 
-23. The guest masks what it read before it hands anything over: no unmasked text, value or image address leaves the reader ([feature spec 013](/feature-specs/013-compose-multiplatform-screens), rule 18).
+23. The guest masks what it read before it hands anything over: no unmasked text, value or image address leaves the reader ([feature spec 013](/feature-specs/013-compose-multiplatform-screens), rule 20).
 24. The guest compares each reading with the one before it and hands over only what changed: wireframes added, removed and changed, and the scrolls, input values and changes of focus it found. A reading that changed nothing hands over nothing.
 25. The guest hands over its whole subtree when it joins, each time a recording starts, and when the host asks for it.
 26. The host emits what it is handed as events of its recording, with its own clock, and keeps a copy of each guest's subtree so that a full snapshot holds the Compose screen without waiting for Kotlin. These are rules of the guest entry.
@@ -102,7 +102,7 @@ On iOS the rules build on the entry for a guest, which the Flutter SDK's work ad
 
 ## Errors and edge cases
 
-- An iOS app whose build has no iOS SDK. Whether that fails when the app is linked, or is reported when it runs, depends on how the Kotlin library names the face, which the prototype settles. It MUST NOT crash the app.
+- An iOS app whose build has no iOS SDK. Whether that fails when the app is linked, or is reported when it runs, depends on how the Kotlin library names the face, which the build settles. It MUST NOT crash the app.
 - `attach` in an app where no recording ever starts: nothing happens, and nothing is reported.
 - A recording that Swift starts while the app is launching begins before Kotlin has attached. Its first full snapshot holds the placeholder of rule 21, and the screen's wireframes follow as a UI change when the guest joins.
 - A reading of the guest's that fails is reported and tried again. After five failures in a row the guest leaves, its view becomes the placeholder of rule 21, and the host's recording goes on.

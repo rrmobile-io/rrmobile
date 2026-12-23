@@ -22,7 +22,7 @@ order: 5
 | Example app   | `apps/kmp`                                                                                                                   |
 | Artifacts     | `io.rrmobile.kmp:recorder`, `io.rrmobile.kmp:uploader` and `io.rrmobile.kmp:compose` ([Name and package](#name-and-package)) |
 
-**Nothing of this SDK is built.** This page is the draft the build starts from. How the SDK reads Compose where there is no JVM is not proven ([open question 11](/open-questions#kotlin-multiplatform)), and a prototype comes first.
+**Nothing of this SDK is built.** This page is the draft the build starts from. A prototype read Compose on iOS, the desktop and the web with one reader in common Kotlin. It needs declarations that Compose keeps internal, and how the SDK reaches them is [open question 11](/open-questions#kotlin-multiplatform).
 
 A Kotlin Multiplatform app shares Kotlin code between its targets. Some share the UI as well, with Compose Multiplatform; others share only logic and keep a native UI. The SDK serves both ([decision 0033](/architecture/decisions/0033-the-kotlin-multiplatform-sdk)). Where a recorder exists already, it owns the recording: the Android SDK, the iOS SDK, and rrweb on the web. On the desktop there is none, and this SDK does everything in Kotlin.
 
@@ -61,7 +61,7 @@ This is how the [SDK API](/api/) looks in Kotlin Multiplatform. It is a draft. T
 | `RRMobile.record`, `RRMobile.recordAsFlow`                                                               | Each target, with its own arguments         |
 | `RRMobileUploader.start`                                                                                 | Android, iOS and the desktop                |
 | `RRMobile.recordWebView`                                                                                 | Android and iOS                             |
-| `RRMobile.attach`                                                                                        | iOS and the web                             |
+| `RRMobile.attach`                                                                                        | iOS                                         |
 | `setScreenName`, `addCustomEvent`, `addAnnotation`, `takeFullSnapshot`                                   | Common code                                 |
 | The uploader's `stop`, `getRecordingId`, `addMeta`, `addPageviewMeta`, `addCustomEvent`, `addAnnotation` | Common code of the uploader's three targets |
 | `RecordOptions`, `UploaderOptions`, `Event`, `Annotation` and the other types                            | Common code                                 |
@@ -136,25 +136,21 @@ val detach = RRMobile.attach(AttachOptions(maskTextFn = { text, _ -> "*".repeat(
 ### Web
 
 ```kotlin
-// Start from Kotlin: rrweb records the page, and the Compose canvas joins.
+// rrweb records the page, and the Compose canvas joins.
 val stop = RRMobile.record(options) { event, isCheckout -> queue.add(event) }
-
-// On a page that started rrweb itself in JavaScript: join that recording.
-val detach = RRMobile.attach(options)
 ```
 
 [Feature spec 015](/feature-specs/015-compose-multiplatform-on-the-web) has the rules.
 
 1. On the web rrweb owns the recording. It records the page, makes every event and calls `emit`. This SDK is its guest: it reads the Compose canvas, which rrweb sees as one empty element, and adds what the canvas shows to rrweb's recording.
-2. The SDK reads the canvas into wireframes, as on every target. The [converter](/format/rrweb-mapping) turns them into rrweb events in the browser, and those go into rrweb's stream, at the place of the canvas.
+2. The SDK reads the canvas into wireframes, as on every target. The [converter](/format/rrweb-mapping) turns them into rrweb events in the browser. The SDK holds the `emit` rrweb was started with, and puts those events between rrweb's own, so that a replay shows them at the place of the canvas.
 3. `record` in Kotlin starts rrweb and joins. The options that mean the same in rrweb are handed to it for the page; all of them hold for the canvas.
-4. A page that started rrweb itself joins from Kotlin with `RRMobile.attach(options)`. The `RecordOptions` it takes hold for the canvas; the page has the options rrweb was started with. `attach` returns a `StopHandle` that leaves the recording.
+4. Only `record` in Kotlin makes a recording that holds the canvas. There is no `attach` on the web: where a page started rrweb itself, the SDK does not hold `emit`, and the canvas stays the empty element rrweb records.
 5. A recording made on the web is an rrweb recording: its events are rrweb's, its meta event is rrweb's, and it needs no converter afterwards.
 6. rrweb records the mouse, the touches, the scrolling of the page and its size. This SDK records no pointer on the web.
 7. There is no uploader on the web: rrweb has none. An app sends what `emit` receives with the client it uses for rrweb.
 8. `addCustomEvent` and `takeFullSnapshot` are rrweb's calls of the same names. `setScreenName` and `addAnnotation`, which rrweb does not have, add the events the converter makes of them.
-9. How the converted events enter rrweb's stream, and how their node IDs stay apart from rrweb's own, is [open question 13](/open-questions#kotlin-multiplatform).
-10. The web target is for an app drawn by Compose Multiplatform on a canvas. A web app built with HTML is recorded with rrweb alone.
+9. The web target is for an app drawn by Compose Multiplatform on a canvas. A web app built with HTML is recorded with rrweb alone.
 
 ### Shared logic under a native UI
 
@@ -212,7 +208,7 @@ The options have the types of the [Android page](/platforms/android#options-in-k
 3. `RecordOptions.emitExecutor` is Android's own option and is not in the common class. An Android app that needs it starts the Android SDK itself.
 4. `inlineIconSize` holds for native content on Android and iOS, where the native SDKs record a [small one-color picture](/features/005-small-one-color-pictures) with its pixels. This SDK's reader records no pixels.
 5. `appVersion` and `appBuild` are options of this SDK's own, for the [meta event](#meta-event) on the desktop, where the system does not know them.
-6. On the web a selector, a keyword and a pattern hold for the canvas. rrweb's own selectors are CSS and name HTML elements, so a page that needs them starts rrweb itself, and Kotlin attaches ([Web](#web)).
+6. On the web a selector, a keyword and a pattern hold for the canvas. rrweb's own selectors are CSS and name HTML elements. How a page gives them for its HTML is [to be decided](#to-be-decided).
 
 ### Events as a Flow
 
@@ -250,10 +246,10 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 [Feature spec 013](/feature-specs/013-compose-multiplatform-screens) has the rules.
 
 1. The reader walks Compose's own tree of laid-out nodes, in the order they are drawn, as the Android SDK does.
-2. It reads through API that Compose offers on every target, with no reflection. Which API, and whether it gives all the format asks for, is [open question 11](/open-questions#kotlin-multiplatform).
+2. It reads with no reflection. Compose's public declarations give the nodes, their modifiers and what a modifier says about itself. The order nodes are drawn in, what a node says for accessibility, a gradient's colors, a graphics layer set in a block and a vector picture's paths are in declarations Compose keeps internal. A prototype read them on the three targets; how the SDK reaches them is [open question 11](/open-questions#kotlin-multiplatform).
 3. A text, an input, a control and a scrolling view are found by what Compose says about a node for accessibility, as on Android.
 4. What a node draws in code is recorded as a [drawing made in code](/features/003-drawings-made-in-code): the reader runs the drawing code into a canvas of its own that writes down each call and draws nothing.
-5. The reader MAY need one composable of the SDK's around the app's content, such as `RRMobileRoot { App() }`, so that it can reach the tree. The owner accepts one where the prototype shows it is needed. On Android nothing is needed. With one, a Compose screen joins a recording by itself, and `attach` is not needed on iOS and the web.
+5. The app puts one composable of the SDK's around its content, such as `RRMobileRoot { App() }`. It changes nothing on screen. The reader finds the tree through it, and through it the dialogs and popups opened under it, which Compose keeps as trees of their own. Compose's public declarations give no other way to either. On Android it does nothing: the Android SDK reads.
 
 ### Screen names
 
@@ -328,10 +324,11 @@ The rules of the [Android page](/platforms/android) for Compose hold for this SD
 
 ### What the reader does not give
 
-These are left out where this SDK's reader reads, for now. The list grows or shrinks with the prototype.
+These are left out where this SDK's reader reads, for now.
 
 - Everything the [Android page](/platforms/android#what-compose-does-not-give) lists for Compose.
-- What the Android SDK reads through private fields, until the prototype shows another way: the size a text was fitted to, the letters a text was cut to, the graphics layer a layout modifier places its content in, and what a library's own drawing node draws inside a progress indicator ([Android](/platforms/android#boxes-of-one-view)).
+- What the Android SDK reads through private fields and the prototype did not try: the size a text was fitted to, the letters a text was cut to, the graphics layer a layout modifier places its content in, and what a library's own drawing node draws inside a progress indicator ([Android](/platforms/android#boxes-of-one-view)).
+- Drawing code that draws text, or that takes the platform's own canvas. It cannot run in the reader's canvas, and what it draws is left out. A text composable is not drawing code: it is read from what the node says for accessibility.
 - A small one-color picture's pixels. A picture with no paths to read and no address is an image with no `src`.
 
 ### Image URLs
@@ -435,14 +432,14 @@ The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rr
 6. On the web `recorder` depends on rrweb's npm package and `compose` on the converter's. Each is named as a range of versions, the lowest one the release was tested with, and not as one exact version: the app's own lock file, which Kotlin's Gradle plugin writes, holds the exact versions. On a page that started rrweb itself, the SDK uses that rrweb and not a second copy ([feature spec 015](/feature-specs/015-compose-multiplatform-on-the-web)).
 7. The web target is the one place where an SDK imports the converter. The converter imports no SDK.
 8. While the SDK is built in this repo, it uses the native SDKs and the converter from their sources: Gradle includes `sdks/android` as a build, the example app's Xcode project adds the Swift package from the repo's root, and the web build takes the converter from `sdks/converter`. The example app uses the SDK by local path.
-9. How the reader in `compose` learns of a recording that `recorder` started is settled with the prototype: a composable around the app's content does it, where one is needed anyway ([How a screen is read](#how-a-screen-is-read), rule 5). Nothing registers itself when the app starts.
+9. The reader in `compose` learns of a recording that `recorder` started through the composable around the app's content ([How a screen is read](#how-a-screen-is-read), rule 5). Nothing registers itself when the app starts.
 
 ## To be decided
 
-- How the reader reads Compose with no reflection, what it cannot read, and whether it needs a composable around the app's content ([open question 11](/open-questions#kotlin-multiplatform)). The prototype answers it.
+- How the SDK reaches what Compose keeps internal, and what it does in an app with a newer Compose ([open question 11](/open-questions#kotlin-multiplatform)).
+- Whether `attach` stays on iOS, now that the composable around the app's content is always there.
 - The minimum Kotlin and Compose Multiplatform, and whether the SDK is also built for Kotlin/JS and for the iOS simulator of an Intel Mac ([open question 12](/open-questions#kotlin-multiplatform)).
-- How the converted events enter rrweb's stream on the web ([open question 13](/open-questions#kotlin-multiplatform)).
-- Which of the options are handed to rrweb for the page when Kotlin starts it, name by name.
+- Which of the options are handed to rrweb for the page when Kotlin starts it, name by name, and how a page gives rrweb's own options for its HTML, such as its CSS selectors, now that only Kotlin starts rrweb there.
 - Whether a dependency on rrweb that the page provides, a peer dependency, can be declared for the web target, or whether a range is all Kotlin's Gradle plugin offers there.
 - What one reading and its conversion cost on the web, which has one thread, and what handing a reading's changes to the iOS SDK costs on a device. The first build measures both.
 - Whether a Kotlin `eventProcessor` is called on iOS, where the events are made in Swift.

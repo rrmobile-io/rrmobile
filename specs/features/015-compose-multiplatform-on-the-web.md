@@ -18,22 +18,16 @@ rrweb stays the recorder. It records the page, the mouse and everything else it 
 1. It reads the Compose screen from inside the app, as it does on iOS and the desktop.
 2. It masks what must be masked.
 3. The rrmobile converter, running in the browser, turns that into rrweb events.
-4. Those events go into rrweb's recording, at the place of the canvas.
+4. Those events go into rrweb's recording, between rrweb's own, at the place of the canvas.
 
 The result is a plain rrweb recording. It plays in rrweb's player as it is, and no picture of the canvas is ever taken.
 
 ## Set it up
 
-Start from Kotlin, in the web app's own code:
+Start the recording from Kotlin, in the web app's own code. This starts rrweb for the whole page:
 
 ```kotlin
 val stop = RRMobile.record(options) { event, _ -> send(event) }
-```
-
-Or, on a page that already runs rrweb, join it:
-
-```kotlin
-val detach = RRMobile.attach()
 ```
 
 The app sends the events the way it sends rrweb's events today. There is no rrmobile uploader on the web.
@@ -51,6 +45,7 @@ The options and the markers given in Kotlin hold for the canvas: `rrMask()`, `rr
 ## Limits
 
 - Until the canvas has joined the recording, it is an empty box.
+- The recording must be started from Kotlin. On a page that starts rrweb itself, in JavaScript, the canvas stays an empty box.
 - rrmobile's selectors and keywords name Compose views, and rrweb's name HTML elements. Neither reaches the other's part of the page.
 - A Kotlin function that changes events before they are delivered is not called on the web.
 - A web app built with HTML needs rrweb only.
