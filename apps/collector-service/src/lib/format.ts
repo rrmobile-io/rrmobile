@@ -41,6 +41,7 @@ export function formatOffset(milliseconds: number): string {
 
 const SOURCES: Record<number, string> = {
   0: 'UI change',
+  1: 'Mouse move',
   2: 'Touch interaction',
   3: 'Scroll',
   4: 'Viewport resize',
@@ -98,7 +99,7 @@ export function describeEvent(event: RecordedEvent): EventLabel {
         const at = typeof data.x === 'number' ? ` at ${Math.round(data.x)}, ${Math.round(data.y as number)}` : ''
         return { kind: 'touch', name: interaction, detail: `on ${String(data.id)}${at}` }
       }
-      if (source === 6) return { kind: 'touch', name, detail: `${count(data.positions)} positions` }
+      if (source === 6 || source === 1) return { kind: 'touch', name, detail: `${count(data.positions)} positions` }
       if (source === 3) return { kind: 'scroll', name, detail: `${String(data.id)} to ${String(data.x)}, ${String(data.y)}` }
       if (source === 5) return { kind: 'input', name, detail: `${String(data.id)}: ${JSON.stringify(data.text)}${data.isChecked ? ' ✓' : ''}` }
       if (source === 4) return { kind: 'other', name, detail: `${String(data.width)}×${String(data.height)}` }

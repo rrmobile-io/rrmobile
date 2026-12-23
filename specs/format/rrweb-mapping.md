@@ -13,20 +13,21 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 
 ## Events
 
-| Event                                                 | What the converter does                                                                       |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| [Meta](/format/events#meta)                           | Passes it on. `href` stays the screen name                                                    |
-| [Full snapshot](/format/events#full-snapshot)         | Builds an HTML document from the root wireframe and writes it as rrweb's `node`               |
-| [UI change](/format/events#ui-change)                 | Rewrites `adds`, `removes`, `texts` and `attributes` for the HTML nodes each wireframe became |
-| [Touch interaction](/format/events#touch-interaction) | Translates `id`. Adds a `Click` after a tap. Drops `pointerId`                                |
-| [Touch move](/format/events#touch-move)               | Translates each `id`. Keeps the first finger and drops the others                             |
-| [Scroll](/format/events#scroll)                       | Translates `id`                                                                               |
-| [Viewport resize](/format/events#viewport-resize)     | Passes it on                                                                                  |
-| [Input](/format/events#input)                         | Translates `id` to the control. See [Inputs](#inputs)                                         |
-| [Custom](/format/events#custom)                       | Passes it on                                                                                  |
-| [Annotation](/format/events#annotation)               | Passes it on                                                                                  |
-| [Plugin](/format/events#plugin)                       | Passes it on. A replay that knows `rrmobile/keyboard@1` can draw a keyboard-sized box         |
-| [Web page](/format/events#web-pages)                  | Becomes the page's own events, nested in the web view. See [Web views](#web-views)            |
+| Event                                                 | What the converter does                                                                                                                  |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| [Meta](/format/events#meta)                           | Passes it on. `href` stays the screen name                                                                                               |
+| [Full snapshot](/format/events#full-snapshot)         | Builds an HTML document from the root wireframe and writes it as rrweb's `node`                                                          |
+| [UI change](/format/events#ui-change)                 | Rewrites `adds`, `removes`, `texts` and `attributes` for the HTML nodes each wireframe became                                            |
+| [Touch interaction](/format/events#touch-interaction) | Translates `id`. Adds a `Click` after a tap. Drops `pointerId`. Writes the press and the release of a mouse as `MouseDown` and `MouseUp` |
+| [Touch move](/format/events#touch-move)               | Translates each `id`. Keeps the first finger and drops the others. Writes the way of a mouse with a button down as a `MouseMove`         |
+| [Mouse move](/format/events#mouse-move)               | Translates each `id`                                                                                                                     |
+| [Scroll](/format/events#scroll)                       | Translates `id`                                                                                                                          |
+| [Viewport resize](/format/events#viewport-resize)     | Passes it on                                                                                                                             |
+| [Input](/format/events#input)                         | Translates `id` to the control. See [Inputs](#inputs)                                                                                    |
+| [Custom](/format/events#custom)                       | Passes it on                                                                                                                             |
+| [Annotation](/format/events#annotation)               | Passes it on                                                                                                                             |
+| [Plugin](/format/events#plugin)                       | Passes it on. A replay that knows `rrmobile/keyboard@1` can draw a keyboard-sized box                                                    |
+| [Web page](/format/events#web-pages)                  | Becomes the page's own events, nested in the web view. See [Web views](#web-views)                                                       |
 
 ## IDs
 
@@ -43,6 +44,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 2. The converter adds a `Click` (interaction 2) directly after a `TouchEnd` when the same finger went down less than 500 milliseconds earlier and less than 10 points away.
 3. The `Click` has the `id`, `x` and `y` of the `TouchEnd`.
 4. rrweb shows one pointer. When several fingers are down, the converter keeps `pointerId` 0 and drops the rest.
+5. rrweb's player draws a finger in place of the cursor from the first touch it sees. A mouse is therefore written with rrweb's mouse events: a touch start with `pointerType` 0 becomes a `MouseDown` (interaction 1), a touch end or a touch cancel with `pointerType` 0 a `MouseUp` (interaction 0), and a touch move between the two a `MouseMove` (source 1). The `Click` of rule 2 is added as for a finger.
 
 ## The page
 

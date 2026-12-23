@@ -297,6 +297,11 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 6. A mouse that moves with no button down is recorded as well, as rrweb records it: its positions are collected by `sampling.touchMove` and `sampling.touchMoveCallback` and emitted as a mouse move, which the format gains for this ([feature spec 013](/feature-specs/013-compose-multiplatform-screens)). A replay shows the cursor.
 7. The wheel of a mouse scrolls, and the scroll is found by the reading as any scroll is.
 8. The wireframe under a pointer is looked up in the last reading of the UI.
+9. On the desktop every pointer reaches Compose as a mouse event of the window toolkit, a finger on a touch screen and a pen too. The SDK listens to those events where the toolkit hands them out, so `pointerType` is 0 on the desktop.
+10. A press is the first button of the mouse that goes down, whichever it is, and a release is the last one that comes up. The wheel is no button.
+11. A pointer is recorded only in a window that the recording shows. A press at a point where nothing is recorded is left out, and so is a mouse that moves there with no button down. A pointer that went down on the recorded screen is followed until it comes up, out of the window too, where the wireframe under it is the root.
+12. Between two recorded positions the latest place of a pointer is kept, so that where it came to rest is recorded. A press and a release wait for nothing: the positions collected so far are emitted directly before them.
+13. A pointer that is down when the app goes to the background is recorded as a touch cancel.
 
 ### Markers
 

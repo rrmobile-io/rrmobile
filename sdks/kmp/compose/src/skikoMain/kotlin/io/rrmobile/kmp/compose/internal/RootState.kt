@@ -4,6 +4,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.tooling.CompositionData
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutInfo
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.requireDensity
@@ -22,6 +23,12 @@ import kotlinx.coroutines.launch
 /** The name the window gives the screen, where the platform has one. */
 internal expect fun windowTitle(): String
 
+/**
+ * Hands the pointers of the screen that [state] reads to [host], on a target where this SDK
+ * sees them itself: the desktop. Returns what ends it.
+ */
+internal expect fun watchPointers(state: RootState, host: ReaderHost): () -> Unit
+
 /** What one root composable keeps: where its tree is, and the loop that reads it while a recording wants readings. */
 internal class RootState(given: MutableSet<CompositionData>?) {
     val roots = Roots(given)
@@ -32,6 +39,9 @@ internal class RootState(given: MutableSet<CompositionData>?) {
     private var full: Boolean? = null
 
     val element: Modifier = Element()
+
+    /** Where the trees of the last reading are on the screen now, in points, the root wireframe's first. */
+    fun frames(): List<Rect>? = if (anchor == null) null else reader.frames()
 
     private inner class Element : ModifierNodeElement<Anchor>() {
         override fun create(): Anchor = Anchor()
@@ -69,6 +79,7 @@ internal class RootState(given: MutableSet<CompositionData>?) {
         val changed = Channel<Unit>(Channel.CONFLATED)
         val observer = Snapshot.registerApplyObserver { _, _ -> changed.trySend(Unit) }
         val asked = launch { RecorderBridge.readRequests.drop(1).collect { changed.trySend(Unit) } }
+        val pointers = watchPointers(this@RootState, host)
         try {
             changed.trySend(Unit)
             var lastRead = TimeSource.Monotonic.markNow()
@@ -94,6 +105,7 @@ internal class RootState(given: MutableSet<CompositionData>?) {
                 host.onReading(reading)
             }
         } finally {
+            pointers()
             observer.dispose()
             asked.cancel()
         }

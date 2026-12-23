@@ -46,6 +46,8 @@ const PAGE_ID_BASE = 2 ** 40
 
 /** A tap: a finger that comes up this soon and this close to where it went down. */
 const TAP_MAX_MS = 500
+/** rrweb's `PointerTypes.Mouse`. */
+const POINTER_MOUSE = 0
 const TAP_MAX_DISTANCE = 10
 
 /** The rrweb ID of the element that stands for a wireframe. */
@@ -170,6 +172,8 @@ export class Converter {
   private rootId: number | null = null
   private nextInnerId = INNER_ID_BASE
   private touchStart: { x: number; y: number; timestamp: number } | null = null
+  /** True while the pointer that is down is a mouse: its way is shown as a mouse's. */
+  private mouseHeld = false
   private current: WireframeEvent | null = null
   /** The font the device drew each font family with, from the latest meta event. */
   private fonts: FontTable = {}
@@ -376,6 +380,7 @@ export class Converter {
       case IncrementalSource.MouseInteraction:
         return this.interaction(event)
       case IncrementalSource.TouchMove:
+      case IncrementalSource.MouseMove:
         return this.touchMove(event)
       case IncrementalSource.Scroll:
         return this.scroll(event)
@@ -612,7 +617,11 @@ export class Converter {
       this.warn(`A touch interaction names wireframe ${String(data.id)}, which is not on the screen. It was left out.`)
       return []
     }
-    const out: RrwebEvent[] = [{ ...event, data: { ...data, id } }]
+    // A mouse is shown as a mouse: rrweb's player draws a finger as soon as it sees a touch.
+    const isMouse = isTouch && data.pointerType === POINTER_MOUSE
+    const type = !isMouse ? kind : kind === MouseInteractions.TouchStart ? MouseInteractions.MouseDown : MouseInteractions.MouseUp
+    const out: RrwebEvent[] = [{ ...event, data: { ...data, type, id } }]
+    if (isTouch) this.mouseHeld = isMouse && kind === MouseInteractions.TouchStart
 
     if (kind === MouseInteractions.TouchStart) {
       this.touchStart = isNumber(data.x) && isNumber(data.y) ? { x: data.x, y: data.y, timestamp: event.timestamp } : null
@@ -654,7 +663,9 @@ export class Converter {
       positions.push({ ...rest, id })
     }
     if (!positions.length) return []
-    return [{ ...event, data: { ...data, positions } }]
+    // The way of a mouse with a button down comes as a touch move.
+    const source = this.mouseHeld ? IncrementalSource.MouseMove : (data as { source?: unknown }).source
+    return [{ ...event, data: { ...data, source, positions } }]
   }
 
   // ---------------------------------------------------------------- scroll ---

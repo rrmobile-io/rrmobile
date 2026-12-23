@@ -4,6 +4,7 @@ import io.rrmobile.kmp.Annotation
 import io.rrmobile.kmp.Event
 import io.rrmobile.kmp.RRMobileInternalApi
 import io.rrmobile.kmp.RecordOptions
+import io.rrmobile.kmp.TouchInteraction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,6 +46,8 @@ public class RecordingSession(
         class Plugin(val name: String, val payload: Any?, timestamp: Long) : Message(timestamp)
         class Snapshot(val isCheckout: Boolean, timestamp: Long) : Message(timestamp)
         class Lifecycle(val background: Boolean, timestamp: Long) : Message(timestamp)
+        class Pointer(val sample: PointerSample, timestamp: Long) : Message(timestamp)
+        class Moves(timestamp: Long) : Message(timestamp)
         class NoRoot(timestamp: Long) : Message(timestamp)
         class Failed(val error: Throwable, timestamp: Long) : Message(timestamp)
     }
@@ -69,6 +72,22 @@ public class RecordingSession(
     private val waiting = ArrayList<Message>()
     private var inBackground = false
     private var checkoutNext = false
+
+    /** A pointer that is down. */
+    private class Held(val pointerId: Int, val device: Int, var x: Double, var y: Double, var id: Int)
+
+    /** One recorded place of a pointer. [hover] is a mouse with no button down. */
+    private class Position(val x: Double, val y: Double, val id: Int, val at: Long, val pointerId: Int, val hover: Boolean)
+
+    private val held = LinkedHashMap<Long, Held>()
+
+    /** The positions that wait to be emitted together, oldest first. */
+    private val trail = ArrayList<Position>()
+
+    /** When each pointer's last position was taken, and its newest place since. */
+    private val takenAt = HashMap<Long, Long>()
+    private val newest = HashMap<Long, Position>()
+    private var movesDue = false
 
     public val isStopped: Boolean get() = stopped.value
 
@@ -121,6 +140,10 @@ public class RecordingSession(
         inbox.trySend(Message.Failed(error, now()))
     }
 
+    override fun onPointer(sample: PointerSample) {
+        inbox.trySend(Message.Pointer(sample, now()))
+    }
+
     public fun setScreenName(name: String) {
         inbox.trySend(Message.ScreenName(name, now()))
     }
@@ -153,8 +176,15 @@ public class RecordingSession(
     private fun handle(message: Message) {
         when (message) {
             is Message.Read -> if (!inBackground) read(message.reading, message.timestamp)
+            is Message.Pointer -> pointer(message.sample, message.timestamp)
+            is Message.Moves -> {
+                movesDue = false
+                flushMoves(message.timestamp)
+            }
             is Message.Lifecycle -> {
                 if (message.background == inBackground) return
+                // A pointer that is down when the app leaves is taken away by the system.
+                if (message.background) cancelPointers(message.timestamp)
                 inBackground = message.background
                 if (!started) return
                 send(
@@ -244,6 +274,125 @@ public class RecordingSession(
         for (input in changes.inputs) send(EVENT_INCREMENTAL, linkedMapOf<String, Any?>("source" to SOURCE_INPUT) + input, timestamp)
         sayLimited(reading, timestamp)
         checkoutIfDue(reading, timestamp)
+    }
+
+    // -------------------------------------------------------------- pointers ---
+
+    /** A press, a release or a move of a pointer (feature spec 013, "Pointers on the desktop"). */
+    private fun pointer(sample: PointerSample, timestamp: Long) {
+        val reading = last ?: return
+        if (!started || inBackground) return
+        // The wireframe under a pointer is looked up in the last reading.
+        val hit = HitTest.at(reading.root, sample.x, sample.y)
+        val x = sample.x
+        val y = sample.y
+        when (sample.action) {
+            PointerAction.Press -> {
+                if (sample.key in held) return
+                // A press outside everything that is recorded is not the recording's.
+                val target = hit ?: return
+                // The lowest number that no pointer on the screen has.
+                var pointerId = 0
+                while (held.values.any { it.pointerId == pointerId }) pointerId++
+                held[sample.key] = Held(pointerId, sample.device, x, y, target)
+                interaction(TouchInteraction.TouchStart, target, x, y, sample.device, pointerId, timestamp)
+            }
+            PointerAction.Release, PointerAction.Cancel -> {
+                val was = held.remove(sample.key) ?: return
+                val kind = if (sample.action == PointerAction.Release) TouchInteraction.TouchEnd else TouchInteraction.TouchCancel
+                interaction(kind, hit ?: ROOT_ID, x, y, was.device, was.pointerId, timestamp)
+                // The system gives a finger a new key each time it comes down.
+                takenAt.remove(sample.key)
+            }
+            PointerAction.Move -> {
+                val interval = options.sampling.touchMove ?: return
+                val was = held[sample.key]
+                // A mouse is followed with no button down too, while it is over what is recorded.
+                if (was == null && (sample.device != PointerSample.MOUSE || hit == null)) return
+                val position = Position(x, y, hit ?: ROOT_ID, timestamp, was?.pointerId ?: 0, hover = was == null)
+                if (was != null) {
+                    was.x = x
+                    was.y = y
+                    was.id = position.id
+                }
+                val taken = takenAt[sample.key]
+                if (taken == null || timestamp - taken >= interval) {
+                    takenAt[sample.key] = timestamp
+                    newest.remove(sample.key)
+                    trail.add(position)
+                } else {
+                    // Kept, so that where the pointer came to rest is recorded as well.
+                    newest[sample.key] = position
+                }
+                if (!movesDue) {
+                    movesDue = true
+                    scope.launch {
+                        delay(options.sampling.touchMoveCallback.coerceAtLeast(0))
+                        inbox.trySend(Message.Moves(now()))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun interaction(kind: TouchInteraction, id: Int, x: Double, y: Double, device: Int, pointerId: Int, timestamp: Long) {
+        // The way to a press or a release comes before it.
+        flushMoves(timestamp)
+        val sampling = options.sampling
+        if (!sampling.touchInteraction || sampling.touchInteractions[kind] == false) return
+        send(
+            EVENT_INCREMENTAL,
+            linkedMapOf(
+                "source" to SOURCE_TOUCH_INTERACTION,
+                "type" to kind.number,
+                "id" to id,
+                "x" to Wireframe.point(x),
+                "y" to Wireframe.point(y),
+                "pointerType" to device,
+                "pointerId" to pointerId,
+            ),
+            timestamp,
+        )
+    }
+
+    /**
+     * Emits the positions collected so far: those of a pointer that is down as a touch move, and
+     * those of a mouse with no button down as a mouse move (specs/format/events.md).
+     */
+    private fun flushMoves(timestamp: Long) {
+        for ((key, position) in newest) {
+            takenAt[key] = position.at
+            trail.add(position)
+        }
+        newest.clear()
+        if (trail.isEmpty()) return
+        trail.sortBy { it.at }
+        for (hover in listOf(true, false)) {
+            val positions = trail.filter { it.hover == hover }.map { position ->
+                val map = linkedMapOf<String, Any?>(
+                    "x" to Wireframe.point(position.x),
+                    "y" to Wireframe.point(position.y),
+                    "id" to position.id,
+                    "timeOffset" to minOf(position.at - timestamp, 0L),
+                )
+                if (!hover && position.pointerId != 0) map["pointerId"] = position.pointerId
+                map
+            }
+            if (positions.isEmpty()) continue
+            send(EVENT_INCREMENTAL, linkedMapOf("source" to if (hover) SOURCE_MOUSE_MOVE else SOURCE_TOUCH_MOVE, "positions" to positions), timestamp)
+        }
+        trail.clear()
+    }
+
+    private fun cancelPointers(timestamp: Long) {
+        if (!started) {
+            held.clear()
+            return
+        }
+        for (was in held.values.toList()) interaction(TouchInteraction.TouchCancel, was.id, was.x, was.y, was.device, was.pointerId, timestamp)
+        held.clear()
+        flushMoves(timestamp)
+        takenAt.clear()
     }
 
     /** A recording that has no text says so of itself, once (feature spec 013, rule 7). */
@@ -377,6 +526,9 @@ public class RecordingSession(
         private const val EVENT_PLUGIN = 6
         private const val EVENT_ANNOTATION = 8
         private const val SOURCE_MUTATION = 0
+        private const val SOURCE_MOUSE_MOVE = 1
+        private const val SOURCE_TOUCH_INTERACTION = 2
+        private const val SOURCE_TOUCH_MOVE = 6
         private const val SOURCE_SCROLL = 3
         private const val SOURCE_VIEWPORT_RESIZE = 4
         private const val SOURCE_INPUT = 5

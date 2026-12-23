@@ -15,6 +15,9 @@ public interface ReaderHost {
 
     /** Something failed while the screen was read. */
     public fun onReaderError(error: Throwable)
+
+    /** A pointer was pressed, released or moved, on a target where this SDK sees the pointers itself. */
+    public fun onPointer(sample: PointerSample) {}
 }
 
 /**

@@ -68,6 +68,22 @@ internal class Reader(private val roots: Roots) {
     private lateinit var privacy: Privacy
     private var scale = 1f
 
+    /** The trees of the last reading. The first is the one the root wireframe stands for. */
+    private var tops: List<LayoutInfo> = emptyList()
+
+    /**
+     * Where the trees of the last reading are on the screen now, in points, the root wireframe's
+     * first. `null` while that one has no place.
+     */
+    fun frames(): List<Rect>? {
+        val frames = ArrayList<Rect>()
+        for ((index, top) in tops.withIndex()) {
+            val at = (if (top.isAttached) screenPosition(top) else null) ?: if (index == 0) return null else continue
+            frames.add(Rect(at.x / scale, at.y / scale, (at.x + top.width) / scale, (at.y + top.height) / scale))
+        }
+        return frames.takeIf { it.isNotEmpty() }
+    }
+
     private class Context(val masking: Inherited, val insideControl: Boolean)
 
     /** One box of a node: the place of one layout step of its modifiers. */
@@ -95,6 +111,7 @@ internal class Reader(private val roots: Roots) {
         live = HashSet()
         drawnPainters = HashSet()
         val tops = roots.tops(main).filter { it.isAttached }
+        this.tops = tops
         val first = tops.firstOrNull() ?: return null
         // The density the app's content is laid out with: the top node of a window does not carry it.
         scale = density.takeIf { it > 0f } ?: 1f

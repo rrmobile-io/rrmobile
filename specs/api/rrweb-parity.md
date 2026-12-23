@@ -276,43 +276,43 @@ All nine members of `EventType`.
 
 All 17 members of `IncrementalSource`.
 
-| No. | rrweb source        | Mobile counterpart                                         |
-| --- | ------------------- | ---------------------------------------------------------- |
-| 0   | `Mutation`          | Views added, removed or changed. Needed in v1              |
-| 1   | `MouseMove`         | Later. Pointer devices such as a mouse or trackpad         |
-| 2   | `MouseInteraction`  | Touch down, touch up, touch cancelled, focus. Needed in v1 |
-| 3   | `Scroll`            | Needed in v1                                               |
-| 4   | `ViewportResize`    | Rotation, split screen, folding. Needed in v1              |
-| 5   | `Input`             | A change to an input's value. Needed in v1                 |
-| 6   | `TouchMove`         | Needed in v1                                               |
-| 7   | `MediaInteraction`  | Later                                                      |
-| 8   | `StyleSheetRule`    | None. There is no CSS                                      |
-| 9   | `CanvasMutation`    | None. Pixels                                               |
-| 10  | `Font`              | Later                                                      |
-| 11  | `Log`               | Later, as a plugin                                         |
-| 12  | `Drag`              | None. Touch movement covers it                             |
-| 13  | `StyleDeclaration`  | None. There is no CSS                                      |
-| 14  | `Selection`         | Later. Text selection                                      |
-| 15  | `AdoptedStyleSheet` | None. There is no CSS                                      |
-| 16  | `CustomElement`     | None                                                       |
+| No. | rrweb source        | Mobile counterpart                                                                                                                                                   |
+| --- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | `Mutation`          | Views added, removed or changed. Needed in v1                                                                                                                        |
+| 1   | `MouseMove`         | A mouse that moves with no button down, on a platform that has a mouse: so far the desktop of the Kotlin Multiplatform SDK ([Mouse move](/format/events#mouse-move)) |
+| 2   | `MouseInteraction`  | Touch down, touch up, touch cancelled, focus. Needed in v1                                                                                                           |
+| 3   | `Scroll`            | Needed in v1                                                                                                                                                         |
+| 4   | `ViewportResize`    | Rotation, split screen, folding. Needed in v1                                                                                                                        |
+| 5   | `Input`             | A change to an input's value. Needed in v1                                                                                                                           |
+| 6   | `TouchMove`         | Needed in v1                                                                                                                                                         |
+| 7   | `MediaInteraction`  | Later                                                                                                                                                                |
+| 8   | `StyleSheetRule`    | None. There is no CSS                                                                                                                                                |
+| 9   | `CanvasMutation`    | None. Pixels                                                                                                                                                         |
+| 10  | `Font`              | Later                                                                                                                                                                |
+| 11  | `Log`               | Later, as a plugin                                                                                                                                                   |
+| 12  | `Drag`              | None. Touch movement covers it                                                                                                                                       |
+| 13  | `StyleDeclaration`  | None. There is no CSS                                                                                                                                                |
+| 14  | `Selection`         | Later. Text selection                                                                                                                                                |
+| 15  | `AdoptedStyleSheet` | None. There is no CSS                                                                                                                                                |
+| 16  | `CustomElement`     | None                                                                                                                                                                 |
 
 ### Interactions
 
 All 11 members of `MouseInteractions`. They are the keys of a `sampling.touchInteraction` map.
 
-| No. | rrweb interaction    | Mobile counterpart                                                                                        |
-| --- | -------------------- | --------------------------------------------------------------------------------------------------------- |
-| 0   | `MouseUp`            | None. A phone has no mouse                                                                                |
-| 1   | `MouseDown`          | None. A phone has no mouse                                                                                |
-| 2   | `Click`              | A tap. The SDK does not emit it; the converter works it out ([rrweb mapping](/format/rrweb-mapping#taps)) |
-| 3   | `ContextMenu`        | A long press. Not emitted in v1                                                                           |
-| 4   | `DblClick`           | A double tap. Not emitted in v1                                                                           |
-| 5   | `Focus`              | An input gains focus. Needed in v1                                                                        |
-| 6   | `Blur`               | An input loses focus. Needed in v1                                                                        |
-| 7   | `TouchStart`         | A finger touches the screen. Needed in v1                                                                 |
-| 8   | `TouchMove_Departed` | None. rrweb retired it for `TouchMove`                                                                    |
-| 9   | `TouchEnd`           | A finger leaves the screen. Needed in v1                                                                  |
-| 10  | `TouchCancel`        | The system takes the touch away. Needed in v1                                                             |
+| No. | rrweb interaction    | Mobile counterpart                                                                                                                                                              |
+| --- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | `MouseUp`            | Not emitted by an SDK: a mouse button that comes up is a touch end with `pointerType` 0, and the converter writes it as `MouseUp` ([rrweb mapping](/format/rrweb-mapping#taps)) |
+| 1   | `MouseDown`          | Not emitted by an SDK: a mouse button that goes down is a touch start with `pointerType` 0, and the converter writes it as `MouseDown`                                          |
+| 2   | `Click`              | A tap. The SDK does not emit it; the converter works it out ([rrweb mapping](/format/rrweb-mapping#taps))                                                                       |
+| 3   | `ContextMenu`        | A long press. Not emitted in v1                                                                                                                                                 |
+| 4   | `DblClick`           | A double tap. Not emitted in v1                                                                                                                                                 |
+| 5   | `Focus`              | An input gains focus. Needed in v1                                                                                                                                              |
+| 6   | `Blur`               | An input loses focus. Needed in v1                                                                                                                                              |
+| 7   | `TouchStart`         | A finger touches the screen. Needed in v1                                                                                                                                       |
+| 8   | `TouchMove_Departed` | None. rrweb retired it for `TouchMove`                                                                                                                                          |
+| 9   | `TouchEnd`           | A finger leaves the screen. Needed in v1                                                                                                                                        |
+| 10  | `TouchCancel`        | The system takes the touch away. Needed in v1                                                                                                                                   |
 
 [Events](/format/events#touch-interaction) has the rules.
 
