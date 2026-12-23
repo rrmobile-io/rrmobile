@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:rrmobile_recorder/rrmobile_recorder.dart';
 import 'package:rrmobile_uploader/rrmobile_uploader.dart';
 
@@ -10,9 +11,17 @@ enum RecordingPhase { idle, recording, paused, stopped }
 
 /// The one place the rest of the app talks to the Flutter SDK in sdks/flutter.
 ///
-/// The app records through the uploader, which sends each recording to the collector service
-/// of this repo. The uploader also hands every event to [_emitted], which counts it for the
-/// SDK section.
+/// Each recording goes to the collector service of this repo.
+///
+/// On Android and iOS the app's native code owns the recording: Kotlin and Swift start the
+/// native SDK's uploader and recorder when the app starts (`DemoRecording` in `android/` and
+/// `ios/`), and this class only attaches the Flutter screen to it, with `RRMobile.attach`. The
+/// SDK section's buttons ask that native code to start and stop, over a channel of the app's
+/// own. A build made with `--dart-define=RECORDING_START=dart` starts the recording in Dart
+/// there instead, with the uploader's `start`.
+///
+/// Elsewhere there is no native SDK: the uploader records and sends in Dart, and also hands
+/// every event to [_emitted], which counts it for the SDK section.
 class Recording extends ChangeNotifier {
   Recording._();
 
@@ -49,6 +58,7 @@ class Recording extends ChangeNotifier {
   int _eventCount = 0;
   int _counted = 0;
   Timer? _countTimer;
+  Timer? _idTimer;
   final List<String> _recent = <String>[];
 
   RecordingPhase get phase => _phase;
@@ -65,11 +75,93 @@ class Recording extends ChangeNotifier {
   /// How many events the recording has made.
   int get eventCount => _eventCount;
 
+  /// A build made with `--dart-define=RECORDING_START=dart` starts the recording in Dart on
+  /// Android and iOS too, with the uploader's `start`, as an app with no native code of its own
+  /// does. The native SDK still makes the recording there.
+  static const bool startsInDart =
+      String.fromEnvironment('RECORDING_START') == 'dart';
+
+  /// True on Android and iOS, where the native SDK makes the recording.
+  bool get _nativeRecords =>
+      live &&
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  /// True where the app's native code starts the recording and Dart attaches: on Android and
+  /// iOS, unless the build starts it in Dart.
+  bool get nativeLed => _nativeRecords && !startsInDart;
+
+  /// False on Android and iOS, where the native SDK makes the events and none comes back to
+  /// Dart: the collector service has the count there.
+  bool get countsEvents => !_nativeRecords;
+
+  /// The app's own channel to the Kotlin and Swift code that starts and stops the recording.
+  static const MethodChannel _native = MethodChannel(
+    'io.rrmobile.demo/recording',
+  );
+
+  /// The count as the app shows it.
+  String get eventsText =>
+      countsEvents ? '$eventCount events' : 'counted by the native SDK';
+
   /// The last calls made, newest first, for the SDK section's log.
   List<String> get recent => List<String>.unmodifiable(_recent);
 
   /// Called once, when the app starts.
-  void startAtLaunch() => start();
+  void startAtLaunch() {
+    if (!nativeLed) {
+      start();
+      return;
+    }
+    // Native code has started the recording already. The Flutter screen joins it, with the
+    // options that are Dart code; every other option is the native recording's.
+    _native.setMethodCallHandler((MethodCall call) async {
+      if (call.method == 'problem') {
+        _failed('${call.arguments}');
+      }
+      return null;
+    });
+    RRMobile.attach(
+      options: AttachOptions(
+        transformImageUrlFn: _withoutToken,
+        errorHandler: _failed,
+      ),
+    );
+    _phase = RecordingPhase.recording;
+    _note('attach');
+    _ask('state');
+    _followId();
+  }
+
+  /// Asks the app's native code to start or stop, or how the recording is. Its answer says
+  /// whether a recording is active, and the problem that kept one from starting.
+  void _ask(String method, [Object? arguments]) {
+    unawaited(
+      _native
+          .invokeMethod<Object?>(method, arguments)
+          .then<void>(
+            (Object? answer) {
+              if (answer is! Map) {
+                return;
+              }
+              final Object? problem = answer['problem'];
+              if (problem is String) {
+                _problem = problem;
+                _note('error $problem');
+              }
+              if (answer['recording'] != true &&
+                  _phase == RecordingPhase.recording) {
+                _phase = RecordingPhase.idle;
+              }
+              notifyListeners();
+            },
+            onError: (Object error) {
+              _failed(error);
+            },
+          ),
+    );
+  }
 
   /// Starts a new recording, or carries on with a paused one under the same ID.
   void start() {
@@ -85,7 +177,10 @@ class Recording extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    if (live) {
+    if (nativeLed) {
+      _ask('start');
+      _followId();
+    } else if (live) {
       RRMobileUploader.start(
         UploaderOptions(
           serverUrl: serverUrl,
@@ -99,7 +194,7 @@ class Recording extends ChangeNotifier {
             appBuild: '1',
             errorHandler: _failed,
           ),
-          emit: _emitted,
+          emit: countsEvents ? _emitted : null,
         ),
       );
       // A recording that starts in the middle of the app does not know which screen this is.
@@ -107,6 +202,7 @@ class Recording extends ChangeNotifier {
         RRMobile.setScreenName(_screenName);
       }
       recordingId = RRMobileUploader.getRecordingId();
+      _followId();
     }
     if (!resuming || recordingId != _recordingId) {
       _counted = 0;
@@ -124,7 +220,9 @@ class Recording extends ChangeNotifier {
     if (_phase != RecordingPhase.recording) {
       return;
     }
-    if (live) {
+    if (nativeLed) {
+      _ask('stop', false);
+    } else if (live) {
       RRMobileUploader.stop();
     }
     _move(RecordingPhase.paused, 'pause');
@@ -141,7 +239,9 @@ class Recording extends ChangeNotifier {
     if (_phase != RecordingPhase.recording && _phase != RecordingPhase.paused) {
       return;
     }
-    if (live) {
+    if (nativeLed) {
+      _ask('stop', true);
+    } else if (live) {
       RRMobileUploader.stop(resetRecordingId: true);
     }
     _move(RecordingPhase.stopped, 'stop');
@@ -194,8 +294,30 @@ class Recording extends ChangeNotifier {
     if (uri == null || !uri.queryParameters.containsKey('token')) {
       return url;
     }
-    final kept = Map<String, List<String>>.of(uri.queryParametersAll)..remove('token');
+    final kept = Map<String, List<String>>.of(uri.queryParametersAll)
+      ..remove('token');
     return uri.replace(queryParameters: kept).toString();
+  }
+
+  /// On Android and iOS the native SDK makes the recording's ID and tells Dart a moment after
+  /// the start. The app looks for a few seconds until it has it.
+  void _followId() {
+    _idTimer?.cancel();
+    var tries = 0;
+    _idTimer = Timer.periodic(const Duration(milliseconds: 200), (timer) {
+      final id = RRMobileUploader.getRecordingId();
+      if (_phase != RecordingPhase.recording || ++tries > 25) {
+        timer.cancel();
+      }
+      if (id.isNotEmpty &&
+          id != _recordingId &&
+          _phase == RecordingPhase.recording) {
+        _recordingId = id;
+        _note('recording $id');
+        notifyListeners();
+        timer.cancel();
+      }
+    });
   }
 
   // Events are counted as they come, and shown at most four times a second, so that the count

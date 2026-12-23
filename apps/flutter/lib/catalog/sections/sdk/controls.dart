@@ -65,10 +65,7 @@ class Sdk01 extends StatelessWidget {
             key: const Key('SDK-01-screen'),
           ),
           const Caption('Events'),
-          Readout(
-            '${recording.eventCount} events',
-            key: const Key('SDK-01-events'),
-          ),
+          Readout(recording.eventsText, key: const Key('SDK-01-events')),
           const Caption('Server'),
           Readout(Recording.serverUrl, key: const Key('SDK-01-server')),
           const Caption('Recording ID'),
@@ -337,7 +334,7 @@ class Sdk05 extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     Text(
-                      '${recording.eventCount} events',
+                      recording.eventsText,
                       key: const Key('SDK-05-total'),
                       style: AppType.labelLarge.copyWith(
                         color: palette.onSurface,

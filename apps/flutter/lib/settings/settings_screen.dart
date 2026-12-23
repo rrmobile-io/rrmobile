@@ -102,7 +102,9 @@ class SettingsScreen extends StatelessWidget {
                       'Screen: ${recording.screenName}',
                       key: const Key('SETTINGS-screen'),
                     ),
-                    Readout('Events: ${recording.eventCount}'),
+                    Readout(
+                      'Events: ${recording.countsEvents ? recording.eventCount : recording.eventsText}',
+                    ),
                     Readout(
                       'Recording ID: ${recording.recordingId.isEmpty ? '—' : recording.recordingId}',
                       key: const Key('SETTINGS-recording-id'),

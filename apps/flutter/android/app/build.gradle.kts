@@ -1,9 +1,23 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// What `--dart-define=…` gave the build: Flutter hands the defines to Gradle in base64, with commas
+// between. The Kotlin code that starts the recording reads the collector service's address from them.
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.mapNotNull { item ->
+            val define = String(Base64.getDecoder().decode(item)).split("=", limit = 2)
+            if (define.size == 2) define[0] to define[1] else null
+        }
+        ?.toMap() ?: emptyMap()
+val collectorUrl = (dartDefines["COLLECTOR_URL"] ?: "http://localhost:4100").replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "io.rrmobile.demo.flutter"
@@ -34,10 +48,13 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        buildConfigField("String", "COLLECTOR_URL", "\"$collectorUrl\"")
+        buildConfigField("boolean", "START_IN_DART", "${dartDefines["RECORDING_START"] == "dart"}")
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     buildTypes {
@@ -62,6 +79,11 @@ flutter {
 // The app's own native views and screen: a ComposeView in a platform view (PLC-02) and a
 // Compose activity in front of Flutter (NAV-21). The same releases as the repo's Android app.
 dependencies {
+    // The Android SDK, which the app's Kotlin code starts (DemoRecording.kt). The Flutter packages
+    // bring the same artifacts; settings.gradle.kts takes them from sdks/android.
+    implementation("io.rrmobile.android:recorder:0.2.0")
+    implementation("io.rrmobile.android:uploader:0.2.0")
+
     val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")

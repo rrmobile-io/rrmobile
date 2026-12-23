@@ -36,6 +36,15 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>DartDefines</key>
+	<string>$(DART_DEFINES)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>The app sends its recordings to the collector service on your development machine.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>The catalog and the shop show a camera preview. Nothing is saved or sent.</string>
 	<key>NSMicrophoneUsageDescription</key>

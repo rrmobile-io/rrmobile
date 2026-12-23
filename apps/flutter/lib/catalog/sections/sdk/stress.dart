@@ -121,7 +121,7 @@ class _StressTestScreenState extends State<StressTestScreen>
                 child: ListenableBuilder(
                   listenable: Recording.instance,
                   builder: (context, _) => Text(
-                    '${Recording.instance.eventCount} events',
+                    Recording.instance.eventsText,
                     style: AppType.bodySmall.copyWith(
                       color: palette.onSurfaceVariant,
                     ),

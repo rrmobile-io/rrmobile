@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="RRMobileDemo"
-        android:name="${applicationName}"
+        android:name=".DemoApplication"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"

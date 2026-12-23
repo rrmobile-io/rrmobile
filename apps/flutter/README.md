@@ -4,7 +4,7 @@ A Flutter example app, for testing `sdks/flutter`. Like [`android`](../android/R
 
 It is one app for all six platforms Flutter runs on: Android, iOS, the web, macOS, Windows and Linux. The shop and the catalog are each built twice, with Material and with Cupertino, and the home screen picks one.
 
-**Status:** the app is built: the catalog's 16 sections and the shop's 11 screens, each with Material and with Cupertino, and the native views and the native screen of the app's own on Android, iOS, macOS and the web. The app records itself with the Flutter SDK, from `sdks/flutter` by local path, and sends each recording to the [collector service](../collector-service/README.md). Native views, the native screen and web views are placeholders in a recording: the SDK does not record native content yet. The maps of Google need a key the app does not have, so those rows say so.
+**Status:** the app is built: the catalog's 16 sections and the shop's 11 screens, each with Material and with Cupertino, and the native views and the native screen of the app's own on Android, iOS, macOS and the web. The app records itself with the Flutter SDK, from `sdks/flutter` by local path, and sends each recording to the [collector service](../collector-service/README.md). On Android and iOS the app's native code starts the recording and the native SDK owns it, so the native screen is recorded there; native views inside Flutter and web views are still placeholders. On the other platforms the recording is made in Dart, and all three are placeholders or left out. The maps of Google need a key the app does not have, so those rows say so.
 
 - Spec: [`specs/platforms/flutter.md`](../../specs/platforms/flutter.md)
 - Rules for example apps: [`apps/README.md`](../README.md)
@@ -68,15 +68,27 @@ fvm flutter test
 
 The app starts a recording when it starts, through `rrmobile_uploader`, and sends it to the collector service at `http://localhost:4100`: `pnpm --filter collector-service dev` from the repo root starts that. The iOS simulator, a desktop build and the web reach it as it is; an Android emulator reaches it through `adb reverse tcp:4100 tcp:4100`. The SDK section of the catalog and the settings screen show the server and the recording's ID.
 
+On Android and iOS the app's native code starts the recording, before any Dart code runs, and Dart joins it with `RRMobile.attach()`:
+
+| Platform | Where the recording starts                                        |
+| -------- | ----------------------------------------------------------------- |
+| Android  | `DemoApplication.kt`, which calls `DemoRecording.kt`              |
+| iOS      | `AppDelegate.swift`, which calls `ios/Runner/DemoRecording.swift` |
+| Dart     | `lib/sdk/recording.dart` attaches, and starts it everywhere else  |
+
+That recording's meta event says `platform: android` or `ios`. The start, pause, resume and stop buttons of the SDK section go to the native code over a channel of the app's own, `io.rrmobile.demo/recording`. The native SDK makes the events on both platforms, so the app shows no count of them. The native SDKs are built from this repo with the app: `android/settings.gradle.kts` includes the build of `sdks/android`, and the Xcode project has the Swift package at the repo's root.
+
+To start the recording in Dart on Android and iOS too, as an app with no native code of its own does, build with `--dart-define=RECORDING_START=dart`. The native SDK still records, and the meta event says `platform: flutter`.
+
 To send recordings somewhere else, give the address when you build or run, without a trailing `/`. The app adds `/recordings/{recordingId}/events/ws` to it:
 
 ```sh
 fvm flutter run --dart-define=COLLECTOR_URL=https://collector.example.com
 ```
 
-A release build sends to HTTPS addresses only, so it records nothing until it is built with such an address.
+A release build sends to HTTPS addresses only, so it records nothing until it is built with such an address. On iOS that holds for every build that is not a debug build, a profile build too. On Android and iOS the native code reads the same address: Gradle puts it in `BuildConfig.COLLECTOR_URL`, and `Info.plist` keeps Flutter's defines as `DartDefines`.
 
-`lib/sdk/recording.dart` and `lib/sdk/markers.dart` are the only files that talk to the SDK. The app's tests keep the SDK out, with `test/flutter_test_config.dart`, so that no test opens a connection.
+`lib/sdk/recording.dart` and `lib/sdk/markers.dart` are the only Dart files that talk to the SDK, and `DemoRecording.kt` and `DemoRecording.swift` the only native ones. The app's tests keep the SDK out, with `test/flutter_test_config.dart`, so that no test opens a connection.
 
 ## Links that open a screen
 
@@ -150,6 +162,9 @@ Windows and Linux have no native view in a Flutter screen, so those rows show a 
 
 ## Notes on the build
 
+- `android/settings.gradle.kts` and the Gradle wrapper use the Android Gradle plugin and the Gradle version of `sdks/android`, because the two are one build.
 - `android/gradle.properties` sets `android.r8.proguardAndroidTxt.disallowed=false`, because the Android part of `flutter_inappwebview` still names a ProGuard file the Android Gradle plugin now refuses. Take the line out when that package no longer needs it.
 - `android/app/build.gradle.kts` adds Jetpack Compose, for the Compose view and the native screen, and compiles against the Android SDK Compose needs, which is newer than Flutter's default. The main activity is a `FlutterFragmentActivity`, because a Compose view needs an activity that owns a lifecycle.
+- `android/app/build.gradle.kts` also depends on the Android recorder and uploader, which `DemoRecording.kt` starts, and reads Flutter's `dart-defines` for the collector's address. `AndroidManifest.xml` names `DemoApplication` as the application class.
+- The iOS project builds for iOS 17 and later, as the iOS SDK does, and has the Swift package at the repo's root as a local package, for `DemoRecording.swift`. `Info.plist` lets the app reach servers on the local network over HTTP, as the iOS example app's does, for the collector service on this machine.
 - The iOS project names no signing team. A simulator needs none; to run on a device, pick your team in Xcode and keep that change out of a commit.
