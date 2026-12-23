@@ -13,7 +13,7 @@ The rules of [Flutter on the web](/features/016-flutter-on-the-web), whose page 
 
 A Flutter app on the web is a page with a canvas that Flutter draws on. rrweb records a page, and records such a canvas as one empty element: what Flutter draws is pixels to it. Today the Flutter SDK makes the whole recording in Dart there, in the wireframe format, so the page around the canvas, the HTML inside a Flutter screen and the mouse are missing, and a page that already runs rrweb would be recorded twice. The project owner chose that rrweb is the recorder on the web, and that the Flutter SDK's work is to put the right events into its recording ([decision 0037](/architecture/decisions/0037-rrweb-records-a-flutter-app-on-the-web)).
 
-Nothing of it is built. A prototype with the example app showed that a recording made this way plays in rrweb's player, and the project owner chose the way its events enter rrweb's stream from the three it tried: an rrweb record plugin (rules 43 to 49). A second prototype showed that a frame for each layer puts what Flutter draws over HTML over it in a replay, and the owner chose that over one frame (rules 50 to 58). Until it is built, the web is recorded as [feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 51, says. Two [open questions](/open-questions#flutter-on-the-web) come before the build.
+Nothing of it is built. A prototype with the example app showed that a recording made this way plays in rrweb's player, and the project owner chose the way its events enter rrweb's stream from the three it tried: an rrweb record plugin (rules 43 to 49). A second prototype showed that a frame for each layer puts what Flutter draws over HTML over it in a replay, and the owner chose that over one frame (rules 50 to 58). The owner also chose how Flutter's own elements are kept out of a recording the page started, through the plugin (rules 59 to 63), and how a backend is told which events it receives, in the recording's metadata (rules 64 and 65). Until it is built, the web is recorded as [feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 51, says.
 
 ## Behavior
 
@@ -32,7 +32,7 @@ Nothing of it is built. A prototype with the example app showed that a recording
 
 9. Flutter keeps elements of its own in the page. Three kinds hold what the guest records already, or what must not be recorded: the canvases Flutter draws on, the input Flutter types into, which holds what the user typed as it is, and the elements Flutter writes for accessibility, which hold the screen's texts as they are.
 10. The SDK MUST keep each of the three out of rrweb's recording: rrweb records nothing inside them, no change to them and no input of theirs. This also keeps the picture rule where a page turned on rrweb's recording of canvases: no pixel of Flutter's canvas is recorded ([principle 2](/principles)).
-11. The SDK keeps them out from the moment the Flutter engine starts in a page whose app has the package, before the app attaches and before any recording, and it goes on after the guest leaves. A page's own rrweb that records before `attach` MUST NOT receive what a user types into a Flutter field.
+11. The SDK keeps them out from the moment the Flutter engine starts in a page whose app has the package, before the app attaches and before any recording, and it goes on after the guest leaves. A page's own rrweb that records before `attach` MUST NOT receive what a user types into a Flutter field. Rules 59 to 63 say how, and where the SDK cannot.
 12. Where the SDK cannot tell Flutter's own elements apart, as with a version of Flutter that changed them, it keeps the whole Flutter view out of rrweb's recording. The HTML inside the Flutter screen is then not recorded either (rule 15), which is reported to `errorHandler` once.
 13. What a user types into a Flutter text field is found by the guest's reading, masked by the [privacy](/api/privacy) rules, and converted.
 14. The SDK MUST NOT turn on rrweb's recording of canvases.
@@ -111,19 +111,34 @@ Nothing of it is built. A prototype with the example app showed that a recording
 57. Each layer is compared with its own reading before, and handed over as rules 4 to 8 and 47 say, with node IDs of its own. A wireframe that moves to another layer is removed from the one and added to the other. A layer that holds nothing any more is removed with its frame, and a layer that is new gets a frame. After each full snapshot of rrweb's, the plugin adds the frames again and the guest hands over every layer (rule 48).
 58. Where the plugin cannot find Flutter's scene element or the element of an HTML view, as with a version of Flutter that changed them, the whole subtree is layer 0, in one frame: the HTML is then shown over everything Flutter drew. That is reported to `errorHandler` once.
 
+### How Flutter's own elements are kept out
+
+59. The SDK keeps Flutter's own elements out of rrweb's recording (rule 10) in two ways. From the moment the Flutter engine starts, it puts the mark that rrweb blocks by default, the class `rr-block`, on each of them, and on each that Flutter adds later. And the SDK's script gives one CSS selector that names them all, for rrweb's `blockSelector` option.
+60. When Dart starts rrweb, the SDK gives rrweb that selector itself.
+61. A page that starts rrweb itself gives it in the `blockSelector` of its `record` call, beside the plugin, joined with a selector of its own where it has one. The marks of rule 59 cover a page that kept rrweb's default `blockClass` without it. The selector also covers a page that changed that name.
+62. The plugin checks what rrweb recorded, and not the page's options, which it cannot read. In each of rrweb's full snapshots that passes (rule 45), every one of Flutter's own elements has to be recorded as rrweb records a blocked element: with its size and nothing inside. Where one is not, the guest does not join, or leaves. That is reported to `errorHandler` once, and one warning in the log names the option of rule 61.
+63. The SDK cannot keep Flutter's own elements out of the recording of a page that changed rrweb's `blockClass` and does not give the selector. With the plugin, rule 62 tells the page. A page that records with rrweb and neither lists the plugin nor gives the selector is told by nothing: the SDK cannot see its rrweb. So rule 11 holds for every page that kept rrweb's defaults or gives the selector.
+
+### What a backend is told
+
+64. The [recording's metadata](/api/uploader#recording-metadata) gains one entry, `eventFormat`, that every uploader of rrmobile always sends: `wireframe` for events in the wireframe format, and `rrweb` for rrweb's events. The Flutter uploader sends `rrweb` on the web (rule 34) and `wireframe` on every other platform.
+65. A backend reads it before any event, and runs the converter only on a `wireframe` recording. A recording whose metadata has no `eventFormat` comes from an uploader older than this rule, and is in the wireframe format.
+
 ## Format and API
 
 - The wireframe format is not changed. In a host recording on the web it does not leave the browser.
 - [Flutter](/platforms/flutter#android-and-ios): `RRMobileUploader.start` and `attach` on the web, and the option that names the scripts, when this is built.
-- [Uploader](/api/uploader): on Flutter's web the events it sends are rrweb's.
+- [Uploader](/api/uploader): on Flutter's web the events it sends are rrweb's. The recording's metadata gains `eventFormat` (rule 64). The Android, iOS and React Native uploaders send it too, each when this is built: it is a change to every uploader, and to the uploader's page.
 - [rrweb parity](/api/rrweb-parity#in-the-flutter-sdk): on the web every option that reaches rrweb is rrweb's own.
 - The converter is used as it is published: its document goes into a frame of the page's recording (rule 47), one for each layer (rule 56).
-- The plugin is new public API for a page's JavaScript. Its name in code, and how a page that bundles its JavaScript gets it, such as a package on npm, are not decided.
+- The plugin, and the selector that comes with it (rule 59), are new public API for a page's JavaScript. Their names in code, and how a page that bundles its JavaScript gets them, such as a package on npm, are not decided.
 
 ## Errors and edge cases
 
 - A script that cannot be loaded, because the network failed, its integrity hash does not match or the page's content security policy forbids it: reported to `errorHandler`, and the Flutter view does not join.
 - `attach` on a page whose rrweb does not list the plugin, or that runs no rrweb: nothing is added, and one warning is written to the log (rule 23).
+- A page that lists the plugin, changed rrweb's `blockClass` and does not give the selector: the guest does not join, and the log names the option (rule 62). Its rrweb still records what Flutter's own elements hold until the page gives the selector (rule 63).
+- Flutter adds a canvas or another element of its own later: the SDK marks it as it comes (rule 59), and the selector names it from the start.
 - The page lists the plugin and the Flutter app never attaches: the plugin adds nothing and changes no event.
 - A reading or a conversion that fails is reported and tried again with the next frame. After five failures in a row the guest leaves, and the Flutter view shows nothing in the recording. Rule 11 still holds.
 - A change the guest hands over that does not fit what was converted before: the guest hands over its whole subtree again.
@@ -158,7 +173,10 @@ Each check maps to a conformance scenario.
 - [ ] Given any recording with the plugin, no event of the stream has the plugin's own name, and every event of the Flutter screen has a timestamp that is not before the event ahead of it.
 - [ ] Given rrweb takes a full snapshot, the stream holds the Flutter screen again after it, with node IDs the recording has not used before, and a player shows no old screen under the new one.
 - [ ] Given a Flutter list that is scrolled and a full snapshot of rrweb's, a player shows the list at the same position after the snapshot as before it.
-- [ ] Given a page that started rrweb in JavaScript and a Flutter app that has not attached, a text typed into a Flutter field is in no event.
+- [ ] Given a page that started rrweb in JavaScript with its default options and a Flutter app that has not attached, a text typed into a Flutter field is in no event.
+- [ ] Given a page that started rrweb with another `blockClass`, the plugin and the SDK's selector in `blockSelector`, a text typed into a Flutter field is in no event, and the Flutter screen joins.
+- [ ] Given a page that started rrweb with another `blockClass`, the plugin and no selector, the Flutter screen does not join, `errorHandler` was called once, and the log names `blockSelector`.
+- [ ] Given `RRMobileUploader.start` on the web, the first `recording-meta` event holds `eventFormat` with the value `rrweb`; on another platform it holds `wireframe`.
 - [ ] Given a password typed into a Flutter text field, no event holds it.
 - [ ] Given accessibility turned on in the Flutter app, no event holds a text of the screen other than as the guest recorded it, masked.
 - [ ] Given `RRBlock` around a widget, the stream holds an empty box at its place.

@@ -33,16 +33,19 @@ RRMobileUploader.start(
 A page that already runs rrweb keeps its own recording and its own way of sending. It adds rrmobile's plugin to its own rrweb call, and the Flutter app joins:
 
 ```js
-// The page's own JavaScript. The plugin's name in code is not final.
+// The page's own JavaScript. The names in code are not final.
 record({
   emit: (event) => send(event),
   plugins: [rrmobileFlutter()],
+  blockSelector: rrmobileFlutter.blockSelector,
 });
 ```
 
 ```dart
 RRMobile.attach();
 ```
+
+The `blockSelector` line keeps Flutter's hidden elements out of the page's recording. A page that has a selector of its own joins the two with a comma.
 
 The plugin is how the Flutter screens get into rrweb's recording. It changes none of rrweb's own events, and does nothing until the Flutter app attaches.
 
@@ -62,6 +65,8 @@ Texts and typed values of a Flutter screen are masked in Dart, before the conver
 
 Flutter keeps a hidden input in the page for typing, and, when accessibility is on, a copy of the screen's texts. The SDK keeps both out of rrweb's recording, from the moment the app starts, whether it records or not. Flutter's canvas is kept out too, so no picture of it is recorded even where the page turned that on in rrweb.
 
+The SDK does that with the mark rrweb blocks by default, so a page that kept rrweb's defaults has nothing to do. A page that changed rrweb's `blockClass` has to pass the SDK's selector in `blockSelector`, as the setup above shows. Without it, the page's rrweb records Flutter's hidden input with what the user types. The plugin warns about it in the log, and the Flutter app does not join until it is set. A page that runs rrweb with another `blockClass` and without the plugin gets no warning.
+
 HTML inside a Flutter screen is recorded by rrweb, by rrweb's own options. `RRBlock`, `RRIgnore` and `RRMask` around it in Dart reach it; `RRUnmask` does not.
 
 When Dart starts rrweb, the inputs of the page's own HTML are masked unless the app turns that off.
@@ -73,4 +78,5 @@ When Dart starts rrweb, the inputs of the page's own HTML are masked unless the 
 - A page that started rrweb itself sends its recording itself, and can only be joined when its rrweb call lists rrmobile's plugin.
 - `RRMobile.record` with a Dart `emit` still makes a recording in Dart, in rrmobile's own format, and not an rrweb recording.
 - Showing what Flutter draws over HTML at the right place follows how Flutter builds its page. With a version of Flutter that builds it another way, the HTML is shown over everything Flutter drew until the SDK follows it.
+- A backend that receives recordings from the Flutter uploader gets rrweb's events from the web and rrmobile's own format from the other platforms. The recording's metadata says which, in `eventFormat`.
 - macOS, Windows and Linux are not changed.
