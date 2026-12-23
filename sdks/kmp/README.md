@@ -120,6 +120,7 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
   - a shape that is no rounded rectangle is a rectangle, as on Android;
   - not checked in a running app: spans, inline content, the input kinds, `rrImageUrl` with an image library, a `RangeSlider`, and the still frame of a progress indicator on iOS and the web. The desktop tests cover them.
 - **Not checked in the uploader:** a backend reached over TLS or through a proxy, a network that goes away and comes back while the app runs, and a packaged app.
+- **Decided and not built yet:** a wrapper composable for web views, as Flutter's `RRWebView`; a composable that names a screen and an artifact that names screens from Navigation Compose; a Coil module; and an `eventProcessor` for rrweb's events in `WebOptions`. [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md) lists them.
 - **Not checked at all:** an app whose Compose is newer than 1.13.0 ([open question 11](../../specs/open-questions.md)); the catalog's rows compared with what the Android SDK records of them; a real device.
 
 ## Build and test

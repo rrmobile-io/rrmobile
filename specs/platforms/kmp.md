@@ -477,14 +477,17 @@ The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rr
 8. While the SDK is built in this repo, it uses the native SDKs and the converter from their sources: Gradle includes `sdks/android` as a build, the example app's Xcode project adds the Swift package from the repo's root, and the web build takes the converter from `sdks/converter`, packed as it would be published. The example app uses the SDK by local path.
 9. The reader in `compose` learns of a recording that `recorder` started through the composable around the app's content ([How a screen is read](#how-a-screen-is-read), rule 5). Nothing registers itself when the app starts.
 
+## Decided, not built yet
+
+The owner chose these on 2026-12-23. Each gets its rules in a feature spec before it is built.
+
+- **A wrapper for web views.** A composable around a web view composable of any library, as the Flutter SDK's `RRWebView`: the SDK finds the native web view inside it and records its pages, on Android and iOS. `RRMobile.recordWebView` stays.
+- **Screen names.** A composable in the artifact `compose` that names the screen while it is shown, for any navigation library, and a separate artifact for Navigation Compose that names each screen from its route, as the React Native SDK names them from React Navigation. `RRMobile.setScreenName` stays.
+- **A Coil module.** A separate artifact that reads an image's address from Coil by itself on iOS, the desktop and the web. `Modifier.rrImageUrl` stays, and wins where both give an address.
+- **Changing events on the web.** `WebOptions` gains an `eventProcessor` that takes and returns rrweb's event, typed, for `RRMobile.record` and `RRMobileUploader.start`. A Kotlin plugin's `eventProcessor` stays uncalled on the web.
+
 ## To be decided
 
-- What the reader does in an app with a newer Compose than the SDK was built with, and whether the published library links on iOS and the web ([open question 11](/open-questions#kotlin-multiplatform)).
-- The lowest Kotlin and Compose Multiplatform a release supports ([open question 12](/open-questions#kotlin-multiplatform)).
-- Whether a dependency on rrweb that the page provides, a peer dependency, can be declared for the web target, or whether a range is all Kotlin's Gradle plugin offers there.
+- What the reader does in an app with a newer Compose than the SDK was built with, and whether the published library links on iOS and the web ([open question 11](/open-questions#kotlin-multiplatform)). It is measured before the first release.
+- The lowest Kotlin and Compose Multiplatform a release supports ([open question 12](/open-questions#kotlin-multiplatform)). It is measured before the first release.
 - What one reading and its conversion cost on the web, which has one thread, and what handing a reading's changes to the iOS SDK costs on a device. Neither is measured yet.
-- `takeFullSnapshot` in a recording that rrweb's browser client started, which has no such call.
-- A web view inside a Compose screen on iOS that is recorded without a call of `recordWebView`, as the Flutter SDK records one.
-- A helper that names screens from Navigation Compose, as the React Native SDK names them from React Navigation.
-- A module that reads an image's address from Coil by itself.
-- A second window on the desktop that is no dialog of the first.
