@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart' as iaw;
 import 'package:webview_flutter/webview_flutter.dart' as wv;
 
+import '../../../sdk/markers.dart';
 import '../../../theme/palette.dart';
 import '../../demo_link.dart';
 import '../../row.dart';
@@ -19,7 +20,7 @@ import '../../row.dart';
 const String website = 'https://www.rrmobile.io';
 
 /// The origin the bundled page is given, so its links and frame have a base.
-const String pageOrigin = 'https://appassets.rrmobile.local/';
+const String pageOrigin = 'https://appassets.rrmobile.local';
 
 /// The two web view packages the app has, on purpose: the recorder must find a web view
 /// whichever package made it.
@@ -152,7 +153,7 @@ class _PackageWebViewState extends State<PackageWebView> {
       unawaited(
         _guard(
           () => html != null
-              ? controller.loadHtmlString(html, baseUrl: pageOrigin)
+              ? controller.loadHtmlString(html, baseUrl: '$pageOrigin/')
               : controller.loadRequest(Uri.parse(widget.source.url!)),
         ),
       );
@@ -176,10 +177,18 @@ class _PackageWebViewState extends State<PackageWebView> {
     if (_problem != null) {
       return PlatformNote(_problem!);
     }
-    final view = switch (widget.package) {
-      WebPackage.webviewFlutter => wv.WebViewWidget(controller: _controller!),
-      WebPackage.inAppWebView => _inAppWebView(),
-    };
+    // The pages are recorded from inside, on Android and iOS: the marker names the origins.
+    final view = RRWebView(
+      options: WebViewOptions(
+        allowedOrigins: <String>[
+          widget.source.html == null ? website : pageOrigin,
+        ],
+      ),
+      child: switch (widget.package) {
+        WebPackage.webviewFlutter => wv.WebViewWidget(controller: _controller!),
+        WebPackage.inAppWebView => _inAppWebView(),
+      },
+    );
     final framed = DecoratedBox(
       decoration: BoxDecoration(
         border: Border.all(color: palette.outlineVariant),
@@ -207,7 +216,7 @@ class _PackageWebViewState extends State<PackageWebView> {
           ? null
           : iaw.InAppWebViewInitialData(
               data: html,
-              baseUrl: iaw.WebUri(pageOrigin),
+              baseUrl: iaw.WebUri('$pageOrigin/'),
             ),
       initialUrlRequest: html == null
           ? iaw.URLRequest(url: iaw.WebUri(widget.source.url!))
