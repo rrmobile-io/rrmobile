@@ -188,6 +188,8 @@ internal object WebViewRegistry {
     fun afterRead(recorder: Recorder, found: Map<WebView, Boolean>) {
         if (this.recorder !== recorder) return
         for ((view, entry) in entries.entries.toList()) {
+            // A guest has not said yet which wireframe the web view is (feature spec 012, rule 53).
+            if (view !in found && entry.blocked == null && Guests.holds(view)) continue
             val blocked = found[view] ?: entry.blocked ?: false
             if (blocked && entry.blocked != true && entry.shown) {
                 recorder.webLeft(view)

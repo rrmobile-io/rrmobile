@@ -64,6 +64,8 @@ internal object Guests {
         guest.natives = emptyList()
         for (web in guest.webs.values) drop(web)
         guest.webs.clear()
+        for (prepared in guest.prepared.values) prepared.handle.stop()
+        guest.prepared.clear()
         joined.remove(guest)
         recorder?.guestLeft(guest)
     }
@@ -96,6 +98,41 @@ internal object Guests {
         var reported = false
     }
 
+    /**
+     * A web view the guest had recorded before it named it (feature spec 012, rule 52): no
+     * wireframe of the guest's stands for it yet.
+     */
+    class Prepared(val options: WebViewOptions, val handle: WebViewHandle) {
+        /** When a reading first saw it unnamed while the guest's subtree was here, or 0. */
+        var since = 0L
+    }
+
+    /** Main thread. */
+    fun prepareWebView(guest: Guest, view: View, options: WebViewOptions): Boolean {
+        if (guest.left) return false
+        val web = firstWebView(view) ?: return false
+        // Named already: its pages are recorded.
+        if (webIds.containsKey(web)) return true
+        if (guest.prepared[web]?.let { same(it.options, options) } == true) return true
+        guest.prepared[web] = Prepared(options, WebViewRegistry.record(web, options))
+        return true
+    }
+
+    /** Main thread. */
+    fun forgetWebView(guest: Guest, view: View) {
+        val web = firstWebView(view) ?: return
+        guest.prepared.remove(web)?.handle?.stop()
+    }
+
+    /**
+     * Main thread. True for a web view a guest prepared and has not named: what its page sends
+     * waits, since the wireframe it belongs to is not known (rule 53).
+     */
+    fun holds(view: WebView): Boolean {
+        for (guest in joined) if (guest.prepared.containsKey(view)) return true
+        return false
+    }
+
     /** The wireframe of the guest's that stands for a recorded web view. Main thread. */
     private val webIds = WeakHashMap<WebView, Long>()
 
@@ -119,7 +156,7 @@ internal object Guests {
             }
         }
         val now = SystemClock.uptimeMillis()
-        for ((id, view) in named) if (id !in guest.webs) guest.webs[id] = Web(view, now).also { find(it) }
+        for ((id, view) in named) if (id !in guest.webs) guest.webs[id] = Web(view, now).also { find(guest, it) }
         recorder?.guestsChanged()
     }
 
@@ -129,10 +166,22 @@ internal object Guests {
      * while the guest's own view is hidden.
      */
     fun readWebs(guest: Guest, hidden: Boolean, found: MutableMap<WebView, Boolean>) {
-        if (guest.webs.isEmpty()) return
+        if (guest.webs.isEmpty() && guest.prepared.isEmpty()) return
         val now = SystemClock.uptimeMillis()
+        for ((view, prepared) in guest.prepared) {
+            // A prepared web view the guest does not name within two seconds of its subtree is one
+            // it does not record, such as one inside a block marker: its pages are not recorded.
+            if (hidden) {
+                found[view] = true
+            } else if (!guest.hasTree) {
+                prepared.since = 0L
+            } else {
+                if (prepared.since == 0L) prepared.since = now
+                if (now - prepared.since >= WEB_WAIT_MS) found[view] = true
+            }
+        }
         for (web in guest.webs.values) {
-            if (web.handle == null) find(web)
+            if (web.handle == null) find(guest, web)
             val view = web.view?.get()
             if (view != null) {
                 found[view] = hidden
@@ -144,12 +193,14 @@ internal object Guests {
     }
 
     /** The first web view inside the native view, and the recording of its pages. */
-    private fun find(web: Web) {
+    private fun find(guest: Guest, web: Web) {
         val options = web.native.web ?: return
         val view = firstWebView(web.native.view) ?: return
         web.view = WeakReference(view)
         webIds[view] = web.native.id
-        web.handle = WebViewRegistry.record(view, options)
+        // One the guest prepared with the same options is recorded already, and stays so (rule 52).
+        val prepared = guest.prepared.remove(view)
+        web.handle = if (prepared != null && same(prepared.options, options)) prepared.handle else WebViewRegistry.record(view, options)
     }
 
     /** Stops recording the pages of [web]. The page's last event still carries the guest's ID. */

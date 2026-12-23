@@ -64,6 +64,9 @@ class Guest internal constructor(
     /** The web views among [natives] whose pages are recorded, by the ID of their wireframe. Main thread. */
     internal val webs = HashMap<Long, Guests.Web>()
 
+    /** The web views the guest prepared, which it has not named among [natives] yet. Main thread. */
+    internal val prepared = java.util.WeakHashMap<android.webkit.WebView, Guests.Prepared>()
+
     /** The options that are data of the active recording, or null when none is active. Main thread. */
     val recording: Map<String, Any?>? get() = Guests.options()
 
@@ -97,6 +100,17 @@ class Guest internal constructor(
      * guest's wireframe with [GuestNativeView.id] (rule 33).
      */
     fun setNativeViews(views: List<GuestNativeView>) = Guests.setNativeViews(this, views)
+
+    /**
+     * Main thread. Has the pages of the first web view inside [view] recorded from now on, with or
+     * without a recording, before the guest names the view in [setNativeViews]: a page that
+     * starts to load after this call is recorded from its start (rule 52). Its events wait for
+     * the guest to name the view. False when [view] holds no web view yet.
+     */
+    fun prepareWebView(view: View, options: WebViewOptions): Boolean = Guests.prepareWebView(this, view, options)
+
+    /** Main thread. The guest no longer shows the web view inside [view], which it prepared and has not named. */
+    fun forgetWebView(view: View) = Guests.forgetWebView(this, view)
 
     /** Any thread. What a record plugin that runs in the guest observed (rule 26). */
     fun plugin(name: String, payload: Any?) {
