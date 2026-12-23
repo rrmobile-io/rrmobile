@@ -651,4 +651,38 @@ final class GuestTests: XCTestCase {
         guest.leave()
         XCTAssertFalse(WebViewRegistry.shared.isRecorded(webView))
     }
+
+    func testAWebViewTheGuestPreparesStaysRecordedWhenItIsNamed() throws {
+        let views = stage()
+        let holder = UIView(frame: CGRect(x: 0, y: 0, width: 120, height: 80))
+        views.stage.addSubview(holder)
+        let guest = joined(views.stage)
+        let options = WebViewOptions(allowedOrigins: ["https://shop.example.com"])
+        // No web view inside yet: the guest asks again.
+        XCTAssertFalse(guest.prepareWebView(in: holder, options: options))
+        let webView = WKWebView(frame: holder.bounds)
+        holder.addSubview(webView)
+        // Recorded before the guest names it, with no wireframe yet: what its page sends waits (rule 52).
+        XCTAssertTrue(guest.prepareWebView(in: holder, options: options))
+        XCTAssertTrue(WebViewRegistry.shared.isRecorded(webView))
+        XCTAssertNil(Guests.shared.webId(webView))
+        XCTAssertTrue(Guests.shared.holds(webView))
+        // Named with the same options: the same recording of its pages goes on, now with the guest's ID.
+        guest.setNativeViews([GuestNativeView(id: base + 7, view: holder, web: options)])
+        XCTAssertTrue(WebViewRegistry.shared.isRecorded(webView))
+        XCTAssertEqual(Guests.shared.webId(webView), base + 7)
+        XCTAssertFalse(Guests.shared.holds(webView))
+        XCTAssertTrue(guest.prepareWebView(in: holder, options: options))
+        XCTAssertFalse(Guests.shared.holds(webView))
+        guest.setNativeViews([])
+        XCTAssertFalse(WebViewRegistry.shared.isRecorded(webView))
+        // Prepared and then forgotten, or left with: no longer recorded.
+        XCTAssertTrue(guest.prepareWebView(in: holder, options: options))
+        guest.forgetWebView(in: holder)
+        XCTAssertFalse(WebViewRegistry.shared.isRecorded(webView))
+        XCTAssertFalse(Guests.shared.holds(webView))
+        XCTAssertTrue(guest.prepareWebView(in: holder, options: options))
+        guest.leave()
+        XCTAssertFalse(WebViewRegistry.shared.isRecorded(webView))
+    }
 }

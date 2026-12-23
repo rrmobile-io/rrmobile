@@ -279,6 +279,8 @@ final class WebViewRegistry {
         guard self.recording === recording else { return }
         for entry in entries {
             guard let webView = entry.webView else { continue }
+            // A guest has not said yet which wireframe the web view is (feature spec 012, rule 53).
+            if found[ObjectIdentifier(webView)] == nil, entry.blocked == nil, Guests.shared.holds(webView) { continue }
             let blocked = found[ObjectIdentifier(webView)] ?? entry.blocked ?? false
             if blocked, entry.blocked != true { left(recording, entry) }
             entry.blocked = blocked

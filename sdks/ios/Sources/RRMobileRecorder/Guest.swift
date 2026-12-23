@@ -40,6 +40,8 @@ public final class Guest: @unchecked Sendable {
     var natives: [GuestNativeView] = []
     /// The web views among `natives` whose pages are recorded, by the ID of their wireframe.
     var webs: [Int: Guests.Web] = [:]
+    /// The web views the guest prepared, which it has not named among `natives` yet.
+    var prepared: [ObjectIdentifier: Guests.Prepared] = [:]
 
     init(idBase: Int, listener: GuestListener) {
         self.idBase = idBase
@@ -66,6 +68,17 @@ public final class Guest: @unchecked Sendable {
     /// before. The host reads each by its own rules and puts what it finds inside the guest's wireframe
     /// with `GuestNativeView.id` (feature spec 012, rule 33).
     public func setNativeViews(_ views: [GuestNativeView]) { Guests.shared.setNativeViews(views, of: self) }
+
+    /// Main thread. Has the pages of the first web view inside `view` recorded from now on, with or
+    /// without a recording, before the guest names the view in `setNativeViews`: a page that starts to
+    /// load after this call is recorded from its start (feature spec 012, rule 52). Its events wait for
+    /// the guest to name the view. False when `view` holds no web view yet.
+    public func prepareWebView(in view: UIView, options: WebViewOptions) -> Bool {
+        Guests.shared.prepareWebView(in: view, options: options, of: self)
+    }
+
+    /// Main thread. The guest no longer shows the web view inside `view`, which it prepared and has not named.
+    public func forgetWebView(in view: UIView) { Guests.shared.forgetWebView(in: view, of: self) }
 
     /// Any thread. What a record plugin that runs in the guest observed (rule 26).
     public func plugin(_ name: String, payload: JSONValue) { Guests.shared.plugin(name, payload) }
