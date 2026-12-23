@@ -295,6 +295,7 @@ Where a mouse went while none of its buttons was down. Only an SDK on a platform
 2. The positions are taken and collected as a touch move's are, by `sampling.touchMove` and `sampling.touchMoveCallback`. With `sampling.touchMove: false` no mouse move is emitted.
 3. While a button is down, the positions of the mouse are a touch move and not a mouse move.
 4. A position is recorded only where something is recorded under the mouse.
+5. The mouse move is part of format version 1. A converter that does not know it passes it on unchanged.
 
 ## Scroll
 
