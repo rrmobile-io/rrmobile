@@ -25,7 +25,7 @@ It is the same question that Android and iOS raised, where the project owner cho
 4. A page that started rrweb itself is joined with `RRMobile.attach()`, and sends its recording itself.
 5. HTML inside a Flutter screen is recorded by rrweb, as the HTML it is. The owner chose this over a placeholder.
 6. Flutter's own elements that hold typed text, the screen's texts or the canvas are kept out of rrweb's recording, from the moment the app starts.
-7. The two scripts, rrweb and the converter, come from the first of three places that has them: the options, where an app names a version by its address and integrity hash; the page, where the app added them itself; and the package, which ships a pinned copy of each. The owner chose the copy in the package, asked that an app can change the version of each from the options, and that an app that adds the scripts itself works too. The order of the three is the drafter's reading of that answer.
+7. The two scripts, rrweb and the converter, come from the first of three places that has them: the options, where an app names a version by its address and integrity hash; the page, where the app added them itself; and the package, which ships a pinned copy of each. The owner chose the copy in the package, asked that an app can change the version of each from the options, and that an app that adds the scripts itself works too. The owner confirmed the order of the three.
 8. The Flutter SDK uses the published converter on the web. It calls it and copies nothing from it.
 9. `RRMobile.record` with a Dart `emit` stays a recording made wholly in Dart, in the wireframe format, on the web as elsewhere. This is the drafter's call, for one meaning of `record` on every platform.
 10. macOS, Windows and Linux are not changed.
