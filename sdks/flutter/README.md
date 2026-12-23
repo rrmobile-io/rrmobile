@@ -65,6 +65,12 @@ fvm flutter test
 
 The uploader's tests also run in a browser: `fvm flutter test --platform chrome`.
 
+The recorder has a script for the web, `rrmobile_recorder/assets/rrmobile_flutter.js`: the rrweb record plugin through which a Flutter screen enters rrweb's recording. It is plain JavaScript with no build step, and its tests run in Node 24 or later, from the repo root, against the converter's source:
+
+```sh
+node --test sdks/flutter/rrmobile_recorder/test/script/plugin.test.mjs
+```
+
 Each package commits its `pubspec.lock`, which holds only the versions of what its tests need: neither package depends on anything but Flutter. CI gets them with `flutter pub get --enforce-lockfile`, so a version changes only when the lock file does.
 
 The example app, [`apps/flutter`](../../apps/flutter/README.md), uses both packages by local path and sends its recordings to the [collector service](../../apps/collector-service/README.md).

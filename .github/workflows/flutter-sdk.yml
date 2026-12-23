@@ -1,6 +1,7 @@
 # Checks the two packages of the Flutter SDK: the analyzer and the tests of each, and the
-# uploader's tests once more in a browser, where it uses another network. A change to nothing but
-# Markdown files in the SDK is skipped.
+# uploader's tests once more in a browser, where it uses another network, and the tests of the
+# recorder's script for the web, which use the converter. A change to nothing but Markdown files in
+# the SDK is skipped.
 name: flutter-sdk
 
 on:
@@ -8,12 +9,14 @@ on:
     paths:
       - 'sdks/flutter/**'
       - '!sdks/flutter/**/*.md'
+      - 'sdks/converter/src/**'
       - '.github/workflows/flutter-sdk.yml'
   push:
     branches: [main]
     paths:
       - 'sdks/flutter/**'
       - '!sdks/flutter/**/*.md'
+      - 'sdks/converter/src/**'
       - '.github/workflows/flutter-sdk.yml'
 
 permissions:
@@ -49,6 +52,13 @@ jobs:
           flutter pub get --enforce-lockfile
           flutter analyze
           flutter test
+      # The recorder's script for the web is plain JavaScript. Its tests run in Node, against the
+      # converter's source, which Node 24 reads as it is.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: The recorder's script for the web
+        run: node --test sdks/flutter/rrmobile_recorder/test/script/plugin.test.mjs
       - name: The uploader
         working-directory: sdks/flutter/rrmobile_uploader
         run: |

@@ -1,0 +1,347 @@
+// Tests of the package's script for the web, assets/rrmobile_flutter.js, against the converter
+// and a stand-in for rrweb that calls a record plugin the way rrweb 2 does
+// (specs/feature-specs/016-flutter-on-the-web.md). Run from the repo root:
+//   node --test sdks/flutter/rrmobile_recorder/test/script/
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+import * as converter from '../../../../converter/src/index.ts'
+
+const source = readFileSync(fileURLToPath(new URL('../../assets/rrmobile_flutter.js', import.meta.url)), 'utf8')
+const NAME = 'rrmobile/flutter@1'
+const OWN_IDS = 2 ** 41
+
+/** Loads a copy of the script of its own, with timers the test runs by hand. */
+function load(extra = {}) {
+  const timers = []
+  const page = { setTimeout: (run) => timers.push(run), ...extra }
+  new Function('globalThis', source)(page)
+  const flush = () => {
+    while (timers.length) timers.shift()()
+  }
+  return { rrmobileFlutter: page.rrmobileFlutter, flush, page }
+}
+
+const element = (id, tagName, attributes = {}, childNodes = []) => ({ type: 2, id, tagName, attributes, childNodes })
+const blocked = { class: 'rr-block', rr_width: '10px', rr_height: '10px' }
+
+/** A page as rrweb records it: the view's real frame, and Flutter's view with two HTML views in its scene. */
+function pageTree({ own = blocked, slots = [0, 1] } = {}) {
+  const clips = slots.map((slot, at) =>
+    element(70 + at, 'flt-clip', {}, [
+      element(80 + at, 'flt-platform-view-slot', {}, [element(90 + at, 'slot', { name: `flt-pv-slot-${slot}` })]),
+    ]),
+  )
+  return {
+    type: 0,
+    id: 1,
+    childNodes: [
+      element(2, 'html', {}, [
+        element(3, 'body', {}, [
+          element(44, 'iframe', { 'data-rrmobile-view': 'v' }),
+          element(45, 'flutter-view', {}, [
+            element(46, 'flt-glass-pane', {}, [
+              element(50, 'flt-scene-host', {}, [
+                element(51, 'flt-scene', {}, [
+                  element(60, 'flt-canvas-container', blocked),
+                  ...clips,
+                  element(61, 'flt-canvas-container', blocked),
+                ]),
+              ]),
+            ]),
+            element(47, 'flt-text-editing-host', own),
+            element(48, 'flt-semantics-host', blocked),
+          ]),
+        ]),
+      ]),
+    ],
+  }
+}
+
+/** Calls a record plugin as rrweb's `record` does: every event passes `eventProcessor` before `emit`. */
+function rrweb(plugin) {
+  const out = []
+  let clock = 1000
+  const emit = (event) => out.push(plugin.eventProcessor({ ...event, timestamp: ++clock }))
+  // rrweb makes a callback for each document it observes.
+  const callback = () => (payload) => emit({ type: 6, data: { plugin: plugin.name, payload } })
+  const stops = []
+  return {
+    out,
+    emit,
+    snapshot: (tree = pageTree()) => {
+      emit({ type: 4, data: { href: 'http://localhost/', width: 800, height: 600 } })
+      emit({ type: 2, data: { node: tree, initialOffset: { left: 0, top: 0 } } })
+    },
+    // rrweb takes its first full snapshot, and then observes the page.
+    start(tree) {
+      this.snapshot(tree)
+      stops.push(plugin.observer(callback(), {}, {}))
+    },
+    observeFrame: () => stops.push(plugin.observer(callback(), {}, {})),
+    stop: () => stops.splice(0).forEach((stop) => stop()),
+  }
+}
+
+function setUp({ tree, extra } = {}) {
+  const { rrmobileFlutter, flush, page } = load(extra)
+  const plugin = rrmobileFlutter()
+  const guest = rrmobileFlutter.guest
+  const calls = []
+  guest.useConverter(converter)
+  guest.connect({
+    started: () => calls.push(['started']),
+    stopped: () => calls.push(['stopped']),
+    wanted: (key, layers) => calls.push(['wanted', key, layers === null ? null : JSON.parse(layers)]),
+    unblocked: (tags) => calls.push(['unblocked', JSON.parse(tags)]),
+    failed: (message) => calls.push(['failed', message]),
+  })
+  guest.addView('v', null)
+  const recording = rrweb(plugin)
+  recording.start(tree)
+  flush()
+  return { rrmobileFlutter, plugin, guest, calls, recording, flush, page }
+}
+
+const meta = { href: 'Home', width: 412, height: 700, rrmobile: { version: 1, platform: 'flutter', toolkit: 'flutter', sdk: '0.1.0' } }
+const text = (id, value, y = 0) => ({ id, type: 'text', x: 0, y, width: 100, height: 20, text: value, style: { color: '#000000', fontSize: 14 } })
+const screen = (children) => JSON.stringify({ meta, node: { id: 1, type: 'root', x: 0, y: 0, width: 412, height: 700, children } })
+
+const ids = (node, into = []) => {
+  into.push(node.id)
+  for (const child of node.childNodes || []) ids(child, into)
+  return into
+}
+const attaches = (out, parent) => out.filter((e) => e.type === 3 && e.data.isAttachIframe && e.data.adds[0].parentId === parent)
+const texts = (node, into = []) => {
+  if (node.type === 3 && !node.isStyle) into.push(node.textContent)
+  for (const child of node.childNodes || []) texts(child, into)
+  return into
+}
+
+test('the plugin has rrweb\'s shape, and returns an event of rrweb\'s as it is', () => {
+  const { rrmobileFlutter } = load()
+  const plugin = rrmobileFlutter()
+  assert.equal(plugin.name, NAME)
+  assert.equal(typeof plugin.observer, 'function')
+  const event = { type: 3, data: { source: 1, positions: [] }, timestamp: 5 }
+  assert.equal(plugin.eventProcessor(event), event)
+  assert.match(rrmobileFlutter.blockSelector, /flt-text-editing-host/)
+})
+
+test('a whole hand-over enters as the document of the view\'s frame, with no event of the plugin\'s name', () => {
+  const { guest, calls, recording } = setUp()
+  assert.deepEqual(calls, [['started'], ['wanted', 'v', null]])
+  assert.equal(guest.tree('v', 0, screen([text(2, 'Hello')]), null), true)
+  const [attach] = attaches(recording.out, 44)
+  assert.ok(attach, 'the frame got a document')
+  assert.equal(attach.data.source, 0)
+  assert.deepEqual(texts(attach.data.adds[0].node), ['Hello'])
+  assert.ok(ids(attach.data.adds[0].node).every((id) => id > OWN_IDS), 'node IDs are far from rrweb\'s own')
+  assert.ok(recording.out.every((e) => !(e.type === 6 && e.data.plugin === NAME)))
+  const stamps = recording.out.map((e) => e.timestamp)
+  assert.deepEqual(stamps, [...stamps].sort((a, b) => a - b), 'rrweb\'s timestamps, in order')
+  assert.ok(!recording.out.some((e) => e.type === 4 && e.data.href === 'Home'), 'the converter\'s meta event is dropped')
+})
+
+test('each whole hand-over uses node IDs the recording has not used before', () => {
+  const { guest, recording } = setUp()
+  guest.tree('v', 0, screen([text(2, 'One')]), null)
+  guest.tree('v', 0, screen([text(2, 'One')]), null)
+  const [first, second] = attaches(recording.out, 44).map((e) => new Set(ids(e.data.adds[0].node)))
+  assert.ok(first.size > 3)
+  assert.ok([...second].every((id) => !first.has(id)))
+})
+
+test('a change enters as the converter\'s mutation with the layer\'s node IDs', () => {
+  const { guest, recording } = setUp()
+  guest.tree('v', 0, screen([text(2, 'Old')]), null)
+  const [attach] = attaches(recording.out, 44)
+  const had = new Set(ids(attach.data.adds[0].node))
+  const before = recording.out.length
+  guest.change('v', 0, JSON.stringify({ source: 0, removes: [], adds: [], texts: [{ id: 2, value: 'New' }], attributes: [] }))
+  const added = recording.out.slice(before)
+  assert.equal(added.length, 1)
+  assert.equal(added[0].type, 3)
+  assert.equal(added[0].data.source, 0)
+  const touched = [...added[0].data.texts.map((t) => t.id), ...added[0].data.adds.map((a) => a.parentId), ...added[0].data.removes.map((r) => r.parentId)]
+  assert.ok(touched.length > 0)
+  assert.ok(touched.every((id) => had.has(id)), 'the change names nodes of the hand-over')
+  assert.match(JSON.stringify(added[0]), /New/)
+})
+
+test('a scroll position follows a whole hand-over as a scroll event, and a scroll keeps the layer\'s IDs', () => {
+  const { guest, recording } = setUp()
+  const list = { id: 5, type: 'view', x: 0, y: 0, width: 412, height: 600, scrollX: 0, scrollY: 120, contentWidth: 412, contentHeight: 2000, children: [text(6, 'Row')] }
+  guest.tree('v', 0, screen([list]), null)
+  const [attach] = attaches(recording.out, 44)
+  const had = new Set(ids(attach.data.adds[0].node))
+  const scrolls = recording.out.filter((e) => e.type === 3 && e.data.source === 3)
+  assert.equal(scrolls.length, 1)
+  assert.equal(scrolls[0].data.y, 120)
+  assert.ok(had.has(scrolls[0].data.id))
+  assert.ok(recording.out.indexOf(scrolls[0]) > recording.out.indexOf(attach))
+  guest.change('v', 0, JSON.stringify({ source: 3, id: 5, x: 0, y: 300 }))
+  const last = recording.out.at(-1)
+  assert.deepEqual([last.data.source, last.data.id, last.data.y], [3, scrolls[0].data.id, 300])
+})
+
+test('a layer above 0 gets a frame of the recording only, after the element of the HTML view it is over', () => {
+  const { guest, recording } = setUp()
+  guest.tree('v', 0, screen([text(2, 'Under')]), null)
+  const before = recording.out.length
+  assert.equal(guest.hasPlace('flt-pv-slot-0'), true)
+  assert.equal(guest.tree('v', 1, screen([text(3, 'Over')]), 'flt-pv-slot-0'), true)
+  const [frame, attach] = recording.out.slice(before)
+  const add = frame.data.adds[0]
+  assert.deepEqual([add.parentId, add.previousId, add.node.tagName], [51, 70, 'iframe'])
+  assert.ok(add.node.id >= OWN_IDS)
+  assert.match(add.node.attributes.style, /width:412px;height:700px/)
+  assert.equal(attach.data.isAttachIframe, true)
+  assert.equal(attach.data.adds[0].parentId, add.node.id)
+  assert.deepEqual(texts(attach.data.adds[0].node), ['Over'])
+  assert.match(JSON.stringify(attach), /html, body \{ background: transparent !important; \}/)
+  assert.doesNotMatch(JSON.stringify(attaches(recording.out, 44)[0]), /html, body \{ background: transparent/)
+  guest.removeLayer('v', 1)
+  assert.deepEqual(recording.out.at(-1).data.removes, [{ parentId: 51, id: add.node.id }])
+})
+
+test('a layer whose HTML view the plugin cannot find has no place', () => {
+  const { guest, recording } = setUp()
+  const before = recording.out.length
+  assert.equal(guest.hasPlace('flt-pv-slot-9'), false)
+  assert.equal(guest.tree('v', 1, screen([text(3, 'Over')]), 'flt-pv-slot-9'), false)
+  assert.equal(recording.out.length, before)
+})
+
+test('a layer handed over before Flutter made the element of its HTML view is asked for when rrweb records it', () => {
+  const { guest, calls, recording, flush } = setUp({ tree: pageTree({ slots: [] }) })
+  guest.tree('v', 0, screen([text(2, 'Under')]), null)
+  assert.equal(guest.tree('v', 1, screen([text(3, 'Over')]), 'flt-pv-slot-4'), false)
+  calls.length = 0
+  recording.emit({
+    type: 3,
+    data: {
+      source: 0, texts: [], attributes: [], removes: [],
+      adds: [{ parentId: 51, nextId: 61, node: element(170, 'flt-clip', {}, [element(180, 'flt-platform-view-slot', {}, [element(190, 'slot', { name: 'flt-pv-slot-4' })])]) }],
+    },
+  })
+  flush()
+  assert.deepEqual(calls, [['wanted', 'v', [1]]])
+  assert.equal(guest.tree('v', 1, screen([text(3, 'Over')]), 'flt-pv-slot-4'), true)
+  assert.equal(recording.out.find((e) => e.data.adds?.[0]?.node.tagName === 'iframe').data.adds[0].previousId, 170)
+})
+
+test('after a full snapshot of rrweb\'s the guest is asked for every layer, and the frames are added again', () => {
+  const { guest, calls, recording, flush } = setUp()
+  guest.tree('v', 0, screen([text(2, 'Under')]), null)
+  guest.tree('v', 1, screen([text(3, 'Over')]), 'flt-pv-slot-1')
+  calls.length = 0
+  recording.snapshot()
+  flush()
+  assert.deepEqual(calls, [['wanted', 'v', [0, 1]]])
+  const before = recording.out.length
+  guest.tree('v', 0, screen([text(2, 'Under')]), null)
+  guest.tree('v', 1, screen([text(3, 'Over')]), 'flt-pv-slot-1')
+  const added = recording.out.slice(before)
+  assert.equal(added.filter((e) => e.data.isAttachIframe).length, 2)
+  assert.equal(added.filter((e) => e.data.adds[0]?.node.tagName === 'iframe').length, 1)
+  assert.equal(added.find((e) => e.data.adds[0]?.node.tagName === 'iframe').data.adds[0].previousId, 71)
+})
+
+test('when rrweb records the real frame\'s own empty document, the guest is asked for layer 0 again', () => {
+  const { guest, calls, recording, flush } = setUp()
+  guest.tree('v', 0, screen([text(2, 'Hello')]), null)
+  calls.length = 0
+  recording.emit({ type: 3, data: { source: 0, removes: [], texts: [], attributes: [], isAttachIframe: true, adds: [{ parentId: 44, nextId: null, node: { type: 0, id: 200, childNodes: [] } }] } })
+  flush()
+  assert.deepEqual(calls, [['wanted', 'v', [0]]])
+})
+
+test('a hand-over before rrweb records waits, and is asked for when it does', () => {
+  const { rrmobileFlutter, flush } = load()
+  const guest = rrmobileFlutter.guest
+  const calls = []
+  guest.useConverter(converter)
+  guest.connect({ wanted: (key, layers) => calls.push([key, layers && JSON.parse(layers)]) })
+  guest.addView('v', null)
+  assert.equal(guest.isRecording(), false)
+  assert.equal(guest.tree('v', 0, screen([text(2, 'Early')]), null), false)
+  const recording = rrweb(rrmobileFlutter())
+  recording.start()
+  flush()
+  assert.equal(guest.isRecording(), true)
+  assert.deepEqual(calls, [['v', [0]]])
+})
+
+test('Flutter\'s own element recorded unblocked: the guest is told, and nothing is added', () => {
+  const { guest, calls, recording } = setUp({ tree: pageTree({ own: {} }) })
+  assert.deepEqual(calls, [['started'], ['unblocked', ['flt-text-editing-host']]])
+  const before = recording.out.length
+  assert.equal(guest.tree('v', 0, screen([text(2, 'Hello')]), null), false)
+  assert.equal(recording.out.length, before)
+})
+
+test('rrweb observing a frame of the page does not start anew, and the last stop ends the recording', () => {
+  const { guest, calls, recording } = setUp()
+  guest.tree('v', 0, screen([text(2, 'Hello')]), null)
+  calls.length = 0
+  recording.observeFrame()
+  const before = recording.out.length
+  guest.change('v', 0, JSON.stringify({ source: 0, removes: [], adds: [], texts: [{ id: 2, value: 'Still here' }], attributes: [] }))
+  assert.equal(recording.out.length, before + 1)
+  recording.stop()
+  assert.deepEqual(calls, [['stopped']])
+  assert.equal(guest.isRecording(), false)
+})
+
+test('Flutter takes the element of an HTML view out and makes a new one: the layer\'s frame moves', () => {
+  const { guest, calls, recording, flush } = setUp()
+  guest.tree('v', 0, screen([text(2, 'Under')]), null)
+  guest.tree('v', 1, screen([text(3, 'Over')]), 'flt-pv-slot-0')
+  const old = recording.out.find((e) => e.data.adds?.[0]?.node.tagName === 'iframe').data.adds[0].node.id
+  calls.length = 0
+  recording.emit({
+    type: 3,
+    data: {
+      source: 0, texts: [], attributes: [], removes: [{ parentId: 51, id: 70 }],
+      adds: [{ parentId: 51, nextId: 61, node: element(170, 'flt-clip', {}, [element(180, 'flt-platform-view-slot', {}, [element(190, 'slot', { name: 'flt-pv-slot-0' })])]) }],
+    },
+  })
+  flush()
+  assert.deepEqual(calls, [['wanted', 'v', [1]]])
+  const before = recording.out.length
+  guest.tree('v', 1, screen([text(3, 'Over')]), 'flt-pv-slot-0')
+  const [gone, frame] = recording.out.slice(before)
+  assert.deepEqual(gone.data.removes, [{ parentId: 51, id: old }])
+  assert.equal(frame.data.adds[0].previousId, 170)
+  assert.notEqual(frame.data.adds[0].node.id, old)
+})
+
+test('an event beside the screen: rrweb\'s own as it is, and the converter\'s for one in the wireframe format', () => {
+  const { guest, recording } = setUp()
+  guest.tree('v', 0, screen([text(2, 'Hello')]), null)
+  guest.event('v', JSON.stringify({ type: 5, data: { tag: 'checkout', payload: { step: 2 } } }), false)
+  assert.deepEqual(recording.out.at(-1).data, { tag: 'checkout', payload: { step: 2 } })
+  assert.equal(recording.out.at(-1).type, 5)
+  guest.event('v', JSON.stringify({ type: 6, data: { plugin: 'app/cart@1', payload: { items: 3 } } }), false)
+  assert.deepEqual(recording.out.at(-1).data, { plugin: 'app/cart@1', payload: { items: 3 } })
+})
+
+test('start gives rrweb the plugin and the selector of Flutter\'s own elements, and emit gets each event', () => {
+  let given = null
+  const record = (options) => {
+    given = options
+    return () => {}
+  }
+  const { rrmobileFlutter } = load({ rrweb: { record } })
+  const emitted = []
+  rrmobileFlutter.guest.start({ maskAllInputs: true, blockSelector: '.mine' }, (json, isCheckout) => emitted.push([JSON.parse(json), isCheckout]))
+  assert.equal(given.plugins[0], rrmobileFlutter())
+  assert.equal(given.maskAllInputs, true)
+  assert.equal(given.blockSelector, '.mine, ' + rrmobileFlutter.blockSelector)
+  given.emit({ type: 4, data: {}, timestamp: 1 }, true)
+  assert.deepEqual(emitted, [[{ type: 4, data: {}, timestamp: 1 }, true]])
+})

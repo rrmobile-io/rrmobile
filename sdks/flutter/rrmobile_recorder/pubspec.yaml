@@ -28,3 +28,8 @@ flutter:
         pluginClass: RRMobileRecorderPlugin
       ios:
         pluginClass: RRMobileRecorderPlugin
+
+  # The package's script for the web: the rrweb record plugin and the frames of a Flutter view
+  # (specs/feature-specs/016-flutter-on-the-web.md).
+  assets:
+    - assets/rrmobile_flutter.js
