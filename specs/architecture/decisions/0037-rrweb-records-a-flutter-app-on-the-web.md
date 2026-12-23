@@ -20,7 +20,7 @@ It is the same question that Android and iOS raised, where the project owner cho
 ## Decision
 
 1. On the web rrweb owns a recording that has Flutter in it. It makes every event, keeps the clock and calls `emit`. The Flutter recorder is its guest: it reads Flutter's screen in Dart, masks it, compares it with its reading before, and hands over only what changed.
-2. The converter turns what the guest hands over into rrweb events, in the browser. The recording is a plain rrweb recording, and needs no converter afterwards.
+2. The converter turns what the guest hands over into rrweb events, in the browser. The recording is a plain rrweb recording, and needs no converter afterwards. The other way was put to the owner the same day: to carry the wireframe events inside rrweb's recording as custom events and convert them at replay, as the page of a web view is carried in a native recording. It needs only rrweb's public calls and no converter in the page, but a player with no converter would show an empty box where Flutter is. The owner kept the conversion in the browser.
 3. `RRMobileUploader.start` stays the one call for every platform. On the web it starts rrweb, joins, and the Dart uploader sends rrweb's events. The owner chose this over having no uploader on the web.
 4. A page that started rrweb itself is joined with `RRMobile.attach()`, and sends its recording itself.
 5. HTML inside a Flutter screen is recorded by rrweb, as the HTML it is. The owner chose this over a placeholder.
