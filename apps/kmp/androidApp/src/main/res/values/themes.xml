@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only what the window shows before Compose draws. The app's theme is in shared code. -->
+    <style name="Theme.RrmobileKmp" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

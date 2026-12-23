@@ -1,0 +1,65 @@
+# Builds the Kotlin Multiplatform example app for the targets no one builds by hand: the desktop app
+# on Linux and on Windows. The app is one project for Android, iOS, the desktop and the web; on a Mac
+# all four are built and looked at. The Linux job also builds the Android and the web app, so a
+# change that breaks one of them is caught without a Mac. A change to nothing but Markdown files in
+# the app is skipped.
+name: kmp-app
+
+on:
+  pull_request:
+    paths:
+      - 'apps/kmp/**'
+      - '!apps/kmp/**/*.md'
+      - '.github/workflows/kmp-app.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/kmp/**'
+      - '!apps/kmp/**/*.md'
+      - '.github/workflows/kmp-app.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kmp-app-${{ github.ref }}
+  # Cancel superseded runs on a pull request; let every run on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+    working-directory: apps/kmp
+
+jobs:
+  linux:
+    name: Desktop, Android and web builds on Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - run: ./gradlew :desktopApp:assemble
+      - run: ./gradlew :androidApp:assembleDebug
+      - run: ./gradlew :webApp:wasmJsBrowserDevelopmentExecutableDistribution
+
+  windows:
+    name: Desktop build on Windows
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - run: ./gradlew :desktopApp:assemble

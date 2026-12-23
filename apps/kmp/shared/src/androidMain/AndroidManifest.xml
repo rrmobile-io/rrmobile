@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The camera previews of search by photo (SHP-06) and catalog row PLC-06, and the permission dialog of OVL-14. No picture is ever taken. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+</manifest>
