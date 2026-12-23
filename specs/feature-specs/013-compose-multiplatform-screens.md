@@ -13,7 +13,7 @@ Numbers 011 and 012 are the Flutter SDK's, on its own branch.
 
 ## Purpose
 
-Compose Multiplatform draws its own screen on iOS, the desktop and the web, and nothing outside Compose can read it. The Android SDK reads Compose on Android, partly through private fields with the JVM's reflection, which iOS and the web do not have. So the Kotlin Multiplatform SDK has a reader of its own for those three targets ([decision 0033](/architecture/decisions/0033-the-kotlin-multiplatform-sdk)). These rules say what it reads and what it records, and what the SDK does on the desktop, where nothing else records. A prototype read the example app's catalog on the three targets with one reader, on Kotlin 2.5.0 and Compose Multiplatform 1.13.0. No rule here is proven by a build yet, and what the reader does with a Compose it was not built with is [open question 11](/open-questions#kotlin-multiplatform).
+Compose Multiplatform draws its own screen on iOS, the desktop and the web, and nothing outside Compose can read it. The Android SDK reads Compose on Android, partly through private fields with the JVM's reflection, which iOS and the web do not have. So the Kotlin Multiplatform SDK has a reader of its own for those three targets ([decision 0038](/architecture/decisions/0038-the-kotlin-multiplatform-sdk)). These rules say what it reads and what it records, and what the SDK does on the desktop, where nothing else records. A prototype read the example app's catalog on the three targets with one reader, on Kotlin 2.5.0 and Compose Multiplatform 1.13.0. No rule here is proven by a build yet, and what the reader does with a Compose it was not built with is [open question 11](/open-questions#kotlin-multiplatform).
 
 ## Behavior
 

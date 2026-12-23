@@ -1,15 +1,13 @@
 ---
-title: "0033: The Kotlin Multiplatform SDK"
+title: "0038: The Kotlin Multiplatform SDK"
 description: A fifth SDK, sdks/kmp, for Kotlin Multiplatform apps on Android, iOS, the desktop and the web; the Android SDK, the iOS SDK and rrweb own the recording where they exist, a Compose reader of its own reads what they cannot, and record is declared per target.
 status: draft
 date: 2026-12-23
 ---
 
-# 0033: The Kotlin Multiplatform SDK
+# 0038: The Kotlin Multiplatform SDK
 
-This record adds an SDK for Kotlin Multiplatform. It adds an exception to [decision 0002](/architecture/decisions/0002-no-shared-code), beside the one of [decision 0004](/architecture/decisions/0004-react-native-wraps-native): the new SDK depends on the Android and iOS SDKs. It adds a second one: on the web the new SDK depends on the converter, which no SDK imported before.
-
-The records of the Flutter SDK were written earlier the same day on another branch, and take the numbers from 0033. This record gets the next free number when the two branches meet.
+This record adds an SDK for Kotlin Multiplatform. It adds an exception to [decision 0002](/architecture/decisions/0002-no-shared-code), beside those of [decision 0004](/architecture/decisions/0004-react-native-wraps-native) and [decision 0034](/architecture/decisions/0034-the-native-sdks-record-a-flutter-app): the new SDK depends on the Android and iOS SDKs. It adds a second one: on the web the new SDK depends on the converter, which no SDK imported before.
 
 ## Context
 

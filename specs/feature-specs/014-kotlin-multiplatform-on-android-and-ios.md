@@ -11,11 +11,11 @@ The rules of [Kotlin Multiplatform on Android and iOS](/features/014-kotlin-mult
 
 ## Purpose
 
-Android and iOS have SDKs that record native screens. A Kotlin Multiplatform app there can have Compose screens, native screens, native views inside Compose and web views, in one app. [Decision 0033](/architecture/decisions/0033-the-kotlin-multiplatform-sdk) gives such an app one recorder on each platform: the native one. These rules say what the Kotlin Multiplatform SDK does beside it, what the native SDKs gain, and how shared code reaches the recording.
+Android and iOS have SDKs that record native screens. A Kotlin Multiplatform app there can have Compose screens, native screens, native views inside Compose and web views, in one app. [Decision 0038](/architecture/decisions/0038-the-kotlin-multiplatform-sdk) gives such an app one recorder on each platform: the native one. These rules say what the Kotlin Multiplatform SDK does beside it, what the native SDKs gain, and how shared code reaches the recording.
 
-On iOS the rules build on the entry for a guest, which the Flutter SDK's work adds to the iOS SDK. It is built on that SDK's branch, in Swift only, and its pages are there. Where a rule here says "the guest entry", it means that entry as it is specified there, and the rules are aligned when the two branches meet.
+On iOS the rules build on the entry for a guest, which the Flutter SDK's work added to the iOS SDK, in Swift only ([iOS](/platforms/ios#a-guest), [feature spec 012](/feature-specs/012-flutter-on-android-and-ios)). Where a rule here says "the guest entry", it means that entry as it is specified there. The rules here were written before that entry was in this repo's iOS SDK, and are aligned with it when the second step on iOS is built.
 
-The project owner chose the order of the work on iOS. The Objective-C face and the calls that need nothing else come first, and are built. The Compose screens join once the guest entry is in the iOS SDK this SDK is built with (rules 50 to 54), and are not built.
+The project owner chose the order of the work on iOS. The Objective-C face and the calls that need nothing else come first, and are built. The Compose screens join in a second step, when the face shows the guest entry to Objective-C (rules 50 to 54), and are not built.
 
 ## Behavior
 
@@ -94,9 +94,9 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 44. Such an app has no guest and needs no `attach`.
 45. An app MAY have both: native screens started and recorded natively, and Compose screens that join.
 
-### Until the Android SDK has the guest entry
+### Until this SDK uses the Android SDK's guest entry
 
-46. The guest entry of the Android SDK is on the Flutter SDK's branch, as the iOS one is. Until the Android SDK this SDK is built with has it, this SDK cannot name the `platform` (rule 7): a recording it starts on Android says `platform: android`, and has no `os`.
+46. The Android SDK has an entry for a guest, through which a caller names the `platform` of the recording it starts ([Android](/platforms/android#a-guest)). This SDK does not use it yet. Until it does, it does not name the `platform` (rule 7): a recording it starts on Android says `platform: android`, and has no `os`.
 47. Until then `appVersion` and `appBuild` given in Kotlin are not used on Android. The meta event holds what the Android SDK reads from the app's package.
 
 ### An iOS app without the iOS SDK
@@ -104,13 +104,13 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 48. The face fixes the names of its classes for Objective-C, and the Kotlin library finds them by those names when a call first needs the iOS SDK. It names no symbol of the iOS SDK's that the linker must find.
 49. In an app whose build has no rrmobile Swift package, `RRMobile.record`, `RRMobileUploader.start` and `RRMobile.attach` report that to `errorHandler`, once for each call, and start nothing. The handle they return does nothing. The first such report of a process is also written to the log, since an app can have no `errorHandler`. Every other call does nothing there, as it does while no recording runs: `getRecordingId` returns an empty string.
 
-### Until the iOS SDK has the guest entry
+### Until the face has the guest entry
 
 50. The first step on iOS is the face over the iOS SDK's API for apps, and in Kotlin `RRMobile.record`, `RRMobileUploader.start`, stopping, the common calls, `recordWebView` and `emit` (rule 35). That is all an app that shares only logic needs (rules 43 and 44).
 51. In that step no Compose screen joins, and this SDK's reader reads for no recording on iOS. The iOS SDK records a Compose view as it records any view: nothing Compose draws is in the recording, and a native view inside the Compose screen is, read by the iOS SDK's own rules, as is a web view the app handed to `recordWebView`. A touch on the Compose view is the iOS SDK's own, with the ID of that view. This SDK's markers reach nothing in that step, also not around a native view (rule 38): such a view is recorded by the iOS SDK's defaults, and by a marker of the iOS SDK's that the native view itself carries. The project owner chose that over recording nothing inside a Compose view until the second step. `RRMobile.attach` reports to `errorHandler` that Compose screens are not recorded yet and returns a handle that does nothing, and the artifact `compose` writes one warning to the log the first time `RRMobileRoot` is shown, which says both.
 52. The options that are Kotlin functions are called for nothing in that step, since nothing is read in Kotlin (rule 31). A Kotlin plugin is not run, and is reported to `errorHandler` once for each start.
-53. Until then this SDK cannot name the `platform` either (rule 40), as on Android (rule 46): a recording it starts on iOS says `platform: ios`, has no `os`, and `appVersion` and `appBuild` given in Kotlin are not used.
-54. The second step comes when the guest entry is in the iOS SDK this SDK is built with. The face then shows that entry to Objective-C, and every rule above holds.
+53. Until then this SDK does not name the `platform` either (rule 40), as on Android (rule 46): a recording it starts on iOS says `platform: ios`, has no `os`, and `appVersion` and `appBuild` given in Kotlin are not used.
+54. In the second step the face shows the guest entry of the iOS SDK to Objective-C, and every rule above holds.
 
 ## Format and API
 
@@ -155,4 +155,4 @@ Each check maps to a conformance scenario.
 - [ ] Given shared code that calls `setScreenName` in an app whose Swift code started the iOS SDK, the recording holds a screen change with that name.
 - [ ] Given a Kotlin `emit` on iOS, it receives the meta event and the full snapshot first, in order.
 - [ ] Given the example app on iOS built without the rrmobile Swift package, `RRMobileUploader.start` reports once to `errorHandler`, nothing is sent, and the app runs.
-- [ ] Given the example app on iOS started from Kotlin before the guest entry exists, the backend receives one recording made by the iOS SDK, with the screen names, custom events and annotations of shared code, and a Kotlin `emit` receives each of its events.
+- [ ] Given the example app on iOS started from Kotlin before the second step is built, the backend receives one recording made by the iOS SDK, with the screen names, custom events and annotations of shared code, and a Kotlin `emit` receives each of its events.

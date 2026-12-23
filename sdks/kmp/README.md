@@ -68,7 +68,7 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
 ## What is not built yet
 
 - **On iOS**, the second step (feature spec 014, rules 50 to 54):
-  - Compose screens do not join the iOS SDK's recording, and the reader does not run for a recording: a Compose view is in the recording as an empty view, with the native views inside it, which the iOS SDK reads itself. `RRMobileRoot` says so once in the log, and `attach` reports it and does nothing. It waits for the iOS SDK's entry for a guest;
+  - Compose screens do not join the iOS SDK's recording, and the reader does not run for a recording: a Compose view is in the recording as an empty view, with the native views inside it, which the iOS SDK reads itself. `RRMobileRoot` says so once in the log, and `attach` reports it and does nothing. It waits for the face to offer the iOS SDK's entry for a guest, which that SDK has in Swift;
   - the markers do nothing on iOS, also not around a native view inside a Compose screen: that view is recorded by the iOS SDK's own rules, and hidden only by the iOS SDK's marker on the native view itself;
   - the options that are Kotlin functions are called for nothing, and a Kotlin plugin is not run and is reported;
   - a recording says `platform: ios` and has no `os`, and `appVersion` and `appBuild` given in Kotlin are not used;
