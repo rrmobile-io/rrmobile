@@ -166,6 +166,8 @@ The Flutter SDK reads Flutter's own UI in Dart. On Android and iOS the native SD
 | A plugin's `observer`                              | Adapted           | It gets no `context`: Flutter has no object like a browser's window or Android's application to hand it. [Flutter](/platforms/flutter#options-in-dart)                        |
 | Input kind `select`                                | Not applicable    | Flutter has no select input: a dropdown is a button that opens a menu. [Flutter](/platforms/flutter#inputs)                                                                   |
 
+Drafted and not built: on the web rrweb itself records a Flutter app, and every option that reaches it is rrweb's own ([feature spec 016](/feature-specs/016-flutter-on-the-web)). This table changes when that is built.
+
 ## Added by rrmobile
 
 Things in the rrmobile API that rrweb does not have.

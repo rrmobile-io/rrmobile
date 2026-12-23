@@ -90,6 +90,7 @@ The Swift side of each package is in its `ios/` folder, and does the same with t
 
 ## Not done yet
 
+- On the web the recording is made and sent in Dart. Recording through rrweb there, with the page, its HTML and the mouse in one recording, is drafted in `specs/feature-specs/016-flutter-on-the-web.md` and not built.
 - The published Android and iOS SDKs, 0.2.0, do not hold the entry for a guest yet. Until their next release the packages build only inside this repo, against the SDKs' source.
 - A page that a web view inside `RRWebView` loaded before `onReady` was called is not recorded: the next page it loads is. Starting to record a page that is already loaded is not built.
 - A video, and any other texture that is not a native view, is a placeholder labelled `video`.

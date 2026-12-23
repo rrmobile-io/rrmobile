@@ -56,6 +56,8 @@ final detach = RRMobile.attach(
 7. Where a section below says that the SDK emits an event, in a recording of the native SDK's the Flutter SDK hands over what the event would hold, and the native SDK emits it. The lifecycle, the keyboard, the size of the window, checkouts and the meta event are the native SDK's there, by the [Android](/platforms/android) and [iOS](/platforms/ios) pages.
 8. On macOS, Windows, Linux and the web there is no native SDK: `RRMobileUploader.start` records and sends in Dart, and `attach` does nothing.
 
+For the web another way is drafted and not built: rrweb records the page, and the Flutter SDK adds what Flutter draws to its recording ([feature spec 016](/feature-specs/016-flutter-on-the-web)). Until it is built, rule 8 and every rule on this page hold for the web as they are written.
+
 ### Recording
 
 ```dart

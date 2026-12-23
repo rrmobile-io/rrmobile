@@ -1,0 +1,64 @@
+---
+title: Flutter on the web
+description: On the web a Flutter app is recorded by rrweb, with the Flutter screens added by the Flutter SDK, so the page around the app, the HTML inside it and the mouse are in the same recording. Drafted, not built.
+status: draft
+platforms: [flutter]
+---
+
+# Flutter on the web
+
+A Flutter app on the web draws on a canvas, and to rrweb a canvas is an empty box. With this feature rrweb records the page, and the Flutter SDK adds what Flutter draws, so a replay shows the Flutter screens, the page around them and the mouse in one recording. It is drafted and not built: today the Flutter SDK records the web by itself, in Dart. Its rules are in its spec, `specs/feature-specs/016-flutter-on-the-web.md`.
+
+## How it works
+
+1. rrweb makes the recording. It records the page, the mouse and the HTML, as on any website.
+2. The Flutter SDK reads the Flutter screen, as on every platform, and masks texts and typed values in Dart.
+3. The converter turns what it read into rrweb events, in the browser, and they go into rrweb's recording where the Flutter app is on the page.
+4. After the first reading only what changed is added. A screen that did not change adds nothing.
+5. The recording is a plain rrweb recording. It plays in rrweb's player as it is.
+
+## Set it up
+
+Start the uploader from Dart, with the same call as on the other platforms. On the web it starts rrweb and sends its events:
+
+```dart
+RRMobileUploader.start(
+  UploaderOptions(
+    serverUrl: 'https://replay.example.com/recordings/{recordingId}/events/ws',
+    publicApiKey: 'public_key_...',
+  ),
+);
+```
+
+A page that already runs rrweb keeps its own recording and its own way of sending. The Flutter app joins it:
+
+```dart
+RRMobile.attach();
+```
+
+rrweb and the converter are two scripts. The package brings a copy of each, and loads it from the app's own files, so there is nothing to add. An app that wants another version names it in the options, by its address and its integrity hash. An app that has the scripts in its page already, in its HTML or in its own bundle, needs no option: the SDK uses those.
+
+## What a replay shows
+
+- The Flutter screens, as on every platform.
+- The page around the Flutter app, when the app is a part of a page.
+- HTML inside a Flutter screen, such as a map, a video or a frame, as the HTML it is.
+- The mouse and the touches, as rrweb records them.
+
+## Privacy
+
+Texts and typed values of a Flutter screen are masked in Dart, before the converter sees them. The markers and the options hold for everything Flutter draws.
+
+Flutter keeps a hidden input in the page for typing, and, when accessibility is on, a copy of the screen's texts. The SDK keeps both out of rrweb's recording, from the moment the app starts, whether it records or not. Flutter's canvas is kept out too, so no picture of it is recorded even where the page turned that on in rrweb.
+
+HTML inside a Flutter screen is recorded by rrweb, by rrweb's own options. `RRBlock`, `RRIgnore` and `RRMask` around it in Dart reach it; `RRUnmask` does not.
+
+When Dart starts rrweb, the inputs of the page's own HTML are masked unless the app turns that off.
+
+## Limits
+
+- Not built yet. Until it is, a Flutter app on the web is recorded in Dart, and HTML inside a Flutter screen is a box labelled `native`.
+- `RRWebView` does nothing on the web: a web view there is a frame, which rrweb records by its own rules for frames.
+- A page that started rrweb itself sends its recording itself.
+- `RRMobile.record` with a Dart `emit` still makes a recording in Dart, in rrmobile's own format, and not an rrweb recording.
+- macOS, Windows and Linux are not changed.

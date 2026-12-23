@@ -1,0 +1,138 @@
+---
+title: "016: Flutter on the web"
+description: On the web rrweb records the page, and the Flutter SDK adds what Flutter draws on its canvas to that recording, by reading it into wireframes that the converter turns into rrweb events in the browser.
+status: draft
+platforms: [flutter]
+---
+
+# 016: Flutter on the web
+
+The rules of [Flutter on the web](/features/016-flutter-on-the-web), whose page is for the people who use rrmobile. This spec is internal. Code and tests cite its rules as "feature spec 016, rule 3".
+
+## Purpose
+
+A Flutter app on the web is a page with a canvas that Flutter draws on. rrweb records a page, and records such a canvas as one empty element: what Flutter draws is pixels to it. Today the Flutter SDK makes the whole recording in Dart there, in the wireframe format, so the page around the canvas, the HTML inside a Flutter screen and the mouse are missing, and a page that already runs rrweb would be recorded twice. The project owner chose that rrweb is the recorder on the web, and that the Flutter SDK's work is to put the right events into its recording ([decision 0037](/architecture/decisions/0037-rrweb-records-a-flutter-app-on-the-web)).
+
+Nothing of it is built. Until it is, the web is recorded as [feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 51, says. Three [open questions](/open-questions#flutter-on-the-web) come before the build.
+
+## Behavior
+
+### The host and its guest
+
+1. On the web rrweb is the host. It records the page, makes every event, keeps the clock and calls `emit`. The Flutter recorder is its guest, and MUST NOT make events of its own in a host recording.
+2. The guest reads the Flutter screen by [feature spec 011](/feature-specs/011-flutter-screens), masks what it read, and compares each reading with the one before it, as the guest of a native recorder does ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rules 13 to 15). It hands over its whole subtree first, and then only what changed. A reading that changed nothing hands over nothing.
+3. The guest MUST mask before anything else is done with a reading: no unmasked text, value or image address reaches the converter or rrweb ([Privacy](/api/privacy)).
+4. The [converter](/format/rrweb-mapping) turns what the guest hands over into rrweb events, in the browser. The SDK MUST NOT hold a second way to make rrweb events from wireframes: the converter is the only one.
+5. The converted events go into rrweb's stream, so that a replay shows what Flutter drew where the Flutter view is on the page, at its size.
+6. The node IDs of the converted content MUST NOT meet rrweb's own node IDs, and MUST stay the same for a wireframe for as long as its wireframe ID does.
+7. A recording made this way is an rrweb recording. A player plays it with no converter, and it holds no event in the wireframe format.
+8. The guest hands over its whole subtree again when rrweb takes a full snapshot, and when the Flutter view comes back to the page after it was taken out.
+
+### Flutter's own elements
+
+9. Flutter keeps elements of its own in the page. Three kinds hold what the guest records already, or what must not be recorded: the canvases Flutter draws on, the input Flutter types into, which holds what the user typed as it is, and the elements Flutter writes for accessibility, which hold the screen's texts as they are.
+10. The SDK MUST keep each of the three out of rrweb's recording: rrweb records nothing inside them, no change to them and no input of theirs. This also keeps the picture rule where a page turned on rrweb's recording of canvases: no pixel of Flutter's canvas is recorded ([principle 2](/principles)).
+11. The SDK keeps them out from the moment the Flutter engine starts in a page whose app has the package, before the app attaches and before any recording, and it goes on after the guest leaves. A page's own rrweb that records before `attach` MUST NOT receive what a user types into a Flutter field.
+12. Where the SDK cannot tell Flutter's own elements apart, as with a version of Flutter that changed them, it keeps the whole Flutter view out of rrweb's recording. The HTML inside the Flutter screen is then not recorded either (rule 15), which is reported to `errorHandler` once.
+13. What a user types into a Flutter text field is found by the guest's reading, masked by the [privacy](/api/privacy) rules, and converted.
+14. The SDK MUST NOT turn on rrweb's recording of canvases.
+
+### HTML inside a Flutter screen
+
+15. An `HtmlElementView` is an element of the page. rrweb records it as the HTML it is, by its own rules and options: a frame, a video, a map. The guest reads nothing inside it and makes an empty `view` wireframe at its box.
+16. A replay shows the HTML at its place among what Flutter drew: over what Flutter drew under it, and under what Flutter drew over it.
+17. The markers around it in Dart reach it as rrweb's own marks. `RRBlock` blocks it for rrweb. `RRIgnore` has rrweb ignore the inputs inside it. `RRMask` has rrweb mask the texts inside it. `RRUnmask` does not reach it: rrweb has no mark that unmasks.
+18. A web view on the web is a frame in an `HtmlElementView`, and is recorded as rule 15 says, by rrweb's rules for frames. `RRWebView` adds nothing there, its options are not used, and its `onReady` is called without waiting.
+
+### Pointers, scrolling and the page
+
+19. The mouse, the touches, the scrolling of the page, its size and its address are rrweb's. The guest records no pointer on the web. A click on a Flutter button is rrweb's click on the Flutter view, at its place on the page.
+20. Scrolling inside a Flutter screen, and which field has the focus, are found by the guest's reading and converted.
+21. The meta event is rrweb's. It has no `platform` and none of rrmobile's fields.
+
+### Starting and joining
+
+22. `RRMobileUploader.start` in Dart starts rrweb, joins the Flutter view, and sends (rules 34 to 37). It stays the one call that records a Flutter app on every platform.
+23. A page that started rrweb itself, in JavaScript, is joined from Dart with `RRMobile.attach()`, as a recording that native code started is on Android and iOS. `attach` MAY be called before rrweb starts, where the SDK can tell that it started.
+24. With `attach` the SDK uses the rrweb the page started. It MUST NOT start a second copy.
+25. Until the Flutter view has joined, it is what rrweb records of it: an element with nothing to show, since rule 11 holds from the start.
+26. The handle that `RRMobileUploader.start` returns stops rrweb. The handle that `attach` returns only leaves: rrweb goes on, and the Flutter view shows nothing in the recording from then on.
+27. `RRMobile.record` with a Dart `emit`, and `recordAsStream`, stay a recording made wholly in Dart, in the wireframe format, as on every platform ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 45). It and a host recording never run at once: the second to start reports an error and starts nothing.
+
+### Options
+
+28. The record options given in Dart hold for what the guest reads, all of them: the markers, the selectors, the keywords and patterns, the functions and the sampling of the readings.
+29. When Dart starts rrweb, it gives rrweb the options that mean the same for the page: the checkouts, `sampling.scroll` and `sampling.input`, `maskAllInputs`, `maskInputOptions` and `errorHandler`. `maskAllInputs` is on unless the app turns it off, as in every rrmobile SDK, so the inputs of the page's own HTML are masked too. A selector, a keyword and a pattern of rrmobile's are not given: rrweb's selectors are CSS and name HTML elements.
+30. A page that needs rrweb's own options for its HTML starts rrweb itself, and Dart attaches.
+31. A Dart `eventProcessor` is not called in a host recording, as on Android and iOS. A Dart plugin's observer runs in the guest; what it observes is recorded when Dart started rrweb, and with `attach` it is not, which is reported to `errorHandler` once.
+
+### The calls
+
+32. `addCustomEvent` and `takeFullSnapshot` are rrweb's calls of the same names.
+33. `setScreenName` and `addAnnotation`, which rrweb does not have, add to rrweb's stream the events the converter makes of a screen change and of an annotation.
+
+### Sending
+
+34. When `RRMobileUploader.start` started rrweb, the Dart uploader sends rrweb's events, by the [uploader](/api/uploader)'s contract and the rules of the [Flutter page](/platforms/flutter#uploader) for the web.
+35. The `emit` of `UploaderOptions` receives each of rrweb's events there, as an `RREvent` with rrweb's `type`, `data` and `timestamp`. No event has to cross to another runtime on the web, as it would on Android and iOS.
+36. With `attach` the Dart uploader sends nothing: the page's own client for rrweb does.
+37. `RRMobileUploader.start` on a page where rrweb already records reports an error and starts nothing, where the SDK can tell.
+
+### The scripts
+
+38. A host recording needs two scripts in the page: rrweb's record build and the converter. With `attach`, rrweb is the page's own (rule 24), and only the converter is needed.
+39. The SDK finds each script in this order, the first that holds:
+    1. The app named it in the options, by a URL and its integrity hash, set together as the `scriptUrl` and `scriptIntegrity` of a [web view](/api/web-views#options) are. The SDK loads that one. This is how an app chooses another version.
+    2. The page has it already, because the app added it to its HTML or to its own bundle. The SDK uses that one and loads nothing.
+    3. Otherwise the SDK loads the copy that ships in the `rrmobile_recorder` package, from the app's own assets.
+40. The copies in the package are of one pinned version of rrweb and of `@rrmobile/converter` for each release of the package, as they were published, with their licenses. The package's README names the versions.
+41. With a version of rrweb or of the converter that the SDK cannot work with, `RRMobileUploader.start` and `attach` report it to `errorHandler`, and the Flutter view does not join.
+42. The SDK calls the converter. It MUST NOT copy the converter's code into Dart, or change the copy it ships. This is the one place where an SDK uses the converter.
+
+## Format and API
+
+- The wireframe format is not changed. In a host recording on the web it does not leave the browser.
+- [Flutter](/platforms/flutter#android-and-ios): `RRMobileUploader.start` and `attach` on the web, and the option that names the scripts, when this is built.
+- [Uploader](/api/uploader): on Flutter's web the events it sends are rrweb's.
+- [rrweb parity](/api/rrweb-parity#in-the-flutter-sdk): on the web every option that reaches rrweb is rrweb's own.
+- The converter gains a way to be given wireframe events one at a time and to answer with rrweb events for a place inside another recording, with node IDs the caller keeps apart. Its spec says how when this is built.
+
+## Errors and edge cases
+
+- A script that cannot be loaded, because the network failed, its integrity hash does not match or the page's content security policy forbids it: reported to `errorHandler`, and the Flutter view does not join.
+- The page's rrweb cannot be found by `attach`: reported once, and nothing is added.
+- A reading or a conversion that fails is reported and tried again with the next frame. After five failures in a row the guest leaves, and the Flutter view shows nothing in the recording. Rule 11 still holds.
+- A change the guest hands over that does not fit what was converted before: the guest hands over its whole subtree again.
+- The page takes the Flutter view out, or puts it back: the guest follows the element rrweb recorded (rule 8).
+- An app with several Flutter views on one page has one guest, with a subtree for each view, each in its own element.
+- A Flutter app inside a frame joins the rrweb of its own frame. rrweb's rules for frames say whether the page around it holds that recording.
+- A hot restart starts Dart anew: the guest leaves and joins again, and a recording that Dart started stops.
+- The page is hidden: Flutter draws no frame, and nothing is read.
+- A long conversion on the one thread a page has delays a frame. The first build measures it.
+- What Flutter draws over an `HtmlElementView` and what it draws under it are one subtree to the guest. Placing it on both sides of the HTML in a replay (rule 16) is part of the first open question.
+
+## Out of scope
+
+- macOS, Windows and Linux. The Dart recorder and the Dart uploader still do everything there.
+- A web app built with HTML, which rrweb records alone.
+- Sending for a page that started rrweb itself: its own client does.
+- `RRUnmask` reaching the HTML inside a Flutter screen.
+- Recording Flutter's canvas as pictures ([principle 2](/principles)).
+
+## Acceptance checks
+
+Each check maps to a conformance scenario.
+
+- [ ] Given the example app on the web started with `RRMobileUploader.start`, the backend receives rrweb's meta event and full snapshot first, and the full snapshot holds the Flutter view with the screen's content at its place.
+- [ ] Given that recording in rrweb's player, with no converter, the screen's texts and buttons are shown where the canvas showed them.
+- [ ] Given a text that changes in a Flutter screen, the stream gains one rrweb mutation, and nothing for a frame that changed nothing.
+- [ ] Given a page that started rrweb in JavaScript and then `RRMobile.attach()`, the same stream gains the Flutter screen's content, and no second rrweb is started.
+- [ ] Given a page that started rrweb in JavaScript and a Flutter app that has not attached, a text typed into a Flutter field is in no event.
+- [ ] Given a password typed into a Flutter text field, no event holds it.
+- [ ] Given accessibility turned on in the Flutter app, no event holds a text of the screen other than as the guest recorded it, masked.
+- [ ] Given `RRBlock` around a widget, the stream holds an empty box at its place.
+- [ ] Given a click on a Flutter button, the stream holds rrweb's own mouse events at that place, and none made by this SDK.
+- [ ] Given an `HtmlElementView` with a paragraph in a Flutter screen, rrweb's snapshot holds the paragraph as the element it is, and `RRBlock` around the view leaves it out.
+- [ ] Given a page that turned on rrweb's recording of canvases, no event holds a picture of Flutter's canvas.
+- [ ] Given no option for the scripts and a page that has neither, the SDK loads both from the app's own assets; given an option that names another version, that one is loaded; given a page that has both, nothing is loaded.
+- [ ] Given `RRMobile.record` with a Dart `emit` on the web, `emit` receives a recording in the wireframe format, and rrweb is not started.

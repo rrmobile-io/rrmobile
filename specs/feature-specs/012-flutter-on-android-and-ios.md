@@ -97,7 +97,7 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 
 ### Other platforms
 
-51. On macOS, Windows, Linux and the web there is no host. The Flutter recorder makes the events and the Dart uploader sends them. A native view is a placeholder labelled `native`, and a web view a placeholder labelled `web`, with or without `RRWebView`.
+51. On macOS, Windows, Linux and the web there is no host. The Flutter recorder makes the events and the Dart uploader sends them. A native view is a placeholder labelled `native`, and a web view a placeholder labelled `web`, with or without `RRWebView`. For the web, [feature spec 016](/feature-specs/016-flutter-on-the-web) drafts rrweb as the host; until it is built, this rule holds there.
 
 ### The first page of a web view
 
