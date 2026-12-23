@@ -34,7 +34,7 @@ for (const event of wireframeEvents)
 
 ### In a page, without a bundler
 
-The package also holds the converter as one file, `dist/rrmobile-converter.js`: a classic script that sets the global `rrmobileConverter` to everything the package exports. Version 0.1.0 does not hold it yet; it comes with the next release.
+The package also holds the converter as one file, `dist/rrmobile-converter.js`: a classic script that sets the global `rrmobileConverter` to everything the package exports. It is in the package from version 0.2.0.
 
 ```html
 <script

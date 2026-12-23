@@ -1,6 +1,6 @@
 {
   "name": "@rrmobile/converter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turns rrmobile wireframe-format events into rrweb events for the unmodified rrweb player.",
   "license": "MIT",
   "repository": {
