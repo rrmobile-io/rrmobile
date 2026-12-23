@@ -41,6 +41,15 @@ final class GuestTree {
 
     var isEmpty: Bool { root == nil }
 
+    /// The native views inside the guest's subtree as the host's last reading found them, and what of
+    /// each is in the copy now, by the ID of the guest's wireframe it hangs under (feature spec 012,
+    /// rule 33). `Pipeline` keeps both.
+    var read: [NativeNode] = []
+    var placed: [Int: Node] = [:]
+
+    /// True while the copy holds a wireframe with `id`.
+    func has(_ id: Int) -> Bool { byId[id] != nil }
+
     /// Takes `node`, a wireframe with everything inside it, as the whole subtree. Nil empties the copy.
     func replace(_ node: JSONValue?) {
         byId.removeAll()

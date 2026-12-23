@@ -485,17 +485,23 @@ final class WebViewRegistry {
     /// Emits `left` also when nothing of the page was shown: the script in it could not load or start.
     private func failed(_ recording: Recorder.Session, _ entry: Entry) {
         guard let webView = entry.webView else { return }
-        entry.id = recording.ids.id(for: webView)
+        entry.id = WebViewRegistry.id(of: webView, in: recording)
         entry.shown = true
         left(recording, entry)
     }
 
     private func event(_ recording: Recorder.Session, _ entry: Entry, _ message: String, _ timestamp: Int64) {
         guard let webView = entry.webView else { return }
-        let id = recording.ids.id(for: webView)
+        let id = WebViewRegistry.id(of: webView, in: recording)
         entry.id = id
         entry.shown = true
         Recorder.shared.webEvent(recording, id: id, message: message, timestamp: timestamp)
+    }
+
+    /// The wireframe a web view's page events belong to: the guest's, for a web view inside what a guest
+    /// shows (feature spec 012, rule 42).
+    private static func id(of webView: WKWebView, in recording: Recorder.Session) -> Int {
+        Guests.shared.webId(webView) ?? recording.ids.id(for: webView)
     }
 
     private func left(_ recording: Recorder.Session, _ entry: Entry) {
@@ -506,7 +512,8 @@ final class WebViewRegistry {
 
     // MARK: Errors and changes
 
-    private func report(_ error: RRMobileError) {
+    /// To the active recording's `errorHandler`, or the next one's.
+    func report(_ error: RRMobileError) {
         if let recording {
             Recorder.shared.report(error, in: recording)
         } else if pendingErrors.count < WebViewRegistry.maxPendingErrors {

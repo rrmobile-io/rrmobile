@@ -35,6 +35,12 @@ public final class Guest: @unchecked Sendable {
     var hidden = false
     var left = false
 
+    // Main thread only.
+    /// The native views inside what the guest shows, as the guest last named them.
+    var natives: [GuestNativeView] = []
+    /// The web views among `natives` whose pages are recorded, by the ID of their wireframe.
+    var webs: [Int: Guests.Web] = [:]
+
     init(idBase: Int, listener: GuestListener) {
         self.idBase = idBase
         self.listener = listener
@@ -56,11 +62,41 @@ public final class Guest: @unchecked Sendable {
     /// touch move. The places of touches are measured in the guest's view.
     public func change(_ data: JSONValue) { Guests.shared.change(data, of: self) }
 
+    /// Main thread. The native views inside what the guest shows, all of them: the list replaces the one
+    /// before. The host reads each by its own rules and puts what it finds inside the guest's wireframe
+    /// with `GuestNativeView.id` (feature spec 012, rule 33).
+    public func setNativeViews(_ views: [GuestNativeView]) { Guests.shared.setNativeViews(views, of: self) }
+
     /// Any thread. What a record plugin that runs in the guest observed (rule 26).
     public func plugin(_ name: String, payload: JSONValue) { Guests.shared.plugin(name, payload) }
 
     /// Main thread. The guest leaves: its view is a placeholder from the next reading on (rule 10).
     public func leave() { Guests.shared.leave(self) }
+}
+
+/// A native view inside what a guest shows (feature spec 012, rules 31 to 44).
+@_spi(Guest)
+public struct GuestNativeView {
+    /// The ID of the guest's wireframe that stands for the view: a `view`, or a `web` when `web` is given.
+    public let id: Int
+    /// The native view.
+    public let view: UIView
+    /// What the guest's markers around the view say about masking: true to mask, false to unmask, nil
+    /// for neither (rule 35).
+    public let mask: Bool?
+    /// True when a marker of the guest's ignores the inputs inside the view (rule 35).
+    public let ignore: Bool
+    /// Not nil for a web view to record: the pages of the first web view inside `view` are recorded with
+    /// these options, and nothing else inside it is read (rule 42).
+    public let web: WebViewOptions?
+
+    public init(id: Int, view: UIView, mask: Bool? = nil, ignore: Bool = false, web: WebViewOptions? = nil) {
+        self.id = id
+        self.view = view
+        self.mask = mask
+        self.ignore = ignore
+        self.web = web
+    }
 }
 
 /// Where a guest joins the native recorder.

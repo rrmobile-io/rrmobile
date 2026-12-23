@@ -19,6 +19,8 @@ struct Privacy {
         default: break
         }
         for child in node.children { apply(to: child) }
+        // The native views inside what a guest shows are masked as any view is (feature spec 012, rule 33).
+        for native in node.natives ?? [] { apply(to: native.node) }
     }
 
     private func maskText(_ node: Node) {

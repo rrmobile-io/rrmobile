@@ -297,6 +297,10 @@ final class Node: @unchecked Sendable {
     /// are written after this one's own children. The copy changes with what the guest hands over and is
     /// not compared by `Differ`: the guest's changes are emitted as they arrive.
     var guest: GuestTree?
+    /// For the view that shows Flutter: the native views inside what the guest shows, as this reading
+    /// found them. They are not among `children`: each goes into the guest's subtree, under the guest's
+    /// wireframe that stands for it (feature spec 012, rule 33).
+    var natives: [NativeNode]?
 
     /// True for a UIKit view that draws nothing itself. It is no wireframe: what it holds is recorded in
     /// the view around it. Set while the UI is read, and gone before the reading is handed on.
@@ -388,6 +392,13 @@ final class Node: @unchecked Sendable {
 
     /// How many wireframes this one and everything in it are. The wireframes in inline boxes belong to their text.
     var count: Int { children.reduce(1) { $0 + $1.count } }
+}
+
+/// A native view inside what a guest shows: what was read of it, and the ID of the guest's wireframe it
+/// belongs in (feature spec 012, rule 33).
+struct NativeNode {
+    let anchor: Int
+    let node: Node
 }
 
 /// Compares the inline boxes of two readings of a text by what they record.

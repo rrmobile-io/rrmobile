@@ -543,7 +543,8 @@ final class Recorder: @unchecked Sendable {
         func onlyViews(_ node: Node) -> Bool {
             if node.guestKey != nil {
                 guests = true
-                return true
+                // A native view inside what the guest shows is the host's toolkit, when it shows something.
+                return (node.natives ?? []).allSatisfy { onlyViews($0.node) }
             }
             guard node.type == .view || node.type == .root else { return false }
             return node.children.allSatisfy(onlyViews)

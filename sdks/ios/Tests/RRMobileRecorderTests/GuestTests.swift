@@ -1,4 +1,5 @@
 import UIKit
+import WebKit
 import XCTest
 @_spi(Guest) @testable import RRMobileRecorder
 
@@ -37,9 +38,10 @@ final class GuestTests: XCTestCase {
     }
 
     /// A reading with a window that holds the view that shows Flutter, and `extra` beside it.
-    private func root(_ guest: Guest?, extra: Node? = nil) -> Node {
+    private func root(_ guest: Guest?, extra: Node? = nil, natives: [NativeNode]? = nil) -> Node {
         let flutter = box(flutterView, guest == nil ? .placeholder : .view, width: 400, height: 800)
         if let guest { flutter.guestKey = guest } else { flutter.label = "flutter" }
+        flutter.natives = natives
         return box(1, .root, width: 400, height: 800, [box(2, .view, width: 400, height: 800, [flutter] + (extra.map { [$0] } ?? []))])
     }
 
@@ -457,5 +459,196 @@ final class GuestTests: XCTestCase {
         // What a guest hands over while no recording runs, or after it left, is dropped.
         first.tree(screen(), toolkit: "material")
         first.change(mutation())
+    }
+
+    // MARK: Native views inside what a guest shows (rules 31 to 36)
+
+    /// A screen of the guest's with a wireframe for a native view, which is empty: the host fills it.
+    private func screenWithNative() -> JSONValue {
+        node(base + 1, "view", ["x": 0, "y": 0, "width": 400, "height": 800], [
+            node(base + 2, "text", ["text": "Above"]),
+            node(base + 3, "view", ["x": 0, "y": 100, "width": 400, "height": 200]),
+            node(base + 4, "text", ["text": "Over the native view"]),
+        ])
+    }
+
+    /// A native view as the host read it: a view with one text.
+    private func native(_ text: String, id: Int = 10, scrollY: CGFloat? = nil) -> NativeNode {
+        let view = box(id, .view, width: 400, height: 200, [label(id + 1, text)])
+        if let scrollY { view.scroll = CGPoint(x: 0, y: scrollY) }
+        return NativeNode(anchor: base + 3, node: view)
+    }
+
+    private func adds(_ event: Event) -> [JSONValue] { event.data["adds"]?.items ?? [] }
+
+    private func children(_ value: JSONValue?) -> [JSONValue] { value?["children"]?.items ?? [] }
+
+    func testANativeViewThatShowsSomethingIsTheHostsToolkit() {
+        let guest = guest()
+        // Only the guest's view: the guest's toolkit alone (rule 49).
+        XCTAssertTrue(Recorder.showsOnlyGuests(root(guest)))
+        // A native view inside it with a text: the host's toolkit comes first.
+        XCTAssertFalse(Recorder.showsOnlyGuests(root(guest, natives: [native("Native")])))
+        // One that shows nothing changes nothing.
+        let empty = NativeNode(anchor: base + 3, node: box(10, .view, width: 400, height: 200))
+        XCTAssertTrue(Recorder.showsOnlyGuests(root(guest, natives: [empty])))
+    }
+
+    func testANativeViewIsInsideTheGuestsWireframeInASnapshot() throws {
+        let pipeline = pipeline()
+        let guest = guest()
+        pipeline.guestTree(guest, screenWithNative(), toolkit: "material", timestamp: 10)
+        pipeline.snapshot(root(guest, natives: [native("Native")]), meta: meta(), timestamp: 20, isCheckout: false)
+        XCTAssertEqual(events.map(\.type), [4, 2])
+        let screen = try XCTUnwrap(children(try shown(events[1])).first)
+        // Between the guest's own wireframes, where the guest put it (rule 34).
+        XCTAssertEqual(children(screen).map { $0["id"]?.integer }, [base + 2, base + 3, base + 4])
+        let inside = children(children(screen)[1])
+        XCTAssertEqual(inside.map { $0["id"]?.integer }, [10])
+        XCTAssertEqual(children(inside[0]).first?["text"], "Native")
+        // The same reading again says nothing.
+        pipeline.update(root(guest, natives: [native("Native")]), timestamp: 30)
+        XCTAssertEqual(events.count, 2)
+    }
+
+    func testANativeViewThatIsNamedLaterIsAddedAndWhatChangesInsideItIsAUIChange() throws {
+        let pipeline = pipeline()
+        let guest = guest()
+        pipeline.guestTree(guest, screenWithNative(), toolkit: "material", timestamp: 10)
+        pipeline.snapshot(root(guest), meta: meta(), timestamp: 20, isCheckout: false)
+        pipeline.update(root(guest, natives: [native("Native")]), timestamp: 30)
+        XCTAssertEqual(events.count, 3)
+        let added = adds(events[2])
+        XCTAssertEqual(added.count, 1)
+        XCTAssertEqual(added.first?["parentId"]?.integer, base + 3)
+        XCTAssertEqual(added.first?["nextId"], .null)
+        XCTAssertEqual(added.first?["node"]?["id"], 10)
+        // A text inside it changes: the host's IDs, in the host's own event.
+        pipeline.update(root(guest, natives: [native("Changed")]), timestamp: 40)
+        XCTAssertEqual(events[3].data["texts"], [["id": 11, "value": "Changed"]])
+        // It scrolls.
+        pipeline.update(root(guest, natives: [native("Changed", scrollY: 0)]), timestamp: 50)
+        pipeline.update(root(guest, natives: [native("Changed", scrollY: 40)]), timestamp: 60)
+        let scroll = try XCTUnwrap(events.last).data
+        XCTAssertEqual(scroll["source"], 3)
+        XCTAssertEqual(scroll["id"], 10)
+        // A checkout holds the native view as it is now, from the copy.
+        pipeline.snapshot(root(guest, natives: [native("Changed", scrollY: 40)]), meta: meta(), timestamp: 70, isCheckout: true)
+        let screen = try XCTUnwrap(children(try shown(try XCTUnwrap(events.last))).first)
+        let view = try XCTUnwrap(children(children(screen)[1]).first)
+        XCTAssertEqual(children(view).first?["text"], "Changed")
+        XCTAssertEqual(view["scrollY"], 40)
+        // No longer named: it is taken out.
+        let before = events.count
+        pipeline.update(root(guest), timestamp: 80)
+        XCTAssertEqual(events.count, before + 1)
+        XCTAssertEqual(events.last?.data["removes"], [["parentId": .number(Double(base + 3)), "id": 10]])
+        XCTAssertTrue(wanted.isEmpty)
+    }
+
+    func testANativeViewFollowsTheWireframeTheGuestTakesOutAndPutsBack() throws {
+        let pipeline = pipeline()
+        let guest = guest()
+        pipeline.guestTree(guest, screenWithNative(), toolkit: "material", timestamp: 10)
+        pipeline.snapshot(root(guest, natives: [native("Native")]), meta: meta(), timestamp: 20, isCheckout: false)
+        // The guest takes the wireframe out: the native view inside it goes with it, and nothing more is said.
+        pipeline.guestChange(guest, mutation(removes: [["parentId": .number(Double(base + 1)), "id": .number(Double(base + 3))]]), timestamp: 30)
+        XCTAssertEqual(events.count, 3)
+        // A reading in between finds the native view still, with no wireframe to put it in.
+        pipeline.update(root(guest, natives: [native("Native")]), timestamp: 35)
+        XCTAssertEqual(events.count, 3)
+        // The guest puts it back, empty: the host adds the native view again.
+        let back = mutation(adds: [[
+            "parentId": .number(Double(base + 1)), "nextId": .number(Double(base + 4)),
+            "node": node(base + 3, "view", ["width": 400, "height": 200]),
+        ]])
+        pipeline.guestChange(guest, back, timestamp: 40)
+        XCTAssertEqual(events.count, 5)
+        XCTAssertEqual(events[3].data, back)
+        let added = adds(events[4])
+        XCTAssertEqual(added.count, 1)
+        XCTAssertEqual(added.first?["parentId"]?.integer, base + 3)
+        XCTAssertEqual(added.first?["node"]?["id"], 10)
+        // A change of the guest's that does not touch it says nothing about the native view.
+        pipeline.guestChange(guest, mutation(texts: [["id": .number(Double(base + 2)), "value": "Still above"]]), timestamp: 50)
+        XCTAssertEqual(events.count, 6)
+        XCTAssertTrue(wanted.isEmpty)
+    }
+
+    func testAWholeNewSubtreeOfTheGuestsHoldsItsNativeViews() throws {
+        let pipeline = pipeline()
+        let guest = guest()
+        pipeline.guestTree(guest, screenWithNative(), toolkit: "material", timestamp: 10)
+        pipeline.snapshot(root(guest, natives: [native("Native")]), meta: meta(), timestamp: 20, isCheckout: false)
+        pipeline.guestTree(guest, screenWithNative(), toolkit: "material", timestamp: 30)
+        let added = adds(events[2])
+        XCTAssertEqual(added.count, 1)
+        let screen = added.first?["node"]
+        XCTAssertEqual(children(children(children(screen)[1]).first).first?["text"], "Native")
+        // And nothing is added a second time by the next reading.
+        pipeline.update(root(guest, natives: [native("Native")]), timestamp: 40)
+        XCTAssertEqual(events.count, 3)
+    }
+
+    func testANativeViewWithNoWireframeOfTheGuestsIsNotRecorded() {
+        let pipeline = pipeline()
+        let guest = guest()
+        pipeline.guestTree(guest, node(base + 20, "view"), toolkit: "material", timestamp: 10)
+        pipeline.snapshot(root(guest, natives: [native("Native")]), meta: meta(), timestamp: 20, isCheckout: false)
+        XCTAssertFalse(events[1].data.json().contains("Native"))
+        pipeline.update(root(guest, natives: [native("Other")]), timestamp: 30)
+        XCTAssertEqual(events.count, 2)
+        XCTAssertTrue(wanted.isEmpty)
+    }
+
+    func testTheHostReadsANativeViewTheGuestNamesFromItsMarkers() throws {
+        let views = stage()
+        let platform = UIView(frame: CGRect(x: 0, y: 10, width: 120, height: 40))
+        let text = UILabel(frame: CGRect(x: 4, y: 4, width: 100, height: 20))
+        text.text = "Inside the native view"
+        platform.addSubview(text)
+        views.stage.addSubview(platform)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 400))
+        window.addSubview(views.screen)
+        let guest = joined(views.stage)
+        guest.setNativeViews([GuestNativeView(id: base + 3, view: platform, mask: true)])
+        let root = try read(views.screen)
+        let flutter = try XCTUnwrap(all(root).first { $0.guestKey != nil })
+        // Not among the children of the guest's view: it goes into the guest's subtree.
+        XCTAssertTrue(flutter.children.isEmpty)
+        let natives = try XCTUnwrap(flutter.natives)
+        XCTAssertEqual(natives.map(\.anchor), [base + 3])
+        // At the start of the guest's wireframe, which has its box.
+        XCTAssertEqual(natives[0].node.frame, CGRect(x: 0, y: 0, width: 120, height: 40))
+        let inside = try XCTUnwrap(all(natives[0].node).first { $0.type == .text })
+        // The guest's mask marker holds around it (rule 35).
+        XCTAssertEqual(inside.maskDecision, true)
+        // A view that is in no window is not read.
+        guest.setNativeViews([GuestNativeView(id: base + 3, view: UIView(frame: platform.frame))])
+        XCTAssertNil(try XCTUnwrap(all(try read(views.screen)).first { $0.guestKey != nil }).natives)
+    }
+
+    func testTheWebViewInsideANativeViewHasTheGuestsID() throws {
+        let views = stage()
+        let holder = UIView(frame: CGRect(x: 0, y: 0, width: 120, height: 80))
+        let webView = WKWebView(frame: holder.bounds)
+        holder.addSubview(webView)
+        views.stage.addSubview(holder)
+        let guest = joined(views.stage)
+        let options = WebViewOptions(allowedOrigins: ["https://shop.example.com"])
+        guest.setNativeViews([GuestNativeView(id: base + 7, view: holder, web: options)])
+        XCTAssertTrue(WebViewRegistry.shared.isRecorded(webView))
+        XCTAssertEqual(Guests.shared.webId(webView), base + 7)
+        // The same again changes nothing; a list without it stops the recording of its pages (rule 43).
+        guest.setNativeViews([GuestNativeView(id: base + 7, view: holder, web: options)])
+        XCTAssertTrue(WebViewRegistry.shared.isRecorded(webView))
+        guest.setNativeViews([])
+        XCTAssertFalse(WebViewRegistry.shared.isRecorded(webView))
+        XCTAssertNil(Guests.shared.webId(webView))
+        // A guest that leaves stops it too.
+        guest.setNativeViews([GuestNativeView(id: base + 7, view: holder, web: options)])
+        XCTAssertTrue(WebViewRegistry.shared.isRecorded(webView))
+        guest.leave()
+        XCTAssertFalse(WebViewRegistry.shared.isRecorded(webView))
     }
 }

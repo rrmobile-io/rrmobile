@@ -1,5 +1,6 @@
 import os
 import UIKit
+import WebKit
 
 /// The guests that joined (feature spec 012, rule 4), and the recording they are in. A guest outlives
 /// a recording: it is in each one that starts while it is here.
@@ -16,6 +17,8 @@ final class Guests: @unchecked Sendable {
     private static let idRange = 1_000_000_000
     private static let wait: CFTimeInterval = 0.3
     private static let noGuest: CFTimeInterval = 5
+    /// How long a web view to record may take to appear inside its native view before that is reported.
+    private static let webWait: CFTimeInterval = 2
     private static let log = Logger(subsystem: "io.rrmobile", category: "recorder")
 
     private let lock = NSLock()
@@ -58,7 +61,32 @@ final class Guests: @unchecked Sendable {
             joined.removeAll { $0 === guest }
             return self.recording
         }
+        guest.natives = []
+        for web in guest.webs.values { stop(web) }
+        guest.webs.removeAll()
         if let recording { Recorder.shared.guestLeft(guest, in: recording) }
+    }
+
+    /// Main thread.
+    func setNativeViews(_ views: [GuestNativeView], of guest: Guest) {
+        guard !locked({ guest.left }) else { return }
+        guest.natives = views
+        // The pages of a web view that is no longer named, or named with other options, are no longer
+        // recorded (feature spec 012, rule 43).
+        var named: [Int: GuestNativeView] = [:]
+        for view in views where view.web != nil { named[view.id] = view }
+        for (id, web) in guest.webs {
+            if let now = named[id], now.view === web.native.view, now.web == web.native.web { continue }
+            stop(web)
+            guest.webs[id] = nil
+        }
+        let now = CACurrentMediaTime()
+        for (id, view) in named where guest.webs[id] == nil {
+            let web = Web(native: view, since: now)
+            guest.webs[id] = web
+            find(web)
+        }
+        if let recording = locked({ self.recording }) { Recorder.shared.guestsChanged(recording) }
     }
 
     func setView(_ view: UIView?, of guest: Guest) {
@@ -95,6 +123,68 @@ final class Guests: @unchecked Sendable {
     /// The recording a guest that has not left hands things to. What it hands over while none runs is dropped.
     private func active(for guest: Guest) -> Recorder.Session? {
         locked { guest.left ? nil : recording }
+    }
+
+    // MARK: Web views inside what a guest shows (feature spec 012, rule 42). Main thread.
+
+    /// A web view inside what a guest shows, whose pages are recorded.
+    final class Web {
+        let native: GuestNativeView
+        let since: CFTimeInterval
+        weak var view: WKWebView?
+        var handle: WebViewHandle?
+        var reported = false
+
+        init(native: GuestNativeView, since: CFTimeInterval) {
+            self.native = native
+            self.since = since
+        }
+    }
+
+    /// The wireframe of the guest's that stands for each recorded web view. Held weakly.
+    private let webIds = NSMapTable<WKWebView, NSNumber>(keyOptions: .weakMemory, valueOptions: .strongMemory)
+
+    /// The ID a web view's page events carry, when the web view is inside what a guest shows.
+    func webId(_ webView: WKWebView) -> Int? {
+        webIds.count == 0 ? nil : webIds.object(forKey: webView)?.intValue
+    }
+
+    /// In each reading that finds the guest's view. Starts recording the pages of the web views that
+    /// could not be found before, and notes each one in `found`, blocked while the guest's own view is
+    /// hidden: their pages are then not recorded, as those of a web view in a blocked view are not.
+    func readWebs(_ guest: Guest, hidden: Bool, into found: inout [ObjectIdentifier: Bool]) {
+        guard !guest.webs.isEmpty else { return }
+        let now = CACurrentMediaTime()
+        for web in guest.webs.values {
+            if web.handle == nil { find(web) }
+            if let view = web.view {
+                found[ObjectIdentifier(view)] = hidden
+            } else if !web.reported, now - web.since >= Guests.webWait {
+                web.reported = true
+                WebViewRegistry.shared.report(.webView("RRWebView: no web view was found inside the native view, so its pages are not recorded"))
+            }
+        }
+    }
+
+    /// The first web view inside the native view, and the recording of its pages.
+    private func find(_ web: Web) {
+        guard let options = web.native.web, let view = Guests.firstWebView(in: web.native.view) else { return }
+        web.view = view
+        webIds.setObject(NSNumber(value: web.native.id), forKey: view)
+        web.handle = WebViewRegistry.shared.record(view, options: options)
+    }
+
+    private func stop(_ web: Web) {
+        web.handle?.stop()
+        if let view = web.view { webIds.removeObject(forKey: view) }
+    }
+
+    private static func firstWebView(in view: UIView) -> WKWebView? {
+        if let webView = view as? WKWebView { return webView }
+        for sub in view.subviews {
+            if let found = firstWebView(in: sub) { return found }
+        }
+        return nil
     }
 
     // MARK: The host's reading. Main thread.
