@@ -93,8 +93,8 @@ The SDK never turns on rrweb's recording of canvases or of image data, and `WebO
 - Until the canvas has joined the recording, it is an empty box.
 - Start rrweb once: from Kotlin, or in the page's JavaScript, not both.
 - rrmobile's selectors and keywords name Compose views, and rrweb's name HTML elements. Neither reaches the other's part of the page.
-- A Kotlin function that changes events before they are delivered is not called on the web.
+- A Kotlin function that changes events before they are delivered is not called on the web. A Kotlin plugin that adds events of its own works: they are rrweb plugin events under its name.
 - `RRMobile.takeFullSnapshot()` works where `RRMobile.record` started rrweb. In a recording that the page's JavaScript or `RRMobileUploader.start` started, a full snapshot is asked for with rrweb's own call.
-- One Compose canvas per page is recorded: the first.
+- A page with more than one Compose canvas has each of them recorded, when each has an `RRMobileRoot`.
 - After a recording stops and a new one starts, call `setScreenName` again.
 - A web app built with HTML needs rrweb only.

@@ -1,12 +1,11 @@
-# Builds the Kotlin Multiplatform example app for the targets no one builds by hand: the desktop app
-# on Linux and on Windows. The app is one project for Android, iOS, the desktop and the web; on a Mac
-# all four are built and looked at. The Linux job also builds the Android and the web app, so a
-# change that breaks one of them is caught without a Mac. The app builds the SDK, sdks/kmp, with
-# itself, so a change to the SDK runs this too. On Android the SDK calls the Android SDK,
-# sdks/android, which is built from its sources too, so a change there runs this as well. A change
-# On the web the SDK uses the converter, sdks/converter, which is packed from its sources before
-# the web app is built, so a change there runs this too. A change to nothing but Markdown files is
-# skipped.
+# Builds the Kotlin Multiplatform example app for every target: the desktop app on Linux and on
+# Windows, the Android and the web app on Linux, and the iOS app on a Mac. The app is one project
+# for Android, iOS, the desktop and the web. It builds the SDK, sdks/kmp, with itself, so a change
+# to the SDK runs this too. On Android the SDK calls the Android SDK, sdks/android, which is built
+# from its sources too, so a change there runs this as well. On the web the SDK uses the converter,
+# sdks/converter, which is packed from its sources before the web app is built, so a change there
+# runs this too. On iOS the app takes the iOS SDK from this repo's Swift package, so a change to
+# sdks/ios or to Package.swift runs this too. A change to nothing but Markdown files is skipped.
 name: kmp-app
 
 on:
@@ -20,6 +19,9 @@ on:
       - '!sdks/android/**/*.md'
       - 'sdks/converter/**'
       - '!sdks/converter/**/*.md'
+      - 'sdks/ios/**'
+      - '!sdks/ios/**/*.md'
+      - 'Package.swift'
       - '.github/workflows/kmp-app.yml'
   push:
     branches: [main]
@@ -32,6 +34,9 @@ on:
       - '!sdks/android/**/*.md'
       - 'sdks/converter/**'
       - '!sdks/converter/**/*.md'
+      - 'sdks/ios/**'
+      - '!sdks/ios/**/*.md'
+      - 'Package.swift'
       - '.github/workflows/kmp-app.yml'
 
 permissions:
@@ -91,3 +96,26 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: ./gradlew :desktopApp:assemble
+
+  ios:
+    name: iOS build on a Mac
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      # The Xcode the iOS SDK is tested and released with.
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - run: xcodebuild -version
+      # For a simulator on Apple silicon, unsigned: Xcode builds the shared code through Gradle itself.
+      - run: >-
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp
+          -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=NO
+          CODE_SIGNING_ALLOWED=NO build

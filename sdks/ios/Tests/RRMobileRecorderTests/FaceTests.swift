@@ -9,7 +9,7 @@ final class FaceTests: XCTestCase {
         let description = try XCTUnwrap(objc_getProtocol("RRMobileRecorderFace"))
         XCTAssertTrue(face.conforms(to: description))
         for name in [
-            "face", "version", "record:emit:error:", "setScreenName:", "addCustomEvent:payload:", "addAnnotation:text:",
+            "face", "version", "record:process:emit:error:", "setScreenName:", "addCustomEvent:payload:", "addAnnotation:text:",
             "takeFullSnapshot:", "recordWebView:options:", "join:recordingChanged:treeWanted:",
             "starting:appVersion:appBuild:start:",
         ] {
@@ -117,11 +117,33 @@ final class FaceTests: XCTestCase {
         XCTAssertNil(FaceValues.annotation("other", text: "x"))
     }
 
+    func testTheCallersEventProcessorIsAPluginThatChangesOrKeepsAnEvent() throws {
+        let given = Event(type: 5, data: ["tag": "t", "payload": ["n": 2]], timestamp: 1_700_000_000_123)
+        // The block returns the event to go on with.
+        let changing = FaceValues.processor { map in
+            var data = map["data"] as? [String: Any] ?? [:]
+            data["seen"] = true
+            return ["type": map["type"] as Any, "data": data, "timestamp": map["timestamp"] as Any]
+        }
+        XCTAssertEqual(changing.name, FaceValues.processorName)
+        XCTAssertNil(changing.observer)
+        let changed = try XCTUnwrap(changing.eventProcessor)(given)
+        XCTAssertEqual(changed, Event(type: 5, data: ["tag": "t", "payload": ["n": 2], "seen": true], timestamp: 1_700_000_000_123))
+        // Nil keeps the event it was given.
+        let keeping = FaceValues.processor { _ in nil }
+        XCTAssertEqual(try XCTUnwrap(keeping.eventProcessor)(given), given)
+        // What is no event is an error, which the recorder reports, keeping the event.
+        let breaking = FaceValues.processor { _ in ["type": "five"] }
+        XCTAssertThrowsError(try XCTUnwrap(breaking.eventProcessor)(given))
+        XCTAssertNil(FaceValues.event(["type": 5, "data": ["a": 1]]), "no timestamp")
+        XCTAssertNil(FaceValues.event(["type": 5, "data": [1], "timestamp": 1]), "data that is no dictionary")
+    }
+
     func testRecordOffTheMainThreadReportsAndStartsNothing() {
         let done = expectation(description: "reported")
         let reports = Reports()
         DispatchQueue.global().async {
-            let stop = RecorderFaceImpl().record([:], emit: { _, _ in }, error: { reports.add($0) })
+            let stop = RecorderFaceImpl().record([:], process: nil, emit: { _, _ in }, error: { reports.add($0) })
             XCTAssertNil(stop)
             done.fulfill()
         }

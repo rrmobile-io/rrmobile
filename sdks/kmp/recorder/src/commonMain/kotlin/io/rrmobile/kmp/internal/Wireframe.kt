@@ -26,6 +26,12 @@ public class Wireframe(public val id: Int, public val type: String) {
      */
     public var ignored: Boolean = false
 
+    /**
+     * True for an input that has the focus. It is not part of the wireframe as the format writes
+     * it: a change of it is a focus or a blur (specs/format/events.md, "Touch interaction").
+     */
+    public var focused: Boolean = false
+
     /** The wireframe as the format writes it, with everything inside it. */
     public fun toMap(isRoot: Boolean = false): Map<String, Any?> {
         val map = LinkedHashMap<String, Any?>()
@@ -79,4 +85,6 @@ public class Reading(
     public val builtWith: String = "",
     /** The native views the reading found, on a target where another SDK reads them. */
     public val natives: List<NativeRead> = emptyList(),
+    /** The IDs of the root's children that are the scrim behind a dialog: each covers the whole screen. */
+    public val scrims: Set<Int> = emptySet(),
 )

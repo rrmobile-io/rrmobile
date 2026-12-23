@@ -1,0 +1,103 @@
+# Tests the Kotlin Multiplatform SDK, sdks/kmp: its unit tests on the desktop, the tests of its
+# Android target and the tests of its web target, in Node, on Linux, and the tests of its iOS
+# target in an iPhone simulator on a Mac. On Android the SDK calls the Android SDK,
+# sdks/android, which Gradle builds from its sources, on iOS it is compiled against a description
+# of the iOS SDK's Objective-C face, and on the web it uses the converter, sdks/converter, which is
+# packed from its sources first. So a change to one of them runs this too. A change to nothing but
+# Markdown files is skipped. The example app, which builds the SDK for every target with itself,
+# has a workflow of its own, kmp-app.
+name: kmp-sdk
+
+on:
+  pull_request:
+    paths:
+      - 'sdks/kmp/**'
+      - '!sdks/kmp/**/*.md'
+      - 'sdks/android/**'
+      - '!sdks/android/**/*.md'
+      - 'sdks/converter/**'
+      - '!sdks/converter/**/*.md'
+      - 'sdks/ios/Sources/**/Face.swift'
+      - '.github/workflows/kmp-sdk.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'sdks/kmp/**'
+      - '!sdks/kmp/**/*.md'
+      - 'sdks/android/**'
+      - '!sdks/android/**/*.md'
+      - 'sdks/converter/**'
+      - '!sdks/converter/**/*.md'
+      - 'sdks/ios/Sources/**/Face.swift'
+      - '.github/workflows/kmp-sdk.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kmp-sdk-${{ github.ref }}
+  # Cancel superseded runs on a pull request; let every run on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+    working-directory: sdks/kmp
+
+jobs:
+  linux:
+    name: Desktop, Android and web tests on Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      # Two of the desktop tests open a window, so the tests get a display that shows nothing, and
+      # Compose draws without a graphics card.
+      - name: The unit tests, on the desktop
+        env:
+          SKIKO_RENDER_API: SOFTWARE
+        run: xvfb-run --auto-servernum ./gradlew :recorder:jvmTest :compose:jvmTest :uploader:jvmTest
+      - name: The tests of the Android target
+        run: ./gradlew :recorder:testAndroidHostTest :uploader:testAndroidHostTest :compose:compileAndroidMain
+      # The web target takes the converter from this repo, as it would be published.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        working-directory: .
+      - run: pnpm --filter @rrmobile/converter pack:local
+        working-directory: .
+      # In Node, with no browser: the converter's own plugin, and a stand-in for rrweb.
+      - name: The tests of the web target
+        run: ./gradlew :recorder:wasmJsNodeTest :uploader:wasmJsNodeTest :compose:compileKotlinWasmJs
+
+  ios:
+    name: iOS tests in a simulator
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      # The Xcode the iOS SDK is tested and released with.
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - run: xcodebuild -version
+      # These tests link no iOS SDK: they cover what crosses to it, and an app that has none.
+      - run: ./gradlew :recorder:iosSimulatorArm64Test :uploader:iosSimulatorArm64Test :compose:compileKotlinIosSimulatorArm64

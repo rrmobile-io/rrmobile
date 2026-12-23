@@ -78,12 +78,14 @@ kotlin {
 }
 
 // The reader uses declarations that Compose marks `internal`: the order nodes are drawn in, what
-// a node says for accessibility, a gradient's colors (feature spec 013, rule 3). Compose's `ui`
-// and `ui-graphics` are named as friend modules of this one, the compiler option that lets a
-// module's tests use the module's internal declarations. No source file turns the compiler's
-// visibility check off. All of those uses are in one file, `internal/ComposeInternals.kt`.
+// a node says for accessibility, a gradient's colors, the keyboard a text field asks for (feature
+// spec 013, rule 3). Compose's `ui` modules and `foundation` are named as friend modules of this
+// one, the compiler option that lets a module's tests use the module's internal declarations. No
+// source file turns the compiler's visibility check off. All of those uses are in one file,
+// `internal/ComposeInternals.kt`.
 fun isComposeFriend(file: File): Boolean =
-    file.path.contains("org.jetbrains.compose.ui") || file.path.contains("androidx.compose.ui")
+    file.path.contains("org.jetbrains.compose.ui") || file.path.contains("androidx.compose.ui") ||
+        file.path.contains("org.jetbrains.compose.foundation") || file.path.contains("androidx.compose.foundation")
 
 tasks.withType<AbstractKotlinCompile<*>>().configureEach {
     if (!name.contains("Android")) friendPaths.from(libraries.filter { isComposeFriend(it) })

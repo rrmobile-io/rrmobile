@@ -39,6 +39,8 @@ kotlin {
     @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     wasmJs {
         browser()
+        // The web target's tests run in Node, with no page and no display: `wasmJsNodeTest`.
+        nodejs()
     }
 
     compilerOptions {

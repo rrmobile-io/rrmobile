@@ -91,6 +91,34 @@ class IosSdkTest {
     }
 
     @Test
+    fun theEventProcessorsOfKotlinsPluginsAreOneFunctionForTheFace() {
+        assertNull(IosSdk.processor(RecordOptions(plugins = listOf(RecordPlugin("observes", observer = { _, _, _ -> {} })))))
+        val errors = mutableListOf<String?>()
+        val process = IosSdk.processor(
+            RecordOptions(
+                plugins = listOf(
+                    // The plugins' processors run in the order the plugins were given.
+                    RecordPlugin("first", eventProcessor = { event -> if (event.type == 5) Event(event.type, event.data + ("first" to 1), event.timestamp) else event }),
+                    RecordPlugin("fails", eventProcessor = { event -> if (event.type == 6) error("failed") else event }),
+                    RecordPlugin("second", eventProcessor = { event -> if (event.type == 5) Event(event.type, event.data + ("second" to event.data["first"]), event.timestamp) else event }),
+                ),
+                errorHandler = { errors += it.message },
+            ),
+        )!!
+        // An event that a processor changed crosses back as a map.
+        val changed = process(mapOf("type" to 5, "data" to mapOf("tag" to "t"), "timestamp" to 1_700_000_000_123L))!!
+        assertEquals(5, changed["type"])
+        assertEquals(1_700_000_000_123L, changed["timestamp"])
+        assertEquals(mapOf<String, Any?>("tag" to "t", "first" to 1, "second" to 1), changed["data"])
+        // One that none changed does not cross back.
+        assertNull(process(mapOf("type" to 3, "data" to mapOf("source" to 2), "timestamp" to 1L)))
+        // A processor that fails is reported and skipped for that event.
+        assertNull(process(mapOf("type" to 6, "data" to mapOf("plugin" to "p"), "timestamp" to 2L)))
+        assertEquals(listOf<String?>("failed"), errors)
+        assertNull(process(null))
+    }
+
+    @Test
     fun aFaceWithAnotherNumberIsNotUsed() {
         assertNull(IosSdk.problem(found = true, face = IosSdk.FACE, version = "0.1.0"))
         assertEquals(IosSdk.MISSING, IosSdk.problem(found = false, face = null, version = null))

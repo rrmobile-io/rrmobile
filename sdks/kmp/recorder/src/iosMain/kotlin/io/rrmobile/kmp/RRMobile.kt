@@ -28,6 +28,8 @@ public actual object RRMobile {
      * main thread. The options that are data are handed to the iOS SDK. The ones that are Kotlin
      * functions are called for what the Compose screens show, and never for native content
      * (rule 31). [emit] receives each event after the iOS SDK made it, on that SDK's own queue.
+     * The event processors of Kotlin plugins run on that queue too, for every event of the
+     * recording, before `emit` (rule 34).
      */
     public fun record(
         options: RecordOptions = RecordOptions(),
@@ -100,6 +102,7 @@ public actual object RRMobile {
         face.starting(PLATFORM, options.appVersion, options.appBuild) {
             stop = face.record(
                 IosSdk.options(options),
+                process = IosSdk.processor(options),
                 emit = { event, isCheckout ->
                     try {
                         if (event != null) emit(IosSdk.event(event), isCheckout)

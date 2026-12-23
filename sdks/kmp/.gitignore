@@ -7,5 +7,4 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
-# Kotlin's Gradle plugin writes a yarn.lock here for the web target. This repo commits none.
-kotlin-js-store/
+# kotlin-js-store/wasm/yarn.lock is committed: it locks the npm packages of the web target's tests.

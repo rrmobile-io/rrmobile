@@ -194,6 +194,35 @@ public object IosSdk {
         else -> value.toString()
     }
 
+    /**
+     * The event processors of Kotlin's plugins as the one function the face takes (rule 34;
+     * specs/api/plugins.md, "Event processor"). Null when no plugin has one: no event then crosses
+     * for them. The iOS SDK calls it on its own queue with each event, already masked, before
+     * `emit`. It answers null for an event that no processor changed, which then does not cross
+     * back. A processor that fails is reported and skipped for that event.
+     */
+    public fun processor(options: RecordOptions): ((Map<Any?, *>?) -> Map<Any?, *>?)? {
+        // A plugin that took a name of the recorder's own is left out: it is reported where the observers start.
+        val processors = Plugins.named(options.plugins).mapNotNull { it.eventProcessor }
+        if (processors.isEmpty()) return null
+        return process@{ crossed ->
+            val given = try {
+                event(crossed ?: return@process null)
+            } catch (_: Throwable) {
+                return@process null
+            }
+            var current = given
+            for (processor in processors) {
+                try {
+                    current = processor(current)
+                } catch (error: Throwable) {
+                    report(options.errorHandler, error)
+                }
+            }
+            if (current === given) null else mapOf("type" to current.type, "data" to outgoing(current.data), "timestamp" to current.timestamp)
+        }
+    }
+
     /** An event the iOS SDK made, which crossed as one map (rule 35). */
     public fun event(map: Map<Any?, *>): Event {
         @Suppress("UNCHECKED_CAST")

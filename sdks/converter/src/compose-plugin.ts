@@ -16,10 +16,15 @@
 // import: a page may start rrweb in a bundle of its own, with a copy of this
 // package of its own, long before the app's Kotlin code has loaded.
 //
+// A page may hold more than one Compose canvas. Each has a guest of its own,
+// with a range of node IDs to itself, and they share the one plugin. One more
+// guest stands for no canvas: it takes what the app's calls add, and what the
+// SDK's own record plugins report.
+//
 // This file uses the page (`document`, `MutationObserver`) only inside its
 // functions, so the package still loads in Node.
 
-import { GUEST_HIDDEN_CLASS, GuestConverter } from './guest.ts'
+import { GUEST_HIDDEN_CLASS, GUEST_ID_BASE, GuestConverter } from './guest.ts'
 import type { GuestPlace } from './guest.ts'
 import { EventType } from './types.ts'
 import type { RecordedEvent, WireframeEvent } from './types.ts'
@@ -134,6 +139,9 @@ function composeRootsIn(node: PageNode | undefined): PageRoot[] {
  * also starts when Kotlin attaches, with rrweb's own name for the class, for
  * a page whose rrweb has no plugin: nothing can be added to that recording,
  * and Compose's own HTML still stays out of it from then on.
+ *
+ * A page may hold more than one Compose canvas. Each one a guest names is
+ * covered as soon as the guest knows it, whatever else the page holds.
  */
 function shieldCompose(blockClass: string): Shield {
   // One for the page and each class: a plugin is made anew each time a recording starts.
@@ -144,7 +152,7 @@ function shieldCompose(blockClass: string): Shield {
   }
   const made = makeShield(blockClass)
   // Where there is no page yet, nothing is kept: the next call looks again.
-  if (!made) return { scan: () => {} }
+  if (!made) return { scan: () => {}, cover: () => {} }
   shields.set(blockClass, made)
   return made
 }
@@ -152,6 +160,12 @@ function shieldCompose(blockClass: string): Shield {
 interface Shield {
   /** Looks for a Compose canvas in the page, while none is known. */
   scan(): void
+  /**
+   * Covers the shadow root of a canvas that the SDK names as Compose's. The
+   * SDK has the canvas from Compose itself, so the root is not looked at
+   * first: one whose tree for screen readers is turned off is covered too.
+   */
+  cover(canvas: unknown): void
 }
 
 const shields = new Map<string, Shield>()
@@ -190,9 +204,17 @@ function makeShield(blockClass: string): Shield | null {
     guarded.add(root)
     guard(root)
   }
-  // The whole page is walked only until a canvas is known: one that comes later is seen by the observer below.
+  // The whole page is walked only until a canvas is known: one that comes later is seen by the observer below,
+  // or named by its guest.
   const scan = () => {
     if (!guarded.size) composeRootsIn(document).forEach(add)
+  }
+  const cover = (canvas: unknown) => {
+    const element = canvas as Partial<PageElement> | null | undefined
+    if (!element || element.nodeType !== ELEMENT || element.tagName !== 'CANVAS') return
+    let level = element.parentNode ?? null
+    while (level && level.nodeType !== SHADOW_ROOT) level = level.parentNode
+    if (level && !guarded.has(level as PageRoot)) add(level as PageRoot)
   }
 
   // rrweb's own observer is made after this one, so this one is told first.
@@ -200,7 +222,7 @@ function makeShield(blockClass: string): Shield | null {
     for (const record of records) Array.from(record.addedNodes).forEach((node) => composeRootsIn(node).forEach(add))
   }).observe(document, { childList: true, subtree: true })
   scan()
-  return { scan }
+  return { scan, cover }
 }
 
 // ------------------------------------------------------------- the hub -----
@@ -223,6 +245,13 @@ interface Hub {
   link: Link | null
   /** Told `link` when a plugin starts or stops, and `snapshot` after each full snapshot of rrweb's. */
   listeners: Array<(what: 'link' | 'snapshot') => void>
+  /**
+   * Which ranges of node IDs the guests of the page hold, by their number: two
+   * canvases are two guests, and no two may give a node the same ID. It is
+   * made by the first guest that needs one, so a hub that a plugin made alone
+   * has none.
+   */
+  ranges?: boolean[]
 }
 
 const HUB_KEY = Symbol.for('rrmobile.compose')
@@ -238,6 +267,23 @@ function hub(): Hub | null {
 }
 
 const tell = (target: Hub, what: 'link' | 'snapshot') => target.listeners.slice().forEach((listener) => listener(what))
+
+/**
+ * The converter numbers the nodes of one guest below GUEST_ID_BASE, so each
+ * guest has that many IDs of its own: the first from GUEST_ID_BASE on, the
+ * second from twice that on. JavaScript counts whole numbers up to 2^53.
+ */
+const MAX_GUESTS = Math.floor(Number.MAX_SAFE_INTEGER / GUEST_ID_BASE) - 1
+
+/** The lowest range of node IDs that no guest of the page holds, or -1 when all are held. */
+function takeRange(target: Hub): number {
+  const ranges = (target.ranges ??= [])
+  let index = ranges.indexOf(false)
+  if (index === -1) index = ranges.length
+  if (index >= MAX_GUESTS) return -1
+  ranges[index] = true
+  return index
+}
 
 const later = (task: () => void) => {
   if (typeof page.queueMicrotask === 'function') page.queueMicrotask(task)
@@ -297,6 +343,8 @@ export function composePlugin(options: ComposePluginOptions = {}): ComposePlugin
     },
     idOf(node) {
       shield.scan()
+      // A guest asks for its canvas by name: Compose's own elements beside it are covered under this rrweb's class.
+      shield.cover(node)
       const id = mirror?.getId(node)
       return typeof id === 'number' ? id : -1
     },
@@ -349,8 +397,13 @@ export interface ComposeGuestOptions {
    * Called when the guest needs the whole screen: a full snapshot in the
    * wireframe format, with its meta event first, given to `push` soon. It is
    * called again, less and less often, until the snapshot could be placed.
+   *
+   * Left out, the guest stands for no canvas. It takes what names no node,
+   * which is a custom event, an annotation, a plugin event and the name of a
+   * screen, and nothing else. The SDK makes one such guest for its calls,
+   * beside one guest for each canvas.
    */
-  requestSnapshot: () => void
+  requestSnapshot?: () => void
   /**
    * Told when a running rrweb gets the plugin, and when it stops. While none
    * runs, what is pushed goes nowhere, so the screen need not be read.
@@ -358,7 +411,11 @@ export interface ComposeGuestOptions {
   onJoined?: (joined: boolean) => void
   /** Told what failed. The guest goes on, and leaves after five failures in a row. */
   onError?: (error: Error) => void
-  /** The canvas, when the caller knows it. Left out, the first Compose canvas of the page is taken. */
+  /**
+   * The canvas, when the caller knows it. Left out, the first Compose canvas
+   * of the page is taken. A page with two canvases has two guests, and each
+   * names its own: a guest has a range of node IDs to itself.
+   */
   canvas?: () => unknown
 }
 
@@ -375,9 +432,99 @@ const FIRST_RETRY_MS = 250
 const LAST_RETRY_MS = 5000
 const MAX_FAILURES = 5
 
+/** Puts one event into rrweb's stream, or throws when this rrweb does not take it from a plugin. */
+function put(link: Link, event: RecordedEvent): void {
+  if (link.emit(event)) return
+  // rrweb took the event and the plugin did not see it: this rrweb does not run a plugin's eventProcessor as 2.4 does.
+  throw new Error('This version of rrweb does not let the plugin put events into its stream. The canvas does not join.')
+}
+
+/**
+ * The app named a screen: rrweb's own meta event has the page's address, so
+ * this one has the name. Null for a meta event that names none.
+ */
+function screenOf(event: WireframeEvent): string | null {
+  const name = (event.data as { href?: unknown } | null)?.href
+  return typeof name === 'string' && name ? name : null
+}
+
+const screenEvent = (name: string, timestamp: number): RecordedEvent => ({
+  type: EventType.Meta,
+  data: { href: name, width: page.innerWidth ?? 0, height: page.innerHeight ?? 0 },
+  timestamp,
+})
+
+/**
+ * The guest that stands for no canvas: what the SDK's calls add to the
+ * recording, whichever canvas the app shows. It converts nothing and holds no
+ * node ID.
+ */
+function guestOfCalls(shared: Hub, options: ComposeGuestOptions, report: (error: unknown) => void): ComposeGuest {
+  let gone = false
+  let failures = 0
+  let screen: string | null = null
+
+  const joined = (now: boolean) => {
+    try {
+      options.onJoined?.(now)
+    } catch (error) {
+      report(error)
+    }
+  }
+  const onHub = (what: 'link' | 'snapshot') => {
+    if (gone || what !== 'link') return
+    // A new start of rrweb is told the screen's name again.
+    screen = null
+    joined(shared.link !== null)
+  }
+  const leave = () => {
+    if (gone) return
+    gone = true
+    const index = shared.listeners.indexOf(onHub)
+    if (index !== -1) shared.listeners.splice(index, 1)
+  }
+  shared.listeners.push(onHub)
+  if (shared.link) joined(true)
+
+  return {
+    get isJoined() {
+      return !gone && shared.link !== null
+    },
+    push(event) {
+      const link = shared.link
+      if (gone || !link || !event || typeof event !== 'object') return
+      try {
+        switch (event.type) {
+          case EventType.Meta: {
+            const name = screenOf(event)
+            if (name === null || name === screen) break
+            screen = name
+            put(link, screenEvent(name, event.timestamp))
+            break
+          }
+          case EventType.Custom:
+          case EventType.Plugin:
+          case EventType.Annotation:
+            put(link, { type: event.type, data: event.data, timestamp: event.timestamp })
+            break
+          default:
+          // What names a node belongs to a canvas, and has no place here.
+        }
+        failures = 0
+      } catch (error) {
+        failures += 1
+        report(error)
+        if (failures >= MAX_FAILURES) leave()
+      }
+    },
+    leave,
+  }
+}
+
 /**
  * The guest's side, for the Kotlin Multiplatform SDK, and not for an app.
  * It may be made before rrweb starts, and joins again each time rrweb does.
+ * One guest stands for one canvas.
  */
 export function composeGuest(options: ComposeGuestOptions): ComposeGuest {
   const shared = hub()
@@ -387,8 +534,19 @@ export function composeGuest(options: ComposeGuestOptions): ComposeGuest {
     return { push: () => {}, isJoined: false, leave: () => {} }
   }
 
-  shieldCompose(DEFAULT_BLOCK_CLASS)
-  const converter = new GuestConverter({ onWarning: (message) => page.console?.warn(`rrmobile: ${message}`) })
+  const shield = shieldCompose(DEFAULT_BLOCK_CLASS)
+  const requestSnapshot = options.requestSnapshot
+  if (typeof requestSnapshot !== 'function') return guestOfCalls(shared, options, report)
+
+  const range = takeRange(shared)
+  if (range === -1) {
+    report(new Error('The page holds more Compose canvases than their node IDs can be told apart. This one does not join.'))
+    return { push: () => {}, isJoined: false, leave: () => {} }
+  }
+  const converter = new GuestConverter({
+    idBase: (range + 1) * GUEST_ID_BASE,
+    onWarning: (message) => page.console?.warn(`rrmobile: ${message}`),
+  })
   let gone = false
   let wanted = false
   let delay = FIRST_RETRY_MS
@@ -406,6 +564,18 @@ export function composeGuest(options: ComposeGuestOptions): ComposeGuest {
     if (given) return given
     if (canvas?.isConnected) return canvas
     return composeRootsIn(page.document)[0]?.querySelector('canvas') ?? null
+  }
+
+  /**
+   * Keeps Compose's own elements beside a canvas the caller names out of the
+   * recording: under rrweb's own class, and under the class of the rrweb that
+   * runs, which its plugin knows. A second canvas of a page is found this way.
+   */
+  const cover = () => {
+    const given = options.canvas?.()
+    if (!given) return
+    shield.cover(given)
+    shared.link?.idOf(given)
   }
 
   /** Where the canvas is in rrweb's recording of the page, or null while rrweb has not recorded it. */
@@ -455,7 +625,7 @@ export function composeGuest(options: ComposeGuestOptions): ComposeGuest {
     page.clearTimeout(timer)
     if (gone || !shared.link) return
     try {
-      options.requestSnapshot()
+      requestSnapshot()
     } catch (error) {
       report(error)
     }
@@ -471,11 +641,7 @@ export function composeGuest(options: ComposeGuestOptions): ComposeGuest {
     request()
   }
 
-  const emit = (link: Link, event: RecordedEvent) => {
-    if (link.emit(event)) return
-    // rrweb took the event and the plugin did not see it: this rrweb does not run a plugin's eventProcessor as 2.4 does.
-    throw new Error('This version of rrweb does not let the plugin put events into its stream. The canvas does not join.')
-  }
+  const emit = put
 
   const joined = (now: boolean) => {
     try {
@@ -486,6 +652,7 @@ export function composeGuest(options: ComposeGuestOptions): ComposeGuest {
   }
   const onHub = (what: 'link' | 'snapshot') => {
     if (gone) return
+    cover()
     if (what === 'link') joined(shared.link !== null)
     if (!shared.link) {
       page.clearTimeout(timer)
@@ -497,6 +664,7 @@ export function composeGuest(options: ComposeGuestOptions): ComposeGuest {
     ask()
   }
   shared.listeners.push(onHub)
+  cover()
   if (shared.link) {
     joined(true)
     ask()
@@ -515,14 +683,14 @@ export function composeGuest(options: ComposeGuestOptions): ComposeGuest {
     switch (event.type) {
       case EventType.Meta: {
         converter.convert(event)
-        // The app named a screen: rrweb's own meta event has the page's address, so this one has the name.
-        const name = (event.data as { href?: unknown } | null)?.href
-        if (typeof name !== 'string' || !name || name === screen) return
+        const name = screenOf(event)
+        if (name === null || name === screen) return
         screen = name
-        emit(link, { type: EventType.Meta, data: { href: name, width: page.innerWidth ?? 0, height: page.innerHeight ?? 0 }, timestamp: event.timestamp })
+        emit(link, screenEvent(name, event.timestamp))
         return
       }
       case EventType.FullSnapshot: {
+        cover()
         const at = place(link)
         if (!at) {
           if (!wanted) ask()
@@ -597,13 +765,17 @@ export function composeGuest(options: ComposeGuestOptions): ComposeGuest {
     leave() {
       if (gone) return
       const link = shared.link
+      // Whether nothing of this guest is left in a recording that runs.
+      let cleared = !link || !converter.isPresent
       try {
         const removal = link && converter.remove(Date.now())
-        if (link && removal) link.emit(removal)
+        if (link && removal) cleared = link.emit(removal)
       } catch (error) {
         report(error)
       }
       leave()
+      // The range goes to the next guest only then: a container that stayed would meet that guest's node IDs.
+      if (cleared && shared.ranges) shared.ranges[range] = false
     },
   }
 }

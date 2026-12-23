@@ -10,7 +10,7 @@ final class FaceTests: XCTestCase {
         let description = try XCTUnwrap(objc_getProtocol("RRMobileUploaderFace"))
         XCTAssertTrue(face.conforms(to: description))
         for name in [
-            "face", "version", "start:emit:error:", "stop:", "recordingId", "addCustomEvent:payload:", "addAnnotation:text:",
+            "face", "version", "start:process:emit:error:", "stop:", "recordingId", "addCustomEvent:payload:", "addAnnotation:text:",
             "addMeta:", "addPageviewMeta:",
         ] {
             XCTAssertTrue(face.responds(to: NSSelectorFromString(name)), name)

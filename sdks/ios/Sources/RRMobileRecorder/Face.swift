@@ -21,9 +21,13 @@ public protocol RecorderFace: NSObjectProtocol {
 
     /// `RRMobile.record`. `options` holds the options that are data, by their names. `emit` receives each
     /// event as a dictionary with `type`, `data` and `timestamp`, and `error` what `errorHandler` would,
-    /// as text. Returns what stops the recording, or nil when none was started.
+    /// as text. `process` is the caller's event processor (specs/api/plugins.md#event-processor): it
+    /// gets each event as such a dictionary before `emit` does, on the recorder's queue, and returns
+    /// the event to go on with, or nil to keep the one it was given. Returns what stops the
+    /// recording, or nil when none was started.
     func record(
-        _ options: [String: Any], emit: @escaping ([String: Any], Bool) -> Void, error: ((String) -> Void)?
+        _ options: [String: Any], process: (([String: Any]) -> [String: Any]?)?,
+        emit: @escaping ([String: Any], Bool) -> Void, error: ((String) -> Void)?
     ) -> (() -> Void)?
 
     func setScreenName(_ name: String)
@@ -97,14 +101,16 @@ public final class RecorderFaceImpl: NSObject, RecorderFace {
     public var version: String { RRMobile.version }
 
     public func record(
-        _ options: [String: Any], emit: @escaping ([String: Any], Bool) -> Void, error: ((String) -> Void)?
+        _ options: [String: Any], process: (([String: Any]) -> [String: Any]?)?,
+        emit: @escaping ([String: Any], Bool) -> Void, error: ((String) -> Void)?
     ) -> (() -> Void)? {
         guard Thread.isMainThread else {
             error?(RRMobileError.notOnMainThread.description)
             return nil
         }
         let emit = FaceBlock(emit)
-        let options = FaceValues.recordOptions(options, error: error)
+        var options = FaceValues.recordOptions(options, error: error)
+        if let process { options.plugins.append(FaceValues.processor(process)) }
         let handle = MainActor.assumeIsolated {
             RRMobile.record(options) { event, isCheckout in emit.block(FaceValues.event(event), isCheckout) }
         }
@@ -275,6 +281,31 @@ public enum FaceValues {
     public static func event(_ event: Event) -> [String: Any] {
         ["type": NSNumber(value: event.type), "data": object(event.data), "timestamp": NSNumber(value: event.timestamp)]
     }
+
+    /// An event that crossed back as a dictionary, or nil when it is none: it has no whole `type`,
+    /// no whole `timestamp`, or no `data` that is a dictionary.
+    public static func event(_ map: [String: Any]) -> Event? {
+        guard let type = int(map["type"]), let timestamp = map["timestamp"] as? NSNumber, !isBool(timestamp),
+              let data = map["data"] as? [String: Any] else { return nil }
+        return Event(type: type, data: json(data), timestamp: timestamp.int64Value)
+    }
+
+    /// The caller's event processor as a record plugin (specs/api/plugins.md#event-processor). The
+    /// block gets each event as a dictionary and returns the event to deliver, or nil to keep the one
+    /// it was given. What it returns that is no event is reported, and the event is kept.
+    public static func processor(_ block: @escaping ([String: Any]) -> [String: Any]?) -> RecordPlugin {
+        let process = FaceBlock(block)
+        return RecordPlugin(name: processorName, eventProcessor: { given in
+            guard let changed = process.block(event(given)) else { return given }
+            guard let processed = event(changed) else {
+                throw RRMobileError.invalidOption("an event processor returned something that is no event")
+            }
+            return processed
+        })
+    }
+
+    /// The name of the plugin that holds the caller's event processor. It emits no event of its own.
+    public static let processorName = "rrmobile-face"
 
     public static func annotation(_ type: String, text: String?) -> Annotation? {
         switch type {

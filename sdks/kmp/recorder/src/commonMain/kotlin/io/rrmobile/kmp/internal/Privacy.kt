@@ -37,12 +37,22 @@ public class Privacy(private val options: RecordOptions) {
         else -> parent
     }
 
-    /** A text outside an input: the text to record, and whether it was masked. */
-    public fun text(text: String, markers: Set<Marker>, identifier: String?, sensitive: Boolean, around: Inherited): Pair<String, Boolean> {
+    /**
+     * A text outside an input: the text to record, and whether it was masked. [whole] is the text
+     * before the device cut it short, where it did: the patterns are matched against all of it.
+     */
+    public fun text(
+        text: String,
+        markers: Set<Marker>,
+        identifier: String?,
+        sensitive: Boolean,
+        around: Inherited,
+        whole: String = text,
+    ): Pair<String, Boolean> {
         val mask = when (inherit(around, markers, identifier, sensitive)) {
             Inherited.Mask -> true
             Inherited.Unmask -> false
-            Inherited.None -> keywordMatches(identifier) || patternMatches(text)
+            Inherited.None -> keywordMatches(identifier) || patternMatches(whole)
         }
         if (!mask) return text to false
         val info = ViewInfo(ViewKind.Text, null, false, identifier)
@@ -89,6 +99,23 @@ public class Privacy(private val options: RecordOptions) {
         return "*".repeat(value.length) to true
     }
 
+    /**
+     * The address a network image is recorded with: what `transformImageUrlFn` returns for
+     * [url], or [url] itself where there is no such function. `null` when the function kept the
+     * address back, threw, or returned what is no `http` or `https` address: the image is then a
+     * placeholder (specs/api/privacy.md, "Image URLs").
+     */
+    public fun imageUrl(url: String, identifier: String?): String? {
+        val transform = options.transformImageUrlFn ?: return url
+        val result = try {
+            transform(url, ViewInfo(ViewKind.Image, null, false, identifier))
+        } catch (error: Throwable) {
+            onError(error)
+            null
+        }
+        return result?.takeIf { isNetworkAddress(it) }
+    }
+
     private fun matches(selector: List<Any>, identifier: String?): Boolean {
         if (identifier == null) return false
         for (matcher in selector) {
@@ -117,6 +144,16 @@ public class Privacy(private val options: RecordOptions) {
     }
 
     public companion object {
+        /** True for an address that starts with `http://` or `https://` and has a host: the only kind an image is recorded with. */
+        public fun isNetworkAddress(url: String): Boolean {
+            val rest = when {
+                url.startsWith("https://", ignoreCase = true) -> url.substring(8)
+                url.startsWith("http://", ignoreCase = true) -> url.substring(7)
+                else -> return false
+            }
+            return rest.isNotEmpty() && rest[0] != '/' && rest[0] != '?' && rest[0] != '#' && !rest[0].isWhitespace()
+        }
+
         /** `*` for every character that is not white space. The length stays, so offsets into the text still fit. */
         public fun defaultTextMask(text: String): String {
             val out = StringBuilder(text.length)

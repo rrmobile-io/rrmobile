@@ -110,6 +110,53 @@ class IosGuestTest {
         assertTrue(port.changes.isEmpty())
     }
 
+    /** A view with a text field and a slider inside it. */
+    private fun form(text: String, focused: Boolean, slider: Double): Wireframe {
+        val root = Wireframe(10, "view")
+        root.children.add(
+            Wireframe(11, "input").apply {
+                props["inputType"] = "text"
+                props["value"] = text
+                this.focused = focused
+            },
+        )
+        root.children.add(Wireframe(12, "slider").apply { props["value"] = slider })
+        return root
+    }
+
+    @Test
+    fun focusBlurAndTheValuesSamplingHeldBackAreHandedOverAsIncrementalEvents() {
+        val port = Port()
+        var clock = 1_000L
+        val timers = ArrayList<Pair<Long, () -> Unit>>()
+        val session = GuestSession(port, BASE, Sampling(input = InputSampling.Last), { clock }, { wait, work -> timers.add(wait to work) })
+        session.update(form("", focused = false, slider = 0.0))
+
+        session.update(form("", focused = true, slider = 0.0))
+        assertEquals(mapOf<String, Any?>("source" to 2, "type" to 5, "id" to BASE + 11), port.changes.single())
+
+        // With `last` a typed text waits for the blur, and a slider until it has rested for 300 ms.
+        session.update(form("a", focused = true, slider = 0.5))
+        assertEquals(1, port.changes.size)
+        assertEquals(300L, timers.single().first)
+
+        clock = 1_300L
+        timers.single().second()
+        val slid = port.changes.last()
+        assertEquals(5, slid["source"])
+        assertEquals(BASE + 12, slid["id"])
+        assertEquals("0.5", slid["text"])
+        assertEquals(1, timers.size)
+
+        clock = 2_000L
+        session.update(form("a", focused = false, slider = 0.5))
+        val typed = port.changes[port.changes.size - 2]
+        assertEquals(5, typed["source"])
+        assertEquals(BASE + 11, typed["id"])
+        assertEquals("a", typed["text"])
+        assertEquals(mapOf<String, Any?>("source" to 2, "type" to 6, "id" to BASE + 11), port.changes.last())
+    }
+
     @Test
     fun theNativeViewsAreNamedWithWhatTheMarkersSayAndAgainOnlyWhenTheyChange() {
         val port = Port()

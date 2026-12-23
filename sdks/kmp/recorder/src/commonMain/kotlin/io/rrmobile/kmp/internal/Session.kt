@@ -4,6 +4,7 @@ import io.rrmobile.kmp.Annotation
 import io.rrmobile.kmp.Event
 import io.rrmobile.kmp.RRMobileInternalApi
 import io.rrmobile.kmp.RecordOptions
+import io.rrmobile.kmp.RecordPlugin
 import io.rrmobile.kmp.TouchInteraction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +51,7 @@ public class RecordingSession(
         class Lifecycle(val background: Boolean, timestamp: Long) : Message(timestamp)
         class Pointer(val sample: PointerSample, timestamp: Long) : Message(timestamp)
         class Moves(timestamp: Long) : Message(timestamp)
+        class Due(timestamp: Long) : Message(timestamp)
         class NoRoot(timestamp: Long) : Message(timestamp)
         class Failed(val error: Throwable, timestamp: Long) : Message(timestamp)
     }
@@ -91,9 +93,17 @@ public class RecordingSession(
     private val newest = HashMap<Long, Position>()
     private var movesDue = false
 
+    /** The app's plugins, without the ones that took a name of the recorder's own. Made in [start]. */
+    private var plugins: List<RecordPlugin> = emptyList()
+
+    /** What sampling holds back of scrolls and input values, and the focus and blur of inputs. */
+    private val sampler = Sampler(options.sampling)
+    private var dueAsked = false
+
     public val isStopped: Boolean get() = stopped.value
 
     public fun start() {
+        plugins = Plugins.allowed(options.plugins, ::report)
         scope.launch {
             for (message in inbox) {
                 if (stopped.value) break
@@ -110,7 +120,7 @@ public class RecordingSession(
             delay(rootWaitMs)
             inbox.trySend(Message.NoRoot(now()))
         }
-        for (plugin in options.plugins) {
+        for (plugin in plugins) {
             val observer = plugin.observer ?: continue
             try {
                 pluginStops.add(observer({ payload -> inbox.trySend(Message.Plugin(plugin.name, payload, now())) }, null, plugin.options))
@@ -182,6 +192,10 @@ public class RecordingSession(
             is Message.Moves -> {
                 movesDue = false
                 flushMoves(message.timestamp)
+            }
+            is Message.Due -> {
+                dueAsked = false
+                if (started && !inBackground) held(message.timestamp)
             }
             is Message.Lifecycle -> {
                 if (message.background == inBackground) return
@@ -272,10 +286,33 @@ public class RecordingSession(
                 timestamp,
             )
         }
-        for (scroll in changes.scrolls) send(EVENT_INCREMENTAL, linkedMapOf<String, Any?>("source" to SOURCE_SCROLL) + scroll, timestamp)
-        for (input in changes.inputs) send(EVENT_INCREMENTAL, linkedMapOf<String, Any?>("source" to SOURCE_INPUT) + input, timestamp)
+        // Scrolls, input values, focus and blur, as `sampling` has them.
+        for (data in sampler.take(changes, timestamp)) send(EVENT_INCREMENTAL, data, timestamp)
+        held(timestamp)
         sayLimited(reading, timestamp)
         checkoutIfDue(reading, timestamp)
+    }
+
+    /** Emits what sampling held back and is due now, and asks to be called again for what still waits. */
+    private fun held(timestamp: Long) {
+        val next = sampler.nextDue ?: return
+        if (next <= timestamp) {
+            val reading = last ?: return
+            val ids = HashSet<Int>()
+            fun collect(node: Wireframe) {
+                ids.add(node.id)
+                for (child in node.children) collect(child)
+            }
+            collect(reading.root)
+            for (data in sampler.due(timestamp, ids::contains)) send(EVENT_INCREMENTAL, data, timestamp)
+        }
+        val wait = (sampler.nextDue ?: return) - timestamp
+        if (dueAsked) return
+        dueAsked = true
+        scope.launch {
+            delay(wait.coerceAtLeast(1))
+            inbox.trySend(Message.Due(now()))
+        }
     }
 
     // -------------------------------------------------------------- pointers ---
@@ -482,6 +519,8 @@ public class RecordingSession(
         )
         sinceCheckout = 0
         lastCheckoutAt = timestamp
+        // The snapshot holds every value as it is now, so nothing older is still owed.
+        sampler.reset()
     }
 
     private fun send(type: Int, data: Map<String, Any?>, timestamp: Long, isCheckout: Boolean = false, counts: Boolean = true) {
@@ -489,7 +528,7 @@ public class RecordingSession(
         val at = if (timestamp < lastTimestamp) lastTimestamp else timestamp
         lastTimestamp = at
         var event = Event(type, data, at)
-        for (plugin in options.plugins) {
+        for (plugin in plugins) {
             val processor = plugin.eventProcessor ?: continue
             try {
                 event = processor(event)

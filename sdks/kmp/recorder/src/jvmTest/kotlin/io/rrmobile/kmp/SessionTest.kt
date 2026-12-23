@@ -126,6 +126,24 @@ class SessionTest {
     }
 
     @Test
+    fun aPluginThatTakesANameOfTheRecordersOwnIsLeftOutAndReported() {
+        val errors = CopyOnWriteArrayList<Throwable>()
+        var processed = 0
+        val fake = RecordPlugin(
+            "rrmobile/lifecycle@1",
+            observer = { callback, _, _ -> callback(mapOf("state" to "background")); {} },
+            eventProcessor = { event -> processed += 1; event },
+        )
+        val own = RecordPlugin("app/clicks@1", observer = { callback, _, _ -> callback(mapOf("n" to 1)); {} })
+        val events = record(RecordOptions(plugins = listOf(fake, own), errorHandler = { errors.add(it) }), expected = 3) {
+            it.onReading(reading("Total: 1"))
+        }
+        assertEquals(listOf("app/clicks@1"), events.filter { it.first.type == 6 }.map { it.first.map()["plugin"] })
+        assertEquals(0, processed)
+        assertEquals(listOf("Plugin names that start with rrmobile/ are reserved: rrmobile/lifecycle@1"), errors.map { it.message })
+    }
+
+    @Test
     fun aReadingWithoutTextSaysSoOnce() {
         val errors = CopyOnWriteArrayList<Throwable>()
         val events = record(RecordOptions(errorHandler = { errors.add(it) }), expected = 3) {

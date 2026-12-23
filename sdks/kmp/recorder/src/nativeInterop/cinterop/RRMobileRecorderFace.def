@@ -26,6 +26,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) NSInteger face;
 @property (nonatomic, readonly, copy) NSString *version;
 - (void (^_Nullable)(void))record:(NSDictionary<NSString *, id> *)options
+                          process:(NSDictionary<NSString *, id> *_Nullable (^_Nullable)(NSDictionary<NSString *, id> *event))process
                              emit:(void (^)(NSDictionary<NSString *, id> *event, BOOL isCheckout))emit
                             error:(void (^_Nullable)(NSString *message))error;
 - (void)setScreenName:(NSString *)name;

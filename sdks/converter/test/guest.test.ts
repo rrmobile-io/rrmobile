@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
   COMPOSE_PLUGIN_NAME,
@@ -359,6 +359,228 @@ describe('the Compose plugin', () => {
   })
 })
 
+// ------------------------------------------------ two canvases on a page -----
+
+/** rrweb and a page with two canvases, each in an element of its own. */
+function twoCanvases() {
+  const ids = new Map<unknown, number>()
+  const canvasIn = (parentId: number, top: number) => {
+    const holder = { nodeType: 1, parentNode: null, nextSibling: null, isConnected: true }
+    const canvas = { nodeType: 1, parentNode: holder, nextSibling: null, isConnected: true, offsetLeft: 0, offsetTop: top, offsetWidth: 400, offsetHeight: 300 }
+    ids.set(holder, parentId).set(canvas, parentId + 1)
+    return canvas
+  }
+  const emitted: RecordedEvent[] = []
+  const errors: string[] = []
+  let clock = 5000
+  const plugin = composePlugin()
+  plugin.getMirror({ nodeMirror: { getId: (node: unknown) => ids.get(node) ?? -1 } })
+  const rrwebEmits = (event: Omit<RecordedEvent, 'timestamp'>) => emitted.push(plugin.eventProcessor({ ...event, timestamp: clock++ }))
+  const start = () => plugin.observer((payload) => rrwebEmits({ type: 6, data: { plugin: plugin.name, payload } }), globalThis, {})
+  const guestFor = (canvas: unknown) => {
+    const asked = { times: 0 }
+    const guest = composeGuest({
+      requestSnapshot: () => {
+        asked.times += 1
+      },
+      onError: (error) => errors.push(error.message),
+      canvas: () => canvas,
+    })
+    return { guest, asked }
+  }
+  return { ids, canvasIn, emitted, errors, rrwebEmits, start, guestFor }
+}
+
+/** Every node ID a UI change adds, and the parents inside the guest's own container. */
+const idsOf = (data: RrwebMutationData): number[] => [
+  ...data.adds.map((add) => add.node.id),
+  ...data.adds.slice(1).map((add) => add.parentId),
+  ...data.texts.map((change) => change.id),
+  ...data.removes.map((remove) => remove.id),
+]
+
+describe('two canvases on one page', () => {
+  // Each test has a page of its own: the plugin and the guests meet in an object kept on the page.
+  beforeEach(() => {
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('rrmobile.compose')]
+  })
+
+  it('are two guests: each adds its content after its own canvas, with node IDs of its own', () => {
+    const { canvasIn, guestFor, start, emitted, errors } = twoCanvases()
+    const shop = guestFor(canvasIn(7, 0))
+    const cart = guestFor(canvasIn(20, 400))
+    const stop = start()
+    expect(shop.asked.times).toBe(1)
+    expect(cart.asked.times).toBe(1)
+
+    shop.guest.push(meta())
+    shop.guest.push(snapshot([text(2, 'Sourdough loaf')]))
+    cart.guest.push(meta())
+    cart.guest.push(snapshot([text(2, 'Two items')]))
+    expect(emitted).toHaveLength(2)
+    const [first, second] = emitted.map(mutationOf)
+    expect(first?.adds[0]?.parentId).toBe(7)
+    expect(second?.adds[0]?.parentId).toBe(20)
+    expect((first?.adds[0]?.node as ElementNode).attributes.style).toContain('top: 0px')
+    expect((second?.adds[0]?.node as ElementNode).attributes.style).toContain('top: 400px')
+    expect(JSON.stringify(first)).toContain('Sourdough loaf')
+    expect(JSON.stringify(second)).toContain('Two items')
+
+    // The same wireframe IDs, and no node ID in common: the second guest's start one range higher.
+    for (const id of idsOf(first as RrwebMutationData)) {
+      expect(id).toBeGreaterThanOrEqual(GUEST_ID_BASE)
+      expect(id).toBeLessThan(2 * GUEST_ID_BASE)
+    }
+    for (const id of idsOf(second as RrwebMutationData)) {
+      expect(id).toBeGreaterThanOrEqual(2 * GUEST_ID_BASE)
+      expect(id).toBeLessThan(3 * GUEST_ID_BASE)
+    }
+
+    // A change in one canvas names only that guest's nodes.
+    cart.guest.push(change({ texts: [{ id: 2, value: 'Three items' }] }))
+    const changed = mutationOf(emitted[2])
+    expect(changed.texts).toHaveLength(1)
+    expect(changed.texts[0]?.id).toBeGreaterThanOrEqual(2 * GUEST_ID_BASE)
+    expect(errors).toEqual([])
+    shop.guest.leave()
+    cart.guest.leave()
+    stop()
+  })
+
+  it('are both handed over again after a full snapshot of rrweb’s', async () => {
+    const { canvasIn, guestFor, start, emitted, rrwebEmits } = twoCanvases()
+    const shop = guestFor(canvasIn(7, 0))
+    const cart = guestFor(canvasIn(20, 400))
+    const stop = start()
+    shop.guest.push(snapshot([text(2, 'One')]))
+    cart.guest.push(snapshot([text(2, 'Two')]))
+    rrwebEmits({ type: 2, data: { node: {} } })
+    await settled()
+    expect(shop.asked.times).toBe(2)
+    expect(cart.asked.times).toBe(2)
+    shop.guest.push(snapshot([text(2, 'One')], 6000))
+    cart.guest.push(snapshot([text(2, 'Two')], 6001))
+    const again = emitted.slice(-2).map(mutationOf)
+    // rrweb's snapshot has nothing of the guests': nothing is removed first.
+    expect(again.map((data) => data.removes)).toEqual([[], []])
+    expect(again.map((data) => data.adds[0]?.parentId)).toEqual([7, 20])
+    shop.guest.leave()
+    cart.guest.leave()
+    stop()
+  })
+
+  it('leave one by one, and a guest that left gives its node IDs to the next one', () => {
+    const { canvasIn, guestFor, start, emitted } = twoCanvases()
+    const shop = guestFor(canvasIn(7, 0))
+    const cart = guestFor(canvasIn(20, 400))
+    const stop = start()
+    shop.guest.push(snapshot([text(2, 'One')]))
+    cart.guest.push(snapshot([text(2, 'Two')]))
+    const shopContainer = mutationOf(emitted[0]).adds[0]?.node.id
+
+    shop.guest.leave()
+    expect(mutationOf(emitted.at(-1)).removes).toEqual([{ parentId: 7, id: shopContainer }])
+    expect(cart.guest.isJoined).toBe(true)
+    cart.guest.push(change({ texts: [{ id: 2, value: 'Still here' }] }))
+    expect(JSON.stringify(emitted.at(-1))).toContain('Still here')
+
+    // A canvas that comes later takes the range that is free again, and never the one still held.
+    const later = guestFor(canvasIn(30, 800))
+    later.guest.push(snapshot([text(2, 'Later')]))
+    const added = mutationOf(emitted.at(-1))
+    expect(added.adds[0]?.parentId).toBe(30)
+    expect(added.adds[0]?.node.id).toBe(shopContainer)
+    later.guest.leave()
+    cart.guest.leave()
+    stop()
+  })
+})
+
+// ------------------------------------------------- the guest of the calls -----
+
+describe('a guest with no canvas', () => {
+  beforeEach(() => {
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('rrmobile.compose')]
+  })
+
+  /** rrweb with the plugin, and the guest the SDK makes for its calls. */
+  function calls() {
+    const emitted: RecordedEvent[] = []
+    const errors: string[] = []
+    const joins: boolean[] = []
+    let clock = 9000
+    const plugin = composePlugin()
+    const start = () => plugin.observer((payload) => emitted.push(plugin.eventProcessor({ type: 6, data: { plugin: plugin.name, payload }, timestamp: clock++ })), globalThis, {})
+    const guest = composeGuest({ onJoined: (joined) => joins.push(joined), onError: (error) => errors.push(error.message) })
+    return { emitted, errors, joins, start, guest }
+  }
+
+  it('adds a plugin event under the plugin’s own name, a custom event and an annotation as rrweb has them', () => {
+    const { guest, start, emitted, errors, joins } = calls()
+    // Nothing runs yet: what is pushed goes nowhere.
+    guest.push({ type: 6, data: { plugin: 'shop/cart@1', payload: { items: 1 } }, timestamp: 1 })
+    expect(emitted).toEqual([])
+    expect(joins).toEqual([])
+
+    const stop = start()
+    expect(joins).toEqual([true])
+    guest.push({ type: 6, data: { plugin: 'shop/cart@1', payload: { items: 2 } }, timestamp: 2 })
+    guest.push({ type: 5, data: { tag: 'checkout', payload: { step: 1 } }, timestamp: 3 })
+    guest.push({ type: 8, data: { type: 'timelineMarker', text: 'Paid' }, timestamp: 4 })
+    expect(emitted).toEqual([
+      { type: 6, data: { plugin: 'shop/cart@1', payload: { items: 2 } }, timestamp: 9000 },
+      { type: 5, data: { tag: 'checkout', payload: { step: 1 } }, timestamp: 9001 },
+      { type: 8, data: { type: 'timelineMarker', text: 'Paid' }, timestamp: 9002 },
+    ])
+    expect(errors).toEqual([])
+
+    stop()
+    expect(joins).toEqual([true, false])
+    guest.leave()
+  })
+
+  it('names a screen, again after rrweb starts anew, and takes nothing that names a node', () => {
+    const { guest, start, emitted, errors } = calls()
+    let stop = start()
+    guest.push(meta('shop/cart'))
+    guest.push(meta('shop/cart'))
+    guest.push(meta(''))
+    expect(emitted).toHaveLength(1)
+    expect(emitted[0]?.type).toBe(4)
+    expect(Object.keys(emitted[0]?.data as object).sort()).toEqual(['height', 'href', 'width'])
+
+    // A canvas's events are its own guest's.
+    guest.push(snapshot([text(2, 'Not here')]))
+    guest.push(change({ texts: [{ id: 2, value: 'Nor here' }] }))
+    expect(emitted).toHaveLength(1)
+
+    stop()
+    stop = start()
+    guest.push(meta('shop/cart'))
+    expect(emitted).toHaveLength(2)
+    expect((emitted[1]?.data as { href: string }).href).toBe('shop/cart')
+    expect(errors).toEqual([])
+    guest.leave()
+    guest.push(meta('shop/paid'))
+    expect(emitted).toHaveLength(2)
+    stop()
+  })
+
+  it('holds no node IDs: the first canvas still has the first range', () => {
+    const { canvasIn, guestFor, start, emitted } = twoCanvases()
+    const forCalls = composeGuest({})
+    const shop = guestFor(canvasIn(7, 0))
+    const stop = start()
+    shop.guest.push(snapshot([text(2, 'One')]))
+    const container = mutationOf(emitted[0]).adds[0]?.node.id as number
+    expect(container).toBeGreaterThanOrEqual(GUEST_ID_BASE)
+    expect(container).toBeLessThan(2 * GUEST_ID_BASE)
+    shop.guest.leave()
+    forCalls.leave()
+    stop()
+  })
+})
+
 // ------------------------------------------- the toolkit's own elements -----
 
 /** As much of a page as the plugin's shield reads: elements, one shadow root, and observers a test fires by hand. */
@@ -466,6 +688,37 @@ describe('the toolkit’s own elements beside the canvas', () => {
       composeGuest({ requestSnapshot: () => {} }).leave()
       expect(blocked(made.screenReaderTree, 'rr-block')).toBe(true)
       expect(blocked(made.field, 'rr-block')).toBe(true)
+    } finally {
+      delete page.document
+      delete page.MutationObserver
+    }
+  })
+
+  it('are blocked beside a second canvas as soon as its guest names it, under rrweb’s class and the page’s own', () => {
+    const first = composePage()
+    const second = composePage()
+    page.document = first.document
+    page.MutationObserver = first.Observer
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('rrmobile.compose')]
+    try {
+      const plugin = composePlugin({ blockClass: 'private-two' })
+      expect(blocked(first.screenReaderTree, 'private-two')).toBe(true)
+      // Compose made a second canvas in an element the page already had: no observer of the page was told.
+      expect(second.screenReaderTree.classList.names.size).toBe(0)
+      expect(second.field.classList.names.size).toBe(0)
+
+      const guest = composeGuest({ requestSnapshot: () => {}, canvas: () => second.canvas })
+      expect(blocked(second.screenReaderTree, 'rr-block')).toBe(true)
+      expect(blocked(second.field, 'rr-block')).toBe(true)
+      expect(second.canvas.classList.names.size).toBe(0)
+      expect(second.style.classList.names.size).toBe(0)
+
+      // rrweb starts with the page's own class for a blocked element, which its plugin knows.
+      const stop = plugin.observer(() => {}, globalThis, {})
+      expect(blocked(second.screenReaderTree, 'private-two')).toBe(true)
+      expect(blocked(second.field, 'private-two')).toBe(true)
+      guest.leave()
+      stop()
     } finally {
       delete page.document
       delete page.MutationObserver

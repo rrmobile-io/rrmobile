@@ -7,6 +7,7 @@ import androidx.compose.ui.scene.ComposeSceneLayerView
 import androidx.compose.ui.uikit.LocalUIView
 import androidx.compose.ui.viewinterop.InteropViewHolder
 import io.rrmobile.kmp.RecordOptions
+import io.rrmobile.kmp.Sampling
 import io.rrmobile.kmp.internal.GuestOptions
 import io.rrmobile.kmp.internal.GuestSession
 import io.rrmobile.kmp.internal.IosAttach
@@ -100,13 +101,14 @@ private suspend fun ProducerScope<ReaderHost?>.join(state: RootState, own: Recor
         treeWanted = { IosAttach.onMain { current?.resend() } },
     ) ?: return
     joined = guest
+    Dialogs.enter(state)
     try {
         // The view is named before anything is read, so the first snapshot can wait for the screen.
         guest.setView(containerOf(state.platformView as? UIView))
         recording(guest.recording)
         awaitCancellation()
     } finally {
-        Dialogs.forget(state)
+        Dialogs.exit(state)
         guest.leave()
     }
 }
@@ -118,7 +120,7 @@ private class ComposeGuest(
     private val guest: IosGuest,
     override val options: RecordOptions,
 ) : ReaderHost {
-    private val session = GuestSession(guest, IosSdk.idBase)
+    private val session = GuestSession(guest, IosSdk.idBase, options.sampling)
     private val container = ids.take()
     private var limitedSaid = false
     private var failures = 0
@@ -145,7 +147,7 @@ private class ComposeGuest(
         val behind = view?.let(::colorBehind)
         if (behind != null) for (native in natives) native.wireframe.style["backgroundColor"] = behind
         session.update(root, natives.map(::named))
-        Dialogs.show(state, view, reading.root.children.drop(1), reading.natives.filter { it.window > 0 })
+        Dialogs.show(state, view, reading.root.children.drop(1), reading.scrims, reading.natives.filter { it.window > 0 }, options.sampling)
         if (reading.limited && !limitedSaid) {
             limitedSaid = true
             onReaderError(IllegalStateException("rrmobile cannot read this Compose release in full: the recording has no text."))
@@ -175,31 +177,60 @@ private fun named(native: NativeRead): NativeView = NativeView(native.wireframe.
 /**
  * The dialogs and popups of every Compose screen. Compose shows them all in one view of its own,
  * over everything else in the window, so they are one more guest: its subtree holds the windows
- * that the readers of the root composables found.
+ * that the readers of the root composables found. The guest joins with the first window and
+ * stays joined, with no view while nothing is shown, until no Compose screen is attached: a
+ * guest that joins again takes a new range of IDs from the iOS SDK.
  */
 @OptIn(ExperimentalForeignApi::class)
 private object Dialogs {
-    private class Part(val windows: List<Wireframe>, val natives: List<NativeRead>)
+    private class Part(val windows: List<Wireframe>, val scrims: Set<Int>, val natives: List<NativeRead>)
 
+    /** The Compose screens that are attached now. */
+    private val roots = HashSet<RootState>()
     private val parts = LinkedHashMap<RootState, Part>()
     private var guest: IosGuest? = null
     private var session: GuestSession? = null
     private var container = 0
     private var view: UIView? = null
 
-    /** The reader of [state], whose Compose view is [from], found these windows over the screen. */
-    fun show(state: RootState, from: UIView?, windows: List<Wireframe>, natives: List<NativeRead>) {
+    /** The sampling of the recording, as the reader that last found a window has it. */
+    private var sampling = Sampling()
+
+    /** A Compose screen is attached from now on. */
+    fun enter(state: RootState) {
+        roots.add(state)
+    }
+
+    /** A Compose screen is not attached any more. The guest leaves with the last of them. */
+    fun exit(state: RootState) {
+        forget(state)
+        roots.remove(state)
+        if (roots.isNotEmpty()) return
+        session = null
+        view = null
+        guest?.leave()
+        guest = null
+    }
+
+    /**
+     * The reader of [state], whose Compose view is [from], found these windows over the screen.
+     * The ones named in [scrims] are the scrim behind a dialog, which Compose draws over the whole
+     * of the view that shows the dialogs (feature spec 014, rule 56).
+     */
+    fun show(state: RootState, from: UIView?, windows: List<Wireframe>, scrims: Set<Int>, natives: List<NativeRead>, sampling: Sampling) {
         if (windows.isEmpty()) return forget(state)
+        this.sampling = sampling
         val shown = find(from)
         if (shown != null && from != null) {
             // A window is placed from the corner of the screen's Compose view. Here it is placed in the view that shows it.
             val (moveX, moveY) = from.convertPoint(CGPointMake(0.0, 0.0), toView = shown).useContents { x to y }
             for (window in windows) {
+                if (window.id in scrims) continue
                 window.x += moveX
                 window.y += moveY
             }
         }
-        parts[state] = Part(windows, natives)
+        parts[state] = Part(windows, scrims, natives)
         hand(shown)
     }
 
@@ -209,12 +240,11 @@ private object Dialogs {
 
     private fun hand(shown: UIView?) {
         if (parts.isEmpty() || shown == null) {
-            // Nothing to show, or nowhere to show it: the guest leaves, and joins again for the next window.
-            session = null
-            view = null
-            guest?.leave()
-            guest = null
+            // Nothing to show, or nowhere to show it: the guest shows nothing and has no view.
             if (shown == null) parts.clear()
+            view = null
+            session?.update(null)
+            guest?.setView(null)
             return
         }
         val joined = guest ?: IosSdk.join(
@@ -228,13 +258,23 @@ private object Dialogs {
         view = shown
         joined.setView(shown)
         if (joined.recording == null) return
-        val current = session ?: GuestSession(joined, IosSdk.idBase).also { session = it }
+        val current = session ?: GuestSession(joined, IosSdk.idBase, sampling).also { session = it }
         val root = Wireframe(container, "view")
         shown.bounds.useContents {
             root.width = size.width
             root.height = size.height
         }
-        for (part in parts.values) root.children.addAll(part.windows)
+        for (part in parts.values) {
+            for (window in part.windows) {
+                if (window.id in part.scrims) {
+                    window.x = 0.0
+                    window.y = 0.0
+                    window.width = root.width
+                    window.height = root.height
+                }
+                root.children.add(window)
+            }
+        }
         current.update(root, parts.values.flatMap { it.natives }.map(::named))
     }
 

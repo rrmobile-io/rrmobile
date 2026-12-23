@@ -82,8 +82,7 @@ A function given in Kotlin to mask text or to change an image address is used fo
 - On iOS a Compose screen that has not joined the recording is an empty box labelled `compose`, with nothing inside it. A recording started in Swift before Kotlin attached begins with that box, and the screen follows.
 - On iOS a recording that starts while the app is launching can begin a moment before Compose has drawn. The Compose screen then follows the first picture of the recording within a moment.
 - On iOS a web view inside a Compose screen is recorded when the app hands it to `recordWebView`. Without that it is an empty box labelled `web`.
-- On iOS a change of focus inside a Compose screen is not recorded.
 - On iOS a pattern is used by two engines, Kotlin's for Compose screens and the system's for native ones, and they differ a little. A pattern that one of them cannot use hides everything it could have matched there: a mask pattern masks every text, and a selector takes everything that has an identifier. The SDK reports it and writes a line to the log.
-- On iOS a Kotlin function that changes events before they are delivered is not called.
+- On iOS a Kotlin function that changes events before they are delivered is called for a recording that Kotlin started. For one that Swift started it is not, and the SDK says so once.
 - A view the system shows, such as a permission dialog, is not recorded.
 - On the desktop there is no native SDK, and on the web rrweb records: see Compose Multiplatform screens and Compose Multiplatform on the web.

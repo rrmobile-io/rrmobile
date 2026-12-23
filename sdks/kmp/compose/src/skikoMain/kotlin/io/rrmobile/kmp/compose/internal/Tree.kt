@@ -3,10 +3,13 @@ package io.rrmobile.kmp.compose.internal
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.tooling.CompositionData
 import androidx.compose.runtime.tooling.CompositionGroup
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.LayoutInfo
+import androidx.compose.ui.scene.ComposeSceneLayer
 import androidx.compose.ui.semantics.SemanticsConfiguration
 import io.rrmobile.kmp.internal.ReaderHost
 import io.rrmobile.kmp.internal.RecordingSession
@@ -152,6 +155,12 @@ internal class Roots(given: MutableSet<CompositionData>? = null) {
     private val firstNode = HashMap<CompositionData, LayoutInfo>()
     private val empty = HashMap<CompositionData, Int>()
 
+    /** The composition that each tree of the last [tops] was first found through: a dialog's own. */
+    private val tableOf = HashMap<LayoutInfo, CompositionData>()
+
+    /** The layer Compose shows a dialog or a popup in, by its composition, or [NO_LAYER]. */
+    private val layers = HashMap<CompositionData, Any>()
+
     /**
      * The top node of each tree, the main one first and then in the order they were opened.
      * Compositions that are gone are forgotten, so that the set does not grow for ever.
@@ -161,6 +170,7 @@ internal class Roots(given: MutableSet<CompositionData>? = null) {
         if (main != null) tops.add(main)
         val known = HashMap<LayoutInfo, LayoutInfo>()
         val gone = ArrayList<CompositionData>()
+        tableOf.clear()
         for (table in tables) {
             var node = firstNode[table]
             if (node == null || !node.isAttached) {
@@ -179,14 +189,46 @@ internal class Roots(given: MutableSet<CompositionData>? = null) {
                 firstNode[table] = node
                 empty.remove(table)
             }
-            tops.add(top(node, known))
+            val top = top(node, known)
+            tops.add(top)
+            if (top !in tableOf) tableOf[top] = table
         }
         for (table in gone) {
             // A set that a tool gave is the tool's: nothing is taken out of it.
             if (own) tables.remove(table)
             empty.remove(table)
+            layers.remove(table)
         }
         return tops.toList()
+    }
+
+    /**
+     * The scrim Compose draws behind the dialog whose tree has [top], or `null` when it draws
+     * none, as for a popup. Compose keeps the scrim as a color of the dialog's layer and draws
+     * it itself, outside every tree: the color is read, and no pixel. The layer is found among
+     * what the dialog's composition remembers, once for each dialog.
+     */
+    @OptIn(InternalComposeUiApi::class)
+    fun scrim(top: LayoutInfo): Color? {
+        val table = tableOf[top] ?: return null
+        return try {
+            val layer = layers.getOrPut(table) { layer(table.compositionGroups) ?: NO_LAYER }
+            (layer as? ComposeSceneLayer)?.scrimColor
+        } catch (_: Throwable) {
+            // A Compose release that keeps its layers another way: the dialog has no scrim in the recording.
+            layers[table] = NO_LAYER
+            null
+        }
+    }
+
+    /** The first layer among what the groups remember: a composition's own comes before one that is opened inside it. */
+    @OptIn(InternalComposeUiApi::class)
+    private fun layer(groups: Iterable<CompositionGroup>): ComposeSceneLayer? {
+        for (group in groups) {
+            for (item in group.data) if (item is ComposeSceneLayer) return item
+            layer(group.compositionGroups)?.let { return it }
+        }
+        return null
     }
 
     private fun find(groups: Iterable<CompositionGroup>): LayoutInfo? {
@@ -222,5 +264,6 @@ internal class Roots(given: MutableSet<CompositionData>? = null) {
 
     private companion object {
         const val EMPTY_READINGS = 50
+        val NO_LAYER = Any()
     }
 }

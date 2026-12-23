@@ -49,6 +49,20 @@ internal fun jsSetFlagListener(target: JsAny, key: String, listener: (Boolean) -
 internal fun jsSetEmit(target: JsAny, key: String, emit: (JsAny, Boolean) -> Unit): Unit =
     js("{ target[key] = (event, isCheckout) => { emit(event, isCheckout === true); }; }")
 
+/** A function of JavaScript's that answers [value], such as the guest's `canvas`. */
+internal fun jsSetAnswer(target: JsAny, key: String, value: JsAny): Unit = js("{ target[key] = () => value; }")
+
+/** Whether two values are one object of JavaScript's. */
+internal fun jsSame(first: JsAny?, second: JsAny?): Boolean = js("first === second")
+
+/** Calls [action] once after [ms] milliseconds. The answer cancels it with [jsCancel]. */
+internal fun jsAfter(ms: Int, action: () -> Unit): JsAny? = js("setTimeout(() => { action(); }, ms)")
+
+internal fun jsCancel(timer: JsAny?): Unit = js("{ clearTimeout(timer); }")
+
+/** Milliseconds since 1970, by the page's clock. */
+internal fun jsNow(): Double = js("Date.now()")
+
 internal fun jsWarn(message: String): Unit = js("{ console.warn(message); }")
 
 /** Whether the page is in a tab nobody sees: the browser draws no frame there, and Compose shows nothing. */

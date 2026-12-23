@@ -13,6 +13,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) NSInteger face;
 @property (nonatomic, readonly, copy) NSString *version;
 - (void)start:(NSDictionary<NSString *, id> *)options
+      process:(NSDictionary<NSString *, id> *_Nullable (^_Nullable)(NSDictionary<NSString *, id> *event))process
          emit:(void (^_Nullable)(NSDictionary<NSString *, id> *event, BOOL isCheckout, NSNumber *_Nullable sequenceId))emit
         error:(void (^_Nullable)(NSString *message))error;
 - (void)stop:(BOOL)resetRecordingId;

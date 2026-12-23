@@ -69,5 +69,5 @@ What a user types is masked unless the app unmasks it. `rrMask()`, `rrUnmask()`,
 - On the desktop the app's first window is recorded, with the dialogs it opens. A second window, the menu bar, the tray icon and a file dialog are not.
 - A picture from a file, such as a PNG, is replayed as an empty box unless the app gives its address with `rrImageUrl`.
 - A font the app brings itself is replayed in the device's default font.
-- A few details the Android SDK records are not read on the other targets yet, such as the exact letters of a text that was cut short.
+- A few details are not read: where a one-line text with an ellipsis was cut, which is replayed cut off at the edge of its box, and what an app's drawing code draws as text or as a bitmap.
 - On the web the recording is rrweb's, and the Compose canvas is added to it: see Compose Multiplatform on the web.

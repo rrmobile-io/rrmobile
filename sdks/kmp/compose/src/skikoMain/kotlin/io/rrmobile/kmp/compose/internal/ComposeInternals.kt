@@ -1,5 +1,7 @@
 package io.rrmobile.kmp.compose.internal
 
+import androidx.compose.foundation.text.input.internal.CoreTextFieldSemanticsModifier
+import androidx.compose.foundation.text.input.internal.TextFieldDecoratorModifierNode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -25,6 +27,10 @@ import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.node.NodeCoordinator
 import androidx.compose.ui.node.requireLayoutNode
 import androidx.compose.ui.semantics.SemanticsConfiguration
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.platform.SkikoParagraphIntrinsics
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 
@@ -118,6 +124,32 @@ internal object ComposeInternals {
         is RadialGradient -> brush.colors.firstOrNull()
         is SweepGradient -> brush.colors.firstOrNull()
         else -> null
+    }
+
+    /**
+     * The keyboard a text field asks for, which says what kind of input it is. [modifier] is one
+     * of the field's modifiers and [node] its node. `null` for any other modifier, and for a
+     * field that asks for no keyboard of its own.
+     *
+     * Both classes are Compose's own text fields: the one made from a value and a callback keeps
+     * its keyboard in a modifier, the one made from a `TextFieldState` in a node. [check] does not
+     * use this: a release without them loses the kind of an input, not the reading.
+     */
+    fun keyboard(modifier: Modifier, node: Modifier.Node?): KeyboardType? = when {
+        modifier is CoreTextFieldSemanticsModifier -> modifier.imeOptions.keyboardType
+        node is TextFieldDecoratorModifierNode -> node.keyboardOptions.keyboardType
+        else -> null
+    }
+
+    /**
+     * The font size a text was laid out with, where it is not the size in its style: a text that
+     * is sized to fit its box (`autoSize`) is laid out at a size Compose chose, and the layout it
+     * hands out carries the style as the app wrote it. `null` for a text of more than one
+     * paragraph. [check] does not use this: a release without it loses the fitted size only.
+     */
+    fun laidOutFontSize(layout: TextLayoutResult): TextUnit? {
+        val paragraph = layout.multiParagraph.intrinsics.infoList.singleOrNull()?.intrinsics as? SkikoParagraphIntrinsics ?: return null
+        return paragraph.layouter().textStyle.fontSize
     }
 
     /**

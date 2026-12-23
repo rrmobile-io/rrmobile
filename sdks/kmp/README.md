@@ -27,10 +27,10 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
   - `RRMobile.record(options, emit)`, `RRMobile.recordAsFlow(options)` and `RRMobileUploader.start(options)` start the iOS SDK through its Objective-C face, with the options that are data. The recording's meta event says `platform: kmp` and `os: ios`, with the app's version and build when Kotlin gives them;
   - each Compose view with `RRMobileRoot` around its content is a guest of the iOS SDK's recording: the SDK's reader reads it, masks it, compares it with its last reading and hands the iOS SDK the whole screen first and what changed after that. A second Compose view, such as a card inside a SwiftUI screen, is a guest of its own;
   - `RRMobile.attach(options)` joins a recording that the app started in Swift. The options that are data are that recording's own, and `attach` takes the ones that are Kotlin code;
-  - dialogs and popups, which Compose shows in a view of its own over the window, are one more guest;
+  - dialogs and popups, which Compose shows in a view of its own over the window, are one more guest, which stays joined between two dialogs, and the scrim behind a dialog is a view of the scrim's color;
   - a native view in a Compose screen, shown with `UIKitView` or `UIKitViewController`, is read by the iOS SDK and recorded in its place, with what `rrMask`, `rrUnmask` and `rrIgnore` around it say. `rrBlock` around it leaves a placeholder. A web view there is recorded when the app hands it to `RRMobile.recordWebView`;
   - touches are the iOS SDK's: it finds the wireframe under a touch on a Compose screen among the wireframes the SDK handed over;
-  - the functions `maskTextFn`, `maskInputFn` and `transformImageUrlFn` given in Kotlin are called for Compose screens, and a Kotlin plugin's `observer` runs and its events are emitted by the iOS SDK;
+  - the functions `maskTextFn`, `maskInputFn` and `transformImageUrlFn` given in Kotlin are called for Compose screens, a Kotlin plugin's `observer` runs and its events are emitted by the iOS SDK, and a Kotlin plugin's `eventProcessor` is called by the iOS SDK for every event of a recording that Kotlin started, before `emit` and before the uploader sends;
   - the shared calls of the recorder and of the uploader are the iOS SDK's, and reach a recording that the app started in Swift too;
   - an app whose build has no rrmobile Swift package builds and runs, and `record`, `start` and `attach` report that.
 - **The recorder on the desktop.** `RRMobile.record(options, desktopOptions, emit)` and `RRMobile.recordAsFlow(options, desktopOptions)`, called on the thread that runs Compose. It emits the meta event, full snapshots, UI changes, scroll, input and viewport resize events, custom events and annotations, with checkouts, plugins and `errorHandler`.
@@ -39,42 +39,47 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
 - **Pointers on the desktop.** A press and a release of a mouse button are touch interactions, and the way of the mouse is a mouse move, with a button down or not, as rrweb records it, each with the wireframe under the pointer. The SDK listens to the mouse events of the window toolkit and changes none. `sampling.touchMove`, `sampling.touchMoveCallback` and `sampling.touchInteraction` hold. The converter writes a mouse as rrweb's mouse events, so a replay shows a cursor.
 - **The web**, as a guest of rrweb, which records the page there (feature spec 015):
   - `RRMobile.record(options, web, emit)` and `RRMobile.recordAsFlow(options, web)` start rrweb with the converter's plugin. `emit` receives every event of the page, rrweb's and the canvas's, as an `RRWebEvent`: rrweb's own object under a Kotlin type;
-  - `RRMobileUploader.start(options, web)` starts rrweb's browser client with the plugin, which records and sends. The common calls of the uploader are the client's, and the recording's metadata says `eventFormat: rrweb`;
+  - `RRMobileUploader.start(options, web, emit)` starts rrweb's browser client with the plugin, which records and sends. The common calls of the uploader are the client's, and the recording's metadata says `eventFormat: rrweb`. `emit` is the client's own: it receives each event the client sends, as an `RRWebEvent`, with the number the client gave it;
   - `RRMobile.attach(options)` joins a recording that the page's own JavaScript started with `composePlugin()` from `@rrmobile/converter`;
   - `WebOptions` holds rrweb's own options for the HTML of the page that are plain data and record no pixel;
   - the canvas is read by the SDK's reader, masked, turned into rrweb events by the converter in the page, and added after the canvas element at its place and size. After each full snapshot of rrweb's the whole canvas is added again;
-  - the HTML Compose keeps beside its canvas, with the screen's texts for screen readers and the field that takes typed text, is blocked in rrweb's recording.
+  - the HTML Compose keeps beside its canvas, with the screen's texts for screen readers and the field that takes typed text, is blocked in rrweb's recording;
+  - a page with more than one Compose canvas has each of them recorded, as a guest with node IDs of its own, when each has an `RRMobileRoot`;
+  - a Kotlin plugin's `observer` runs while rrweb records, in each way of starting, and what it reports is a plugin event of rrweb's under the plugin's name;
+  - `addCustomEvent`, `addAnnotation` and `setScreenName` belong to the recording and to no canvas: an event added while no rrweb runs is kept, up to 1,000, and added when one starts.
 - **The shared calls.** `takeFullSnapshot`, `setScreenName`, `addCustomEvent` and `addAnnotation` are in common Kotlin. They do their work on every target. On iOS they reach the iOS SDK's recording, also one that the app started in Swift. On the web `takeFullSnapshot` works where `RRMobile.record` started rrweb.
 - **The reader**, in common Kotlin for iOS, the desktop and the web. It reads:
-  - views with a background, a gradient, a border, rounded corners, opacity, a clip, a rotation, a scale and an elevation, and the boxes of one node;
-  - rectangles, circles and straight lines that a node draws in code;
-  - texts with their style and line breaks;
-  - text fields, with `text`, `textarea`, `search` and `password` as kinds;
-  - check boxes, switches, radio buttons, sliders and progress indicators, by what they say for accessibility;
+  - views with a background, a gradient, a border, rounded corners, also of different sizes, opacity, a clip, a rotation, a scale and an elevation, and the boxes of one node;
+  - what a node draws in code with `Canvas`, `drawBehind`, `drawWithContent` or `drawWithCache`, as a drawing of paths;
+  - texts with their style and line breaks, the parts that look different (spans), a link as a span with no address, inline content, a shadow, a text cut short as the screen showed it, and a text sized to fit its box;
+  - text fields, with `text`, `textarea`, `search`, `password`, `email`, `number`, `tel`, `url` and `select` as kinds, from the keyboard the field asks for;
+  - check boxes, switches, radio buttons, sliders and progress indicators, by what they say for accessibility, each holding what it draws; a `RangeSlider` as two sliders; a progress indicator with a still frame;
+  - an image with the address `rrImageUrl` gives it, through `transformImageUrlFn`;
+  - which text field has the focus: a change is a focus or a blur in the recording, on the desktop, on the web and on iOS, and `sampling.input` and `sampling.scroll` hold for what the reader finds;
   - scrolling views, and lazy lists as clipped views;
   - pictures drawn from paths, with their tint;
-  - dialogs and popups, after the screen under them;
+  - dialogs and popups, after the screen under them, and the scrim Compose draws behind a dialog, as a view of the scrim's color;
   - a Swing component as a placeholder labelled `native`.
 - **Privacy**, in the reader. The markers `rrBlock`, `rrIgnore`, `rrMask` and `rrUnmask`, the selectors, the keywords and the patterns, the rule for passwords, and Compose's own mark for sensitive data.
 - **The reading without text**, for a Compose release whose internal declarations the reader cannot use.
 
 ## What was checked
 
-- 24 tests of the Android target, run on the development machine with no device. 15 are the recorder's common tests. The other 9 are of the layer over the Android SDK: every option, function, plugin, annotation and web view option that is handed to the Android SDK arrives as it was given, the defaults are the Android SDK's, and an event keeps the data the Android SDK made.
+- 37 tests of the Android target, run on the development machine with no device. 28 are the recorder's common tests. The other 9 are of the layer over the Android SDK: every option, function, plugin, annotation and web view option that is handed to the Android SDK arrives as it was given, the defaults are the Android SDK's, and an event keeps the data the Android SDK made.
 - The example app on an Android 10 emulator, started with `RRMobileUploader.start(application, options)`: the collector service received one recording made by the Android SDK and replayed it. It held the screens by the names shared code set, taps, typing, scrolls, a text masked by `rrMask`, images with the address `rrImageUrl` gave, a custom event, a timeline marker and a full snapshot asked for from shared code. Pause, resume, stop and a new start from shared code did what the Android uploader does. Its meta event said `platform: kmp`, `os: android` and `toolkit: compose`.
 - The example app in a Chromium browser, on 2026-12-23, in each of the three ways to start:
   - with `RRMobileUploader.start`, the collector service received one rrweb recording from rrweb's browser client, numbered without a gap, and replayed the Compose screens at the place of the canvas: the home screen, the shop's login and the SDK section. It held the screen names shared code set, a custom event, a timeline marker, and a text masked by `rrMask` as stars. Pause and resume carried on under the same recording ID, and the canvas was added again after the new start;
   - an email and a password typed into Compose text fields were in Compose's own HTML in clear, and in no event of the recording;
   - with `RRMobile.record`, the app's log counted rrweb's events and the canvas's, and `takeFullSnapshot` gave rrweb's meta event and full snapshot and the canvas again;
   - with `RRMobile.attach` and a script of the page's own, bundled apart from the app with its own copy of the converter, the canvas joined rrweb's recording, and no plugin event reached `emit`.
-- 20 tests of the converter's guest output and plugin, with a stand-in for rrweb and for a page, in `sdks/converter`.
-- 77 unit tests on the desktop: the events and the comparing of readings, the pointer events and the wireframe under a point, the mouse of a real window, the privacy rules, the reader on real Compose screens, the lifecycle with a real window, the uploader's rules with a clock the test moves, and what the uploader really sends, to a backend on the same machine.
+- 27 tests of the converter's guest output and plugin, with a stand-in for rrweb and for a page, in `sdks/converter`.
+- 117 unit tests on the desktop: the events and the comparing of readings, the pointer events and the wireframe under a point, the mouse of a real window, the privacy rules, the reader on real Compose screens, the lifecycle with a real window, the uploader's rules with a clock the test moves, and what the uploader really sends, to a backend on the same machine.
 - The example app recorded on the desktop and replayed in the collector service: the shop's login screen and the catalog's graphics screen.
 - The example app sent its recording to the collector service with the uploader, over the WebSocket. Minimizing its window gave the background event, the return gave the foreground event and a checkout, and quitting the app sent the close event before the process ended.
 - The example app recorded a mouse that moved over its home screen, clicked the catalog's card and dragged over the catalog. The replay in the collector service showed the cursor's way and the click that opened the catalog, with rrweb's mouse events and no touch. The mouse events were made up by the check: no hand moved a mouse.
 - The reader as a library of its own, used from the example app's build, reads the catalog's graphics screen in full on the iOS simulator and in a browser, with the same wireframes as on the desktop.
 - The Android, iOS, desktop and web apps of `apps/kmp` build with the SDK in them.
-- 30 tests of the iOS target, run in an iPhone simulator with no iOS SDK in them: what crosses to the iOS SDK and back, what a guest hands over (the whole screen first, then what changed, with the guest's ID range on every ID, and the native views with what the markers say), the options of a recording that Swift started, and attaching and detaching.
+- 45 tests of the iOS target, run in an iPhone simulator with no iOS SDK in them: what crosses to the iOS SDK and back, what a guest hands over (the whole screen first, then what changed, with the guest's ID range on every ID, and the native views with what the markers say), the options of a recording that Swift started, and attaching and detaching.
 - On iOS, in a simulator on iOS 26.5, the example app started the iOS SDK's uploader from Kotlin and its recording reached the collector service: the meta event, full snapshots, the screen names shared code set, touches, a custom event, a timeline marker and a full snapshot asked for in Kotlin, a pause and a resume under the same recording ID, and each event at a Kotlin `emit`. Started in Swift instead, the recording took the screen names, the custom event and the marker from shared code.
 - On iOS, in the same simulator, on 2026-12-23, with the Compose screens joined:
   - started from Kotlin, the recording said `platform: kmp` and `os: ios`, and the collector service replayed the Compose screens: the catalog's text screen, its SDK controls, its overlays and its screen of content with no structure;
@@ -90,18 +95,17 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
 - **On iOS:**
   - a recording that starts while the app is launching can begin before Compose has drawn its first frame: the iOS SDK waits 300 ms for a guest. In the simulator, with a debug build, the Compose screen reached a recording that Kotlin started 15 to 50 ms after its first full snapshot, as a UI change, and the first meta event did not name `compose`. A release build on an iPhone is not measured;
   - the reader masks and compares on the main thread, where it also reads. What that costs on a device is not measured;
-  - a change of focus inside a Compose screen is not recorded, and the scrim behind a dialog is not in the recording;
   - a web view in a Compose screen is recorded only when the app hands it to `recordWebView`: the face does not have the iOS SDK's calls for a web view inside a guest's view. The example app's bundled pages have a scheme of the app's own, which is no origin a recording can list, so the replay shows a placeholder for them;
   - a pattern or a selector that the other language's engine does not take matches everything there, and is reported and logged: a mask pattern masks every text, a selector takes everything that has an identifier;
-  - a Kotlin `eventProcessor` is not called, and is reported;
+  - a Kotlin `eventProcessor` is not called for a recording that Swift started, and is reported: such a recording's plugins are set in Swift;
   - a recording that Kotlin started and Swift code stopped leaves the Compose screens attached until Kotlin stops it too. A recording that Swift starts meanwhile is read with its own options;
   - the iOS SDK that has the Objective-C face is not released: release 0.1.0 has none. In this repo the example app takes the iOS SDK from the repo's own Swift package;
   - not checked: an iPhone, iOS 17 and 18, a release build, `recordAsFlow`, a Kotlin plugin, `maskTextFn` given in Kotlin, a popup, `rrBlock`, `rrMask` and `rrIgnore` around a native view (the tests cover what is handed over), a right-to-left screen, a rotation, an iOS SDK whose face has another number, an Xcode project without the Swift package (the Kotlin tests run with none, and cover what the calls do then), and what crossing costs for a Kotlin `emit`.
 - **On the web:**
   - the converter the SDK needs, 0.2.0, is not published: npm has 0.1.0. In this repo the example app takes it from `sdks/converter`, and the web target cannot be released before that version is;
-  - one canvas joins, the first of the page. Two canvases on one page are not built;
-  - `RRMobile.takeFullSnapshot` reports an error where rrweb's browser client or the page started rrweb, and `UploaderOptions.emit`, a Kotlin plugin and a Kotlin `eventProcessor` are not used;
-  - the web target has no tests in Kotlin: it was checked in a browser, and the converter's part has tests;
+  - `RRMobile.takeFullSnapshot` reports an error where rrweb's browser client or the page started rrweb: neither offers the call to the SDK;
+  - a Kotlin `eventProcessor` is not called, and is reported: the events are rrweb's own objects. `UploaderOptions.emit` is not called either: the web's `emit` is an argument of `start`;
+  - the Kotlin tests of the web target run in Node, with the converter's real plugin and a stand-in for rrweb. No test runs rrweb's browser client, which does nothing without a page;
   - not checked: Firefox and Safari, a production build, a canvas that does not fill the page, a page that scrolls, an HTML element over the canvas, scrolling and dialogs inside the canvas, rrweb's checkouts by time or count, the browser client starting rrweb anew after the page was frozen, a tab opened in the background, `WebOptions` beyond its defaults, `recordAsFlow`, and what a reading and its conversion cost.
 - **The uploader's own code** is common Kotlin with Ktor, in the source set `ktorMain`, and only the desktop uses it. On Android and iOS the native SDK's uploader sends.
 - **On Android:**
@@ -110,12 +114,11 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
   - not checked: Android 17, a real device, a release build shrunk by R8, `recordWebView`, `recordAsFlow` and a plugin in a running app, and an app that starts the Android SDK itself and uses the shared calls.
 - **On the desktop:** what the reader costs. A pointer in a dialog that is a window of its own, a real mouse in a hand, a touch screen and a pen were not checked. A dialog that is a window of its own, and a Swing component, are written and were not checked. `DesktopBackground.UNFOCUSED` is written and was not checked.
 - **In the reader:**
-  - a drawing made in code beyond rectangles, circles and straight lines. Material draws the marks of its check boxes and radio buttons, and its progress indicators, that way: the replay draws its own control for them;
-  - parts of a text that look different (spans), inline content, a text's shadow, a text cut short with an ellipsis as the screen showed it, and a text sized to fit its box;
-  - the input kinds `email`, `number`, `tel` and `url`;
-  - the image URL marker: `rrImageUrl` is declared and changes nothing on iOS, the desktop and the web, where a picture that is not drawn from paths is an empty image box;
-  - a border with corners of different sizes, and a shape that is a free path;
-  - the still frame of a progress indicator, and a `RangeSlider` as two sliders.
+  - drawing code that draws text or a bitmap, or that takes the platform's own canvas or a graphics layer: that part is left out, and a node that drew nothing else is a placeholder;
+  - where a text that does not wrap was cut by its ellipsis: it is recorded in full and cut off at the edge of its box;
+  - the graphics layer a layout modifier places its content in;
+  - a shape that is no rounded rectangle is a rectangle, as on Android;
+  - not checked in a running app: spans, inline content, the input kinds, `rrImageUrl` with an image library, a `RangeSlider`, and the still frame of a progress indicator on iOS and the web. The desktop tests cover them.
 - **Not checked in the uploader:** a backend reached over TLS or through a proxy, a network that goes away and comes back while the app runs, and a packaged app.
 - **Not checked at all:** an app whose Compose is newer than 1.13.0 ([open question 11](../../specs/open-questions.md)); the catalog's rows compared with what the Android SDK records of them; a real device.
 
@@ -128,9 +131,10 @@ From this folder, with Android Studio's JDK as `JAVA_HOME`:
 ./gradlew :recorder:testAndroidHostTest :uploader:testAndroidHostTest
 ./gradlew :recorder:iosSimulatorArm64Test :uploader:iosSimulatorArm64Test
 ./gradlew :compose:compileKotlinIosSimulatorArm64 :compose:compileKotlinWasmJs :compose:compileAndroidMain :uploader:compileKotlinIosSimulatorArm64 :uploader:compileAndroidMain
+./gradlew :recorder:wasmJsNodeTest :uploader:wasmJsNodeTest
 ```
 
-The first runs the unit tests, on the desktop. Two of them open a window, and do nothing on a machine with no screen. The second runs the tests of the Android target, on the development machine and with no device. The third runs the tests of the iOS target in an iPhone simulator, on a Mac with Xcode: they have no iOS SDK in them, and test what is handed to it and what the calls do without it. The fourth compiles the other targets; `:recorder:compileKotlinWasmJs :uploader:compileKotlinWasmJs` compiles the web target. To see a recording, run the example app on Android, on iOS, on the desktop or on the web: [`apps/kmp/README.md`](../../apps/kmp/README.md#recording).
+The first runs the unit tests, on the desktop. Two of them open a window, and do nothing on a machine with no screen. The second runs the tests of the Android target, on the development machine and with no device. The third runs the tests of the iOS target in an iPhone simulator, on a Mac with Xcode: they have no iOS SDK in them, and test what is handed to it and what the calls do without it. The fourth compiles the other targets; `:recorder:compileKotlinWasmJs :uploader:compileKotlinWasmJs` compiles the web target. The fifth runs the tests of the web target in Node, with no browser. It needs the converter of this repo packed first, `pnpm --filter @rrmobile/converter pack:local` from the repo root, which the build names in place of the unpublished release. `wasmJsTest` and `allTests` also run the tests in a browser, which needs Chrome. To see a recording, run the example app on Android, on iOS, on the desktop or on the web: [`apps/kmp/README.md`](../../apps/kmp/README.md#recording).
 
 On Android the SDK names the Android SDK by its published address, `io.rrmobile.android`. `settings.gradle.kts` includes `sdks/android` as a build, so Gradle builds it from its sources in place of a release, here and in an app that includes this build.
 
@@ -172,7 +176,7 @@ fun main() {
 - This starts rrweb's browser client, `@rrweb/browser-client`, which records the whole page and sends by its own rules: [`specs/feature-specs/015-compose-multiplatform-on-the-web.md`](../../specs/feature-specs/015-compose-multiplatform-on-the-web.md).
 - `RRMobile.record(options, WebOptions()) { event, isCheckout -> ... }` records without sending, and `RRMobile.attach(options)` joins an rrweb that the page's JavaScript started with `composePlugin()`. Start rrweb once.
 - The markers and the options given in Kotlin hold for the canvas. The HTML around it follows rrweb's own options, which `WebOptions` holds.
-- The SDK names its npm packages by a range. The app's own lock file, `kotlin-js-store/wasm/yarn.lock`, holds the exact versions.
+- The SDK names its npm packages by a range. The app's own lock file, `kotlin-js-store/wasm/yarn.lock`, holds the exact versions. The SDK's own tests of the web target are locked the same way, by `sdks/kmp/kotlin-js-store/wasm/yarn.lock`: a build that would change it fails, and `./gradlew kotlinWasmUpgradeYarnLock` rewrites it.
 
 ## Using the uploader in a desktop app
 
@@ -195,7 +199,7 @@ RRMobileUploader.start(
 
 ## How the reader reaches Compose
 
-Text, the order nodes are drawn in, a gradient's colors and a vector picture's paths are only in declarations that Compose marks `internal`. The build of `compose` names Compose's `ui` and `ui-graphics` as friend modules, the compiler option that lets a module's tests use the module's internal declarations. No source file turns the compiler's visibility check off, and nothing is read by reflection.
+Text, the order nodes are drawn in, a gradient's colors, a vector picture's paths and the keyboard a text field asks for are only in declarations that Compose marks `internal`. The build of `compose` names Compose's `ui` modules and `foundation` as friend modules, the compiler option that lets a module's tests use the module's internal declarations. No source file turns the compiler's visibility check off, and nothing is read by reflection.
 
 Every such use is in one file, `compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/ComposeInternals.kt`. A Compose release that changes one of those declarations is found there. When you build with another Compose Multiplatform, change `BUILT_WITH` in that file with the version catalog.
 

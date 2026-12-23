@@ -12,10 +12,15 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import platform.Foundation.NSThread
+import platform.darwin.DISPATCH_TIME_NOW
+import platform.darwin.dispatch_after
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import platform.darwin.dispatch_time
 import kotlin.concurrent.AtomicInt
 import kotlin.concurrent.AtomicReference
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 /**
  * What the Compose screens are read with while they are attached to the iOS SDK's recording
@@ -89,7 +94,8 @@ public object IosAttach {
                 else -> now.attached.lastOrNull()?.let { Attachment(it, null) }
             }
             current.value = attachment
-            val run = attachment?.let { PluginRun.begin(it.functions) }
+            // A recording that Kotlin started calls the event processors itself, through the face.
+            val run = attachment?.let { PluginRun.begin(it.functions, processorsRun = started != null) }
             plugins?.end()
             plugins = run
         }
@@ -104,7 +110,9 @@ public object IosAttach {
 /**
  * The record plugins of Kotlin, while the Compose screens are attached (rule 34). An observer
  * runs in Kotlin while a recording runs, and what it reports is handed to the iOS SDK, which
- * emits the plugin event. An `eventProcessor` is not called: the iOS SDK makes the events.
+ * emits the plugin event. An `eventProcessor` is called for a recording that Kotlin started, by
+ * the iOS SDK through its face ([IosSdk.processor]). It is not called for a recording that Swift
+ * started: that recording's plugins were set in Swift when it began.
  */
 @OptIn(ExperimentalForeignApi::class, RRMobileInternalApi::class)
 private class PluginRun(private val functions: AttachOptions, private val guest: IosGuest) {
@@ -113,7 +121,7 @@ private class PluginRun(private val functions: AttachOptions, private val guest:
     fun recording(running: Boolean) {
         stop()
         if (!running) return
-        for (plugin in functions.plugins) {
+        for (plugin in Plugins.named(functions.plugins)) {
             val observer = plugin.observer ?: continue
             try {
                 stops.add(observer({ payload -> guest.plugin(plugin.name, payload) }, null, plugin.options))
@@ -141,14 +149,17 @@ private class PluginRun(private val functions: AttachOptions, private val guest:
 
     companion object {
         const val NO_PROCESSOR: String =
-            "rrmobile does not call a Kotlin plugin's eventProcessor on iOS: the iOS SDK makes the events. It was left out."
+            "rrmobile does not call a Kotlin plugin's eventProcessor for a recording that Swift started: " +
+                "its plugins were set in Swift. It was left out."
 
         /** Main thread. Null when no plugin observes anything, or the app has no iOS SDK. */
-        fun begin(functions: AttachOptions): PluginRun? {
-            if (functions.plugins.any { it.eventProcessor != null }) {
+        fun begin(functions: AttachOptions, processorsRun: Boolean): PluginRun? {
+            // A plugin that took a name of the recorder's own is left out, and reported.
+            val plugins = Plugins.allowed(functions.plugins) { IosSdk.report(functions.errorHandler, it) }
+            if (!processorsRun && plugins.any { it.eventProcessor != null }) {
                 IosSdk.report(functions.errorHandler, IllegalStateException(NO_PROCESSOR))
             }
-            if (functions.plugins.none { it.observer != null }) return null
+            if (plugins.none { it.observer != null }) return null
             var run: PluginRun? = null
             // A guest with no view: it shows nothing, and is told when a recording starts and stops.
             val guest = IosSdk.join(recordingChanged = { options -> run?.recording(options != null) }, treeWanted = {}) ?: return null
@@ -231,9 +242,21 @@ public class NativeView(public val id: Int, public val view: Any, public val mas
  * between two readings. Main thread only.
  */
 @RRMobileInternalApi
-public class GuestSession(private val port: GuestPort, private val idBase: Long) {
+public class GuestSession(
+    private val port: GuestPort,
+    private val idBase: Long,
+    sampling: Sampling = Sampling(),
+    /** The clock that sampling goes by, in milliseconds. */
+    private val now: () -> Long = ::milliseconds,
+    /** Calls back on the main thread after so many milliseconds. A test gives its own. */
+    private val later: (Long, () -> Unit) -> Unit = ::afterOnMain,
+) {
     private var last: Wireframe? = null
     private var named: List<NativeView>? = null
+
+    /** Scrolls, input values, focus and blur, as `sampling` has them (specs/platforms/kmp.md, "How the UI is observed"). */
+    private val sampler = Sampler(sampling)
+    private var dueAsked = false
 
     /** The iOS SDK's copy of the subtree is of no use: the last reading is handed over whole again. */
     public fun resend() {
@@ -245,11 +268,14 @@ public class GuestSession(private val port: GuestPort, private val idBase: Long)
         val before = last
         last = tree
         if (tree == null) {
+            sampler.reset()
             if (before != null) port.tree(null, TOOLKIT)
             name(emptyList())
             return
         }
         if (before == null || before.id != tree.id || before.type != tree.type) {
+            // The whole subtree holds every value as it is now: nothing older is still owed.
+            sampler.reset()
             port.tree(crossed(tree.toMap()), TOOLKIT)
         } else {
             // An ignored input stays as it was first recorded (specs/api/privacy.md, "Ignore", rule 5).
@@ -268,10 +294,33 @@ public class GuestSession(private val port: GuestPort, private val idBase: Long)
                     ),
                 )
             }
-            for (scroll in changes.scrolls) port.change(crossed(linkedMapOf<String, Any?>("source" to SOURCE_SCROLL) + scroll))
-            for (input in changes.inputs) port.change(crossed(linkedMapOf<String, Any?>("source" to SOURCE_INPUT) + input))
+            for (data in sampler.take(changes, now())) port.change(crossed(data))
+            held()
         }
         name(natives)
+    }
+
+    /** Hands over what sampling held back and is due now, and comes back for what still waits. */
+    private fun held() {
+        val at = now()
+        val next = sampler.nextDue ?: return
+        if (next <= at) {
+            val tree = last ?: return
+            val ids = HashSet<Int>()
+            fun collect(node: Wireframe) {
+                ids.add(node.id)
+                for (child in node.children) collect(child)
+            }
+            collect(tree)
+            for (data in sampler.due(at, ids::contains)) port.change(crossed(data))
+        }
+        val wait = (sampler.nextDue ?: return) - at
+        if (dueAsked) return
+        dueAsked = true
+        later(wait.coerceAtLeast(1)) {
+            dueAsked = false
+            held()
+        }
     }
 
     /** Names the native views again when one came, went or changed what its markers say. */
@@ -315,11 +364,18 @@ public class GuestSession(private val port: GuestPort, private val idBase: Long)
         /** This SDK's part of the meta event's `toolkit` (rule 41). */
         public const val TOOLKIT: String = "compose"
         private const val SOURCE_MUTATION = 0
-        private const val SOURCE_SCROLL = 3
-        private const val SOURCE_INPUT = 5
         private val ID_KEYS = setOf("id", "parentId", "nextId")
     }
 }
+
+@OptIn(ExperimentalTime::class)
+private fun milliseconds(): Long = Clock.System.now().toEpochMilliseconds()
+
+private fun afterOnMain(milliseconds: Long, work: () -> Unit) {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, milliseconds * NANOSECONDS_IN_A_MILLISECOND), dispatch_get_main_queue()) { work() }
+}
+
+private const val NANOSECONDS_IN_A_MILLISECOND = 1_000_000L
 
 /** The options of a recording that Swift started, as the iOS SDK hands them to a guest (rule 33). */
 @RRMobileInternalApi

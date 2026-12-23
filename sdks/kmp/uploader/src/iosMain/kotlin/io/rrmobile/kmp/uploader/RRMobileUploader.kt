@@ -30,7 +30,8 @@ public actual object RRMobileUploader {
     /**
      * Starts the iOS SDK's recorder and starts sending its events. Call it on the main thread.
      * `domain` is not handed over: on iOS it is the app's ID. `emit` receives each event after
-     * the iOS SDK numbered it, on that SDK's own queue.
+     * the iOS SDK numbered it, on that SDK's own queue. The event processors of Kotlin plugins
+     * run on that queue too, before an event is sent.
      */
     public fun start(options: UploaderOptions) {
         val report = options.record.errorHandler
@@ -47,6 +48,8 @@ public actual object RRMobileUploader {
         val start = {
             found.start(
                 native(options),
+                // A Kotlin plugin's event processor changes what is sent (rule 34).
+                process = IosSdk.processor(options.record),
                 emit = if (emit == null) {
                     // With no `emit`, no event crosses to Kotlin (feature spec 014, rule 35).
                     null

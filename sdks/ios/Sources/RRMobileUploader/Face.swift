@@ -16,7 +16,12 @@ public protocol UploaderFace: NSObjectProtocol {
     /// `RRMobileUploader.start`. `options` holds the uploader's options that are data, by their names,
     /// with the recorder's under `record`. `emit` receives each event as a dictionary with `type`,
     /// `data` and `timestamp`, and `error` what the record option `errorHandler` would, as text.
-    func start(_ options: [String: Any], emit: (([String: Any], Bool, NSNumber?) -> Void)?, error: ((String) -> Void)?)
+    /// `process` is the caller's event processor, as the recorder's face takes it: it changes what
+    /// is sent.
+    func start(
+        _ options: [String: Any], process: (([String: Any]) -> [String: Any]?)?,
+        emit: (([String: Any], Bool, NSNumber?) -> Void)?, error: ((String) -> Void)?
+    )
 
     func stop(_ resetRecordingId: Bool)
 
@@ -45,12 +50,16 @@ public final class UploaderFaceImpl: NSObject, UploaderFace {
 
     public var version: String { RRMobileUploader.version }
 
-    public func start(_ options: [String: Any], emit: (([String: Any], Bool, NSNumber?) -> Void)?, error: ((String) -> Void)?) {
+    public func start(
+        _ options: [String: Any], process: (([String: Any]) -> [String: Any]?)?,
+        emit: (([String: Any], Bool, NSNumber?) -> Void)?, error: ((String) -> Void)?
+    ) {
         guard Thread.isMainThread else {
             error?(RRMobileUploaderError.notOnMainThread.description)
             return
         }
-        let options = UploaderFaceImpl.options(options, emit: emit, error: error)
+        var options = UploaderFaceImpl.options(options, emit: emit, error: error)
+        if let process { options.record.plugins.append(FaceValues.processor(process)) }
         MainActor.assumeIsolated { RRMobileUploader.start(options) }
     }
 

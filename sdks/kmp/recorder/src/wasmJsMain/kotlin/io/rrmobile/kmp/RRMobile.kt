@@ -2,7 +2,7 @@
 
 package io.rrmobile.kmp
 
-import io.rrmobile.kmp.internal.WebGuest
+import io.rrmobile.kmp.internal.WebAttachment
 import io.rrmobile.kmp.internal.WebRecording
 import io.rrmobile.kmp.internal.jsCall
 import io.rrmobile.kmp.internal.jsIsFunction
@@ -19,14 +19,19 @@ import kotlinx.coroutines.flow.callbackFlow
 /**
  * The recorder on the web (specs/platforms/kmp.md, "Web", and feature spec 015).
  *
- * rrweb records the page and owns the recording. This SDK is its guest: it reads the Compose
+ * rrweb records the page and owns the recording. This SDK is its guest: it reads each Compose
  * canvas, which rrweb sees as one empty element, and adds what the canvas shows to rrweb's
- * recording, through a record plugin of rrweb's that the converter's npm package holds.
+ * recording, through a record plugin of rrweb's that the converter's npm package holds. Each
+ * canvas of the page with an `RRMobileRoot` on it joins by itself.
+ *
+ * A plugin of [RecordOptions.plugins] has its `observer` run while rrweb records, in each of the
+ * three ways to start, and what it reports is a plugin event of rrweb's under the plugin's name.
+ * Its `eventProcessor` is not called: the events are rrweb's own objects.
  */
 public actual object RRMobile {
     /**
-     * Starts rrweb for the page, with the plugin, and joins the canvas. [options] hold for the
-     * canvas, and those that mean the same in rrweb are handed to it for the page; [web] are
+     * Starts rrweb for the page, with the plugin, and joins each canvas. [options] hold for the
+     * canvases, and those that mean the same in rrweb are handed to it for the page; [web] are
      * rrweb's own options for the HTML. [emit] receives every event of the page, rrweb's and
      * the canvas's. The handle stops rrweb. Never throws.
      */
@@ -35,10 +40,11 @@ public actual object RRMobile {
         web: WebOptions = WebOptions(),
         emit: (event: RRWebEvent, isCheckout: Boolean) -> Unit,
     ): StopHandle {
-        if (WebRecording.guest != null) {
+        if (WebRecording.attachment.value != null) {
             report(options, IllegalStateException("A recording is active already. Nothing was started."))
             return StopHandle {}
         }
+        var attachment: WebAttachment? = null
         try {
             val rrwebOptions = WebRecording.rrwebOptions(options, web)
             jsSetEmit(rrwebOptions, "emit") { event, isCheckout ->
@@ -48,29 +54,29 @@ public actual object RRMobile {
                     report(options, error)
                 }
             }
-            // The guest first: it joins as soon as rrweb has taken its first full snapshot.
-            val guest = WebGuest(options)
-            WebRecording.guest = guest
+            // The app's side first: a canvas joins as soon as rrweb has taken its first full snapshot.
+            val attached = WebRecording.attach(options)
+            attachment = attached
             val stop = startRrweb(rrwebOptions)
             if (!jsIsFunction(stop)) {
                 // rrweb answers nothing when it could not start, such as with no `emit`.
-                leave(guest)
+                WebRecording.detach(attached)
                 report(options, IllegalStateException("rrweb did not start. Nothing is recorded."))
                 return StopHandle {}
             }
             WebRecording.stopRrweb = stop
             return StopHandle {
-                if (WebRecording.guest !== guest) return@StopHandle
+                if (WebRecording.attachment.value !== attached) return@StopHandle
                 WebRecording.stopRrweb = null
                 try {
                     jsCall(stop!!)
                 } catch (error: Throwable) {
                     report(options, error)
                 }
-                leave(guest)
+                WebRecording.detach(attached)
             }
         } catch (error: Throwable) {
-            WebRecording.guest?.let { leave(it) }
+            attachment?.let { WebRecording.detach(it) }
             report(options, error)
             return StopHandle {}
         }
@@ -81,7 +87,7 @@ public actual object RRMobile {
      * collector stops it. No event is dropped because the collector is slow.
      */
     public fun recordAsFlow(options: RecordOptions = RecordOptions(), web: WebOptions = WebOptions()): Flow<RecordedRRWebEvent> = callbackFlow {
-        if (WebRecording.guest != null) {
+        if (WebRecording.attachment.value != null) {
             close(IllegalStateException("A recording is active already."))
             return@callbackFlow
         }
@@ -90,21 +96,20 @@ public actual object RRMobile {
     }.buffer(Channel.UNLIMITED)
 
     /**
-     * Joins the canvas to a recording that the page started in JavaScript, with the converter's
-     * `composePlugin()` among rrweb's `plugins`. [options] hold for the canvas; those that are
-     * rrweb's, such as the checkouts, are not used. It may be called before rrweb starts: the
+     * Joins each canvas to a recording that the page started in JavaScript, with the converter's
+     * `composePlugin()` among rrweb's `plugins`. [options] hold for the canvases; those that are
+     * rrweb's, such as the checkouts, are not used. It may be called before rrweb starts: a
      * canvas joins when a running rrweb has the plugin, and again each time rrweb starts anew.
      * On a page whose rrweb has no plugin, nothing happens. The handle leaves the recording.
      */
     public fun attach(options: RecordOptions = RecordOptions()): StopHandle {
-        if (WebRecording.guest != null) {
+        if (WebRecording.attachment.value != null) {
             report(options, IllegalStateException("The canvas is attached already. Nothing was changed."))
             return StopHandle {}
         }
         return try {
-            val guest = WebGuest(options)
-            WebRecording.guest = guest
-            StopHandle { leave(guest) }
+            val attached = WebRecording.attach(options)
+            StopHandle { WebRecording.detach(attached) }
         } catch (error: Throwable) {
             report(options, error)
             StopHandle {}
@@ -116,7 +121,7 @@ public actual object RRMobile {
      * browser client started it, this SDK cannot reach that rrweb: the call reports once.
      */
     public actual fun takeFullSnapshot(isCheckout: Boolean) {
-        val guest = WebRecording.guest ?: return
+        val attached = WebRecording.attachment.value ?: return
         if (WebRecording.stopRrweb == null) {
             WebRecording.cannotSnapshot()
             return
@@ -124,25 +129,20 @@ public actual object RRMobile {
         try {
             record.takeFullSnapshot(isCheckout)
         } catch (error: Throwable) {
-            guest.report(error)
+            attached.report(error)
         }
     }
 
     public actual fun setScreenName(name: String) {
-        WebRecording.guest?.recording?.setScreenName(name)
+        WebRecording.attachment.value?.setScreenName(name)
     }
 
     public actual fun addCustomEvent(tag: String, payload: Any?) {
-        WebRecording.guest?.recording?.addCustomEvent(tag, payload)
+        WebRecording.attachment.value?.addCustomEvent(tag, payload)
     }
 
     public actual fun addAnnotation(annotation: Annotation) {
-        WebRecording.guest?.recording?.addAnnotation(annotation)
-    }
-
-    private fun leave(guest: WebGuest) {
-        if (WebRecording.guest === guest) WebRecording.guest = null
-        guest.leave()
+        WebRecording.attachment.value?.addAnnotation(annotation)
     }
 
     private fun report(options: RecordOptions, error: Throwable) {

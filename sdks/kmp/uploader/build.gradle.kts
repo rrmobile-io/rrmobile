@@ -42,6 +42,8 @@ kotlin {
     @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     wasmJs {
         browser()
+        // The web target's tests run in Node, with no page and no display: `wasmJsNodeTest`.
+        nodejs()
     }
 
     // `ktorMain` holds the uploader that this SDK writes itself. It is common Kotlin with Ktor
@@ -84,6 +86,9 @@ kotlin {
         wasmJsMain.dependencies {
             // rrweb's browser client sends on the web.
             implementation(npm("@rrweb/browser-client", libs.versions.rrwebBrowserClient.get()))
+        }
+        wasmJsTest.dependencies {
+            implementation(kotlin("test"))
         }
         jvmMain.dependencies {
             // Ktor's engine on the desktop. It needs no module of the JDK beyond `java.base`.

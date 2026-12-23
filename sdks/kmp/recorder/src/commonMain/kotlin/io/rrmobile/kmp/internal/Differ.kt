@@ -16,6 +16,14 @@ public class Changes {
     /** Input events' data, without `source`: `id`, `text`, `isChecked`. */
     public val inputs: MutableList<Map<String, Any?>> = ArrayList()
 
+    /** Which of [inputs] are text inputs, whose editing ends when they lose focus, and which are sliders. */
+    public val textInputs: MutableSet<Int> = HashSet()
+    public val sliders: MutableSet<Int> = HashSet()
+
+    /** The inputs that gained focus and the ones that lost it, by their IDs. */
+    public val focused: MutableList<Int> = ArrayList()
+    public val blurred: MutableList<Int> = ArrayList()
+
     public val hasUiChange: Boolean
         get() = removes.isNotEmpty() || adds.isNotEmpty() || texts.isNotEmpty() || attributes.isNotEmpty()
 }
@@ -61,6 +69,7 @@ public object Differ {
                 held.style.putAll(before.style)
                 held.children.addAll(before.children)
                 held.ignored = true
+                held.focused = child.focused
                 node.children[index] = held
             }
         }
@@ -89,6 +98,9 @@ public object Differ {
         collectRemoves(old, 0, after, readd, changes)
         collectAdds(new, readd, changes)
         collectUpdates(new, before, readd, changes)
+        // An input that left the screen with the focus lost it, and one that arrives with it gained it.
+        for ((id, place) in before) if (place.node.focused && after[id]?.node?.focused != true) changes.blurred.add(id)
+        for ((id, place) in after) if (place.node.focused && before[id]?.node?.focused != true) changes.focused.add(id)
         return changes
     }
 
@@ -199,6 +211,7 @@ public object Differ {
                 else -> Json.write(value)
             }
             changes.inputs.add(linkedMapOf("id" to new.id, "text" to text, "isChecked" to (checked ?: false)))
+            if (new.type == "input") changes.textInputs.add(new.id) else if (new.type == "slider") changes.sliders.add(new.id)
         }
 
         if (old.style != new.style) {

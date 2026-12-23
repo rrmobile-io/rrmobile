@@ -125,11 +125,11 @@ val detach = RRMobile.attach(AttachOptions(maskTextFn = { text, _ -> "*".repeat(
 4. `AttachOptions` holds the options that are Kotlin code: `maskTextFn`, `maskInputFn`, `transformImageUrlFn`, `plugins` and `errorHandler`. Every other option is the recording's own, set in Swift, and holds for the Compose screens too. That differs from the web, where `attach` takes every option, since the canvas has no others.
 5. A Compose screen that has not joined is a placeholder labelled `compose`, with nothing inside it, a native view included. The iOS SDK writes one warning to the log when it has recorded one for five seconds.
 6. The functions given in Kotlin are called for what this SDK reads, a Compose screen, and never for native content. Functions given to the iOS SDK in Swift are called for native content, and never for a Compose screen. In a recording that Kotlin started, native content therefore has no function and follows the options that are data. That differs from Android, where the Android SDK calls the Kotlin functions for everything.
-7. A plugin's `observer` runs in Kotlin, and what it reports is handed to the iOS SDK, which emits the plugin event. A Kotlin `eventProcessor` is not called on iOS in v1: the events are made in Swift. One is reported to `errorHandler` once.
+7. A plugin's `observer` runs in Kotlin, and what it reports is handed to the iOS SDK, which emits the plugin event. A Kotlin `eventProcessor` is called for every event of a recording that Kotlin started, native content included, on the iOS SDK's queue, where the event crosses to Kotlin and, when a processor changed it, back. For a recording that Swift started it is not called, and is reported to `errorHandler` once: that recording's plugins were set in Swift.
 8. Where a section below says that the SDK emits an event, on iOS it hands over what the event would hold, and the iOS SDK emits it. The lifecycle, the keyboard, the size of the window, checkouts and the meta event are the iOS SDK's there, by the [iOS page](/platforms/ios).
 9. The app adds the rrmobile Swift package itself, in Xcode. The Kotlin library does not hold the iOS SDK ([Name and package](#name-and-package)). It finds the iOS SDK when a call first needs it. In an app without the package, `record`, `RRMobileUploader.start` and `attach` report that to `errorHandler` and start nothing, every other call does nothing, and the app builds and runs.
 10. iOS was built in two steps ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios), rules 50 to 54). The first started and stopped the iOS SDK from Kotlin, handed `emit` its events and had the common calls and `recordWebView`, which is all an app that shares only logic needs. The second added the Compose screens, as guests of the iOS SDK's recording.
-11. The dialogs and popups of a Compose screen are recorded in front of everything else in the window, where Compose shows them.
+11. The dialogs and popups of a Compose screen are recorded in front of everything else in the window, where Compose shows them. The scrim Compose draws behind a dialog is a `view` of the scrim's color under the dialog.
 
 ### Desktop
 
@@ -164,7 +164,8 @@ val detach = RRMobile.attach(options)
 9. `addCustomEvent`, `addAnnotation` and `setScreenName` add their events through the plugin. `takeFullSnapshot` is rrweb's call of the same name where `RRMobile.record` started rrweb. In a recording that the page or `RRMobileUploader.start` started it reports to `errorHandler` once, and a page calls rrweb's own.
 10. The web target is for an app drawn by Compose Multiplatform on a canvas. A web app built with HTML is recorded with rrweb alone.
 11. Compose keeps the texts of the screen and what a user types as invisible HTML beside the canvas. The plugin, and every way to start from Kotlin, makes rrweb block that HTML, so that the recording holds the screen only as the reader read and masked it.
-12. One canvas joins: the first Compose canvas of the page.
+12. Each Compose canvas of a page that has an `RRMobileRoot` on it joins, as a guest of its own, with node IDs of its own. Where a Compose release does not let the SDK tell which canvas a root composable draws on, the first Compose canvas of the page joins, and no other.
+13. A Kotlin plugin's `observer` runs while an rrweb with the SDK's plugin records, in each way of starting, and what it reports is a plugin event of rrweb's under its name. A Kotlin `eventProcessor` is not called on the web, and is reported to `errorHandler` once: the events are rrweb's own objects, and a page gives rrweb an `eventProcessor` in JavaScript.
 
 ### Shared logic under a native UI
 
@@ -223,7 +224,7 @@ RRMobileUploader.stop(resetRecordingId = false)
 14. The opening of the WebSocket follows no redirect on the desktop, whatever `allowedRedirects` says, as a browser follows none there. A backend that answers the opening with a redirect has no socket, and gets the events by POST.
 15. `VisitorStore.file(folder)` keeps the visitor ID in the file `rrmobile-visitor`, which it makes readable for the user who runs the app and no one else. When the place a `VisitorStore` names cannot be read or written, the uploader reports the error to `errorHandler` and the metadata has no `visitor`. A packaged app needs the JDK's module `java.prefs` in its runtime for `VisitorStore.preferences`.
 16. What the desktop's log holds of a failure never holds `publicApiKey`, also when an error quotes the WebSocket's address, and is one line.
-17. On the web rrmobile has no uploader of its own. `start(options, web)` starts rrweb's browser client, `@rrweb/browser-client`, with the SDK's plugin: the client starts rrweb, sends, keeps the queue and the recording ID and numbers the events, by its own rules. `serverUrl`, `publicApiKey`, `meta` and `record.includePii` are handed to it. `sessionTimeout`, `maxQueueBytes`, `allowedRedirects`, `domain` and the `emit` option are not used there. The common calls are the client's calls of the same names ([feature spec 015](/feature-specs/015-compose-multiplatform-on-the-web)).
+17. On the web rrmobile has no uploader of its own. `start(options, web)` starts rrweb's browser client, `@rrweb/browser-client`, with the SDK's plugin: the client starts rrweb, sends, keeps the queue and the recording ID and numbers the events, by its own rules. `serverUrl`, `publicApiKey`, `meta` and `record.includePii` are handed to it. `sessionTimeout`, `maxQueueBytes`, `allowedRedirects`, `domain` and `UploaderOptions.emit` are not used there. `start(options, web, emit)` takes an `emit` for the web instead, the client's own: it receives each event the client sends as an `RRWebEvent`, with the number the client gave it. The common calls are the client's calls of the same names ([feature spec 015](/feature-specs/015-compose-multiplatform-on-the-web)).
 18. The [recording's metadata](/api/uploader#recording-metadata) says what the recording's events are, as `eventFormat`, on every target. The desktop's uploader sends `wireframe`, as the native uploaders do on Android and iOS. On the web the SDK adds `rrweb` to the metadata it hands rrweb's browser client, which sends none by itself. An entry of that name in `meta` does not replace it, and neither does one named `recordVersion`.
 
 ### Options in Kotlin
@@ -263,7 +264,7 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 
 1. Compose draws a frame only when something changed. The SDK reads the whole UI again after a frame was drawn, at most once per `sampling.mutation`. A screen that does not change draws no frame, is not read, and nothing is emitted for it.
 2. Each reading is compared with the one before it, and the difference is emitted as [UI change](/format/events#ui-change), [scroll](/format/events#scroll) and [input](/format/events#input) events. On iOS the difference is handed to the iOS SDK, and on the web it is converted and added to rrweb's recording. A reading that changed nothing adds nothing.
-3. Scroll positions, input values and focus are found by the same reading. They are therefore never recorded more often than `sampling.mutation` allows, whatever `sampling.scroll` says.
+3. Scroll positions, input values and focus are found by the same reading. They are therefore never recorded more often than `sampling.mutation` allows, whatever `sampling.scroll` says. A scroll position is emitted at most once per `sampling.scroll`, and the last one is not lost. A text field that takes the focus is a focus and one that loses it a blur, both [touch interactions](/format/events#touch-interaction), unless `sampling` leaves them out.
 4. `sampling.input` works as on [Android](/platforms/android#how-the-ui-is-observed), rules 4 and 5.
 5. A [checkout](/api/recorder#checkout) made by `checkoutEveryNth` or `checkoutEveryNms` is written from the last reading and has the timestamp of the event that caused it.
 6. A reading that fails is reported to `errorHandler` and tried again. After five failures in a row the recording stops on the desktop ([Recorder](/api/recorder#errors)). On iOS and the web the guest leaves the recording, and the host's recording goes on: a Compose screen is then a placeholder labelled `compose` on iOS, and the empty canvas on the web.
@@ -275,7 +276,7 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 [Feature spec 013](/feature-specs/013-compose-multiplatform-screens) has the rules.
 
 1. The reader walks Compose's own tree of laid-out nodes, in the order they are drawn, as the Android SDK does.
-2. It reads with no reflection. Compose's public declarations give the nodes, their modifiers and what a modifier says about itself. The order nodes are drawn in, what a node says for accessibility, a gradient's colors, a graphics layer set in a block and a vector picture's paths are in declarations Compose keeps internal. The SDK's own build names Compose's modules as friend modules to use them, and an app adds nothing for it. A prototype read them so on the three targets.
+2. It reads with no reflection. Compose's public declarations give the nodes, their modifiers and what a modifier says about itself. The order nodes are drawn in, what a node says for accessibility, a gradient's colors, a graphics layer set in a block, a vector picture's paths, the keyboard a text field asks for and the size a text was laid out at are in declarations Compose keeps internal. The SDK's own build names Compose's modules as friend modules to use them, and an app adds nothing for it. A prototype read them so on the three targets.
 3. A text, an input, a control and a scrolling view are found by what Compose says about a node for accessibility, as on Android.
 4. What a node draws in code is recorded as a [drawing made in code](/features/003-drawings-made-in-code): the reader runs the drawing code into a canvas of its own that writes down each call and draws nothing.
 5. The app puts one composable of the SDK's around its content, such as `RRMobileRoot { App() }`. It changes nothing on screen. The reader finds the tree through it, and through it the dialogs and popups opened under it, which Compose keeps as trees of their own. Compose's public declarations give no other way to either. On Android it does nothing: the Android SDK reads.
@@ -364,8 +365,10 @@ The rules of the [Android page](/platforms/android) for Compose hold for this SD
 These are left out where this SDK's reader reads, for now.
 
 - Everything the [Android page](/platforms/android#what-compose-does-not-give) lists for Compose.
-- What the Android SDK reads through private fields and the prototype did not try: the size a text was fitted to, the letters a text was cut to, the graphics layer a layout modifier places its content in, and what a library's own drawing node draws inside a progress indicator ([Android](/platforms/android#boxes-of-one-view)).
-- Drawing code that draws text, or that takes the platform's own canvas. It cannot run in the reader's canvas, and what it draws is left out. A text composable is not drawing code: it is read from what the node says for accessibility.
+- The graphics layer a layout modifier places its content in, which the Android SDK reads through a private field ([Android](/platforms/android#boxes-of-one-view)).
+- Where a text that does not wrap was cut by its ellipsis. The layout Compose hands out for such a text is not the one on the screen, so the text is recorded in full and cut off at the edge of its box.
+- The kind of an input, `email`, `number`, `tel` or `url`, in a Compose release whose text fields keep their keyboard another way than this SDK knows. The input is then a `text`, a `textarea` or a `search`.
+- Drawing code that draws text, or that takes the platform's own canvas or a graphics layer. It cannot run in the reader's canvas, and what it draws is left out: a node that drew nothing else is a placeholder labelled `drawing`. A text composable is not drawing code: it is read from what the node says for accessibility.
 - A small one-color picture's pixels. A picture with no paths to read and no address is an image with no `src`.
 
 ### Image URLs
@@ -377,6 +380,7 @@ AsyncImage(product.imageUrl, contentDescription = null, Modifier.rrImageUrl(prod
 1. `Modifier.rrImageUrl(url)` is the image URL marker, in common code. It works with any image library.
 2. A module that reads the address from an image library by itself, as the Android SDK's module for Coil does, is not part of v1 ([To be decided](#to-be-decided)).
 3. On Android it is the Android SDK's marker of the same name.
+4. On the other targets the reader records a node with the marker as an image with that address, and calls `transformImageUrlFn` for it ([Privacy](/api/privacy#image-urls)). Only an address that starts with `http://` or `https://` counts. With any other address the node is read as if it had no marker.
 
 ### Sensitive data
 
@@ -479,10 +483,7 @@ The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rr
 - The lowest Kotlin and Compose Multiplatform a release supports ([open question 12](/open-questions#kotlin-multiplatform)).
 - Whether a dependency on rrweb that the page provides, a peer dependency, can be declared for the web target, or whether a range is all Kotlin's Gradle plugin offers there.
 - What one reading and its conversion cost on the web, which has one thread, and what handing a reading's changes to the iOS SDK costs on a device. Neither is measured yet.
-- Two Compose canvases on one page, each a guest of its own.
 - `takeFullSnapshot` in a recording that rrweb's browser client started, which has no such call.
-- Whether a Kotlin `eventProcessor` is called on iOS, where the events are made in Swift.
-- A change of focus inside a Compose screen on iOS, which is not recorded.
 - A web view inside a Compose screen on iOS that is recorded without a call of `recordWebView`, as the Flutter SDK records one.
 - A helper that names screens from Navigation Compose, as the React Native SDK names them from React Navigation.
 - A module that reads an image's address from Coil by itself.
