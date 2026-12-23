@@ -250,6 +250,10 @@ class Uploader {
       // Metadata is the first thing a backend sees of a recording, and nothing is sent before
       // the recorder emits.
       run.emitted = true;
+      // Which events follow is known once the recorder emits: on the web they are rrweb's
+      // where the page has what that takes (feature spec 016, rule 64).
+      final Object? payload = run.recordingMeta.data['payload'];
+      if (payload is Map<String, Object?>) payload['eventFormat'] = _recorder.eventFormat;
       final Outgoing? meta = _outgoing(run, run.recordingMeta, null);
       if (meta != null) run.transport.send(meta);
     }

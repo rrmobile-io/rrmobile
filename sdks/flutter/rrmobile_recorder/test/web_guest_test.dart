@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rrmobile_recorder/guest.dart';
 import 'package:rrmobile_recorder/rrmobile_recorder.dart';
 import 'package:rrmobile_recorder/src/internal/recorder.dart';
 import 'package:rrmobile_recorder/src/internal/web/web_port.dart';
@@ -484,6 +485,128 @@ void main() {
   );
 
   testWidgets(
+    'the uploader\'s recording is rrweb\'s where the page has the scripts (rules 22, 34 and 35)',
+    (WidgetTester tester) async {
+      clock(tester);
+      await tester.pumpWidget(app());
+      final List<RREvent> emitted = <RREvent>[];
+      final List<bool> checkouts = <bool>[];
+      final List<String> formats = <String>[];
+      final void Function() stop = RRMobileWebHost.record(
+        RecordOptions(errorHandler: errors.add),
+        (RREvent event, bool isCheckout) {
+          emitted.add(event);
+          checkouts.add(isCheckout);
+        },
+        format: formats.add,
+      );
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(page.started, isNotNull);
+      expect(WebGuest.instance.startedRrweb, isTrue);
+      // Nothing is known of the format until rrweb emits.
+      expect(formats, isEmpty);
+      page.emit!(
+        '{"type":4,"data":{"href":"https://app.example/","width":800,"height":600},"timestamp":1700000000001}',
+        false,
+      );
+      page.emit!(
+        '{"type":2,"data":{"node":{"type":0,"id":1,"childNodes":[]}},"timestamp":1700000000002}',
+        true,
+      );
+      expect(formats, <String>['rrweb']);
+      expect(emitted.map((RREvent event) => event.type), <int>[4, 2]);
+      expect(emitted.first.data['href'], 'https://app.example/');
+      expect(emitted.first.timestamp, 1700000000001);
+      expect(checkouts, <bool>[false, true]);
+      // What is not an event of rrweb's is left out, and nothing is thrown into rrweb.
+      page.emit!('[]', false);
+      page.emit!('not json', false);
+      expect(emitted, hasLength(2));
+      expect(errors, hasLength(1));
+      stop();
+      expect(page.stops, 1);
+      // Nothing reaches the uploader after its stop.
+      page.emit!('{"type":3,"data":{},"timestamp":1700000000003}', false);
+      expect(emitted, hasLength(2));
+    },
+  );
+
+  testWidgets(
+    'on a page that was not set up for rrweb the uploader\'s recording is made in Dart',
+    (WidgetTester tester) async {
+      clock(tester);
+      await tester.pumpWidget(app());
+      page.problem = 'rrweb\'s recorder is not in the page';
+      page.absent = true;
+      final List<RREvent> emitted = <RREvent>[];
+      final List<String> formats = <String>[];
+      final void Function() stop = RRMobileWebHost.record(
+        RecordOptions(errorHandler: errors.add),
+        (RREvent event, bool isCheckout) => emitted.add(event),
+        format: formats.add,
+      );
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.pump(const Duration(milliseconds: 200));
+      // Not an error: the package ships no copy of the scripts yet (rule 40).
+      expect(errors, isEmpty);
+      expect(formats, <String>['wireframe']);
+      expect(page.started, isNull);
+      expect(WebGuest.instance.joined, isFalse);
+      expect(Recorder.instance.isRecording, isTrue);
+      // The wireframe format's meta event and full snapshot.
+      expect(emitted.map((RREvent event) => event.type).take(2), <int>[4, 2]);
+      expect(emitted.first.data.containsKey('rrmobile'), isTrue);
+      stop();
+      expect(Recorder.instance.isRecording, isFalse);
+    },
+  );
+
+  testWidgets(
+    'a script the app named that cannot be loaded is an error, and nothing is recorded (rule 41)',
+    (WidgetTester tester) async {
+      clock(tester);
+      await tester.pumpWidget(app());
+      page.problem = 'the converter could not be loaded';
+      final List<RREvent> emitted = <RREvent>[];
+      final List<String> formats = <String>[];
+      final void Function() stop = RRMobileWebHost.record(
+        RecordOptions(errorHandler: errors.add),
+        (RREvent event, bool isCheckout) => emitted.add(event),
+        format: formats.add,
+      );
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(errors, hasLength(1));
+      expect(formats, isEmpty);
+      expect(emitted, isEmpty);
+      expect(Recorder.instance.isRecording, isFalse);
+      stop();
+    },
+  );
+
+  testWidgets('a stop before the scripts are loaded starts nothing', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    await tester.pumpWidget(app());
+    page.problem = 'rrweb\'s recorder is not in the page';
+    page.absent = true;
+    final List<String> formats = <String>[];
+    RRMobileWebHost.record(
+      RecordOptions(errorHandler: errors.add),
+      (RREvent event, bool isCheckout) {},
+      format: formats.add,
+    )();
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(formats, isEmpty);
+    expect(Recorder.instance.isRecording, isFalse);
+    expect(page.started, isNull);
+    expect(errors, isEmpty);
+  });
+
+  testWidgets(
     'Dart does not start a second rrweb on a page that records (rule 37)',
     (WidgetTester tester) async {
       clock(tester);
@@ -558,6 +681,9 @@ class _Event {
 /// The package's script, made up: it keeps what the guest gives it.
 class _Page implements WebPort {
   String? problem;
+
+  /// With [problem]: the app named no script and the page has not both.
+  bool absent = false;
   bool isRecording = false;
 
   /// False: a layer above 0 has no place in the recording.
@@ -592,9 +718,13 @@ class _Page implements WebPort {
   }
 
   @override
-  Future<String?> load(WebScripts scripts, {required bool record}) async {
+  Future<WebLoad> load(WebScripts scripts, {required bool record}) async {
     loaded.add(record);
-    return problem;
+    final String? problem = this.problem;
+    if (problem == null) {
+      return const WebLoad.ok();
+    }
+    return absent ? WebLoad.absent(problem) : WebLoad.failed(problem);
   }
 
   @override

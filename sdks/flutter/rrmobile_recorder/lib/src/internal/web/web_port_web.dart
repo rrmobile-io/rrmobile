@@ -234,36 +234,45 @@ class _BrowserPort implements WebPort {
   }
 
   /// One of the two scripts that are not the SDK's, found in the order of rule 39.
-  Future<String?> _other(
+  Future<WebLoad> _other(
     String name,
     WebScript? named,
-    bool Function() present,
-  ) async {
+    bool Function() present, {
+    required bool anyNamed,
+  }) async {
     if (named != null) {
       if (named.url.isEmpty || named.integrity.isEmpty) {
-        return '$name is named in the options without an address or without '
-            'its integrity hash';
+        return WebLoad.failed(
+          '$name is named in the options without an address or without its '
+          'integrity hash',
+        );
       }
       if (!await _add(named.url, named.integrity)) {
-        return '$name could not be loaded from the address in the options';
+        return WebLoad.failed(
+          '$name could not be loaded from the address in the options',
+        );
       }
       return present()
-          ? null
-          : 'the script at the address in the options is not $name, or is a '
-                'version this package cannot work with';
+          ? const WebLoad.ok()
+          : WebLoad.failed(
+              'the script at the address in the options is not $name, or is a '
+              'version this package cannot work with',
+            );
     }
     if (present()) {
-      return null;
+      return const WebLoad.ok();
     }
     // This version of the package ships no copy of it yet.
-    return '$name is not in the page: add its script to the page, or name it '
-        'in the options';
+    final String problem =
+        '$name is not in the page: add its script to the page, or name it in '
+        'the options';
+    return anyNamed ? WebLoad.failed(problem) : WebLoad.absent(problem);
   }
 
   @override
-  Future<String?> load(WebScripts scripts, {required bool record}) async {
+  Future<WebLoad> load(WebScripts scripts, {required bool record}) async {
     if (_document == null) {
-      return 'this is not a page';
+      return const WebLoad.failed('this is not a page');
     }
     if (_guest == null) {
       // The page did not load the SDK's script itself: the copy in the app's assets.
@@ -271,25 +280,31 @@ class _BrowserPort implements WebPort {
         'packages/rrmobile_recorder/assets/rrmobile_flutter.js',
       );
       if (!await _add(url, null) || _guest == null) {
-        return 'the script rrmobile_flutter.js could not be loaded from the '
-            'app\'s assets';
+        return const WebLoad.failed(
+          'the script rrmobile_flutter.js could not be loaded from the app\'s '
+          'assets',
+        );
       }
     }
     final _GuestApi guest = _api;
+    final bool anyNamed =
+        (record && scripts.rrweb != null) || scripts.converter != null;
     if (record) {
-      final String? problem = await _other(
+      final WebLoad rrweb = await _other(
         'rrweb\'s recorder',
         scripts.rrweb,
         () => guest.hasRecord(),
+        anyNamed: anyNamed,
       );
-      if (problem != null) {
-        return problem;
+      if (rrweb.problem != null) {
+        return rrweb;
       }
     }
     return _other(
       'the converter',
       scripts.converter,
       () => guest.hasConverter(),
+      anyNamed: anyNamed,
     );
   }
 

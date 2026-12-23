@@ -6,9 +6,8 @@ import '../../options.dart';
 abstract interface class WebPort {
   /// Makes sure the scripts are in the page, in the order of rule 39: the one the options
   /// name, else the one the page has, else the package's copy. With [record], rrweb's recorder
-  /// too: a page that started rrweb itself needs none. Completes with null, or with what could
-  /// not be loaded.
-  Future<String?> load(WebScripts scripts, {required bool record});
+  /// too: a page that started rrweb itself needs none.
+  Future<WebLoad> load(WebScripts scripts, {required bool record});
 
   /// Sets the guest's functions. True when rrweb records the page with the plugin.
   bool connect(WebPortListener listener);
@@ -94,4 +93,21 @@ class WebPortListener {
   /// rrweb recorded these elements of Flutter's own without blocking them (rule 62).
   final void Function(List<String> tags) unblocked;
   final void Function(String message) failed;
+}
+
+/// What became of loading the scripts.
+class WebLoad {
+  /// Every script is in the page.
+  const WebLoad.ok() : problem = null, absent = false;
+
+  /// A script could not be loaded, or is not what the SDK can work with.
+  const WebLoad.failed(String this.problem) : absent = false;
+
+  /// The app named no script, and the page has not both. Until the package ships its copies
+  /// (rule 40), that is a page which was not set up for a recording of rrweb's.
+  const WebLoad.absent(String this.problem) : absent = true;
+
+  /// Null when every script is in the page.
+  final String? problem;
+  final bool absent;
 }

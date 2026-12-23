@@ -166,7 +166,7 @@ The Flutter SDK reads Flutter's own UI in Dart. On Android and iOS the native SD
 | A plugin's `observer`                              | Adapted           | It gets no `context`: Flutter has no object like a browser's window or Android's application to hand it. [Flutter](/platforms/flutter#options-in-dart)                        |
 | Input kind `select`                                | Not applicable    | Flutter has no select input: a dropdown is a button that opens a menu. [Flutter](/platforms/flutter#inputs)                                                                   |
 
-Drafted and partly built: on the web rrweb itself records a Flutter app, and every option that reaches it is rrweb's own ([feature spec 016](/feature-specs/016-flutter-on-the-web)). `RRMobile.attach` joins a page's rrweb recording there, and one option is added for it, `webScripts`, which names rrweb's record build and the converter where the page does not provide them. This table changes when the rest is built.
+Drafted and partly built: on the web rrweb itself records a Flutter app, and every option that reaches it is rrweb's own ([feature spec 016](/feature-specs/016-flutter-on-the-web)). `RRMobile.attach` joins a page's rrweb recording there, and `RRMobileUploader.start` starts rrweb with the record options that mean the same for a page. One option is added for both, `webScripts`, which names rrweb's record build and the converter where the page does not provide them. This table changes when the rest is built.
 
 ## Added by rrmobile
 

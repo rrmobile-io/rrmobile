@@ -25,7 +25,7 @@ abstract final class RRMobileUploader {
 
   // Made when first used, so an app that never starts the uploader pays for nothing.
   static Uploader get _uploader => _instance ??= Uploader(
-    recorder: const RRMobileRecorderPort(),
+    recorder: RRMobileRecorderPort(),
     network: createNetwork,
     environment: FlutterEnvironment(),
     log: _log,

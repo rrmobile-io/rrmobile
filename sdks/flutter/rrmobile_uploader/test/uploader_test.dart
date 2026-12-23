@@ -855,11 +855,24 @@ void main() {
           'includePii': false,
           'language': 'en-US',
           'recordVersion': uploaderVersion,
+          'eventFormat': 'wireframe',
         });
         // The visitor is neither made nor read (Recording metadata, rule 2).
         expect(environment.visitorReads, 0);
         expect(environment.timeZoneReads, 0);
         expect(environment.screenReads, 0);
+      });
+    });
+
+    test('eventFormat says whose events follow, and the app cannot replace it', () {
+      fakeAsync((FakeAsync async) {
+        // On the web the recorder says so once rrweb makes the recording, which it knows
+        // only after start returned (feature spec 016, rule 64).
+        uploader().start(options(meta: <String, Object>{'eventFormat': 'mine'}));
+        recorder.eventFormat = 'rrweb';
+        recorder.send(metaEvent(1000));
+        async.elapse(const Duration(milliseconds: 150));
+        expect(payloadOf(network.posted.first)['eventFormat'], 'rrweb');
       });
     });
 
@@ -899,6 +912,7 @@ void main() {
           'userId',
           'beta',
           'recordVersion',
+          'eventFormat',
         ]);
         expect(payload['recordingId'], up.getRecordingId());
         expect(payload['visitor'], 'visitor-1');

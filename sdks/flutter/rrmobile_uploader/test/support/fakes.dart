@@ -17,6 +17,9 @@ class FakeRecorder implements RecorderPort {
   int clock = 0;
 
   @override
+  String eventFormat = 'wireframe';
+
+  @override
   void Function() record(RecordOptions options, RecordEmit emit) {
     starts++;
     this.options = options;
