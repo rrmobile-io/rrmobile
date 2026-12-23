@@ -32,8 +32,8 @@ function isWireframeMeta(event: RecordedEvent): boolean {
  * (specs/api/uploader.md#recording-metadata). Metadata that comes after an
  * event says nothing about it. When the metadata does not say, the first meta
  * event tells: rrweb's own has no `rrmobile` object. That is how a recording
- * from rrweb's browser client is known, which sends no `eventFormat`: the
- * Kotlin Multiplatform SDK's web target sends through it.
+ * is known that a page sends with rrweb's browser client, which says no
+ * `eventFormat` by itself.
  */
 class FormatOf {
   /** Null while nothing told, and any other word as the uploader wrote it. */

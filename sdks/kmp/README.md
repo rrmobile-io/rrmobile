@@ -28,7 +28,7 @@ All three are built for Android, iOS (arm64 and the simulator on arm64), the des
 - **Pointers on the desktop.** A press and a release of a mouse button are touch interactions, and the way of the mouse is a mouse move, with a button down or not, as rrweb records it, each with the wireframe under the pointer. The SDK listens to the mouse events of the window toolkit and changes none. `sampling.touchMove`, `sampling.touchMoveCallback` and `sampling.touchInteraction` hold. The converter writes a mouse as rrweb's mouse events, so a replay shows a cursor.
 - **The web**, as a guest of rrweb, which records the page there (feature spec 015):
   - `RRMobile.record(options, web, emit)` and `RRMobile.recordAsFlow(options, web)` start rrweb with the converter's plugin. `emit` receives every event of the page, rrweb's and the canvas's, as an `RRWebEvent`: rrweb's own object under a Kotlin type;
-  - `RRMobileUploader.start(options, web)` starts rrweb's browser client with the plugin, which records and sends. The common calls of the uploader are the client's;
+  - `RRMobileUploader.start(options, web)` starts rrweb's browser client with the plugin, which records and sends. The common calls of the uploader are the client's, and the recording's metadata says `eventFormat: rrweb`;
   - `RRMobile.attach(options)` joins a recording that the page's own JavaScript started with `composePlugin()` from `@rrmobile/converter`;
   - `WebOptions` holds rrweb's own options for the HTML of the page that are plain data and record no pixel;
   - the canvas is read by the SDK's reader, masked, turned into rrweb events by the converter in the page, and added after the canvas element at its place and size. After each full snapshot of rrweb's the whole canvas is added again;

@@ -167,7 +167,7 @@ On the web rrweb records the page, and the SDK adds the Compose canvas to rrweb'
 | `?way=attach`                      | `RRMobile.attach`: the app waits for an rrweb that the page's own JavaScript starts with the converter's `composePlugin()`. A check adds that script |
 | `?collector=http://localhost:4110` | Sends to another collector service on this machine than the one on port 4100. Any other address is not taken                                         |
 
-The app's own navigation takes the `?` part out of the address once the page has loaded, so a reload needs it again. The collector service keeps a recording that rrweb made as it is, and replays it with no conversion.
+The app's own navigation takes the `?` part out of the address once the page has loaded, so a reload needs it again. The recording's metadata says `eventFormat: rrweb`, so the collector service keeps it as it is and replays it with no conversion.
 
 On iOS the iOS SDK records and sends, and the SDK for Kotlin Multiplatform starts it: `RrmobileKmpApp` calls `startRecording` in the shared code's `IosRecorder.kt`, which calls `RRMobileUploader.start`. A simulator reaches the collector service on the Mac as `localhost`. Two launch arguments change that for a check:
 

@@ -138,10 +138,11 @@ class UploaderTest {
             maxQueueBytes: Long = 10_000_000,
             sessionTimeout: Long = 1_800_000,
             emit: ((Event, Boolean, Long?) -> Unit)? = null,
+            meta: Map<String, Any> = mapOf("plan" to "pro"),
         ) = UploaderOptions(
             serverUrl = serverUrl,
             publicApiKey = "public_key_1",
-            meta = mapOf("plan" to "pro"),
+            meta = meta,
             sessionTimeout = sessionTimeout,
             maxQueueBytes = maxQueueBytes,
             record = RecordOptions(includePii = includePii, errorHandler = { errors += it.message.orEmpty() }),
@@ -190,7 +191,7 @@ class UploaderTest {
         assertEquals(3, sent.size)
         // Without includePii nothing about the user or the machine is read, and the ID is in the address.
         assertEquals(
-            """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":false,"language":"en-US","plan":"pro","recordVersion":"0.1.0"}},"timestamp":0}""",
+            """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":false,"language":"en-US","plan":"pro","recordVersion":"0.1.0","eventFormat":"wireframe"}},"timestamp":0}""",
             sent[0],
         )
         assertEquals(0, b.personalReads)
@@ -207,7 +208,19 @@ class UploaderTest {
         assertEquals(
             """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":true,"recordingId":"id-1",""" +
                 """"visitor":"v-1","timezone":"Europe/Berlin","language":"en-US","screenWidth":1440,"screenHeight":900,"devicePixelRatio":2,""" +
-                """"plan":"pro","recordVersion":"0.1.0"}},"timestamp":0}""",
+                """"plan":"pro","recordVersion":"0.1.0","eventFormat":"wireframe"}},"timestamp":0}""",
+            b.socket.sent[0],
+        )
+    }
+
+    @Test
+    fun theVersionAndTheEventFormatAreTheUploadersToSay() = bench { b ->
+        // specs/api/uploader.md, "Recording metadata", rule 3: the meta option does not replace them.
+        val meta = mapOf("recordVersion" to "9.9.9", "plan" to "pro", "eventFormat" to "rrweb")
+        b.start(b.options(meta = meta))
+        b.begin()
+        assertEquals(
+            """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":false,"language":"en-US","plan":"pro","recordVersion":"0.1.0","eventFormat":"wireframe"}},"timestamp":0}""",
             b.socket.sent[0],
         )
     }
@@ -442,7 +455,8 @@ class UploaderTest {
         b.network.opens = false
         b.start(b.options(maxQueueBytes = 1_000))
         b.begin()
-        b.emit(INCREMENTAL, mapOf("text" to "x".repeat(650)))
+        // Sized to fill the queue with the metadata and the first two events, and not to go over it.
+        b.emit(INCREMENTAL, mapOf("text" to "x".repeat(620)))
         b.emit(INCREMENTAL, mapOf("text" to "dropped"))
         b.emit(INCREMENTAL, mapOf("text" to "dropped too"))
         b.emit(CUSTOM, mapOf("tag" to "recording-meta", "payload" to mapOf("plan" to "team")))

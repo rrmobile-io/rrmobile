@@ -312,7 +312,12 @@ internal class Uploader(
         run.platform.language()?.let { payload["language"] = it }
         for ((name, value) in personal) if (name !in payload) payload[name] = value
         payload.putAll(options.meta)
+        // The last two are the uploader's to say, whatever the meta option holds, and keep their place.
+        payload.remove("recordVersion")
         payload["recordVersion"] = RecordingSession.SDK_VERSION
+        // A backend converts by it: what this uploader sends is the wireframe format.
+        payload.remove("eventFormat")
+        payload["eventFormat"] = EVENT_FORMAT
         return payload
     }
 
@@ -336,6 +341,9 @@ internal class Uploader(
     }
 
     companion object {
+        /** What the events of a recording are that this uploader sends: the wireframe format, and not rrweb's own events. */
+        internal const val EVENT_FORMAT: String = "wireframe"
+
         /** The most calls that are kept before the recording is ready. The oldest goes first. */
         const val MOST_WAITING = 1000
         private const val EVENT_FULL_SNAPSHOT = 2

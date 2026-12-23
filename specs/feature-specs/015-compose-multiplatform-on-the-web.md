@@ -83,7 +83,7 @@ A prototype with rrweb 2.4.0 and the converter in a page tried four ways to add 
 ### Sending
 
 43. rrmobile has no uploader of its own on the web. `RRMobileUploader.start(options, web)` starts rrweb's browser client, `@rrweb/browser-client`, with the plugin. The client starts rrweb, sends, keeps the queue and the recording ID and numbers the events, by its own rules and not by those of the [uploader page](/api/uploader).
-44. `serverUrl`, `publicApiKey`, `meta` and `record.includePii` are handed to the client. `serverUrl` is required in Kotlin, as on every target: the client's own default is rrweb's service, and a `start` with an empty one reports to `errorHandler` and starts nothing. The client's metadata names what started it, its `jsEntrypoint`, as `rrmobile-kmp`.
+44. `serverUrl`, `publicApiKey`, `meta` and `record.includePii` are handed to the client. `serverUrl` is required in Kotlin, as on every target: the client's own default is rrweb's service, and a `start` with an empty one reports to `errorHandler` and starts nothing. The client's metadata names what started it, its `jsEntrypoint`, as `rrmobile-kmp`. The SDK adds `eventFormat` with the value `rrweb` to the metadata it hands over, as every uploader of rrmobile says what its events are ([uploader](/api/uploader#recording-metadata)), and an entry of that name in `meta` does not replace it. The client itself sends none: where a page starts the client in JavaScript (rule 47), the metadata does not say.
 45. `sessionTimeout`, `maxQueueBytes`, `allowedRedirects` and `domain` are not used on the web: the client has no such option, and a browser decides about redirects itself. `UploaderOptions.emit` is not called on the web in v1, and is reported to `errorHandler` once.
 46. The uploader's common calls are the client's calls of the same names. `getRecordingId` returns the empty text while the client has no ID.
 47. An app that starts the browser client in JavaScript adds `composePlugin()` to its `plugins`, which the client hands to rrweb, and attaches from Kotlin (rule 18).
@@ -116,7 +116,7 @@ A prototype with rrweb 2.4.0 and the converter in a page tried four ways to add 
 - [Kotlin Multiplatform](/platforms/kmp#web): `record`, `attach`, `WebOptions`, `RRWebEvent` and the uploader on the web.
 - [rrweb parity](/api/rrweb-parity#in-the-kotlin-multiplatform-sdk): on the web every option that reaches rrweb is rrweb's own.
 - The converter answers a full snapshot with a whole page of its own. For a guest it gains a way to answer with the elements to put under a parent in another page, with node IDs moved by an amount the caller gives, and with a style sheet that holds only inside that parent. It also gains `composePlugin()`, the record plugin of rule 4. [A guest in another page](/format/rrweb-mapping#a-guest-in-another-page) says how.
-- The collector service of this repo, an internal tool, keeps a recording whose meta event has no `rrmobile` field as it is, with no conversion, so that the example app's web recording can be sent to it and replayed.
+- The collector service of this repo, an internal tool, keeps a recording as it is, with no conversion, when its metadata says `eventFormat: rrweb`, as the example app's web recording does. It does the same for a recording whose metadata does not say and whose first meta event has no `rrmobile` field, which is what a page sends that starts rrweb's browser client itself.
 
 ## Errors and edge cases
 
@@ -150,7 +150,7 @@ Each check maps to a conformance scenario.
 - [ ] Given a checkout of rrweb's during the recording, the stream holds the screen's whole content again, right after rrweb's full snapshot.
 - [ ] Given a text the page itself changes while the canvas changes, the replay shows both changes.
 - [ ] Given a page whose JavaScript started rrweb with `composePlugin()` before Kotlin loaded, the canvas is an empty element until `RRMobile.attach` is called, and holds the screen's content after it.
-- [ ] Given the example app started with `RRMobileUploader.start`, the collector service receives one rrweb recording from rrweb's browser client, numbered without a gap, and replays the screen.
+- [ ] Given the example app started with `RRMobileUploader.start`, the collector service receives one rrweb recording from rrweb's browser client, numbered without a gap, whose metadata holds `eventFormat` with the value `rrweb`, and replays the screen.
 - [ ] Given `WebOptions(blockClass = "private")` and an HTML element with that class over the canvas, rrweb records that element blocked.
 - [ ] Given a Kotlin `emit`, each event's `type` and `timestamp` are readable in Kotlin, and `toJson()` is the event as rrweb made it.
 - [ ] Given a password typed into a Compose text field, no event holds it.

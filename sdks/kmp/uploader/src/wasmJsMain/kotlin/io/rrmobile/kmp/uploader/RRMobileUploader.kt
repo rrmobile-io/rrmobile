@@ -27,10 +27,13 @@ public actual object RRMobileUploader {
     private var leave: StopHandle? = null
     private var errorHandler: ((Throwable) -> Unit)? = null
 
+    /** What the events of a recording from the web are: rrweb's own, and not the wireframe format. */
+    private const val EVENT_FORMAT: String = "rrweb"
+
     /**
      * Starts rrweb's browser client for the page, and joins the canvas. `serverUrl`,
-     * `publicApiKey`, `meta` and `record.includePii` are handed to the client; [web] are rrweb's
-     * own options for the HTML. `sessionTimeout`, `maxQueueBytes`, `allowedRedirects`, `domain`
+     * `publicApiKey`, `meta` and `record.includePii` are handed to the client, with `eventFormat:
+     * rrweb` among the metadata; [web] are rrweb's own options for the HTML. `sessionTimeout`, `maxQueueBytes`, `allowedRedirects`, `domain`
      * and `emit` are not used on the web. When it is already started, it is stopped first as
      * `stop(false)` does. Never throws.
      */
@@ -48,7 +51,10 @@ public actual object RRMobileUploader {
             setString(client, "publicApiKey", options.publicApiKey)
             setBoolean(client, "includePii", options.record.includePii)
             setString(client, "jsEntrypoint", "rrmobile-kmp")
-            if (options.meta.isNotEmpty()) set(client, "meta", WebRecording.toJs(options.meta))
+            // The client says nothing about its events, which are always rrweb's. An uploader of
+            // rrmobile's says it, so that a backend converts only what is in the wireframe format
+            // (specs/api/uploader.md, "Recording metadata"). The app's `meta` cannot replace it.
+            set(client, "meta", WebRecording.toJs(options.meta + ("eventFormat" to EVENT_FORMAT)))
             // The canvas first: it joins once the client's rrweb has taken its first full snapshot.
             val handle = RRMobile.attach(options.record)
             try {
