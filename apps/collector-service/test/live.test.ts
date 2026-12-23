@@ -105,6 +105,30 @@ describe('watching a recording', () => {
     expect((await liveStream(new Request('http://localhost/x'), 'nobody')).status).toBe(404)
   })
 
+  it('streams a recording of rrweb\'s own events as it is', async () => {
+    const page = { type: 0, id: 1, childNodes: [] }
+    const rrweb = (timestamp: number): RecordedEvent[] => [
+      { type: 4, timestamp, data: { href: 'http://localhost/', width: 800, height: 600 } },
+      { type: 2, timestamp, data: { node: page, initialOffset: { top: 0, left: 0 } } },
+    ]
+    const said: RecordedEvent = { type: 5, timestamp: 1, data: { tag: 'recording-meta', payload: { eventFormat: 'rrweb' } } }
+    await appendEvents('rec', [said, ...rrweb(1)], null)
+    const abort = new AbortController()
+    const stream = reader(await liveStream(new Request('http://localhost/x', { signal: abort.signal }), 'rec'))
+
+    const start = await stream.next()
+    expect(start.name).toBe('start')
+    expect(start.data.events).toEqual(rrweb(1))
+
+    const change: RecordedEvent = { type: 3, timestamp: 9, data: { source: 0, texts: [], attributes: [], removes: [], adds: [] } }
+    await appendEvents('rec', [change], null)
+    const next = await stream.next()
+    expect(next.data.events).toEqual([change])
+
+    abort.abort()
+    await stream.cancel()
+  })
+
   it('streams rrweb events from the last checkpoint, then what arrives', async () => {
     await appendEvents(
       'rec',

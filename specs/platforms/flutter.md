@@ -163,7 +163,7 @@ RRMobileUploader.stop(resetRecordingId: false);
 9. On the web a browser does not let code set the `Authorization` header of a WebSocket, which the uploader does not need, and follows redirects itself: `allowedRedirects` other than `any` is reported to `errorHandler` there and not applied.
 10. `allowedRedirects` is `AllowedRedirects.any`, `AllowedRedirects.sameHost` or `AllowedRedirects.none`.
 11. Off the web, the uploader reads no frame longer than 64 KiB from the backend's WebSocket, which only ever sends short messages: a longer one closes the socket, and events go by POST until it opens again. An opening that takes longer than 30 seconds is given up and tried again later. Only the first 200 characters of what a backend said when it refused are written to the log.
-12. The recording's metadata has one more entry after `recordVersion`, `eventFormat`: `wireframe` for events in the wireframe format, and `rrweb` on the web where rrweb makes the recording ([feature spec 016](/feature-specs/016-flutter-on-the-web)). An entry of the same name in the `meta` option does not replace it. The native uploaders do not send it yet.
+12. The recording's metadata has one more entry after `recordVersion`, `eventFormat`: `wireframe` for events in the wireframe format, and `rrweb` on the web where rrweb makes the recording ([feature spec 016](/feature-specs/016-flutter-on-the-web)). An entry of the same name in the `meta` option does not replace it. The Android and iOS uploaders send `wireframe`.
 
 ### One isolate
 

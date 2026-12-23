@@ -335,7 +335,7 @@ const recording = [
 // other event, and a close event at the end.
 const numbered = recording.map((event, sequenceId) => ({ ...event, sequenceId }))
 const events = [
-  { type: 5, timestamp: at(0), data: { tag: 'recording-meta', payload: { sample: true, sender: 'send-sample.mjs', includePii: false } } },
+  { type: 5, timestamp: at(0), data: { tag: 'recording-meta', payload: { sample: true, sender: 'send-sample.mjs', includePii: false, eventFormat: 'wireframe' } } },
   ...numbered,
   { type: 5, timestamp: at(18050), data: { tag: 'close-permanent', payload: {} }, sequenceId: numbered.length },
 ]

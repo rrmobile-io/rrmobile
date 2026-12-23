@@ -1,5 +1,6 @@
-// GET /api/recordings/{recordingId}/events: the stored wireframe-format
-// events, or with ?format=rrweb the events the converter makes of them.
+// GET /api/recordings/{recordingId}/events: the stored events as they were
+// sent, or with ?format=rrweb the events for rrweb's player, converted where
+// the recording is in the wireframe format.
 
 import { createFileRoute } from '@tanstack/react-router'
 

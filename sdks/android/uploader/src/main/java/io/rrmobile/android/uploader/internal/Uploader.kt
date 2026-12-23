@@ -218,7 +218,12 @@ internal class Uploader(
         run.platform.language()?.let { payload["language"] = it }
         for ((name, value) in personal) if (name !in payload) payload[name] = value
         payload.putAll(options.meta)
+        // The last two are the uploader's to say, whatever the meta option holds, and keep their place.
+        payload.remove("recordVersion")
         payload["recordVersion"] = VERSION
+        // A backend converts by it.
+        payload.remove("eventFormat")
+        payload["eventFormat"] = EVENT_FORMAT
         run.recordingMeta = custom("recording-meta", payload, timestamp)
         return true
     }
@@ -252,6 +257,9 @@ internal class Uploader(
     companion object {
         /** One version number for the recorder and the uploader (decision 0014). The recorder's is in Recorder.kt. */
         const val VERSION = "0.1.0"
+
+        /** What the events are, for the backend: this uploader sends the wireframe format. */
+        const val EVENT_FORMAT = "wireframe"
 
         /** The most calls that are kept before the recording is ready. The oldest goes first. */
         const val MOST_WAITING = 1000

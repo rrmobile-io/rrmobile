@@ -7,7 +7,7 @@
 import { Converter, ConverterError } from '@rrmobile/converter'
 
 import type { RecordedEvent } from '../lib/types.ts'
-import { isUploaderEvent } from './convert.server.ts'
+import { eventFormatOf, isUploaderEvent, unknownFormat } from './convert.server.ts'
 import { isRecordingId, watchEvents } from './storage.server.ts'
 
 const META = 4
@@ -48,8 +48,16 @@ export async function liveStream(request: Request, recordingId: string): Promise
 
   const encoder = new TextEncoder()
   const converter = new Converter()
-  const convert = (events: RecordedEvent[]): RecordedEvent[] =>
-    events.filter((event) => !isUploaderEvent(event)).flatMap((event) => converter.convert(event as never) as RecordedEvent[])
+  // What the recording's events are, known from its first events on.
+  let format: string | null = null
+  const convert = (events: RecordedEvent[]): RecordedEvent[] => {
+    format ??= eventFormatOf(events)
+    const own = events.filter((event) => !isUploaderEvent(event))
+    // rrweb's own events are sent on as they are.
+    if (format === 'rrweb') return own
+    if (format !== null && format !== 'wireframe') throw new ConverterError(unknownFormat(format))
+    return own.flatMap((event) => converter.convert(event as never) as RecordedEvent[])
+  }
 
   let controller: ReadableStreamDefaultController<Uint8Array> | null = null
   let stopWatching = () => undefined as void

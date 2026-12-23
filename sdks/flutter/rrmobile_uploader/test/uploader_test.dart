@@ -873,6 +873,8 @@ void main() {
         recorder.send(metaEvent(1000));
         async.elapse(const Duration(milliseconds: 150));
         expect(payloadOf(network.posted.first)['eventFormat'], 'rrweb');
+        // And it keeps its place, after the uploader's version.
+        expect(payloadOf(network.posted.first).keys.last, 'eventFormat');
       });
     });
 

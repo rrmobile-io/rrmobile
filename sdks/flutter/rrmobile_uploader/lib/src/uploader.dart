@@ -253,7 +253,11 @@ class Uploader {
       // Which events follow is known once the recorder emits: on the web they are rrweb's
       // where the page has what that takes (feature spec 016, rule 64).
       final Object? payload = run.recordingMeta.data['payload'];
-      if (payload is Map<String, Object?>) payload['eventFormat'] = _recorder.eventFormat;
+      if (payload is Map<String, Object?>) {
+        // Last, whatever the meta option holds.
+        payload.remove('eventFormat');
+        payload['eventFormat'] = _recorder.eventFormat;
+      }
       final Outgoing? meta = _outgoing(run, run.recordingMeta, null);
       if (meta != null) run.transport.send(meta);
     }
@@ -320,6 +324,7 @@ class Uploader {
     }
     // A later entry replaces an earlier one with the same name.
     payload.addAll(options.meta);
+    payload.remove('recordVersion');
     payload['recordVersion'] = uploaderVersion;
     return payload;
   }
