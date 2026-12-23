@@ -7,7 +7,7 @@ platforms: [flutter]
 
 # Flutter on the web
 
-A Flutter app on the web draws on a canvas, and to rrweb a canvas is an empty box. With this feature rrweb records the page, and the Flutter SDK adds what Flutter draws, so a replay shows the Flutter screens, the page around them and the mouse in one recording. It is drafted and partly built. Starting a recording from Dart and joining one that the page started both work, on a page that has rrweb's record build and the converter. The package does not bring the two with it yet: on a page with neither, `RRMobileUploader.start` still records the web by itself, in Dart. Its rules are in its spec, `specs/feature-specs/016-flutter-on-the-web.md`.
+A Flutter app on the web draws on a canvas, and to rrweb a canvas is an empty box. With this feature rrweb records the page, and the Flutter SDK adds what Flutter draws, so a replay shows the Flutter screens, the page around them and the mouse in one recording. It is drafted and partly built. Starting a recording from Dart and joining one that the page started both work. The SDK loads rrweb's record build and the converter itself where the page has not got them. Its rules are in its spec, `specs/feature-specs/016-flutter-on-the-web.md`.
 
 ## How it works
 
@@ -75,7 +75,7 @@ When Dart starts rrweb, the inputs of the page's own HTML are masked unless the 
 
 ## Limits
 
-- Partly built. The converter's file is not at its CDN address yet. Until it is, the page provides the converter, or the app names it in `webScripts`. Without either the recording does not start, and the error handler is told.
+- Where rrweb or the converter cannot be loaded, because the CDN cannot be reached or the page's content security policy forbids it, the recording does not start, and the error handler is told.
 - A new recording after a long time in the background, which `sessionTimeout` gives elsewhere, is not started in a recording that rrweb makes.
 - A screen's name is not in the recording yet. rrweb has no event for it, and what it becomes is not decided.
 - With `attach`, the Flutter screens are read with the default options and the functions given to `attach`.

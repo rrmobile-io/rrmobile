@@ -68,7 +68,7 @@ fvm flutter test
 
 The app starts a recording when it starts, through `rrmobile_uploader`, and sends it to the collector service at `http://localhost:4100`: `pnpm --filter collector-service dev` from the repo root starts that. The iOS simulator, a desktop build and the web reach it as it is; an Android emulator reaches it through `adb reverse tcp:4100 tcp:4100`. The SDK section of the catalog and the settings screen show the server and the recording's ID.
 
-On the web rrweb makes the recording, and the SDK loads rrweb and the converter from their default addresses. The converter's file is not at its address yet, so until it is the web app's recording does not start, and the settings screen shows the reason.
+On the web rrweb makes the recording, and the SDK loads rrweb and the converter from their default addresses. Where one cannot be loaded, the recording does not start, and the settings screen shows the reason.
 
 On Android and iOS the app's native code starts the recording, before any Dart code runs, and Dart joins it with `RRMobile.attach()`:
 
