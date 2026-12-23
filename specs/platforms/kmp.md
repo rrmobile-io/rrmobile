@@ -132,6 +132,7 @@ val detach = RRMobile.attach(AttachOptions(maskTextFn = { text, _ -> "*".repeat(
 1. There is no native SDK. `record` reads the Compose screens of the app, makes the events and calls `emit`; `RRMobileUploader.start` also sends them.
 2. Content that Compose does not draw is a placeholder ([Native content](#native-content)).
 3. A mouse is recorded as rrweb records one, also while no button is down ([Touches and the mouse](#touches-and-the-mouse)).
+4. The desktop's `record` and `start` take a second, optional argument, `DesktopOptions`, for what only the desktop has. `DesktopOptions(background = DesktopBackground.UNFOCUSED)` changes when the app counts as in the background ([Lifecycle and keyboard](#lifecycle-and-keyboard)).
 
 ### Web
 
@@ -178,8 +179,10 @@ The [uploader](/api/uploader) in Kotlin. It is its own artifact, `uploader`, and
 // Android
 RRMobileUploader.start(application, uploaderOptions)
 
-// iOS and the desktop
+// iOS
 RRMobileUploader.start(uploaderOptions)
+// The desktop: where the visitor ID is kept is given too
+RRMobileUploader.start(uploaderOptions, VisitorStore.preferences("my-app"))
 
 // Common code of those three targets
 RRMobileUploader.addMeta(mapOf("plan" to "pro"))
@@ -192,9 +195,9 @@ RRMobileUploader.stop(resetRecordingId = false)
 2. The `emit` option has a third parameter, `sequenceId: Long?`, because an `Event` has no place for another field. It is `null` for a `recording-meta` event.
 3. `setScreenName` and `takeFullSnapshot` stay calls of `RRMobile`.
 4. On Android and iOS every call is a call of the native uploader's, and the [Android](/platforms/android#uploader) and [iOS](/platforms/ios#uploader) pages say how it sends, what it keeps and what its metadata holds. Rules 5 to 9 are for the uploader of the desktop, which is written in Kotlin.
-5. It uses the JDK's own HTTP client and WebSocket. It has no dependency but the recorder and `kotlinx.coroutines`.
+5. It is written with Ktor's client, in common Kotlin where it can be, so that another target could use it later. Only the desktop uses it: on Android and iOS the calls stay the native uploaders'.
 6. `domain` in the [recording's metadata](/api/uploader#recording-metadata) is what the app gives in `UploaderOptions.domain`, and left out when it gives none: a desktop app has no application ID.
-7. `visitor` is kept across starts in the user's preferences (`java.util.prefs`), under the node `rrmobile-uploader`.
+7. `visitor` is kept across starts, where the app says. The desktop's `start` takes a `VisitorStore` as its second argument: `VisitorStore.preferences(name)` keeps it in the user's preferences (`java.util.prefs`) under the node `rrmobile-uploader/<name>`, so that two apps of one user do not share it, and `VisitorStore.file(folder)` keeps it in a small file in a folder the app gives.
 8. `screenWidth` and `screenHeight` are the size of the screen the app's window is on, in dp, and `devicePixelRatio` is the window's density.
 9. A request that failed is written to standard error with the prefix `rrmobile`. Only the first 200 characters of what a backend said when it refused are written.
 10. `allowedRedirects` is `AllowedRedirects.ANY`, `AllowedRedirects.SAME_HOST` or `AllowedRedirects.NONE`.
@@ -239,7 +242,8 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 3. Scroll positions, input values and focus are found by the same reading. They are therefore never recorded more often than `sampling.mutation` allows, whatever `sampling.scroll` says.
 4. `sampling.input` works as on [Android](/platforms/android#how-the-ui-is-observed), rules 4 and 5.
 5. A [checkout](/api/recorder#checkout) made by `checkoutEveryNth` or `checkoutEveryNms` is written from the last reading and has the timestamp of the event that caused it.
-6. A reading that fails is reported to `errorHandler` and tried again. After five failures in a row, or a failure that cannot go away, such as a Compose release the reader cannot read, the recording stops on the desktop ([Recorder](/api/recorder#errors)). On iOS and the web the guest leaves the recording, and the host's recording goes on: a Compose screen is then a placeholder labelled `compose` on iOS, and the empty canvas on the web.
+6. A reading that fails is reported to `errorHandler` and tried again. After five failures in a row the recording stops on the desktop ([Recorder](/api/recorder#errors)). On iOS and the web the guest leaves the recording, and the host's recording goes on: a Compose screen is then a placeholder labelled `compose` on iOS, and the empty canvas on the web.
+7. A Compose release whose internal declarations the reader cannot use is no such failure. The reader then records what Compose's public declarations give: the boxes and their styles, with no text. `errorHandler` is told once, and the recording gains one custom event with the tag `rrmobile-reader-limited`, so that someone who watches the replay can be told ([feature spec 013](/feature-specs/013-compose-multiplatform-screens)).
 
 ### How a screen is read
 
@@ -250,6 +254,7 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 3. A text, an input, a control and a scrolling view are found by what Compose says about a node for accessibility, as on Android.
 4. What a node draws in code is recorded as a [drawing made in code](/features/003-drawings-made-in-code): the reader runs the drawing code into a canvas of its own that writes down each call and draws nothing.
 5. The app puts one composable of the SDK's around its content, such as `RRMobileRoot { App() }`. It changes nothing on screen. The reader finds the tree through it, and through it the dialogs and popups opened under it, which Compose keeps as trees of their own. Compose's public declarations give no other way to either. On Android it does nothing: the Android SDK reads.
+6. A recording that starts while no such composable is on screen starts all the same. It holds no screen, and `errorHandler` is told once. The screen joins as soon as the composable is there.
 
 ### Screen names
 
@@ -270,7 +275,7 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 ### Lifecycle and keyboard
 
 1. On Android and iOS the lifecycle and the keyboard are the native SDK's.
-2. On the desktop the app is in the background while its first window is minimized or hidden. A window that only lost the focus is still in front.
+2. On the desktop the app is in the background while its first window is minimized or hidden. A window that only lost the focus is still in front, and is still read. An app that wants losing the focus to count as well sets `DesktopOptions.background` to `DesktopBackground.UNFOCUSED`; the default is `DesktopBackground.HIDDEN`.
 3. In the background the SDK does not read. A change made there is recorded after the app returns, in the checkout that follows the foreground event.
 4. On the web the SDK does not read while the document is hidden. rrweb has no event for it, and none is added.
 5. The [keyboard event](/format/events#plugin) is emitted on Android and iOS only.
@@ -429,7 +434,7 @@ The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rr
 3. On Android each artifact depends on the Android artifact of the table, at the version the release pins. An app adds no Android artifact itself.
 4. On iOS the Kotlin library does not hold the iOS SDK. The app adds the rrmobile Swift package in Xcode, at the version the release names, and links it. The library is compiled against the Objective-C face of the iOS SDK ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios)) and finds it when the app runs.
 5. An app whose build uses Kotlin's own import of Swift packages MAY add the iOS SDK that way instead. It is experimental in Kotlin, and documented as a second way.
-6. On the web `recorder` depends on rrweb's npm package and `compose` on the converter's. Each is named as a range of versions, the lowest one the release was tested with, and not as one exact version: the app's own lock file, which Kotlin's Gradle plugin writes, holds the exact versions. On a page that started rrweb itself, the SDK uses that rrweb and not a second copy ([feature spec 015](/feature-specs/015-compose-multiplatform-on-the-web)).
+6. On the web `recorder` depends on rrweb's npm package and `compose` on the converter's. Each is named as a range of versions, the lowest one the release was tested with, and not as one exact version: the app's own lock file, which Kotlin's Gradle plugin writes, holds the exact versions.
 7. The web target is the one place where an SDK imports the converter. The converter imports no SDK.
 8. While the SDK is built in this repo, it uses the native SDKs and the converter from their sources: Gradle includes `sdks/android` as a build, the example app's Xcode project adds the Swift package from the repo's root, and the web build takes the converter from `sdks/converter`. The example app uses the SDK by local path.
 9. The reader in `compose` learns of a recording that `recorder` started through the composable around the app's content ([How a screen is read](#how-a-screen-is-read), rule 5). Nothing registers itself when the app starts.
@@ -438,7 +443,7 @@ The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rr
 
 - What the reader does in an app with a newer Compose than the SDK was built with, and whether the published library links on iOS and the web ([open question 11](/open-questions#kotlin-multiplatform)).
 - Whether `attach` stays on iOS, now that the composable around the app's content is always there.
-- The minimum Kotlin and Compose Multiplatform, and whether the SDK is also built for Kotlin/JS and for the iOS simulator of an Intel Mac ([open question 12](/open-questions#kotlin-multiplatform)).
+- The lowest Kotlin and Compose Multiplatform a release supports ([open question 12](/open-questions#kotlin-multiplatform)).
 - Which of the options are handed to rrweb for the page when Kotlin starts it, name by name, and how a page gives rrweb's own options for its HTML, such as its CSS selectors, now that only Kotlin starts rrweb there.
 - Whether a dependency on rrweb that the page provides, a peer dependency, can be declared for the web target, or whether a range is all Kotlin's Gradle plugin offers there.
 - What one reading and its conversion cost on the web, which has one thread, and what handing a reading's changes to the iOS SDK costs on a device. The first build measures both.
