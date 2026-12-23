@@ -1,6 +1,7 @@
 package io.rrmobile.android
 
 import io.rrmobile.android.internal.GuestTree
+import io.rrmobile.android.internal.NativeWireframe
 import io.rrmobile.android.internal.Pipeline
 import io.rrmobile.android.internal.Wireframe
 import org.junit.Assert.assertEquals
@@ -153,11 +154,12 @@ class GuestTest {
             linkedMapOf("href" to "Main", "width" to 400f, "height" to 800f, "rrmobile" to linkedMapOf("platform" to "android", "toolkit" to toolkit))
 
         /** A window with the view of [guest] in it, as the tree walk reads it. */
-        fun root(guest: Any?, extra: Wireframe? = null): Wireframe {
+        fun root(guest: Any?, extra: Wireframe? = null, natives: List<NativeWireframe>? = null): Wireframe {
             val root = Wireframe(1, Wireframe.TYPE_ROOT, 0f, 0f, 400f, 800f)
             val window = Wireframe(2, Wireframe.TYPE_VIEW, 0f, 0f, 400f, 800f)
             val flutter = Wireframe(3, if (guest != null) Wireframe.TYPE_VIEW else Wireframe.TYPE_PLACEHOLDER, 0f, 0f, 400f, 800f)
             if (guest != null) flutter.guest = guest else flutter.put("label", "flutter")
+            flutter.natives = natives
             window.add(flutter)
             if (extra != null) window.add(extra)
             root.add(window)
@@ -312,5 +314,135 @@ class GuestTest {
         recording.pipeline.guestTree(guest, screen(), "material", 40)
         assertEquals(emptyList<Any?>(), recording.events[3].data["removes"])
         assertEquals(1, (recording.events[3].data["adds"] as List<*>).size)
+    }
+
+    // Native views inside what a guest shows (rules 31 to 36).
+
+    /** A screen of the guest's with a wireframe for a native view, which is empty: the host fills it. */
+    private fun screenWithNative() = node(
+        base + 1, "view", "x" to 0, "y" to 0, "width" to 400, "height" to 800,
+        children = listOf(
+            node(base + 2, "text", "text" to "Above"),
+            node(base + 3, "view", "x" to 0, "y" to 100, "width" to 400, "height" to 200),
+            node(base + 4, "text", "text" to "Over the native view"),
+        ),
+    )
+
+    /** A native view as the host read it: a view with one text. */
+    private fun native(label: String, id: Int = 10, scrollY: Float? = null): NativeWireframe {
+        val view = Wireframe(id, Wireframe.TYPE_VIEW, 0f, 0f, 400f, 200f)
+        if (scrollY != null) view.put("scrollY", scrollY)
+        val text = Wireframe(id + 1, Wireframe.TYPE_TEXT, 8f, 8f, 100f, 20f)
+        text.text = label
+        view.add(text)
+        return NativeWireframe(base + 3, view)
+    }
+
+    private fun adds(event: Event): List<Map<*, *>> = (event.data["adds"] as List<*>).map { it as Map<*, *> }
+
+    @Test
+    fun aNativeViewIsInsideTheGuestsWireframeInASnapshot() {
+        val recording = Recording()
+        val guest = Any()
+        recording.pipeline.guestTree(guest, screenWithNative(), "material", 10)
+        recording.pipeline.snapshot(recording.root(guest, natives = listOf(native("Native"))), recording.meta(), 20, false)
+        assertEquals(listOf(4, 2), recording.events.map { it.type })
+        val screen = children(recording.flutterView(recording.events[1]))[0]
+        // Between the guest's own wireframes, where the guest put it (rule 34).
+        assertEquals(listOf<Any>(base + 2, base + 3, base + 4), children(screen).map { it["id"] })
+        val inside = children(children(screen)[1])
+        assertEquals(listOf<Any>(10), inside.map { it["id"] })
+        assertEquals("Native", children(inside[0])[0]["text"])
+        // The same reading again says nothing.
+        recording.pipeline.update(recording.root(guest, natives = listOf(native("Native"))), 30, "views")
+        assertEquals(2, recording.events.size)
+    }
+
+    @Test
+    fun aNativeViewThatIsNamedLaterIsAddedAndWhatChangesInsideItIsAUiChange() {
+        val recording = Recording()
+        val guest = Any()
+        recording.pipeline.guestTree(guest, screenWithNative(), "material", 10)
+        recording.pipeline.snapshot(recording.root(guest), recording.meta(), 20, false)
+        recording.pipeline.update(recording.root(guest, natives = listOf(native("Native"))), 30, "views")
+        assertEquals(3, recording.events.size)
+        val added = adds(recording.events[2]).single()
+        assertEquals(base + 3, added["parentId"])
+        assertNull(added["nextId"])
+        assertEquals(10, (added["node"] as Map<*, *>)["id"])
+        // A text inside it changes: the host's IDs, in the host's own event.
+        recording.pipeline.update(recording.root(guest, natives = listOf(native("Changed"))), 40, "views")
+        assertEquals(listOf(mapOf("id" to 11, "value" to "Changed")), recording.events[3].data["texts"])
+        // It scrolls.
+        recording.pipeline.update(recording.root(guest, natives = listOf(native("Changed", scrollY = 0f))), 50, "views")
+        recording.pipeline.update(recording.root(guest, natives = listOf(native("Changed", scrollY = 40f))), 60, "views")
+        val scroll = recording.events.last().data
+        assertEquals(3, scroll["source"])
+        assertEquals(10, scroll["id"])
+        // A checkout holds the native view as it is now, from the copy.
+        recording.pipeline.snapshot(recording.root(guest, natives = listOf(native("Changed", scrollY = 40f))), recording.meta(), 70, true)
+        val screen = children(recording.flutterView(recording.events.last()))[0]
+        val view = children(children(screen)[1])[0]
+        assertEquals("Changed", children(view)[0]["text"])
+        assertEquals(40f, (view["scrollY"] as Number).toFloat())
+        // No longer named: it is taken out.
+        val before = recording.events.size
+        recording.pipeline.update(recording.root(guest), 80, "views")
+        assertEquals(before + 1, recording.events.size)
+        assertEquals(listOf(mapOf<String, Any?>("parentId" to base + 3, "id" to 10)), recording.events.last().data["removes"])
+        assertTrue(recording.wanted.isEmpty())
+    }
+
+    @Test
+    fun aNativeViewFollowsTheWireframeTheGuestTakesOutAndPutsBack() {
+        val recording = Recording()
+        val guest = Any()
+        recording.pipeline.guestTree(guest, screenWithNative(), "material", 10)
+        recording.pipeline.snapshot(recording.root(guest, natives = listOf(native("Native"))), recording.meta(), 20, false)
+        // The guest takes the wireframe out: the native view inside it goes with it, and nothing more is said.
+        recording.pipeline.guestChange(guest, mutation(removes = listOf(mapOf("parentId" to base + 1, "id" to base + 3))), 30)
+        assertEquals(3, recording.events.size)
+        // A reading in between finds the native view still, with no wireframe to put it in.
+        recording.pipeline.update(recording.root(guest, natives = listOf(native("Native"))), 35, "views")
+        assertEquals(3, recording.events.size)
+        // The guest puts it back, empty: the host adds the native view again.
+        val back = mutation(adds = listOf(mapOf("parentId" to base + 1, "nextId" to base + 4, "node" to node(base + 3, "view", "width" to 400, "height" to 200))))
+        recording.pipeline.guestChange(guest, back, 40)
+        assertEquals(5, recording.events.size)
+        assertEquals(back, recording.events[3].data)
+        val added = adds(recording.events[4]).single()
+        assertEquals(base + 3, added["parentId"])
+        assertEquals(10, (added["node"] as Map<*, *>)["id"])
+        // A change of the guest's that does not touch it says nothing about the native view.
+        recording.pipeline.guestChange(guest, mutation(texts = listOf(mapOf("id" to base + 2, "value" to "Still above"))), 50)
+        assertEquals(6, recording.events.size)
+        assertTrue(recording.wanted.isEmpty())
+    }
+
+    @Test
+    fun aWholeNewSubtreeOfTheGuestsHoldsItsNativeViews() {
+        val recording = Recording()
+        val guest = Any()
+        recording.pipeline.guestTree(guest, screenWithNative(), "material", 10)
+        recording.pipeline.snapshot(recording.root(guest, natives = listOf(native("Native"))), recording.meta(), 20, false)
+        recording.pipeline.guestTree(guest, screenWithNative(), "material", 30)
+        val added = adds(recording.events[2]).single()
+        val screen = added["node"] as Map<String, Any?>
+        assertEquals("Native", children(children(children(screen)[1])[0])[0]["text"])
+        // And nothing is added a second time by the next reading.
+        recording.pipeline.update(recording.root(guest, natives = listOf(native("Native"))), 40, "views")
+        assertEquals(3, recording.events.size)
+    }
+
+    @Test
+    fun aNativeViewWithNoWireframeOfTheGuestsIsNotRecorded() {
+        val recording = Recording()
+        val guest = Any()
+        recording.pipeline.guestTree(guest, node(base + 20, "view"), "material", 10)
+        recording.pipeline.snapshot(recording.root(guest, natives = listOf(native("Native"))), recording.meta(), 20, false)
+        assertFalse(recording.events[1].data.toString().contains("Native"))
+        recording.pipeline.update(recording.root(guest, natives = listOf(native("Other"))), 30, "views")
+        assertEquals(2, recording.events.size)
+        assertTrue(recording.wanted.isEmpty())
     }
 }

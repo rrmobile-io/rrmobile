@@ -7,9 +7,16 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
+import io.rrmobile.android.WebViewHandle
+import io.rrmobile.android.WebViewOptions
 import io.rrmobile.android.guest.Guest
+import io.rrmobile.android.guest.GuestNativeView
 import io.rrmobile.android.guest.GuestListener
 import io.rrmobile.android.guest.RRMobileGuestApi
+import java.lang.ref.WeakReference
+import java.util.WeakHashMap
 
 /**
  * The guests that joined (feature spec 012, rule 4), and the recording they are in. A guest
@@ -22,6 +29,7 @@ internal object Guests {
     private const val ID_RANGE = 1_000_000_000L
     private const val WAIT_MS = 300L
     private const val NO_GUEST_MS = 5_000L
+    private const val WEB_WAIT_MS = 2_000L
     private const val FLUTTER_VIEW = "io.flutter.embedding.android.FlutterView"
 
     private val main = Handler(Looper.getMainLooper())
@@ -53,6 +61,9 @@ internal object Guests {
         if (guest.left) return
         guest.left = true
         guest.view = null
+        guest.natives = emptyList()
+        for (web in guest.webs.values) drop(web)
+        guest.webs.clear()
         joined.remove(guest)
         recorder?.guestLeft(guest)
     }
@@ -64,6 +75,100 @@ internal object Guests {
     }
 
     fun options(): Map<String, Any?>? = recorder?.guestOptions()
+
+    /**
+     * Main thread. True for a window that holds a native view of a guest's and is not the window
+     * of the guest's own view: Flutter draws some native views in a window of their own, which is
+     * not on the screen (feature spec 012, rule 36).
+     */
+    fun holdsNative(window: View): Boolean {
+        for (guest in joined) {
+            if (guest.natives.isEmpty() || guest.view?.rootView === window) continue
+            for (native in guest.natives) if (native.view.rootView === window) return true
+        }
+        return false
+    }
+
+    /** A web view inside what a guest shows, whose pages are recorded (feature spec 012, rule 42). */
+    class Web(val native: GuestNativeView, val since: Long) {
+        var view: WeakReference<WebView>? = null
+        var handle: WebViewHandle? = null
+        var reported = false
+    }
+
+    /** The wireframe of the guest's that stands for a recorded web view. Main thread. */
+    private val webIds = WeakHashMap<WebView, Long>()
+
+    /** Main thread. The ID a web view's page events carry, when the web view is inside what a guest shows (rule 42). */
+    fun webId(view: WebView): Long? = if (webIds.isEmpty()) null else webIds[view]
+
+    /** Main thread. */
+    fun setNativeViews(guest: Guest, views: List<GuestNativeView>) {
+        if (guest.left) return
+        guest.natives = views.toList()
+        // The pages of a web view that is no longer named, or named with other options, are no longer recorded (rule 43).
+        val named = HashMap<Long, GuestNativeView>()
+        for (view in views) if (view.web != null) named[view.id] = view
+        val entries = guest.webs.entries.iterator()
+        while (entries.hasNext()) {
+            val (id, web) = entries.next()
+            val now = named[id]
+            if (now == null || now.view !== web.native.view || !same(now.web, web.native.web)) {
+                drop(web)
+                entries.remove()
+            }
+        }
+        val now = SystemClock.uptimeMillis()
+        for ((id, view) in named) if (id !in guest.webs) guest.webs[id] = Web(view, now).also { find(it) }
+        recorder?.guestsChanged()
+    }
+
+    /**
+     * Main thread, in each reading that finds the guest's view. Starts recording the pages of the
+     * web views it could not find before, and says which of them a block hides: [hidden] is true
+     * while the guest's own view is hidden.
+     */
+    fun readWebs(guest: Guest, hidden: Boolean, found: MutableMap<WebView, Boolean>) {
+        if (guest.webs.isEmpty()) return
+        val now = SystemClock.uptimeMillis()
+        for (web in guest.webs.values) {
+            if (web.handle == null) find(web)
+            val view = web.view?.get()
+            if (view != null) {
+                found[view] = hidden
+            } else if (!web.reported && now - web.since >= WEB_WAIT_MS) {
+                web.reported = true
+                recorder?.reportError(IllegalStateException("RRWebView: no web view was found inside the native view, so its pages are not recorded"))
+            }
+        }
+    }
+
+    /** The first web view inside the native view, and the recording of its pages. */
+    private fun find(web: Web) {
+        val options = web.native.web ?: return
+        val view = firstWebView(web.native.view) ?: return
+        web.view = WeakReference(view)
+        webIds[view] = web.native.id
+        web.handle = WebViewRegistry.record(view, options)
+    }
+
+    /** Stops recording the pages of [web]. The page's last event still carries the guest's ID. */
+    private fun drop(web: Web) {
+        web.handle?.stop()
+        web.view?.get()?.let { webIds.remove(it) }
+    }
+
+    private fun firstWebView(view: View): WebView? {
+        if (view is WebView) return view
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) firstWebView(view.getChildAt(index) ?: continue)?.let { return it }
+        }
+        return null
+    }
+
+    private fun same(one: WebViewOptions?, other: WebViewOptions?): Boolean =
+        one === other || one != null && other != null && one.allowedOrigins == other.allowedOrigins &&
+            one.scriptUrl == other.scriptUrl && one.scriptIntegrity == other.scriptIntegrity && one.keepDataUrls == other.keepDataUrls
 
     /** The guest that [view] shows. Main thread. */
     fun of(view: View): Guest? {

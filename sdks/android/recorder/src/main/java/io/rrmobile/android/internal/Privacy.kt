@@ -189,6 +189,7 @@ internal class Masker(private val options: RecordOptions, private val report: (T
         val children = wireframe.children?.map { node(it) } ?: emptyList()
         val node = Node(wireframe.id, type, props, children, wireframe.ignored, wireframe.focused)
         wireframe.guest?.let { node.guest = guestTree?.invoke(it) }
+        wireframe.natives?.let { natives -> node.natives = natives.map { NativeNode(it.anchor, node(it.wireframe)) } }
         return node
     }
 

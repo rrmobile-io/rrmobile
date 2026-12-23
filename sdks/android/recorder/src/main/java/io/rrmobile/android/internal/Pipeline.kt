@@ -39,6 +39,9 @@ internal class Pipeline(
 
     private var tree: Node? = null
     private var ids: Set<Int> = emptySet()
+
+    /** The IDs of the wireframes of the native views inside what guests show. They are not in [tree]. */
+    private var nativeIds: Set<Int> = emptySet()
     private var meta: Map<String, Any?> = emptyMap()
 
     /** Custom, annotation and plugin events that arrived before the first full snapshot. */
@@ -70,6 +73,7 @@ internal class Pipeline(
         hostToolkit = (meta["rrmobile"] as? Map<*, *>)?.get("toolkit") as? String ?: ""
         this.guestsOnly = guestsOnly
         mount(node)
+        for (copy in mounts.keys) natives(copy, timestamp, false)
         retool()
         // The snapshot holds every value as it is now, so nothing older is still owed.
         waitingScrolls.clear()
@@ -100,6 +104,14 @@ internal class Pipeline(
         retool()
 
         if (changes.hasMutation) incremental(changes.mutation(), timestamp)
+        rest(changes, timestamp)
+        for (copy in mounts.keys) natives(copy, timestamp, true)
+        waiting(timestamp)
+        finish(timestamp)
+    }
+
+    /** The scrolls, the input values and the changes of focus of one comparison, after its UI change. */
+    private fun rest(changes: Changes, timestamp: Long) {
         for (scroll in changes.scrolls) {
             val last = lastScrollAt[scroll.id]
             if (last == null || timestamp - last >= sampling.scroll) scroll(scroll, timestamp) else waitingScrolls[scroll.id] = scroll
@@ -113,8 +125,8 @@ internal class Pipeline(
         }
         for (id in changes.blurred) {
             // Editing ended: the last value of the input goes out before the blur.
-            waitingInputs.remove(id)?.let { if (id in ids) input(it.change, timestamp) }
-            if (id in ids && allowed(TouchInteraction.Blur)) {
+            waitingInputs.remove(id)?.let { if (known(id)) input(it.change, timestamp) }
+            if (known(id) && allowed(TouchInteraction.Blur)) {
                 incremental(linkedMapOf("source" to SOURCE_INTERACTION, "type" to TouchInteraction.Blur.number, "id" to id), timestamp)
             }
         }
@@ -123,8 +135,89 @@ internal class Pipeline(
                 incremental(linkedMapOf("source" to SOURCE_INTERACTION, "type" to TouchInteraction.Focus.number, "id" to id), timestamp)
             }
         }
-        waiting(timestamp)
-        finish(timestamp)
+    }
+
+    private fun known(id: Int): Boolean = id in ids || id in nativeIds
+
+    private fun renumber() {
+        val all = HashSet<Int>()
+        for (copy in mounts.keys) for (node in copy.placed.values) collect(node, all)
+        nativeIds = all
+    }
+
+    /**
+     * Brings the native views inside a guest's subtree in step with the host's last reading of
+     * them (feature spec 012, rule 33). Each hangs under the guest's wireframe that stands for it,
+     * for as long as the copy holds that wireframe: a native view whose wireframe the guest took
+     * out went with it, and is added again when the wireframe is back. With [emit] what changed
+     * goes into the recording; without, only the copy follows, for a snapshot that is about to
+     * be written or a subtree that is not in the recording yet.
+     */
+    private fun natives(copy: GuestTree, timestamp: Long, emit: Boolean) {
+        if (copy.read.isEmpty() && copy.placed.isEmpty()) return
+        val changes = Changes()
+        val placed = copy.placed.entries.iterator()
+        while (placed.hasNext()) {
+            val (anchor, was) = placed.next()
+            if (copy.read.any { it.anchor == anchor }) continue
+            // No longer named by the guest, or no longer on the screen.
+            if (copy.has(anchor) && copy.has(was.id)) changes.removes.add(linkedMapOf("parentId" to anchor, "id" to was.id))
+            placed.remove()
+        }
+        var frozen: ArrayList<NativeNode>? = null
+        for ((index, native) in copy.read.withIndex()) {
+            val anchor = native.anchor
+            if (!copy.has(anchor)) {
+                copy.placed.remove(anchor)
+                continue
+            }
+            val was = copy.placed[anchor]?.takeIf { copy.has(it.id) }
+            // Nothing was read since: only a wireframe the guest took out and put back needs its native view again.
+            if (was === native.node) continue
+            // An ignored input stays as it was recorded until the next full snapshot.
+            val node = if (was != null && emit) Ignored.freeze(was, native.node) else native.node
+            if (was == null || was.id != node.id || was.type != node.type) {
+                if (was != null) changes.removes.add(linkedMapOf("parentId" to anchor, "id" to was.id))
+                changes.adds.add(linkedMapOf("parentId" to anchor, "nextId" to null, "node" to node.toMap()))
+            } else {
+                val inside = Differ.diff(was, node)
+                changes.removes.addAll(inside.removes)
+                changes.adds.addAll(inside.adds)
+                changes.texts.addAll(inside.texts)
+                changes.attributes.addAll(inside.attributes)
+                changes.inputs.addAll(inside.inputs)
+                changes.scrolls.addAll(inside.scrolls)
+                changes.focused.addAll(inside.focused)
+                changes.blurred.addAll(inside.blurred)
+            }
+            copy.placed[anchor] = node
+            if (node !== native.node) (frozen ?: ArrayList(copy.read).also { frozen = it })[index] = NativeNode(anchor, node)
+        }
+        frozen?.let { copy.read = it }
+        renumber()
+        if (changes.hasMutation) {
+            val data = changes.mutation()
+            copy.apply(data)
+            if (emit) incremental(data, timestamp)
+        }
+        if (emit) rest(changes, timestamp)
+    }
+
+    /**
+     * Writes each native view into the copy as it is now, for a full snapshot: the copy follows
+     * the UI changes of a native view, and not its scroll positions and input values.
+     */
+    private fun settle(copy: GuestTree) {
+        if (copy.placed.isEmpty()) return
+        val removes = ArrayList<Map<String, Any?>>()
+        val adds = ArrayList<Map<String, Any?>>()
+        for ((anchor, node) in copy.placed) {
+            if (!copy.has(anchor)) continue
+            if (copy.has(node.id)) removes.add(linkedMapOf("parentId" to anchor, "id" to node.id))
+            adds.add(linkedMapOf("parentId" to anchor, "nextId" to null, "node" to node.toMap()))
+        }
+        if (adds.isEmpty()) return
+        copy.apply(linkedMapOf("source" to SOURCE_MUTATION, "removes" to removes, "adds" to adds, "texts" to emptyList<Any?>(), "attributes" to emptyList<Any?>()))
     }
 
     /**
@@ -136,8 +229,11 @@ internal class Pipeline(
         val before = copy.rootId
         copy.replace(node)
         copy.toolkit = toolkit
+        // The native views inside the old subtree went with it. They are in the new one from the start.
+        copy.placed.clear()
         val host = mounts[copy]
         if (tree == null || host == null) return
+        natives(copy, timestamp, false)
         retool()
         val inside = copy.toMap()
         if (before == null && inside == null) return
@@ -182,11 +278,14 @@ internal class Pipeline(
                 finish(timestamp)
             }
             copy.replace(null)
+            copy.placed.clear()
             onTreeWanted?.invoke(guest)
             return
         }
         if (tree == null || host == null) return
         incremental(data, timestamp)
+        // A wireframe the guest added, or took out and added again, gets its native view (again).
+        natives(copy, timestamp, true)
         finish(timestamp)
     }
 
@@ -197,6 +296,9 @@ internal class Pipeline(
         val host = mounts.remove(copy)
         // The wireframe of its view may live on in [tree] for one more reading. It is empty from now on.
         copy.replace(null)
+        copy.placed.clear()
+        copy.read = emptyList()
+        renumber()
         if (tree == null || host == null || before == null) return
         retool()
         incremental(
@@ -223,7 +325,10 @@ internal class Pipeline(
     }
 
     private fun find(node: Node) {
-        node.guest?.let { mounts[it] = node.id }
+        node.guest?.let {
+            mounts[it] = node.id
+            it.read = node.natives ?: emptyList()
+        }
         for (child in node.children) find(child)
     }
 
@@ -278,7 +383,7 @@ internal class Pipeline(
             val entries = waitingScrolls.entries.iterator()
             while (entries.hasNext()) {
                 val (id, scroll) = entries.next()
-                if (id !in ids) {
+                if (!known(id)) {
                     entries.remove()
                 } else if (timestamp - (lastScrollAt[id] ?: 0L) >= sampling.scroll) {
                     entries.remove()
@@ -290,7 +395,7 @@ internal class Pipeline(
             val entries = waitingInputs.entries.iterator()
             while (entries.hasNext()) {
                 val (id, waiting) = entries.next()
-                if (id !in ids) {
+                if (!known(id)) {
                     entries.remove()
                 } else if (waiting.change.isSlider && timestamp - waiting.since >= SLIDER_SETTLE_MS) {
                     // A slider has no focus to lose. It is done when it has stopped moving.
@@ -331,6 +436,7 @@ internal class Pipeline(
 
     private fun writeSnapshot(timestamp: Long, isCheckout: Boolean) {
         val node = tree ?: return
+        for (copy in mounts.keys) settle(copy)
         incrementalSinceSnapshot = 0
         lastSnapshotAt = timestamp
         checkoutDue = false

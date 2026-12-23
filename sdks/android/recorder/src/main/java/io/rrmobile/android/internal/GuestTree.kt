@@ -34,6 +34,17 @@ internal class GuestTree {
 
     val isEmpty: Boolean get() = root == null
 
+    /**
+     * The native views inside the guest's subtree as the host's last reading found them, and
+     * what of each is in the copy now, by the ID of the guest's wireframe it hangs under
+     * (feature spec 012, rule 33). [Pipeline] keeps both.
+     */
+    var read: List<NativeNode> = emptyList()
+    val placed = HashMap<Long, Node>()
+
+    /** True while the copy holds a wireframe with [id]. */
+    fun has(id: Any?): Boolean = entry(id) != null
+
     /** Takes [node], a wireframe with everything inside it, as the whole subtree. Null empties the copy. */
     fun replace(node: Map<*, *>?) {
         byId.clear()

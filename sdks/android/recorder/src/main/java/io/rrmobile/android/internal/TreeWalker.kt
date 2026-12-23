@@ -77,6 +77,9 @@ internal class TreeWalker(
     /** The reading recorded the view of a guest. */
     private var guests = false
 
+    /** True while a native view is read that a marker of its guest's ignores: every input inside it is ignored (rule 35). */
+    private var ignoreInside = false
+
     /** Where the root wireframe starts on the screen, in pixels. */
     private var rootX = 0
     private var rootY = 0
@@ -134,6 +137,8 @@ internal class TreeWalker(
         rootY = originY
         val root = Wireframe(IdRegistry.ROOT_ID, Wireframe.TYPE_ROOT, 0f, 0f, points(main.width.toFloat()), points(main.height.toFloat()))
         for (window in windows) {
+            // A window Flutter made to draw a native view in: the view is read inside its guest's subtree.
+            if (window !== main && Guests.holdsNative(window)) continue
             window.getLocationOnScreen(location)
             val x = (location[0] - originX).toFloat()
             val y = (location[1] - originY).toFloat()
@@ -209,6 +214,8 @@ internal class TreeWalker(
             // A mask or an ignore of this SDK's does not reach what the guest reads. Until it
             // does, a guest's view under one shows nothing of the guest (feature spec 012, rule 20).
             val hidden = scope == Wireframe.MASK_ALWAYS || markers and ViewMarks.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0
+            // The pages of the web views inside it are not recorded while it is hidden.
+            if (guest != null) Guests.readWebs(guest, hidden, webViews)
             return flutter(view, if (hidden) null else guest, x, y, identifier, hidden)
         }
 
@@ -219,7 +226,7 @@ internal class TreeWalker(
 
         // The reading is shared with every view, so it is filled in here and not looked at
         // again once the views inside have been read.
-        val ignores = (markers and ViewMarks.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0) && Inputs.takesInput(view, trait) ||
+        val ignores = (ignoreInside || markers and ViewMarks.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0) && Inputs.takesInput(view, trait) ||
             trait and ViewTraits.TEXT_FIELD != 0 && Inputs.fieldIgnored(view, marks, rules)
         reading.scope = scope
         reading.markers = markers
@@ -250,8 +257,41 @@ internal class TreeWalker(
             view.getLocationOnScreen(guestLocation)
             guest.originX = points((guestLocation[0] - rootX).toFloat())
             guest.originY = points((guestLocation[1] - rootY).toFloat())
+            wireframe.natives = natives(guest)
         }
         return wireframe
+    }
+
+    /**
+     * Reads the native views inside what [guest] shows, each by the rules of any view, from the
+     * mask and the ignore the guest's own markers gave it (feature spec 012, rules 33 and 35).
+     * A web view to record is left out: its wireframe is the guest's, and has nothing inside it.
+     */
+    private fun natives(guest: Guest): List<NativeWireframe>? {
+        val named = guest.natives
+        if (named.isEmpty()) return null
+        var list: ArrayList<NativeWireframe>? = null
+        for (native in named) {
+            if (native.web != null) continue
+            val view = native.view
+            if (!view.isAttachedToWindow) continue
+            val inherited = when (native.mask) {
+                true -> Wireframe.MASK_ALWAYS
+                false -> Wireframe.MASK_NEVER
+                null -> Wireframe.MASK_DEFAULT
+            }
+            ignoreInside = native.ignore
+            compose?.ignoreInside = native.ignore
+            val read = try {
+                // At the start of the guest's wireframe, which has the native view's box.
+                view(view, 0f, 0f, inherited, null, false)
+            } finally {
+                ignoreInside = false
+                compose?.ignoreInside = false
+            }
+            if (read != null) (list ?: ArrayList<NativeWireframe>().also { list = it }).add(NativeWireframe(native.id, read))
+        }
+        return list
     }
 
     /** What [view] shows, and the views inside it: the rest of [view], for a view that is recorded. */

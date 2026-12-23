@@ -55,6 +55,12 @@ internal class Wireframe(
     var guest: Any? = null
 
     /**
+     * The native views inside what [guest] shows, as this reading found them: each with the ID of
+     * the guest's wireframe it belongs in (feature spec 012, rule 33).
+     */
+    var natives: List<NativeWireframe>? = null
+
+    /**
      * The identifier of the view this wireframe is a part of, when the view's own wireframe is
      * another one: the text of a button belongs to the button. The app's mask functions see it.
      */
@@ -131,6 +137,12 @@ internal class Wireframe(
  */
 internal class Glyphs(val left: Float, val top: Float, val width: Float, val height: Float, val vector: Map<String, Any?>)
 
+/** A native view inside what a guest shows: what was read of it, and the guest's wireframe it belongs in. */
+internal class NativeWireframe(val anchor: Long, val wireframe: Wireframe)
+
+/** The same after masking. */
+internal class NativeNode(val anchor: Long, val node: Node)
+
 /**
  * One wireframe as it goes into an event, as specs/format/wireframes.md defines it. Made on the
  * background thread, after masking, and never changed afterwards.
@@ -151,6 +163,13 @@ internal class Node(
      * emitted as they arrive.
      */
     var guest: GuestTree? = null
+
+    /**
+     * The native views inside what [guest] shows, as this reading found them. They are not among
+     * [children]: each goes into the guest's subtree, under the wireframe that stands for it
+     * (feature spec 012, rule 33).
+     */
+    var natives: List<NativeNode>? = null
 
     /** The JSON shape, with everything inside it. */
     fun toMap(): Map<String, Any?> {

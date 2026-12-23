@@ -30,7 +30,7 @@ The whole recorder API of [`specs/api/`](../../specs/api/recorder.md):
 
 The whole uploader API of [`specs/api/uploader.md`](../../specs/api/uploader.md): `RRMobileUploader.start`, `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta`. It sends over a WebSocket and falls back to POST, from a queue in memory. `allowedRedirects` says which redirects it follows, and it stores and sends no cookie.
 
-An entry for a guest, the package `io.rrmobile.android.guest`: another recorder puts its own UI into a recording of this SDK's. The Flutter SDK uses it for Flutter's screens ([feature spec 012](../../specs/feature-specs/012-flutter-on-android-and-ios.md), and the section "A guest" of the platform page). It is not part of the public API.
+An entry for a guest, the package `io.rrmobile.android.guest`: another recorder puts its own UI into a recording of this SDK's, and names the native views inside it, which this SDK reads and places there, web views included. The Flutter SDK uses it for Flutter's screens ([feature spec 012](../../specs/feature-specs/012-flutter-on-android-and-ios.md), and the section "A guest" of the platform page). It is not part of the public API.
 
 Not built: the Coil module that reads an image's URL by itself, and the uploader's queue on disk. What Compose cannot supply, and what is not recorded yet, is listed in the spec.
 

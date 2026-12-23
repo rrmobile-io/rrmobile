@@ -1,6 +1,7 @@
 package io.rrmobile.android.guest
 
 import android.view.View
+import io.rrmobile.android.WebViewOptions
 import io.rrmobile.android.internal.Guests
 
 /**
@@ -57,6 +58,12 @@ class Guest internal constructor(
     @Volatile
     internal var left = false
 
+    /** The native views inside what the guest shows, as the guest last named them. Main thread. */
+    internal var natives: List<GuestNativeView> = emptyList()
+
+    /** The web views among [natives] whose pages are recorded, by the ID of their wireframe. Main thread. */
+    internal val webs = HashMap<Long, Guests.Web>()
+
     /** The options that are data of the active recording, or null when none is active. Main thread. */
     val recording: Map<String, Any?>? get() = Guests.options()
 
@@ -84,6 +91,13 @@ class Guest internal constructor(
         Guests.recorder?.guestChange(this, data)
     }
 
+    /**
+     * Main thread. The native views inside what the guest shows, all of them: the list replaces
+     * the one before. The host reads each by its own rules and puts what it finds inside the
+     * guest's wireframe with [GuestNativeView.id] (rule 33).
+     */
+    fun setNativeViews(views: List<GuestNativeView>) = Guests.setNativeViews(this, views)
+
     /** Any thread. What a record plugin that runs in the guest observed (rule 26). */
     fun plugin(name: String, payload: Any?) {
         if (left) return
@@ -93,6 +107,24 @@ class Guest internal constructor(
     /** Main thread. The guest leaves: its view is a placeholder from the next reading on (rule 10). */
     fun leave() = Guests.leave(this)
 }
+
+/**
+ * A native view inside what a guest shows (feature spec 012, rules 31 to 44).
+ *
+ * @param id the ID of the guest's wireframe that stands for the view: a `view`, or a `web` when [web] is given.
+ * @param view the native view.
+ * @param mask what the guest's markers around the view say about masking: true to mask, false to unmask, null for neither (rule 35).
+ * @param ignore true when a marker of the guest's ignores the inputs inside the view (rule 35).
+ * @param web not null for a web view to record: the pages of the first web view inside [view] are recorded with these options, and nothing else inside it is read (rule 42).
+ */
+@RRMobileGuestApi
+class GuestNativeView(
+    val id: Long,
+    val view: View,
+    val mask: Boolean? = null,
+    val ignore: Boolean = false,
+    val web: WebViewOptions? = null,
+)
 
 /** Where a guest joins the native recorder. */
 @RRMobileGuestApi

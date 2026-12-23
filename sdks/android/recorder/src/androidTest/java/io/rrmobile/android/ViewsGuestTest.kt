@@ -5,11 +5,15 @@ package io.rrmobile.android
 import android.content.Context
 import android.graphics.Color
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.rrmobile.android.guest.Guest
 import io.rrmobile.android.guest.GuestHost
 import io.rrmobile.android.guest.GuestListener
+import io.rrmobile.android.guest.GuestNativeView
 import io.rrmobile.android.guest.RRMobileGuestApi
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -139,6 +143,99 @@ class ViewsGuestTest : ViewsRecorderTest() {
         recorded("views-guest-block")
         assertFalse(events[1].toJson().contains("Drawn by the guest"))
         assertTrue(events[1].toJson().contains("\"blocked\""))
+    }
+
+    // Native views inside what the guest shows (rules 31 to 36).
+
+    /** The guest's view with a native text inside it, as Flutter holds a platform view. */
+    private fun screenWithNative(context: Context): LinearLayout {
+        val column = column(context, text(context, "title", "Native title"))
+        val wrap = LinearLayout(context).named("wrap")
+        val stage = FrameLayout(context).named("stage")
+        stage.layoutParams = ViewGroup.LayoutParams(px(160f), px(80f))
+        val label = text(context, "label", "Drawn by a native view")
+        label.layoutParams = FrameLayout.LayoutParams(px(160f), px(40f))
+        stage.addView(label)
+        wrap.addView(stage)
+        column.addView(wrap)
+        return column
+    }
+
+    /** A guest whose subtree has a wireframe for a native view, empty: the host fills it. */
+    private fun joinWithNative(view: View): Guest {
+        var joined: Guest? = null
+        rule.runOnUiThread {
+            val made = GuestHost.join(object : GuestListener {
+                override fun onRecording(options: Map<String, Any?>?) {
+                    val guest = joined ?: return
+                    if (options == null) return
+                    val base = guest.idBase
+                    guest.tree(
+                        linkedMapOf(
+                            "id" to base + 1, "type" to "view", "x" to 0, "y" to 0, "width" to 160, "height" to 80,
+                            "children" to listOf(
+                                linkedMapOf("id" to base + 2, "type" to "view", "x" to 0, "y" to 0, "width" to 160, "height" to 40),
+                                linkedMapOf("id" to base + 3, "type" to "text", "x" to 8, "y" to 48, "width" to 100, "height" to 20, "text" to "Drawn by the guest"),
+                            ),
+                        ),
+                        "material",
+                    )
+                }
+
+                override fun onTreeWanted() = Unit
+            })
+            made.setView(view)
+            joined = made
+        }
+        return joined!!.also { guest = it }
+    }
+
+    @Test
+    fun aNativeViewInsideAGuestIsReadByTheHostIntoTheGuestsWireframe() {
+        val shown = showView { screenWithNative(it) }
+        val stage = stage(shown) as FrameLayout
+        val label = stage.getChildAt(0) as TextView
+        val guest = joinWithNative(stage)
+        val base = guest.idBase
+        rule.runOnUiThread { guest.setNativeViews(listOf(GuestNativeView(base + 2, label))) }
+        val all = recorded("views-guest-native")
+        val anchor = all.single { (it["id"] as Number).toLong() == base + 2 }
+        val native = children(anchor).single()
+        assertEquals("Drawn by a native view", native["text"])
+        assertEquals("label", native["identifier"])
+        assertTrue((native["id"] as Number).toLong() < base)
+        // At the start of the guest's wireframe, which has the native view's box.
+        assertEquals(0f, (native["x"] as Number).toFloat(), 0.01f)
+        // It is recorded once: the host reads nothing else inside the guest's view.
+        assertEquals(1, all.count { it["text"] == "Drawn by a native view" })
+        // What changes inside it is a UI change of the host's.
+        rule.runOnUiThread { label.text = "Changed natively" }
+        waitFor("the native text to change") {
+            incremental(0).any { data -> (data["texts"] as List<*>).any { (it as Map<*, *>)["value"] == "Changed natively" } }
+        }
+        // The guest's markers around it hold inside it (rule 35).
+        rule.runOnUiThread { guest.setNativeViews(listOf(GuestNativeView(base + 2, label, mask = true))) }
+        val masked = again("views-guest-native-masked")
+        val text = children(masked.single { (it["id"] as Number).toLong() == base + 2 }).single()["text"] as String
+        assertFalse(text.contains("Changed"))
+        assertEquals("Changed natively".length, text.length)
+        // No longer named: taken out, and the guest's wireframe stays.
+        rule.runOnUiThread { guest.setNativeViews(emptyList()) }
+        val after = again("views-guest-native-gone")
+        assertTrue(children(after.single { (it["id"] as Number).toLong() == base + 2 }).isEmpty())
+        assertFalse(events.last().toJson().contains("natively"))
+    }
+
+    @Test
+    fun aNativeViewOfAHiddenGuestIsNotRead() {
+        val shown = showView { screenWithNative(it) }
+        val stage = stage(shown) as FrameLayout
+        rule.runOnUiThread { stage.rrMask() }
+        val guest = joinWithNative(stage)
+        rule.runOnUiThread { guest.setNativeViews(listOf(GuestNativeView(guest.idBase + 2, stage.getChildAt(0)))) }
+        val all = recorded("views-guest-native-hidden")
+        assertEquals("placeholder", all.tagged("stage")["type"])
+        assertFalse(events[1].toJson().contains("Drawn by a native view"))
     }
 
     /** The view the guest draws into: the only child of the wrapper. */

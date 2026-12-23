@@ -79,10 +79,10 @@ internal class WebPages(private val transform: ((String, ViewInfo) -> String?)?,
     }
 
     /** The elements of each page, by the `id` of its web view's wireframe and then by rrweb's node id. */
-    private val pages = HashMap<Int, HashMap<Long, Element>>()
+    private val pages = HashMap<Long, HashMap<Long, Element>>()
 
     /** The payload of one event of the page of the wireframe [id], or null for a message that holds none. */
-    fun event(id: Int, message: String): Map<String, Any?>? {
+    fun event(id: Number, message: String): Map<String, Any?>? {
         val parsed = Json.read(message) as? Map<*, *> ?: return null
         @Suppress("UNCHECKED_CAST")
         val event = parsed["e"] as? MutableMap<String, Any?> ?: return null
@@ -90,22 +90,22 @@ internal class WebPages(private val transform: ((String, ViewInfo) -> String?)?,
         return linkedMapOf("id" to id, "event" to event)
     }
 
-    fun left(id: Int): Map<String, Any?> {
-        pages.remove(id)
+    fun left(id: Number): Map<String, Any?> {
+        pages.remove(id.toLong())
         return linkedMapOf("id" to id, "left" to true)
     }
 
-    private fun images(id: Int, event: Map<String, Any?>) {
+    private fun images(id: Number, event: Map<String, Any?>) {
         val data = event["data"] as? Map<*, *> ?: return
         when ((event["type"] as? Number)?.toInt()) {
             FULL_SNAPSHOT -> {
                 val elements = HashMap<Long, Element>()
-                pages[id] = elements
+                pages[id.toLong()] = elements
                 node(data["node"], elements)
             }
             INCREMENTAL_SNAPSHOT -> {
                 if ((data["source"] as? Number)?.toInt() != SOURCE_MUTATION) return
-                val elements = pages.getOrPut(id) { HashMap() }
+                val elements = pages.getOrPut(id.toLong()) { HashMap() }
                 (data["removes"] as? List<*>)?.forEach { remove -> ((remove as? Map<*, *>)?.get("id") as? Number)?.let { elements.remove(it.toLong()) } }
                 (data["adds"] as? List<*>)?.forEach { add -> node((add as? Map<*, *>)?.get("node"), elements) }
                 (data["attributes"] as? List<*>)?.forEach { change ->

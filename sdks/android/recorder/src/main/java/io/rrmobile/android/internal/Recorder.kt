@@ -431,15 +431,18 @@ internal class Recorder(
 
     /** Main thread. An event of the page in [webView], as the message the page sent (feature 004). */
     fun webEvent(webView: WebView, message: String) {
-        val id = ids.of(webView)
+        val id = webId(webView)
         enqueue { timestamp -> webPages.event(id, message)?.let { web(it, timestamp) } }
     }
 
     /** Main thread. The page in [webView] is no longer recorded. */
     fun webLeft(webView: WebView) {
-        val id = ids.of(webView)
+        val id = webId(webView)
         enqueue { timestamp -> web(webPages.left(id), timestamp) }
     }
+
+    /** The wireframe a web view's page events belong to: the guest's, for a web view inside what a guest shows (feature spec 012, rule 42). */
+    private fun webId(webView: WebView): Number = Guests.webId(webView) ?: ids.of(webView)
 
     /** A web page event: a plugin event, which does not count towards a checkout (specs/format/events.md#web-pages). */
     private fun web(payload: Map<String, Any?>, timestamp: Long) {
