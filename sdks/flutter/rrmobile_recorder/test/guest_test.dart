@@ -57,6 +57,7 @@ void main() {
 
   /// Not null: the native side's answer to `join` waits for this.
   Completer<void>? held;
+  Completer<void>? webHeld;
 
   /// The native side tells Dart something.
   Future<void> tell(WidgetTester tester, String method, [Object? arguments]) =>
@@ -92,6 +93,7 @@ void main() {
     recording = null;
     missing = false;
     held = null;
+    webHeld = null;
     final TestDefaultBinaryMessenger messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(control, (MethodCall call) async {
@@ -99,6 +101,10 @@ void main() {
         throw MissingPluginException();
       }
       calls.add(call);
+      if (call.method == 'webView') {
+        await webHeld?.future;
+        return true;
+      }
       if (call.method == 'join') {
         final Map<String, Object?> answer = <String, Object?>{
           'idBase': base,
@@ -626,6 +632,103 @@ void main() {
     expect(named.containsKey('web'), isFalse);
     expect(errors, isEmpty);
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets(
+    'RRWebView tells the host of its web view with no recording, then calls onReady',
+    (WidgetTester tester) async {
+      clock(tester);
+      platformViews(tester);
+      // The host has no recording.
+      RRMobile.attach(options: AttachOptions(errorHandler: errors.add));
+      await tester.pump(const Duration(milliseconds: 10));
+      webHeld = Completer<void>();
+      int ready = 0;
+      Widget web() => RRWebView(
+        options: const WebViewOptions(
+          allowedOrigins: <String>['https://help.example.com'],
+        ),
+        onReady: () => ready++,
+        child: label,
+      );
+      await tester.pumpWidget(nativeApp(web()));
+      await tester.pump(const Duration(milliseconds: 10));
+      final MethodCall told = calls.singleWhere(
+        (MethodCall call) => call.method == 'webView',
+      );
+      final Map<Object?, Object?> arguments =
+          told.arguments as Map<Object?, Object?>;
+      final Object? viewId = arguments['view'];
+      expect(viewId, isA<int>());
+      expect(arguments['options'], <String, Object?>{
+        'allowedOrigins': <String>['https://help.example.com'],
+        'scriptUrl': null,
+        'scriptIntegrity': null,
+        'keepDataUrls': false,
+      });
+      // Not before the host has the web view.
+      expect(ready, 0);
+      webHeld!.complete();
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(ready, 1);
+      // Once for a widget, whatever is built again.
+      await tester.pumpWidget(nativeApp(web(), over: 'Built again'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(ready, 1);
+      expect(
+        calls.where((MethodCall call) => call.method == 'webView'),
+        hasLength(1),
+      );
+      // The widget goes: the host is told.
+      await tester.pumpWidget(nativeApp(const SizedBox()));
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(calls.last.method, 'webViewGone');
+      expect(calls.last.arguments, viewId);
+      expect(errors, isEmpty);
+      debugDefaultTargetPlatformOverride = null;
+    },
+  );
+
+  testWidgets('onReady does not wait when there is nothing to wait for', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    int ready = 0;
+    Widget web({bool enabled = true, Widget child = const SizedBox()}) =>
+        MaterialApp(
+          home: RRWebView(
+            enabled: enabled,
+            options: const WebViewOptions(
+              allowedOrigins: <String>['https://help.example.com'],
+            ),
+            onReady: () => ready++,
+            child: child,
+          ),
+        );
+    // The app has not attached: there is no native recorder to tell.
+    await tester.pumpWidget(web());
+    expect(ready, 1);
+    expect(calls, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    // A marker that is turned off does nothing.
+    RRMobile.attach(options: AttachOptions(errorHandler: errors.add));
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pumpWidget(web(enabled: false));
+    expect(ready, 2);
+    await tester.pumpWidget(const SizedBox());
+    // Inside a block the web view is not recorded: the host is not told of it.
+    await tester.pumpWidget(RRBlock(child: web()));
+    expect(ready, 3);
+    await tester.pumpWidget(const SizedBox());
+    ready = 2;
+    // No native view shows up inside it: two seconds, and no longer.
+    await tester.pumpWidget(web());
+    await tester.pump(const Duration(milliseconds: 1900));
+    expect(ready, 2);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(ready, 3);
+    expect(calls.where((MethodCall call) => call.method == 'webView'), isEmpty);
+    expect(errors, isEmpty);
   });
 
   testWidgets('a recording made in Dart keeps a native view a placeholder', (

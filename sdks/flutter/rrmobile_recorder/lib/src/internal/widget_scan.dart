@@ -251,3 +251,10 @@ class WidgetScan {
 /// True for a render object that shows a native view (feature spec 012, rule 31).
 bool showsNativeView(RenderObject object) =>
     object is PlatformViewRenderBox || object is RenderDarwinPlatformView;
+
+/// Flutter's ID for the native view a render object shows, or null when it shows none.
+int? nativeViewId(RenderObject object) => switch (object) {
+  PlatformViewRenderBox() => object.controller.viewId,
+  RenderDarwinPlatformView() => object.viewController.id,
+  _ => null,
+};

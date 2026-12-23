@@ -158,13 +158,13 @@ The React Native SDK wraps the native SDKs, and leaves out what would make the n
 
 The Flutter SDK reads Flutter's own UI in Dart. On Android and iOS the native SDK owns the recording and the Flutter SDK hands it what changed ([decision 0034](/architecture/decisions/0034-the-native-sdks-record-a-flutter-app)). These differ there from the rows above.
 
-| rrweb or rrmobile                                  | Status in Flutter | Why                                                                                                                                                    |
-| -------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `emit`                                             | Adapted           | A required parameter of `record`, beside the options. [Flutter](/platforms/flutter#recording)                                                          |
-| `maskInputFn`, `maskTextFn`, `transformImageUrlFn` | Adapted           | Called for Flutter's own UI. Not called for native content, which the native SDK reads. [Flutter](/platforms/flutter#options-in-dart)                  |
-| `recordWebView`                                    | Adapted           | A widget, `RRWebView`, in place of the call: Flutter has no one type for a web view. [Flutter](/platforms/flutter#web-views)                           |
-| A plugin's `observer`                              | Adapted           | It gets no `context`: Flutter has no object like a browser's window or Android's application to hand it. [Flutter](/platforms/flutter#options-in-dart) |
-| Input kind `select`                                | Not applicable    | Flutter has no select input: a dropdown is a button that opens a menu. [Flutter](/platforms/flutter#inputs)                                            |
+| rrweb or rrmobile                                  | Status in Flutter | Why                                                                                                                                                                           |
+| -------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `emit`                                             | Adapted           | A required parameter of `record`, beside the options. [Flutter](/platforms/flutter#recording)                                                                                 |
+| `maskInputFn`, `maskTextFn`, `transformImageUrlFn` | Adapted           | Called for Flutter's own UI. Not called for native content, which the native SDK reads. [Flutter](/platforms/flutter#options-in-dart)                                         |
+| `recordWebView`                                    | Adapted           | A widget, `RRWebView`, in place of the call: Flutter has no one type for a web view. Its `onReady` says when the first page may load. [Flutter](/platforms/flutter#web-views) |
+| A plugin's `observer`                              | Adapted           | It gets no `context`: Flutter has no object like a browser's window or Android's application to hand it. [Flutter](/platforms/flutter#options-in-dart)                        |
+| Input kind `select`                                | Not applicable    | Flutter has no select input: a dropdown is a button that opens a menu. [Flutter](/platforms/flutter#inputs)                                                                   |
 
 ## Added by rrmobile
 

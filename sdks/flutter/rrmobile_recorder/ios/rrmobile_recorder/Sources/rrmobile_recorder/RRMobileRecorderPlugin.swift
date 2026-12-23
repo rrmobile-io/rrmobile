@@ -115,8 +115,53 @@ public final class RRMobileRecorderPlugin: NSObject, FlutterPlugin, @unchecked S
             let arguments = call.arguments as? [Any] ?? []
             if let name = arguments.first as? String { guest?.plugin(name, payload: Values.json(arguments.count > 1 ? arguments[1] : nil)) }
             result(nil)
+        case "webView":
+            let arguments = call.arguments as? [String: Any]
+            guard let guest, let viewId = (arguments?["view"] as? NSNumber)?.intValue,
+                  let options = RRMobileRecorderPlugin.webOptions(arguments?["options"])
+            else {
+                result(false)
+                return
+            }
+            prepare(guest, viewId, box: RRMobileRecorderPlugin.box(arguments?["box"]), options, tries: RRMobileRecorderPlugin.nativeTries, result)
+        case "webViewGone":
+            if let viewId = (call.arguments as? NSNumber)?.intValue, let view = found[viewId]?.view { guest?.forgetWebView(in: view) }
+            result(nil)
         default:
             result(FlutterMethodNotImplemented)
+        }
+    }
+
+    /// Main thread. Has the host record the pages of the web view Flutter made for `viewId`, and answers
+    /// Dart when it does, so the app loads the first page after that (rule 52). Flutter may still be
+    /// making the view: it is looked for again, for two seconds.
+    private func prepare(_ guest: Guest, _ viewId: Int, box: CGRect?, _ options: WebViewOptions, tries: Int, _ result: @escaping FlutterResult) {
+        guard self.guest === guest else {
+            result(false)
+            return
+        }
+        if let flutterView = registrar?.viewController.flatMap({ $0.isViewLoaded ? $0.view : nil }) {
+            var view = found[viewId]?.view
+            if let kept = view, !kept.isDescendant(of: flutterView) { view = nil }
+            if view == nil {
+                view = RRMobileRecorderPlugin.nativeView(viewId, box: box, in: flutterView, not: found.values.compactMap { $0.view.map(ObjectIdentifier.init) })
+                found[viewId] = view.map { Found(view: $0) }
+            }
+            if let view, guest.prepareWebView(in: view, options: options) {
+                result(true)
+                return
+            }
+        }
+        guard tries > 0 else {
+            result(false)
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + RRMobileRecorderPlugin.lookAgain) { [weak self] in
+            guard let self else {
+                result(false)
+                return
+            }
+            self.prepare(guest, viewId, box: box, options, tries: tries - 1, result)
         }
     }
 

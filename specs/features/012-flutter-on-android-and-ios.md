@@ -43,11 +43,14 @@ A web view is recorded when the app wraps it and says which origins it allows:
 ```dart
 RRWebView(
   options: const WebViewOptions(allowedOrigins: ['https://help.example.com']),
+  onReady: () => controller.loadRequest(Uri.parse('https://help.example.com/returns')),
   child: WebViewWidget(controller: controller),
 )
 ```
 
-The native SDK learns of the web view a moment after `RRWebView` first appears on the screen. A page that starts to load after that is recorded from its start. A page that was already loaded by then is not recorded: the next page the web view loads is.
+Load the first page in `onReady`. The native SDK learns of the web view a moment after `RRWebView` first appears on the screen, and `onReady` is called when it has it, whether a recording is running or not. A page that starts to load after that is recorded from its start. A page that was loaded earlier is not recorded: the next page the web view loads is.
+
+`onReady` is called once for a widget. Where there is nothing to wait for it is called right away: on the other platforms, and in an app that has not attached.
 
 ## What a replay shows
 

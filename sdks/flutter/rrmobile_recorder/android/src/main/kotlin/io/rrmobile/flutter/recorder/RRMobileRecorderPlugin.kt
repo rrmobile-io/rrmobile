@@ -24,6 +24,7 @@ import io.rrmobile.android.guest.GuestHost
 import io.rrmobile.android.guest.GuestListener
 import io.rrmobile.android.guest.GuestNativeView
 import io.rrmobile.android.guest.RRMobileGuestApi
+import java.lang.ref.WeakReference
 
 /**
  * The Android side of the Flutter recorder: the guest of the Android SDK's recorder (feature
@@ -128,6 +129,17 @@ class RRMobileRecorderPlugin : FlutterPlugin, ActivityAware, MethodChannel.Metho
                 (arguments?.getOrNull(0) as? String)?.let { guest?.plugin(it, arguments.getOrNull(1)) }
                 result.success(null)
             }
+            "webView" -> {
+                val arguments = call.arguments as? Map<*, *>
+                val viewId = (arguments?.get("view") as? Number)?.toInt()
+                val options = webOptions(arguments?.get("options"))
+                val guest = guest
+                if (viewId == null || options == null || guest == null) result.success(false) else prepare(guest, viewId, options, NATIVE_TRIES, result)
+            }
+            "webViewGone" -> {
+                (call.arguments as? Number)?.toInt()?.let { id -> prepared.remove(id)?.get()?.let { guest?.forgetWebView(it) } }
+                result.success(null)
+            }
             else -> result.notImplemented()
         }
     }
@@ -191,6 +203,31 @@ class RRMobileRecorderPlugin : FlutterPlugin, ActivityAware, MethodChannel.Metho
         if (missing && tries > 0) main.postDelayed({ natives(guest, named, tries - 1) }, LOOK_AGAIN_MS)
     }
 
+    /** The native views whose web view the host records before Dart names them, by Flutter's ID. Main thread. */
+    private val prepared = HashMap<Int, WeakReference<View>>()
+
+    /**
+     * Main thread. Has the host record the pages of the web view Flutter made for [viewId], and
+     * answers Dart when it does, so the app loads the first page after that (rule 52). Flutter
+     * may still be making the view: it is looked for again, for two seconds.
+     */
+    private fun prepare(guest: Guest, viewId: Int, options: WebViewOptions, tries: Int, result: MethodChannel.Result) {
+        val engine = engine
+        if (this.guest !== guest || engine == null) {
+            result.success(false)
+            return
+        }
+        val view = platformView(engine, viewId)
+        if (view != null && guest.prepareWebView(view, options)) {
+            prepared[viewId] = WeakReference(view)
+            result.success(true)
+        } else if (tries > 0) {
+            main.postDelayed({ prepare(guest, viewId, options, tries - 1, result) }, LOOK_AGAIN_MS)
+        } else {
+            result.success(false)
+        }
+    }
+
     /** The native view Flutter shows for [id], in whichever way Flutter composes it. */
     private fun platformView(engine: FlutterEngine, id: Int): View? {
         try {
@@ -246,6 +283,7 @@ class RRMobileRecorderPlugin : FlutterPlugin, ActivityAware, MethodChannel.Metho
         val leaving = guest ?: return
         guest = null
         hasView = false
+        prepared.clear()
         leaving.leave()
     }
 

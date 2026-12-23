@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import '../event.dart';
 import '../options.dart';
 import 'recorder.dart';
-import 'screen_reader.dart' show NativeView;
+import 'screen_reader.dart' show NativeView, webViewOptionsMap;
 import 'wireframe.dart';
 
 /// The Flutter recorder as the guest of a native recorder (feature spec 012).
@@ -236,6 +236,36 @@ class Guest {
     }
     _handedNatives = key;
     _send(<Object?>[_natives, list]);
+  }
+
+  /// Has the host record the pages of the web view inside the native view with Flutter's ID
+  /// [viewId], from now on and with or without a recording, so a page that loads after the
+  /// answer is recorded from its start (rule 52). True when the host found the web view.
+  Future<bool> webView(int viewId, Rect box, WebViewOptions options) async {
+    if (!_joined) {
+      return false;
+    }
+    try {
+      final Object? answer = await _control
+          .invokeMethod<Object?>('webView', <String, Object?>{
+            'view': viewId,
+            if (defaultTargetPlatform == TargetPlatform.iOS)
+              'box': <double>[box.left, box.top, box.width, box.height],
+            'options': webViewOptionsMap(options),
+          })
+          .timeout(const Duration(seconds: 4));
+      return answer == true;
+    } catch (_) {
+      // No answer, or no native recorder: there is nothing to wait for.
+      return false;
+    }
+  }
+
+  /// The widget around that web view is gone.
+  void webViewGone(int viewId) {
+    if (_joined) {
+      _call('webViewGone', viewId);
+    }
   }
 
   void _end() {

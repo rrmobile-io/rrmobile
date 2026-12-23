@@ -90,14 +90,18 @@ class NativeView {
     'mask': mask,
     'ignore': ignore,
     if (web case final WebViewOptions options)
-      'web': <String, Object?>{
-        'allowedOrigins': options.allowedOrigins,
-        'scriptUrl': options.scriptUrl,
-        'scriptIntegrity': options.scriptIntegrity,
-        'keepDataUrls': options.keepDataUrls,
-      },
+      'web': webViewOptionsMap(options),
   };
 }
+
+/// The options of a recorded web view, as the host takes them.
+Map<String, Object?> webViewOptionsMap(WebViewOptions options) =>
+    <String, Object?>{
+      'allowedOrigins': options.allowedOrigins,
+      'scriptUrl': options.scriptUrl,
+      'scriptIntegrity': options.scriptIntegrity,
+      'keepDataUrls': options.keepDataUrls,
+    };
 
 /// What is kept of a progress indicator between readings (feature spec 011, rule 45).
 class _Still {
@@ -736,11 +740,7 @@ class _Context extends ClipContext implements PaintingContext {
     MaskScope scope,
     bool ignore,
   ) {
-    final int? viewId = switch (child) {
-      PlatformViewRenderBox() => child.controller.viewId,
-      RenderDarwinPlatformView() => child.viewController.id,
-      _ => null,
-    };
+    final int? viewId = nativeViewId(child);
     if (reader.host && viewId != null && child is RenderBox && child.hasSize) {
       // The host reads the native view by its own rules, and puts what it finds inside this
       // wireframe. A web view inside `RRWebView` is a `web`, whose pages the host records

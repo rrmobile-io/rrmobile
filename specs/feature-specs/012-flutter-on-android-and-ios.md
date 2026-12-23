@@ -79,7 +79,7 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 
 40. `RRWebView` marks the platform view inside it as a web view to record, with the [options](/api/web-views#options) of `recordWebView`.
 41. The wireframe at the platform view's box is a `web`, made by the guest, with an ID of the guest's. The guest tells the host which native view it stands for, as in rule 32.
-42. The host finds the first `WebView` or `WKWebView` inside that native view and records its pages by [feature spec 004](/feature-specs/004-web-views), emitting each of the page's events as a [`rrmobile/web@1`](/format/events#plugin) event with the `web` wireframe's ID. Nothing else inside the native view is read. When none is found within two seconds, that is reported to `errorHandler`. The host is told of the web view after Flutter made it: a page it had already loaded by then is recorded from the next page the web view loads ([feature spec 004](/feature-specs/004-web-views), rule 6).
+42. The host finds the first `WebView` or `WKWebView` inside that native view and records its pages by [feature spec 004](/feature-specs/004-web-views), emitting each of the page's events as a [`rrmobile/web@1`](/format/events#plugin) event with the `web` wireframe's ID. Nothing else inside the native view is read. When none is found within two seconds, that is reported to `errorHandler`. A page the web view had already loaded when the host first heard of it is recorded from the next page the web view loads ([feature spec 004](/feature-specs/004-web-views), rule 6); rules 52 to 54 say how an app has the first page recorded.
 43. A web view inside `RRBlock` is not recorded, and neither is one in a Flutter view that the host's own mask or ignore hides (rule 20). When `RRWebView` leaves the tree, or its options change, the recording of its pages stops, or starts again with the new options.
 44. A web view with no `RRWebView` around it is a placeholder labelled `web`.
 
@@ -99,10 +99,16 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 
 51. On macOS, Windows, Linux and the web there is no host. The Flutter recorder makes the events and the Dart uploader sends them. A native view is a placeholder labelled `native`, and a web view a placeholder labelled `web`, with or without `RRWebView`.
 
+### The first page of a web view
+
+52. `RRWebView` tells the host of its web view as soon as Flutter has made the native view inside it, with or without a recording, and before a reading of the guest's names the view (rule 41). It gives Flutter's ID for the platform view and the options. The host records the pages of the first web view inside that native view from then on, by [feature spec 004](/feature-specs/004-web-views): a page that starts to load after that is recorded from its start, in the recording that is active then, or in one that starts while the page shows.
+53. Until the guest names the view, the host knows no wireframe for the page, and what the page sends waits at the host. When the guest names it with the same options, the recording of its pages goes on, and what waited is emitted with the `web` wireframe's ID. A web view the guest has not named two seconds after a reading held the guest's subtree is one the guest does not record, such as one that `blockSelector` blocks: its pages are not recorded. Neither are they while the host's own mask or ignore hides the Flutter view (rule 20). When `RRWebView` leaves the tree before the guest named its view, the host stops recording that web view.
+54. `RRWebView` takes `onReady`, a function it calls once each time the widget is put in the tree: when the host answered that it records the web view. An app loads the first page in it. It is called without waiting where there is nothing to wait for: on a platform with no host (rule 51), while the app has neither attached nor started a recording, for a marker with `enabled: false`, for one inside `RRBlock`, of which the host is not told, and when no web view shows up inside the widget within two seconds. A page that an app loads before `onReady` is recorded as rule 42 says.
+
 ## Format and API
 
 - The [wireframe format](/format/wireframes) gains the placeholder label `flutter`, beside `native`. Neither needs a new version ([Versioning](/format/versioning)).
-- [Flutter](/platforms/flutter#android-and-ios): what a developer sees, `attach` and `RRWebView`.
+- [Flutter](/platforms/flutter#android-and-ios): what a developer sees, `attach`, and `RRWebView` with `onReady`.
 - [rrweb parity](/api/rrweb-parity): `attach` is rrmobile's own.
 - [Web views](/api/web-views): the options, and what a page records.
 - [Android](/platforms/android#a-guest) and [iOS](/platforms/ios#a-guest): the entry for a guest.
@@ -146,6 +152,8 @@ Each check maps to a conformance scenario.
 - [ ] Given a Flutter view inside a native view that carries the host's mask marker, the recording holds a placeholder labelled `flutter` at its box and no text of the Flutter screen.
 - [ ] Given a native activity opened over the Flutter one, the recording holds its views and a touch on it, with no call from Dart.
 - [ ] Given a `WebViewWidget` inside `RRWebView` with an allowed origin, the recording holds a `web` wireframe and `rrmobile/web@1` events with its ID.
+- [ ] Given a `WebViewWidget` inside `RRWebView` whose first page the app loads in `onReady`, with no recording active, and a recording that starts afterwards, the recording holds that page's full snapshot in `rrmobile/web@1` events with the `web` wireframe's ID.
+- [ ] Given `RRWebView` on macOS or the web, or in an app that has not attached, `onReady` is called in the frame the widget is built in.
 - [ ] Given a text with a password in a Flutter screen, what crosses to the native side holds its mask and not its value.
 - [ ] Given `RRMobile.record` with a Dart `emit` on Android, `emit` receives a recording of Flutter's own UI with a placeholder labelled `native` for a platform view, and starting the uploader meanwhile reports an error.
 - [ ] Given a platform view on macOS or the web, the recording holds a placeholder labelled `native`.

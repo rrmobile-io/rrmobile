@@ -91,7 +91,7 @@ The Swift side of each package is in its `ios/` folder, and does the same with t
 ## Not done yet
 
 - The published Android and iOS SDKs, 0.2.0, do not hold the entry for a guest yet. Until their next release the packages build only inside this repo, against the SDKs' source.
-- A web view inside `RRWebView` is recorded from the first page it loads after the native SDK was told of it, which is a moment after the widget first appears. A page that was already loaded by then is not recorded.
+- A page that a web view inside `RRWebView` loaded before `onReady` was called is not recorded: the next page it loads is. Starting to record a page that is already loaded is not built.
 - A video, and any other texture that is not a native view, is a placeholder labelled `video`.
 - A mask or an ignore marker of the native SDK around a Flutter view does not reach Flutter's texts. Until it does, such a Flutter view is recorded as an empty placeholder; a block holds as it is.
 - On Android and iOS the recording's ID reaches Dart a moment after `RRMobileUploader.start` returns. A new ID after that is seen when the Flutter screen joins the new recording, when the app comes back to the front, or at the next call.

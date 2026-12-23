@@ -328,15 +328,17 @@ RRImageUrl(url: product.photoUrl, child: FadeInImage(...))
 ```dart
 RRWebView(
   options: const WebViewOptions(allowedOrigins: ['https://help.example.com']),
+  onReady: () => controller.loadRequest(Uri.parse('https://help.example.com/returns')),
   child: WebViewWidget(controller: controller),
 )
 ```
 
 1. `RRWebView` is a widget around the widget that shows a web view, of any library. It takes the [options](/api/web-views#options) of `recordWebView` as a `WebViewOptions`.
 2. On Android and iOS, in a recording of the native SDK's, the native SDK finds the web view inside the widget and records its pages. The SDK needs no library of web views and depends on none.
-3. The native SDK is told of the web view a moment after `RRWebView` is first on the screen, once Flutter has made the native view. A page that starts to load after that is recorded from its start. A page the web view had already loaded by then is recorded from its next load ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 42).
-4. The Flutter SDK has no `recordWebView` function: Flutter has no one type for a web view to hand it.
-5. A web view with no `RRWebView` around it is a placeholder labelled `web`. So is every web view on macOS, Windows, Linux and the web, and in a recording made in Dart.
+3. The native SDK is told of the web view a moment after `RRWebView` is first on the screen, once Flutter has made the native view, with or without a recording. A page that starts to load after that is recorded from its start. A page the web view had already loaded by then is recorded from its next load ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 42).
+4. `onReady` is called once each time the widget is put in the tree, when the native SDK has the web view: an app loads the first page in it, so that page is recorded from its start. Where there is nothing to wait for it is called without waiting: on macOS, Windows, Linux and the web, in an app that has neither called `attach` nor started a recording, for a marker with `enabled: false`, for one inside `RRBlock`, and when no web view shows up inside the widget within two seconds (rules 52 to 54).
+5. The Flutter SDK has no `recordWebView` function: Flutter has no one type for a web view to hand it.
+6. A web view with no `RRWebView` around it is a placeholder labelled `web`. So is every web view on macOS, Windows, Linux and the web, and in a recording made in Dart.
 
 ### Native content
 
