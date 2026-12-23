@@ -294,7 +294,7 @@ class AttachOptions {
   final String Function(String text, ViewInfo view)? maskTextFn;
   final String? Function(String url, ViewInfo view)? transformImageUrlFn;
 
-  /// On the web: another version of the converter than the package's own.
+  /// On the web: another address for the converter than the package's default.
   final WebScripts webScripts;
 }
 
@@ -313,7 +313,7 @@ class WebScript {
 
 /// The scripts a recording on the web needs that are not the package's own: rrweb's recorder
 /// and the converter. One that is left out comes from the page, where the app added it, or
-/// else from the copy the package ships.
+/// else from the package's default address for it at an open CDN, loaded with its hash.
 @immutable
 class WebScripts {
   const WebScripts({this.rrweb, this.converter});

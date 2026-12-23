@@ -236,42 +236,6 @@ class _BrowserPort implements WebPort {
     return done.future;
   }
 
-  /// One of the two scripts that are not the SDK's, found in the order of rule 39.
-  Future<WebLoad> _other(
-    String name,
-    WebScript? named,
-    bool Function() present, {
-    required bool anyNamed,
-  }) async {
-    if (named != null) {
-      if (named.url.isEmpty || named.integrity.isEmpty) {
-        return WebLoad.failed(
-          '$name is named in the options without an address or without its '
-          'integrity hash',
-        );
-      }
-      if (!await _add(named.url, named.integrity)) {
-        return WebLoad.failed(
-          '$name could not be loaded from the address in the options',
-        );
-      }
-      return present()
-          ? const WebLoad.ok()
-          : WebLoad.failed(
-              'the script at the address in the options is not $name, or is a '
-              'version this package cannot work with',
-            );
-    }
-    if (present()) {
-      return const WebLoad.ok();
-    }
-    // This version of the package ships no copy of it yet.
-    final String problem =
-        '$name is not in the page: add its script to the page, or name it in '
-        'the options';
-    return anyNamed ? WebLoad.failed(problem) : WebLoad.absent(problem);
-  }
-
   @override
   Future<WebLoad> load(WebScripts scripts, {required bool record}) async {
     if (_document == null) {
@@ -290,25 +254,21 @@ class _BrowserPort implements WebPort {
       }
     }
     final _GuestApi guest = _api;
-    final bool anyNamed =
-        (record && scripts.rrweb != null) || scripts.converter != null;
-    if (record) {
-      final WebLoad rrweb = await _other(
-        'rrweb\'s recorder',
-        scripts.rrweb,
-        () => guest.hasRecord(),
-        anyNamed: anyNamed,
-      );
-      if (rrweb.problem != null) {
-        return rrweb;
-      }
-    }
-    return _other(
-      'the converter',
-      scripts.converter,
-      () => guest.hasConverter(),
-      anyNamed: anyNamed,
-    );
+    return loadScripts(<ScriptSource>[
+      if (record)
+        ScriptSource(
+          name: 'rrweb\'s recorder',
+          named: scripts.rrweb,
+          fallback: DefaultScripts.rrweb,
+          present: () => guest.hasRecord(),
+        ),
+      ScriptSource(
+        name: 'the converter',
+        named: scripts.converter,
+        fallback: DefaultScripts.converter,
+        present: () => guest.hasConverter(),
+      ),
+    ], _add);
   }
 
   @override

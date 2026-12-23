@@ -49,7 +49,7 @@ The `blockSelector` line keeps Flutter's hidden elements out of the page's recor
 
 The plugin is how the Flutter screens get into rrweb's recording. It leaves rrweb's own events as they are, with one exception: whatever rrweb recorded of the text in Flutter's hidden input becomes stars. It adds nothing until the Flutter app attaches.
 
-rrweb and the converter are two scripts. The package brings a copy of each, and loads it from the app's own files, so there is nothing to add. An app that wants another version names it in the options, by its address and its integrity hash. An app that has the scripts in its page already, in its HTML or in its own bundle, needs no option: the SDK uses those.
+rrweb and the converter are two scripts. The SDK loads each from an open CDN, a pinned version checked against its integrity hash, so there is nothing to add. An app that wants another version, or wants to serve the files itself, names each in the options, by its address and its integrity hash. An app that has the scripts in its page already, in its HTML or in its own bundle, needs no option: the SDK uses those.
 
 ## What a replay shows
 
@@ -75,7 +75,7 @@ When Dart starts rrweb, the inputs of the page's own HTML are masked unless the 
 
 ## Limits
 
-- Partly built. The package ships no copy of rrweb or of the converter yet. The page provides both, or the app names them in `webScripts`. On a page with neither, `RRMobileUploader.start` records the web in Dart, and there HTML inside a Flutter screen is a box labelled `native`.
+- Partly built. rrweb is loaded from its CDN when the page lacks it. The converter has no address on a CDN yet: the page provides it, or the app names it in `webScripts`. On a page without it, `RRMobileUploader.start` records the web in Dart, and there HTML inside a Flutter screen is a box labelled `native`.
 - A new recording after a long time in the background, which `sessionTimeout` gives elsewhere, is not started in a recording that rrweb makes.
 - A screen's name is not in the recording yet. rrweb has no event for it, and what it becomes is not decided.
 - With `attach`, the Flutter screens are read with the default options and the functions given to `attach`.
