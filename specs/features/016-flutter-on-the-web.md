@@ -75,7 +75,7 @@ When Dart starts rrweb, the inputs of the page's own HTML are masked unless the 
 
 ## Limits
 
-- Partly built. rrweb is loaded from its CDN when the page lacks it. The converter has no address on a CDN yet: the page provides it, or the app names it in `webScripts`. On a page without it, `RRMobileUploader.start` records the web in Dart, and there HTML inside a Flutter screen is a box labelled `native`.
+- Partly built. The converter's file is not at its CDN address yet. Until it is, the page provides the converter, or the app names it in `webScripts`. Without either the recording does not start, and the error handler is told.
 - A new recording after a long time in the background, which `sessionTimeout` gives elsewhere, is not started in a recording that rrweb makes.
 - A screen's name is not in the recording yet. rrweb has no event for it, and what it becomes is not decided.
 - With `attach`, the Flutter screens are read with the default options and the functions given to `attach`.

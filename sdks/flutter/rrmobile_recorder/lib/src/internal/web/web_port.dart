@@ -119,9 +119,15 @@ class DefaultScripts {
         'sha384-LaXBXuovyBHuI5m56WHFJ6WM7rWhW8QhUqevk3cH0UWhfQTefP2Ce0opO7KoHoE9',
   );
 
-  /// The converter in one file, `dist/rrmobile-converter.js` of `@rrmobile/converter`. It has
-  /// no address yet: that file is first published with the converter's next release.
-  static const WebScript? converter = null;
+  /// The converter in one file, `dist/rrmobile-converter.js` of `@rrmobile/converter` 0.2.0, at
+  /// the project's static site. A file under a version there never changes. It sets the global
+  /// `rrmobileConverter`.
+  static const WebScript converter = WebScript(
+    url:
+        'https://static.rrmobile.io/sdks/converter/0.2.0/rrmobile-converter.js',
+    integrity:
+        'sha384-YWYPFiMqz62L40+XeIsdOw9wPhVTWZR6QFkdvgLGPdfhARTjmBFVwajPlvu0XXlg',
+  );
 }
 
 /// One of the two scripts that are not the SDK's, for [loadScripts].
@@ -217,8 +223,9 @@ class WebLoad {
   /// A script could not be loaded, or is not what the SDK can work with.
   const WebLoad.failed(String this.problem) : absent = false;
 
-  /// The app named no script, the page lacks one, and that one has no default address yet
-  /// (rule 40): a page which was not set up for a recording of rrweb's.
+  /// The app named no script, the page lacks one, and that one has no default address: a page
+  /// which was not set up for a recording of rrweb's. Both scripts have a default (rule 40), so
+  /// this does not come up.
   const WebLoad.absent(String this.problem) : absent = true;
 
   /// Null when every script is in the page.

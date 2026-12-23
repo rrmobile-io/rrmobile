@@ -178,7 +178,14 @@ void main() {
       'https://cdn.rrweb.com/record/2.4.0/dist/record.umd.min.cjs',
     );
     expect(DefaultScripts.rrweb.integrity, startsWith('sha384-'));
-    // The converter in one file is not published yet.
-    expect(DefaultScripts.converter, isNull);
+  });
+
+  test('the default of the converter is its build in one file, under its '
+      'version, with its hash', () {
+    expect(
+      DefaultScripts.converter.url,
+      'https://static.rrmobile.io/sdks/converter/0.2.0/rrmobile-converter.js',
+    );
+    expect(DefaultScripts.converter.integrity, startsWith('sha384-'));
   });
 }
