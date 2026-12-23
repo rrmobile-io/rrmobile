@@ -1413,13 +1413,13 @@ describe('events', () => {
     })
     const moved = { positions: [{ x: 1, y: 2, id: rrwebIdOf(12), timeOffset: -50 }] }
 
-    // A mouse that moves with no button down.
+    // A mouse that moves, with a button down or not, is a mouse move in the format too.
     expect(converter.convert(move(1, 4000))).toEqual([{ type: 3, timestamp: 4000, data: { source: 1, ...moved } }])
-    // A press is rrweb's MouseDown, and the way to the release a mouse move.
+    // A press is rrweb's MouseDown.
     expect(converter.convert(mouse(7, 120, 640, 5000))).toEqual([
       { type: 3, timestamp: 5000, data: { source: 2, type: 1, id: rrwebIdOf(12), x: 120, y: 640, pointerType: 0 } },
     ])
-    expect(converter.convert(move(6, 5050))).toEqual([{ type: 3, timestamp: 5050, data: { source: 1, ...moved } }])
+    expect(converter.convert(move(1, 5050))).toEqual([{ type: 3, timestamp: 5050, data: { source: 1, ...moved } }])
     // A release is rrweb's MouseUp, with a click after it.
     expect(converter.convert(mouse(9, 122, 641, 5100))).toEqual([
       { type: 3, timestamp: 5100, data: { source: 2, type: 0, id: rrwebIdOf(12), x: 122, y: 641, pointerType: 0 } },
@@ -1428,7 +1428,7 @@ describe('events', () => {
     // A press that the system takes away ends as a MouseUp, with no click.
     converter.convert(mouse(7, 120, 640, 6000))
     expect(converter.convert(mouse(10, 120, 640, 6050)).map((event) => (event.data as { type: number }).type)).toEqual([0])
-    // After the mouse, a finger's way is a touch move again.
+    // A finger's way stays a touch move.
     converter.convert(touch(7, 10, 10, 7000))
     expect(converter.convert(move(6, 7050))).toEqual([{ type: 3, timestamp: 7050, data: { source: 6, ...moved } }])
   })

@@ -129,7 +129,8 @@ class PointerTest {
             it.onPointer(mouse(PointerAction.Move, 500.0, 10.0))
             it.onPointer(mouse(PointerAction.Release, 500.0, 10.0))
         }
-        assertEquals(listOf(1, 2, 6, 2), events.map { it["source"] })
+        // The way of a mouse is a mouse move with a button down too, as rrweb records it.
+        assertEquals(listOf(1, 2, 1, 2), events.map { it["source"] })
         assertEquals(listOf(20.0 to 2, 500.0 to 1), events[2].positions().map { it["x"] to it["id"] })
         assertEquals(1, events[3]["id"])
     }
@@ -174,7 +175,7 @@ class PointerTest {
             it.onPointer(mouse(PointerAction.Move, 20.0, 10.0))
             it.onPointer(mouse(PointerAction.Release, 20.0, 10.0))
         }
-        assertEquals(listOf(6), none.map { it["source"] })
+        assertEquals(listOf(1), none.map { it["source"] })
         val noEnd = record(Sampling(touchMove = null, touchInteractions = mapOf(TouchInteraction.TouchEnd to false)), expected = 1) {
             it.onPointer(mouse(PointerAction.Press, 10.0, 10.0))
             it.onPointer(mouse(PointerAction.Release, 20.0, 10.0))

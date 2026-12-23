@@ -275,7 +275,7 @@ Where the fingers went between a touch start and a touch end. Positions are coll
 
 ## Mouse move
 
-Where a mouse went while none of its buttons was down. Only an SDK on a platform with a mouse emits it: so far the [Kotlin Multiplatform SDK](/platforms/kmp#touches-and-the-mouse) on the desktop.
+Where a mouse went, with a button down or not, as rrweb records it. Only an SDK on a platform with a mouse emits it: so far the [Kotlin Multiplatform SDK](/platforms/kmp#touches-and-the-mouse) on the desktop.
 
 ```json
 {
@@ -293,7 +293,7 @@ Where a mouse went while none of its buttons was down. Only an SDK on a platform
 
 1. `positions` are those of a [touch move](#touch-move), without `pointerId`: there is one mouse.
 2. The positions are taken and collected as a touch move's are, by `sampling.touchMove` and `sampling.touchMoveCallback`. With `sampling.touchMove: false` no mouse move is emitted.
-3. While a button is down, the positions of the mouse are a touch move and not a mouse move.
+3. A mouse never makes a touch move: between a touch start and a touch end with `pointerType` 0, its positions are mouse moves too.
 4. A position is recorded only where something is recorded under the mouse.
 5. The mouse move is part of format version 1. A converter that does not know it passes it on unchanged.
 

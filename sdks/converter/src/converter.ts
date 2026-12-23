@@ -172,8 +172,6 @@ export class Converter {
   private rootId: number | null = null
   private nextInnerId = INNER_ID_BASE
   private touchStart: { x: number; y: number; timestamp: number } | null = null
-  /** True while the pointer that is down is a mouse: its way is shown as a mouse's. */
-  private mouseHeld = false
   private current: WireframeEvent | null = null
   /** The font the device drew each font family with, from the latest meta event. */
   private fonts: FontTable = {}
@@ -621,7 +619,6 @@ export class Converter {
     const isMouse = isTouch && data.pointerType === POINTER_MOUSE
     const type = !isMouse ? kind : kind === MouseInteractions.TouchStart ? MouseInteractions.MouseDown : MouseInteractions.MouseUp
     const out: RrwebEvent[] = [{ ...event, data: { ...data, type, id } }]
-    if (isTouch) this.mouseHeld = isMouse && kind === MouseInteractions.TouchStart
 
     if (kind === MouseInteractions.TouchStart) {
       this.touchStart = isNumber(data.x) && isNumber(data.y) ? { x: data.x, y: data.y, timestamp: event.timestamp } : null
@@ -663,9 +660,7 @@ export class Converter {
       positions.push({ ...rest, id })
     }
     if (!positions.length) return []
-    // The way of a mouse with a button down comes as a touch move.
-    const source = this.mouseHeld ? IncrementalSource.MouseMove : (data as { source?: unknown }).source
-    return [{ ...event, data: { ...data, source, positions } }]
+    return [{ ...event, data: { ...data, positions } }]
   }
 
   // ---------------------------------------------------------------- scroll ---

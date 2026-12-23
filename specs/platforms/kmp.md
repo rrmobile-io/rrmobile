@@ -293,8 +293,8 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 2. On the web rrweb records the mouse and the touches of the whole page, the canvas included. This SDK records none.
 3. On the desktop the SDK sees every pointer event Compose receives, before any composable does, and changes none.
 4. A finger has `pointerType` 2, a pen 1 and a mouse 0. `pointerId` is the lowest number that no pointer on the screen has.
-5. A press and a release are [touch interactions](/format/events#touch-interaction), for a mouse too, and the positions between them are [touch moves](/format/events#touch-move).
-6. A mouse that moves with no button down is recorded as well, as rrweb records it: its positions are collected by `sampling.touchMove` and `sampling.touchMoveCallback` and emitted as a mouse move, which the format gains for this ([feature spec 013](/feature-specs/013-compose-multiplatform-screens)). A replay shows the cursor.
+5. A press and a release are [touch interactions](/format/events#touch-interaction), for a mouse too. The positions of a finger or a pen between them are [touch moves](/format/events#touch-move).
+6. A mouse that moves is recorded as rrweb records it, with a button down or not: its positions are collected by `sampling.touchMove` and `sampling.touchMoveCallback` and emitted as a [mouse move](/format/events#mouse-move), which the format gains for this ([feature spec 013](/feature-specs/013-compose-multiplatform-screens)). A replay shows the cursor.
 7. The wheel of a mouse scrolls, and the scroll is found by the reading as any scroll is.
 8. The wireframe under a pointer is looked up in the last reading of the UI.
 9. On the desktop every pointer reaches Compose as a mouse event of the window toolkit, a finger on a touch screen and a pen too. The SDK listens to those events where the toolkit hands them out, so `pointerType` is 0 on the desktop.

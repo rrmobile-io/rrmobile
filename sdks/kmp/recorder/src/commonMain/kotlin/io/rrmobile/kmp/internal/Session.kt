@@ -76,8 +76,8 @@ public class RecordingSession(
     /** A pointer that is down. */
     private class Held(val pointerId: Int, val device: Int, var x: Double, var y: Double, var id: Int)
 
-    /** One recorded place of a pointer. [hover] is a mouse with no button down. */
-    private class Position(val x: Double, val y: Double, val id: Int, val at: Long, val pointerId: Int, val hover: Boolean)
+    /** One recorded place of a pointer. */
+    private class Position(val x: Double, val y: Double, val id: Int, val at: Long, val pointerId: Int, val mouse: Boolean)
 
     private val held = LinkedHashMap<Long, Held>()
 
@@ -307,9 +307,10 @@ public class RecordingSession(
             PointerAction.Move -> {
                 val interval = options.sampling.touchMove ?: return
                 val was = held[sample.key]
+                val mouse = sample.device == PointerSample.MOUSE
                 // A mouse is followed with no button down too, while it is over what is recorded.
-                if (was == null && (sample.device != PointerSample.MOUSE || hit == null)) return
-                val position = Position(x, y, hit ?: ROOT_ID, timestamp, was?.pointerId ?: 0, hover = was == null)
+                if (was == null && (!mouse || hit == null)) return
+                val position = Position(x, y, hit ?: ROOT_ID, timestamp, was?.pointerId ?: 0, mouse)
                 if (was != null) {
                     was.x = x
                     was.y = y
@@ -356,8 +357,8 @@ public class RecordingSession(
     }
 
     /**
-     * Emits the positions collected so far: those of a pointer that is down as a touch move, and
-     * those of a mouse with no button down as a mouse move (specs/format/events.md).
+     * Emits the positions collected so far: a mouse's as a mouse move, with a button down or
+     * not, as rrweb records them, and a finger's and a pen's as a touch move (specs/format/events.md).
      */
     private fun flushMoves(timestamp: Long) {
         for ((key, position) in newest) {
@@ -367,19 +368,19 @@ public class RecordingSession(
         newest.clear()
         if (trail.isEmpty()) return
         trail.sortBy { it.at }
-        for (hover in listOf(true, false)) {
-            val positions = trail.filter { it.hover == hover }.map { position ->
+        for (mouse in listOf(true, false)) {
+            val positions = trail.filter { it.mouse == mouse }.map { position ->
                 val map = linkedMapOf<String, Any?>(
                     "x" to Wireframe.point(position.x),
                     "y" to Wireframe.point(position.y),
                     "id" to position.id,
                     "timeOffset" to minOf(position.at - timestamp, 0L),
                 )
-                if (!hover && position.pointerId != 0) map["pointerId"] = position.pointerId
+                if (!mouse && position.pointerId != 0) map["pointerId"] = position.pointerId
                 map
             }
             if (positions.isEmpty()) continue
-            send(EVENT_INCREMENTAL, linkedMapOf("source" to if (hover) SOURCE_MOUSE_MOVE else SOURCE_TOUCH_MOVE, "positions" to positions), timestamp)
+            send(EVENT_INCREMENTAL, linkedMapOf("source" to if (mouse) SOURCE_MOUSE_MOVE else SOURCE_TOUCH_MOVE, "positions" to positions), timestamp)
         }
         trail.clear()
     }

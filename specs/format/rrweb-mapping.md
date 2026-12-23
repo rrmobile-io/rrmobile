@@ -19,7 +19,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 | [Full snapshot](/format/events#full-snapshot)         | Builds an HTML document from the root wireframe and writes it as rrweb's `node`                                                          |
 | [UI change](/format/events#ui-change)                 | Rewrites `adds`, `removes`, `texts` and `attributes` for the HTML nodes each wireframe became                                            |
 | [Touch interaction](/format/events#touch-interaction) | Translates `id`. Adds a `Click` after a tap. Drops `pointerId`. Writes the press and the release of a mouse as `MouseDown` and `MouseUp` |
-| [Touch move](/format/events#touch-move)               | Translates each `id`. Keeps the first finger and drops the others. Writes the way of a mouse with a button down as a `MouseMove`         |
+| [Touch move](/format/events#touch-move)               | Translates each `id`. Keeps the first finger and drops the others                                                                        |
 | [Mouse move](/format/events#mouse-move)               | Translates each `id`                                                                                                                     |
 | [Scroll](/format/events#scroll)                       | Translates `id`                                                                                                                          |
 | [Viewport resize](/format/events#viewport-resize)     | Passes it on                                                                                                                             |
@@ -44,7 +44,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 2. The converter adds a `Click` (interaction 2) directly after a `TouchEnd` when the same finger went down less than 500 milliseconds earlier and less than 10 points away.
 3. The `Click` has the `id`, `x` and `y` of the `TouchEnd`.
 4. rrweb shows one pointer. When several fingers are down, the converter keeps `pointerId` 0 and drops the rest.
-5. rrweb's player draws a finger in place of the cursor from the first touch it sees. A mouse is therefore written with rrweb's mouse events: a touch start with `pointerType` 0 becomes a `MouseDown` (interaction 1), a touch end or a touch cancel with `pointerType` 0 a `MouseUp` (interaction 0), and a touch move between the two a `MouseMove` (source 1). The `Click` of rule 2 is added as for a finger.
+5. rrweb's player draws a finger in place of the cursor from the first touch it sees. A mouse is therefore written with rrweb's mouse events: a touch start with `pointerType` 0 becomes a `MouseDown` (interaction 1), a touch end or a touch cancel with `pointerType` 0 a `MouseUp` (interaction 0). The way of a mouse is a [mouse move](/format/events#mouse-move) already. The `Click` of rule 2 is added as for a finger.
 
 ## The page
 
