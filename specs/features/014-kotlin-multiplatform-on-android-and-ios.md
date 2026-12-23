@@ -45,7 +45,7 @@ val detach = RRMobile.attach()
 
 ### An app that shares only logic
 
-Start the Android SDK in the Android app and the iOS SDK in the iOS app, as a native app does. Shared code then uses the same recording:
+Start the Android SDK in the Android app and the iOS SDK in the iOS app, as a native app does. Shared code cannot use those SDKs, so it adds the Kotlin Multiplatform SDK's `recorder` artifact, which needs no Compose, and uses the same recording:
 
 ```kotlin
 RRMobile.setScreenName("Checkout")
@@ -78,4 +78,4 @@ A function given in Kotlin to mask text or to change an image address is used fo
 - On iOS a Compose screen that has not joined the recording is an empty box labelled `compose`. A recording started in Swift before Kotlin attached begins with that box, and the screen follows.
 - On iOS a Kotlin function that changes events before they are delivered is not called.
 - A view the system shows, such as a permission dialog, is not recorded.
-- On the desktop and the web there is no native SDK: see Compose Multiplatform screens.
+- On the desktop there is no native SDK, and on the web rrweb records: see Compose Multiplatform screens and Compose Multiplatform on the web.

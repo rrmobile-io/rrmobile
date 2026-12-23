@@ -1,6 +1,6 @@
 ---
 title: "013: Compose Multiplatform screens"
-description: On iOS, the desktop and the web the Kotlin Multiplatform SDK reads a Compose screen itself, with one reader in common Kotlin and no reflection, and records the wireframes the Android SDK records for the same screen.
+description: On iOS, the desktop and the web the Kotlin Multiplatform SDK reads a Compose screen itself, with one reader in common Kotlin and no reflection, and records the wireframes the Android SDK records for the same screen; on the desktop it also makes the recording.
 status: draft
 platforms: [kmp]
 ---
@@ -13,15 +13,15 @@ Numbers 011 and 012 are the Flutter SDK's, on its own branch.
 
 ## Purpose
 
-Compose Multiplatform draws its own screen on iOS, the desktop and the web, and nothing outside Compose can read it. The Android SDK reads Compose on Android, partly through private fields with the JVM's reflection, which iOS and the web do not have. So the Kotlin Multiplatform SDK has a reader of its own for those three targets ([decision 0033](/architecture/decisions/0033-the-kotlin-multiplatform-sdk)). These rules say what it reads and what it records. How it reads is [open question 11](/open-questions#kotlin-multiplatform): no rule here is proven by a build yet.
+Compose Multiplatform draws its own screen on iOS, the desktop and the web, and nothing outside Compose can read it. The Android SDK reads Compose on Android, partly through private fields with the JVM's reflection, which iOS and the web do not have. So the Kotlin Multiplatform SDK has a reader of its own for those three targets ([decision 0033](/architecture/decisions/0033-the-kotlin-multiplatform-sdk)). These rules say what it reads and what it records, and what the SDK does on the desktop, where nothing else records. How it reads is [open question 11](/open-questions#kotlin-multiplatform): no rule here is proven by a build yet.
 
 ## Behavior
 
 ### The reader
 
-1. On iOS, the desktop and the web the SDK MUST read a Compose screen with one reader, written in common Kotlin. On Android the reader does not run: the Android SDK reads ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios)).
+1. On iOS, the desktop and the web the SDK MUST read a Compose screen with one reader, written in common Kotlin, in the artifact `compose`. On Android the reader does not run: the Android SDK reads ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios)). What it read goes to the iOS SDK on iOS (feature spec 014), into rrweb's recording on the web ([feature spec 015](/feature-specs/015-compose-multiplatform-on-the-web)), and into events of this SDK's own on the desktop.
 2. The reader MUST read only through declarations that Compose publishes for every target. Those that Compose marks as made for tools, or as needing an opt-in, are allowed. It MUST NOT read a private field by its name and MUST NOT use the reflection of the JVM, on the desktop either.
-3. The reader MUST NOT change what the app shows: it adds no node that draws, and changes no layout, no drawing and no semantics.
+3. The reader MUST NOT change what the app shows: it adds no node that draws, and changes no layout, no drawing and no semantics. Where the reader needs one composable of the SDK's around the app's content to reach the tree, that composable lays out and draws nothing of its own.
 4. The reader reads after a frame was drawn, on the thread that runs Compose, at most once per `sampling.mutation` ([Kotlin Multiplatform](/platforms/kmp#how-the-ui-is-observed)).
 5. A reading that meets a Compose release it cannot read MUST fail as a whole and be reported. It MUST NOT record a screen with parts missing as if it were whole.
 6. Masking, comparing readings and everything after them SHOULD run off the thread that runs Compose, where the target has a second thread.
@@ -52,43 +52,45 @@ Compose Multiplatform draws its own screen on iOS, the desktop and the web, and 
 ### Layers and windows
 
 21. What Compose draws in a layer over the screen, inside the same window or canvas, is recorded where it is drawn, after the content under it: a dialog, a popup, a dropdown menu, a bottom sheet, a tooltip and, on the desktop, a context menu.
-22. On the desktop the root wireframe is the content of the app's first window. Another window of the system's that the app opens is not recorded until [open question 15](/open-questions#kotlin-multiplatform) is answered.
-23. What the system draws is not recorded: a window's title bar, a menu bar, a tray icon and its menu, a file dialog, and the browser around the canvas.
+22. On the desktop the root wireframe is the content of the app's first window. A dialog that is a window of its own is recorded when the first window opened it or owns it: its content is placed in the root by where the dialog stands on the screen, after the root's content.
+23. A second window that is no dialog of the first is not recorded in v1.
+24. What the system draws is not recorded: a window's title bar, a menu bar, a tray icon and its menu, a file dialog, and the browser around the page.
 
-### Pointers
+### Pointers on the desktop
 
-24. On the desktop and the web the SDK sees every pointer event Compose receives, before any composable, and changes none. A finger, a pen and a mouse with a button down are recorded as [touch interactions](/format/events#touch-interaction) and [touch moves](/format/events#touch-move), with `pointerType` 2, 1 and 0.
-25. The wireframe under a pointer is the frontmost recorded wireframe at that point in the last reading.
+25. On the desktop the SDK sees every pointer event Compose receives, before any composable, and changes none. A press and a release of a finger, a pen or a mouse are recorded as [touch interactions](/format/events#touch-interaction), with `pointerType` 2, 1 and 0, and the positions between them as [touch moves](/format/events#touch-move).
+26. A mouse that moves with no button down is recorded as rrweb records it. Its positions are collected as a touch move's are, by `sampling.touchMove` and `sampling.touchMoveCallback`, and emitted as a mouse move (see [Format and API](#format-and-api)). `sampling.touchMove: false` records neither.
+27. The wireframe under a pointer is the frontmost recorded wireframe at that point in the last reading.
 
 ### Content Compose does not draw
 
-26. On the desktop a Swing component inside Compose, shown with `SwingPanel`, is a placeholder labelled `native` at its box.
-27. On the web an HTML element laid over the canvas is a placeholder labelled `native` at its box. One that is an `<iframe>` is a placeholder labelled `web`.
-28. On iOS a native view inside Compose is recorded by the iOS SDK ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios)).
-29. Where the reader cannot tell what a native view is, the label is `native`.
+28. On the desktop a Swing component inside Compose, shown with `SwingPanel`, is a placeholder labelled `native` at its box.
+29. On iOS a native view inside Compose is recorded by the iOS SDK (feature spec 014). On the web an HTML element over the canvas is recorded by rrweb (feature spec 015).
 
-### The recording on the desktop and the web
+### The recording on the desktop
 
-30. On the desktop and the web the SDK makes the events itself, by the [events](/format/events) page, and the meta event has the fields of the [Kotlin Multiplatform page](/platforms/kmp#meta-event).
+30. On the desktop the SDK makes the events itself, by the [events](/format/events) page, and the meta event has the fields of the [Kotlin Multiplatform page](/platforms/kmp#meta-event).
 31. The first two events of a recording are the meta event and the full snapshot.
-32. The lifecycle follows the first window on the desktop and the document on the web ([Kotlin Multiplatform](/platforms/kmp#lifecycle-and-keyboard)). No keyboard event is emitted.
+32. The lifecycle follows the first window ([Kotlin Multiplatform](/platforms/kmp#lifecycle-and-keyboard)). No keyboard event is emitted.
+33. The uploader of the desktop is written in Kotlin and keeps the rules of the [uploader](/api/uploader), with what the [Kotlin Multiplatform page](/platforms/kmp#uploader) says of the desktop.
 
 ## Format and API
 
 - The [wireframe format](/format/wireframes) is not changed. A placeholder MAY carry any short label; this spec uses `native`.
 - The [meta event](/format/events#meta) gains the platform `kmp`, and this SDK's own field `os`.
+- The events gain a **mouse move**, for a mouse that moves with no button down. It is an incremental snapshot with `source` 1, rrweb's `MouseMove`, and the `positions` of a [touch move](/format/events#touch-move), without `pointerId`. Only an SDK on a platform with a mouse emits it. The converter passes it on as rrweb's mouse move, and turns a press and a release with `pointerType` 0 into rrweb's `MouseDown` and `MouseUp`, so that a replay shows a cursor and not a finger. The events page, the [rrweb mapping](/format/rrweb-mapping) and the converter gain this when the desktop is built.
 - [Kotlin Multiplatform](/platforms/kmp): the API, and what differs from Android.
 - [rrweb parity](/api/rrweb-parity#in-the-kotlin-multiplatform-sdk): what differs from the other SDKs.
 
 ## Errors and edge cases
 
 - A node that fails while it is read, such as drawing code that throws: the node is left out, the rest of the reading stands, and the error is reported once for that node.
-- Five failed readings in a row stop the recording on the desktop and the web. On iOS the guest leaves, and the iOS SDK's recording goes on.
+- Five failed readings in a row stop the recording on the desktop. On iOS and the web the guest leaves, and the host's recording goes on.
 - A Compose screen that is not shown, such as a window that is minimized or a canvas that is scrolled out of the page, draws no frame and is not read.
 - A lazy list holds only the items near the screen. Items come, move and go as UI changes.
 - An animation draws a frame each time, and is read at most once per `sampling.mutation`. A progress indicator keeps a still frame ([decision 0018](/architecture/decisions/0018-moving-indicators-hold-a-still-frame)).
 - The web has one thread: a long reading delays the next frame. The first build measures it.
-- Two Compose windows on the desktop: only the first is read (rule 22).
+- Two Compose windows on the desktop: only the first is read, with its dialogs (rules 22 and 23).
 
 ## Out of scope
 
@@ -110,6 +112,7 @@ Each check maps to a conformance scenario.
 - [ ] Given a `Canvas` that draws three lines, the recording holds an image with `vector` and three paths.
 - [ ] Given a dialog over a screen, its wireframes come after the screen's.
 - [ ] Given a `SwingPanel` on the desktop, the recording holds a placeholder labelled `native` at its box.
-- [ ] Given an HTML element over the canvas on the web, the same.
+- [ ] Given a `DialogWindow` opened from the first window on the desktop, its wireframes come after the root's content, at the dialog's place on the screen.
+- [ ] Given a mouse that moves over the window with no button down, the SDK emits mouse moves with its positions, and none with `sampling.touchMove: false`.
 - [ ] Given a click with a mouse on the desktop, the SDK emits a touch start and a touch end with `pointerType` 0 and the ID of the wireframe under it.
 - [ ] Given a build of the SDK for iOS and the web, no reflection is used: the reader is the same code as on the desktop.

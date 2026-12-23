@@ -26,14 +26,17 @@ No picture of the screen is ever taken.
 
 ## Set it up
 
-Add the SDK to the app and start a recording in the code of each target. On Android the call takes the `Application`:
+Add the SDK's `compose` artifact to the app and start a recording in the code of each target. On Android the call takes the `Application`:
 
 ```kotlin
 // Android
 RRMobileUploader.start(application, UploaderOptions(serverUrl = url, publicApiKey = key))
 
-// iOS, the desktop and the web
+// iOS and the desktop
 RRMobileUploader.start(UploaderOptions(serverUrl = url, publicApiKey = key))
+
+// The web: rrweb records the page, and the app sends what it emits
+RRMobile.record(options) { event, _ -> send(event) }
 ```
 
 Shared code names the screens and marks what is private:
@@ -50,7 +53,7 @@ AsyncImage(photo.url, contentDescription = null, Modifier.rrImageUrl(photo.url))
 
 - The screen as the app drew it: texts with their fonts, sizes and colors, buttons and cards with their shapes, icons, and charts the app draws itself.
 - Dialogs, menus, sheets and tooltips, over the screen they opened on.
-- Taps and scrolls. On the desktop and the web, clicks of a mouse too.
+- Taps and scrolls. On the desktop and the web, the mouse too: its clicks and the path of the cursor.
 - The same replay for the same screen, whichever target it was recorded on.
 
 ## Privacy
@@ -59,9 +62,9 @@ What a user types is masked unless the app unmasks it. `rrMask()`, `rrUnmask()`,
 
 ## Limits
 
-- Content that Compose does not draw is an empty box on the desktop and the web: a Swing component, an HTML element laid over the app, a page in a frame.
-- On the desktop only the app's first window is recorded. A second window, the menu bar, the tray icon and a file dialog are not.
+- On the desktop, content that Compose does not draw is an empty box: a Swing component inside a Compose screen.
+- On the desktop the app's first window is recorded, with the dialogs it opens. A second window, the menu bar, the tray icon and a file dialog are not.
 - A picture from a file, such as a PNG, is replayed as an empty box unless the app gives its address with `rrImageUrl`.
 - A font the app brings itself is replayed in the device's default font.
 - A few details the Android SDK records are not read on the other targets yet, such as the exact letters of a text that was cut short.
-- A web app built with HTML is recorded with rrweb, not with this SDK.
+- On the web the recording is rrweb's, and the Compose canvas is added to it: see Compose Multiplatform on the web.

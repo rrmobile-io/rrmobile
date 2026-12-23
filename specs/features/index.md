@@ -24,6 +24,7 @@ Each feature adds something to what a replay shows. Its page says what that is, 
 | [012](/features/012-flutter-on-android-and-ios)              | Flutter on Android and iOS: one recording by the native SDK, with Flutter screens, native views, native screens and web views           |
 | [013](/features/013-compose-multiplatform-screens)           | Compose Multiplatform screens: replayed on iOS, the desktop and the web as on Android. Planned, not built                               |
 | [014](/features/014-kotlin-multiplatform-on-android-and-ios) | Kotlin Multiplatform on Android and iOS: Compose screens, native screens and web views in one recording. Planned, not built             |
+| [015](/features/015-compose-multiplatform-on-the-web)        | Compose Multiplatform on the web: an rrweb recording that also shows what the Compose canvas shows. Planned, not built                  |
 | [016](/features/016-flutter-on-the-web)                      | Flutter on the web: one recording by rrweb, with the Flutter screens, the page around them and the HTML inside them. Drafted, not built |
 
 Each feature also has a spec with its rules, in `specs/feature-specs/`, written before the feature is built. The specs are internal: they are in the repo, and not on the published site.

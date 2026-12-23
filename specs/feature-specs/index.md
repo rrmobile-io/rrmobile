@@ -10,23 +10,24 @@ Each feature has two pages with the same number and name. Its page in [Features]
 
 The specs are internal, like the decisions: they are in the repo and the local preview, and the published docs leave them out. Code and tests cite a rule as "feature spec 004, rule 19".
 
-| No.                                                               | Spec                                                                                                                             |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| [001](/feature-specs/001-vector-drawings)                         | Vector drawings: icons recorded as their paths, also inside text                                                                 |
-| [002](/feature-specs/002-controls-as-they-look)                   | Controls as they look: checkboxes, switches and sliders replayed in the app's colours and shapes                                 |
-| [003](/feature-specs/003-drawings-made-in-code)                   | Drawings made in code: dividers, control parts and charts recorded as paths                                                      |
-| [004](/feature-specs/004-web-views)                               | Web pages in web views: recorded with rrweb in the page, replayed in the app's screen                                            |
-| [005](/feature-specs/005-small-one-color-pictures)                | Small one-color pictures: on iOS, most icons recorded as a PNG in a data URL                                                     |
-| [006](/feature-specs/006-blur)                                    | Blur: a bar's blurred background and a blurred view recorded with the strength of the blur                                       |
-| [007](/feature-specs/007-android-views)                           | Android Views: screens built with XML layouts, AppCompat and Material Components, recorded beside Compose                        |
-| [008](/feature-specs/008-raised-and-lowered-letters)              | Raised and lowered letters: a superscript or subscript drawn above or below its line. Planned, not built                         |
-| [009](/feature-specs/009-uikit)                                   | UIKit: an app's own UIKit screens, with markers in Swift and Interface Builder, layers and `draw(_:)`                            |
-| [010](/feature-specs/010-react-native-views)                      | React Native views: its own text views, its two identifiers, clipping, images and recycling, read by the native SDKs             |
-| [011](/feature-specs/011-flutter-screens)                         | Flutter screens: read by having Flutter paint them into a recorder, with no class of Material or Cupertino                       |
-| [012](/feature-specs/012-flutter-on-android-and-ios)              | Flutter on Android and iOS: the native recorder is the host, and the Flutter recorder its guest                                  |
-| [013](/feature-specs/013-compose-multiplatform-screens)           | Compose Multiplatform screens: read by one reader in common Kotlin on iOS, the desktop and the web. Planned, not built           |
-| [014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios) | Kotlin Multiplatform on Android and iOS: the native SDK owns the recording, and Compose on iOS is its guest. Planned, not built  |
-| [016](/feature-specs/016-flutter-on-the-web)                      | Flutter on the web: rrweb is the host, the Flutter recorder its guest, and the converter runs in the browser. Drafted, not built |
+| No.                                                               | Spec                                                                                                                                                                  |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [001](/feature-specs/001-vector-drawings)                         | Vector drawings: icons recorded as their paths, also inside text                                                                                                      |
+| [002](/feature-specs/002-controls-as-they-look)                   | Controls as they look: checkboxes, switches and sliders replayed in the app's colours and shapes                                                                      |
+| [003](/feature-specs/003-drawings-made-in-code)                   | Drawings made in code: dividers, control parts and charts recorded as paths                                                                                           |
+| [004](/feature-specs/004-web-views)                               | Web pages in web views: recorded with rrweb in the page, replayed in the app's screen                                                                                 |
+| [005](/feature-specs/005-small-one-color-pictures)                | Small one-color pictures: on iOS, most icons recorded as a PNG in a data URL                                                                                          |
+| [006](/feature-specs/006-blur)                                    | Blur: a bar's blurred background and a blurred view recorded with the strength of the blur                                                                            |
+| [007](/feature-specs/007-android-views)                           | Android Views: screens built with XML layouts, AppCompat and Material Components, recorded beside Compose                                                             |
+| [008](/feature-specs/008-raised-and-lowered-letters)              | Raised and lowered letters: a superscript or subscript drawn above or below its line. Planned, not built                                                              |
+| [009](/feature-specs/009-uikit)                                   | UIKit: an app's own UIKit screens, with markers in Swift and Interface Builder, layers and `draw(_:)`                                                                 |
+| [010](/feature-specs/010-react-native-views)                      | React Native views: its own text views, its two identifiers, clipping, images and recycling, read by the native SDKs                                                  |
+| [011](/feature-specs/011-flutter-screens)                         | Flutter screens: read by having Flutter paint them into a recorder, with no class of Material or Cupertino                                                            |
+| [012](/feature-specs/012-flutter-on-android-and-ios)              | Flutter on Android and iOS: the native recorder is the host, and the Flutter recorder its guest                                                                       |
+| [013](/feature-specs/013-compose-multiplatform-screens)           | Compose Multiplatform screens: read by one reader in common Kotlin on iOS, the desktop and the web, and recorded by the SDK itself on the desktop. Planned, not built |
+| [014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios) | Kotlin Multiplatform on Android and iOS: the native SDK owns the recording, and Compose on iOS is its guest. Planned, not built                                       |
+| [015](/feature-specs/015-compose-multiplatform-on-the-web)        | Compose Multiplatform on the web: rrweb records the page, and the canvas is read, converted in the browser and added to its recording. Planned, not built             |
+| [016](/feature-specs/016-flutter-on-the-web)                      | Flutter on the web: rrweb is the host, the Flutter recorder its guest, and the converter runs in the browser. Drafted, not built                                      |
 
 ## Writing a feature
 

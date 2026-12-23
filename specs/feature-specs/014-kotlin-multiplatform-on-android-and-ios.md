@@ -19,7 +19,7 @@ On iOS the rules build on the entry for a guest, which the Flutter SDK's work ad
 
 ### Android
 
-1. On Android the recorder artifact depends on the published Android recorder, and the uploader artifact on the published Android uploader, each at the version the release pins.
+1. On Android the artifact `recorder` depends on the published Android recorder, and `uploader` on the published Android uploader, each at the version the release pins. `compose` reaches the Android SDK's markers through `recorder`.
 2. Every call of this SDK on Android is a call of the Android SDK's. The options are handed over as they are, the functions in them included.
 3. The Android SDK reads every screen, by its own rules. This SDK's reader MUST NOT run on Android.
 4. A marker of this SDK's on Android is the Android SDK's modifier of the same name, so the Android SDK reads it as its own.
@@ -88,7 +88,7 @@ On iOS the rules build on the entry for a guest, which the Flutter SDK's work ad
 
 ### Shared logic under a native UI
 
-43. In an app that shares only logic, the native apps start the native SDKs themselves. The common calls of this SDK, `setScreenName`, `addCustomEvent`, `addAnnotation`, `takeFullSnapshot` and the uploader's calls, are calls of the native SDK's on that recording.
+43. In an app that shares only logic, the native apps start the native SDKs themselves. The common calls of this SDK, `setScreenName`, `addCustomEvent`, `addAnnotation`, `takeFullSnapshot` and the uploader's calls, are calls of the native SDK's on that recording. They are in the artifacts `recorder` and `uploader`, which do not need Compose.
 44. Such an app has no guest and needs no `attach`.
 45. An app MAY have both: native screens started and recorded natively, and Compose screens that join.
 
@@ -113,7 +113,7 @@ On iOS the rules build on the entry for a guest, which the Flutter SDK's work ad
 
 ## Out of scope
 
-- The desktop and the web, which have no native SDK ([feature spec 013](/feature-specs/013-compose-multiplatform-screens)).
+- The desktop, which has no native SDK ([feature spec 013](/feature-specs/013-compose-multiplatform-screens)), and the web, where rrweb records ([feature spec 015](/feature-specs/015-compose-multiplatform-on-the-web)).
 - A second way to read Compose on Android.
 - Views of the system's that are not in the app's process, such as a permission dialog.
 - An Android app that hosts a Compose Multiplatform screen in a second process.

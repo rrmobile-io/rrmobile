@@ -1,6 +1,6 @@
 ---
 title: Kotlin Multiplatform
-description: Scope and rules for the Kotlin Multiplatform SDK, for apps on Android, iOS, the desktop and the web, which records through the Android and iOS SDKs on their platforms and reads Compose Multiplatform itself elsewhere.
+description: Scope and rules for the Kotlin Multiplatform SDK, for apps on Android, iOS, the desktop and the web, which records through the Android SDK, the iOS SDK and rrweb where they exist, and does everything itself on the desktop.
 status: draft
 order: 5
 ---
@@ -9,37 +9,39 @@ order: 5
 
 ## Scope
 
-|                 |                                                                                                                                        |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Code            | `sdks/kmp`                                                                                                                             |
-| Language        | Kotlin, with a little Objective-C interop on iOS                                                                                       |
-| Targets         | Android, iOS (arm64 devices and simulators), the desktop (JVM) and the web (Wasm)                                                      |
-| Apps            | An app whose UI is Compose Multiplatform, and an app that shares only logic under a native UI                                          |
-| v1 toolkit      | Compose Multiplatform with Material 3                                                                                                  |
-| Android and iOS | The Android or iOS SDK owns the recording: [Who records](#who-records)                                                                 |
-| Minimum OS      | Android 7 (API 24) and iOS 17, those of the native SDKs                                                                                |
-| Built against   | Kotlin 2.5 and Compose Multiplatform 1.13. The minimum of each is not chosen ([To be decided](#to-be-decided))                         |
-| Example app     | `apps/kmp`                                                                                                                             |
-| Artifacts       | `io.rrmobile.kmp:recorder` and `io.rrmobile.kmp:uploader` ([decision 0033](/architecture/decisions/0033-the-kotlin-multiplatform-sdk)) |
+|               |                                                                                                                              |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Code          | `sdks/kmp`                                                                                                                   |
+| Language      | Kotlin, with a little Objective-C interop on iOS and JavaScript interop on the web                                           |
+| Targets       | Android, iOS (arm64 devices and simulators), the desktop (JVM) and the web (Wasm)                                            |
+| Apps          | An app whose UI is Compose Multiplatform, and an app that shares only logic under a native UI                                |
+| v1 toolkit    | Compose Multiplatform with Material 3                                                                                        |
+| Who records   | The Android SDK on Android, the iOS SDK on iOS, rrweb on the web, and this SDK on the desktop: [Who records](#who-records)   |
+| Minimum OS    | Android 7 (API 24) and iOS 17, those of the native SDKs                                                                      |
+| Built against | Kotlin 2.5 and Compose Multiplatform 1.13. The minimum of each is not chosen ([To be decided](#to-be-decided))               |
+| Example app   | `apps/kmp`                                                                                                                   |
+| Artifacts     | `io.rrmobile.kmp:recorder`, `io.rrmobile.kmp:uploader` and `io.rrmobile.kmp:compose` ([Name and package](#name-and-package)) |
 
 **Nothing of this SDK is built.** This page is the draft the build starts from. How the SDK reads Compose where there is no JVM is not proven ([open question 11](/open-questions#kotlin-multiplatform)), and a prototype comes first.
 
-A Kotlin Multiplatform app shares Kotlin code between its targets. Some share the UI as well, with Compose Multiplatform; others share only logic and keep a native UI. The SDK serves both ([decision 0033](/architecture/decisions/0033-the-kotlin-multiplatform-sdk)). Where a native SDK exists, on Android and iOS, it owns the recording. Where none does, on the desktop and the web, this SDK does everything in Kotlin.
+A Kotlin Multiplatform app shares Kotlin code between its targets. Some share the UI as well, with Compose Multiplatform; others share only logic and keep a native UI. The SDK serves both ([decision 0033](/architecture/decisions/0033-the-kotlin-multiplatform-sdk)). Where a recorder exists already, it owns the recording: the Android SDK, the iOS SDK, and rrweb on the web. On the desktop there is none, and this SDK does everything in Kotlin.
 
 ## Who records
 
-| Target  | Compose screens are read by                                     | Events are made and sent by | Native content                                                          |
-| ------- | --------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------- |
-| Android | The Android SDK: Compose Multiplatform is Jetpack Compose there | The Android SDK             | Recorded by the Android SDK: Views, other activities, web views         |
-| iOS     | This SDK, as a guest of the iOS SDK                             | The iOS SDK                 | Recorded by the iOS SDK: SwiftUI and UIKit screens and views, web views |
-| Desktop | This SDK                                                        | This SDK                    | A placeholder: a Swing component, a window of the system's              |
-| Web     | This SDK                                                        | This SDK                    | A placeholder: an HTML element laid over the canvas                     |
+| Target  | Compose screens are read by                                     | Events are made by | Content Compose does not draw                                           |
+| ------- | --------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------- |
+| Android | The Android SDK: Compose Multiplatform is Jetpack Compose there | The Android SDK    | Recorded by the Android SDK: Views, other activities, web views         |
+| iOS     | This SDK, as a guest of the iOS SDK                             | The iOS SDK        | Recorded by the iOS SDK: SwiftUI and UIKit screens and views, web views |
+| Web     | This SDK, as a guest of rrweb                                   | rrweb              | Recorded by rrweb: the page around the canvas and the HTML over it      |
+| Desktop | This SDK                                                        | This SDK           | A placeholder: a Swing component                                        |
 
-[Compose Multiplatform screens](/features/013-compose-multiplatform-screens) and [Kotlin Multiplatform on Android and iOS](/features/014-kotlin-multiplatform-on-android-and-ios) are the pages for developers. [Feature spec 013](/feature-specs/013-compose-multiplatform-screens) and [feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios) have the rules.
+On the web the SDK reads the canvas into wireframes, as everywhere, and the converter turns them into rrweb events in the browser, which go into rrweb's recording of the page ([Web](#web)).
+
+[Compose Multiplatform screens](/features/013-compose-multiplatform-screens), [Kotlin Multiplatform on Android and iOS](/features/014-kotlin-multiplatform-on-android-and-ios) and [Compose Multiplatform on the web](/features/015-compose-multiplatform-on-the-web) are the pages for developers. Feature specs [013](/feature-specs/013-compose-multiplatform-screens), [014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios) and [015](/feature-specs/015-compose-multiplatform-on-the-web) have the rules.
 
 ## Rules
 
-1. The SDK MUST NOT share code with any other SDK. On Android and iOS it depends on the published Android and iOS recorders and uploaders and calls them; it copies nothing from them.
+1. The SDK MUST NOT share code with any other SDK. On Android and iOS it depends on the published Android and iOS recorders and uploaders and calls them. On the web it depends on rrweb and on the published converter, and calls them. It copies nothing from any of them.
 2. The SDK MUST NOT capture screenshots or bitmaps, on any target.
 3. The public API SHOULD follow Kotlin conventions, and SHOULD read as the Android SDK's does wherever the two offer the same thing: the same names, the same types and the same defaults.
 4. Common code of the SDK MUST NOT start a recording. `record` and `start` exist only in the code of a target ([Recording](#recording)).
@@ -54,18 +56,21 @@ This is how the [SDK API](/api/) looks in Kotlin Multiplatform. It is a draft. T
 
 ### Where a call is declared
 
-| Call                                                                                                     | Declared in                         |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `RRMobile.record`, `RRMobile.recordAsFlow`, `RRMobileUploader.start`                                     | Each target, with its own arguments |
-| `RRMobile.recordWebView`                                                                                 | Android and iOS                     |
-| `RRMobile.attach`                                                                                        | iOS                                 |
-| `setScreenName`, `addCustomEvent`, `addAnnotation`, `takeFullSnapshot`                                   | Common code                         |
-| The uploader's `stop`, `getRecordingId`, `addMeta`, `addPageviewMeta`, `addCustomEvent`, `addAnnotation` | Common code                         |
-| The markers, `RecordOptions`, `UploaderOptions`, `Event`, `Annotation` and the other types               | Common code                         |
+| Call                                                                                                     | Declared in                                 |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `RRMobile.record`, `RRMobile.recordAsFlow`                                                               | Each target, with its own arguments         |
+| `RRMobileUploader.start`                                                                                 | Android, iOS and the desktop                |
+| `RRMobile.recordWebView`                                                                                 | Android and iOS                             |
+| `RRMobile.attach`                                                                                        | iOS and the web                             |
+| `setScreenName`, `addCustomEvent`, `addAnnotation`, `takeFullSnapshot`                                   | Common code                                 |
+| The uploader's `stop`, `getRecordingId`, `addMeta`, `addPageviewMeta`, `addCustomEvent`, `addAnnotation` | Common code of the uploader's three targets |
+| `RecordOptions`, `UploaderOptions`, `Event`, `Annotation` and the other types                            | Common code                                 |
+| The markers                                                                                              | Common code of the artifact `compose`       |
 
 1. A call that is declared for a target does not exist in common code: shared code that tries to start a recording does not compile.
 2. The types are common, so an app MAY build its `RecordOptions` in shared code and hand them to the code of each target that starts the recording.
 3. A common call does nothing while no recording is active, as the [recorder](/api/recorder#while-recording) says.
+4. The artifacts `recorder` and `uploader` do not need Compose. The reader and the markers are in the artifact `compose`, which an app with Compose screens adds as well ([Name and package](#name-and-package)).
 
 ### Recording
 
@@ -92,7 +97,7 @@ stop()
 5. `record` MUST be called on the thread that runs the app's UI: the main thread on Android and iOS, the event dispatch thread of AWT on the desktop, and the one thread the web has. Called on another thread it reports an error to `errorHandler` and starts nothing.
 6. An event is an `Event` with `type`, `data` and `timestamp`. `data` is a map of strings, numbers, booleans, lists and maps. `toJson()` returns the event as one JSON object.
 7. An annotation is `Annotation.Caption(text)` or `Annotation.TimelineMarker(text)`. A caption's `text` may be left out.
-8. On Android and iOS the events are the native SDK's. Each one reaches `emit` as the same map the native SDK made: on Android with no copy, and on iOS after one crossing from Swift to Kotlin for each event. An app that sends its recordings with the [uploader](#uploader) gives no `emit`, and no event crosses.
+8. On Android and iOS the events are the native SDK's. Each one reaches `emit` as the same map the native SDK made: on Android with no copy, and on iOS after one crossing from Swift to Kotlin for each event. An app that sends its recordings with the [uploader](#uploader) gives no `emit`, and no event crosses. On the web the events are rrweb's own ([Web](#web)).
 9. On iOS a Kotlin function can be called from Swift: an app MAY write a function in its iOS source set that calls `record` or `start`, and call it from its `App` or its app delegate.
 
 ### Android
@@ -122,11 +127,34 @@ val detach = RRMobile.attach(AttachOptions(maskTextFn = { text, _ -> "*".repeat(
 8. Where a section below says that the SDK emits an event, on iOS it hands over what the event would hold, and the iOS SDK emits it. The lifecycle, the keyboard, the size of the window, checkouts and the meta event are the iOS SDK's there, by the [iOS page](/platforms/ios).
 9. The app adds the rrmobile Swift package itself, in Xcode. The Kotlin library does not hold the iOS SDK ([Name and package](#name-and-package)).
 
-### Desktop and web
+### Desktop
 
 1. There is no native SDK. `record` reads the Compose screens of the app, makes the events and calls `emit`; `RRMobileUploader.start` also sends them.
 2. Content that Compose does not draw is a placeholder ([Native content](#native-content)).
-3. The web target is for an app drawn by Compose Multiplatform on a canvas. A web app built with HTML is recorded with rrweb itself, not with this SDK.
+3. A mouse is recorded as rrweb records one, also while no button is down ([Touches and the mouse](#touches-and-the-mouse)).
+
+### Web
+
+```kotlin
+// Start from Kotlin: rrweb records the page, and the Compose canvas joins.
+val stop = RRMobile.record(options) { event, isCheckout -> queue.add(event) }
+
+// On a page that started rrweb itself in JavaScript: join that recording.
+val detach = RRMobile.attach(options)
+```
+
+[Feature spec 015](/feature-specs/015-compose-multiplatform-on-the-web) has the rules.
+
+1. On the web rrweb owns the recording. It records the page, makes every event and calls `emit`. This SDK is its guest: it reads the Compose canvas, which rrweb sees as one empty element, and adds what the canvas shows to rrweb's recording.
+2. The SDK reads the canvas into wireframes, as on every target. The [converter](/format/rrweb-mapping) turns them into rrweb events in the browser, and those go into rrweb's stream, at the place of the canvas.
+3. `record` in Kotlin starts rrweb and joins. The options that mean the same in rrweb are handed to it for the page; all of them hold for the canvas.
+4. A page that started rrweb itself joins from Kotlin with `RRMobile.attach(options)`. The `RecordOptions` it takes hold for the canvas; the page has the options rrweb was started with. `attach` returns a `StopHandle` that leaves the recording.
+5. A recording made on the web is an rrweb recording: its events are rrweb's, its meta event is rrweb's, and it needs no converter afterwards.
+6. rrweb records the mouse, the touches, the scrolling of the page and its size. This SDK records no pointer on the web.
+7. There is no uploader on the web: rrweb has none. An app sends what `emit` receives with the client it uses for rrweb.
+8. `addCustomEvent` and `takeFullSnapshot` are rrweb's calls of the same names. `setScreenName` and `addAnnotation`, which rrweb does not have, add the events the converter makes of them.
+9. How the converted events enter rrweb's stream, and how their node IDs stay apart from rrweb's own, is [open question 13](/open-questions#kotlin-multiplatform).
+10. The web target is for an app drawn by Compose Multiplatform on a canvas. A web app built with HTML is recorded with rrweb alone.
 
 ### Shared logic under a native UI
 
@@ -134,29 +162,30 @@ val detach = RRMobile.attach(AttachOptions(maskTextFn = { text, _ -> "*".repeat(
 // Shared code. The native apps started the recording with the Android SDK and the iOS SDK.
 class CheckoutViewModel {
     fun open() {
-        RRMobile.setScreenName("Checkout")
         RRMobile.addCustomEvent("checkout-started", mapOf("cartSize" to cart.size))
+        RRMobileUploader.addMeta(mapOf("plan" to plan.name))
     }
 }
 ```
 
 1. An app that shares only logic records with the Android SDK in its Android app and with the iOS SDK in its iOS app, as a native app does. Its screens are read by those SDKs.
-2. The common calls of this SDK reach that recording: shared code names screens, adds events and annotations, and adds metadata.
-3. Such an app does not need Compose Multiplatform. Which artifact gives it the calls without Compose is [open question 12](/open-questions#kotlin-multiplatform).
-4. On the desktop and the web such an app has no screen this SDK can read. The calls do nothing there unless a recording was started, and a recording there holds no wireframes of a UI that is not Compose's.
+2. Shared code cannot import the Android SDK or the iOS SDK. The common calls of this SDK reach the recording those made: shared code adds events, annotations and metadata, and MAY name screens.
+3. Such an app adds `recorder`, and `uploader` when it uses the uploader. It does not add `compose`, and gets no Compose with them.
+4. Every common call is there, the same as in an app with Compose screens.
+5. On the web the calls reach rrweb's recording of the page. On the desktop such an app has no screen this SDK can read, and a recording there holds no wireframes of a UI that is not Compose's.
 
 ### Uploader
 
-The [uploader](/api/uploader) in Kotlin. It is its own artifact, `uploader`, and brings the recorder with it.
+The [uploader](/api/uploader) in Kotlin. It is its own artifact, `uploader`, and brings the recorder with it. It is built for Android, iOS and the desktop, and not for the web ([Web](#web), rule 7).
 
 ```kotlin
 // Android
 RRMobileUploader.start(application, uploaderOptions)
 
-// iOS, the desktop and the web
+// iOS and the desktop
 RRMobileUploader.start(uploaderOptions)
 
-// Common code
+// Common code of those three targets
 RRMobileUploader.addMeta(mapOf("plan" to "pro"))
 RRMobileUploader.addAnnotation(Annotation.TimelineMarker("Checkout started"))
 val id = RRMobileUploader.getRecordingId()
@@ -166,24 +195,24 @@ RRMobileUploader.stop(resetRecordingId = false)
 1. `UploaderOptions` holds the uploader's own options. The record options are a `RecordOptions` in its `record` property, so `includePii` and `errorHandler` are set there.
 2. The `emit` option has a third parameter, `sequenceId: Long?`, because an `Event` has no place for another field. It is `null` for a `recording-meta` event.
 3. `setScreenName` and `takeFullSnapshot` stay calls of `RRMobile`.
-4. On Android and iOS every call is a call of the native uploader's, and the [Android](/platforms/android#uploader) and [iOS](/platforms/ios#uploader) pages say how it sends, what it keeps and what its metadata holds. Rules 5 to 10 are for the uploader of the desktop and the web, which is written in Kotlin.
-5. On the desktop it uses the JDK's own HTTP client and WebSocket. On the web it uses the browser's `WebSocket` and `fetch`. It has no dependency but the recorder and `kotlinx.coroutines`.
-6. `domain` in the [recording's metadata](/api/uploader#recording-metadata) is the page's host on the web. On the desktop it is what the app gives in `UploaderOptions.domain`, and left out when it gives none: a desktop app has no application ID.
-7. `visitor` is kept across starts: on the desktop in the user's preferences (`java.util.prefs`) under the node `rrmobile-uploader`, and on the web in `localStorage` under the name `rrmobile-uploader`.
+4. On Android and iOS every call is a call of the native uploader's, and the [Android](/platforms/android#uploader) and [iOS](/platforms/ios#uploader) pages say how it sends, what it keeps and what its metadata holds. Rules 5 to 9 are for the uploader of the desktop, which is written in Kotlin.
+5. It uses the JDK's own HTTP client and WebSocket. It has no dependency but the recorder and `kotlinx.coroutines`.
+6. `domain` in the [recording's metadata](/api/uploader#recording-metadata) is what the app gives in `UploaderOptions.domain`, and left out when it gives none: a desktop app has no application ID.
+7. `visitor` is kept across starts in the user's preferences (`java.util.prefs`), under the node `rrmobile-uploader`.
 8. `screenWidth` and `screenHeight` are the size of the screen the app's window is on, in dp, and `devicePixelRatio` is the window's density.
-9. On the web a browser follows redirects itself: `allowedRedirects` other than `any` is reported to `errorHandler` there and not applied.
-10. A request that failed is written to standard error on the desktop and to the console on the web, with the prefix `rrmobile`. Only the first 200 characters of what a backend said when it refused are written.
-11. `allowedRedirects` is `AllowedRedirects.ANY`, `AllowedRedirects.SAME_HOST` or `AllowedRedirects.NONE`.
+9. A request that failed is written to standard error with the prefix `rrmobile`. Only the first 200 characters of what a backend said when it refused are written.
+10. `allowedRedirects` is `AllowedRedirects.ANY`, `AllowedRedirects.SAME_HOST` or `AllowedRedirects.NONE`.
 
 ### Options in Kotlin
 
 The options have the types of the [Android page](/platforms/android#options-in-kotlin): the same classes, properties and defaults, in the package `io.rrmobile.kmp`.
 
 1. `ViewInfo` is what `maskInputFn`, `maskTextFn` and `transformImageUrlFn` receive. It has `kind`, `inputKind`, `isPassword` and `identifier`, and gives no access to the view.
-2. A pattern or a selector is a `Regex` of Kotlin's. Each target runs it with its own engine: the JVM's on Android and the desktop, the browser's on the web, and Kotlin's own on iOS. On iOS a pattern is also handed to the iOS SDK for native content, as its text, and compiled there with `NSRegularExpression`. A pattern a target's engine does not take is reported to `errorHandler` and left out there.
+2. A pattern or a selector is a `Regex` of Kotlin's. Each target runs it with the engine Kotlin has there, and the engines differ a little. On iOS a pattern is also handed to the iOS SDK for native content, as its text, and compiled there with `NSRegularExpression`. A pattern a target's engine does not take is reported to `errorHandler` and left out there.
 3. `RecordOptions.emitExecutor` is Android's own option and is not in the common class. An Android app that needs it starts the Android SDK itself.
 4. `inlineIconSize` holds for native content on Android and iOS, where the native SDKs record a [small one-color picture](/features/005-small-one-color-pictures) with its pixels. This SDK's reader records no pixels.
-5. `appVersion` and `appBuild` are options of this SDK's own, for the [meta event](#meta-event) on the desktop and the web, where the system does not know them.
+5. `appVersion` and `appBuild` are options of this SDK's own, for the [meta event](#meta-event) on the desktop, where the system does not know them.
+6. On the web a selector, a keyword and a pattern hold for the canvas. rrweb's own selectors are CSS and name HTML elements, so a page that needs them starts rrweb itself, and Kotlin attaches ([Web](#web)).
 
 ### Events as a Flow
 
@@ -201,7 +230,7 @@ RRMobile.recordAsFlow(options).collect { (event, isCheckout) -> queue.add(event)
 1. On Android the threads are the Android SDK's ([Android](/platforms/android#threads)).
 2. On iOS this SDK reads a Compose screen on the main thread, and masks and compares on one background thread of its own, before it hands anything over. The functions of `AttachOptions` are called on that thread. The rest is the iOS SDK's.
 3. On the desktop the SDK reads on the thread that runs Compose and does everything else on one background thread of its own: masking, comparing, making events and calling `emit`.
-4. The web has one thread. The SDK reads after a frame and does the rest in pieces between frames, so that no frame waits for a whole reading to be compared. What that costs is not measured ([To be decided](#to-be-decided)).
+4. The web has one thread. The SDK reads after a frame, and compares and converts in pieces between frames, so that no frame waits for a whole reading. What that costs is not measured ([To be decided](#to-be-decided)).
 5. Events reach `emit` one at a time and in order, on every target.
 6. `stop` and the common calls MAY be called from any thread.
 
@@ -210,11 +239,11 @@ RRMobile.recordAsFlow(options).collect { (event, isCheckout) -> queue.add(event)
 On Android and for native content on iOS, the native SDK observes ([Android](/platforms/android#how-the-ui-is-observed), [iOS](/platforms/ios#how-the-ui-is-observed)). The rules here are for this SDK's reader, on iOS, the desktop and the web.
 
 1. Compose draws a frame only when something changed. The SDK reads the whole UI again after a frame was drawn, at most once per `sampling.mutation`. A screen that does not change draws no frame, is not read, and nothing is emitted for it.
-2. Each reading is compared with the one before it, and the difference is emitted as [UI change](/format/events#ui-change), [scroll](/format/events#scroll) and [input](/format/events#input) events. On iOS the difference is handed to the iOS SDK; a reading that changed nothing hands over nothing.
+2. Each reading is compared with the one before it, and the difference is emitted as [UI change](/format/events#ui-change), [scroll](/format/events#scroll) and [input](/format/events#input) events. On iOS the difference is handed to the iOS SDK, and on the web it is converted and added to rrweb's recording. A reading that changed nothing adds nothing.
 3. Scroll positions, input values and focus are found by the same reading. They are therefore never recorded more often than `sampling.mutation` allows, whatever `sampling.scroll` says.
 4. `sampling.input` works as on [Android](/platforms/android#how-the-ui-is-observed), rules 4 and 5.
 5. A [checkout](/api/recorder#checkout) made by `checkoutEveryNth` or `checkoutEveryNms` is written from the last reading and has the timestamp of the event that caused it.
-6. A reading that fails is reported to `errorHandler` and tried again. After five failures in a row, or a failure that cannot go away, such as a Compose release the reader cannot read, the recording stops on the desktop and the web ([Recorder](/api/recorder#errors)). On iOS the guest leaves the recording, its screens become placeholders labelled `compose`, and the iOS SDK's recording goes on.
+6. A reading that fails is reported to `errorHandler` and tried again. After five failures in a row, or a failure that cannot go away, such as a Compose release the reader cannot read, the recording stops on the desktop ([Recorder](/api/recorder#errors)). On iOS and the web the guest leaves the recording, and the host's recording goes on: a Compose screen is then a placeholder labelled `compose` on iOS, and the empty canvas on the web.
 
 ### How a screen is read
 
@@ -224,40 +253,42 @@ On Android and for native content on iOS, the native SDK observes ([Android](/pl
 2. It reads through API that Compose offers on every target, with no reflection. Which API, and whether it gives all the format asks for, is [open question 11](/open-questions#kotlin-multiplatform).
 3. A text, an input, a control and a scrolling view are found by what Compose says about a node for accessibility, as on Android.
 4. What a node draws in code is recorded as a [drawing made in code](/features/003-drawings-made-in-code): the reader runs the drawing code into a canvas of its own that writes down each call and draws nothing.
-5. Whether the app must put one composable of the SDK's around its content, so that the reader can reach the tree, is [open question 13](/open-questions#kotlin-multiplatform). On Android nothing is needed.
+5. The reader MAY need one composable of the SDK's around the app's content, such as `RRMobileRoot { App() }`, so that it can reach the tree. The owner accepts one where the prototype shows it is needed. On Android nothing is needed. With one, a Compose screen joins a recording by itself, and `attach` is not needed on iOS and the web.
 
 ### Screen names
 
 1. A Compose Multiplatform app has one activity, one view controller, one window or one canvas, so no name of the system's tells its screens apart. An app calls `RRMobile.setScreenName(name)` on every navigation, from shared code.
-2. Until the app sets a name: on Android and iOS it is the native SDK's own name for the screen; on the desktop it is the title of the window; on the web it is the title of the document.
+2. Until the app sets a name: on Android and iOS it is the native SDK's own name for the screen, and on the desktop it is the title of the window. On the web rrweb records the page's address itself.
 3. A change of name is a [screen change](/api/recorder#screens).
 4. A name set before the first reading is the name the recording starts with.
 
 ### Window size
 
-1. On Android and iOS the root wireframe and its size are the native SDK's.
+1. On Android and iOS the root wireframe and its size are the native SDK's. On the web the page and its size are rrweb's, and what the SDK reads has the size of the canvas, in CSS pixels.
 2. On the desktop the root wireframe has the size of the content of the app's first window, in dp. Compose's own dialogs, popups and menus that are drawn inside that window are recorded where they are drawn.
-3. Another window of the app, such as a second `Window` or a `DialogWindow`, is a window of the system's. How it is recorded is [open question 15](/open-questions#kotlin-multiplatform). Until it is answered such a window is not recorded.
-4. A menu bar, a tray icon and a file dialog are drawn by the system and are not recorded.
-5. On the web the root wireframe has the size of the canvas Compose draws on, in CSS pixels.
-6. When the size changes, as when a window is resized, the SDK emits a [viewport resize](/format/events#viewport-resize) and then a checkout.
+3. A dialog that is a window of its own, such as a `DialogWindow`, is recorded when the first window opened it or owns it. It is placed in the root by where it stands on the screen, after the root's content, as the Android SDK places the other windows of an app ([Android](/platforms/android#window-size)). The part of it that stands outside the first window is recorded where it is, outside the root's box.
+4. A second window that is no dialog of the first is not recorded in v1.
+5. A menu bar, a tray icon and a file dialog are drawn by the system and are not recorded.
+6. When the size of the first window changes, the SDK emits a [viewport resize](/format/events#viewport-resize) and then a checkout.
 
 ### Lifecycle and keyboard
 
 1. On Android and iOS the lifecycle and the keyboard are the native SDK's.
 2. On the desktop the app is in the background while its first window is minimized or hidden. A window that only lost the focus is still in front.
-3. On the web the app is in the background while the document is hidden.
-4. In the background the SDK does not read. A change made there is recorded after the app returns, in the checkout that follows the foreground event.
+3. In the background the SDK does not read. A change made there is recorded after the app returns, in the checkout that follows the foreground event.
+4. On the web the SDK does not read while the document is hidden. rrweb has no event for it, and none is added.
 5. The [keyboard event](/format/events#plugin) is emitted on Android and iOS only.
 
 ### Touches and the mouse
 
 1. On Android and iOS touches are the native SDK's. On iOS a touch that lands on a Compose screen is handed over by this SDK, with the wireframe under it, and the iOS SDK does not record it a second time.
-2. On the desktop and the web the SDK sees every pointer event Compose receives, before any composable does, and changes none.
-3. A finger has `pointerType` 2, a pen 1 and a mouse 0. `pointerId` is the lowest number that no pointer on the screen has.
-4. A mouse is recorded while a button is down, as a touch is. Whether a mouse that moves with no button down is recorded, as rrweb records it, is [open question 14](/open-questions#kotlin-multiplatform).
-5. The wheel of a mouse scrolls, and the scroll is found by the reading as any scroll is.
-6. The wireframe under a pointer is looked up in the last reading of the UI.
+2. On the web rrweb records the mouse and the touches of the whole page, the canvas included. This SDK records none.
+3. On the desktop the SDK sees every pointer event Compose receives, before any composable does, and changes none.
+4. A finger has `pointerType` 2, a pen 1 and a mouse 0. `pointerId` is the lowest number that no pointer on the screen has.
+5. A press and a release are [touch interactions](/format/events#touch-interaction), for a mouse too, and the positions between them are [touch moves](/format/events#touch-move).
+6. A mouse that moves with no button down is recorded as well, as rrweb records it: its positions are collected by `sampling.touchMove` and `sampling.touchMoveCallback` and emitted as a mouse move, which the format gains for this ([feature spec 013](/feature-specs/013-compose-multiplatform-screens)). A replay shows the cursor.
+7. The wheel of a mouse scrolls, and the scroll is found by the reading as any scroll is.
+8. The wireframe under a pointer is looked up in the last reading of the UI.
 
 ### Markers
 
@@ -277,7 +308,7 @@ TextField(query, onQueryChange, Modifier.rrIgnore())
 | `rrMask()`   | Mask    |
 | `rrUnmask()` | Unmask  |
 
-1. The modifiers are declared in common code. On Android each one is the Android SDK's modifier of the same name, and the Android SDK reads it.
+1. The modifiers are declared in common code, in the artifact `compose`. On Android each one is the Android SDK's modifier of the same name, and the Android SDK reads it.
 2. A marker holds for the node it is on and everything inside it, on every target.
 3. `rrIgnore()` on a text field or a control keeps everything recorded of it as it was until the next full snapshot ([Ignore](/api/privacy#ignore), rule 5).
 4. A marker around a native view inside Compose holds for it as a whole: a blocked one is a placeholder labelled `blocked`, and a masked one is read masked by the native SDK ([Native content](#native-content)).
@@ -318,18 +349,20 @@ A node that Compose marks with the `isSensitiveData` semantics property is maske
 
 ### Native content
 
-| Content                                                             | Android                     | iOS                                   | Desktop                         | Web                             |
-| ------------------------------------------------------------------- | --------------------------- | ------------------------------------- | ------------------------------- | ------------------------------- |
-| A native view inside a Compose screen                               | Recorded by the Android SDK | Recorded by the iOS SDK, in its place | A placeholder labelled `native` | A placeholder labelled `native` |
-| A native screen in front of Compose: an activity, a view controller | Recorded by the Android SDK | Recorded by the iOS SDK               | Not recorded                    | Does not exist                  |
-| A Compose view inside a native screen                               | Recorded by the Android SDK | Recorded by this SDK, once it joined  | Does not exist                  | Does not exist                  |
-| A web view                                                          | [Web views](#web-views)     | [Web views](#web-views)               | Does not exist                  | A placeholder labelled `web`    |
+| Content                                                             | Android                     | iOS                                   | Desktop                         | Web                                  |
+| ------------------------------------------------------------------- | --------------------------- | ------------------------------------- | ------------------------------- | ------------------------------------ |
+| A native view inside a Compose screen                               | Recorded by the Android SDK | Recorded by the iOS SDK, in its place | A placeholder labelled `native` | An HTML element, recorded by rrweb   |
+| A native screen in front of Compose: an activity, a view controller | Recorded by the Android SDK | Recorded by the iOS SDK               | Not recorded                    | The page, recorded by rrweb          |
+| A Compose view inside a native screen                               | Recorded by the Android SDK | Recorded by this SDK, once it joined  | Does not exist                  | Recorded by this SDK, once it joined |
+| A web view                                                          | [Web views](#web-views)     | [Web views](#web-views)               | Does not exist                  | A frame, recorded by rrweb           |
 
 1. On iOS a native view inside a Compose screen, shown with `UIKitView` or `UIKitViewController`, is a `view` at its box among this SDK's wireframes. This SDK tells the iOS SDK which native view it stands for, and the iOS SDK reads that view by its own rules and puts its wireframes inside.
 2. On iOS Compose shows such a view through a hole in its own drawing: what Compose draws behind the view is not on the screen there. The `view` that stands for the native view therefore has, as its background, what is behind the Compose view, which the iOS SDK reads.
 3. What Compose draws over a native view is recorded over it, by its place in the drawing order.
 4. A SwiftUI view inside a Compose screen is a native view like any other: it arrives in a view controller.
 5. The markers of the native SDKs hold inside native content. This SDK's markers around it hold for it as a whole ([Markers](#markers), rule 4).
+6. On the desktop a Swing component inside Compose, shown with `SwingPanel`, is a placeholder labelled `native` at its box.
+7. On the web an HTML element laid over the canvas is part of the page, and rrweb records it by its own rules and options. This SDK's markers do not reach it: the page marks it as rrweb asks, with a class or a selector.
 
 ### Web views
 
@@ -346,24 +379,24 @@ RRMobile.recordWebView(wkWebView, WebViewOptions(allowedOrigins = setOf("https:/
 1. `recordWebView` is declared for Android, where it takes a `WebView`, and for iOS, where it takes a `WKWebView`. An app shows a web view in a Compose screen from the code of that target, so it has the web view to hand over. `WebViewOptions` is a common type.
 2. Each is the native SDK's `recordWebView`, with its rules ([Android](/platforms/android#web-views), [iOS](/platforms/ios#web-views)): it is called before the web view loads the page to record.
 3. A web view that was not handed over is a placeholder labelled `web`.
-4. The desktop has no web view in Compose Multiplatform. On the web a page inside an `<iframe>` is a placeholder labelled `web` in v1 ([To be decided](#to-be-decided)).
+4. The desktop has no web view in Compose Multiplatform. On the web a page inside an `<iframe>` is rrweb's to record, by its rules for frames.
 
 ### Meta event
 
-In the [meta event](/format/events#meta):
+In the [meta event](/format/events#meta), on Android, iOS and the desktop. On the web the meta event is rrweb's own, with the page's address and size and none of these fields.
 
 | Field             | Value                                                                                                                                                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `platform`        | `kmp` when a call of this SDK started the recording. `android` or `ios` when the app's native code started the native SDK itself                                                                                               |
 | `toolkit`         | `compose` for a Compose screen. On a screen that also has native views, the native SDK's toolkit comes first, joined by `+`: `swiftui+compose`. On Android it is the Android SDK's own value                                   |
-| `os`              | This SDK's own field: `android`, `ios`, `macos`, `windows`, `linux` or `web`                                                                                                                                                   |
+| `os`              | This SDK's own field: `android`, `ios`, `macos`, `windows` or `linux`                                                                                                                                                          |
 | `appVersion`      | What the app gives in `RecordOptions.appVersion`. When it gives none: the app's version on Android and iOS, from the native SDK; on the desktop the version of a packaged app, where the JVM says it; otherwise the empty text |
 | `appBuild`        | What the app gives in `RecordOptions.appBuild`. When it gives none: the app's build on Android and iOS, and the empty text elsewhere                                                                                           |
-| `osVersion`       | On Android and iOS, from the native SDK. On the desktop the system's version as the JVM gives it. The empty text on the web                                                                                                    |
+| `osVersion`       | On Android and iOS, from the native SDK. On the desktop the system's version as the JVM gives it                                                                                                                               |
 | `density`         | The density of the window                                                                                                                                                                                                      |
 | `layoutDirection` | The layout direction of the root of the first Compose screen                                                                                                                                                                   |
 | `fonts`           | See [Fonts](#fonts)                                                                                                                                                                                                            |
-| `deviceModel`     | On Android and iOS, from the native SDK, with `includePii`. Left out on the desktop and the web                                                                                                                                |
+| `deviceModel`     | On Android and iOS, from the native SDK, with `includePii`. Left out on the desktop                                                                                                                                            |
 | `locale`          | The app's first locale. Also without `includePii`                                                                                                                                                                              |
 
 `href` is the [screen name](#screen-names).
@@ -371,7 +404,7 @@ In the [meta event](/format/events#meta):
 ### Fonts
 
 1. A text's `fontFamily` is one of `sans-serif`, `serif`, `monospace` and `cursive`, as on Android. The name of any other font is not recorded.
-2. On Android and iOS the meta event's [`fonts`](/format/events#fonts) is the native SDK's. On the desktop and the web the SDK cannot ask which font draws a family, and `fonts` is left out.
+2. On Android and iOS the meta event's [`fonts`](/format/events#fonts) is the native SDK's. On the desktop the SDK cannot ask which font draws a family, and `fonts` is left out.
 
 ### Plugin context
 
@@ -379,29 +412,41 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 
 ## Name and package
 
-| Part     | Maven coordinates          | Kotlin package             | On Android it calls            | On iOS it calls    |
-| -------- | -------------------------- | -------------------------- | ------------------------------ | ------------------ |
-| Recorder | `io.rrmobile.kmp:recorder` | `io.rrmobile.kmp`          | `io.rrmobile.android:recorder` | `RRMobileRecorder` |
-| Uploader | `io.rrmobile.kmp:uploader` | `io.rrmobile.kmp.uploader` | `io.rrmobile.android:uploader` | `RRMobileUploader` |
+| Artifact                   | Holds                                                                       | Targets                       | Needs Compose |
+| -------------------------- | --------------------------------------------------------------------------- | ----------------------------- | ------------- |
+| `io.rrmobile.kmp:recorder` | `record` for each target, the common calls, the options and the other types | Android, iOS, desktop and web | No            |
+| `io.rrmobile.kmp:uploader` | The uploader. Brings `recorder`                                             | Android, iOS and desktop      | No            |
+| `io.rrmobile.kmp:compose`  | The Compose reader and the markers. Brings `recorder`                       | Android, iOS, desktop and web | Yes           |
 
-1. The artifacts are Kotlin Multiplatform libraries, published to Maven Central for the targets of [Scope](#scope). They share one version, and a release is tagged `kmp-v<version>`. Nothing is published yet.
-2. On Android each artifact depends on the Android artifact of the table, at the version the release pins. An app adds no Android artifact itself.
-3. On iOS the Kotlin library does not hold the iOS SDK. The app adds the rrmobile Swift package in Xcode, at the version the release names, and links it. The library is compiled against the Objective-C face of the iOS SDK ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios)) and finds it when the app runs.
-4. An app whose build uses Kotlin's own import of Swift packages MAY add the iOS SDK that way instead. It is experimental in Kotlin, and documented as a second way.
-5. While the SDK is built in this repo, it uses the native SDKs from their sources: Gradle includes `sdks/android` as a build, and the example app's Xcode project adds the Swift package from the repo's root. The example app uses the SDK by local path.
-6. The reader and the markers need Compose Multiplatform, and the calls do not. An app that shares only logic must not get Compose with them. Which artifact holds what is [open question 12](/open-questions#kotlin-multiplatform).
+| On      | `recorder` calls               | `uploader` calls               | `compose` calls                            |
+| ------- | ------------------------------ | ------------------------------ | ------------------------------------------ |
+| Android | `io.rrmobile.android:recorder` | `io.rrmobile.android:uploader` | The Android SDK's markers, in its recorder |
+| iOS     | `RRMobileRecorder`             | `RRMobileUploader`             | The guest entry of `RRMobileRecorder`      |
+| Web     | rrweb                          |                                | The converter, `@rrmobile/converter`       |
+| Desktop | Nothing                        | Nothing                        | Nothing                                    |
+
+The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.uploader` and `io.rrmobile.kmp.compose`.
+
+1. The artifacts are Kotlin Multiplatform libraries, published to Maven Central. They share one version, and a release is tagged `kmp-v<version>`. Nothing is published yet.
+2. An app with Compose screens adds `compose`, and `uploader` when it uses the uploader. An app that shares only logic adds `recorder`, and `uploader` when it uses it, and gets no Compose.
+3. On Android each artifact depends on the Android artifact of the table, at the version the release pins. An app adds no Android artifact itself.
+4. On iOS the Kotlin library does not hold the iOS SDK. The app adds the rrmobile Swift package in Xcode, at the version the release names, and links it. The library is compiled against the Objective-C face of the iOS SDK ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios)) and finds it when the app runs.
+5. An app whose build uses Kotlin's own import of Swift packages MAY add the iOS SDK that way instead. It is experimental in Kotlin, and documented as a second way.
+6. On the web `recorder` depends on rrweb's npm package and `compose` on the converter's. Each is named as a range of versions, the lowest one the release was tested with, and not as one exact version: the app's own lock file, which Kotlin's Gradle plugin writes, holds the exact versions. On a page that started rrweb itself, the SDK uses that rrweb and not a second copy ([feature spec 015](/feature-specs/015-compose-multiplatform-on-the-web)).
+7. The web target is the one place where an SDK imports the converter. The converter imports no SDK.
+8. While the SDK is built in this repo, it uses the native SDKs and the converter from their sources: Gradle includes `sdks/android` as a build, the example app's Xcode project adds the Swift package from the repo's root, and the web build takes the converter from `sdks/converter`. The example app uses the SDK by local path.
+9. How the reader in `compose` learns of a recording that `recorder` started is settled with the prototype: a composable around the app's content does it, where one is needed anyway ([How a screen is read](#how-a-screen-is-read), rule 5). Nothing registers itself when the app starts.
 
 ## To be decided
 
-- How the reader reads Compose with no reflection, and what it cannot read ([open question 11](/open-questions#kotlin-multiplatform)). The prototype answers it.
-- Which artifact gives an app with a native UI the calls without Compose ([open question 12](/open-questions#kotlin-multiplatform)).
-- Whether an app puts a composable of the SDK's around its content, and whether a Compose screen on iOS then joins by itself, with no `attach` ([open question 13](/open-questions#kotlin-multiplatform)).
-- A mouse that moves with no button down ([open question 14](/open-questions#kotlin-multiplatform)).
-- More than one window on the desktop ([open question 15](/open-questions#kotlin-multiplatform)).
-- The minimum Kotlin and Compose Multiplatform, and whether the SDK is also built for Kotlin/JS and for the iOS simulator of an Intel Mac ([open question 16](/open-questions#kotlin-multiplatform)).
-- What one reading costs on the web, which has one thread, and what handing a reading's changes to the iOS SDK costs on a device. The first build measures both.
+- How the reader reads Compose with no reflection, what it cannot read, and whether it needs a composable around the app's content ([open question 11](/open-questions#kotlin-multiplatform)). The prototype answers it.
+- The minimum Kotlin and Compose Multiplatform, and whether the SDK is also built for Kotlin/JS and for the iOS simulator of an Intel Mac ([open question 12](/open-questions#kotlin-multiplatform)).
+- How the converted events enter rrweb's stream on the web ([open question 13](/open-questions#kotlin-multiplatform)).
+- Which of the options are handed to rrweb for the page when Kotlin starts it, name by name.
+- Whether a dependency on rrweb that the page provides, a peer dependency, can be declared for the web target, or whether a range is all Kotlin's Gradle plugin offers there.
+- What one reading and its conversion cost on the web, which has one thread, and what handing a reading's changes to the iOS SDK costs on a device. The first build measures both.
 - Whether a Kotlin `eventProcessor` is called on iOS, where the events are made in Swift.
 - A helper that names screens from Navigation Compose, as the React Native SDK names them from React Navigation.
 - A module that reads an image's address from Coil by itself.
-- A page inside an `<iframe>` on the web. A page of the app's own origin could be recorded with rrweb, as a web view's is.
 - How the iOS SDK tells that a view is Compose's, to label a screen that has not joined.
+- A second window on the desktop that is no dialog of the first.
