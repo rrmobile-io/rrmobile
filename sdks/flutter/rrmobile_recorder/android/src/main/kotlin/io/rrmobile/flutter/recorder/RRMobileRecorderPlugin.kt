@@ -18,9 +18,11 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.StandardMethodCodec
 import io.rrmobile.android.Annotation
 import io.rrmobile.android.RRMobile
+import io.rrmobile.android.WebViewOptions
 import io.rrmobile.android.guest.Guest
 import io.rrmobile.android.guest.GuestHost
 import io.rrmobile.android.guest.GuestListener
+import io.rrmobile.android.guest.GuestNativeView
 import io.rrmobile.android.guest.RRMobileGuestApi
 
 /**
@@ -153,7 +155,65 @@ class RRMobileRecorderPlugin : FlutterPlugin, ActivityAware, MethodChannel.Metho
                 if (!hasView) main.post { look() }
             }
             CHANGE -> guest.change(list.getOrNull(1) as? Map<String, Any?> ?: return)
+            NATIVES -> {
+                val named = list.getOrNull(1) as? List<*> ?: return
+                main.post { natives(guest, named, NATIVE_TRIES) }
+            }
         }
+    }
+
+    /** The list of native views Dart named last, so an older list that still waits for a view is dropped. */
+    private var named: List<*>? = null
+
+    /**
+     * Main thread. Tells the host which native views are inside the Flutter screen: each by the
+     * view Flutter made for the ID Dart names (rules 32 and 36). A view Flutter has not made yet
+     * is looked for again.
+     */
+    private fun natives(guest: Guest, named: List<*>, tries: Int) {
+        if (tries == NATIVE_TRIES) this.named = named else if (this.named !== named) return
+        if (this.guest !== guest) return
+        val engine = engine ?: return
+        val views = ArrayList<GuestNativeView>(named.size)
+        var missing = false
+        for (item in named) {
+            val map = item as? Map<*, *> ?: continue
+            val id = (map["id"] as? Number)?.toLong() ?: continue
+            val viewId = (map["view"] as? Number)?.toInt() ?: continue
+            val view = platformView(engine, viewId)
+            if (view == null) {
+                missing = true
+                continue
+            }
+            views.add(GuestNativeView(id, view, map["mask"] as? Boolean, map["ignore"] == true, webOptions(map["web"])))
+        }
+        guest.setNativeViews(views)
+        if (missing && tries > 0) main.postDelayed({ natives(guest, named, tries - 1) }, LOOK_AGAIN_MS)
+    }
+
+    /** The native view Flutter shows for [id], in whichever way Flutter composes it. */
+    private fun platformView(engine: FlutterEngine, id: Int): View? {
+        try {
+            engine.platformViewsController.getPlatformViewById(id)?.let { return it }
+        } catch (_: Throwable) {
+        }
+        return try {
+            engine.platformViewsController2.getPlatformViewById(id)
+        } catch (_: Throwable) {
+            // An engine with one way of composing only.
+            null
+        }
+    }
+
+    private fun webOptions(value: Any?): WebViewOptions? {
+        val map = value as? Map<*, *> ?: return null
+        val origins = (map["allowedOrigins"] as? List<*>)?.filterIsInstance<String>() ?: return null
+        return WebViewOptions(
+            allowedOrigins = origins.toSet(),
+            scriptUrl = map["scriptUrl"] as? String,
+            scriptIntegrity = map["scriptIntegrity"] as? String,
+            keepDataUrls = map["keepDataUrls"] == true,
+        )
     }
 
     @Volatile
@@ -202,6 +262,8 @@ class RRMobileRecorderPlugin : FlutterPlugin, ActivityAware, MethodChannel.Metho
     private companion object {
         const val TREE = 0
         const val CHANGE = 1
+        const val NATIVES = 2
+        const val NATIVE_TRIES = 20
         const val LOOK_AGAIN_MS = 100L
     }
 }

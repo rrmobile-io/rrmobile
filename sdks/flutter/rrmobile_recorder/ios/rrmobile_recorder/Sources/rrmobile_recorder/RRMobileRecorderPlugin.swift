@@ -9,6 +9,9 @@ import UIKit
 public final class RRMobileRecorderPlugin: NSObject, FlutterPlugin, @unchecked Sendable {
     private static let tree = 0
     private static let change = 1
+    private static let natives = 2
+    /// How often a native view that Flutter has not put on the screen yet is looked for again.
+    private static let nativeTries = 20
     private static let lookAgain: TimeInterval = 0.1
     /// How often in a row the view is looked for. An engine with no view shows nothing to record.
     private static let lookLimit = 50
@@ -32,6 +35,17 @@ public final class RRMobileRecorderPlugin: NSObject, FlutterPlugin, @unchecked S
     // Main thread only.
     private var looking = false
     private var looks = 0
+    /// The native views Dart named last, and which list that is.
+    private var named: [[String: Any]] = []
+    private var namedCount = 0
+    /// The native view of each platform view that was found, by Flutter's ID for it.
+    private var found: [Int: Found] = [:]
+    /// What the host was told last, so that it is told again only when something changed.
+    private var told = ""
+
+    private struct Found {
+        weak var view: UIView?
+    }
 
     public static func register(with registrar: FlutterPluginRegistrar) {
         let messenger = registrar.messenger()
@@ -149,9 +163,95 @@ public final class RRMobileRecorderPlugin: NSObject, FlutterPlugin, @unchecked S
             guard list.count > 1 else { return }
             let data = Values.json(list[1])
             if case .object = data { guest.change(data) }
+        case RRMobileRecorderPlugin.natives:
+            let list = (list.count > 1 ? list[1] as? [Any] : nil)?.compactMap { $0 as? [String: Any] } ?? []
+            DispatchQueue.main.async {
+                self.named = list
+                self.namedCount += 1
+                self.tellNatives(self.namedCount, tries: RRMobileRecorderPlugin.nativeTries)
+            }
         default:
             break
         }
+    }
+
+    // MARK: Native views inside the Flutter screen
+
+    /// Main thread. Tells the host which native views are inside the Flutter screen (rules 32 and
+    /// 41). A native view Flutter has not put on the screen yet is looked for again.
+    private func tellNatives(_ count: Int, tries: Int) {
+        guard count == namedCount, let guest else { return }
+        guard let flutterView = registrar?.viewController.flatMap({ $0.isViewLoaded ? $0.view : nil }) else { return }
+        var views: [GuestNativeView] = []
+        var used: [ObjectIdentifier] = []
+        var signature = ""
+        var missing = false
+        for item in named {
+            guard let id = (item["id"] as? NSNumber)?.intValue, let viewId = (item["view"] as? NSNumber)?.intValue else { continue }
+            var view = found[viewId]?.view
+            if let kept = view, !kept.isDescendant(of: flutterView) { view = nil }
+            if view == nil {
+                view = RRMobileRecorderPlugin.nativeView(viewId, box: RRMobileRecorderPlugin.box(item["box"]), in: flutterView, not: used)
+                found[viewId] = view.map { Found(view: $0) }
+            }
+            guard let view else {
+                missing = true
+                continue
+            }
+            used.append(ObjectIdentifier(view))
+            let mask = (item["mask"] as? NSNumber)?.boolValue
+            let ignore = (item["ignore"] as? NSNumber)?.boolValue ?? false
+            let web = RRMobileRecorderPlugin.webOptions(item["web"])
+            views.append(GuestNativeView(id: id, view: view, mask: mask, ignore: ignore, web: web))
+            signature += "\(id) \(ObjectIdentifier(view).hashValue) \(String(describing: mask)) \(ignore) \(String(describing: web));"
+        }
+        // Dart names the views again whenever one moved. The host hears of it only when which views they are changed.
+        if signature != told {
+            told = signature
+            guest.setNativeViews(views)
+        }
+        if missing, tries > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + RRMobileRecorderPlugin.lookAgain) { [weak self] in
+                self?.tellNatives(count, tries: tries - 1)
+            }
+        }
+    }
+
+    /// The native view Flutter shows for the platform view `id`. Flutter puts each inside two views
+    /// of its own in the Flutter view, and names it by its ID. A view whose name the app changed
+    /// is found by its box in the Flutter view (rule 32).
+    private static func nativeView(_ id: Int, box: CGRect?, in flutterView: UIView, not used: [ObjectIdentifier]) -> UIView? {
+        var embedded: [UIView] = []
+        for clip in flutterView.subviews {
+            for interceptor in clip.subviews {
+                embedded.append(contentsOf: interceptor.subviews)
+            }
+        }
+        let name = "platform_view[\(id)]"
+        if let view = embedded.first(where: { $0.accessibilityIdentifier == name }) { return view }
+        guard let box else { return nil }
+        return embedded.first { view in
+            // A view that still has Flutter's name is another platform view.
+            guard !used.contains(ObjectIdentifier(view)), view.accessibilityIdentifier?.hasPrefix("platform_view[") != true else { return false }
+            let frame = view.convert(view.bounds, to: flutterView)
+            return abs(frame.minX - box.minX) <= 1 && abs(frame.minY - box.minY) <= 1
+                && abs(frame.width - box.width) <= 1 && abs(frame.height - box.height) <= 1
+        }
+    }
+
+    private static func box(_ value: Any?) -> CGRect? {
+        guard let numbers = value as? [NSNumber], numbers.count == 4 else { return nil }
+        return CGRect(x: numbers[0].doubleValue, y: numbers[1].doubleValue, width: numbers[2].doubleValue, height: numbers[3].doubleValue)
+    }
+
+    private static func webOptions(_ value: Any?) -> WebViewOptions? {
+        guard let map = value as? [String: Any], let origins = map["allowedOrigins"] as? [String] else { return nil }
+        return WebViewOptions(
+            allowedOrigins: origins,
+            scriptUrl: map["scriptUrl"] as? String,
+            scriptIntegrity: map["scriptIntegrity"] as? String,
+            keepDataUrls: (map["keepDataUrls"] as? NSNumber)?.boolValue ?? false
+        )
     }
 
     /// Finds the native view that shows this engine and tells the host (rule 20). Main thread.
@@ -183,6 +283,10 @@ public final class RRMobileRecorderPlugin: NSObject, FlutterPlugin, @unchecked S
         joined = nil
         hasView = false
         lock.unlock()
+        named = []
+        namedCount += 1
+        found = [:]
+        told = ""
         leaving?.leave()
     }
 

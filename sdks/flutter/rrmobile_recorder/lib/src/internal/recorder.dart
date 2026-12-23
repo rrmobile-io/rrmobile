@@ -113,6 +113,7 @@ class Recorder {
     required int idBase,
     required void Function(Node root, String toolkit) tree,
     required void Function(Map<String, Object?> data) change,
+    required void Function(List<NativeView> views) natives,
     required void Function(String plugin, Object? payload) plugin,
     required void Function() failed,
     required void Function(Object error) report,
@@ -132,7 +133,7 @@ class Recorder {
         options,
         (RREvent event, bool isCheckout) {},
         report,
-        guest: _Guest(tree, change, plugin, failed),
+        guest: _Guest(tree, change, natives, plugin, failed),
         idBase: idBase,
       );
       _session = session;
@@ -227,10 +228,13 @@ class Recorder {
 
 /// What a guest's session hands to its host.
 class _Guest implements GuestSink {
-  _Guest(this._tree, this._change, this.plugin, this.failed);
+  _Guest(this._tree, this._change, this.natives, this.plugin, this.failed);
 
   final void Function(Node root, String toolkit) _tree;
   final void Function(Map<String, Object?> data) _change;
+
+  /// The native views of a reading, after what the reading changed was handed over.
+  final void Function(List<NativeView> views) natives;
   final void Function(String plugin, Object? payload) plugin;
   final void Function() failed;
 
@@ -289,6 +293,7 @@ class _Session with WidgetsBindingObserver {
       rules: PrivacyRules(_options, _report),
       ids: _ids,
       icons: _icons,
+      host: guest != null,
     );
   }
 
@@ -533,6 +538,8 @@ class _Session with WidgetsBindingObserver {
         } else {
           _pipeline.update(reading.root, now);
         }
+        // After the wireframes they stand in: the host reads the native views (rule 33).
+        _guest.natives(reading.natives);
         _reading = false;
         return;
       }

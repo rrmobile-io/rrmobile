@@ -63,11 +63,11 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 ### Native views in a Flutter screen
 
 31. A render object that shows a native view, one that Flutter gives a platform view or a texture of a platform view, is a `view` at its box in the guest's subtree, and is not painted by the Flutter reading.
-32. The guest tells the host which native view that wireframe stands for: by the platform view's ID on Android, and by its box in the window on iOS.
-33. The host reads that native view by its own rules, in its own readings, and emits its wireframes as children of the guest's `view`.
+32. The guest tells the host which native view that wireframe stands for, and tells it again whenever the native views on the screen, or the markers around one, change. On Android the native view is the one Flutter holds for the platform view's ID. On iOS no API gives it: it is the view Flutter embeds under the name `platform_view[ID]`, and one whose name the app changed is found by its box in the Flutter view.
+33. The host reads that native view by its own rules, in its own readings, and emits its wireframes as children of the guest's `view`, placed at the start of it. They are there for as long as the guest's subtree holds that `view`: taken out with it, and added again when the guest adds it again. What changes inside the native view is a UI change, a scroll or an input of the host's, with the host's IDs. A full snapshot holds the native view as the host read it last.
 34. A Flutter widget painted over a native view is recorded over it, by its place in the painting order.
 35. `RRBlock` around a native view makes it a placeholder labelled `blocked`, and the host is not told of it. `RRMask` and `RRUnmask` around it are handed over as the mask the host's reading of it starts with. `RRIgnore` around it holds for every input inside it.
-36. On Android a platform view can be shown in three ways: in a texture, in a virtual display or in the view tree. The native view is the same in all three, and is read the same.
+36. On Android a platform view can be shown in three ways: in a texture, in a virtual display or in the view tree. The native view is the same in all three, and is read the same. The window Flutter makes for a virtual display is not on the screen and is not recorded as a window.
 
 ### Native screens
 
@@ -79,8 +79,8 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 
 40. `RRWebView` marks the platform view inside it as a web view to record, with the [options](/api/web-views#options) of `recordWebView`.
 41. The wireframe at the platform view's box is a `web`, made by the guest, with an ID of the guest's. The guest tells the host which native view it stands for, as in rule 32.
-42. The host finds the first `WebView` or `WKWebView` inside that native view and records its pages by [feature spec 004](/feature-specs/004-web-views), emitting each of the page's events as a [`rrmobile/web@1`](/format/events#plugin) event with the `web` wireframe's ID. When none is found within two seconds, that is reported to `errorHandler`.
-43. A web view inside `RRBlock` is not recorded. When `RRWebView` leaves the tree, or its options change, the recording of its pages stops, or starts again with the new options.
+42. The host finds the first `WebView` or `WKWebView` inside that native view and records its pages by [feature spec 004](/feature-specs/004-web-views), emitting each of the page's events as a [`rrmobile/web@1`](/format/events#plugin) event with the `web` wireframe's ID. Nothing else inside the native view is read. When none is found within two seconds, that is reported to `errorHandler`. The host is told of the web view after Flutter made it: a page it had already loaded by then is recorded from the next page the web view loads ([feature spec 004](/feature-specs/004-web-views), rule 6).
+43. A web view inside `RRBlock` is not recorded, and neither is one in a Flutter view that the host's own mask or ignore hides (rule 20). When `RRWebView` leaves the tree, or its options change, the recording of its pages stops, or starts again with the new options.
 44. A web view with no `RRWebView` around it is a placeholder labelled `web`.
 
 ### A recording made in Dart
@@ -116,7 +116,10 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 - What a guest hands over after it left, or after the recording stopped, is dropped.
 - The host's word that a recording started can reach Dart before its answer to the guest's joining does. The guest joins that recording when the answer has come.
 - A recording that Swift starts while the app is launching, before it is in front, begins when the app comes to the front ([iOS](/platforms/ios#lifecycle-and-keyboard)). The Flutter view has no guest then: the recording's first full snapshot holds the placeholder of rule 10, and the screen's wireframes are in the next one, after `attach`.
-- A native view that the host cannot find, such as one whose box on iOS matches no view, stays an empty `view`.
+- A native view that the host cannot find, such as one Flutter has not put on the screen two seconds after the guest named it, stays an empty `view`.
+- `RRMask` and `RRUnmask` around `RRWebView` do not reach the page, as a mask marker around a recorded web view does not in a native app: the page masks by its own markers and the recording's options ([Privacy in a page](/api/web-views#privacy-in-a-page)). Whether a marker should reach it is an [open question](/open-questions).
+- A touch on a native view inside a Flutter screen is the guest's, as every touch on the Flutter view is (rule 23): its target is the guest's `view` or `web`, and not a wireframe inside the native view.
+- A native view that shows something adds the host's toolkit to `toolkit` (rule 49) from the next meta event on: the meta event of a snapshot that was written before the host read the native view names the guest's toolkit alone.
 - A native view inside a Flutter screen that is itself a Flutter view is a placeholder labelled `flutter` unless its own engine's guest has joined.
 - A Flutter engine with no view, as one that runs a background task has, has nothing to read and joins nothing.
 - A change in a Flutter view and a change in a native view that happen in the same frame can reach the recording one reading apart.

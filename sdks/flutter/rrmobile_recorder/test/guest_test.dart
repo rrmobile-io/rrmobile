@@ -447,6 +447,207 @@ void main() {
     own();
   });
 
+  // Native views inside the Flutter screen (rules 31 to 35 and 40 to 44).
+
+  /// Flutter's own channel for platform views, answered as an engine would.
+  void platformViews(WidgetTester tester) {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform_views,
+      (MethodCall call) async => switch (call.method) {
+        'create' => 1,
+        'resize' => <String, Object?>{
+          'width': (call.arguments as Map<Object?, Object?>)['width'],
+          'height': (call.arguments as Map<Object?, Object?>)['height'],
+        },
+        _ => null,
+      },
+    );
+    addTearDown(() {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform_views,
+        null,
+      );
+    });
+  }
+
+  List<List<Object?>> natives() => <List<Object?>>[
+    for (final List<Object?> message in handed)
+      if (message[0] == 2) message[1]! as List<Object?>,
+  ];
+
+  Widget nativeApp(Widget native, {String over = 'Over it'}) => MaterialApp(
+    home: Scaffold(
+      body: Column(
+        children: <Widget>[
+          const Text('Above'),
+          SizedBox(
+            width: 200,
+            height: 100,
+            child: Stack(children: <Widget>[native, Text(over)]),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  const Widget label = AndroidView(viewType: 'label', key: Key('native'));
+
+  testWidgets('a native view is a view the host fills, and the host is told', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    platformViews(tester);
+    recording = hostOptions();
+    await tester.pumpWidget(nativeApp(label));
+    await tester.pump();
+    RRMobile.attach(options: AttachOptions(errorHandler: errors.add));
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(errors, isEmpty);
+    // The host is told once, after the subtree that holds the wireframe.
+    expect(natives(), hasLength(1));
+    expect(handed.last[0], 2);
+    final Map<Object?, Object?> named =
+        natives().single.single! as Map<Object?, Object?>;
+    final List<Map<Object?, Object?>> all = wireframes(trees().single[1]);
+    final Map<Object?, Object?> view = all.firstWhere(
+      (Map<Object?, Object?> w) => w['id'] == named['id'],
+    );
+    // Not a placeholder: a view of its box with nothing inside, and an ID of the guest's.
+    expect(view['type'], 'view');
+    expect(view['width'], 200);
+    expect(view['height'], 100);
+    expect(view.containsKey('children'), isFalse);
+    expect(view['id']! as int, greaterThan(base));
+    // The Flutter widget over it is recorded after it, so over it (rule 34).
+    final int at = all.indexOf(view);
+    expect(
+      all.indexWhere((Map<Object?, Object?> w) => w['text'] == 'Over it'),
+      greaterThan(at),
+    );
+    expect(named['view'], isA<int>());
+    expect(named['mask'], isNull);
+    expect(named['ignore'], isFalse);
+    expect(named.containsKey('web'), isFalse);
+    // Nothing changed: nothing more is said.
+    await tester.pumpWidget(nativeApp(label, over: 'Still over it'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(natives(), hasLength(1));
+    // The native view leaves: the host is told there is none.
+    await tester.pumpWidget(nativeApp(const SizedBox()));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(natives(), hasLength(2));
+    expect(natives().last, isEmpty);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets(
+    'the markers around a native view are handed over, and a block is not',
+    (WidgetTester tester) async {
+      clock(tester);
+      platformViews(tester);
+      recording = hostOptions();
+      await tester.pumpWidget(
+        nativeApp(const RRMask(child: RRIgnore(child: label))),
+      );
+      await tester.pump();
+      RRMobile.attach(options: AttachOptions(errorHandler: errors.add));
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.pump(const Duration(milliseconds: 200));
+      Map<Object?, Object?> named =
+          natives().last.single! as Map<Object?, Object?>;
+      expect(named['mask'], isTrue);
+      expect(named['ignore'], isTrue);
+      await tester.pumpWidget(nativeApp(const RRUnmask(child: label)));
+      await tester.pump(const Duration(milliseconds: 200));
+      named = natives().last.single! as Map<Object?, Object?>;
+      expect(named['mask'], isFalse);
+      expect(named['ignore'], isFalse);
+      // Blocked: a placeholder, and the host never hears of the native view (rule 35).
+      await tester.pumpWidget(nativeApp(const RRBlock(child: label)));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(natives().last, isEmpty);
+      await tell(tester, 'treeWanted');
+      await tester.pump(const Duration(milliseconds: 200));
+      final List<Map<Object?, Object?>> all = wireframes(trees().last[1]);
+      expect(
+        all.where((Map<Object?, Object?> w) => w['label'] == 'blocked'),
+        hasLength(1),
+      );
+      expect(errors, isEmpty);
+      debugDefaultTargetPlatformOverride = null;
+    },
+  );
+
+  testWidgets('RRWebView makes the native view a web, with its options', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    platformViews(tester);
+    recording = hostOptions();
+    Widget web(List<String> origins) => RRWebView(
+      options: WebViewOptions(allowedOrigins: origins, keepDataUrls: true),
+      child: label,
+    );
+    await tester.pumpWidget(
+      nativeApp(web(<String>['https://help.example.com'])),
+    );
+    await tester.pump();
+    RRMobile.attach(options: AttachOptions(errorHandler: errors.add));
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pump(const Duration(milliseconds: 200));
+    final Map<Object?, Object?> view = wireframes(
+      trees().single[1],
+    ).firstWhere((Map<Object?, Object?> w) => w['type'] == 'web');
+    expect(view.containsKey('children'), isFalse);
+    Map<Object?, Object?> named =
+        natives().single.single! as Map<Object?, Object?>;
+    expect(named['id'], view['id']);
+    expect(named['web'], <String, Object?>{
+      'allowedOrigins': <String>['https://help.example.com'],
+      'scriptUrl': null,
+      'scriptIntegrity': null,
+      'keepDataUrls': true,
+    });
+    // Other options: the host is told, so it starts again with them (rule 43).
+    await tester.pumpWidget(
+      nativeApp(web(<String>['https://shop.example.com'])),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    named = natives().last.single! as Map<Object?, Object?>;
+    expect((named['web']! as Map<Object?, Object?>)['allowedOrigins'], <String>[
+      'https://shop.example.com',
+    ]);
+    // No marker: a native view like any other, which the host reads by its own rules (rule 44).
+    await tester.pumpWidget(nativeApp(label));
+    await tester.pump(const Duration(milliseconds: 200));
+    named = natives().last.single! as Map<Object?, Object?>;
+    expect(named.containsKey('web'), isFalse);
+    expect(errors, isEmpty);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a recording made in Dart keeps a native view a placeholder', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    platformViews(tester);
+    final List<RREvent> events = <RREvent>[];
+    await tester.pumpWidget(nativeApp(label));
+    await tester.pump();
+    final StopHandle stop = RRMobile.record(
+      emit: (RREvent event, bool isCheckout) => events.add(event),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    addTearDown(stop.call);
+    final RREvent snapshot = events.firstWhere((RREvent e) => e.type == 2);
+    final String json = '${snapshot.data}';
+    expect(json, contains('label: native'));
+    expect(natives(), isEmpty);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   testWidgets('a missing native recorder is reported', (
     WidgetTester tester,
   ) async {

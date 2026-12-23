@@ -47,7 +47,7 @@ RRWebView(
 )
 ```
 
-Build `RRWebView` before the web view loads its first page, or that page is not recorded.
+The native SDK learns of the web view a moment after `RRWebView` first appears on the screen. A page that starts to load after that is recorded from its start. A page that was already loaded by then is not recorded: the next page the web view loads is.
 
 ## What a replay shows
 
@@ -59,7 +59,7 @@ Build `RRWebView` before the web view loads its first page, or that page is not 
 
 ## Privacy
 
-The markers work as on every platform, and Flutter's texts are masked before they leave Dart. `RRBlock` around a native view or a web view blocks it. `RRMask` and `RRUnmask` around a native view hold for the texts inside it. Inside native code the markers of the native SDKs work as in a native app. A native mask or ignore marker around a Flutter view does not reach Flutter's texts: such a Flutter view is recorded as an empty placeholder, so put the markers on the widgets in Dart.
+The markers work as on every platform, and Flutter's texts are masked before they leave Dart. `RRBlock` around a native view or a web view blocks it. `RRMask` and `RRUnmask` around a native view hold for the texts inside it, and `RRIgnore` around it for the inputs inside it. Around a web view they do not reach the page: a page is masked by its own markers and by the recording's options, as in a native app. Inside native code the markers of the native SDKs work as in a native app. A native mask or ignore marker around a Flutter view does not reach Flutter's texts: such a Flutter view is recorded as an empty placeholder, so put the markers on the widgets in Dart.
 
 The functions `maskTextFn`, `maskInputFn` and `transformImageUrlFn` given in Dart are called for Flutter's own content. They are not called for native content.
 

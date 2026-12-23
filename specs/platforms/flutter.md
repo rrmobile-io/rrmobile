@@ -334,7 +334,7 @@ RRWebView(
 
 1. `RRWebView` is a widget around the widget that shows a web view, of any library. It takes the [options](/api/web-views#options) of `recordWebView` as a `WebViewOptions`.
 2. On Android and iOS, in a recording of the native SDK's, the native SDK finds the web view inside the widget and records its pages. The SDK needs no library of web views and depends on none.
-3. A page that the web view loaded before `RRWebView` was built is recorded from its next load. An app that wants the first page recorded builds `RRWebView` before it asks the web view to load.
+3. The native SDK is told of the web view a moment after `RRWebView` is first on the screen, once Flutter has made the native view. A page that starts to load after that is recorded from its start. A page the web view had already loaded by then is recorded from its next load ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 42).
 4. The Flutter SDK has no `recordWebView` function: Flutter has no one type for a web view to hand it.
 5. A web view with no `RRWebView` around it is a placeholder labelled `web`. So is every web view on macOS, Windows, Linux and the web, and in a recording made in Dart.
 
@@ -344,7 +344,7 @@ RRWebView(
 
 1. On Android and iOS, in a recording of the native SDK's, a native view inside a Flutter screen, a platform view, is recorded in its place by the Android or iOS SDK, by that SDK's own rules. It needs nothing from the app.
 2. A native screen in front of the Flutter one, such as an activity or a view controller that a plugin opens, is recorded by the native SDK as in a native app, and its touches with it.
-3. The markers of the native SDKs hold inside native content. The Flutter markers around a platform view hold for it as a whole: a blocked one is a placeholder, and a masked one is masked.
+3. The markers of the native SDKs hold inside native content. The Flutter markers around a platform view hold for it as a whole: a blocked one is a placeholder, a masked one is masked, and the inputs inside an ignored one are ignored.
 4. A Flutter view inside a native app is recorded the same way: the native app starts the recording, and the Flutter screen joins it with `attach`.
 5. On macOS, Windows, Linux and the web, and in a recording made in Dart, a native view is a placeholder labelled `native`.
 

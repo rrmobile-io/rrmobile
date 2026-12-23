@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../event.dart';
 import '../options.dart';
 import 'recorder.dart';
+import 'screen_reader.dart' show NativeView;
 import 'wireframe.dart';
 
 /// The Flutter recorder as the guest of a native recorder (feature spec 012).
@@ -34,6 +35,7 @@ class Guest {
 
   static const int _tree = 0;
   static const int _change = 1;
+  static const int _natives = 2;
 
   /// True on a platform whose native recorder takes a guest: Android and iOS. Elsewhere there
   /// is no native recorder (rule 51).
@@ -45,6 +47,10 @@ class Guest {
   bool _joined = false;
   int _generation = 0;
   int? _idBase;
+
+  /// The native views as the host was last told. The host keeps them from one recording to the
+  /// next, as it keeps the guest, so it is told again only when they changed.
+  String _handedNatives = '[]';
 
   /// What the host said about its recording before its answer to `join` reached Dart.
   _Early? _early;
@@ -92,6 +98,7 @@ class Guest {
     }
     _joined = true;
     _early = null;
+    _handedNatives = '[]';
     final int generation = ++_generation;
     if (!_listening) {
       _listening = true;
@@ -141,6 +148,7 @@ class Guest {
     _generation++;
     _idBase = null;
     _early = null;
+    _handedNatives = '[]';
     _end();
     _call('leave');
   }
@@ -198,6 +206,7 @@ class Guest {
         ]);
       },
       change: (Map<String, Object?> data) => _send(<Object?>[_change, data]),
+      natives: _handNatives,
       plugin: (String name, Object? payload) =>
           _call('plugin', <Object?>[name, payload]),
       failed: leave,
@@ -212,6 +221,21 @@ class Guest {
       // Before the subtree, so the recording's first full snapshot has the screen's name.
       Recorder.instance.announceScreenName();
     }
+  }
+
+  /// Tells the host which native views the Flutter screen holds, when that changed (rule 32).
+  /// The host finds a view by Flutter's ID for it on Android, and by its box too on iOS.
+  void _handNatives(List<NativeView> views) {
+    final bool withBox = defaultTargetPlatform == TargetPlatform.iOS;
+    final List<Object?> list = <Object?>[
+      for (final NativeView view in views) view.toMap(withBox: withBox),
+    ];
+    final String key = '$list';
+    if (key == _handedNatives) {
+      return;
+    }
+    _handedNatives = key;
+    _send(<Object?>[_natives, list]);
   }
 
   void _end() {
@@ -366,6 +390,7 @@ class Guest {
     _generation++;
     _idBase = null;
     _early = null;
+    _handedNatives = '[]';
     _own = null;
     _attach = null;
     if (_listening) {

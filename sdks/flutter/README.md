@@ -71,7 +71,7 @@ The example app, [`apps/flutter`](../../apps/flutter/README.md), uses both packa
 
 ## How the recorder is laid out
 
-The Kotlin side of each package is in its `android/` folder: `rrmobile_recorder/android` joins the Android recorder as a guest and passes on what Dart hands over, and `rrmobile_uploader/android` starts and stops the Android uploader. An app in this repo builds the Android SDK from `sdks/android` with them, through `includeBuild` in its `android/settings.gradle.kts`.
+The Kotlin side of each package is in its `android/` folder: `rrmobile_recorder/android` joins the Android recorder as a guest, passes on what Dart hands over and tells the recorder which native view each platform view is, and `rrmobile_uploader/android` starts and stops the Android uploader. An app in this repo builds the Android SDK from `sdks/android` with them, through `includeBuild` in its `android/settings.gradle.kts`.
 
 The Swift side of each package is in its `ios/` folder, and does the same with the iOS SDK. It is a Swift package, with no podspec: an app needs Flutter's Swift Package Manager support, and iOS 17 or later, as the iOS SDK does. Each `Package.swift` takes the iOS SDK from this repo's root when the package is used from inside this repo, and from its published release otherwise.
 
@@ -91,7 +91,8 @@ The Swift side of each package is in its `ios/` folder, and does the same with t
 ## Not done yet
 
 - The published Android and iOS SDKs, 0.2.0, do not hold the entry for a guest yet. Until their next release the packages build only inside this repo, against the SDKs' source.
-- On Android and iOS, a native view inside a Flutter screen and a web view are still placeholders, labelled `native`, `web` or `video`: the rules for them in feature spec 012 are not built. A native screen in front of Flutter is recorded.
+- A web view inside `RRWebView` is recorded from the first page it loads after the native SDK was told of it, which is a moment after the widget first appears. A page that was already loaded by then is not recorded.
+- A video, and any other texture that is not a native view, is a placeholder labelled `video`.
 - A mask or an ignore marker of the native SDK around a Flutter view does not reach Flutter's texts. Until it does, such a Flutter view is recorded as an empty placeholder; a block holds as it is.
 - On Android and iOS the recording's ID reaches Dart a moment after `RRMobileUploader.start` returns. A new ID after that is seen when the Flutter screen joins the new recording, when the app comes back to the front, or at the next call.
 - A recording that Swift starts while the app launches begins with one full snapshot that holds the placeholder for the Flutter screen: Dart has not attached yet. The screen is in the next one.

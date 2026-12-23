@@ -22,7 +22,16 @@ import 'wireframe.dart';
 
 /// What one reading of the screen found.
 class Reading {
-  Reading(this.root, this.waiting, this.objects);
+  Reading(
+    this.root,
+    this.waiting,
+    this.objects, [
+    this.natives = const <NativeView>[],
+  ]);
+
+  /// The native views the reading found, for a host that reads them (feature spec 012, rule
+  /// 32). Empty in a recording made in Dart.
+  final List<NativeView> natives;
 
   /// The root wireframe, with everything inside it placed.
   final Wireframe root;
@@ -33,6 +42,61 @@ class Reading {
 
   /// How many render objects were painted.
   final int objects;
+}
+
+/// A native view inside the Flutter screen, as the guest names it to its host (feature spec
+/// 012, rules 32, 35 and 41).
+class NativeView {
+  const NativeView({
+    required this.id,
+    required this.viewId,
+    required this.box,
+    required this.mask,
+    required this.ignore,
+    this.web,
+  });
+
+  /// The ID of the wireframe that stands for it, a `view` or a `web`.
+  final int id;
+
+  /// The ID Flutter gave the platform view.
+  final int viewId;
+
+  /// Its box in the Flutter view, in logical pixels.
+  final ui.Rect box;
+
+  /// What the markers around it say about masking: true for `RRMask`, false for `RRUnmask`,
+  /// and null for neither.
+  final bool? mask;
+
+  /// True inside `RRIgnore`.
+  final bool ignore;
+
+  /// The options of the `RRWebView` around it: the host records the pages of the web view in
+  /// it.
+  final WebViewOptions? web;
+
+  /// What crosses to the host. The box is left out where the host finds the view by its ID.
+  Map<String, Object?> toMap({required bool withBox}) => <String, Object?>{
+    'id': id,
+    'view': viewId,
+    if (withBox)
+      'box': <double>[
+        round1(box.left),
+        round1(box.top),
+        round1(box.width),
+        round1(box.height),
+      ],
+    'mask': mask,
+    'ignore': ignore,
+    if (web case final WebViewOptions options)
+      'web': <String, Object?>{
+        'allowedOrigins': options.allowedOrigins,
+        'scriptUrl': options.scriptUrl,
+        'scriptIntegrity': options.scriptIntegrity,
+        'keepDataUrls': options.keepDataUrls,
+      },
+  };
 }
 
 /// What is kept of a progress indicator between readings (feature spec 011, rule 45).
@@ -151,7 +215,15 @@ class ScreenReader {
     required this.rules,
     required this.ids,
     required this.icons,
+    this.host = false,
   });
+
+  /// True in the guest's part of a native recorder's recording: the host reads the native
+  /// views, so each is a `view` or a `web` and not a placeholder (feature spec 012, rule 31).
+  final bool host;
+
+  /// The native views of the reading that is being made.
+  List<NativeView> _natives = <NativeView>[];
 
   final RecordOptions options;
   final PrivacyRules rules;
@@ -208,7 +280,9 @@ class ScreenReader {
     context.close(frame, made);
     place(made, Affine.identity);
     root.children = made;
-    return Reading(root, _waiting, _objects);
+    final List<NativeView> natives = _natives;
+    _natives = <NativeView>[];
+    return Reading(root, _waiting, _objects, natives);
   }
 
   /// Gives each wireframe of [list] its place in the space [inner], from where it is in the
@@ -479,7 +553,7 @@ class _Context extends ClipContext implements PaintingContext {
         : (parent.object is RenderObjectWithChildMixin ? parent.flags : 0);
 
     if (showsNativeView(child) || child is TextureBox) {
-      _native(child, parent, facts, at, size, identifier);
+      _native(child, parent, facts, at, size, identifier, scope, ignore);
       return;
     }
     if (size.isEmpty &&
@@ -659,7 +733,46 @@ class _Context extends ClipContext implements PaintingContext {
     Affine at,
     ui.Size size,
     String? identifier,
+    MaskScope scope,
+    bool ignore,
   ) {
+    final int? viewId = switch (child) {
+      PlatformViewRenderBox() => child.controller.viewId,
+      RenderDarwinPlatformView() => child.viewController.id,
+      _ => null,
+    };
+    if (reader.host && viewId != null && child is RenderBox && child.hasSize) {
+      // The host reads the native view by its own rules, and puts what it finds inside this
+      // wireframe. A web view inside `RRWebView` is a `web`, whose pages the host records
+      // (feature spec 012, rules 31, 33 and 41).
+      final WebViewOptions? web = facts?.web;
+      final Wireframe native =
+          _wire(
+              reader.ids.of(child),
+              web != null ? WireframeType.web : WireframeType.view,
+              at,
+              size,
+            )
+            ..identifier = identifier
+            ..nativeViewId = viewId
+            ..web = web;
+      parent.children.add(native);
+      reader._natives.add(
+        NativeView(
+          id: native.id,
+          viewId: viewId,
+          box: child.localToGlobal(ui.Offset.zero) & child.size,
+          mask: switch (scope) {
+            MaskScope.always => true,
+            MaskScope.never => false,
+            _ => null,
+          },
+          ignore: ignore,
+          web: web,
+        ),
+      );
+      return;
+    }
     final Wireframe native = _wire(
       reader.ids.of(child),
       WireframeType.placeholder,
@@ -671,11 +784,7 @@ class _Context extends ClipContext implements PaintingContext {
     } else {
       native.put('label', facts?.web != null ? 'web' : 'native');
       native.web = facts?.web;
-      if (child is PlatformViewRenderBox) {
-        native.nativeViewId = child.controller.viewId;
-      } else if (child is RenderDarwinPlatformView) {
-        native.nativeViewId = child.viewController.id;
-      }
+      native.nativeViewId = viewId;
     }
     parent.children.add(native);
   }
