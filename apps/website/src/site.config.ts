@@ -1,7 +1,7 @@
 // Everything about the site that changes without a code change: the name, the
 // addresses, the Appetize app, the demo and each platform's status. Changing the
-// Appetize plan, the collector's address or a platform's status is a change to
-// this file only.
+// collector's address or a platform's status is a change to this file only, and
+// changing the Appetize plan is a change to a build setting it reads.
 
 export type PlatformSlug = 'android' | 'ios' | 'flutter' | 'react-native' | 'kmp'
 
@@ -114,9 +114,25 @@ const IOS_SCREEN = { width: 402, height: 874 }
 const WEB_SCREEN = { width: 412, height: 851 }
 const WEB_INSET = { top: 40, bottom: 24 }
 
+/** Where a demo's phone runs: in a small window of its own, or in a frame of the page. */
+export type AppetizeMode = 'window' | 'embed'
+
+/**
+ * The mode a build was told: `embed` when the value says so, and `window` for anything else,
+ * so a build that was told nothing works on every Appetize plan.
+ */
+export function appetizeMode(value: unknown): AppetizeMode {
+  return value === 'embed' ? 'embed' : 'window'
+}
+
 export const appetize = {
-  /** `window` for Appetize's Free plan; `embed` once a plan that allows embedding is bought. */
-  mode: 'window' as 'window' | 'embed',
+  /**
+   * `window` works on every Appetize plan, the Free one included; `embed` needs a plan that allows
+   * embedding. `VITE_APPETIZE_MODE` sets it in a build; the website workflow takes it from the
+   * repository variable `APPETIZE_MODE`. In `embed` a phone that cannot start in the page opens
+   * in the window instead.
+   */
+  mode: appetizeMode(import.meta.env?.VITE_APPETIZE_MODE),
   /**
    * Each platform's example apps, in the order of their tabs. React Native has four: its bare app,
    * apps/react-native, and its Expo app, apps/react-native-expo, each built for Android and for iOS.
