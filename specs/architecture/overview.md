@@ -33,7 +33,7 @@ status: draft
 | Flutter SDK              | `sdks/flutter`           | Records Flutter's own UI itself, and native content through the Android and iOS SDKs.                                                                      |
 | React Native SDK         | `sdks/react-native`      | A thin wrapper over the Android and iOS SDKs.                                                                                                              |
 | Kotlin Multiplatform SDK | `sdks/kmp`               | Drafted and partly built. Records through the Android and iOS SDKs and through rrweb on the web, and reads Compose Multiplatform itself where they cannot. |
-| Converter                | `sdks/converter`         | Wireframe format in, rrweb events out. A TypeScript library, written once.                                                                                 |
+| Converter                | `sdks/convert`           | Wireframe format in, rrweb events out. A TypeScript library, written once.                                                                                 |
 | Uploaders                | inside each SDK's folder | Wrap the recorder and send its events to a backend. A separate artifact from the recorder.                                                                 |
 | Example apps             | `apps`                   | Small apps, one per platform and toolkit, for trying and testing the SDKs.                                                                                 |
 | Player                   | not in this repo         | The rrweb player.                                                                                                                                          |

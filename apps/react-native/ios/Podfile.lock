@@ -2853,7 +2853,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RRMobileReactNativeRecorder (0.1.0):
+  - RRMobileReactNativeRecord (0.1.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2877,7 +2877,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RRMobileReactNativeUploader (0.1.0):
+  - RRMobileReactNativeUpload (0.1.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2900,7 +2900,7 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
-    - RRMobileReactNativeRecorder
+    - RRMobileReactNativeRecord
     - Yoga
   - SocketRocket (0.7.1):
     - ReactNativeDependencies
@@ -3045,8 +3045,8 @@ DEPENDENCIES:
   - RNScreens (from `../node_modules/react-native-screens`)
   - RNSVG (from `../node_modules/react-native-svg`)
   - RNWorklets (from `../node_modules/react-native-worklets`)
-  - "RRMobileReactNativeRecorder (from `../node_modules/@rrmobile/react-native-recorder`)"
-  - "RRMobileReactNativeUploader (from `../node_modules/@rrmobile/react-native-uploader`)"
+  - "RRMobileReactNativeRecord (from `../node_modules/@rrmobile/react-native-record`)"
+  - "RRMobileReactNativeUpload (from `../node_modules/@rrmobile/react-native-upload`)"
   - SocketRocket (from `build/rndeps-facades/SocketRocket`)
   - VisionCamera (from `../node_modules/react-native-vision-camera`)
   - Yoga (from `build/rncore-facades/Yoga`)
@@ -3274,10 +3274,10 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-svg"
   RNWorklets:
     :path: "../node_modules/react-native-worklets"
-  RRMobileReactNativeRecorder:
-    :path: "../node_modules/@rrmobile/react-native-recorder"
-  RRMobileReactNativeUploader:
-    :path: "../node_modules/@rrmobile/react-native-uploader"
+  RRMobileReactNativeRecord:
+    :path: "../node_modules/@rrmobile/react-native-record"
+  RRMobileReactNativeUpload:
+    :path: "../node_modules/@rrmobile/react-native-upload"
   SocketRocket:
     :path: build/rndeps-facades/SocketRocket
   VisionCamera:
@@ -3395,13 +3395,13 @@ SPEC CHECKSUMS:
   RNScreens: e3f237337e7a16bf6bf1ab02323207b8a82d3688
   RNSVG: 8a159b4b930e2b0f466dfc1d52fa5c38963c5eb6
   RNWorklets: 20cace09bd7b430d48afa3265de2b39d0158a281
-  RRMobileReactNativeRecorder: e3d6b1dcc9daeb83bd42ba860f0085c9fdfd31cf
-  RRMobileReactNativeUploader: 04cde3473ebb98a8d0e043e575bfd95c51e80968
+  RRMobileReactNativeRecord: e60d3facb297d9d0ddd162a131e7f6e93870a71f
+  RRMobileReactNativeUpload: a0ec47106b1d9ce3f05cf72ae2d06b33aa337ca9
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   SwiftUIIntrospect: fee9aa07293ee280373a591e1824e8ddc869ba5d
   VisionCamera: 0a5c3c9794422ba44ad82e1c5edcafe7b5f658c0
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
-PODFILE CHECKSUM: fac84643b870d6efaf44f514b270a73d9c01491a
+PODFILE CHECKSUM: 4dc4a803b3f7fa947294a72fa1c4b40b70f2b5ea
 
 COCOAPODS: 1.17.0

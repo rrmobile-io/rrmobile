@@ -110,9 +110,9 @@ xcrun simctl openurl booted rrmobiledemoexpo://catalog/TXT
 
 ## The SDK from this repo
 
-The app uses the React Native SDK's two packages, `@rrmobile/react-native-recorder` and `@rrmobile/react-native-uploader`, by local path (`link:` in `package.json`), and through them the Android and iOS SDKs from their sources:
+The app uses the React Native SDK's two packages, `@rrmobile/react-native-record` and `@rrmobile/react-native-upload`, by local path (`link:` in `package.json`), and through them the Android and iOS SDKs from their sources:
 
-- `app.json` lists the SDK's config plugin, `@rrmobile/react-native-recorder`, which sets the iOS deployment target to 17.
+- `app.json` lists the SDK's config plugin, `@rrmobile/react-native-record`, which sets the iOS deployment target to 17.
 - `plugins/withLocalRRMobileSdk.js`, a config plugin of the app's own, points the native builds at the sources. On Android it includes `sdks/android` as a build in `settings.gradle`, and takes the SDK's Android Gradle plugin and Gradle, read from `sdks/android`, and its compile SDK, Android 37.1. On iOS it sets `RRMOBILE_IOS_SDK_PATH` to the repo's root in the `Podfile`. Run `npx expo prebuild` after changing it.
 - `plugins/withComposeVersion.js`, another config plugin of the app's own, moves react-native-pager-view to Compose 1.13.1. The library draws its pages with Compose, 1.7.8 unless the app says otherwise, and the Android recorder reads Compose from 1.10.
 - `metro.config.js` watches `sdks/react-native` and resolves the packages' imports, such as `react-native`, from the app's own `node_modules`.

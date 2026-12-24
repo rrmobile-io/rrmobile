@@ -8,7 +8,7 @@ order: 2
 
 # Record on Android
 
-The recorder's types come from `io.rrmobile.android`, and the uploader's from `io.rrmobile.android.uploader`. To add them, see [Install on Android](/guide/android/install). The code below leaves the imports out.
+The recorder's types come from `io.rrmobile.android`, and the uploader's from `io.rrmobile.android.upload`. To add them, see [Install on Android](/guide/android/install). The code below leaves the imports out.
 
 ## Start recording
 
@@ -18,9 +18,9 @@ The uploader starts the recorder and sends its events to a backend. Start it onc
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
-        RRMobileUploader.start(
+        RRMobileUpload.start(
             this,
-            UploaderOptions(
+            UploadOptions(
                 serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
                 publicApiKey = "public_key_...",
                 meta = mapOf("appVersion" to BuildConfig.VERSION_NAME),
@@ -42,8 +42,8 @@ The uploader sends over a WebSocket and falls back to HTTP POST. It speaks the p
 While it records:
 
 ```kotlin
-RRMobileUploader.addMeta(mapOf("plan" to "pro"))
-val id = RRMobileUploader.getRecordingId()
+RRMobileUpload.addMeta(mapOf("plan" to "pro"))
+val id = RRMobileUpload.getRecordingId()
 ```
 
 `getRecordingId()` returns the ID the recording is stored under, for example to put in a bug report.
@@ -51,7 +51,7 @@ val id = RRMobileUploader.getRecordingId()
 To stop:
 
 ```kotlin
-RRMobileUploader.stop(resetRecordingId = true)
+RRMobileUpload.stop(resetRecordingId = true)
 ```
 
 With `resetRecordingId = true` the next `start` begins a new recording. With `false` it carries on with the same one, as when recording is paused.
@@ -95,9 +95,9 @@ navController.addOnDestinationChangedListener { _, destination, _ ->
 ## Events and markers
 
 ```kotlin
-RRMobileUploader.addCustomEvent("checkout-started", mapOf("cartSize" to 3))
-RRMobileUploader.addAnnotation(Annotation.TimelineMarker("Checkout started"))
-RRMobileUploader.addAnnotation(Annotation.Caption("Paying with a saved card"))
+RRMobileUpload.addCustomEvent("checkout-started", mapOf("cartSize" to 3))
+RRMobileUpload.addAnnotation(Annotation.TimelineMarker("Checkout started"))
+RRMobileUpload.addAnnotation(Annotation.Caption("Paying with a saved card"))
 ```
 
 - A custom event carries a tag and any value that can be written as JSON. It is recorded as given, never masked, so keep private data out of it.

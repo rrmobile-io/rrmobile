@@ -167,7 +167,7 @@ The demo build is the release build, made with `COLLECTOR_URL=https://collector.
 
 ### Exporting a session
 
-SDK-06 writes the current recording to a file, one wireframe-format event per line, which is what `sdks/converter` reads. The screen shows the path. Fetch it with:
+SDK-06 writes the current recording to a file, one wireframe-format event per line, which is what `sdks/convert` reads. The screen shows the path. Fetch it with:
 
 ```bash
 adb pull /sdcard/Android/data/io.rrmobile.demo/files/
@@ -245,7 +245,7 @@ app/src/main/java/io/rrmobile/demo/
 - Shop screens use test tags that start with their screen ID, such as `SHP-01-email`.
 - All data is fake and fixed. No real brands, people or card numbers. Products are in `shop/data/ShopData.kt`; the customer, orders, stores and promo codes are in `shop/data/ShopAccount.kt`.
 - The promo code field is not masked, on purpose (decision 16 in the plan): it carries `rrUnmask`.
-- Only `sdk/Recording.kt` calls `RRMobile` and `RRMobileUploader`. Other code calls `Recording`, or puts a marker (`rrMask`, `rrUnmask`, `rrBlock`, `rrImageUrl`) on a view. The one SDK composable in a screen is `RecordedWebView` (PLC-03 and PLC-10), which takes its options from `Recording`. A new network image needs `rrImageUrl`, and a new screen gets its name from its route.
+- Only `sdk/Recording.kt` calls `RRMobile` and `RRMobileUpload`. Other code calls `Recording`, or puts a marker (`rrMask`, `rrUnmask`, `rrBlock`, `rrImageUrl`) on a view. The one SDK composable in a screen is `RecordedWebView` (PLC-03 and PLC-10), which takes its options from `Recording`. A new network image needs `rrImageUrl`, and a new screen gets its name from its route.
 - The SDK controls section was built before the rest of batch 6, when the app was connected to the SDK. A view that shows what the recorder emits must carry `rrBlock`.
 - The product video is a silent clip made for this app (`res/raw/product_clip.mp4`), the size guide is a bundled page (`assets/size_guide.html`), and the order confirmation animation is a Lottie file made for this app (`res/raw/order_confirmed.json`).
 - Icons are vector drawables in `res/drawable`. The app does not depend on an icon library.

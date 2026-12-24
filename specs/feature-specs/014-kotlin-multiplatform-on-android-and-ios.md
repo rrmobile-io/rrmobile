@@ -21,7 +21,7 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 
 ### Android
 
-1. On Android the artifact `recorder` depends on the published Android recorder, and `uploader` on the published Android uploader, each at the version the release pins. `compose` reaches the Android SDK's markers through `recorder`.
+1. On Android the artifact `record` depends on the published Android recorder, and `upload` on the published Android uploader, each at the version the release pins. `record-compose` reaches the Android SDK's markers through `record`.
 2. Every call of this SDK on Android is a call of the Android SDK's. The options are handed over as they are, the functions in them included.
 3. The Android SDK reads every screen, by its own rules. This SDK's reader MUST NOT run on Android.
 4. A marker of this SDK's on Android is the Android SDK's modifier of the same name, so the Android SDK reads it as its own.
@@ -38,16 +38,16 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 
 ### The Objective-C face of the iOS SDK
 
-12. The iOS SDK gains a face that Objective-C can see, in its products `RRMobileRecorder` and `RRMobileUploader`. It offers, with options and events as dictionaries: starting and stopping the recorder and the uploader, the calls of a running recording, `recordWebView`, and the guest entry. The [iOS page](/platforms/ios#for-the-kotlin-multiplatform-sdk) says what crosses it.
+12. The iOS SDK gains a face that Objective-C can see, in its products `RRMobileRecord` and `RRMobileUpload`. It offers, with options and events as dictionaries: starting and stopping the recorder and the uploader, the calls of a running recording, `recordWebView`, and the guest entry. The [iOS page](/platforms/ios#for-the-kotlin-multiplatform-sdk) says what crosses it.
 13. The face is not part of the iOS SDK's API for apps: it is for other SDKs, it MAY change in any release, and the iOS SDK's guide does not show it.
 14. Each call of the face does what the Swift call of the same name does, by the rules of the [iOS page](/platforms/ios). The face adds no behavior.
 15. The Kotlin library is compiled against a description of the face and holds no code of the iOS SDK. It finds the face when a call first needs it (rule 48), so an app links with or without the iOS SDK. The app adds the rrmobile Swift package itself and links it.
-16. A release of this SDK names the iOS SDK versions it works with. The face carries a number, which grows when a call changes in a way an older caller cannot use. With an iOS SDK whose face has another number than the one this SDK was written for, `RRMobile.record`, `RRMobileUploader.start` and `RRMobile.attach` report it to `errorHandler` and start nothing, and every other call does nothing.
+16. A release of this SDK names the iOS SDK versions it works with. The face carries a number, which grows when a call changes in a way an older caller cannot use. With an iOS SDK whose face has another number than the one this SDK was written for, `RRMobile.record`, `RRMobileUpload.start` and `RRMobile.attach` report it to `errorHandler` and start nothing, and every other call does nothing.
 17. An app that uses Kotlin's own import of Swift packages MAY add the iOS SDK that way. The rules above hold unchanged.
 
 ### Starting and joining on iOS
 
-18. `RRMobile.record` and `RRMobileUploader.start` in Kotlin start the host with the same options, and attach.
+18. `RRMobile.record` and `RRMobileUpload.start` in Kotlin start the host with the same options, and attach.
 19. A recording that the app started in Swift is joined from Kotlin with `RRMobile.attach()`, and by nothing else: a Compose screen does not join because `RRMobileRoot` is around it. `attach` takes the options that are Kotlin code, `maskTextFn`, `maskInputFn`, `transformImageUrlFn`, `plugins` and `errorHandler`, and returns a handle that detaches. Every option that is data is the recording's own, set in Swift (rule 33).
 20. `attach` MAY be called before the recording starts. Each Compose view then joins when the recording starts, and joins again each time a new one starts, until the handle is called.
 21. A Compose view that no guest has joined is a placeholder labelled `compose` at the view's box. The host knows the view by the class Compose Multiplatform gives it, `CMPContainerView`. Nothing inside such a view is read, a native view included. The host writes one warning to the log once such a view has been recorded for five seconds.
@@ -90,7 +90,7 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 
 ### Shared logic under a native UI
 
-43. In an app that shares only logic, the native apps start the native SDKs themselves. The common calls of this SDK, `setScreenName`, `addCustomEvent`, `addAnnotation`, `takeFullSnapshot` and the uploader's calls, are calls of the native SDK's on that recording. They are in the artifacts `recorder` and `uploader`, which do not need Compose.
+43. In an app that shares only logic, the native apps start the native SDKs themselves. The common calls of this SDK, `setScreenName`, `addCustomEvent`, `addAnnotation`, `takeFullSnapshot` and the uploader's calls, are calls of the native SDK's on that recording. They are in the artifacts `record` and `upload`, which do not need Compose.
 44. Such an app has no guest and needs no `attach`.
 45. An app MAY have both: native screens started and recorded natively, and Compose screens that join.
 
@@ -102,11 +102,11 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 ### An iOS app without the iOS SDK
 
 48. The face fixes the names of its classes for Objective-C, and the Kotlin library finds them by those names when a call first needs the iOS SDK. It names no symbol of the iOS SDK's that the linker must find.
-49. In an app whose build has no rrmobile Swift package, `RRMobile.record`, `RRMobileUploader.start` and `RRMobile.attach` report that to `errorHandler`, once for each call, and start nothing. The handle they return does nothing. The first such report of a process is also written to the log, since an app can have no `errorHandler`. Every other call does nothing there, as it does while no recording runs: `getRecordingId` returns an empty string.
+49. In an app whose build has no rrmobile Swift package, `RRMobile.record`, `RRMobileUpload.start` and `RRMobile.attach` report that to `errorHandler`, once for each call, and start nothing. The handle they return does nothing. The first such report of a process is also written to the log, since an app can have no `errorHandler`. Every other call does nothing there, as it does while no recording runs: `getRecordingId` returns an empty string.
 
 ### The two steps on iOS
 
-50. The first step on iOS was the face over the iOS SDK's API for apps, and in Kotlin `RRMobile.record`, `RRMobileUploader.start`, stopping, the common calls, `recordWebView` and `emit` (rule 35). That is all an app that shares only logic needs (rules 43 and 44).
+50. The first step on iOS was the face over the iOS SDK's API for apps, and in Kotlin `RRMobile.record`, `RRMobileUpload.start`, stopping, the common calls, `recordWebView` and `emit` (rule 35). That is all an app that shares only logic needs (rules 43 and 44).
 51. In that step no Compose screen joined, and the iOS SDK recorded a Compose view as it records any view. That is no longer so: a Compose view that no guest has joined is the placeholder of rule 21.
 52. In the second step the face shows the guest entry of the iOS SDK to Objective-C, without its calls for a web view inside a guest's view: a web view in a Compose screen is recorded with `recordWebView` (rule 39). Every rule above holds since.
 53. The face's number did not grow with the second step: no release of the iOS SDK held the face before.
@@ -118,7 +118,7 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 
 The owner chose the wrapper on 2026-12-23, beside `recordWebView`, and it is built.
 
-57. `RRWebView(options, modifier, enabled, onReady) { content }` is a composable of the artifact `compose`, in common code. An app puts it around the composable that shows a web view, of any library, as an app puts the Flutter SDK's `RRWebView` around a web view widget. `options` is a `WebViewOptions`, the [options](/api/web-views#options) of `recordWebView`.
+57. `RRWebView(options, modifier, enabled, onReady) { content }` is a composable of the artifact `record-compose`, in common code. An app puts it around the composable that shows a web view, of any library, as an app puts the Flutter SDK's `RRWebView` around a web view widget. `options` is a `WebViewOptions`, the [options](/api/web-views#options) of `recordWebView`.
 58. On Android and iOS the SDK finds the first `WebView` or `WKWebView` among the native views that Compose shows inside the wrapper, a native view itself or the first web view inside one, and hands it to the native SDK's `recordWebView` with the options. From there on [feature spec 004](/feature-specs/004-web-views) and the native SDK's own rules hold, as for a web view the app handed over itself: the web view is a `web` wireframe in its place, and its pages are recorded with the app's allowed origins.
 59. The SDK looks when the wrapper enters the composition, every 100 ms for the two seconds after that while it has found none, and after that each time a layout changes: on Android any layout of the window the wrapper is in, on iOS the wrapper's own. It looks with or without a recording, and with or without `RRMobileRoot` around it, and does not wait for a reading. A web view that Compose makes later, such as one a library creates after its first layout, is found then. On Android the web view is the first `WebView` under the view that hosts the composition whose middle lies inside the wrapper; on iOS it is found among the native views of Compose's own tree under the wrapper.
 60. A page that starts to load after the web view was handed over is recorded from its start. A page the web view had already loaded is recorded from the next page it loads ([feature spec 004](/feature-specs/004-web-views), rule 6).
@@ -137,7 +137,7 @@ The owner chose the wrapper on 2026-12-23, beside `recordWebView`, and it is bui
 - A placeholder MAY carry any short label ([Wireframes](/format/wireframes#placeholder)); this spec uses `compose`.
 - The [meta event](/format/events#meta) gains the platform `kmp`.
 - [Kotlin Multiplatform](/platforms/kmp): what a developer sees, `attach`, `recordWebView` and `RRWebView`.
-- `RRWebView` is a new composable of `compose`. It adds no event and no wireframe type: a web view it finds is recorded as one the app handed over.
+- `RRWebView` is a new composable of `record-compose`. It adds no event and no wireframe type: a web view it finds is recorded as one the app handed over.
 - [rrweb parity](/api/rrweb-parity#in-the-kotlin-multiplatform-sdk): `attach` is rrmobile's own.
 - [iOS](/platforms/ios#for-the-kotlin-multiplatform-sdk): the Objective-C face.
 
@@ -171,7 +171,7 @@ The owner chose the wrapper on 2026-12-23, beside `recordWebView`, and it is bui
 
 Each check maps to a conformance scenario.
 
-- [ ] Given the example app on Android started with this SDK's `RRMobileUploader.start(application, options)`, the backend receives one recording made by the Android SDK, whose meta event says `toolkit: compose`, and `platform: kmp` once rule 46 no longer holds.
+- [ ] Given the example app on Android started with this SDK's `RRMobileUpload.start(application, options)`, the backend receives one recording made by the Android SDK, whose meta event says `toolkit: compose`, and `platform: kmp` once rule 46 no longer holds.
 - [ ] Given `Modifier.rrMask()` of this SDK on a text on Android, the Android SDK records the text masked.
 - [ ] Given the example app on iOS started from Kotlin, the backend receives one recording whose full snapshot holds a `view` for the Compose view with the screen's wireframes inside it.
 - [ ] Given a recording started in Swift and no `attach`, the Compose view is a placeholder labelled `compose`; after `attach` it is replaced by the screen's wireframes.
@@ -183,7 +183,7 @@ Each check maps to a conformance scenario.
 - [ ] Given a `WKWebView` handed to `recordWebView` with an allowed origin, the recording holds a `web` wireframe and `rrmobile/web@1` events with its ID.
 - [ ] Given shared code that calls `setScreenName` in an app whose Swift code started the iOS SDK, the recording holds a screen change with that name.
 - [ ] Given a Kotlin `emit` on iOS, it receives the meta event and the full snapshot first, in order.
-- [ ] Given the example app on iOS built without the rrmobile Swift package, `RRMobileUploader.start` reports once to `errorHandler`, nothing is sent, and the app runs.
+- [ ] Given the example app on iOS built without the rrmobile Swift package, `RRMobileUpload.start` reports once to `errorHandler`, nothing is sent, and the app runs.
 - [ ] Given the example app on iOS started from Kotlin, the backend receives one recording made by the iOS SDK, whose meta event says `platform: kmp` and `os: ios`, with the screen names, custom events and annotations of shared code, and a Kotlin `emit` receives each of its events.
 - [ ] Given a dialog opened from a Compose screen on iOS, the recording holds its wireframes in front of the screen's, and a tap on its button has the ID of the button's wireframe.
 - [ ] Given a tap on a `UIKitView` inside a Compose screen, the host emits the touch with the ID of the wireframe it read for the native view.

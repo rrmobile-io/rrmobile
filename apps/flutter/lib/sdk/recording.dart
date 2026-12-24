@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:rrmobile_recorder/rrmobile_recorder.dart';
-import 'package:rrmobile_uploader/rrmobile_uploader.dart';
+import 'package:rrmobile_record/rrmobile_record.dart';
+import 'package:rrmobile_upload/rrmobile_upload.dart';
 
 /// Where a recording is in its life.
 enum RecordingPhase { idle, recording, paused, stopped }
@@ -181,8 +181,8 @@ class Recording extends ChangeNotifier {
       _ask('start');
       _followId();
     } else if (live) {
-      RRMobileUploader.start(
-        UploaderOptions(
+      RRMobileUpload.start(
+        UploadOptions(
           serverUrl: serverUrl,
           publicApiKey: _publicApiKey,
           meta: const <String, Object>{'app': app},
@@ -201,7 +201,7 @@ class Recording extends ChangeNotifier {
       if (_screenName.isNotEmpty) {
         RRMobile.setScreenName(_screenName);
       }
-      recordingId = RRMobileUploader.getRecordingId();
+      recordingId = RRMobileUpload.getRecordingId();
       _followId();
     }
     if (!resuming || recordingId != _recordingId) {
@@ -223,7 +223,7 @@ class Recording extends ChangeNotifier {
     if (nativeLed) {
       _ask('stop', false);
     } else if (live) {
-      RRMobileUploader.stop();
+      RRMobileUpload.stop();
     }
     _move(RecordingPhase.paused, 'pause');
   }
@@ -242,7 +242,7 @@ class Recording extends ChangeNotifier {
     if (nativeLed) {
       _ask('stop', true);
     } else if (live) {
-      RRMobileUploader.stop(resetRecordingId: true);
+      RRMobileUpload.stop(resetRecordingId: true);
     }
     _move(RecordingPhase.stopped, 'stop');
   }
@@ -250,7 +250,7 @@ class Recording extends ChangeNotifier {
   /// Sends a custom event with a tag and a payload.
   void addCustomEvent(String tag, Map<String, Object?> payload) {
     if (live) {
-      RRMobileUploader.addCustomEvent(tag, payload);
+      RRMobileUpload.addCustomEvent(tag, payload);
     }
     _note('custom event $tag ${jsonEncode(payload)}');
     notifyListeners();
@@ -259,7 +259,7 @@ class Recording extends ChangeNotifier {
   /// Puts a marker on the recording's timeline.
   void addTimelineMarker(String text) {
     if (live) {
-      RRMobileUploader.addAnnotation(RRAnnotation.timelineMarker(text));
+      RRMobileUpload.addAnnotation(RRAnnotation.timelineMarker(text));
     }
     _note('timeline marker $text');
     notifyListeners();
@@ -305,7 +305,7 @@ class Recording extends ChangeNotifier {
     _idTimer?.cancel();
     var tries = 0;
     _idTimer = Timer.periodic(const Duration(milliseconds: 200), (timer) {
-      final id = RRMobileUploader.getRecordingId();
+      final id = RRMobileUpload.getRecordingId();
       if (_phase != RecordingPhase.recording || ++tries > 25) {
         timer.cancel();
       }

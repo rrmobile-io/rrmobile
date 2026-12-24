@@ -7,6 +7,8 @@ date: 2026-12-23
 
 # 0038: The Kotlin Multiplatform SDK
 
+The names of the artifacts in point 13 are replaced by [decision 0039](/architecture/decisions/0039-packages-named-record-upload-and-convert): `io.rrmobile.kmp:record`, `record-compose`, `upload`, `record-navigation` and `record-coil`.
+
 This record adds an SDK for Kotlin Multiplatform. It adds an exception to [decision 0002](/architecture/decisions/0002-no-shared-code), beside those of [decision 0004](/architecture/decisions/0004-react-native-wraps-native) and [decision 0034](/architecture/decisions/0034-the-native-sdks-record-a-flutter-app): the new SDK depends on the Android and iOS SDKs. It adds a second one: on the web the new SDK depends on the converter, which no SDK imported before.
 
 ## Context

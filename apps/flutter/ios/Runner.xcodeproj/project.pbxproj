@@ -15,8 +15,8 @@
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		5A7E1C2C2F0D4E6A00C0FFEE /* NativeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E1C2B2F0D4E6A00C0FFEE /* NativeViews.swift */; };
 		5A7E1C2E2F0D4E6A00C0FFEE /* DemoRecording.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E1C2D2F0D4E6A00C0FFEE /* DemoRecording.swift */; };
-		5A7E1C312F0D4E6A00C0FFEE /* RRMobileRecorder in Frameworks */ = {isa = PBXBuildFile; productRef = 5A7E1C302F0D4E6A00C0FFEE /* RRMobileRecorder */; };
-		5A7E1C332F0D4E6A00C0FFEE /* RRMobileUploader in Frameworks */ = {isa = PBXBuildFile; productRef = 5A7E1C322F0D4E6A00C0FFEE /* RRMobileUploader */; };
+		5A7E1C312F0D4E6A00C0FFEE /* RRMobileRecord in Frameworks */ = {isa = PBXBuildFile; productRef = 5A7E1C302F0D4E6A00C0FFEE /* RRMobileRecord */; };
+		5A7E1C332F0D4E6A00C0FFEE /* RRMobileUpload in Frameworks */ = {isa = PBXBuildFile; productRef = 5A7E1C322F0D4E6A00C0FFEE /* RRMobileUpload */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -91,8 +91,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
-				5A7E1C312F0D4E6A00C0FFEE /* RRMobileRecorder in Frameworks */,
-				5A7E1C332F0D4E6A00C0FFEE /* RRMobileUploader in Frameworks */,
+				5A7E1C312F0D4E6A00C0FFEE /* RRMobileRecord in Frameworks */,
+				5A7E1C332F0D4E6A00C0FFEE /* RRMobileUpload in Frameworks */,
 				029FE7E45A0F8B9AA6E7001A /* Pods_Runner.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -224,8 +224,8 @@
 			name = Runner;
 			packageProductDependencies = (
 				78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */,
-				5A7E1C302F0D4E6A00C0FFEE /* RRMobileRecorder */,
-				5A7E1C322F0D4E6A00C0FFEE /* RRMobileUploader */,
+				5A7E1C302F0D4E6A00C0FFEE /* RRMobileRecord */,
+				5A7E1C322F0D4E6A00C0FFEE /* RRMobileUpload */,
 			);
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
@@ -773,13 +773,13 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = FlutterGeneratedPluginSwiftPackage;
 		};
-		5A7E1C302F0D4E6A00C0FFEE /* RRMobileRecorder */ = {
+		5A7E1C302F0D4E6A00C0FFEE /* RRMobileRecord */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = RRMobileRecorder;
+			productName = RRMobileRecord;
 		};
-		5A7E1C322F0D4E6A00C0FFEE /* RRMobileUploader */ = {
+		5A7E1C322F0D4E6A00C0FFEE /* RRMobileUpload */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = RRMobileUploader;
+			productName = RRMobileUpload;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

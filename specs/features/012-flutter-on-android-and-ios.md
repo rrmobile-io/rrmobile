@@ -22,8 +22,8 @@ A Flutter app shows things Flutter does not draw: a map or a web view placed in 
 In a Flutter app, start the uploader from Dart. Nothing is written in Kotlin or Swift:
 
 ```dart
-RRMobileUploader.start(
-  UploaderOptions(
+RRMobileUpload.start(
+  UploadOptions(
     serverUrl: 'https://replay.example.com/recordings/{recordingId}/events/ws',
     publicApiKey: 'public_key_...',
   ),

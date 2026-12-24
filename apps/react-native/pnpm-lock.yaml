@@ -59,12 +59,12 @@ importers:
       '@react-navigation/stack':
         specifier: ^7.12.4
         version: 7.12.4(a1f0a71cb53e375bc2ce54f70e4e6291)
-      '@rrmobile/react-native-recorder':
-        specifier: link:../../sdks/react-native/recorder
-        version: link:../../sdks/react-native/recorder
-      '@rrmobile/react-native-uploader':
-        specifier: link:../../sdks/react-native/uploader
-        version: link:../../sdks/react-native/uploader
+      '@rrmobile/react-native-record':
+        specifier: link:../../sdks/react-native/record
+        version: link:../../sdks/react-native/record
+      '@rrmobile/react-native-upload':
+        specifier: link:../../sdks/react-native/upload
+        version: link:../../sdks/react-native/upload
       '@shopify/flash-list':
         specifier: ^2.3.3
         version: 2.3.3(@babel/runtime@7.29.20)(react-native@0.89.1(@babel/core@7.29.21(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@6.0.3))(@react-native/metro-config@0.89.1(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)

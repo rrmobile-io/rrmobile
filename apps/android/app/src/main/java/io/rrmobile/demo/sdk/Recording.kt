@@ -12,8 +12,8 @@ import io.rrmobile.android.RRMobile
 import io.rrmobile.android.RecordOptions
 import io.rrmobile.android.WebViewOptions
 import io.rrmobile.demo.BuildConfig
-import io.rrmobile.android.uploader.RRMobileUploader
-import io.rrmobile.android.uploader.UploaderOptions
+import io.rrmobile.android.upload.RRMobileUpload
+import io.rrmobile.android.upload.UploadOptions
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.atomic.AtomicLong
@@ -94,7 +94,7 @@ object Recording {
     fun start(application: Application) {
         this.application = application
         val resuming = status == RecordingStatus.Paused
-        val options = UploaderOptions(
+        val options = UploadOptions(
             serverUrl = serverUrl,
             publicApiKey = PUBLIC_API_KEY,
             meta = mapOf("app" to "android", "appVersion" to BuildConfig.VERSION_NAME),
@@ -111,8 +111,8 @@ object Recording {
         )
         // A recorder that starts in the middle of the app does not know which screen this is.
         screenName?.let(RRMobile::setScreenName)
-        RRMobileUploader.start(application, options)
-        val id = RRMobileUploader.getRecordingId()
+        RRMobileUpload.start(application, options)
+        val id = RRMobileUpload.getRecordingId()
         if (!resuming || id != recordingId) openSessionFile(application, id)
         recordingId = id
         status = RecordingStatus.Recording
@@ -125,20 +125,20 @@ object Recording {
      */
     fun joinDemo(token: String) {
         if (status != RecordingStatus.Recording) application?.let(::start)
-        RRMobileUploader.addMeta(mapOf("demo" to token))
+        RRMobileUpload.addMeta(mapOf("demo" to token))
     }
 
     /** Stops recording for now. [start] carries on with the same recording (SDK-01). */
     fun pause() {
         if (status != RecordingStatus.Recording) return
-        RRMobileUploader.stop(resetRecordingId = false)
+        RRMobileUpload.stop(resetRecordingId = false)
         status = RecordingStatus.Paused
     }
 
     /** Ends the recording. The next [start] begins a new one (SDK-01). */
     fun stop() {
         if (status == RecordingStatus.Stopped) return
-        RRMobileUploader.stop(resetRecordingId = true)
+        RRMobileUpload.stop(resetRecordingId = true)
         status = RecordingStatus.Stopped
         synchronized(fileLock) {
             sessionStream?.close()
@@ -168,20 +168,20 @@ object Recording {
 
     /** A custom event from somewhere in the app, such as the shop. */
     fun event(tag: String, payload: Map<String, Any> = emptyMap()) {
-        RRMobileUploader.addCustomEvent(tag, payload)
+        RRMobileUpload.addCustomEvent(tag, payload)
     }
 
     /** The custom event of the SDK controls (SDK-04). Returns its number. */
     fun sendDemoEvent(): Int {
         customEvents++
-        RRMobileUploader.addCustomEvent("demo-event", mapOf("count" to customEvents, "screen" to (screenName ?: "")))
+        RRMobileUpload.addCustomEvent("demo-event", mapOf("count" to customEvents, "screen" to (screenName ?: "")))
         return customEvents
     }
 
     /** A timeline marker, which a player shows on its timeline. Returns its number. */
     fun addMarker(): Int {
         markers++
-        RRMobileUploader.addAnnotation(Annotation.TimelineMarker("Marker $markers"))
+        RRMobileUpload.addAnnotation(Annotation.TimelineMarker("Marker $markers"))
         return markers
     }
 
@@ -220,7 +220,7 @@ object Recording {
         val json = event.toJson()
         // The uploader began a new recording by itself, after a long time in the background.
         if (sequenceId == 0L) {
-            val id = RRMobileUploader.getRecordingId()
+            val id = RRMobileUpload.getRecordingId()
             if (id != recordingId) {
                 application?.let { openSessionFile(it, id) }
                 recordingId = id

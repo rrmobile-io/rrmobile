@@ -320,14 +320,14 @@ async function openApp(args, device, capture) {
  */
 let converter
 async function convert(events) {
-  converter ??= await import(pathToFileURL(join(ROOT, 'sdks/converter/src/index.ts')).href)
+  converter ??= await import(pathToFileURL(join(ROOT, 'sdks/convert/src/index.ts')).href)
   let warnings = 0
   const own = (event) => event.type === 5 && ['recording-meta', 'pageview-meta'].includes(event.data?.tag)
   try {
     const instance = new converter.Converter({ onWarning: () => warnings++ })
     return { events: instance.convertAll(events.filter((event) => !own(event))), warnings, refused: null }
   } catch (error) {
-    if (error instanceof converter.ConverterError) return { events: null, warnings, refused: error.message }
+    if (error instanceof converter.ConvertError) return { events: null, warnings, refused: error.message }
     throw error
   }
 }

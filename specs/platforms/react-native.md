@@ -11,7 +11,7 @@ order: 4
 
 |                 |                                                                            |
 | --------------- | -------------------------------------------------------------------------- |
-| Code            | `sdks/react-native/recorder` and `sdks/react-native/uploader`              |
+| Code            | `sdks/react-native/record` and `sdks/react-native/upload`                  |
 | Language        | TypeScript, with Kotlin on Android and Swift and Objective-C++ on iOS      |
 | Records through | The Android and iOS SDKs                                                   |
 | React Native    | 0.87 and later, the New Architecture only; tested with 0.87, 0.88 and 0.89 |
@@ -44,7 +44,7 @@ import {
   addCustomEvent,
   addAnnotation,
   takeFullSnapshot,
-} from "@rrmobile/react-native-recorder";
+} from "@rrmobile/react-native-record";
 
 const stop = record({
   emit(event, isCheckout) {
@@ -123,7 +123,7 @@ record({ emit, plugins: [batteryPlugin] });
 ### Uploader
 
 ```ts
-import * as Uploader from "@rrmobile/react-native-uploader";
+import * as Uploader from "@rrmobile/react-native-upload";
 
 Uploader.start({
   serverUrl: "https://replay.example.com/recordings/{recordingId}/events/ws",
@@ -139,7 +139,7 @@ const id = Uploader.getRecordingId();
 Uploader.stop(false);
 ```
 
-1. The [uploader](/api/uploader) is the package `@rrmobile/react-native-uploader`. It needs `@rrmobile/react-native-recorder` as a peer, so an app adds both: React Native links the native code only of the packages an app lists itself. The native uploader brings the native recorder with it.
+1. The [uploader](/api/uploader) is the package `@rrmobile/react-native-upload`. It needs `@rrmobile/react-native-record` as a peer, so an app adds both: React Native links the native code only of the packages an app lists itself. The native uploader brings the native recorder with it.
 2. The uploader's networking, its queue and its timers are the native uploader's. Its events do not cross into JavaScript.
 3. `record` holds the record options other than `emit`, as on Android and iOS.
 4. The `emit` option is `(event, isCheckout, sequenceId) => void`. With it, every event crosses into JavaScript, as `emit` of `record` does. `sequenceId` is `null` for a `recording-meta` event.
@@ -151,7 +151,7 @@ Uploader.stop(false);
 ### Markers
 
 ```tsx
-import { RRBlock, RRIgnore, RRMask, RRUnmask } from '@rrmobile/react-native-recorder';
+import { RRBlock, RRIgnore, RRMask, RRUnmask } from '@rrmobile/react-native-record';
 
 <RRBlock><AccountMap /></RRBlock>
 <RRMask><Text>{cardNumber}</Text></RRMask>
@@ -195,7 +195,7 @@ The identifier that [selectors](/api/privacy#selectors) and [keywords](/api/priv
 ### Image URLs
 
 ```tsx
-import { RRImageUrl } from "@rrmobile/react-native-recorder";
+import { RRImageUrl } from "@rrmobile/react-native-record";
 
 <RRImageUrl url={product.imageUrl}>
   <FastImage source={{ uri: product.signedImageUrl }} style={styles.photo} />
@@ -216,7 +216,7 @@ import { RRImageUrl } from "@rrmobile/react-native-recorder";
 [Web views](/api/web-views) in React Native. [Feature spec 004](/feature-specs/004-web-views) has the rules.
 
 ```tsx
-import { RRWebView } from "@rrmobile/react-native-recorder/webview";
+import { RRWebView } from "@rrmobile/react-native-record/webview";
 
 <RRWebView
   recordOptions={{ allowedOrigins: ["https://help.example.com"] }}
@@ -225,7 +225,7 @@ import { RRWebView } from "@rrmobile/react-native-recorder/webview";
 ```
 
 1. `RRWebView` is the `WebView` of react-native-webview with one more prop, `recordOptions`: the [options](/api/web-views#options) of `recordWebView`, as an object with `allowedOrigins` and, when wanted, `scriptUrl`, `scriptIntegrity` and `keepDataUrls`. It takes every prop of `WebView`, and its ref is the `WebView`'s.
-2. It comes from its own path, `@rrmobile/react-native-recorder/webview`. react-native-webview 14 or later is an optional peer dependency of the recorder package: an app that does not import that path does not need it.
+2. It comes from its own path, `@rrmobile/react-native-record/webview`. react-native-webview 14 or later is an optional peer dependency of the recorder package: an app that does not import that path does not need it.
 3. React Native loads a web view's first page as the view is mounted, before JavaScript can reach the native view. `RRWebView` mounts the `WebView` without its `source`, hands the native view to the native SDK's `recordWebView`, and passes the `source` on once the native SDK has it: the first page is recorded. It starts loading a moment later than in a plain `WebView`.
 4. `RRWebView` lays the `WebView` out inside a view of its own, which takes the `WebView`'s `containerStyle`, or `{ flex: 1, overflow: 'hidden' }` when there is none.
 5. When the native module is missing, or the native SDK cannot record the web view, `RRWebView` passes the `source` on all the same, and the page is not recorded. An error of the native SDK, such as an origin that cannot be read, goes where [Web views](/api/web-views#calls), rule 4, says. When no web view comes inside `RRWebView`'s view within two seconds, that is reported to the `errorHandler` of the recording started last, if there is one.
@@ -238,7 +238,7 @@ import { RRWebView } from "@rrmobile/react-native-recorder/webview";
 ```json
 {
   "expo": {
-    "plugins": ["@rrmobile/react-native-recorder"]
+    "plugins": ["@rrmobile/react-native-record"]
   }
 }
 ```
@@ -249,13 +249,13 @@ import { RRWebView } from "@rrmobile/react-native-recorder/webview";
 
 ## Name and package
 
-| Part     | npm package                       | Android artifact               | iOS product        |
-| -------- | --------------------------------- | ------------------------------ | ------------------ |
-| Recorder | `@rrmobile/react-native-recorder` | `io.rrmobile.android:recorder` | `RRMobileRecorder` |
-| Uploader | `@rrmobile/react-native-uploader` | `io.rrmobile.android:uploader` | `RRMobileUploader` |
+| Part     | npm package                     | Android artifact             | iOS product      |
+| -------- | ------------------------------- | ---------------------------- | ---------------- |
+| Recorder | `@rrmobile/react-native-record` | `io.rrmobile.android:record` | `RRMobileRecord` |
+| Uploader | `@rrmobile/react-native-upload` | `io.rrmobile.android:upload` | `RRMobileUpload` |
 
 1. Each package pins the version of the native SDK it was released with, on both platforms. The first release pins 0.2.0, the first native release that records Android Views and UIKit.
-2. On iOS the recorder's pod adds the native SDK with React Native's `spm_dependency`, from `https://github.com/rrmobile-io/rrmobile`, and the uploader's pod adds the product `RRMobileUploader` to the recorder's pod. React Native builds each pod with a Swift package in one shared folder, where two pods with Swift modules of their own clash, so one pod holds the package. An app does not add the Swift package itself.
+2. On iOS the recorder's pod adds the native SDK with React Native's `spm_dependency`, from `https://github.com/rrmobile-io/rrmobile`, and the uploader's pod adds the product `RRMobileUpload` to the recorder's pod. React Native builds each pod with a Swift package in one shared folder, where two pods with Swift modules of their own clash, so one pod holds the package. An app does not add the Swift package itself.
 3. While the SDK is built in this repo, it uses the native SDKs from their sources. On Android the app's `settings.gradle` includes `sdks/android` as a build, which takes the place of the two artifacts. On iOS the environment variable `RRMOBILE_IOS_SDK_PATH`, set in the app's `Podfile`, names the repo's root, and the pod adds the Swift package from there.
 4. The Android SDK is written for Kotlin 2.2 and its standard library, which React Native 0.87 and later compile with or above, and it asks an app to compile against Android 37.1, for Compose 1.13. An app on React Native compiles against Android 37 by default and raises it to 37.1. The two packages compile against 37.1 or newer themselves, whatever the app sets: a release build checks every library that depends on the Android SDK.
 5. A library for React Native that draws with Jetpack Compose is recorded by the Android SDK's Compose rules, which read Compose 1.10 and newer. An older Compose is not read, and what the library draws is missing from the replay. react-native-pager-view 10 draws its pages with Compose 1.7.8 unless the app sets `composeVersion` in its root `build.gradle`, such as `ext.composeVersion = "1.13.1"`; the example apps do.

@@ -2,8 +2,8 @@ import { useSyncExternalStore } from 'react';
 import {
   setScreenName,
   takeFullSnapshot,
-} from '@rrmobile/react-native-recorder';
-import * as Uploader from '@rrmobile/react-native-uploader';
+} from '@rrmobile/react-native-record';
+import * as Uploader from '@rrmobile/react-native-upload';
 
 // The one place the rest of the app talks to the React Native SDK in sdks/react-native. The app
 // records through the uploader, which sends each recording to the collector service of this

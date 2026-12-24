@@ -26,8 +26,8 @@ android {
 }
 
 dependencies {
-    androidTestImplementation(project(":recorder"))
-    androidTestImplementation(project(":uploader"))
+    androidTestImplementation(project(":record"))
+    androidTestImplementation(project(":upload"))
     androidTestImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)

@@ -1,7 +1,7 @@
 packages:
-  - sdks/converter
-  - sdks/react-native/recorder
-  - sdks/react-native/uploader
+  - sdks/convert
+  - sdks/react-native/record
+  - sdks/react-native/upload
   - apps/collector-service
   - apps/website
 

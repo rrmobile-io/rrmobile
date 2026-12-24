@@ -4,9 +4,9 @@ import io.rrmobile.demo.kmp.sdk.PlatformRecorder
 import io.rrmobile.demo.kmp.sdk.Recording
 import io.rrmobile.kmp.Event
 import io.rrmobile.kmp.RecordOptions
-import io.rrmobile.kmp.uploader.RRMobileUploader
-import io.rrmobile.kmp.uploader.UploaderOptions
-import io.rrmobile.kmp.uploader.VisitorStore
+import io.rrmobile.kmp.upload.RRMobileUpload
+import io.rrmobile.kmp.upload.UploadOptions
+import io.rrmobile.kmp.upload.VisitorStore
 import java.io.File
 import java.io.Writer
 
@@ -29,7 +29,7 @@ internal class DesktopRecorder : PlatformRecorder {
     override val serverUrl: String = System.getProperty("rrmobile.server") ?: Recording.defaultServerUrl
 
     override fun start(): String? {
-        val options = UploaderOptions(
+        val options = UploadOptions(
             serverUrl = serverUrl,
             publicApiKey = PUBLIC_API_KEY,
             meta = mapOf("app" to "kmp-desktop"),
@@ -42,14 +42,14 @@ internal class DesktopRecorder : PlatformRecorder {
             domain = "io.rrmobile.demo.kmp",
         )
         // Must be called on the thread that runs Compose: main() calls this from the composition.
-        RRMobileUploader.start(options, VisitorStore.preferences("rrmobile-kmp"))
-        val id = RRMobileUploader.getRecordingId()
+        RRMobileUpload.start(options, VisitorStore.preferences("rrmobile-kmp"))
+        val id = RRMobileUpload.getRecordingId()
         synchronized(lock) { if (id != fileOf) open(id) }
         return id
     }
 
     override fun stop(reset: Boolean) {
-        RRMobileUploader.stop(reset)
+        RRMobileUpload.stop(reset)
     }
 
     override fun export(): String? = synchronized(lock) { file?.takeIf { it.exists() }?.path }

@@ -26,7 +26,7 @@ The SDK knows no widget by its class. It finds a checkbox, a switch, a slider an
 Add the recorder and start it. Nothing wraps the app.
 
 ```dart
-import 'package:rrmobile_recorder/rrmobile_recorder.dart';
+import 'package:rrmobile_record/rrmobile_record.dart';
 
 void main() {
   RRMobile.record(emit: (event, isCheckout) => queue.add(event));

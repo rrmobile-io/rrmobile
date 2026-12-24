@@ -6,10 +6,10 @@ The recorder for iOS apps and its uploader, written in Swift. Spec: [`specs/plat
 
 The Swift package has two library products, as the Android SDK has two modules:
 
-| Product            | What it is                                                                                                |
-| ------------------ | --------------------------------------------------------------------------------------------------------- |
-| `RRMobileRecorder` | The recorder. An app that sends its events itself, from `emit`, needs only this one                       |
-| `RRMobileUploader` | The uploader. It wraps the recorder and brings it along. It has the networking, and the recorder has none |
+| Product          | What it is                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| `RRMobileRecord` | The recorder. An app that sends its events itself, from `emit`, needs only this one                       |
+| `RRMobileUpload` | The uploader. It wraps the recorder and brings it along. It has the networking, and the recorder has none |
 
 Both have one version number and are released together. Apps add the package from this repo with Swift Package Manager, and each release also has the two modules as XCFrameworks ([decision 0026](../../specs/architecture/decisions/0026-ios-names-and-releases.md)). Nothing is released yet: the first version, 0.1.0, waits for the reading to be checked on a device.
 
@@ -30,12 +30,12 @@ Both have one version number and are released together. Apps add the package fro
 | Other calls               | `setScreenName` and the `rrScreenName` modifier, `addCustomEvent`, `addAnnotation`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | App lifecycle             | A lifecycle event when the app goes to the background and when it returns, and a checkout after the return. The UI is not read in the background. A recording that starts before the app is in front, as one started while the app launches is, begins when it comes to the front                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | A guest                   | An entry behind `@_spi(Guest)`: another recorder puts its own UI into a recording of this SDK's, and names the native views inside it, which this SDK reads and places there, web views included. The Flutter SDK uses it for Flutter's screens, and the Kotlin Multiplatform SDK for Compose screens, whose touches this SDK records itself ([feature spec 012](../../specs/feature-specs/012-flutter-on-android-and-ios.md), and the section "A guest" of the platform page). A Flutter or a Compose view that no guest joined is a placeholder. It is not part of the public API                                                                                                                                                 |
-| `RRMobileUploader`        | Every call and option of the [uploader spec](../../specs/api/uploader.md): the recording ID, numbered events, the recording's metadata, a WebSocket with POST behind it, the queue and its limit, a new recording after a long time in the background, and `allowedRedirects`. It stores and sends no cookie. It asks iOS for background time to send what waits                                                                                                                                                                                                                                                                                                                                                                    |
+| `RRMobileUpload`          | Every call and option of the [uploader spec](../../specs/api/uploader.md): the recording ID, numbered events, the recording's metadata, a WebSocket with POST behind it, the queue and its limit, a new recording after a long time in the background, and `allowedRedirects`. It stores and sends no cookie. It asks iOS for background time to send what waits                                                                                                                                                                                                                                                                                                                                                                    |
 | Record plugins            | A plugin's `observer` adds plugin events to the recording, and its `eventProcessor` sees every event before `emit`, after masking. A name that starts with `rrmobile/` is refused                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Web views                 | `RRMobile.recordWebView` records the pages a `WKWebView` shows, for the origins the app lists: the SDK's script loads rrweb in the page, with the recording's privacy rules, and the page's events are carried in the recording. `RRWebView` and the SwiftUI view `RecordedWebView` call it for themselves. A web view on any other page, and one inside a blocked view, is a placeholder                                                                                                                                                                                                                                                                                                                                           |
 | `RRMobile.recordedEvents` | The events as an async sequence, next to `record`. Asking for the first event starts the recording, and leaving the loop or cancelling its task stops it. No event is dropped for a slow loop                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Options                   | `errorHandler`, `includePii`, `emitQueue`, `checkoutEveryNth`, `checkoutEveryNms`, `sampling`, `plugins`, and the privacy options above. `RecordOptions` and `Sampling` take each as a labelled argument                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| The Objective-C face      | For rrmobile's Kotlin Multiplatform SDK, which cannot call Swift: `RRMobileRecorderFace` and `RRMobileUploaderFace`, with options and events as dictionaries, and the entry for a guest as `RRMobileGuestFace`. It is not part of the API for apps, is behind `@_spi(Face)` in Swift, and changes without notice ([iOS](../../specs/platforms/ios.md#for-the-kotlin-multiplatform-sdk))                                                                                                                                                                                                                                                                                                                                             |
+| The Objective-C face      | For rrmobile's Kotlin Multiplatform SDK, which cannot call Swift: `RRMobileRecordFace` and `RRMobileUploadFace`, with options and events as dictionaries, and the entry for a guest as `RRMobileGuestFace`. It is not part of the API for apps, is behind `@_spi(Face)` in Swift, and changes without notice ([iOS](../../specs/platforms/ios.md#for-the-kotlin-multiplatform-sdk))                                                                                                                                                                                                                                                                                                                                                 |
 | `PrivacyInfo.xcprivacy`   | A privacy manifest in each product                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 ## Not built yet
@@ -51,7 +51,7 @@ What is left open is in the spec's [To be decided](../../specs/platforms/ios.md#
 The package is the `Package.swift` at the repo root. The example app [`apps/ios`](../../apps/ios/README.md) uses it by local path.
 
 ```swift
-import RRMobileRecorder
+import RRMobileRecord
 
 let stop = RRMobile.record { event, isCheckout in
     store(event.json())
@@ -103,11 +103,11 @@ AsyncImage(url: product.imageUrl)
 With the uploader, the app does not call `record` itself:
 
 ```swift
-import RRMobileRecorder
-import RRMobileUploader
+import RRMobileRecord
+import RRMobileUpload
 
-RRMobileUploader.start(
-    UploaderOptions(
+RRMobileUpload.start(
+    UploadOptions(
         serverUrl: "https://replay.example.com/recordings/{recordingId}/events/ws",
         publicApiKey: "public_key_...",
         meta: ["environment": "production"]
@@ -115,9 +115,9 @@ RRMobileUploader.start(
 )
 
 RRMobile.setScreenName("Checkout")
-RRMobileUploader.addCustomEvent("checkout-started", payload: ["cartSize": 3])
+RRMobileUpload.addCustomEvent("checkout-started", payload: ["cartSize": 3])
 
-RRMobileUploader.stop(resetRecordingId: true)
+RRMobileUpload.stop(resetRecordingId: true)
 ```
 
 A backend that is reached with plain `http`, such as the collector service of this repo, needs that allowed in the app's `Info.plist`.
@@ -131,7 +131,7 @@ xcodebuild -scheme rrmobile-Package -destination 'platform=iOS Simulator,name=iP
 xcodebuild -scheme rrmobile-Package -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
 ```
 
-`rrmobile-Package` is the scheme Xcode makes for a package with more than one product. It builds both products and runs the tests of both. The schemes `RRMobileRecorder` and `RRMobileUploader` build one product each.
+`rrmobile-Package` is the scheme Xcode makes for a package with more than one product. It builds both products and runs the tests of both. The schemes `RRMobileRecord` and `RRMobileUpload` build one product each.
 
 `scripts/test.sh` runs the same tests on the first iPhone simulator of the newest iOS installed, or on the one it is given by name or ID, as the `ios-tests` workflow does on every pull request and push to `main` that changes the SDK:
 
@@ -150,7 +150,7 @@ The tests run in a simulator, because the recorder's read real UIKit views and S
 
 A release is a plain version tag on `main`, such as `0.1.0` ([decision 0026](../../specs/architecture/decisions/0026-ios-names-and-releases.md)). Swift Package Manager reads the tag as soon as it is pushed, and nothing can take it back, so a release goes in this order:
 
-1. Change the version in both places it is declared: `RRMobile.version` in `Sources/RRMobileRecorder/RRMobile.swift`, and `Uploader.version` in `Sources/RRMobileUploader/Internal/Uploader.swift`, which the uploader sends in each recording's metadata.
+1. Change the version in both places it is declared: `RRMobile.version` in `Sources/RRMobileRecord/RRMobile.swift`, and `Uploader.version` in `Sources/RRMobileUpload/Internal/Uploader.swift`, which the uploader sends in each recording's metadata.
 2. Merge the change to `main` and wait for the `ios-tests` workflow to pass. It runs the unit tests and builds the XCFrameworks.
 3. The project owner pushes the tag. A tag is never moved or deleted: a mistake is fixed by the next version.
 
@@ -164,12 +164,12 @@ To build the XCFrameworks as a release does, with the Xcode the workflows use (2
 DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer sdks/ios/scripts/build-xcframeworks.sh
 ```
 
-They are written to `.build/xcframeworks` at the repo root, which git ignores, with a zip of each and `checksums.txt`. Each framework is built for iOS devices and the simulator, for distribution (library evolution), with its Swift interface, its privacy manifest and its debug symbols. The uploader's framework is built against the recorder's and links to it, so an app embeds both. Their interfaces name modules by aliases, because the module `RRMobileUploader` holds a type of the same name. They are not signed (decision 0026).
+They are written to `.build/xcframeworks` at the repo root, which git ignores, with a zip of each and `checksums.txt`. Each framework is built for iOS devices and the simulator, for distribution (library evolution), with its Swift interface, its privacy manifest and its debug symbols. The uploader's framework is built against the recorder's and links to it, so an app embeds both. Their interfaces name modules by aliases, because the module `RRMobileUpload` holds a type of the same name. They are not signed (decision 0026).
 
 ## Layout
 
 ```text
-Sources/RRMobileRecorder/
+Sources/RRMobileRecord/
   RRMobile.swift          the public calls, and the events as an async sequence
   RecordOptions.swift     the options, a record plugin, and the small types they use
   Markers.swift           the markers: block, mask, unmask, ignore, identifier, image URL
@@ -201,9 +201,9 @@ Sources/RRMobileRecorder/
     WebOrigins.swift      the list of origins a web view records
     Wireframe.swift       a wireframe and how it is written
     Colors.swift, IDStore.swift, Meta.swift
-Sources/RRMobileUploader/
-  RRMobileUploader.swift  the public calls, and what is read from the app and the device
-  UploaderOptions.swift   the options, a metadata value, the errors
+Sources/RRMobileUpload/
+  RRMobileUpload.swift  the public calls, and what is read from the app and the device
+  UploadOptions.swift   the options, a metadata value, the errors
   Face.swift              the uploader's Objective-C face
   PrivacyInfo.xcprivacy   the privacy manifest
   Internal/
@@ -211,8 +211,8 @@ Sources/RRMobileUploader/
     Transport.swift       the queue and its limit, the WebSocket and POST, the waits
     Network.swift         the WebSocket and the requests, with URLSession
     Addresses.swift       the two addresses of a recording
-Tests/RRMobileRecorderTests/  the recorder's unit tests
-Tests/RRMobileUploaderTests/  the uploader's unit tests
+Tests/RRMobileRecordTests/  the recorder's unit tests
+Tests/RRMobileUploadTests/  the uploader's unit tests
 scripts/
   test.sh                 runs the unit tests on an iPhone simulator, as CI does
   build-xcframeworks.sh   builds the two XCFrameworks, as a release does

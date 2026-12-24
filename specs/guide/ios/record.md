@@ -8,22 +8,22 @@ order: 2
 
 # Record on iOS
 
-The recorder's types come from `RRMobileRecorder`, and the uploader's from `RRMobileUploader`. To add them, see [Install on iOS](/guide/ios/install). The code below leaves the imports out after the first example.
+The recorder's types come from `RRMobileRecord`, and the uploader's from `RRMobileUpload`. To add them, see [Install on iOS](/guide/ios/install). The code below leaves the imports out after the first example.
 
 ## Start recording
 
 The uploader starts the recorder and sends its events to a backend. Start it once, on the main thread, when the app starts:
 
 ```swift
-import RRMobileRecorder
-import RRMobileUploader
+import RRMobileRecord
+import RRMobileUpload
 import SwiftUI
 
 @main
 struct ShopApp: App {
     init() {
-        RRMobileUploader.start(
-            UploaderOptions(
+        RRMobileUpload.start(
+            UploadOptions(
                 serverUrl: "https://replay.example.com/recordings/{recordingId}/events/ws",
                 publicApiKey: "public_key_...",
                 meta: ["appVersion": "2.4.0"]
@@ -52,8 +52,8 @@ The uploader sends over a WebSocket and falls back to HTTP POST. It speaks the p
 While it records:
 
 ```swift
-RRMobileUploader.addMeta(["plan": "pro"])
-let id = RRMobileUploader.getRecordingId()
+RRMobileUpload.addMeta(["plan": "pro"])
+let id = RRMobileUpload.getRecordingId()
 ```
 
 `getRecordingId()` returns the ID the recording is stored under, for example to put in a bug report.
@@ -61,7 +61,7 @@ let id = RRMobileUploader.getRecordingId()
 To stop:
 
 ```swift
-RRMobileUploader.stop(resetRecordingId: true)
+RRMobileUpload.stop(resetRecordingId: true)
 ```
 
 With `resetRecordingId: true` the next `start` begins a new recording. With `false` it carries on with the same one, as when recording is paused.
@@ -107,9 +107,9 @@ CheckoutView()
 ## Events and markers
 
 ```swift
-RRMobileUploader.addCustomEvent("checkout-started", payload: ["cartSize": 3])
-RRMobileUploader.addAnnotation(.timelineMarker("Checkout started"))
-RRMobileUploader.addAnnotation(.caption("Paying with a saved card"))
+RRMobileUpload.addCustomEvent("checkout-started", payload: ["cartSize": 3])
+RRMobileUpload.addAnnotation(.timelineMarker("Checkout started"))
+RRMobileUpload.addAnnotation(.caption("Paying with a saved card"))
 ```
 
 - A custom event carries a tag and any value that can be written as JSON. It is recorded as given, never masked, so keep private data out of it.
@@ -236,7 +236,7 @@ The SDK never throws into the app. What goes wrong is reported to `errorHandler`
 let options = RecordOptions(errorHandler: { error in print("replay: \(error)") })
 ```
 
-With the uploader, set it in `record`. The recorder reports an `RRMobileError`, and the uploader an `RRMobileUploaderError`. Without an `errorHandler`, the uploader writes its errors to the unified log.
+With the uploader, set it in `record`. The recorder reports an `RRMobileError`, and the uploader an `RRMobileUploadError`. Without an `errorHandler`, the uploader writes its errors to the unified log.
 
 ## Other options
 

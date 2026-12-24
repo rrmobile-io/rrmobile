@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds RRMobileRecorder.xcframework and RRMobileUploader.xcframework from the package at the repo root,
+# Builds RRMobileRecord.xcframework and RRMobileUpload.xcframework from the package at the repo root,
 # for iOS devices and the simulator, as each release does (decision 0026). Each is zipped beside it, and
 # checksums.txt gives the SHA-256 checksum of each zip.
 #
@@ -11,8 +11,8 @@
 # The modules are built for distribution (library evolution), so an app built with a later Swift can use
 # them. The uploader is built against the recorder's framework, so it links to it and holds no copy of it.
 #
-# The module RRMobileUploader holds a type of the same name, so a module interface that wrote
-# RRMobileUploader.MetaValue would find the type, not the module. The interfaces name each module by an
+# The module RRMobileUpload holds a type of the same name, so a module interface that wrote
+# RRMobileUpload.MetaValue would find the type, not the module. The interfaces name each module by an
 # alias instead (-alias-module-names-in-module-interface). Swift 6.2 and 6.3 were checked to read them.
 #
 # The XCFrameworks are not signed (decision 0026).
@@ -25,13 +25,13 @@ trap 'rm -rf "$work"' EXIT
 
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
-for name in RRMobileRecorder RRMobileUploader; do
+for name in RRMobileRecord RRMobileUpload; do
     rm -rf "$out/$name.xcframework" "$out/$name.xcframework.zip"
 done
 rm -f "$out/checksums.txt"
 
 # The version the SDK declares, which each framework's Info.plist carries too.
-version=$(sed -n 's/.*public static let version = "\(.*\)".*/\1/p' "$root/sdks/ios/Sources/RRMobileRecorder/RRMobile.swift")
+version=$(sed -n 's/.*public static let version = "\(.*\)".*/\1/p' "$root/sdks/ios/Sources/RRMobileRecord/RRMobile.swift")
 if [ -z "$version" ]; then
     echo "No version in RRMobile.swift." >&2
     exit 1
@@ -117,56 +117,56 @@ assemble() {
 # 1. The recorder, from a copy of the package whose recorder product is a dynamic framework.
 recorder_package="$work/recorder"
 mkdir -p "$recorder_package/sdks/ios/Sources"
-cp -R "$root/sdks/ios/Sources/RRMobileRecorder" "$recorder_package/sdks/ios/Sources/"
+cp -R "$root/sdks/ios/Sources/RRMobileRecord" "$recorder_package/sdks/ios/Sources/"
 cat > "$recorder_package/Package.swift" <<'SWIFT'
 // swift-tools-version: 5.9
 import PackageDescription
 
 let package = Package(
-    name: "RRMobileRecorder",
+    name: "RRMobileRecord",
     platforms: [.iOS(.v17)],
-    products: [.library(name: "RRMobileRecorder", type: .dynamic, targets: ["RRMobileRecorder"])],
+    products: [.library(name: "RRMobileRecord", type: .dynamic, targets: ["RRMobileRecord"])],
     targets: [
         .target(
-            name: "RRMobileRecorder",
-            path: "sdks/ios/Sources/RRMobileRecorder",
+            name: "RRMobileRecord",
+            path: "sdks/ios/Sources/RRMobileRecord",
             exclude: ["PrivacyInfo.xcprivacy"]
         ),
     ]
 )
 SWIFT
-archive "$recorder_package" RRMobileRecorder "iOS"
-archive "$recorder_package" RRMobileRecorder "iOS Simulator"
-assemble RRMobileRecorder
+archive "$recorder_package" RRMobileRecord "iOS"
+archive "$recorder_package" RRMobileRecord "iOS Simulator"
+assemble RRMobileRecord
 
 # 2. The uploader, built against the recorder's XCFramework rather than its sources.
 uploader_package="$work/uploader"
 mkdir -p "$uploader_package/sdks/ios/Sources"
-cp -R "$root/sdks/ios/Sources/RRMobileUploader" "$uploader_package/sdks/ios/Sources/"
-cp -R "$out/RRMobileRecorder.xcframework" "$uploader_package/"
+cp -R "$root/sdks/ios/Sources/RRMobileUpload" "$uploader_package/sdks/ios/Sources/"
+cp -R "$out/RRMobileRecord.xcframework" "$uploader_package/"
 cat > "$uploader_package/Package.swift" <<'SWIFT'
 // swift-tools-version: 5.9
 import PackageDescription
 
 let package = Package(
-    name: "RRMobileUploader",
+    name: "RRMobileUpload",
     platforms: [.iOS(.v17)],
-    products: [.library(name: "RRMobileUploader", type: .dynamic, targets: ["RRMobileUploader"])],
+    products: [.library(name: "RRMobileUpload", type: .dynamic, targets: ["RRMobileUpload"])],
     targets: [
-        .binaryTarget(name: "RRMobileRecorder", path: "RRMobileRecorder.xcframework"),
+        .binaryTarget(name: "RRMobileRecord", path: "RRMobileRecord.xcframework"),
         .target(
-            name: "RRMobileUploader",
-            dependencies: ["RRMobileRecorder"],
-            path: "sdks/ios/Sources/RRMobileUploader",
+            name: "RRMobileUpload",
+            dependencies: ["RRMobileRecord"],
+            path: "sdks/ios/Sources/RRMobileUpload",
             exclude: ["PrivacyInfo.xcprivacy"]
         ),
     ]
 )
 SWIFT
-archive "$uploader_package" RRMobileUploader "iOS"
-archive "$uploader_package" RRMobileUploader "iOS Simulator"
-assemble RRMobileUploader
+archive "$uploader_package" RRMobileUpload "iOS"
+archive "$uploader_package" RRMobileUpload "iOS Simulator"
+assemble RRMobileUpload
 
-(cd "$out" && shasum -a 256 RRMobileRecorder.xcframework.zip RRMobileUploader.xcframework.zip > checksums.txt)
+(cd "$out" && shasum -a 256 RRMobileRecord.xcframework.zip RRMobileUpload.xcframework.zip > checksums.txt)
 echo "Built version $version in $out:"
 cat "$out/checksums.txt"

@@ -2,7 +2,7 @@
 # Android target and the tests of its web target, in Node, on Linux, and the tests of its iOS
 # target in an iPhone simulator on a Mac. On Android the SDK calls the Android SDK,
 # sdks/android, which Gradle builds from its sources, on iOS it is compiled against a description
-# of the iOS SDK's Objective-C face, and on the web it uses the converter, sdks/converter, which is
+# of the iOS SDK's Objective-C face, and on the web it uses the converter, sdks/convert, which is
 # packed from its sources first. So a change to one of them runs this too. A change to nothing but
 # Markdown files is skipped. The example app, which builds the SDK for every target with itself,
 # has a workflow of its own, kmp-app.
@@ -15,8 +15,8 @@ on:
       - '!sdks/kmp/**/*.md'
       - 'sdks/android/**'
       - '!sdks/android/**/*.md'
-      - 'sdks/converter/**'
-      - '!sdks/converter/**/*.md'
+      - 'sdks/convert/**'
+      - '!sdks/convert/**/*.md'
       - 'sdks/ios/Sources/**/Face.swift'
       - '.github/workflows/kmp-sdk.yml'
   push:
@@ -26,8 +26,8 @@ on:
       - '!sdks/kmp/**/*.md'
       - 'sdks/android/**'
       - '!sdks/android/**/*.md'
-      - 'sdks/converter/**'
-      - '!sdks/converter/**/*.md'
+      - 'sdks/convert/**'
+      - '!sdks/convert/**/*.md'
       - 'sdks/ios/Sources/**/Face.swift'
       - '.github/workflows/kmp-sdk.yml'
 
@@ -63,9 +63,9 @@ jobs:
       - name: The unit tests, on the desktop
         env:
           SKIKO_RENDER_API: SOFTWARE
-        run: xvfb-run --auto-servernum ./gradlew :recorder:jvmTest :compose:jvmTest :uploader:jvmTest :navigation:jvmTest :coil:jvmTest
+        run: xvfb-run --auto-servernum ./gradlew :record:jvmTest :record-compose:jvmTest :upload:jvmTest :record-navigation:jvmTest :record-coil:jvmTest
       - name: The tests of the Android target
-        run: ./gradlew :recorder:testAndroidHostTest :uploader:testAndroidHostTest :compose:compileAndroidMain :navigation:compileAndroidMain :coil:compileAndroidMain
+        run: ./gradlew :record:testAndroidHostTest :upload:testAndroidHostTest :record-compose:compileAndroidMain :record-navigation:compileAndroidMain :record-coil:compileAndroidMain
       # The web target takes the converter from this repo, as it would be published.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -76,11 +76,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         working-directory: .
-      - run: pnpm --filter @rrmobile/converter pack:local
+      - run: pnpm --filter @rrmobile/convert pack:local
         working-directory: .
       # In Node, with no browser: the converter's own plugin, and a stand-in for rrweb.
       - name: The tests of the web target
-        run: ./gradlew :recorder:wasmJsNodeTest :uploader:wasmJsNodeTest :compose:compileKotlinWasmJs :navigation:compileKotlinWasmJs :coil:compileKotlinWasmJs
+        run: ./gradlew :record:wasmJsNodeTest :upload:wasmJsNodeTest :record-compose:compileKotlinWasmJs :record-navigation:compileKotlinWasmJs :record-coil:compileKotlinWasmJs
 
   ios:
     name: iOS tests in a simulator
@@ -100,4 +100,4 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: xcodebuild -version
       # These tests link no iOS SDK: they cover what crosses to it, and an app that has none.
-      - run: ./gradlew :recorder:iosSimulatorArm64Test :uploader:iosSimulatorArm64Test :compose:compileKotlinIosSimulatorArm64 :navigation:compileKotlinIosSimulatorArm64 :coil:compileKotlinIosSimulatorArm64
+      - run: ./gradlew :record:iosSimulatorArm64Test :upload:iosSimulatorArm64Test :record-compose:compileKotlinIosSimulatorArm64 :record-navigation:compileKotlinIosSimulatorArm64 :record-coil:compileKotlinIosSimulatorArm64

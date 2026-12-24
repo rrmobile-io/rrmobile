@@ -17,9 +17,9 @@ importers:
       '@fontsource-variable/roboto':
         specifier: ^5.3.1
         version: 5.3.1
-      '@rrmobile/converter':
+      '@rrmobile/convert':
         specifier: workspace:*
-        version: link:sdks/converter
+        version: link:sdks/convert
       prettier:
         specifier: 3.10.2
         version: 3.10.2
@@ -44,9 +44,9 @@ importers:
       '@fontsource-variable/roboto':
         specifier: ^5.3.1
         version: 5.3.1
-      '@rrmobile/converter':
+      '@rrmobile/convert':
         specifier: workspace:*
-        version: link:../../sdks/converter
+        version: link:../../sdks/convert
       '@tanstack/react-router':
         specifier: ^1.171.0
         version: 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -155,7 +155,7 @@ importers:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)
 
-  sdks/converter:
+  sdks/convert:
     devDependencies:
       esbuild:
         specifier: ^0.28.2
@@ -167,7 +167,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4))
 
-  sdks/react-native/recorder:
+  sdks/react-native/record:
     devDependencies:
       '@types/react':
         specifier: ^19.2.0
@@ -185,11 +185,11 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
-  sdks/react-native/uploader:
+  sdks/react-native/upload:
     devDependencies:
-      '@rrmobile/react-native-recorder':
+      '@rrmobile/react-native-record':
         specifier: workspace:*
-        version: link:../recorder
+        version: link:../record
       '@types/react':
         specifier: ^19.2.0
         version: 19.3.3

@@ -13,7 +13,7 @@ kotlin {
 dependencies {
     implementation(project(":shared"))
     // The SDK's uploader, by local path like the rest of the SDK (settings.gradle.kts).
-    implementation("io.rrmobile.kmp:uploader")
+    implementation("io.rrmobile.kmp:upload")
     implementation(libs.compose.runtime)
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)

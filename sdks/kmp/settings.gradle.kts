@@ -29,16 +29,16 @@ dependencyResolutionManagement {
 // repo Gradle builds it from sdks/android in place of a release.
 includeBuild("../android") {
     dependencySubstitution {
-        substitute(module("io.rrmobile.android:recorder")).using(project(":recorder"))
-        substitute(module("io.rrmobile.android:uploader")).using(project(":uploader"))
+        substitute(module("io.rrmobile.android:record")).using(project(":record"))
+        substitute(module("io.rrmobile.android:upload")).using(project(":upload"))
     }
 }
 
-// Builds io.rrmobile.kmp:recorder, :compose and :uploader, and the two optional artifacts
-// :navigation and :coil.
+// Builds io.rrmobile.kmp:record, :record-compose and :upload, and the two optional artifacts
+// :record-navigation and :record-coil.
 rootProject.name = "rrmobile-kmp"
-include(":recorder")
-include(":compose")
-include(":uploader")
-include(":navigation")
-include(":coil")
+include(":record")
+include(":record-compose")
+include(":upload")
+include(":record-navigation")
+include(":record-coil")

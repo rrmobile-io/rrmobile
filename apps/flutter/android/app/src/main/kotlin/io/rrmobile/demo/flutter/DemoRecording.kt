@@ -6,8 +6,8 @@ import android.os.Looper
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import io.rrmobile.android.RecordOptions
-import io.rrmobile.android.uploader.RRMobileUploader
-import io.rrmobile.android.uploader.UploaderOptions
+import io.rrmobile.android.upload.RRMobileUpload
+import io.rrmobile.android.upload.UploadOptions
 
 /**
  * The app's recording. Native code owns it: the Android SDK's uploader and recorder are started
@@ -42,9 +42,9 @@ object DemoRecording {
       problem = "Not recording: a release build needs an https COLLECTOR_URL."
       return
     }
-    RRMobileUploader.start(
+    RRMobileUpload.start(
         application,
-        UploaderOptions(
+        UploadOptions(
             serverUrl = serverUrl,
             // Made up. The collector service stores which key a recording used and does not check it.
             publicApiKey = "public_key_$APP",
@@ -57,7 +57,7 @@ object DemoRecording {
 
   /** Stops recording. With [reset] the next start begins a new recording. Main thread. */
   fun stop(reset: Boolean) {
-    RRMobileUploader.stop(reset)
+    RRMobileUpload.stop(reset)
     recording = false
   }
 

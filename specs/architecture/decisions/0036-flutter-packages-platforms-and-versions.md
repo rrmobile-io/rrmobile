@@ -7,6 +7,8 @@ date: 2026-12-23
 
 # 0036: The Flutter SDK's packages, platforms and versions
 
+The names in point 1 are replaced by [decision 0039](/architecture/decisions/0039-packages-named-record-upload-and-convert): the packages are `rrmobile_record` and `rrmobile_upload`.
+
 For the Flutter SDK, this record answers the two [open questions](/open-questions) on its minimum version and its package names, and replaces point 2 of [decision 0020](/architecture/decisions/0020-name-and-public-site) for Flutter.
 
 ## Context

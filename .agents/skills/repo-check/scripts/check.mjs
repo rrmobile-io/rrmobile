@@ -46,7 +46,7 @@ const STATUSES = new Set(['draft', 'accepted', 'implemented', 'deprecated'])
 const CONTENT_DIRS = ['specs', 'sdks', 'apps']
 const PLATFORMS = ['android', 'ios', 'flutter', 'react-native', 'kmp']
 // Folders in sdks/ that are not an SDK for one platform, so they have no platform page.
-const SDK_TOOLS = ['converter']
+const SDK_TOOLS = ['convert']
 // Folders in apps/ that are not an example app for one platform.
 const APP_SERVICES = ['collector-service', 'website']
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
@@ -321,7 +321,7 @@ for (const name of platformPages) {
 for (const name of SDK_TOOLS) {
   if (!isDir(`sdks/${name}`)) error(`sdks/${name}`, 'Missing. The converter lives here.')
 }
-if (exists('converter')) error('converter', 'The converter lives in sdks/converter. Move it there.')
+if (exists('converter') || exists('sdks/converter')) error('converter', 'The converter lives in sdks/convert. Move it there.')
 
 // --------------------------------------------------------------- 7. apps ---
 

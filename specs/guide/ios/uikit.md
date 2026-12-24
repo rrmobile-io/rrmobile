@@ -17,8 +17,8 @@ An app's own UIKit screens are recorded from the version after 0.1.0. 0.1.0 reco
 Start the uploader once, on the main thread, when the app starts, as in any iOS app ([Start recording](/guide/ios/record#start-recording)). In a UIKit app that is the app delegate:
 
 ```swift
-import RRMobileRecorder
-import RRMobileUploader
+import RRMobileRecord
+import RRMobileUpload
 import UIKit
 
 @main
@@ -27,8 +27,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        RRMobileUploader.start(
-            UploaderOptions(
+        RRMobileUpload.start(
+            UploadOptions(
                 serverUrl: "https://replay.example.com/recordings/{recordingId}/events/ws",
                 publicApiKey: "public_key_..."
             )
