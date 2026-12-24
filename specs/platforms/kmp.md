@@ -487,7 +487,7 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 | Web     | `@rrweb/record` and the converter, `@rrmobile/convert` | `@rrweb/browser-client`      | Nothing                              |
 | Desktop | Nothing                                                | Nothing                      | Nothing                              |
 
-The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.upload` and `io.rrmobile.kmp.compose`.
+The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.upload` and `io.rrmobile.kmp.compose`. [Packages](/architecture/packages) draws these artifacts among every package of rrmobile, with what each depends on.
 
 Two more artifacts are optional: `io.rrmobile.kmp:record-navigation`, which names screens from Navigation Compose and brings `record` and Navigation Compose, and `io.rrmobile.kmp:record-coil`, which reads image addresses from Coil 3 and brings `record-compose` and Coil's `coil-compose-core`. Both are built for the four targets. Their packages are `io.rrmobile.kmp.navigation` and `io.rrmobile.kmp.coil`. `record`, `upload` and `record-compose` depend on neither library.
 

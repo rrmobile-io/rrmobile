@@ -1,0 +1,45 @@
+---
+title: Packages
+description: Every package rrmobile builds for release, by platform, and which of them each one depends on.
+status: draft
+aside: false
+---
+
+# Packages
+
+Everything an app adds from rrmobile is a package: an artifact on Maven Central, a product of the Swift package, or a package on npm or pub.dev. There are fifteen. This page shows them all and which of them each one depends on. Which are published already is on each platform's page under [Platforms](/platforms/android).
+
+<PackageDependencies />
+
+Each box is one package, in the color of its platform. An arrow points from a package to a package it depends on. The dashed arrow is not a declared dependency: on the web, the Flutter recorder loads the converter in the page.
+
+Point at a box, or move to it with the Tab key, to see only its own arrows: what it depends on, and what depends on it. Click it, or press Enter, to keep them shown; click it again, or anywhere beside the boxes, to let go.
+
+## What each package depends on
+
+| Package                              | Platform             | Published to      | Depends on                                                                                    |
+| ------------------------------------ | -------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
+| `io.rrmobile.android:record`         | Android              | Maven Central     | Nothing of rrmobile                                                                           |
+| `io.rrmobile.android:record-compose` | Android              | Maven Central     | `record`                                                                                      |
+| `io.rrmobile.android:upload`         | Android              | Maven Central     | `record`                                                                                      |
+| `RRMobileRecord`                     | iOS                  | The Swift package | Nothing of rrmobile                                                                           |
+| `RRMobileUpload`                     | iOS                  | The Swift package | `RRMobileRecord`                                                                              |
+| `@rrmobile/convert`                  | Converter            | npm               | Nothing of rrmobile                                                                           |
+| `@rrmobile/react-native-record`      | React Native         | npm               | Android's `record`, and `RRMobileRecord`                                                      |
+| `@rrmobile/react-native-upload`      | React Native         | npm               | `@rrmobile/react-native-record`, Android's `upload`, and `RRMobileUpload`                     |
+| `rrmobile_record`                    | Flutter              | pub.dev           | Android's `record`, and `RRMobileRecord`. On the web it loads `@rrmobile/convert` in the page |
+| `rrmobile_upload`                    | Flutter              | pub.dev           | `rrmobile_record`, Android's `upload`, and `RRMobileUpload`                                   |
+| `io.rrmobile.kmp:record`             | Kotlin Multiplatform | Maven Central     | Android's `record`, `RRMobileRecord`, and on the web `@rrmobile/convert`                      |
+| `io.rrmobile.kmp:record-compose`     | Kotlin Multiplatform | Maven Central     | `io.rrmobile.kmp:record`, and Android's `record-compose`                                      |
+| `io.rrmobile.kmp:upload`             | Kotlin Multiplatform | Maven Central     | `io.rrmobile.kmp:record`, Android's `upload`, and `RRMobileUpload`                            |
+| `io.rrmobile.kmp:record-navigation`  | Kotlin Multiplatform | Maven Central     | `io.rrmobile.kmp:record`                                                                      |
+| `io.rrmobile.kmp:record-coil`        | Kotlin Multiplatform | Maven Central     | `io.rrmobile.kmp:record-compose`                                                              |
+
+## What the diagram does not show
+
+- **The Compose reader under React Native and Flutter.** Their recorders bring Android's `record-compose` only in an app that asks for it, with `rrmobile.compose=true` in `android/gradle.properties` ([React Native](/platforms/react-native), [Flutter](/platforms/flutter)).
+- **How Kotlin Multiplatform holds the iOS SDK.** The arrows to `RRMobileRecord` and `RRMobileUpload` are calls: the Kotlin library does not hold the iOS SDK, and the app adds the Swift package itself ([Kotlin Multiplatform](/platforms/kmp#name-and-package)).
+- **The targets with no native SDK.** On the desktop the Kotlin Multiplatform SDK records and sends itself, and so does the Flutter SDK on macOS, Windows and Linux. No package of rrmobile is under them there.
+- **Libraries of others.** Compose, Kotlin's coroutines, OkHttp, Ktor, rrweb's packages and the like are on each platform's page.
+
+The [architecture overview](/architecture/overview) says what each part does.

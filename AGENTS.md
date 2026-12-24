@@ -51,7 +51,7 @@ specs/          source of truth, and the source of the docs site (VitePress)
   guide/                    getting started, platforms, install and integration, for people who use rrmobile
   principles.md             rules that never bend
   open-questions.md         undecided things; check before building
-  architecture/             overview and decision records; the decisions are internal and never published
+  architecture/             overview, the packages and what they depend on, and decision records; the decisions are internal and never published
   format/                   the wireframe format every SDK emits
   api/                      public SDK API contract
   platforms/                per-platform rules and scope
