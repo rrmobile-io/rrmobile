@@ -127,6 +127,39 @@ kotlin {
     }
 }
 
+// Where the collector service is, for every target. It is the one of this repo on the development
+// machine, unless the build names another with the Gradle property COLLECTOR_URL, such as
+// -PCOLLECTOR_URL=https://collector.example.com. The address is written into the app as
+// BuildSettings.COLLECTOR_URL, which sdk/Recording.kt reads.
+val collectorUrl: Provider<String> = providers.gradleProperty("COLLECTOR_URL")
+    .map { it.trim().trimEnd('/') }
+    .orElse("http://localhost:4100")
+val generateBuildSettings = tasks.register("generateBuildSettings") {
+    val url = collectorUrl
+    val folder = layout.buildDirectory.dir("generated/buildSettings/commonMain/kotlin")
+    inputs.property("collectorUrl", url)
+    outputs.dir(folder)
+    doLast {
+        val address = url.get()
+        // Only a plain address: it goes into Kotlin source as it is.
+        if (!Regex("https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?").matches(address)) {
+            throw GradleException("COLLECTOR_URL is not an address such as https://collector.example.com: $address")
+        }
+        val file = folder.get().file("io/rrmobile/demo/kmp/sdk/BuildSettings.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            "package io.rrmobile.demo.kmp.sdk\n\n" +
+                "/** Written by the build: shared/build.gradle.kts. */\n" +
+                "internal object BuildSettings {\n" +
+                "    const val COLLECTOR_URL = \"$address\"\n" +
+                "}\n",
+        )
+    }
+}
+kotlin.sourceSets.commonMain {
+    kotlin.srcDir(generateBuildSettings)
+}
+
 compose.resources {
     // The generated accessors: io.rrmobile.demo.kmp.resources.Res
     packageOfResClass = "io.rrmobile.demo.kmp.resources"

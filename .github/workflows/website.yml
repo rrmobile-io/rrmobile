@@ -11,16 +11,18 @@
 # example app on Appetize: APPETIZE_PUBLIC_KEY_ANDROID and APPETIZE_PUBLIC_KEY_IOS,
 # and for React Native, whose bare and Expo apps have one for each phone,
 # APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID, APPETIZE_PUBLIC_KEY_REACT_NATIVE_IOS,
-# APPETIZE_PUBLIC_KEY_EXPO_ANDROID and APPETIZE_PUBLIC_KEY_EXPO_IOS, and for Flutter,
+# APPETIZE_PUBLIC_KEY_EXPO_ANDROID and APPETIZE_PUBLIC_KEY_EXPO_IOS, for Flutter,
 # whose one app has one for each phone, APPETIZE_PUBLIC_KEY_FLUTTER_ANDROID and
-# APPETIZE_PUBLIC_KEY_FLUTTER_IOS.
+# APPETIZE_PUBLIC_KEY_FLUTTER_IOS, and for Kotlin Multiplatform, the same way,
+# APPETIZE_PUBLIC_KEY_KMP_ANDROID and APPETIZE_PUBLIC_KEY_KMP_IOS.
 # Without the Android key its demo stays off and its sample replay plays; without
 # any other key that demo says it is on its way.
 #
 # FLUTTER_WEB_DEMO_URL is the address the web build of the Flutter example app is
-# served at, ending with a "/". With it the Flutter demo has a third choice, Web,
-# which runs that app in a frame of the page; without it that choice says it is on
-# its way. The page's Content-Security-Policy lets it frame that one site.
+# served at, ending with a "/", and KMP_WEB_DEMO_URL that of the Kotlin Multiplatform
+# example app. With it that platform's demo has a third choice, Web, which runs the
+# app in a frame of the page; without it that choice says it is on its way. The
+# page's Content-Security-Policy lets it frame those sites and no other.
 name: website
 
 on:
@@ -69,6 +71,9 @@ jobs:
           VITE_APPETIZE_PUBLIC_KEY_FLUTTER_ANDROID: ${{ vars.APPETIZE_PUBLIC_KEY_FLUTTER_ANDROID }}
           VITE_APPETIZE_PUBLIC_KEY_FLUTTER_IOS: ${{ vars.APPETIZE_PUBLIC_KEY_FLUTTER_IOS }}
           VITE_FLUTTER_WEB_DEMO_URL: ${{ vars.FLUTTER_WEB_DEMO_URL }}
+          VITE_APPETIZE_PUBLIC_KEY_KMP_ANDROID: ${{ vars.APPETIZE_PUBLIC_KEY_KMP_ANDROID }}
+          VITE_APPETIZE_PUBLIC_KEY_KMP_IOS: ${{ vars.APPETIZE_PUBLIC_KEY_KMP_IOS }}
+          VITE_KMP_WEB_DEMO_URL: ${{ vars.KMP_WEB_DEMO_URL }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/website/dist/client

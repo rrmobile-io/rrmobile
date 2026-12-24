@@ -17,6 +17,7 @@ const HERO: Record<PlatformSlug, { section: string; fact: string }> = {
   ios: { section: 'bg-gradient-to-b from-white to-ios text-ios-ink', fact: 'bg-white/70' },
   flutter: { section: 'bg-flutter text-flutter-ink', fact: 'bg-black/15' },
   'react-native': { section: 'bg-react-native text-react-native-ink', fact: 'bg-white/30' },
+  kmp: { section: 'bg-kmp text-kmp-ink', fact: 'bg-black/15' },
 }
 
 /**

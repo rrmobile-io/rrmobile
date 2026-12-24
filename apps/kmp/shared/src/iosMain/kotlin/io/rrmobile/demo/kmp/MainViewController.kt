@@ -17,15 +17,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeUIViewController
 import io.rrmobile.demo.kmp.navigation.TestLink
+import io.rrmobile.demo.kmp.sdk.DemoMode
 import io.rrmobile.kmp.compose.RRMobileRoot
 import platform.UIKit.UIViewController
 
 /**
  * The whole Compose app as a view controller, for the iOS shell to show inside its SwiftUI root
- * (catalog row NAV-K01). [link] names a screen to open at once, such as `catalog/TXT`.
+ * (catalog row NAV-K01). [link] names a screen to open at once, such as `catalog/TXT`. In the
+ * website's demo it opens the shop (sdk/DemoMode.kt).
  */
 fun MainViewController(link: String?): UIViewController {
-    val test = TestLink.parse(link)
+    val test = if (DemoMode.active) TestLink(openShop = true) else TestLink.parse(link)
     return ComposeUIViewController { RrmobileApp(openShop = test.openShop, openRoute = test.openRoute) }
 }
 

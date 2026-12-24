@@ -44,7 +44,8 @@ internal class WebRecorder(private val way: Way, collector: String?) : PlatformR
      * rrweb's own options for the page. The address of this page says where the app sends its
      * recording and which way it starts, in its query string, which is nothing a recording
      * needs: the processor takes the query string out of the address in rrweb's meta events,
-     * before an event is delivered or sent.
+     * before an event is delivered or sent. A demo token in the address's fragment goes the same
+     * way, should the entry point not have taken it out.
      */
     private val web = WebOptions(
         eventProcessor = { event ->
@@ -76,6 +77,11 @@ internal class WebRecorder(private val way: Way, collector: String?) : PlatformR
                 return "of the page's own rrweb (way=attach)"
             }
         }
+    }
+
+    /** Only the uploader has metadata: the other two ways send nothing. */
+    override fun addMeta(payload: Map<String, Any>) {
+        if (way == Way.Uploader) RRMobileUpload.addMeta(payload)
     }
 
     override fun stop(reset: Boolean) {
@@ -116,8 +122,11 @@ internal class WebRecorder(private val way: Way, collector: String?) : PlatformR
     }
 }
 
-/** The address of a meta event without its query string. Any other event, or an address that is none, stays as it is. */
+/**
+ * The address of a meta event without its query string, and without its fragment when that holds a
+ * demo token. Any other event, or an address that is none, stays as it is.
+ */
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun cutQuery(raw: JsAny): Unit = js(
-    "{ try { if (raw.data && typeof raw.data.href === 'string') { const url = new URL(raw.data.href); url.search = ''; raw.data.href = url.toString(); } } catch (error) {} }",
+    "{ try { if (raw.data && typeof raw.data.href === 'string') { const url = new URL(raw.data.href); url.search = ''; if (url.hash.indexOf('rrmobileDemo=') !== -1) url.hash = ''; raw.data.href = url.toString(); } } catch (error) {} }",
 )

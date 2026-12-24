@@ -9,6 +9,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import io.rrmobile.demo.kmp.navigation.TestLink
 import io.rrmobile.demo.kmp.platform.NativeScreen
+import io.rrmobile.demo.kmp.sdk.DemoMode
 
 /** The one window of the app on Android. Everything in it is the shared Compose app. */
 class MainActivity : ComponentActivity() {
@@ -31,7 +32,15 @@ class MainActivity : ComponentActivity() {
         }
 
         // A check can name a screen: `--es rrmobileOpen catalog/TXT`, or the link rrmobiledemo-kmp://catalog/TXT.
-        val link = if (savedInstanceState == null) TestLink.parse(named(intent)) else TestLink()
+        // The website's demo starts the app with a token, `--es rrmobileDemo <token>`, and on the
+        // shop (sdk/DemoMode.kt). The recording has started by now, in KmpApplication.
+        val demo = if (savedInstanceState == null) DemoMode.tokenOf(intent?.getStringExtra(DemoMode.PARAMETER)) else null
+        demo?.let(DemoMode::begin)
+        val link = when {
+            savedInstanceState != null -> TestLink()
+            demo != null -> TestLink(openShop = true)
+            else -> TestLink.parse(named(intent))
+        }
         setContent {
             RrmobileApp(openShop = link.openShop, openRoute = link.openRoute)
         }

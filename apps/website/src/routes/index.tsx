@@ -55,7 +55,7 @@ function Hero() {
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-slate-600 dark:text-slate-300">
           {site.name} records what people see and do in your app as its structure, never as screenshots, and replays it in rrweb's player. Android today, iOS in
-          simulators, React Native through both, and Flutter in Dart.
+          simulators, React Native through both, Flutter in Dart, and Kotlin Multiplatform in Kotlin.
         </p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <a href="#demo" className="button-primary px-6 py-3 text-[0.95rem]">
@@ -229,7 +229,7 @@ function RecordAndReplay() {
             <h3 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Replay with rrweb</h3>
             <ul className="mt-7 space-y-6">
               <Point icon={Smartphone} title="One wireframe format" href={docs.format}>
-                Android, iOS, Flutter and React Native all emit the same events, so a replay does not care which platform made it.
+                Android, iOS, Flutter, React Native and Kotlin Multiplatform all emit the same events, so a replay does not care which platform made it.
               </Point>
               <Point icon={Workflow} title="A converter to rrweb">
                 The converter turns a recording into rrweb events: every view becomes an element, every change a mutation.

@@ -33,6 +33,12 @@ interface PlatformRecorder {
 
     /** Where this target sends its events, when it is not [Recording.defaultServerUrl]. */
     val serverUrl: String? get() = null
+
+    /**
+     * Adds to the recording's metadata through the SDK's uploader, whose `addMeta` each target
+     * reaches its own way. Nothing happens on a target that sends no recording.
+     */
+    fun addMeta(payload: Map<String, Any>) {}
 }
 
 /**
@@ -46,8 +52,11 @@ interface PlatformRecorder {
  * events, annotations, a full snapshot) reach the recording on each.
  */
 object Recording {
-    /** The collector service of this repo, on the development machine. */
-    const val COLLECTOR_URL = "http://localhost:4100"
+    /**
+     * The collector service of this repo, on the development machine, unless the build named
+     * another with the Gradle property `COLLECTOR_URL`.
+     */
+    const val COLLECTOR_URL = BuildSettings.COLLECTOR_URL
 
     val defaultServerUrl: String = "$COLLECTOR_URL/recordings/{recordingId}/events/ws"
 
@@ -123,6 +132,15 @@ object Recording {
      */
     fun noteScreen(name: String) {
         screenName = name
+    }
+
+    /**
+     * Joins the recording to a demo of www.rrmobile.io (DemoMode.kt): the token goes into the
+     * recording's metadata as `demo`, and the website finds the visitor's replay by it. The token
+     * is not written to the log the app shows.
+     */
+    fun joinDemo(token: String) {
+        recorder?.addMeta(mapOf("demo" to token))
     }
 
     /** A custom event from somewhere in the app, such as the shop. */

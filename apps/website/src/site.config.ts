@@ -3,7 +3,7 @@
 // Appetize plan, the collector's address or a platform's status is a change to
 // this file only.
 
-export type PlatformSlug = 'android' | 'ios' | 'flutter' | 'react-native'
+export type PlatformSlug = 'android' | 'ios' | 'flutter' | 'react-native' | 'kmp'
 
 export interface Platform {
   slug: PlatformSlug
@@ -46,16 +46,18 @@ export interface PhoneApp {
    * The Appetize app's public key. Its demo is off while this is null. `VITE_APPETIZE_PUBLIC_KEY_ANDROID`,
    * `VITE_APPETIZE_PUBLIC_KEY_IOS`, `VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID`,
    * `VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_IOS`, `VITE_APPETIZE_PUBLIC_KEY_EXPO_ANDROID`,
-   * `VITE_APPETIZE_PUBLIC_KEY_EXPO_IOS`, `VITE_APPETIZE_PUBLIC_KEY_FLUTTER_ANDROID` and
-   * `VITE_APPETIZE_PUBLIC_KEY_FLUTTER_IOS` set them in a build; the website workflow takes them from the
+   * `VITE_APPETIZE_PUBLIC_KEY_EXPO_IOS`, `VITE_APPETIZE_PUBLIC_KEY_FLUTTER_ANDROID`,
+   * `VITE_APPETIZE_PUBLIC_KEY_FLUTTER_IOS`, `VITE_APPETIZE_PUBLIC_KEY_KMP_ANDROID` and
+   * `VITE_APPETIZE_PUBLIC_KEY_KMP_IOS` set them in a build; the website workflow takes them from the
    * repository variables of the same names without `VITE_`.
    */
   publicKey: string | null
   /**
    * For an app that runs on the web: where its web build is served. The page shows it in a frame,
    * with no phone from Appetize. Its demo is off while this is null. `VITE_FLUTTER_WEB_DEMO_URL` sets
-   * the Flutter app's in a build; the website workflow takes it from the repository variable
-   * `FLUTTER_WEB_DEMO_URL`.
+   * the Flutter app's in a build and `VITE_KMP_WEB_DEMO_URL` the Kotlin Multiplatform app's; the
+   * website workflow takes them from the repository variables `FLUTTER_WEB_DEMO_URL` and
+   * `KMP_WEB_DEMO_URL`.
    */
   webUrl?: string | null
   /**
@@ -119,6 +121,7 @@ export const appetize = {
    * Each platform's example apps, in the order of their tabs. React Native has four: its bare app,
    * apps/react-native, and its Expo app, apps/react-native-expo, each built for Android and for iOS.
    * Flutter has three: its one app, apps/flutter, built for Android, for iOS and for the web.
+   * Kotlin Multiplatform has three too: its one app, apps/kmp, built for the same three.
    */
   apps: {
     android: [
@@ -216,6 +219,37 @@ export const appetize = {
         withoutKey: 'planned',
       },
     ],
+    kmp: [
+      {
+        os: 'android',
+        publicKey: key(import.meta.env?.VITE_APPETIZE_PUBLIC_KEY_KMP_ANDROID),
+        device: 'pixel7',
+        osVersion: null,
+        screen: ANDROID_SCREEN,
+        sample: null,
+        withoutKey: 'planned',
+      },
+      {
+        os: 'ios',
+        publicKey: key(import.meta.env?.VITE_APPETIZE_PUBLIC_KEY_KMP_IOS),
+        device: 'iphone17pro',
+        osVersion: '26.0',
+        screen: IOS_SCREEN,
+        sample: null,
+        withoutKey: 'planned',
+      },
+      {
+        os: 'web',
+        publicKey: null,
+        webUrl: webAddress(import.meta.env?.VITE_KMP_WEB_DEMO_URL),
+        device: 'browser',
+        osVersion: null,
+        screen: WEB_SCREEN,
+        inset: WEB_INSET,
+        sample: null,
+        withoutKey: 'planned',
+      },
+    ],
   } as Partial<Record<PlatformSlug, PhoneApp[]>>,
 }
 
@@ -262,7 +296,7 @@ export function appSlugAt(slug: PlatformSlug, address: string): string | undefin
 
 /**
  * The demo a fragment of the landing page names, as an address names one on a platform's page:
- * `#flutter` is Flutter's demo and `#flutter/web` its web build. Null for any other fragment.
+ * `#flutter` is Flutter's demo and `#flutter/web` its web build, as `#kmp/web` is Kotlin Multiplatform's. Null for any other fragment.
  */
 export function demoInFragment(fragment: string): { slug: PlatformSlug; app?: string } | null {
   const [platform = '', address, ...more] = fragment.replace(/^#/, '').split('/')
@@ -324,6 +358,11 @@ export function webDemoHosts(): string[] {
   return [...new Set(hosts)]
 }
 
+/** The platforms whose web build the demo can show in a frame, in the order of their tabs. */
+export function webDemoPlatforms(): Platform[] {
+  return platforms.filter((platform) => phoneApps(platform.slug).some((app) => (app.webUrl ?? null) !== null))
+}
+
 /** Whether a visitor can start one of the platform's live demos. */
 export function demoIsOn(slug: PlatformSlug): boolean {
   return phoneApps(slug).some(appDemoIsOn)
@@ -368,6 +407,14 @@ export const platforms: Platform[] = [
     summary: 'Records Flutter screens in Dart, with the Android and iOS SDKs on phones and rrweb on the web.',
     status: 'recording',
     statusLabel: 'Not on pub.dev yet',
+  },
+  {
+    slug: 'kmp',
+    name: 'Kotlin Multiplatform',
+    tabName: 'KMP',
+    summary: 'Records Compose Multiplatform screens in Kotlin, with the Android and iOS SDKs on phones and rrweb on the web.',
+    status: 'recording',
+    statusLabel: 'Not on Maven Central yet',
   },
 ]
 

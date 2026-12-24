@@ -18,10 +18,16 @@ import { appetize, collectorUrl, webAddress } from '../src/site.config.ts'
 const output = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist/client')
 const collector = new URL(process.env.VITE_COLLECTOR_URL || collectorUrl).origin
 const embed = appetize.mode === 'embed'
-// The web build of the Flutter example app, which its demo shows in a frame: only when the build
-// was given its address.
-const flutterWeb = webAddress(process.env.VITE_FLUTTER_WEB_DEMO_URL)
-const webDemos = flutterWeb ? [new URL(flutterWeb).origin] : []
+// The web builds of the Flutter and Kotlin Multiplatform example apps, which their demos show in a
+// frame: each only when the build was given its address. The two are usually on one site.
+const webDemos = [
+  ...new Set(
+    [process.env.VITE_FLUTTER_WEB_DEMO_URL, process.env.VITE_KMP_WEB_DEMO_URL]
+      .map(webAddress)
+      .filter((address) => address !== null)
+      .map((address) => new URL(address).origin),
+  ),
+]
 
 function policy(scriptHashes) {
   const directives = {
@@ -47,7 +53,7 @@ function policy(scriptHashes) {
 
 /**
  * The pages under a folder, each by its path from the output: `android.html`, and `flutter/web.html`
- * for the address of a demo. The spec site's folder is not read.
+ * or `kmp/web.html` for the address of a demo. The spec site's folder is not read.
  */
 function pagesIn(folder) {
   return fs.readdirSync(path.join(output, folder), { withFileTypes: true }).flatMap((entry) => {
