@@ -11,6 +11,23 @@ Records React Native screens through the [Android](../android/README.md) and [iO
 
 Each is a Turbo Module made with React Native's codegen, with Kotlin on Android and a Swift class behind an Objective-C++ module on iOS. The recorder's markers are a Fabric component. React Native 0.87 and later, the New Architecture only, and Expo SDK 58 and later in a development build.
 
+Each package's `README.md` is its page on npm: it is written for people who install the package, so its links are full addresses, to published pages only, and it names no decision and no feature spec. The repo check holds it to that. What is about this repo is on this page.
+
+## Files
+
+In `record/`:
+
+| Path                                | What it is                                                                                              |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `src/`                              | The TypeScript API. `src/native/` holds the codegen specs of the module and view                        |
+| `android/`                          | The Turbo Module and the marker view in Kotlin                                                          |
+| `ios/`                              | The Turbo Module and the marker view in Objective-C++, and the Swift class between them and the iOS SDK |
+| `RRMobileReactNativeRecord.podspec` | The pod, which adds the iOS SDK's Swift package                                                         |
+| `app.plugin.js`                     | The Expo config plugin                                                                                  |
+| `test/`                             | Tests run with Node: `pnpm --filter @rrmobile/react-native-record test`                                 |
+
+`upload/` has the same layout, with no marker view and no config plugin. Its tests run with `pnpm --filter @rrmobile/react-native-upload test`.
+
 ## Native SDKs
 
 While the SDK is built in this repo, both packages use the native SDKs from their sources, so a change React Native needs in a native SDK lands in the same commit:

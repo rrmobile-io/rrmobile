@@ -1,10 +1,8 @@
 # rrmobile_record
 
-The recorder of the rrmobile Flutter SDK. It records a Flutter app's UI as structure, never as pixels, and hands every event to the app, which sends them where it likes. [`rrmobile_upload`](../rrmobile_upload/README.md) does the sending for an app that wants it done.
+The recorder of the [rrmobile](https://www.rrmobile.io) Flutter SDK. It records a Flutter app's UI as structure, never as pixels, and hands every event to the app, which sends them where it likes. [`rrmobile_upload`](https://pub.dev/packages/rrmobile_upload) does the sending for an app that wants it done.
 
-It reads the screen in Dart, depends in Dart on Flutter and on nothing else, and works on Android, iOS, macOS, Windows, Linux and the web. On Android and iOS it also has a small native side, which hands what it read to the native SDK when that SDK owns the recording ([feature spec 012](../../../specs/feature-specs/012-flutter-on-android-and-ios.md)).
-
-Specs: [`specs/platforms/flutter.md`](../../../specs/platforms/flutter.md) and [feature spec 011](../../../specs/feature-specs/011-flutter-screens.md). [The SDK's README](../README.md) says how it is built, tested and laid out.
+It reads the screen in Dart, depends in Dart on Flutter and on nothing else, and works on Android, iOS, macOS, Windows, Linux and the web. On Android and iOS it also has a small native side, which hands what it read to the native SDK when that SDK owns the recording.
 
 ## Use
 
@@ -35,3 +33,7 @@ RRMask(child: Text(cardNumber))
 RRUnmask(child: TextField(controller: city))
 RRIgnore(child: TextField(controller: query))
 ```
+
+## Source
+
+The package is developed in the [rrmobile repository](https://github.com/rrmobile-io/rrmobile/tree/main/sdks/flutter), under the MIT license. Report a problem in its [issues](https://github.com/rrmobile-io/rrmobile/issues).

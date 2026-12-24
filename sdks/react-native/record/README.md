@@ -1,6 +1,6 @@
 # @rrmobile/react-native-record
 
-The recorder of the React Native SDK. It records the screens of a React Native app as structure, never as pixels, through the rrmobile Android and iOS SDKs. Spec: [`specs/platforms/react-native.md`](../../../specs/platforms/react-native.md).
+The recorder of the React Native SDK. It records the screens of a React Native app as structure, never as pixels, through the rrmobile Android and iOS SDKs. It is part of [rrmobile](https://www.rrmobile.io), and needs React Native 0.87 or later with the New Architecture, or Expo SDK 58 or later in a development build.
 
 ```ts
 import { record, setScreenName, RRMask } from "@rrmobile/react-native-record";
@@ -12,7 +12,7 @@ const stop = record({
 });
 ```
 
-An app that sends its recordings to a backend uses [`@rrmobile/react-native-upload`](../upload/README.md) instead, so that no event crosses into JavaScript.
+An app that sends its recordings to a backend uses [`@rrmobile/react-native-upload`](https://www.npmjs.com/package/@rrmobile/react-native-upload) instead, so that no event crosses into JavaScript.
 
 ## What is in it
 
@@ -23,13 +23,6 @@ An app that sends its recordings to a backend uses [`@rrmobile/react-native-uplo
 - `recordScreenNames(navigationRef)`, for React Navigation and Expo Router, and `useScreenName(name)`.
 - An Expo config plugin, `app.plugin.js`, that raises the iOS deployment target to 17 and, with `compose: true`, sets `rrmobile.compose=true` in the Android project's Gradle properties. With that property the package adds the Android SDK's reader of Jetpack Compose, for an app with Compose screens.
 
-## Files
+## Source
 
-| Path                                | What it is                                                                                              |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `src/`                              | The TypeScript API. `src/native/` holds the codegen specs of the module and view                        |
-| `android/`                          | The Turbo Module and the marker view in Kotlin                                                          |
-| `ios/`                              | The Turbo Module and the marker view in Objective-C++, and the Swift class between them and the iOS SDK |
-| `RRMobileReactNativeRecord.podspec` | The pod, which adds the iOS SDK's Swift package                                                         |
-| `app.plugin.js`                     | The Expo config plugin                                                                                  |
-| `test/`                             | Tests run with Node: `pnpm --filter @rrmobile/react-native-record test`                                 |
+The package is developed in the [rrmobile repository](https://github.com/rrmobile-io/rrmobile/tree/main/sdks/react-native), under the MIT license. Report a problem in its [issues](https://github.com/rrmobile-io/rrmobile/issues).

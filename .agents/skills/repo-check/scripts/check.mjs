@@ -195,7 +195,7 @@ const otherDocs = [
   ...walk('.agents').filter((f) => f.endsWith('.md')),
   ...['apps', 'sdks', 'work'].flatMap((dir) =>
     walk(dir, (name) => ['node_modules', 'build', 'dist', 'Pods', '.gradle', '.dart_tool', '.output', '.tanstack', 'data'].includes(name))
-      .filter((f) => path.posix.basename(f) === 'README.md'),
+      .filter((f) => ['README.md', 'DEVELOPMENT.md'].includes(path.posix.basename(f))),
   ),
 ].filter(exists)
 
@@ -231,6 +231,38 @@ for (const [file, fm] of pages) {
       file,
       `A published page names no decision, which is internal: take out "${linked || named[0]}", and say what the page needs in its own words.`,
     )
+}
+
+// A package's README is its page on npm or pub.dev, read by people who install the
+// package and never see this repo. Its links are full addresses, since a relative
+// link leads nowhere there, and it names nothing internal: no decision and no
+// feature spec, by a link or by its number. What is about the repo itself is in
+// the README of the SDK's folder, or in DEVELOPMENT.md beside the package.
+const PACKAGE_PAGES = [
+  'sdks/convert/README.md',
+  'sdks/react-native/record/README.md',
+  'sdks/react-native/upload/README.md',
+  'sdks/flutter/rrmobile_record/README.md',
+  'sdks/flutter/rrmobile_upload/README.md',
+]
+const INTERNAL_NAME = /\b(decisions? \d{4}|feature specs? \d{3})\b/i
+const INTERNAL_ADDRESS = /specs\/(architecture\/decisions|feature-specs)\//
+for (const file of PACKAGE_PAGES) {
+  if (!exists(file)) {
+    error(file, 'Missing. It is the package\'s page where the package is published.')
+    continue
+  }
+  const text = withoutCode(read(file))
+  for (const m of text.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+    const target = m[1]
+    if (!/^(https?:|mailto:|#)/.test(target))
+      error(file, `A package's page is read outside this repo: give "${target}" as a full address, or take the link out.`)
+    else if (INTERNAL_ADDRESS.test(target))
+      error(file, `A package's page links to nothing internal: take out "${target}".`)
+  }
+  const named = text.match(INTERNAL_NAME)
+  if (named)
+    error(file, `A package's page names no decision and no feature spec, which are internal: take out "${named[0]}", and say what the page needs in its own words.`)
 }
 
 // ---------------------------------------------------------- 4. decisions ---
