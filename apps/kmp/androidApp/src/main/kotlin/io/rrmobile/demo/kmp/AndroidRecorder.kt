@@ -45,6 +45,10 @@ internal class AndroidRecorder(private val application: Application) : PlatformR
         RRMobileUpload.stop(reset)
     }
 
+    override fun addMeta(payload: Map<String, Any>) {
+        RRMobileUpload.addMeta(payload)
+    }
+
     override fun export(): String? = synchronized(lock) { file?.takeIf { it.exists() }?.path }
 
     /** Every event of the recorder, on its background thread: for the app's counters and for the exported session (SDK-05, SDK-06). */

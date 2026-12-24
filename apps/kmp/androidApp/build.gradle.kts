@@ -11,11 +11,17 @@ val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-val mapsApiKey: String = localProperties.getProperty("MAPS_API_KEY", "").trim()
+// The Gradle property of the same name wins, so that -PMAPS_API_KEY= builds an app with no key
+// whatever this machine has.
+val mapsApiKey: String = (providers.gradleProperty("MAPS_API_KEY").orNull ?: localProperties.getProperty("MAPS_API_KEY", "")).trim()
 // Where the collector service is, as the device sees it. `adb reverse tcp:4100 tcp:4100` makes
 // the development machine's port the device's own localhost. local.properties may name another:
 // COLLECTOR_URL=http://10.0.2.2:4100
-val collectorUrl: String = localProperties.getProperty("COLLECTOR_URL", "http://localhost:4100").trim().trimEnd('/')
+// The Gradle property of the same name, which sets the address for every target, wins over it.
+val collectorUrl: String = (
+    providers.gradleProperty("COLLECTOR_URL").orNull
+        ?: localProperties.getProperty("COLLECTOR_URL", "http://localhost:4100")
+    ).trim().trimEnd('/')
 
 android {
     namespace = "io.rrmobile.demo.kmp"
@@ -35,6 +41,14 @@ android {
 
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
         buildConfigField("String", "COLLECTOR_URL", "\"${collectorUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+    }
+
+    buildTypes {
+        // Signed with the machine's debug key so it installs anywhere; the app is never
+        // published, and a build for a store would bring its own key. Not shrunk by R8.
+        release {
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 
     compileOptions {

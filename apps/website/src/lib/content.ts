@@ -99,6 +99,29 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
     doesNot: ['Screenshots, bitmaps or video of the screen.', 'What a user types, unless you unmask it.'],
     note: 'Not on npm yet. The two packages, @rrmobile/react-native-record and @rrmobile/react-native-upload, are built and tried in the repo\'s example apps, a bare app and an Expo app. Its API can still change before 1.0.',
   },
+  kmp: {
+    facts: [
+      { label: 'Language', value: 'Kotlin' },
+      { label: 'Records', value: 'Compose Multiplatform, and the native screens around it' },
+      { label: 'Targets', value: 'Android, iOS, the desktop and the web' },
+      { label: 'Built with', value: 'Kotlin 2.5 and Compose Multiplatform 1.13' },
+    ],
+    records: [
+      'Compose Multiplatform screens on all four targets: texts with their style and line breaks, boxes with their colors, borders, corners and shadows, and what a screen draws in code as shapes and lines.',
+      'Text fields, check boxes, switches, sliders and progress indicators as inputs and controls.',
+      'On Android and iOS, one recording made by the Android or iOS SDK, so SwiftUI, UIKit and Android Views screens, and native views inside a Compose screen, are in it too.',
+      'On the web, one rrweb recording of the page with the Compose canvas added to it, which plays in rrweb\'s player as it is.',
+      'On the desktop, a recording the SDK makes and sends itself, with the mouse as a cursor in the replay.',
+      'Markers on a composable that block, mask, unmask or leave out what is inside it.',
+      'Taps, scrolling, input values (masked by default), screen names and your own custom events, set once in shared code.',
+    ],
+    doesNot: [
+      'Screenshots, bitmaps or video of the screen, on any target.',
+      'A Swing component in a desktop window. It is a labelled placeholder.',
+      'What a user types, unless you unmask it.',
+    ],
+    note: 'Not on Maven Central yet. The artifacts, io.rrmobile.kmp:record, record-compose and upload, are built and tried in the repo\'s example app, on all four targets. Its specs are still drafts, and its API can still change before 1.0.',
+  },
 }
 
 export const kotlinSample = `RRMobileUpload.start(

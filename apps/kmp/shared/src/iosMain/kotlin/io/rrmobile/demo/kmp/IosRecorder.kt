@@ -1,5 +1,6 @@
 package io.rrmobile.demo.kmp
 
+import io.rrmobile.demo.kmp.sdk.DemoMode
 import io.rrmobile.demo.kmp.sdk.PlatformRecorder
 import io.rrmobile.demo.kmp.sdk.Recording
 import io.rrmobile.kmp.AttachOptions
@@ -22,6 +23,9 @@ import platform.Foundation.NSUserDefaults
 fun startRecording(startInSwift: (() -> Unit)?) {
     Recording.recorder = IosRecorder(startInSwift)
     Recording.start()
+    // The website's demo starts the app with a token, the launch argument `-rrmobileDemo <token>`,
+    // which the system reads as a user default (sdk/DemoMode.kt).
+    DemoMode.tokenOf(NSUserDefaults.standardUserDefaults.stringForKey(DemoMode.PARAMETER))?.let(DemoMode::begin)
 }
 
 /** Where the events go, for the shell's own start. */
@@ -73,6 +77,10 @@ private class IosRecorder(private val startInSwift: (() -> Unit)?) : PlatformRec
 
     override fun stop(reset: Boolean) {
         RRMobileUpload.stop(reset)
+    }
+
+    override fun addMeta(payload: Map<String, Any>) {
+        RRMobileUpload.addMeta(payload)
     }
 
     /** Every event of the iOS SDK, on its own queue: for the app's counters (SDK-05). */

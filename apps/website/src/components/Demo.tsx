@@ -5,8 +5,8 @@
 // visitor presses Start, the page makes a token and opens the platform's app in Appetize
 // with it, and the collector's demo stream for that token plays the visitor's session
 // live. After the demo length the page closes the window and plays the whole recording.
-// An app with a web build, as Flutter has, also runs with no phone: in a frame of the page,
-// in the visitor's own browser, with the token in the frame's address.
+// An app with a web build, as Flutter and Kotlin Multiplatform have, also runs with no phone:
+// in a frame of the page, in the visitor's own browser, with the token in the frame's address.
 
 import { ArrowRight, CirclePlay, ExternalLink, LoaderCircle, RotateCcw, ShieldCheck, Smartphone, X } from 'lucide-react'
 import { Link } from '@tanstack/react-router'

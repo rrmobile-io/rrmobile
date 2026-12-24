@@ -26,7 +26,6 @@ Log-in is pretend: any email with an @ and a password of 6 or more characters wo
 - **Rows left out:** PLC-02 (an XML layout with view binding) and PLC-09 (a fragment). They are Android View rows with no counterpart here.
 - **Rows on Android only:** LAY-15 (ConstraintLayout), GFX-06 (animated vector drawable), GFX-13 (external surfaces) and GES-11 (system gesture areas). The other targets show a notice.
 - **Content with no structure** uses each target's own view: an Android View, a UIKit view, a Swing component or an HTML element (PLC-01); `WebView`, `WKWebView` or an `<iframe>` (PLC-03, PLC-10); Google Maps or Apple Maps (PLC-04); Media3, `AVPlayer` or `<video>` (PLC-05); CameraX or `AVCaptureVideoPreviewLayer` (PLC-06). The desktop has no web view, map, video or camera, and the web has no map or camera: those rows show a notice.
-- **No demo mode.** The website's live demo does not run this app.
 
 ## Layout of the code
 
@@ -79,7 +78,7 @@ Needs the Android SDK, from `local.properties` or `ANDROID_HOME`.
 ./gradlew :androidApp:installDebug
 ```
 
-`:androidApp:assembleDebug` only builds; the APK is written to `androidApp/build/outputs/apk/debug/`.
+`:androidApp:assembleDebug` only builds; the APK is written to `androidApp/build/outputs/apk/debug/`. `:androidApp:assembleRelease` builds the release APK, to `androidApp/build/outputs/apk/release/`. It is signed with the machine's debug key, so it installs anywhere; the app is never published. It is not shrunk by R8.
 
 The store locator and PLC-04 show a map only when a Google Maps key is set. Without one the app builds and runs, and they show a "No map key" notice. To show the map, add a Maps SDK for Android key to `apps/kmp/local.properties`, which is never committed:
 
@@ -146,6 +145,14 @@ The app uses the SDK from `sdks/kmp` by local path: `settings.gradle.kts` includ
 
 On Android, on the desktop and on the web the app records from its start and sends the recording to the [collector service](../collector-service/README.md) at `http://localhost:4100`, with the SDK's uploader. Start the service first, run the app, and the recording appears in the service's admin UI.
 
+A build can name another collector service for every target, with the Gradle property `COLLECTOR_URL`:
+
+```bash
+./gradlew :webApp:wasmJsBrowserDistribution -PCOLLECTOR_URL=https://collector.example.com
+```
+
+The address is `http` or `https`, a host and at most a port, with no path. `shared/build.gradle.kts` writes it into the app, and `sdk/Recording.kt` reads it. On Android it wins over `COLLECTOR_URL` in `local.properties`, and `-PMAPS_API_KEY=` in the same way builds an app with no map key. Xcode hands it to Gradle from the build setting of the same name, such as `COLLECTOR_URL=https://collector.example.com` at the end of the `xcodebuild` command.
+
 On Android the SDK hands every call to the Android SDK, which Gradle builds from `sdks/android`. `AndroidRecorder` in `androidApp/` is the one place that starts the uploader. An emulator or a phone reaches the service through `adb reverse tcp:4100 tcp:4100`, which makes port 4100 of the development machine the device's own `localhost`. `COLLECTOR_URL` in `local.properties` names another address, such as `http://10.0.2.2:4100`; `res/xml/network_security_config.xml` allows plain HTTP to `localhost`, `127.0.0.1` and `10.0.2.2` only. The exported session is a file in the app's cache.
 
 On the desktop `DesktopRecorder` in `desktopApp/` is the one place that starts the uploader. Three system properties change a run, for checks:
@@ -185,7 +192,35 @@ What is in place on every target:
 - **Screen names.** `sdk/ScreenNames.kt` names the screens with the SDK's two helpers: `RRScreenNames` beside the `NavHost` names each destination of Navigation Compose by its route, and the shop, on Navigation 3, names each screen from inside it with `RRScreenName`.
 - **Pictures from Coil.** `Recording` calls `RRMobileCoil.install()` once, so the SDK reads the address of the shop's pictures from Coil by itself on iOS, the desktop and the web. On Android the marker still gives it (`rrCoilImageUrl` in `sdk/Markers.kt`), and the catalog's pictures carry `rrImageUrl` on every target.
 - **The web view.** The catalog's website row (PLC-10) and its full page are inside the SDK's `RRWebView`, through `sdk/WebViews.kt`, and load their first page when it says it is ready. On the desktop and the web the wrapper only shows its content.
-- **An event processor on the web.** `WebRecorder` gives `WebOptions` a processor that cuts the query string off the page's address in rrweb's meta events.
+- **An event processor on the web.** `WebRecorder` gives `WebOptions` a processor that cuts the query string off the page's address in rrweb's meta events, and a demo token off its fragment.
+
+### Demo mode
+
+The live demo of www.rrmobile.io runs this app on a phone in the browser, and its web build in a frame of the page. The website passes the app a one-time token, `rrmobileDemo`:
+
+| Target  | Where the token is                                   | Who reads it                                        |
+| ------- | ---------------------------------------------------- | --------------------------------------------------- |
+| Android | A string extra of the launch intent                  | `MainActivity`                                      |
+| iOS     | A user default                                       | `startRecording` in `IosRecorder.kt`, in Kotlin     |
+| Web     | The fragment of the address, `#rrmobileDemo=<token>` | `main` in `webApp`, before the recording is started |
+
+`sdk/DemoMode.kt` in the shared code then does what the other example apps do:
+
+1. A token is 32 lowercase hex characters. Any other value is ignored, and without one the app is unchanged.
+2. With a token, the app opens the shop and puts the token in the recording's metadata as `demo`, through the uploader's `addMeta`. The website finds the visitor's own replay by it. On the web the token is taken out of the page's address before rrweb reads it, so the recording does not hold it there.
+3. After 30 seconds on a phone, and 2 minutes on the web, where no phone is rented for the visitor, the app stops recording and says "Time's up. Your replay is on www.rrmobile.io." (`ui/components/DemoNotice.kt`). The website's config holds the same two lengths, so a change to one changes both.
+
+The desktop app has no demo mode. To try it without the website, start the app with a token of your own:
+
+```bash
+adb shell am start -n io.rrmobile.demo.kmp/.MainActivity --es rrmobileDemo 0123456789abcdef0123456789abcdef
+```
+
+```bash
+xcrun simctl launch booted io.rrmobile.demo.kmp -rrmobileDemo 0123456789abcdef0123456789abcdef
+```
+
+On the web, open the app with the token after a `#`, such as `http://localhost:8080/#rrmobileDemo=0123456789abcdef0123456789abcdef`.
 
 The catalog's notes say what the SDK is to do with each row, as they do in `android`; read them as the plan, not as what happens now. [`sdks/kmp/README.md`](../../sdks/kmp/README.md) lists what the SDK records today.
 

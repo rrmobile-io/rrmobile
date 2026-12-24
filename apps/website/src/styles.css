@@ -30,6 +30,8 @@
   --color-react-native-ink: #04263a;
   --color-flutter: #0175c2;
   --color-flutter-ink: #ffffff;
+  --color-kmp: #7f52ff;
+  --color-kmp-ink: #ffffff;
 }
 
 @layer base {

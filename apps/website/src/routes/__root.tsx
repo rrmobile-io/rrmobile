@@ -9,7 +9,7 @@ import { site } from '../site.config.ts'
 import appCss from '../styles.css?url'
 
 const description =
-  'Open-source session replay for Android, iOS, Flutter and React Native apps. Records the UI as structure, never as screenshots, and replays it in rrweb.'
+  'Open-source session replay for Android, iOS, Flutter, React Native and Kotlin Multiplatform apps. Records the UI as structure, never as screenshots, and replays it in rrweb.'
 
 export const Route = createRootRoute({
   head: () => ({

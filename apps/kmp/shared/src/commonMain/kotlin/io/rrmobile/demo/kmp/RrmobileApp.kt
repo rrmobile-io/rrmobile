@@ -6,6 +6,7 @@ import io.rrmobile.demo.kmp.navigation.AppNavHost
 import io.rrmobile.demo.kmp.settings.AppEnvironment
 import io.rrmobile.demo.kmp.settings.AppSettingsHolder
 import io.rrmobile.demo.kmp.settings.LocalAppSettings
+import io.rrmobile.demo.kmp.ui.components.DemoNotice
 import io.rrmobile.demo.kmp.ui.theme.AppTheme
 import io.rrmobile.kmp.compose.RRMobileRoot
 
@@ -17,6 +18,8 @@ fun RrmobileApp(openShop: Boolean = false, openRoute: String? = null) {
         // desktop and the web.
         RRMobileRoot {
             AppNavHost(openShop = openShop, openRoute = openRoute)
+            // The website's demo: stops the recording when its time is up, and says so.
+            DemoNotice()
         }
     }
 }
