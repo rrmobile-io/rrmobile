@@ -29,7 +29,7 @@ plugins {
 
 // The native SDK this package was released with. In this repo the app's settings.gradle.kts
 // includes sdks/android as a build, which takes the artifact's place.
-val rrmobileAndroidVersion = "0.2.0"
+val rrmobileAndroidVersion = "0.2.1"
 
 android {
     namespace = "io.rrmobile.flutter.upload"
