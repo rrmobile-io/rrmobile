@@ -176,7 +176,7 @@ void main() {
       'version, with its hash', () {
     expect(
       DefaultScripts.converter.url,
-      'https://static.rrmobile.io/sdks/converter/0.2.0/rrmobile-converter.js',
+      'https://unpkg.com/@rrmobile/convert@0.2.0/dist/convert.js',
     );
     expect(DefaultScripts.converter.integrity, startsWith('sha384-'));
   });

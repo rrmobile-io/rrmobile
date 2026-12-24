@@ -34,11 +34,11 @@ for (const event of wireframeEvents)
 
 ### In a page, without a bundler
 
-The package also holds the converter as one file, `dist/rrmobile-converter.js`: a classic script that sets the global `rrmobileConverter` to everything the package exports. It is in the package from version 0.2.0.
+The package also holds the converter as one file, `dist/convert.js`: a classic script that sets the global `rrmobileConverter` to everything the package exports. It is in the package from version 0.2.0.
 
 ```html
 <script
-  src="https://unpkg.com/@rrmobile/convert@VERSION/dist/rrmobile-converter.js"
+  src="https://unpkg.com/@rrmobile/convert@VERSION/dist/convert.js"
   integrity="sha384-HASH"
   crossorigin="anonymous"
 ></script>
@@ -50,7 +50,7 @@ The package also holds the converter as one file, `dist/rrmobile-converter.js`: 
 Name the version and give the file's hash, so the browser runs that file and no other. To make the hash of a version you have installed:
 
 ```sh
-openssl dgst -sha384 -binary node_modules/@rrmobile/convert/dist/rrmobile-converter.js | openssl base64 -A
+openssl dgst -sha384 -binary node_modules/@rrmobile/convert/dist/convert.js | openssl base64 -A
 ```
 
 The file can be served from your own site as well. It is what the Flutter SDK loads on the web, where rrweb records the page.

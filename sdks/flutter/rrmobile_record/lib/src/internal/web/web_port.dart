@@ -119,14 +119,13 @@ class DefaultScripts {
         'sha384-LaXBXuovyBHuI5m56WHFJ6WM7rWhW8QhUqevk3cH0UWhfQTefP2Ce0opO7KoHoE9',
   );
 
-  /// The converter in one file, `dist/rrmobile-converter.js` of `@rrmobile/convert` 0.2.0, at
-  /// the project's static site. A file under a version there never changes. It sets the global
-  /// `rrmobileConverter`.
+  /// The converter in one file, `dist/convert.js` of `@rrmobile/convert` 0.2.0, as npm has it,
+  /// at unpkg, the CDN that the package's own `unpkg` entry is for. A published version never
+  /// changes, and the hash is of that file. It sets the global `rrmobileConverter`.
   static const WebScript converter = WebScript(
-    url:
-        'https://static.rrmobile.io/sdks/converter/0.2.0/rrmobile-converter.js',
+    url: 'https://unpkg.com/@rrmobile/convert@0.2.0/dist/convert.js',
     integrity:
-        'sha384-YWYPFiMqz62L40+XeIsdOw9wPhVTWZR6QFkdvgLGPdfhARTjmBFVwajPlvu0XXlg',
+        'sha384-yBZ9lcEgl5tlBUDJOi/LcUQw/Z5nJiEGgMzWpBjrsUpisyUoMXTDK0OW4GpMwavT',
   );
 }
 
