@@ -9,6 +9,16 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.maven.publish)
+}
+
+mavenPublishing {
+    // Published as io.rrmobile.kmp:record-compose.
+    coordinates(artifactId = "record-compose")
+    pom {
+        name.set("rrmobile Kotlin Multiplatform reader of Compose")
+        description.set("Reads Compose Multiplatform screens for the rrmobile recorder, with the markers that block, mask and ignore.")
+    }
 }
 
 kotlin {

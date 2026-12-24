@@ -1,0 +1,129 @@
+# Publishes the Kotlin Multiplatform SDK to Maven Central when a tag kmp-v<version> is pushed. The tag
+# must name the version in sdks/kmp/gradle.properties and the one every recording carries, and point
+# at a commit on main, and what the artifacts depend on must be released: the Android SDK on Maven
+# Central and the converter on npm. The iOS SDK is no dependency of the artifacts: an app adds its
+# Swift package itself, so the release says by hand which iOS SDK it was checked with.
+#
+# The tests of every target run first, as on main (kmp-sdk.yml). The publish job then builds the five
+# artifacts for the four targets on a Mac, which the iOS target needs, signs them and uploads them to
+# the Central Portal, where the project owner publishes them by hand under Deployments. Maven Central
+# never replaces a published version.
+#
+# The secrets live in the GitHub environment maven-central, which this workflow shares with
+# android-release.yml: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD, a user token from the
+# Central Portal, and SIGNING_KEY, the ASCII-armored GPG private key, with SIGNING_KEY_PASSWORD, its
+# passphrase. In the repository's settings, limit the environment to tags that match android-v* and
+# kmp-v*.
+#
+# Because the publish job holds those secrets, each action is pinned to the commit of a release, named
+# in the comment beside it, and no Gradle state is restored from an earlier run.
+name: kmp-release
+
+on:
+  push:
+    tags: ['kmp-v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kmp-release
+  # Let a release that has started finish.
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Check the tag
+    # A copy of the repo has none of the secrets, so it never publishes.
+    if: github.repository == 'rrmobile-io/rrmobile'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, to check that the tagged commit is on main.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the tag
+        # GITHUB_REF_NAME and GITHUB_SHA are read from the environment, never
+        # written into the script with ${{ }}.
+        working-directory: sdks/kmp
+        run: |
+          version="$(sed -n 's/^VERSION_NAME=//p' gradle.properties)"
+          carried="$(sed -n 's/.*const val SDK_VERSION: String = "\(.*\)".*/\1/p' record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Session.kt)"
+          if [ "$GITHUB_REF_NAME" != "kmp-v$version" ] || [ "$version" != "$carried" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match the SDK's version: $version in gradle.properties, $carried in Session.kt."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tag $GITHUB_REF_NAME points at a commit that is not on main."
+            exit 1
+          fi
+      - name: Check what the artifacts depend on
+        # An app gets the Android SDK from Maven Central and the converter from npm, at the versions
+        # written in gradle/libs.versions.toml. Both are released first.
+        working-directory: sdks/kmp
+        run: |
+          android="$(sed -n 's/^rrmobileAndroid = "\([0-9][0-9.]*\)".*/\1/p' gradle/libs.versions.toml)"
+          converter="$(sed -n 's/^rrmobileConverter = "^\{0,1\}\([0-9][0-9.]*\)".*/\1/p' gradle/libs.versions.toml)"
+          if [ -z "$android" ] || [ -z "$converter" ]; then
+            echo "::error::gradle/libs.versions.toml does not name the Android SDK and the converter as expected: '$android', '$converter'."
+            exit 1
+          fi
+          for artifact in record record-compose upload; do
+            if ! curl --fail --silent --show-error --location --output /dev/null \
+              "https://repo1.maven.org/maven2/io/rrmobile/android/$artifact/$android/$artifact-$android.pom"; then
+              echo "::error::io.rrmobile.android:$artifact:$android is not on Maven Central. Release the Android SDK first."
+              exit 1
+            fi
+          done
+          if ! curl --fail --silent --show-error --location --output /dev/null \
+            "https://registry.npmjs.org/@rrmobile/convert/$converter"; then
+            echo "::error::@rrmobile/convert $converter is not on npm. Release the converter first."
+            exit 1
+          fi
+
+  test:
+    name: Test every target
+    needs: check
+    uses: ./.github/workflows/kmp-sdk.yml
+    permissions:
+      contents: read
+
+  publish:
+    name: Publish to Maven Central
+    needs: [check, test]
+    runs-on: macos-26
+    timeout-minutes: 60
+    environment: maven-central
+    env:
+      # The Xcode the iOS SDK is tested and released with.
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    defaults:
+      run:
+        shell: bash
+        working-directory: sdks/kmp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The JDK the SDK is tested with (kmp-sdk.yml).
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      # Also checks that the Gradle wrapper is a release of Gradle's.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+      - run: xcodebuild -version
+      - run: ./gradlew publishToMavenCentral
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}

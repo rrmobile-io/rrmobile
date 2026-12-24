@@ -23,6 +23,8 @@ rrmobileConverter = "^0.2.0"
 # this version of its library, the one apps/kmp uses.
 navigationCompose = "2.10.0"
 coil = "3.7.0"
+# Publishes the artifacts to Maven Central, as the Android SDK is published (sdks/android).
+mavenPublish = "0.37.0"
 
 [libraries]
 compose-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "composeMultiplatform" }
@@ -52,3 +54,4 @@ kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref 
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "mavenPublish" }

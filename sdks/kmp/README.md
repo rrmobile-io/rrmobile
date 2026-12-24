@@ -157,6 +157,28 @@ The first runs the unit tests, on the desktop. Two of them open a window, and do
 
 On Android the SDK names the Android SDK by its published address, `io.rrmobile.android`. `settings.gradle.kts` includes `sdks/android` as a build, so Gradle builds it from its sources in place of a release, here and in an app that includes this build.
 
+## Release
+
+A release is a tag `kmp-v<version>` on `main`, for the five artifacts at once. Maven Central never replaces a published version, so a mistake is fixed by the next version.
+
+1. Release what the artifacts depend on, if it is not out: the Android SDK at `rrmobileAndroid` and the converter at `rrmobileConverter`, both in `gradle/libs.versions.toml`. Release the iOS SDK the release was checked with too: an app adds its Swift package itself.
+2. Change the version in both places it is written: `VERSION_NAME` in `gradle.properties`, and `RecordingSession.SDK_VERSION` in `record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Session.kt`, which every recording carries. Merge the change to `main`.
+3. The project owner pushes the tag. A tag is never moved or deleted.
+4. The [`kmp-release`](../../.github/workflows/kmp-release.yml) workflow checks that the tag names the version in both places and points at a commit on `main`, and that the Android SDK is on Maven Central and the converter on npm. It runs the tests of [`kmp-sdk`](../../.github/workflows/kmp-sdk.yml), then builds the artifacts for the four targets on a Mac, signs them and uploads them to the Central Portal.
+5. The project owner publishes the upload by hand in the Central Portal, under Deployments.
+
+The workflow runs in the GitHub environment `maven-central`, with the secrets of the Android SDK's release ([`sdks/android/README.md`](../android/README.md#release)). In the repository's settings that environment is limited to tags, and takes `kmp-v*` beside `android-v*`.
+
+To see what a release holds, publish into a folder of your own, unsigned:
+
+```sh
+./gradlew publishToMavenLocal -PsignAllPublications=false -Dmaven.repo.local=/tmp/rrmobile-kmp-maven
+```
+
+Each artifact is published as one module for common code and one for each target, such as `record-android`, `record-jvm`, `record-iosarm64`, `record-iossimulatorarm64` and `record-wasm-js`. Gradle picks the one an app's target needs.
+
+The two [open questions](../../specs/open-questions.md) on this SDK, what the reader does with a Compose it was not built with and the lowest Kotlin and Compose Multiplatform a release supports, are settled before the first tag is pushed. The workflow does not check them.
+
 ## Using the SDK in an Android app
 
 ```kotlin

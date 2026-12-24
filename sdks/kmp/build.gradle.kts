@@ -5,11 +5,13 @@ plugins {
     alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.kotlin.serialization) apply false
+    alias(libs.plugins.maven.publish) apply false
 }
 
+// The group and the version are in gradle.properties, where the plugin that publishes reads them.
 allprojects {
-    group = "io.rrmobile.kmp"
-    version = "0.2.0"
+    group = providers.gradleProperty("GROUP").get()
+    version = providers.gradleProperty("VERSION_NAME").get()
 }
 
 // The web target's tests run in Node, with the npm packages the target names: `wasmJsNodeTest`.
