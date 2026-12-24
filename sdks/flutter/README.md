@@ -11,6 +11,8 @@ Specs: [`specs/platforms/flutter.md`](../../specs/platforms/flutter.md) for the 
 | [`rrmobile_record`](rrmobile_record)           | The recorder: `RRMobile.record`, the options, the marker widgets and `RRScreenObserver`             |
 | [`rrmobile_upload`](rrmobile_upload/README.md) | The uploader: starts the recorder and sends the recording to a backend. Brings the recorder with it |
 
+Each folder has its package's name, and must keep it. pub.dev has no scopes, so the packages cannot be `record` and `upload`. And Flutter builds a plugin whose folder is named otherwise from a copy in the app's build folder, on iOS, where the plugin's `Package.swift` no longer finds the iOS SDK of this repo.
+
 Both are Dart, and depend on Flutter and on nothing else in Dart. On Android each is also a Flutter plugin with a small Kotlin side, which depends on the Android SDK of this repo, `io.rrmobile.android:record` and `:upload`. Flutter 3.44 and later; they are built and tested here with the Flutter version in `.fvmrc`, through [FVM](https://fvm.app).
 
 ## Use
