@@ -25,3 +25,19 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// Compose 1.13.1 asks every library that uses it to be compiled against Android 37.1. A library
+// such as react-native-pager-view reads only compileSdkVersion above, which means 37.0, and its
+// build then stops at the check of what its dependencies ask for. So every library of the app is
+// compiled against 37.1, as the app itself is.
+subprojects { library ->
+    library.plugins.withId("com.android.library") {
+        library.extensions.getByName("androidComponents").finalizeDsl { android ->
+            android.compileSdk { sdk ->
+                sdk.version = sdk.release(rootProject.ext.compileSdkVersion) { release ->
+                    release.minorApiLevel = 1
+                }
+            }
+        }
+    }
+}
