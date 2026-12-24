@@ -1,7 +1,7 @@
 ---
 title: Android Views
 description: The Android SDK records screens built with Android Views (XML layouts, AppCompat and Material Components), alone or mixed with Jetpack Compose.
-status: draft
+status: accepted
 platforms: [android]
 ---
 

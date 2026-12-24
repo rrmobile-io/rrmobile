@@ -1,7 +1,7 @@
 ---
 title: UIKit
 description: The iOS SDK records screens built with UIKit, alone or mixed with SwiftUI, with markers you set in Swift or in Interface Builder.
-status: draft
+status: accepted
 platforms: [ios]
 ---
 
