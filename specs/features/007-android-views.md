@@ -14,16 +14,16 @@ A replay shows the screens an Android app builds with Views: XML layouts, AppCom
 1. **The recorder walks every window from its root view.** Each view becomes a wireframe with its place and size, and the views inside it become its children.
 2. **A view is recorded by what it is.** A `TextView` is a text with its letters, lines and style. An `EditText` is an input. A `CheckBox`, a switch, a `SeekBar` and a `ProgressBar` are controls. An `ImageView` is an image. A `ScrollView` scrolls in the replay, and a `RecyclerView` shows the items it has made.
 3. **Backgrounds are read from their drawing code.** The recorder runs a drawable's drawing code into a canvas of its own that draws nothing and writes each call down. A plain shape becomes a background color, a border and a corner radius. Anything else becomes a [drawing](/features/003-drawings-made-in-code).
-4. **A view's own drawing code is recorded the same way:** a custom view's `onDraw`, Material's slider, the dividers of a list.
+4. **A view's own drawing code is recorded the same way:** a custom view's `onDraw`, Material's slider, the dividers of a `RecyclerView`.
 5. **Compose inside Views, and Views inside Compose, are recorded in their place.** A `ComposeView` in a layout and an `AndroidView` in a composable are part of the same tree.
 
 No pixels are read at any step, with one exception: a small icon that is a vector drawable in one color is recorded with its pixels, as a PNG ([Small one-color pictures](/features/005-small-one-color-pictures)).
 
 ## Set it up
 
-Nothing: start the recorder as on any Android app ([Android](/platforms/android)). An app that has no Compose gets none from the recorder. An app that also has Compose screens adds the SDK's artifact for Compose, `record-compose`, beside the recorder: without it a Compose screen is a box labelled `compose` in the replay.
+Nothing: start the recorder as in any Android app ([Record on Android](/guide/android/record)). An app that has no Compose gets none from the recorder. An app that also has Compose screens adds the SDK's artifact for Compose, `record-compose`, beside the recorder: without it a Compose screen is a box labelled `compose` in the replay.
 
-To mark a view for [privacy](/api/privacy), use Kotlin, Java or XML:
+To mark a view for [privacy](/guide/android/record#privacy), use Kotlin, Java or XML:
 
 ```kotlin
 accountMap.rrBlock()
@@ -54,7 +54,7 @@ photo.rrImageUrl(product.imageUrl)
 
 - Layouts, texts with their spans and line breaks, buttons, cards, bars and lists, in the app's colors and shapes.
 - Paragraphs with their indents, alignment and line height, and the dots of bullets and the bars of quotes. Paragraphs in scripts that run in opposite directions each sit on their own side.
-- Inputs with their kind and their value, masked by default, on the side the editor puts it. A password input is always masked.
+- Inputs with their kind and their value, masked by default, on the side the editor puts it. A password input is masked whatever the options say, unless the input itself has the unmask marker.
 - Checkboxes, radio buttons, switches, sliders and progress indicators as controls. Material's slider and progress indicators look as they did on the device, and so do controls whose marks are small icons in one color.
 - Icons that are vector drawables in one color, up to 36 points, in their colors ([Small one-color pictures](/features/005-small-one-color-pictures)), the icons and check marks of Material's chips included.
 - Scroll views that scroll as far as on the device, also when their content shows under a system bar's inset, and the pages and titles of AndroidX's first `ViewPager`.
@@ -76,8 +76,8 @@ photo.rrImageUrl(product.imageUrl)
 
 ## Limits
 
-- An icon that is a vector drawable in several colors, or larger than `inlineIconSize`, is an empty box. Android does not let an app read a vector drawable's paths.
-- A picture that is bundled in the app, such as a PNG, is an empty image box, as in Compose. So is a picture background, such as the line under an AppCompat `EditText`.
+- An icon that is a vector drawable in several colors, or larger than the option `inlineIconSize`, 36 points by default, is an empty box. Android does not let an app read a vector drawable's paths.
+- A picture that is bundled in the app, such as a PNG, is an empty image box, as in Compose. A picture background, such as the line under an AppCompat `EditText`, is left out.
 - A control with a part that cannot be recorded, such as a switch whose thumb is a picture in several colors, is drawn by the replay itself, in the right place and state. Material's `MaterialSwitch` is one: its track is larger than 36 points, so it replays as the replay's own switch, without the icon on its thumb.
 - An icon that a view draws itself in code is left out, such as the track icons of Material's slider and a thumb picture an app gives it.
 - Text that a view draws in code is left out.
@@ -85,4 +85,6 @@ photo.rrImageUrl(product.imageUrl)
 - What an app's own paragraph span draws beside a text is left out; the room it takes is kept. Superscript and subscript letters replay at their size, on the line.
 - What a view draws over its children in code, such as the line under the selected tab of a `TabLayout`, and what sits in a view's overlay, such as a badge, are not recorded.
 - The dimming behind a dialog is not recorded.
+- Touches on a popup, such as a menu or a tooltip, are not recorded. What the popup shows is.
+- The dividers of a `LinearLayout` are left out.
 - A font that is not one of the system's families replays in the default font.

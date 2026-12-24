@@ -44,7 +44,7 @@ The recorder finds the app's windows itself: it needs no window, scene or view c
 
 - Layouts, cells, bars, tables and collection views, in the app's colors and shapes. Any view is a box with its background, corners, border, shadow and opacity.
 - A `UILabel` with its letters, lines and style. A `UITextView` scrolls, with its text inside its insets and around its exclusion paths.
-- A `UITextField` as an input with its kind and value, masked by default. A password input is always masked.
+- A `UITextField` as an input with its kind and value, masked by default. A password input is masked whatever the options say, unless the input itself has the unmask marker.
 - Switches, sliders, steppers, segmented controls, progress bars and spinners as controls.
 - A `UIScrollView`, a table and a collection view scroll as on the device.
 - The layers the app adds: a `CAShapeLayer` as its path, a `CAGradientLayer` as a gradient, a `CATextLayer` as a text, and a layer that shows a picture as an image.
@@ -66,7 +66,9 @@ Four markers change what is recorded of a view and every view inside it, SwiftUI
 | Unmask | The view, with text and values as they are                  |
 | Ignore | An input, but not the changes to its value                  |
 
-Block wins over the others. A password input is unmasked only by a marker on the input itself.
+Block wins over the others.
+
+A shape layer is recorded as its path. Block a view that shows something private with one, such as a signature pad.
 
 ### In Swift
 
