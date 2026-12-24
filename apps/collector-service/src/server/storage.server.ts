@@ -4,6 +4,7 @@
 import { appendFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { isReceiving } from '../lib/live.ts'
 import type { RecordedEvent, RecordingMeta, Scalar } from '../lib/types.ts'
 
 const RECORDING_ID = /^[A-Za-z0-9_-]{1,128}$/
@@ -155,13 +156,17 @@ export function inSequence(events: RecordedEvent[]): RecordedEvent[] {
 // changes, and a WebSocket or a live stream that was opened before keeps the copy it
 // started with. Both copies have to write in the same queue and call the same watchers.
 type Watcher = (events: RecordedEvent[], meta: RecordingMeta) => void
+type AnyWatcher = (meta: RecordingMeta) => void
 interface Shared {
   queues: Map<string, Promise<unknown>>
   watchers: Map<string, Set<Watcher>>
+  // The two below came later. A copy of this module from before them made the object without them.
+  everything?: Set<AnyWatcher>
+  latest?: Map<string, RecordingMeta>
 }
 const SHARED = Symbol.for('rrmobile.collector-service.storage')
 const holder = globalThis as { [SHARED]?: Shared }
-const shared = (holder[SHARED] ??= { queues: new Map(), watchers: new Map() })
+const shared: Shared = (holder[SHARED] ??= { queues: new Map(), watchers: new Map() })
 
 // Writes to one recording happen one after another. The service is one process.
 const queues = shared.queues
@@ -180,6 +185,12 @@ function inTurn<T>(id: string, task: () => Promise<T>): Promise<T> {
 // Who is watching a recording arrive. Each watcher is called after a batch is stored.
 const watchers = shared.watchers
 
+// Who is watching every recording. Each is called after a batch of any recording is stored.
+const everything = (shared.everything ??= new Set())
+
+// The summary of every recording this process stored events for, until the recording stops receiving.
+const latest = (shared.latest ??= new Map())
+
 // ---------------------------------------------------------------- public ---
 
 /** Stores a batch of events. The first batch for an unknown ID creates the recording. */
@@ -197,11 +208,19 @@ export function appendEvents(id: string, events: RecordedEvent[], apiKey: string
     meta.updatedAt = now
     if (apiKey) meta.apiKey = apiKey
     await writeMeta(meta)
+    latest.set(id, meta)
     for (const watcher of watchers.get(id) ?? []) {
       try {
         watcher(events, meta)
       } catch {
         // A watcher that fails must not fail the request that brought the events.
+      }
+    }
+    for (const watcher of everything) {
+      try {
+        watcher(meta)
+      } catch {
+        // The same holds for a watcher of every recording.
       }
     }
     return meta
@@ -236,6 +255,26 @@ export function watchEvents(
     }
     return { events, meta, stop }
   })
+}
+
+/**
+ * The recordings that are receiving now, newest first: the ones that got events in the
+ * last half minute and were not closed. It knows what this process stored itself, so
+ * after a restart a recording counts again with its next events.
+ */
+export function receivingRecordings(now: number = Date.now()): RecordingMeta[] {
+  const receiving: RecordingMeta[] = []
+  for (const [id, meta] of latest) {
+    if (isReceiving(meta, now)) receiving.push(meta)
+    else latest.delete(id)
+  }
+  return receiving.sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
+}
+
+/** Calls [watcher] with a recording's summary after every batch that is stored, of any recording, until the answer is called. */
+export function watchAll(watcher: AnyWatcher): () => void {
+  everything.add(watcher)
+  return () => void everything.delete(watcher)
 }
 
 /** Every recording's summary, newest first. */
@@ -274,6 +313,7 @@ export async function deleteRecording(id: string): Promise<boolean> {
       return false
     }
     await rm(recordingDir(id), { recursive: true, force: true })
+    latest.delete(id)
     return true
   })
 }

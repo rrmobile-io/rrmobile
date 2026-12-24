@@ -4,9 +4,10 @@ import path from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { lastCheckpoint, liveStream } from '../src/server/live.server.ts'
-import { appendEvents, watchEvents } from '../src/server/storage.server.ts'
-import type { RecordedEvent } from '../src/lib/types.ts'
+import { RECEIVING_MS, lastCheckpoint } from '../src/lib/live.ts'
+import { devicesStream, liveStream } from '../src/server/live.server.ts'
+import { appendEvents, deleteRecording, receivingRecordings, watchEvents } from '../src/server/storage.server.ts'
+import type { RecordedEvent, RecordingMeta } from '../src/lib/types.ts'
 
 const of = (type: number, timestamp = 0): RecordedEvent => ({ type, timestamp, data: {} })
 
@@ -40,7 +41,10 @@ function reader(response: Response) {
   const decoder = new TextDecoder()
   let text = ''
   return {
-    async next(): Promise<{ name: string; data: { events: RecordedEvent[]; closed: boolean; lead: number | null } }> {
+    async next(): Promise<{
+      name: string
+      data: { events: RecordedEvent[]; closed: boolean; lead: number | null; id?: string; devices?: RecordingMeta[]; error?: string }
+    }> {
       for (;;) {
         const end = text.indexOf('\n\n')
         if (end >= 0) {
@@ -81,6 +85,7 @@ describe('watching a recording', () => {
     process.env.COLLECTOR_DATA_DIR = dir
   })
   afterEach(async () => {
+    await deleteRecording('rec')
     delete process.env.COLLECTOR_DATA_DIR
     await rm(dir, { recursive: true, force: true })
   })
@@ -159,6 +164,106 @@ describe('watching a recording', () => {
     await appendEvents('rec', [custom(10, 'close-temporary')], null)
     const closed = await stream.next()
     expect(closed.data.closed).toBe(true)
+
+    abort.abort()
+    await stream.cancel()
+  })
+})
+
+describe('the devices that are receiving', () => {
+  let dir = ''
+  beforeEach(async () => {
+    dir = await mkdtemp(path.join(tmpdir(), 'collector-devices-'))
+    process.env.COLLECTOR_DATA_DIR = dir
+  })
+  afterEach(async () => {
+    for (const id of ['one', 'two', 'bad']) await deleteRecording(id)
+    delete process.env.COLLECTOR_DATA_DIR
+    await rm(dir, { recursive: true, force: true })
+  })
+
+  const ids = (recordings: RecordingMeta[] | undefined): string[] => (recordings ?? []).map((recording) => recording.id)
+
+  it('lists a recording that got events, until it is closed, deleted or quiet for half a minute', async () => {
+    await appendEvents('one', [meta(1, 'home'), snapshot(1, 'one')], null)
+    await appendEvents('two', [meta(1, 'home'), snapshot(1, 'two')], null)
+    expect(ids(receivingRecordings()).sort()).toEqual(['one', 'two'])
+
+    await appendEvents('one', [custom(2, 'close-temporary')], null)
+    expect(ids(receivingRecordings())).toEqual(['two'])
+
+    // A closed recording that gets events again is receiving again.
+    await appendEvents('one', [of(3, 3)], null)
+    expect(ids(receivingRecordings()).sort()).toEqual(['one', 'two'])
+
+    await deleteRecording('one')
+    expect(ids(receivingRecordings())).toEqual(['two'])
+
+    expect(ids(receivingRecordings(Date.now() + RECEIVING_MS - 1000))).toEqual(['two'])
+    expect(receivingRecordings(Date.now() + RECEIVING_MS + 1000)).toEqual([])
+    // Once idle, it stays out until its next events.
+    expect(receivingRecordings()).toEqual([])
+    await appendEvents('two', [of(3, 4)], null)
+    expect(ids(receivingRecordings())).toEqual(['two'])
+  })
+
+  it('streams every receiving recording in one answer, and drops one that is closed', async () => {
+    await appendEvents('one', [custom(1, 'recording-meta'), meta(1, 'home'), snapshot(1, 'one'), meta(5, 'cart'), snapshot(5, 'two')], null)
+    const abort = new AbortController()
+    const response = devicesStream(new Request('http://localhost/x', { signal: abort.signal }))
+    expect(response.headers.get('content-type')).toContain('text/event-stream')
+    const stream = reader(response)
+
+    // The list comes before the recording's events, so the page has a place for them.
+    const listed = await stream.next()
+    expect(listed.name).toBe('devices')
+    expect(ids(listed.data.devices)).toEqual(['one'])
+    const start = await stream.next()
+    expect(start.name).toBe('start')
+    expect(start.data.id).toBe('one')
+    expect(start.data.events.map((event) => event.type)).toEqual([4, 2])
+    expect((start.data.events[0]?.data as { href: string }).href).toBe('cart')
+
+    // A second device joins while the page is open.
+    await appendEvents('two', [meta(1, 'home'), snapshot(1, 'one')], null)
+    const joined = await stream.next()
+    expect(joined.name).toBe('devices')
+    expect(ids(joined.data.devices).sort()).toEqual(['one', 'two'])
+    const second = await stream.next()
+    expect([second.name, second.data.id]).toEqual(['start', 'two'])
+
+    await appendEvents('one', [meta(9, 'bag'), snapshot(9, 'three')], null)
+    let next = await stream.next()
+    // The list is sent again when a summary changed, about once a second; the events do not wait for it.
+    while (next.name === 'devices') next = await stream.next()
+    expect([next.name, next.data.id]).toEqual(['events', 'one'])
+    expect(next.data.events.map((event) => event.type)).toEqual([4, 2])
+
+    // A closed recording leaves the list at once.
+    await appendEvents('two', [custom(10, 'close-permanent')], null)
+    let left = await stream.next()
+    while (left.name !== 'devices' || left.data.devices?.length !== 1) left = await stream.next()
+    expect(ids(left.data.devices)).toEqual(['one'])
+
+    abort.abort()
+    await stream.cancel()
+  })
+
+  it('reports a recording the converter refuses and carries on with the others', async () => {
+    const said: RecordedEvent = { type: 5, timestamp: 1, data: { tag: 'recording-meta', payload: { eventFormat: 'pixels' } } }
+    await appendEvents('bad', [said, meta(1, 'home')], null)
+    const abort = new AbortController()
+    const stream = reader(devicesStream(new Request('http://localhost/x', { signal: abort.signal })))
+
+    expect((await stream.next()).name).toBe('devices')
+    const failure = await stream.next()
+    expect([failure.name, failure.data.id]).toEqual(['failure', 'bad'])
+    expect(failure.data.error).toContain('pixels')
+
+    await appendEvents('one', [meta(1, 'home'), snapshot(1, 'one')], null)
+    let next = await stream.next()
+    while (next.name === 'devices') next = await stream.next()
+    expect([next.name, next.data.id]).toEqual(['start', 'one'])
 
     abort.abort()
     await stream.cancel()
