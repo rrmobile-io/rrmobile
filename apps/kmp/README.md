@@ -64,7 +64,7 @@ Set in `gradle/libs.versions.toml` and `gradle/wrapper/gradle-wrapper.properties
 | Minimum Android version            | Android 7 (API 24); compiled against API 37.1       |
 | Minimum iOS version                | iOS 17, on arm64 devices and Apple silicon machines |
 
-Kotlin is newer here than in `sdks/android` and `apps/android`, which use 2.4.10. Compose Multiplatform 1.13 needs Kotlin 2.4.20 or newer for the web, and Coil 3.7.0 is built with Kotlin 2.5.0.
+Kotlin is newer here than in `sdks/android` and `apps/android`, which use 2.4.10. Compose Multiplatform 1.13 needs Kotlin 2.4.20 or newer for the web, and Coil 3.7.0 is built with Kotlin 2.5.0. The SDK in `sdks/kmp` is built with Kotlin 2.4.21 and Coil 3.6.0, so that apps on Kotlin 2.4 can use it.
 
 ## Build and run
 

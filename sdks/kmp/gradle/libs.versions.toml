@@ -1,10 +1,11 @@
-# Gradle, AGP, Kotlin and Compose Multiplatform match apps/kmp, which uses this SDK by local
-# path. The SDK is built with these versions only; the lowest ones a release supports are
-# chosen before the first release (specs/open-questions.md, question 12).
+# Gradle, AGP and Compose Multiplatform match apps/kmp, which uses this SDK by local path. Kotlin
+# and Coil are older than the app's on purpose. An iOS or web app cannot use a library built with a
+# newer Kotlin than its own, so the Kotlin here is the lowest one those apps can have. Compose
+# Multiplatform 1.13 needs 2.4.20 or newer for the web, and Coil 3.7.0 is built with Kotlin 2.5.0.
 
 [versions]
 agp = "9.5.3"
-kotlin = "2.5.0"
+kotlin = "2.4.21"
 composeMultiplatform = "1.13.0"
 coroutines = "1.11.0"
 # The uploader of the desktop sends with Ktor's client (specs/platforms/kmp.md, "Uploader").
@@ -20,9 +21,9 @@ rrwebBrowserClient = "^2.4.1"
 rrmobileConverter = "^0.2.0"
 # The two optional artifacts (feature spec 013, rules 51 and 57): `record-navigation` names screens from
 # Navigation Compose, and `record-coil` reads image addresses from Coil 3. Each is built and tested with
-# this version of its library, the one apps/kmp uses.
+# this version of its library. apps/kmp uses a newer Coil.
 navigationCompose = "2.10.0"
-coil = "3.7.0"
+coil = "3.6.0"
 # Publishes the artifacts to Maven Central, as the Android SDK is published (sdks/android).
 mavenPublish = "0.37.0"
 

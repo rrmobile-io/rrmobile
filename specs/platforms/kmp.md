@@ -9,20 +9,20 @@ order: 5
 
 ## Scope
 
-|               |                                                                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Code          | `sdks/kmp`                                                                                                                      |
-| Language      | Kotlin, with a little Objective-C interop on iOS and JavaScript interop on the web                                              |
-| Targets       | Android, iOS (arm64 devices and simulators), the desktop (JVM) and the web (Wasm)                                               |
-| Apps          | An app whose UI is Compose Multiplatform, and an app that shares only logic under a native UI                                   |
-| v1 toolkit    | Compose Multiplatform with Material 3                                                                                           |
-| Who records   | The Android SDK on Android, the iOS SDK on iOS, rrweb on the web, and this SDK on the desktop: [Who records](#who-records)      |
-| Minimum OS    | Android 7 (API 24) and iOS 17, those of the native SDKs                                                                         |
-| Built against | Kotlin 2.5 and Compose Multiplatform 1.13. The minimum of each is not chosen ([To be decided](#to-be-decided))                  |
-| Example app   | `apps/kmp`                                                                                                                      |
-| Artifacts     | `io.rrmobile.kmp:record`, `io.rrmobile.kmp:upload` and `io.rrmobile.kmp:record-compose` ([Name and package](#name-and-package)) |
+|             |                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Code        | `sdks/kmp`                                                                                                                      |
+| Language    | Kotlin, with a little Objective-C interop on iOS and JavaScript interop on the web                                              |
+| Targets     | Android, iOS (arm64 devices and simulators), the desktop (JVM) and the web (Wasm)                                               |
+| Apps        | An app whose UI is Compose Multiplatform, and an app that shares only logic under a native UI                                   |
+| v1 toolkit  | Compose Multiplatform with Material 3                                                                                           |
+| Who records | The Android SDK on Android, the iOS SDK on iOS, rrweb on the web, and this SDK on the desktop: [Who records](#who-records)      |
+| Minimum OS  | Android 7 (API 24) and iOS 17, those of the native SDKs                                                                         |
+| Versions    | Built with Kotlin 2.4.21 and Compose Multiplatform 1.13, the lowest an app can have: [Versions](#versions)                      |
+| Example app | `apps/kmp`                                                                                                                      |
+| Artifacts   | `io.rrmobile.kmp:record`, `io.rrmobile.kmp:upload` and `io.rrmobile.kmp:record-compose` ([Name and package](#name-and-package)) |
 
-**All four targets are built: Android, iOS, the desktop and the web. On iOS the SDK starts and stops the iOS SDK, and the Compose screens join its recording.** This page is a draft, and the README in `sdks/kmp` lists what is built and what was checked. A prototype read Compose on iOS, the desktop and the web with one reader in common Kotlin. It needs declarations that Compose keeps internal, so a Compose release can break it. What the SDK does with a Compose it was not built with is [open question 11](/open-questions#kotlin-multiplatform).
+**All four targets are built: Android, iOS, the desktop and the web. On iOS the SDK starts and stops the iOS SDK, and the Compose screens join its recording.** This page is a draft, and the README in `sdks/kmp` lists what is built and what was checked. A prototype read Compose on iOS, the desktop and the web with one reader in common Kotlin. It needs declarations that Compose keeps internal, so a Compose release can break it. What the SDK does with a Compose it was not built with is under [Versions](#versions).
 
 A Kotlin Multiplatform app shares Kotlin code between its targets. Some share the UI as well, with Compose Multiplatform; others share only logic and keep a native UI. The SDK serves both ([decision 0038](/architecture/decisions/0038-the-kotlin-multiplatform-sdk)). Where a recorder exists already, it owns the recording: the Android SDK, the iOS SDK, and rrweb on the web. On the desktop there is none, and this SDK does everything in Kotlin.
 
@@ -501,8 +501,14 @@ Two more artifacts are optional: `io.rrmobile.kmp:record-navigation`, which name
 8. While the SDK is built in this repo, it uses the native SDKs and the converter from their sources: Gradle includes `sdks/android` as a build, the example app's Xcode project adds the Swift package from the repo's root, and the web build takes the converter from `sdks/convert`, packed as it would be published. The example app uses the SDK by local path.
 9. The reader in `record-compose` learns of a recording that `record` started through the composable around the app's content ([How a screen is read](#how-a-screen-is-read), rule 5). Nothing registers itself when the app starts.
 
+## Versions
+
+1. The SDK is built with Kotlin 2.4.21. On iOS and the web an app MUST have that Kotlin or a newer one: Kotlin cannot use a library there that was built with a newer Kotlin than the app's own. Kotlin 2.5.0 is tested too.
+2. The SDK is built with Compose Multiplatform 1.13.0. Gradle raises an older one in an app to that.
+3. An app MAY have a newer Compose than the SDK was built with. Where the reader finds every declaration it needs, it reads as before: 1.14.0-alpha01 was tested on iOS, the desktop and the web. Where one is gone, the app keeps running, and the recording has the boxes and their styles with no text, one report to `errorHandler` and one custom event with the tag `rrmobile-reader-limited` ([When it cannot read](/feature-specs/013-compose-multiplatform-screens)).
+4. `record-coil` is built with Coil 3.6.0, because Coil 3.7.0 needs Kotlin 2.5.0. An app MAY have 3.7.0.
+5. Kotlin/JS and the iOS simulator of an Intel Mac are not in v1.
+
 ## To be decided
 
-- What the reader does in an app with a newer Compose than the SDK was built with, and whether the published library links on iOS and the web ([open question 11](/open-questions#kotlin-multiplatform)). It is measured before the first release.
-- The lowest Kotlin and Compose Multiplatform a release supports ([open question 12](/open-questions#kotlin-multiplatform)). It is measured before the first release.
-- What one reading and its conversion cost on the web, which has one thread, and what handing a reading's changes to the iOS SDK costs on a device. Neither is measured yet.
+- What one reading costs on a real device, on any target; what a reading and its conversion cost on the web, which has one thread; and what handing a reading's changes to the iOS SDK costs. None is measured yet. The first release goes out without these numbers and says so.

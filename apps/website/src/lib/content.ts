@@ -104,7 +104,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       { label: 'Language', value: 'Kotlin' },
       { label: 'Records', value: 'Compose Multiplatform, and the native screens around it' },
       { label: 'Targets', value: 'Android, iOS, the desktop and the web' },
-      { label: 'Built with', value: 'Kotlin 2.5 and Compose Multiplatform 1.13' },
+      { label: 'Needs', value: 'Kotlin 2.4.21 and Compose Multiplatform 1.13' },
     ],
     records: [
       'Compose Multiplatform screens on all four targets: texts with their style and line breaks, boxes with their colors, borders, corners and shadows, and what a screen draws in code as shapes and lines.',
