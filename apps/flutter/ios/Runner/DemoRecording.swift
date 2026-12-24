@@ -81,6 +81,11 @@ enum DemoRecording {
     let channel = FlutterMethodChannel(name: channelName, binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
       switch call.method {
+      case "demoToken":
+        // The live demo of www.rrmobile.io starts the app with a token as this user default. Dart
+        // checks it and runs the demo (lib/sdk/demo_mode.dart).
+        result(UserDefaults.standard.string(forKey: "rrmobileDemo"))
+        return
       case "start": start()
       case "stop": stop(reset: call.arguments as? Bool == true)
       case "state": break

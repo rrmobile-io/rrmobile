@@ -27,6 +27,12 @@ object DemoRecording {
   private var problem: String? = null
 
   /**
+   * The demo token the app was started with, if any: what www.rrmobile.io passes in the launch
+   * intent. Dart asks for it, checks it and runs the demo (lib/sdk/demo_mode.dart).
+   */
+  var demoToken: String? = null
+
+  /**
    * Where the uploader sends each recording: the collector service's address the build was given
    * with `--dart-define=COLLECTOR_URL=…`, or else the service on this machine.
    */
@@ -67,6 +73,7 @@ object DemoRecording {
         MethodChannel(messenger, CHANNEL).also {
           it.setMethodCallHandler { call, result ->
             when (call.method) {
+              "demoToken" -> return@setMethodCallHandler result.success(demoToken)
               "start" -> start(application)
               "stop" -> stop(call.arguments == true)
               "state" -> Unit

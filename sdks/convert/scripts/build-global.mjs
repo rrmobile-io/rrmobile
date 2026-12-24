@@ -4,7 +4,7 @@
 //
 //   node scripts/build-global.mjs [outfile]
 //
-// The file is dist/rrmobile-converter.js unless another is named. It holds the package's own
+// The file is dist/convert.js unless another is named. It holds the package's own
 // code and nothing else: the converter has no dependencies.
 
 import { readFileSync } from 'node:fs'
@@ -16,7 +16,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const { name, version } = JSON.parse(readFileSync(`${root}package.json`, 'utf8'))
 
 export const GLOBAL_NAME = 'rrmobileConverter'
-export const GLOBAL_FILE = 'dist/rrmobile-converter.js'
+export const GLOBAL_FILE = 'dist/convert.js'
 
 /** Builds the file and gives back its path. */
 export async function buildGlobal(outfile = `${root}${GLOBAL_FILE}`) {

@@ -59,17 +59,27 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
   },
   flutter: {
     facts: [
-      { label: 'Language', value: 'Dart' },
-      { label: 'Will record', value: "Flutter's own widget tree" },
-      { label: 'Depends on', value: 'Nothing native' },
-      { label: 'Build order', value: 'After Android' },
+      { label: 'Language', value: 'Dart, with Kotlin and Swift on Android and iOS' },
+      { label: 'Reads', value: 'What Flutter paints, in Dart' },
+      { label: 'Runs on', value: 'Flutter 3.44 and up' },
+      { label: 'Platforms', value: 'Android, iOS, the web, macOS, Windows and Linux' },
     ],
     records: [
-      'Flutter screens, read from Flutter\'s own tree: Flutter draws its UI itself and uses no native views for it.',
-      'The same wireframe format and privacy rules as every other SDK.',
+      'Flutter screens, read in Dart from what Flutter paints: Flutter draws its UI itself and uses no native views for it.',
+      'Material, Cupertino and an app\'s own widgets alike: texts with their style and line breaks, boxes with their colors, borders, corners and shadows, and what a widget draws in code as shapes and lines.',
+      'An icon as the outline of its letter, read from the icon font among the app\'s assets.',
+      'On Android and iOS, one recording made by the Android or iOS SDK, so native views inside a Flutter screen and native screens over it are in it too.',
+      'On the web, one rrweb recording of the page with the Flutter screens added to it, which plays in rrweb\'s player as it is.',
+      'Markers around a widget that block, mask, unmask or leave out what is inside it.',
+      'Web pages inside RRWebView on Android and iOS, recorded with rrweb in the page, for the origins you list.',
+      'Taps, scrolling, input values (masked by default), screen names and your own custom events.',
     ],
-    doesNot: ['Screenshots, bitmaps or video of the screen.'],
-    note: 'Planned. The Flutter SDK stands on its own and does not use the Android or iOS SDKs.',
+    doesNot: [
+      'Screenshots, bitmaps or video of the screen.',
+      'A screen under another one, or a row of a list that is not on the screen: only what is painted is recorded.',
+      'What a user types, unless you unmask it.',
+    ],
+    note: 'Not on pub.dev yet. The two packages, rrmobile_record and rrmobile_upload, are built and tried in the repo\'s example app, on all six platforms. Its specs are still drafts, and its API can still change before 1.0.',
   },
   'react-native': {
     facts: [

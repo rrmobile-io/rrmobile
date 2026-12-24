@@ -92,6 +92,34 @@ A release build sends to HTTPS addresses only, so it records nothing until it is
 
 `lib/sdk/recording.dart` and `lib/sdk/markers.dart` are the only Dart files that talk to the SDK, and `DemoRecording.kt` and `DemoRecording.swift` the only native ones. The app's tests keep the SDK out, with `test/flutter_test_config.dart`, so that no test opens a connection.
 
+### Demo mode
+
+The live demo of www.rrmobile.io runs this app on a phone in the browser, and its web build in a frame of the page. The website passes the app a one-time token, `rrmobileDemo`:
+
+| Platform | Where the token is                                   | Who reads it                                            |
+| -------- | ---------------------------------------------------- | ------------------------------------------------------- |
+| Android  | A string extra of the launch intent                  | `MainActivity`, which hands it to Dart over the channel |
+| iOS      | A user default                                       | `DemoRecording.swift`, the same way                     |
+| Web      | The fragment of the address, `#rrmobileDemo=<token>` | Dart, before the app's routes read the address          |
+
+`lib/sdk/demo_mode.dart` then does what the other example apps do:
+
+1. A token is 32 lowercase hex characters. Any other value is ignored, and without one the app is unchanged.
+2. With a token, the app opens the shop, Material's on Android and on the web and Cupertino's on iOS, and puts the token in the recording's metadata as `demo`, through the uploader's `addMeta`. The website finds the visitor's own replay by it. On Android and iOS the recording is already running when the token is read, and the uploader hands the token to the native one.
+3. After 30 seconds on a phone, and 2 minutes on the web, where no phone is rented for the visitor, the app stops recording and says "Time's up. Your replay is on www.rrmobile.io." The website's config holds the same two lengths, so a change to one changes both.
+
+The desktop apps have no demo mode. To try it without the website, start the app with a token of your own:
+
+```bash
+adb shell am start -n io.rrmobile.demo.flutter/.MainActivity --es rrmobileDemo 0123456789abcdef0123456789abcdef
+```
+
+```bash
+xcrun simctl launch booted io.rrmobile.demo.flutter -rrmobileDemo 0123456789abcdef0123456789abcdef
+```
+
+On the web, open the app with the token after a `#`, such as `http://localhost:8080/#rrmobileDemo=0123456789abcdef0123456789abcdef`.
+
 ## Links that open a screen
 
 So that a check does not have to tap its way there, a path opens a screen directly. Its first part is the widget set:
@@ -129,7 +157,7 @@ lib/
   home/  settings/
   shop/                   the shop: data, state, routes, shared parts, one folder per screen
   navigation/             the routes and the screen names
-  sdk/                    the only files that talk to the SDK
+  sdk/                    the only files that talk to the SDK, and the demo mode
   shell/                  the page frame and the few controls the app's own screens need
   theme/                  the palette, the same as the other apps', and the themes made from it
 android/  ios/  macos/     each holds the app's own native views and native screen, beside Flutter's runner
@@ -168,5 +196,6 @@ Windows and Linux have no native view in a Flutter screen, so those rows show a 
 - `android/gradle.properties` sets `android.r8.proguardAndroidTxt.disallowed=false`, because the Android part of `flutter_inappwebview` still names a ProGuard file the Android Gradle plugin now refuses. Take the line out when that package no longer needs it.
 - `android/app/build.gradle.kts` adds Jetpack Compose, for the Compose view and the native screen, and compiles against the Android SDK Compose needs, which is newer than Flutter's default. The main activity is a `FlutterFragmentActivity`, because a Compose view needs an activity that owns a lifecycle.
 - `android/app/build.gradle.kts` also depends on the Android recorder and uploader, which `DemoRecording.kt` starts, and reads Flutter's `dart-defines` for the collector's address. `AndroidManifest.xml` names `DemoApplication` as the application class.
+- `android/app/src/main/res/xml/network_security_config.xml` lets the app reach the collector service on this machine over plain HTTP, as `localhost` through `adb reverse` or at the emulator's address for it, as the Android example app's does. Everything else stays HTTPS.
 - The iOS project builds for iOS 17 and later, as the iOS SDK does, and has the Swift package at the repo's root as a local package, for `DemoRecording.swift`. `Info.plist` lets the app reach servers on the local network over HTTP, as the iOS example app's does, for the collector service on this machine.
 - The iOS project names no signing team. A simulator needs none; to run on a device, pick your team in Xcode and keep that change out of a commit.

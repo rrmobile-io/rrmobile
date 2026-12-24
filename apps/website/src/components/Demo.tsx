@@ -5,6 +5,8 @@
 // visitor presses Start, the page makes a token and opens the platform's app in Appetize
 // with it, and the collector's demo stream for that token plays the visitor's session
 // live. After the demo length the page closes the window and plays the whole recording.
+// An app with a web build, as Flutter has, also runs with no phone: in a frame of the page,
+// in the visitor's own browser, with the token in the frame's address.
 
 import { ArrowRight, CirclePlay, ExternalLink, LoaderCircle, RotateCcw, ShieldCheck, Smartphone, X } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
@@ -15,10 +17,26 @@ import { WINDOW_NAME, appetizeEmbedUrl, appetizeWindowUrl, besideReplay, loadApp
 import type { AppetizeClient, AppetizeSession } from '../lib/appetize.ts'
 import { makeToken } from '../lib/token.ts'
 import { wakeCollector } from '../lib/wake.ts'
-import { anyDemoIsOn, appDemoIsOn, appHasPhoneDemo, appetize, collectorUrl, demo, hasPhoneDemo, phoneApps, platforms } from '../site.config.ts'
+import { WEB_DEMO_SANDBOX, webDemoUrl } from '../lib/webDemo.ts'
+import {
+  anyDemoIsOn,
+  appDemoIsOn,
+  appHasPhoneDemo,
+  appSlug,
+  appetize,
+  collectorUrl,
+  demo,
+  demoInFragment,
+  demoLength,
+  demoSeconds,
+  hasPhoneDemo,
+  phoneApps,
+  platforms,
+} from '../site.config.ts'
 import type { AppFlavor, PhoneApp, PhoneOs, Platform, PlatformSlug } from '../site.config.ts'
 import { LivePlayer } from './LivePlayer.tsx'
 import { PhoneFrame, usePhoneSize } from './PhoneFrame.tsx'
+import type { PhoneSize } from './PhoneFrame.tsx'
 import { PlatformMark } from './PlatformMark.tsx'
 import { CONTROLLER_HEIGHT, ReplayPlayer } from './ReplayPlayer.tsx'
 import type { ReplayEvent } from './ReplayPlayer.tsx'
@@ -50,12 +68,24 @@ function useSampleReplay(url: string | null): ReplayEvent[] | null {
 
 function useSeconds(until: number | null): number {
   const [now, setNow] = useState(() => Date.now())
+  // A new end starts from this moment, not from the last tick, which may be long ago.
+  const [counted, setCounted] = useState(until)
+  if (counted !== until) {
+    setCounted(until)
+    setNow(Date.now())
+  }
   useEffect(() => {
     if (until === null) return
     const timer = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(timer)
   }, [until])
   return until === null ? 0 : Math.max(0, Math.ceil((until - now) / 1000))
+}
+
+/** The time left as the live badge shows it: "24s", and "1:24" in a demo longer than a minute. */
+function timeLeft(seconds: number, web: boolean): string {
+  if (demoSeconds(web) <= 60) return `${seconds}s`
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 }
 
 /**
@@ -74,11 +104,43 @@ const order = (slug: PlatformSlug) => platforms.findIndex((platform) => platform
  * platforms, and the panels slide sideways in the tabs' order: the old one leaves on one side as
  * the new one comes in from the other. The tabs do not switch while a demo is starting or recording.
  */
-export function Demo({ switchable = false, initial = 'android' }: { switchable?: boolean; initial?: PlatformSlug }) {
+export function Demo({
+  switchable = false,
+  initial = 'android',
+  app,
+}: {
+  switchable?: boolean
+  initial?: PlatformSlug
+  /** The app of the first platform to open with, by its slug, such as `web`: the page's address named it. */
+  app?: string
+}) {
   const root = useRef<HTMLDivElement | null>(null)
   const [shown, setShown] = useState<Slide>({ slug: initial, motion: null })
   const [leaving, setLeaving] = useState<Slide | null>(null)
   const [busy, setBusy] = useState(false)
+  // The app an address or a fragment named, and the platform it is of.
+  const [named, setNamed] = useState<{ slug: PlatformSlug; app?: string }>({ slug: initial, app })
+  const isBusy = useRef(false)
+  isBusy.current = busy
+
+  // On the landing page a fragment names a demo, as an address does on a platform's page:
+  // `/#flutter/web` opens Flutter's tab with its web build chosen, at the demo. It is read after
+  // the page is drawn, since the built page is the same for every fragment, and not while a
+  // demo is starting or recording.
+  useEffect(() => {
+    if (!switchable) return
+    const open = () => {
+      const target = demoInFragment(window.location.hash)
+      if (!target || isBusy.current) return
+      setNamed(target)
+      setLeaving(null)
+      setShown((before) => (before.slug === target.slug ? before : { slug: target.slug, motion: null }))
+      root.current?.scrollIntoView()
+    }
+    open()
+    window.addEventListener('hashchange', open)
+    return () => window.removeEventListener('hashchange', open)
+  }, [switchable])
 
   // When the visitor scrolls to the demo, the collector is woken, so it is up by the time of Start.
   // The demo has to reach the top half of the window: on the landing page its top edge already
@@ -138,7 +200,7 @@ export function Demo({ switchable = false, initial = 'android' }: { switchable?:
               }}
               className={`${gone ? 'pointer-events-none absolute inset-x-0 top-0' : 'relative'} ${slide.motion ? `demo-slide-${slide.motion}` : ''}`}
             >
-              <PlatformDemo slug={slide.slug} onBusy={setBusy} onTryAndroid={() => choose('android')} />
+              <PlatformDemo slug={slide.slug} first={slide.slug === named.slug ? named.app : undefined} onBusy={setBusy} onTryAndroid={() => choose('android')} />
             </div>
           )
         })}
@@ -227,16 +289,46 @@ function PlatformTabs({ current, busy, onChoose }: { current: PlatformSlug; busy
 }
 
 /** The platform's panel: its phone demo when it has one, otherwise the panel that says it is on its way. */
-function PlatformDemo({ slug, onBusy, onTryAndroid }: { slug: PlatformSlug; onBusy: (busy: boolean) => void; onTryAndroid: () => void }) {
+function PlatformDemo({
+  slug,
+  first,
+  onBusy,
+  onTryAndroid,
+}: {
+  slug: PlatformSlug
+  /** The app to open with, by its slug, when the page's address named one. */
+  first?: string
+  onBusy: (busy: boolean) => void
+  onTryAndroid: () => void
+}) {
   const platform = platforms[order(slug)]
   const apps = phoneApps(slug)
   if (!platform) return null
-  if (!hasPhoneDemo(slug)) return <PlannedDemo platform={platform} screen={apps[0]?.screen} onTryAndroid={onTryAndroid} />
-  if (apps.length > 1) return <PhoneSwitch platform={platform} apps={apps} onBusy={onBusy} />
+  if (!hasPhoneDemo(slug)) return <PlannedDemo platform={platform} screen={apps[0]?.screen} inset={apps[0]?.inset} onTryAndroid={onTryAndroid} />
+  // Keyed by the named app, so a fragment that names another one opens it.
+  if (apps.length > 1) return <PhoneSwitch key={first ?? ''} platform={platform} apps={apps} first={first} onBusy={onBusy} />
   return apps[0] ? <PhoneDemo platform={platform} app={apps[0]} onBusy={onBusy} /> : null
 }
 
-const OS_NAME: Record<PhoneOs, string> = { android: 'Android', ios: 'iOS' }
+const OS_NAME: Record<PhoneOs, string> = { android: 'Android', ios: 'iOS', web: 'the web' }
+/** The same, as a tab of the switch. */
+const OS_TAB: Record<PhoneOs, string> = { android: 'Android', ios: 'iOS', web: 'Web' }
+
+/**
+ * Where a demo's app runs: in a window of its own, as Appetize's Free plan asks; in Appetize's frame
+ * in the page; or, for a web build, in a frame of the page with no phone at all.
+ */
+type Run = 'window' | 'embed' | 'web'
+
+/**
+ * The panel's columns: the story, then the app when it is in the page, then the replay. With a web
+ * build the two phones stand side by side under the story until the window is wide enough for all three.
+ */
+const GRID: Record<Run, string> = {
+  window: 'lg:grid-cols-[1fr_auto]',
+  embed: 'lg:grid-cols-[1fr_auto_auto]',
+  web: 'lg:grid-cols-[auto_auto] lg:justify-center xl:grid-cols-[1fr_auto_auto] xl:justify-normal',
+}
 const FLAVOR_NAME: Record<AppFlavor, string> = { bare: 'React Native', expo: 'Expo' }
 
 /** What the panels call an app's maker: its flavor when the platform has more than one, otherwise the platform. */
@@ -317,10 +409,21 @@ function AppTabs<T extends string>({
  * apps keeps the phone. An app with no demo yet says it is on its way. The switches do not switch while a
  * demo is starting or recording, and switching ends the other app's demo, as switching platforms does.
  */
-function PhoneSwitch({ platform, apps, onBusy }: { platform: Platform; apps: PhoneApp[]; onBusy: (busy: boolean) => void }) {
+function PhoneSwitch({
+  platform,
+  apps,
+  first: named,
+  onBusy,
+}: {
+  platform: Platform
+  apps: PhoneApp[]
+  /** The app to open with, by its slug, when the page's address named one: it opens even with no demo yet. */
+  first?: string
+  onBusy: (busy: boolean) => void
+}) {
   const flavors = [...new Set(apps.map((each) => each.flavor ?? 'bare'))]
   const [choice, setChoice] = useState(() => {
-    const first = apps.find(appHasPhoneDemo) ?? apps[0]
+    const first = apps.find((each) => appSlug(each) === named) ?? apps.find(appHasPhoneDemo) ?? apps[0]
     return { flavor: first?.flavor ?? 'bare', os: first?.os ?? 'android' } as { flavor: AppFlavor; os: PhoneOs }
   })
   const [busy, setBusy] = useState(false)
@@ -363,7 +466,7 @@ function PhoneSwitch({ platform, apps, onBusy }: { platform: Platform; apps: Pho
           <AppTabs
             label={`${makerName(platform, app, flavors.length)} on`}
             idPrefix={`demo-${platform.slug}-os`}
-            options={ofFlavor.map((each) => ({ value: each.os, name: OS_NAME[each.os] }))}
+            options={ofFlavor.map((each) => ({ value: each.os, name: OS_TAB[each.os] }))}
             current={app.os}
             busy={busy}
             panel={panel}
@@ -392,6 +495,7 @@ function PhoneSwitch({ platform, apps, onBusy }: { platform: Platform; apps: Pho
                 : undefined
             }
             screen={app.screen}
+            inset={app.inset}
             onTryAndroid={() => (other ? choose({ flavor: flavorOf(other), os: other.os }) : undefined)}
           />
         )}
@@ -407,6 +511,7 @@ function PlannedDemo({
   os,
   liveOn,
   screen,
+  inset,
   onTryAndroid,
 }: {
   platform: Platform
@@ -417,10 +522,12 @@ function PlannedDemo({
   /** The demo the button opens, when it is not the Android platform's: its button's words and the sentence's. */
   liveOn?: { label: string; does: string }
   screen?: { width: number; height: number }
+  /** The room the phone keeps clear around the screen, when the app's screen has no status bar. */
+  inset?: { top: number; bottom: number }
   onTryAndroid: () => void
 }) {
   const slug = platform.slug
-  const phone = usePhoneSize(screen)
+  const phone = usePhoneSize(screen, inset)
   const who = maker ?? platform.name
   const name = os ? `${who} demo on ${OS_NAME[os]}` : `${who} demo`
   return (
@@ -443,7 +550,7 @@ function PlannedDemo({
           </Link>
         </div>
       </div>
-      <PhoneFrame width={phone.width} height={phone.height} label={`The ${platform.name} example app, once its demo is here`}>
+      <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} label={`The ${platform.name} example app, once its demo is here`}>
         <div className="flex size-full flex-col items-center justify-center gap-4 bg-slate-50 px-8 text-center">
           <PlatformMark slug={slug} className="size-16 rounded-2xl text-xl" />
           <p className="text-base font-semibold text-slate-800">{os ? `${who} on ${OS_NAME[os]}` : platform.name}</p>
@@ -454,24 +561,39 @@ function PlannedDemo({
   )
 }
 
-/** A platform's live demo, with its example app on Appetize. It tells the section when a demo is starting or recording. */
+/**
+ * A platform's live demo, with its example app on Appetize, or its web build in a frame of the page.
+ * It tells the section when a demo is starting or recording.
+ */
 function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneApp; onBusy: (busy: boolean) => void }) {
   const on = appDemoIsOn(app)
   const [state, setState] = useState<State>(() => (on ? { kind: 'ready' } : { kind: 'unavailable', reason: 'off' }))
   const sample = useSampleReplay(app.sample)
-  const phone = usePhoneSize(app.screen)
+  const phone = usePhoneSize(app.screen, app.inset)
   const replay = useRef<HTMLDivElement | null>(null)
   const popup = useRef<Window | null>(null)
   const client = useRef<AppetizeClient | null>(null)
   const session = useRef<AppetizeSession | null>(null)
-  const embed = appetize.mode === 'embed' && on
+  const webUrl = on ? (app.webUrl ?? null) : null
+  const embed = appetize.mode === 'embed' && on && webUrl === null
+  const run: Run = webUrl !== null ? 'web' : embed ? 'embed' : 'window'
   const iframeId = `appetize-demo-${platform.slug}-${app.flavor ?? 'app'}-${app.os}`
+  // A web build's frame, with the token in its address, while its demo runs.
+  const [frame, setFrame] = useState<string | null>(null)
+  const webApp = useRef<HTMLDivElement | null>(null)
+
+  // A browser does not draw a frame of another site while it is off the screen, and an app that
+  // draws nothing records nothing: when the app starts, the page brings it into view.
+  useEffect(() => {
+    if (frame) webApp.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [frame])
 
   const closePhone = useCallback(() => {
     popup.current?.close()
     popup.current = null
     void session.current?.end().catch(() => undefined)
     session.current = null
+    setFrame(null)
   }, [])
 
   // Where the phone's window goes: beside the replay's screen, which is where the live replay plays.
@@ -481,6 +603,13 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
   }, [phone])
 
   const start = useCallback(async () => {
+    if (webUrl !== null) {
+      // The web build starts in the page's own frame: nothing to open, and no Appetize session.
+      const token = makeToken()
+      setFrame(webDemoUrl(webUrl, token))
+      setState({ kind: 'starting', token, url: null, blocked: false, queueHint: false, queuePosition: null })
+      return
+    }
     const publicKey = app.publicKey
     if (!publicKey) return
     closePhone()
@@ -508,7 +637,7 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
     const url = appetizeWindowUrl({ ...app, publicKey }, token)
     popup.current = openPhoneWindow(url, phone, spot())
     setState({ kind: 'starting', token, url, blocked: popup.current === null, queueHint: false, queuePosition: null })
-  }, [app, closePhone, embed, iframeId, phone, spot])
+  }, [app, closePhone, embed, iframeId, phone, spot, webUrl])
 
   // The link shown when the browser blocked the window: a click of the visitor's own may open it.
   const reopen = useCallback(() => {
@@ -594,7 +723,7 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
   const callbacks = {
     onFirstEvents: () =>
       setState((before) =>
-        before.kind === 'starting' && before.token === token ? { kind: 'live', token: before.token, endsAt: Date.now() + demo.seconds * 1000 } : before,
+        before.kind === 'starting' && before.token === token ? { kind: 'live', token: before.token, endsAt: Date.now() + demoSeconds(run === 'web') * 1000 } : before,
       ),
     onClosed: () =>
       setState((before) => (before.kind === 'live' && before.token === token ? { kind: 'ended', token: before.token } : before)),
@@ -609,12 +738,44 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
   }
 
   return (
-    <div className={`relative grid items-center gap-10 ${embed ? 'lg:grid-cols-[1fr_auto_auto]' : 'lg:grid-cols-[1fr_auto]'}`}>
-      <div className="max-w-md">
-        <Story name={platform.name} state={state} onStart={start} onCancel={cancel} onReopen={reopen} onFocus={() => popup.current?.focus()} />
+    <div className={`relative grid items-center gap-10 ${GRID[run]}`}>
+      <div className={run === 'web' ? 'max-w-md lg:col-span-2 xl:col-span-1' : 'max-w-md'}>
+        <Story
+          name={platform.name}
+          run={run}
+          state={state}
+          onStart={start}
+          onCancel={cancel}
+          onReopen={reopen}
+          onFocus={() => popup.current?.focus()}
+        />
       </div>
+      {webUrl !== null ? (
+        <div ref={webApp} className="scroll-my-24">
+          <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} label={`The ${platform.name} app, running in your browser`}>
+            {frame ? (
+              // The frame is a phone's size to the app, and scaled to the replay's size on the page, so the
+              // recording has the replay's shape. Keyed by its address, so each demo starts the app afresh.
+              <iframe
+                key={frame}
+                title={`The ${platform.name} demo app`}
+                src={frame}
+                sandbox={WEB_DEMO_SANDBOX}
+                referrerPolicy="no-referrer"
+                className="origin-top-left border-0"
+                style={{ width: app.screen.width, height: app.screen.height, transform: `scale(${phone.width / app.screen.width})` }}
+              />
+            ) : (
+              <div className="flex size-full flex-col items-center justify-center gap-4 bg-slate-50 px-8 text-center">
+                <PlatformMark slug={platform.slug} className="size-16 rounded-2xl text-xl" />
+                <p className="text-sm text-slate-600">{state.kind === 'ended' ? 'The app has stopped.' : 'Press Start, and the app runs here.'}</p>
+              </div>
+            )}
+          </PhoneFrame>
+        </div>
+      ) : null}
       {embed ? (
-        <PhoneFrame width={phone.width} height={phone.height} label={`The ${platform.name} app, running in Appetize`}>
+        <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} label={`The ${platform.name} app, running in Appetize`}>
           <iframe
             id={iframeId}
             title={`The ${platform.name} demo app in Appetize`}
@@ -625,7 +786,7 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
         </PhoneFrame>
       ) : null}
       <div ref={replay}>
-        <Screen state={state} sample={sample} slug={app.sample ? null : platform.slug} phone={phone} callbacks={callbacks} />
+        <Screen state={state} sample={sample} slug={app.sample ? null : platform.slug} phone={phone} web={run === 'web'} callbacks={callbacks} />
       </div>
     </div>
   )
@@ -637,12 +798,15 @@ function Screen({
   sample,
   slug,
   phone,
+  web = false,
   callbacks,
 }: {
   state: State
   sample: ReplayEvent[] | null
   slug: PlatformSlug | null
-  phone: { width: number; height: number }
+  phone: PhoneSize
+  /** The app runs in a frame of the page, not on a phone. */
+  web?: boolean
   callbacks: Parameters<typeof LivePlayer>[0]['callbacks']
 }) {
   const seconds = useSeconds(state.kind === 'live' ? state.endsAt : null)
@@ -652,17 +816,18 @@ function Screen({
       <PhoneFrame
         width={phone.width}
         height={phone.height}
-        label={state.kind === 'live' ? 'Your session, replayed live' : 'Waiting for your phone'}
+        inset={phone.inset}
+        label={state.kind === 'live' ? 'Your session, replayed live' : web ? 'Waiting for the app' : 'Waiting for your phone'}
         overlay={
           state.kind === 'starting' ? (
             <div className="flex flex-col items-center gap-3 px-6 text-center text-sm text-slate-600">
               <LoaderCircle className="size-7 animate-spin text-brand-600" aria-hidden />
-              Starting the phone…
+              {web ? 'Starting the app…' : 'Starting the phone…'}
             </div>
           ) : (
             <span className="absolute top-8 right-3 flex items-center gap-1.5 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white shadow">
               <span className="size-1.5 animate-pulse rounded-full bg-white" aria-hidden />
-              LIVE · {seconds}s
+              LIVE · {timeLeft(seconds, Boolean(web))}
             </span>
           )
         }
@@ -672,11 +837,11 @@ function Screen({
     )
   }
 
-  if (state.kind === 'ended') return <EndedReplay token={state.token} phone={phone} />
+  if (state.kind === 'ended') return <EndedReplay token={state.token} phone={phone} web={web} />
 
   if (slug) {
     return (
-      <PhoneFrame width={phone.width} height={phone.height} label="Your replay plays here">
+      <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} label="Your replay plays here">
         <div className="flex size-full flex-col items-center justify-center gap-4 bg-slate-50 px-8 text-center">
           <PlatformMark slug={slug} className="size-16 rounded-2xl text-xl" />
           <p className="text-sm text-slate-600">Press Start, and your session replays here.</p>
@@ -686,7 +851,7 @@ function Screen({
   }
 
   return (
-    <PhoneFrame width={phone.width} height={phone.height} label="A sample replay, recorded with the same app">
+    <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} label="A sample replay, recorded with the same app">
       {sample ? (
         <ReplayPlayer events={sample} width={phone.width} height={phone.height} loop />
       ) : (
@@ -698,7 +863,8 @@ function Screen({
   )
 }
 
-function EndedReplay({ token, phone }: { token: string; phone: { width: number; height: number } }) {
+/** The whole recording, once the demo has ended. One made on the web starts by itself: its first frame is the page before the app drew. */
+function EndedReplay({ token, phone, web }: { token: string; phone: PhoneSize; web: boolean }) {
   const [events, setEvents] = useState<ReplayEvent[] | null>(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
@@ -717,9 +883,9 @@ function EndedReplay({ token, phone }: { token: string; phone: { width: number; 
   }, [token])
 
   return (
-    <PhoneFrame width={phone.width} height={phone.height} extra={CONTROLLER_HEIGHT} label="Your whole session">
+    <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} extra={CONTROLLER_HEIGHT} label="Your whole session">
       {events ? (
-        <ReplayPlayer events={events} width={phone.width} height={phone.height} controls />
+        <ReplayPlayer events={events} width={phone.width} height={phone.height} controls autoPlay={web} />
       ) : (
         <div className="flex size-full items-center justify-center px-6 text-center text-sm text-slate-600">
           {failed ? 'Your replay could not be loaded.' : <LoaderCircle className="size-6 animate-spin text-brand-600" aria-hidden />}
@@ -731,6 +897,7 @@ function EndedReplay({ token, phone }: { token: string; phone: { width: number; 
 
 function Story({
   name,
+  run,
   state,
   onStart,
   onCancel,
@@ -738,19 +905,25 @@ function Story({
   onFocus,
 }: {
   name: string
+  run: Run
   state: State
   onStart: () => void
   onCancel: () => void
   onReopen: () => boolean
   onFocus: () => void
 }) {
-  const embed = appetize.mode === 'embed'
+  // The app is in the page, beside this text, and not in a window of its own.
+  const embed = run !== 'window'
+  const web = run === 'web'
   const privacy = (
     <p className="mt-6 flex gap-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
       <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600 dark:text-brand-400" aria-hidden />
       <span>
-        {demo.seconds} seconds. Your taps in the app are recorded and kept for {demo.keptDays} days, and what you type is masked. The phone runs on Appetize, under
-        Appetize's own privacy policy, and the key to your replay passes through it. The app's product photos load from dummyjson.com.
+        {demoLength(web)}. Your taps in the app are recorded and kept for {demo.keptDays} days, and what you type is masked.{' '}
+        {/* The web's note is short: the footer names the site the app runs from and every site it loads from. */}
+        {web
+          ? 'The app runs in your own browser; the footer names the sites it loads from.'
+          : "The phone runs on Appetize, under Appetize's own privacy policy, and the key to your replay passes through it. The app's product photos load from dummyjson.com."}
       </span>
     </p>
   )
@@ -762,8 +935,14 @@ function Story({
           <p className="eyebrow">Live demo</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">Use the app. Watch the replay.</h2>
           <ol className="mt-6 space-y-3 text-sm text-slate-600 dark:text-slate-300">
-            <Step n={1}>{embed ? 'Press Start: the phone beside this text comes on.' : 'Press Start: a phone opens in a new window.'}</Step>
-            <Step n={2}>Shop around in the example app for {demo.seconds} seconds.</Step>
+            <Step n={1}>
+              {web
+                ? 'Press Start: the app starts beside this text, in your own browser.'
+                : embed
+                  ? 'Press Start: the phone beside this text comes on.'
+                  : 'Press Start: a phone opens in a new window.'}
+            </Step>
+            <Step n={2}>Shop around in the example app for {demoLength(web)}.</Step>
             <Step n={3}>Your session replays here as you go, then plays in full.</Step>
           </ol>
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -780,15 +959,19 @@ function Story({
       return (
         <>
           <p className="eyebrow">Starting</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Your phone is on its way.</h2>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            {web ? 'The app is starting.' : 'Your phone is on its way.'}
+          </h2>
           <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
             {state.blocked
               ? 'Your browser blocked the window. Open it with the link below.'
-              : embed
-                ? 'The phone beside this text is starting the app.'
-                : 'The app is starting in the new window. Your replay appears here as soon as it records.'}
+              : web
+                ? 'The app is starting beside this text. Your replay appears as soon as it records.'
+                : embed
+                  ? 'The phone beside this text is starting the app.'
+                  : 'The app is starting in the new window. Your replay appears here as soon as it records.'}
           </p>
-          {state.queuePosition !== null ? (
+          {web ? null : state.queuePosition !== null ? (
             <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">You are number {state.queuePosition} in Appetize's queue.</p>
           ) : state.queueHint ? (
             <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Still waiting: Appetize may have put you in a queue.</p>
@@ -828,9 +1011,11 @@ function Story({
           <p className="eyebrow">Recording</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">This is you, live.</h2>
           <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
-            {embed
-              ? 'Tap around in the phone. Every screen and tap shows up in the replay, recorded as structure, not as video.'
-              : 'Use the app in the other window. Every screen and tap shows up here, recorded as structure, not as video.'}
+            {web
+              ? 'Use the app beside this text. Every screen and click shows up in the replay, recorded as structure, not as video.'
+              : embed
+                ? 'Tap around in the phone. Every screen and tap shows up in the replay, recorded as structure, not as video.'
+                : 'Use the app in the other window. Every screen and tap shows up here, recorded as structure, not as video.'}
           </p>
           {!embed ? (
             <div className="mt-8">
@@ -849,7 +1034,7 @@ function Story({
           <p className="eyebrow">Done</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Here is your whole session.</h2>
           <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
-            Play it, skip through it, speed it up. It was rebuilt from the app's structure: nothing on the phone was filmed.
+            Play it, skip through it, speed it up. It was rebuilt from the app's structure: nothing {web ? 'in the app' : 'on the phone'} was filmed.
           </p>
           <div className="mt-8">
             <button type="button" className="button-primary" onClick={onStart}>
@@ -873,9 +1058,11 @@ function Story({
       ) : (
         <>
           <p className="eyebrow">Not right now</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">The demo phone did not start.</h2>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            {web ? 'The demo did not start.' : 'The demo phone did not start.'}
+          </h2>
           <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
-            Appetize may be busy. Try again later; meanwhile, here is a replay recorded with the same app.
+            {web ? 'No recording arrived from the app. Try again in a moment.' : 'Appetize may be busy. Try again later; meanwhile, here is a replay recorded with the same app.'}
           </p>
           <div className="mt-8">
             <button type="button" className="button-secondary" onClick={onStart}>

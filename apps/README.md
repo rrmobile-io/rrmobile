@@ -10,7 +10,7 @@ Example apps for trying and testing the SDKs. Each app is a small, real app on o
 | `ios`               | iOS, SwiftUI and UIKit                                   | `sdks/ios`          | The same shop and catalog as `android`, each built with SwiftUI and with UIKit.                                                                                                                                             |
 | `react-native`      | React Native, bare (Community CLI)                       | `sdks/react-native` | The shop and all 16 catalog sections, checked on Android and iOS, with the rows that need native code of the app's own.                                                                                                     |
 | `react-native-expo` | React Native, Expo (SDK 58, Expo Router)                 | `sdks/react-native` | The same app as `react-native`, made the Expo way: a development build, Expo Router and Expo's own libraries, with a local Expo module for the native rows.                                                                 |
-| `flutter`           | Flutter, Material and Cupertino                          | `sdks/flutter`      | One app for Android, iOS, the web, macOS, Windows and Linux. The shop and the catalog are each built with Material and with Cupertino. The SDK does not exist yet, so it records nothing.                                   |
+| `flutter`           | Flutter, Material and Cupertino                          | `sdks/flutter`      | One app for Android, iOS, the web, macOS, Windows and Linux. The shop and the catalog are each built with Material and with Cupertino. It records itself with the Flutter SDK.                                              |
 | `kmp`               | Kotlin Multiplatform, Compose Multiplatform and SwiftUI  | `sdks/kmp`          | The shop and the catalog of `android`'s Compose side, written once for Android, iOS, the desktop and the web. Its iOS app starts in SwiftUI and has SwiftUI screens on the shared code. Records on the desktop only so far. |
 
 ## Services
@@ -20,7 +20,7 @@ Not example apps, and not named after a platform. The rules below are for apps; 
 | Service             | What it is                                                                                                                                                 |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `collector-service` | An internal backend for development. Receives recordings from an SDK, stores them, runs the converter from `sdks/convert` and replays them in an admin UI. |
-| `website`           | The public site at www.rrmobile.io, with the spec site under `/docs` and a live demo of the `android` app. Deployed to GitHub Pages.                       |
+| `website`           | The public site at www.rrmobile.io, with the spec site under `/docs` and a live demo of the example apps. Deployed to GitHub Pages.                        |
 
 ## Adding an app
 

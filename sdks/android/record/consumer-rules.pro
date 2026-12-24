@@ -59,10 +59,14 @@
 -dontwarn androidx.appcompat.widget.SwitchCompat
 -dontwarn androidx.appcompat.widget.Toolbar
 -dontwarn com.google.android.material.appbar.CollapsingToolbarLayout
+-dontwarn com.google.android.material.carousel.MaskableFrameLayout
 -dontwarn com.google.android.material.checkbox.MaterialCheckBox
 -dontwarn com.google.android.material.chip.Chip
+-dontwarn com.google.android.material.chip.ChipDrawable
+-dontwarn com.google.android.material.imageview.ShapeableImageView
 -dontwarn com.google.android.material.internal.CollapsingTextHelper
 -dontwarn com.google.android.material.materialswitch.MaterialSwitch
+-dontwarn com.google.android.material.shape.Shapeable
 -dontwarn com.google.android.material.slider.Slider
 -dontwarn com.google.android.material.textfield.TextInputLayout
 

@@ -13,11 +13,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { appetize, collectorUrl } from '../src/site.config.ts'
+import { appetize, collectorUrl, webAddress } from '../src/site.config.ts'
 
 const output = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist/client')
 const collector = new URL(process.env.VITE_COLLECTOR_URL || collectorUrl).origin
 const embed = appetize.mode === 'embed'
+// The web build of the Flutter example app, which its demo shows in a frame: only when the build
+// was given its address.
+const flutterWeb = webAddress(process.env.VITE_FLUTTER_WEB_DEMO_URL)
+const webDemos = flutterWeb ? [new URL(flutterWeb).origin] : []
 
 function policy(scriptHashes) {
   const directives = {
@@ -29,8 +33,9 @@ function policy(scriptHashes) {
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
     'font-src': ["'self'", 'data:'],
     'connect-src': ["'self'", collector],
-    // The replay draws in an iframe of this page; embed mode adds Appetize's phone.
-    'frame-src': ["'self'", ...(embed ? ['https://appetize.io'] : [])],
+    // The replay draws in an iframe of this page; embed mode adds Appetize's phone, and a web
+    // demo the site its web build is served from.
+    'frame-src': ["'self'", ...(embed ? ['https://appetize.io'] : []), ...webDemos],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'none'"],
@@ -40,7 +45,19 @@ function policy(scriptHashes) {
     .join('; ')
 }
 
-const pages = fs.readdirSync(output).filter((name) => name.endsWith('.html'))
+/**
+ * The pages under a folder, each by its path from the output: `android.html`, and `flutter/web.html`
+ * for the address of a demo. The spec site's folder is not read.
+ */
+function pagesIn(folder) {
+  return fs.readdirSync(path.join(output, folder), { withFileTypes: true }).flatMap((entry) => {
+    const inside = path.join(folder, entry.name)
+    if (entry.isDirectory()) return inside === 'docs' ? [] : pagesIn(inside)
+    return entry.name.endsWith('.html') ? [inside] : []
+  })
+}
+
+const pages = fs.existsSync(output) ? pagesIn('') : []
 if (pages.length === 0) {
   console.error(`add-csp: no pages in ${output}. Run vite build first.`)
   process.exit(1)

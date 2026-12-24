@@ -29,7 +29,7 @@
     "access": "public",
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
-    "unpkg": "./dist/rrmobile-converter.js",
+    "unpkg": "./dist/convert.js",
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",
