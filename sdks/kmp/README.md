@@ -220,7 +220,7 @@ RRMobileUpload.start(
 
 Text, the order nodes are drawn in, a gradient's colors, a vector picture's paths and the keyboard a text field asks for are only in declarations that Compose marks `internal`. The build of `record-compose` names Compose's `ui` modules and `foundation` as friend modules, the compiler option that lets a module's tests use the module's internal declarations. No source file turns the compiler's visibility check off, and nothing is read by reflection.
 
-Every such use is in one file, `compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/ComposeInternals.kt`. A Compose release that changes one of those declarations is found there. When you build with another Compose Multiplatform, change `BUILT_WITH` in that file with the version catalog.
+Every such use is in one file, `record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/ComposeInternals.kt`. A Compose release that changes one of those declarations is found there. When you build with another Compose Multiplatform, change `BUILT_WITH` in that file with the version catalog.
 
 On the web the code that talks to JavaScript is in `record/src/wasmJsMain`: `internal/Rrweb.kt` and `internal/Converter.kt` name what is imported from the npm packages, and `internal/WebRecording.kt` is the guest. It makes no rrweb event itself: the converter does, in JavaScript.
 
