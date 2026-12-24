@@ -1,7 +1,7 @@
 import UIKit
 import WebKit
 import XCTest
-@_spi(Guest) @testable import RRMobileRecorder
+@_spi(Guest) @_spi(Face) @testable import RRMobileRecorder
 
 /// The entry for a guest (feature spec 012): the host's copy of what a guest shows, what the pipeline
 /// emits for it, and the view of a guest among UIKit views.
@@ -389,7 +389,178 @@ final class GuestTests: XCTestCase {
         XCTAssertEqual(node.type, .placeholder)
         XCTAssertEqual(node.label, "flutter")
         XCTAssertTrue(node.children.isEmpty)
-        XCTAssertFalse(Guests.shared.isFlutter(UIView()))
+        XCTAssertNil(Guests.shared.toolkit(of: UIView()))
+    }
+
+    /// A view of a class with `name`, as a guest's toolkit gives the view it draws into.
+    private func view(ofClassNamed name: String, frame: CGRect) throws -> UIView {
+        let made: AnyClass = try XCTUnwrap(NSClassFromString(name) ?? {
+            guard let pair = objc_allocateClassPair(UIView.self, name, 0) else { return nil }
+            objc_registerClassPair(pair)
+            return pair
+        }())
+        return try XCTUnwrap(made as? UIView.Type).init(frame: frame)
+    }
+
+    // MARK: A guest with traits of its own (specs/platforms/ios.md, A guest, rules 20 to 22)
+
+    func testAComposeViewNoGuestJoinedIsAPlaceholder() throws {
+        // The class Compose Multiplatform gives the view that holds a Compose screen.
+        let view = try view(ofClassNamed: "CMPContainerView", frame: CGRect(x: 0, y: 0, width: 100, height: 50))
+        let label = UILabel(frame: view.bounds)
+        label.text = "Never read"
+        view.addSubview(label)
+        let node = try read(view)
+        XCTAssertEqual(node.type, .placeholder)
+        XCTAssertEqual(node.label, "compose")
+        XCTAssertTrue(node.children.isEmpty)
+        // With a guest it is the guest's view.
+        let guest = GuestHost.join(listener, traits: GuestTraits(label: "compose", hostRecordsTouches: true))
+        guest.setView(view)
+        defer { guest.leave() }
+        XCTAssertTrue(try read(view).guestKey === guest)
+    }
+
+    func testAGuestNamesItsPlaceholderAndCanLeaveItsTouchesToTheHost() throws {
+        let views = stage()
+        let inner = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+        views.stage.addSubview(inner)
+        let guest = GuestHost.join(listener, traits: GuestTraits(label: "compose", hostRecordsTouches: true))
+        guest.setView(views.stage)
+        defer { guest.leave() }
+        XCTAssertNotNil(all(try read(views.screen)).first { $0.guestKey === guest })
+        // The host records a touch on the view of this guest itself.
+        XCTAssertFalse(Guests.shared.owns(inner))
+        XCTAssertFalse(Guests.shared.owns(views.stage))
+        // Hidden by a mask of the host's, the view is a placeholder with the guest's label.
+        views.wrap.rrMask()
+        let hidden = try read(views.screen)
+        XCTAssertNil(all(hidden).first { $0.guestKey != nil })
+        XCTAssertEqual(all(hidden).first { $0.type == .placeholder }?.label, "compose")
+        // The defaults are Flutter's.
+        XCTAssertEqual(GuestTraits().label, "flutter")
+        XCTAssertFalse(GuestTraits().hostRecordsTouches)
+    }
+
+    func testTheHostFindsTheWireframeUnderATouchInItsCopyOfAGuestsSubtree() throws {
+        let pipeline = pipeline()
+        let guest = guest()
+        // A screen of the guest's: a button, and a list that is scrolled by 100 and cuts off its rows.
+        pipeline.guestTree(guest, node(base + 1, "view", ["x": 0, "y": 0, "width": 400, "height": 800], [
+            node(base + 2, "button", ["x": 20, "y": 30, "width": 100, "height": 40]),
+            node(base + 3, "view", ["x": 0, "y": 200, "width": 400, "height": 300, "scrollY": 100], [
+                node(base + 4, "text", ["x": 0, "y": 0, "width": 400, "height": 150]),
+                node(base + 5, "text", ["x": 0, "y": 150, "width": 400, "height": 150]),
+                node(base + 6, "text", ["x": 0, "y": 600, "width": 400, "height": 150]),
+            ]),
+        ]), toolkit: "compose", timestamp: 10)
+        // The view of the guest starts at 0, 100 of the window.
+        let view = box(flutterView, .view, y: 100, width: 400, height: 800)
+        view.guestKey = guest
+        let over = box(9, .view, x: 300, y: 100, width: 100, height: 50)
+        pipeline.snapshot(box(1, .root, width: 400, height: 900, [box(2, .view, width: 400, height: 900, [view, over])]), meta: meta(), timestamp: 20, isCheckout: false)
+        func touched(_ x: CGFloat, _ y: CGFloat) -> JSONValue? {
+            pipeline.touch(.touchStart, at: CGPoint(x: x, y: y), pointerType: 2, finger: 0, timestamp: 30)
+            return events.last?.data["id"]
+        }
+        XCTAssertEqual(touched(30, 140), .number(Double(base + 2)), "the button")
+        XCTAssertEqual(touched(10, 110), .number(Double(base + 1)), "the guest's screen where it holds nothing")
+        XCTAssertEqual(touched(10, 310), .number(Double(base + 4)), "the first row, scrolled by 100")
+        XCTAssertEqual(touched(10, 360), .number(Double(base + 5)), "the second row")
+        XCTAssertEqual(touched(10, 590), .number(Double(base + 3)), "the list, below its second row")
+        XCTAssertEqual(touched(10, 850), .number(Double(base + 1)), "below the list, where it cuts its third row off")
+        XCTAssertEqual(touched(350, 120), 9, "a native view over the guest's")
+        XCTAssertEqual(touched(10, 50), 2, "outside the guest's view")
+        // The touch is in the recording once, with its place in the window.
+        XCTAssertEqual(events.last?.data["x"], 10)
+        XCTAssertEqual(events.last?.data["y"], 50)
+    }
+
+    // MARK: The entry on the Objective-C face (specs/platforms/ios.md#for-the-kotlin-multiplatform-sdk)
+
+    func testAGuestJoinsThroughTheFace() throws {
+        let face = RecorderFaceImpl()
+        var recordings: [[String: Any]?] = []
+        var wanted = 0
+        let joined = face.join(["label": "compose", "hostRecordsTouches": true], recordingChanged: { recordings.append($0) }, treeWanted: { wanted += 1 })
+        defer { joined.leave() }
+        let object = try XCTUnwrap(joined as? NSObject)
+        XCTAssertTrue(object.conforms(to: try XCTUnwrap(objc_getProtocol("RRMobileGuestFace"))))
+        for name in ["idBase", "recording", "setView:", "tree:toolkit:", "change:", "setNativeViews:", "plugin:payload:", "leave"] {
+            XCTAssertTrue(object.responds(to: NSSelectorFromString(name)), name)
+        }
+        XCTAssertEqual(joined.idBase % GuestTests.base, 0)
+        XCTAssertGreaterThan(joined.idBase, 0)
+        XCTAssertNil(joined.recording)
+        // Its view is the view of a guest with the traits it joined with.
+        let views = stage()
+        joined.setView(views.stage)
+        let node = try XCTUnwrap(all(try read(views.screen)).first { $0.guestKey != nil })
+        XCTAssertEqual(node.guestKey?.traits.label, "compose")
+        XCTAssertEqual(node.guestKey?.idBase, joined.idBase)
+        XCTAssertFalse(Guests.shared.owns(views.stage))
+        // A native view it names is read from the guest's markers.
+        let native = UILabel(frame: CGRect(x: 0, y: 0, width: 80, height: 20))
+        native.text = "Card number"
+        views.stage.addSubview(native)
+        // A view with no window is not read: the list alone is checked.
+        joined.setNativeViews([
+            ["id": NSNumber(value: joined.idBase + 7), "view": native, "mask": NSNumber(value: true), "ignore": NSNumber(value: false)],
+            ["id": NSNumber(value: joined.idBase + 8), "view": native],
+            ["id": NSNumber(value: joined.idBase + 9)],
+        ])
+        let natives = try XCTUnwrap(node.guestKey?.natives)
+        XCTAssertEqual(natives.map(\.id), [joined.idBase + 7, joined.idBase + 8])
+        XCTAssertEqual(natives.map(\.mask), [true, nil])
+        XCTAssertEqual(natives.map(\.ignore), [false, false])
+        XCTAssertTrue(natives.allSatisfy { $0.view === native && $0.web == nil })
+        // What it hands over while no recording runs is dropped, and nothing fails.
+        joined.tree(["id": NSNumber(value: joined.idBase + 1), "type": "view"], toolkit: "compose")
+        joined.change(["source": 0, "removes": [], "adds": [], "texts": [], "attributes": []])
+        joined.plugin("app/plugin@1", payload: ["n": 1])
+        joined.setView(nil)
+        XCTAssertNil(all(try read(views.screen)).first { $0.guestKey != nil })
+        XCTAssertTrue(recordings.isEmpty)
+        XCTAssertEqual(wanted, 0)
+    }
+
+    func testTheOptionsAGuestIsHandedThroughTheFaceHaveTextAsKeys() throws {
+        var options = RecordOptions()
+        options.sampling.touchInteractions = [.focus: false]
+        options.maskInputOptions = [.email: false]
+        let crossed = FaceValues.objects(Recorder.guestOptions(options))
+        let sampling = try XCTUnwrap(crossed["sampling"] as? [String: Any])
+        XCTAssertEqual(sampling["touchInteractions"] as? [String: Bool], ["5": false])
+        XCTAssertTrue(sampling["touchMove"] is NSNumber)
+        XCTAssertEqual(crossed["maskInputOptions"] as? [String: Bool], ["email": false])
+        XCTAssertEqual(crossed["maskAllInputs"] as? Bool, true)
+    }
+
+    func testAPatternIsHandedToAGuestWithWhatItWasMadeWith() throws {
+        var options = RecordOptions()
+        options.maskTextPatterns = [
+            try NSRegularExpression(pattern: "iban", options: [.caseInsensitive, .dotMatchesLineSeparators]),
+            try NSRegularExpression(pattern: "[0-9]{4}"),
+        ]
+        options.blockSelector = [.exact("ad"), .regex(try NSRegularExpression(pattern: "^promo-", options: .anchorsMatchLines))]
+        let handed = Recorder.guestOptions(options)
+        XCTAssertEqual(handed["maskTextPatterns"] as? [String], ["iban", "[0-9]{4}"])
+        XCTAssertEqual(handed["maskTextPatternFlags"] as? [String], ["is", ""])
+        let selectors = try XCTUnwrap(handed["blockSelector"] as? [Any])
+        XCTAssertEqual(selectors[0] as? String, "ad")
+        XCTAssertEqual(selectors[1] as? [String: String], ["pattern": "^promo-", "flags": "m"])
+    }
+
+    func testARecordingStartedThroughTheFaceForAGuestNamesItsPlatform() {
+        var ran = false
+        RecorderFaceImpl().starting("kmp", appVersion: "2.0", appBuild: nil) {
+            ran = true
+            XCTAssertEqual(Guests.shared.next?.platform, "kmp")
+            XCTAssertEqual(Guests.shared.next?.appVersion, "2.0")
+            XCTAssertNil(Guests.shared.next?.appBuild)
+        }
+        XCTAssertTrue(ran)
+        XCTAssertNil(Guests.shared.next)
     }
 
     // MARK: Touches, options and the meta event
@@ -425,7 +596,7 @@ final class GuestTests: XCTestCase {
         XCTAssertEqual((data["maskTextPatterns"] as? [String])?.count, RecordOptions.builtInPatterns.count)
         let block = try XCTUnwrap(data["blockSelector"] as? [Any])
         XCTAssertEqual(block[0] as? String, "card")
-        XCTAssertEqual(block[1] as? [String: String], ["pattern": "^secret"])
+        XCTAssertEqual(block[1] as? [String: String], ["pattern": "^secret", "flags": ""])
         XCTAssertEqual(data["inlineIconSize"] as? Int, 36)
         let sampling = try XCTUnwrap(data["sampling"] as? [String: Any])
         XCTAssertTrue(sampling["touchMove"] is NSNull)

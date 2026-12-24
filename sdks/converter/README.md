@@ -62,6 +62,24 @@ The file can be served from your own site as well. It is what the Flutter SDK lo
 - A recording in a format version the converter does not read throws a `ConverterError`.
 - `onWarning` is called when an event names a wireframe that is not on the screen. Such an event is converted as far as it can be, or left out.
 
+## A Compose Multiplatform canvas in an rrweb recording
+
+On the web, a Compose Multiplatform app draws on a canvas, which rrweb records as an empty element. The package holds the rrweb record plugin that adds what the canvas shows, for a page that uses the rrmobile Kotlin Multiplatform SDK:
+
+```js
+import { record } from "@rrweb/record";
+import { composePlugin } from "@rrmobile/converter";
+
+record({ emit, plugins: [composePlugin()] });
+```
+
+- The app's Kotlin code joins with `RRMobile.attach(options)`. Until it does, the plugin adds no event.
+- The plugin also makes rrweb block the HTML Compose keeps beside its canvas, which holds the screen's texts and what a user types. With another `blockClass` than rrweb's default, give the plugin the same name: `composePlugin({ blockClass: "private" })`.
+- `composeGuest` and `GuestConverter` are what the SDK calls. An app does not need them.
+- It is built with rrweb 2.4 and leans on a plugin's `eventProcessor` returning an event of another type, which rrweb allows and does not promise.
+
+This part is in the source and in no release yet: 0.1.0 on npm does not have it.
+
 ## What works so far
 
 Everything on the [rrweb mapping](https://github.com/rrmobile-io/rrmobile/blob/main/specs/format/rrweb-mapping.md) page: every event, every wireframe type and every style property, taps, and the first finger of a touch. A web view's page ([feature 004](https://github.com/rrmobile-io/rrmobile/blob/main/specs/features/004-web-views.md)) is replayed in a frame inside its `web` wireframe, and put back, with new IDs, whenever the app's full snapshot or a UI change builds that wireframe again.
@@ -80,7 +98,9 @@ pnpm --filter @rrmobile/converter test
 pnpm --filter @rrmobile/converter typecheck
 ```
 
-Inside the repo the package is used from source: its `exports` point at `src/`. `pnpm pack` builds `dist/` afresh and writes the published `package.json`, with `exports`, `main`, `types` and `unpkg` taken from `publishConfig`. The tarball holds `dist/`, this README and the license.
+Inside the repo the package is used from source: its `exports` point at `src/`. The web target of `sdks/kmp` is the exception. Kotlin's Gradle plugin installs npm packages itself, so it takes the package as it would be published: `pnpm --filter @rrmobile/converter pack:local` packs it and unpacks it into `build/package`, which is not committed. Run it again after a change here that the web app of `apps/kmp` is to see.
+
+`pnpm pack` builds `dist/` afresh and writes the published `package.json`, with `exports`, `main`, `types` and `unpkg` taken from `publishConfig`. The tarball holds `dist/`, this README and the license.
 
 `dist/` holds the modules that TypeScript writes, their type declarations, and the one file for a page. `scripts/build-global.mjs` makes that file from the same source with [esbuild](https://esbuild.github.io/), the package's one build tool besides TypeScript: `pnpm --filter @rrmobile/converter build` runs both. `test/global.test.mjs` builds the file, runs it as a page would, and compares what it converts with the source.
 

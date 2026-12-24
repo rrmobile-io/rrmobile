@@ -190,10 +190,11 @@ final class TreeReader {
             node.otherIdentifier = otherIdentifier
         }
 
-        // A view that shows Flutter. Nothing inside it says what Flutter drew: its guest hands that
-        // over, and with no guest it is a placeholder (feature spec 012, rules 10 and 20).
+        // A view that a guest's toolkit draws in, such as Flutter's. Nothing inside it says what the
+        // toolkit drew: its guest hands that over, and with no guest it is a placeholder (feature spec
+        // 012, rules 10 and 20).
         let guest = Guests.shared.guest(of: view)
-        if guest != nil || Guests.shared.isFlutter(view) {
+        if let toolkit = guest?.traits.label ?? Guests.shared.toolkit(of: view) {
             // A mask or an ignore of this SDK's does not reach what the guest reads. Until it does, a
             // guest's view under one shows nothing of the guest (rule 20).
             let hidden = context.mask == true || context.ignore
@@ -210,8 +211,8 @@ final class TreeReader {
                 node.natives = try natives(of: guest)
             } else {
                 node.type = .placeholder
-                node.label = "flutter"
-                if hidden { Guests.shared.warnHidden() } else { Guests.shared.warnNoGuest() }
+                node.label = toolkit
+                if hidden { Guests.shared.warnHidden(toolkit) } else { Guests.shared.warnNoGuest(toolkit) }
             }
             return node
         }

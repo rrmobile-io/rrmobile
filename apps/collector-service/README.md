@@ -30,6 +30,8 @@ Authorization: Bearer <any key>
 
 The body is one event per line: wireframe-format events, or rrweb's own events when the recording's metadata says `eventFormat: rrweb`, which the service then replays as they are. This is the route `@rrweb/browser-client` posts to when it has no WebSocket.
 
+A recording that rrweb made itself is taken too when its metadata has no `eventFormat`: rrweb's browser client does not say it, so a page that starts the client itself sends such a recording. Its first meta event has no `rrmobile` object, which is how the service tells it from a recording in the wireframe format then. The web app of [`apps/kmp`](../kmp/README.md#recording) sends through the same client and says `eventFormat: rrweb`. It is stored and replayed as it is, with no conversion, and the admin UI shows its platform as unknown.
+
 The WebSocket it tries first is here too: `ws://localhost:4100/recordings/{recordingId}/events/ws?token=<public API key>`, one event as JSON per text message. An uploader that speaks the rrweb Cloud protocol can be pointed at this service with either address.
 
 | From                        | Address                  |

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The shop loads its photos from the network (GFX-03). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Search by photo shows a live camera preview (PLC-06). No picture is ever taken or saved. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+
+    <application
+        android:name=".KmpApplication"
+        android:allowBackup="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.RrmobileKmp">
+
+        <!-- Filled from MAPS_API_KEY in local.properties; empty when there is no key, and the
+             store locator then shows a notice in place of the map. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- A check opens one screen with a link, such as rrmobiledemo-kmp://catalog/TXT. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="rrmobiledemo-kmp" />
+            </intent-filter>
+        </activity>
+
+        <!-- Catalog row NAV-21: a screen outside the shared Compose app. Only this app starts it. -->
+        <activity
+            android:name=".SecondActivity"
+            android:exported="false" />
+
+    </application>
+
+</manifest>

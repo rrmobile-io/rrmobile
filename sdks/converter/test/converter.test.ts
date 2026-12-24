@@ -159,6 +159,18 @@ describe('full snapshot', () => {
 
 // ---------------------------------------------------------- wireframes -----
 
+describe('IDs', () => {
+  it('numbers its own nodes clear of the wireframes of a guest, which start at 1,000,000,000', () => {
+    const base = 1_000_000_000
+    const texts: Wireframe[] = []
+    for (let index = 0; index < 40; index++) {
+      texts.push({ id: base + index, type: 'text', x: 0, y: index * 20, width: 100, height: 20, text: `Line ${index}` })
+    }
+    const ids = allIds(documentOf([meta(), snapshot(texts)]))
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
 describe('wireframe types', () => {
   const one = (wireframe: Wireframe) => element(documentOf([meta(), snapshot([wireframe])]), wireframe.id)
   const box = { x: 0, y: 0, width: 100, height: 40 }
@@ -1397,6 +1409,40 @@ describe('events', () => {
       },
     })
     expect(move?.data).toEqual({ source: 6, positions: [{ x: 1, y: 2, id: rrwebIdOf(12), timeOffset: -50 }] })
+  })
+
+  it('shows a mouse as a mouse', () => {
+    const converter = start()
+    const mouse = (type: number, x: number, y: number, timestamp: number): WireframeEvent => ({
+      type: 3,
+      timestamp,
+      data: { source: 2, type, id: 12, x, y, pointerType: 0, pointerId: 0 },
+    })
+    const move = (source: number, timestamp: number): WireframeEvent => ({
+      type: 3,
+      timestamp,
+      data: { source, positions: [{ x: 1, y: 2, id: 12, timeOffset: -50 }] },
+    })
+    const moved = { positions: [{ x: 1, y: 2, id: rrwebIdOf(12), timeOffset: -50 }] }
+
+    // A mouse that moves, with a button down or not, is a mouse move in the format too.
+    expect(converter.convert(move(1, 4000))).toEqual([{ type: 3, timestamp: 4000, data: { source: 1, ...moved } }])
+    // A press is rrweb's MouseDown.
+    expect(converter.convert(mouse(7, 120, 640, 5000))).toEqual([
+      { type: 3, timestamp: 5000, data: { source: 2, type: 1, id: rrwebIdOf(12), x: 120, y: 640, pointerType: 0 } },
+    ])
+    expect(converter.convert(move(1, 5050))).toEqual([{ type: 3, timestamp: 5050, data: { source: 1, ...moved } }])
+    // A release is rrweb's MouseUp, with a click after it.
+    expect(converter.convert(mouse(9, 122, 641, 5100))).toEqual([
+      { type: 3, timestamp: 5100, data: { source: 2, type: 0, id: rrwebIdOf(12), x: 122, y: 641, pointerType: 0 } },
+      { type: 3, timestamp: 5100, data: { source: 2, type: 2, id: rrwebIdOf(12), x: 122, y: 641, pointerType: 0 } },
+    ])
+    // A press that the system takes away ends as a MouseUp, with no click.
+    converter.convert(mouse(7, 120, 640, 6000))
+    expect(converter.convert(mouse(10, 120, 640, 6050)).map((event) => (event.data as { type: number }).type)).toEqual([0])
+    // A finger's way stays a touch move.
+    converter.convert(touch(7, 10, 10, 7000))
+    expect(converter.convert(move(6, 7050))).toEqual([{ type: 3, timestamp: 7050, data: { source: 6, ...moved } }])
   })
 
   it('translates the id of a scroll', () => {

@@ -39,6 +39,7 @@ Every event has rrweb's envelope and rrweb's numbers ([decision 0011](/architect
 | 3      | 0        | [UI change](#ui-change)                 | `IncrementalSnapshot`, `Mutation`         |
 | 3      | 2        | [Touch interaction](#touch-interaction) | `IncrementalSnapshot`, `MouseInteraction` |
 | 3      | 6        | [Touch move](#touch-move)               | `IncrementalSnapshot`, `TouchMove`        |
+| 3      | 1        | [Mouse move](#mouse-move)               | `IncrementalSnapshot`, `MouseMove`        |
 | 3      | 3        | [Scroll](#scroll)                       | `IncrementalSnapshot`, `Scroll`           |
 | 3      | 4        | [Viewport resize](#viewport-resize)     | `IncrementalSnapshot`, `ViewportResize`   |
 | 3      | 5        | [Input](#input)                         | `IncrementalSnapshot`, `Input`            |
@@ -83,20 +84,21 @@ Says which screen is showing, how large the app's window is and where the record
 
 The fields of `rrmobile`:
 
-| Field             | Type   | Required | Meaning                                                                                                            |
-| ----------------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------ |
-| `version`         | number | yes      | The [format version](/format/versioning)                                                                           |
-| `platform`        | string | yes      | `android`, `ios`, `flutter` or `react-native`                                                                      |
-| `toolkit`         | string | yes      | The toolkit that was recorded, such as `compose`. A screen built with two has both, joined by `+`: `compose+views` |
-| `sdk`             | string | yes      | The version of the SDK that made the recording                                                                     |
-| `appVersion`      | string | yes      | The app's version, as its users see it                                                                             |
-| `appBuild`        | string | yes      | The app's build number, written as text                                                                            |
-| `osVersion`       | string | yes      | The version of the operating system                                                                                |
-| `density`         | number | yes      | Screen pixels per point                                                                                            |
-| `layoutDirection` | string | yes      | `ltr` or `rtl`                                                                                                     |
-| `deviceModel`     | string | no       | The model of the device, such as `Pixel 9`                                                                         |
-| `locale`          | string | no       | The user's language, as a BCP 47 tag such as `en-US`                                                               |
-| `fonts`           | object | no       | The font the device draws each font family with. See [Fonts](#fonts)                                               |
+| Field             | Type   | Required | Meaning                                                                                                                                              |
+| ----------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`         | number | yes      | The [format version](/format/versioning)                                                                                                             |
+| `platform`        | string | yes      | `android`, `ios`, `flutter`, `react-native` or `kmp`                                                                                                 |
+| `toolkit`         | string | yes      | The toolkit that was recorded, such as `compose`. A screen built with two has both, joined by `+`: `compose+views`                                   |
+| `sdk`             | string | yes      | The version of the SDK that made the recording                                                                                                       |
+| `appVersion`      | string | yes      | The app's version, as its users see it                                                                                                               |
+| `appBuild`        | string | yes      | The app's build number, written as text                                                                                                              |
+| `osVersion`       | string | yes      | The version of the operating system                                                                                                                  |
+| `density`         | number | yes      | Screen pixels per point                                                                                                                              |
+| `layoutDirection` | string | yes      | `ltr` or `rtl`                                                                                                                                       |
+| `deviceModel`     | string | no       | The model of the device, such as `Pixel 9`                                                                                                           |
+| `os`              | string | no       | The operating system, where `platform` does not say it: `android`, `ios`, `macos`, `windows` or `linux`. Only the Kotlin Multiplatform SDK writes it |
+| `locale`          | string | no       | The user's language, as a BCP 47 tag such as `en-US`                                                                                                 |
+| `fonts`           | object | no       | The font the device draws each font family with. See [Fonts](#fonts)                                                                                 |
 
 1. `deviceModel` is personal data. An SDK MUST leave it out unless the `includePii` [option](/api/options#metadata) is on. `locale` is sent with and without it.
 2. The meta event carries nothing that identifies the user. A user ID is the uploader's business ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)).
@@ -241,6 +243,7 @@ A finger goes down, comes up or is taken away by the system, or an input gains o
 1. `id` is the topmost recorded wireframe under the finger. Inside a blocked view it is the placeholder. If nothing is under the finger it is the root wireframe.
 2. An SDK MUST NOT emit `Click`, `DblClick` or `ContextMenu`. The converter works a tap out from a touch start and a touch end that are close together. See [rrweb mapping](/format/rrweb-mapping).
 3. `sampling.touchInteraction` turns interactions off ([Options](/api/options#sampling)).
+4. On a platform with a mouse, a button of the mouse that goes down is a touch start and one that comes up is a touch end, with `pointerType` 0. The converter writes them as rrweb's `MouseDown` and `MouseUp` ([rrweb mapping](/format/rrweb-mapping#taps)).
 
 ## Touch move
 
@@ -269,6 +272,30 @@ Where the fingers went between a touch start and a touch end. Positions are coll
 | `positions[].pointerId`  | number | rrmobile's own. Left out for the first finger                                            |
 
 `sampling.touchMove` sets how often a position is taken, and `sampling.touchMoveCallback` sets how long positions are collected before the event is emitted ([Options](/api/options#sampling)).
+
+## Mouse move
+
+Where a mouse went, with a button down or not, as rrweb records it. Only an SDK on a platform with a mouse emits it: so far the [Kotlin Multiplatform SDK](/platforms/kmp#touches-and-the-mouse) on the desktop.
+
+```json
+{
+  "type": 3,
+  "timestamp": 1765432101500,
+  "data": {
+    "source": 1,
+    "positions": [
+      { "x": 120, "y": 600, "id": 14, "timeOffset": -450 },
+      { "x": 180, "y": 540, "id": 9, "timeOffset": -400 }
+    ]
+  }
+}
+```
+
+1. `positions` are those of a [touch move](#touch-move), without `pointerId`: there is one mouse.
+2. The positions are taken and collected as a touch move's are, by `sampling.touchMove` and `sampling.touchMoveCallback`. With `sampling.touchMove: false` no mouse move is emitted.
+3. A mouse never makes a touch move: between a touch start and a touch end with `pointerType` 0, its positions are mouse moves too.
+4. A position is recorded only where something is recorded under the mouse.
+5. The mouse move is part of format version 1. A converter that does not know it passes it on unchanged.
 
 ## Scroll
 

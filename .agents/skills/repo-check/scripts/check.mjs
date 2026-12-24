@@ -44,7 +44,7 @@ const TOOL_INSTRUCTION_FILES = ['CLAUDE.md', 'GEMINI.md', '.cursorrules', '.wind
 
 const STATUSES = new Set(['draft', 'accepted', 'implemented', 'deprecated'])
 const CONTENT_DIRS = ['specs', 'sdks', 'apps']
-const PLATFORMS = ['android', 'ios', 'flutter', 'react-native']
+const PLATFORMS = ['android', 'ios', 'flutter', 'react-native', 'kmp']
 // Folders in sdks/ that are not an SDK for one platform, so they have no platform page.
 const SDK_TOOLS = ['converter']
 // Folders in apps/ that are not an example app for one platform.

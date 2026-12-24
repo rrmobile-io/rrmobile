@@ -26,16 +26,17 @@ status: draft
 
 ## The parts
 
-| Part             | Where                    | What it does                                                                               |
-| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------ |
-| Android SDK      | `sdks/android`           | Records Jetpack Compose and Android Views in v1. Built first.                              |
-| iOS SDK          | `sdks/ios`               | Records SwiftUI and UIKit in v1.                                                           |
-| Flutter SDK      | `sdks/flutter`           | Records Flutter's own UI itself, and native content through the Android and iOS SDKs.      |
-| React Native SDK | `sdks/react-native`      | A thin wrapper over the Android and iOS SDKs.                                              |
-| Converter        | `sdks/converter`         | Wireframe format in, rrweb events out. A TypeScript library, written once.                 |
-| Uploaders        | inside each SDK's folder | Wrap the recorder and send its events to a backend. A separate artifact from the recorder. |
-| Example apps     | `apps`                   | Small apps, one per platform and toolkit, for trying and testing the SDKs.                 |
-| Player           | not in this repo         | The rrweb player.                                                                          |
+| Part                     | Where                    | What it does                                                                                                                                               |
+| ------------------------ | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Android SDK              | `sdks/android`           | Records Jetpack Compose and Android Views in v1. Built first.                                                                                              |
+| iOS SDK                  | `sdks/ios`               | Records SwiftUI and UIKit in v1.                                                                                                                           |
+| Flutter SDK              | `sdks/flutter`           | Records Flutter's own UI itself, and native content through the Android and iOS SDKs.                                                                      |
+| React Native SDK         | `sdks/react-native`      | A thin wrapper over the Android and iOS SDKs.                                                                                                              |
+| Kotlin Multiplatform SDK | `sdks/kmp`               | Drafted and partly built. Records through the Android and iOS SDKs and through rrweb on the web, and reads Compose Multiplatform itself where they cannot. |
+| Converter                | `sdks/converter`         | Wireframe format in, rrweb events out. A TypeScript library, written once.                                                                                 |
+| Uploaders                | inside each SDK's folder | Wrap the recorder and send its events to a backend. A separate artifact from the recorder.                                                                 |
+| Example apps             | `apps`                   | Small apps, one per platform and toolkit, for trying and testing the SDKs.                                                                                 |
+| Player                   | not in this repo         | The rrweb player.                                                                                                                                          |
 
 ## What keeps four SDKs consistent
 

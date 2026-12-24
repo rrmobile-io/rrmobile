@@ -30,6 +30,7 @@ export const EventType = {
 /** rrweb's `IncrementalSource` numbers that the format uses. */
 export const IncrementalSource = {
   Mutation: 0,
+  MouseMove: 1,
   MouseInteraction: 2,
   Scroll: 3,
   ViewportResize: 4,
@@ -39,6 +40,8 @@ export const IncrementalSource = {
 
 /** rrweb's `MouseInteractions` numbers that the format or the converter uses. */
 export const MouseInteractions = {
+  MouseUp: 0,
+  MouseDown: 1,
   Click: 2,
   Focus: 5,
   Blur: 6,

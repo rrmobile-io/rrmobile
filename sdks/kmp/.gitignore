@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+# kotlin-js-store/wasm/yarn.lock is committed: it locks the npm packages of the web target's tests.

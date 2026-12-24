@@ -554,11 +554,21 @@ final class Recorder: @unchecked Sendable {
 
     /// The options that are data, for a guest that joins a recording native code started (rule 30).
     static func guestOptions(_ options: RecordOptions) -> [String: Any] {
+        // What a pattern was made with goes with its text, so that a guest matches as the host does:
+        // `i` ignores case, `m` matches `^` and `$` at each line, `s` lets `.` match a line's end
+        // (specs/platforms/ios.md, A guest, rule 7).
+        func flags(_ expression: NSRegularExpression) -> String {
+            var flags = ""
+            if expression.options.contains(.caseInsensitive) { flags += "i" }
+            if expression.options.contains(.anchorsMatchLines) { flags += "m" }
+            if expression.options.contains(.dotMatchesLineSeparators) { flags += "s" }
+            return flags
+        }
         func selectors(_ list: [IdentifierMatcher]) -> [Any] {
             list.map { matcher -> Any in
                 switch matcher {
                 case .exact(let value): return value
-                case .regex(let expression): return ["pattern": expression.pattern]
+                case .regex(let expression): return ["pattern": expression.pattern, "flags": flags(expression)]
                 }
             }
         }
@@ -568,6 +578,7 @@ final class Recorder: @unchecked Sendable {
             "maskInputOptions": Dictionary(uniqueKeysWithValues: options.maskInputOptions.map { ($0.key.rawValue, $0.value) }),
             "maskTextKeywords": options.maskTextKeywords,
             "maskTextPatterns": options.maskTextPatterns.map(\.pattern),
+            "maskTextPatternFlags": options.maskTextPatterns.map(flags),
             "blockSelector": selectors(options.blockSelector),
             "ignoreSelector": selectors(options.ignoreSelector),
             "maskTextSelector": selectors(options.maskTextSelector),

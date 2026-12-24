@@ -13,20 +13,21 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 
 ## Events
 
-| Event                                                 | What the converter does                                                                       |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| [Meta](/format/events#meta)                           | Passes it on. `href` stays the screen name                                                    |
-| [Full snapshot](/format/events#full-snapshot)         | Builds an HTML document from the root wireframe and writes it as rrweb's `node`               |
-| [UI change](/format/events#ui-change)                 | Rewrites `adds`, `removes`, `texts` and `attributes` for the HTML nodes each wireframe became |
-| [Touch interaction](/format/events#touch-interaction) | Translates `id`. Adds a `Click` after a tap. Drops `pointerId`                                |
-| [Touch move](/format/events#touch-move)               | Translates each `id`. Keeps the first finger and drops the others                             |
-| [Scroll](/format/events#scroll)                       | Translates `id`                                                                               |
-| [Viewport resize](/format/events#viewport-resize)     | Passes it on                                                                                  |
-| [Input](/format/events#input)                         | Translates `id` to the control. See [Inputs](#inputs)                                         |
-| [Custom](/format/events#custom)                       | Passes it on                                                                                  |
-| [Annotation](/format/events#annotation)               | Passes it on                                                                                  |
-| [Plugin](/format/events#plugin)                       | Passes it on. A replay that knows `rrmobile/keyboard@1` can draw a keyboard-sized box         |
-| [Web page](/format/events#web-pages)                  | Becomes the page's own events, nested in the web view. See [Web views](#web-views)            |
+| Event                                                 | What the converter does                                                                                                                  |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| [Meta](/format/events#meta)                           | Passes it on. `href` stays the screen name                                                                                               |
+| [Full snapshot](/format/events#full-snapshot)         | Builds an HTML document from the root wireframe and writes it as rrweb's `node`                                                          |
+| [UI change](/format/events#ui-change)                 | Rewrites `adds`, `removes`, `texts` and `attributes` for the HTML nodes each wireframe became                                            |
+| [Touch interaction](/format/events#touch-interaction) | Translates `id`. Adds a `Click` after a tap. Drops `pointerId`. Writes the press and the release of a mouse as `MouseDown` and `MouseUp` |
+| [Touch move](/format/events#touch-move)               | Translates each `id`. Keeps the first finger and drops the others                                                                        |
+| [Mouse move](/format/events#mouse-move)               | Translates each `id`                                                                                                                     |
+| [Scroll](/format/events#scroll)                       | Translates `id`                                                                                                                          |
+| [Viewport resize](/format/events#viewport-resize)     | Passes it on                                                                                                                             |
+| [Input](/format/events#input)                         | Translates `id` to the control. See [Inputs](#inputs)                                                                                    |
+| [Custom](/format/events#custom)                       | Passes it on                                                                                                                             |
+| [Annotation](/format/events#annotation)               | Passes it on                                                                                                                             |
+| [Plugin](/format/events#plugin)                       | Passes it on. A replay that knows `rrmobile/keyboard@1` can draw a keyboard-sized box                                                    |
+| [Web page](/format/events#web-pages)                  | Becomes the page's own events, nested in the web view. See [Web views](#web-views)                                                       |
 
 ## IDs
 
@@ -36,6 +37,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 4. The same wireframe MUST get the same rrweb ID every time, so a recording can be converted in pieces. The converter works the ID out from the wireframe's `id` alone.
 5. A node that no wireframe stands for, such as a text node, is numbered by the converter. The numbering starts again at every full snapshot, so a piece of a recording can be converted by itself when it starts at a full snapshot.
 6. The nodes of a recorded web page get IDs of their own. See [Web views](#web-views).
+7. The converter's own numbers MUST NOT meet the ID of any wireframe's element. A wireframe ID can be large: a toolkit that is a guest of a native SDK, such as Flutter or Compose Multiplatform, numbers its wireframes from 1,000,000,000 on. The converter numbers the nodes of web pages from 2^40 and the nodes of rule 5 from 2^41, and reads a wireframe ID below 2^40.
 
 ## Taps
 
@@ -43,6 +45,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 2. The converter adds a `Click` (interaction 2) directly after a `TouchEnd` when the same finger went down less than 500 milliseconds earlier and less than 10 points away.
 3. The `Click` has the `id`, `x` and `y` of the `TouchEnd`.
 4. rrweb shows one pointer. When several fingers are down, the converter keeps `pointerId` 0 and drops the rest.
+5. rrweb's player draws a finger in place of the cursor from the first touch it sees. A mouse is therefore written with rrweb's mouse events: a touch start with `pointerType` 0 becomes a `MouseDown` (interaction 1), a touch end or a touch cancel with `pointerType` 0 a `MouseUp` (interaction 0). The way of a mouse is a [mouse move](/format/events#mouse-move) already. The `Click` of rule 2 is added as for a finger.
 
 ## The page
 
@@ -181,6 +184,20 @@ A recorded web page arrives in rrweb's own events ([Web pages](/format/events#we
 | `textIndent`                 | `text-indent` in pixels, on the text's element or an input's control. See [Paragraphs](#paragraphs)                                                                                                                                     |
 | `paragraphSpacing`           | `margin-bottom` in pixels, on every paragraph but the last. See [Paragraphs](#paragraphs)                                                                                                                                               |
 | `colorGradient`              | The gradient as `background-image` over the text's box, clipped to the letters with `background-clip: text`, and its first color as `color`. In a text whose box has a background of its own, and in a span, only the first color       |
+
+## A guest in another page
+
+On the web, rrweb records a page, and the Kotlin Multiplatform SDK adds what a Compose canvas shows to that recording ([Kotlin Multiplatform](/platforms/kmp#web)). The converter runs in the browser for it, and answers in another way: with events that add to rrweb's recording of the page, and not with a page of its own.
+
+1. The guest converter takes the same events in the same order. Its answer to a full snapshot is one UI change of rrweb's that adds a container element, a `div` with the class `rrm-guest`, under a parent and before a sibling that the caller names by their rrweb IDs, at a place and size the caller gives. The style sheet, the root wireframe's element as a `div`, and every element inside it follow as adds of their own, a parent before what is inside it.
+2. Every node ID the converter makes is moved up by one amount, 2^42 unless the caller gives another, so that none meets an ID of rrweb's, which count up from 1.
+3. Every rule of the style sheet holds only inside the container: each selector is written under `.rrm-guest`, the rule for `html` is left out, and the root's rule is for the root element inside the container. An at-rule is kept as it is.
+4. A second full snapshot removes the container first, in the same UI change. After a full snapshot of rrweb's, which holds nothing the guest added, the caller says so, and the next full snapshot removes nothing.
+5. A later event is converted as always, with its node IDs moved. A viewport resize is left out: the size of the page is rrweb's. A meta event is read and yields nothing.
+6. When the element the container stands for moves or changes its size, the caller asks for an attribute change of the container's `style`.
+7. `composePlugin()` is the record plugin that puts those events into rrweb's stream. It hands each to rrweb as a plugin event, and its `eventProcessor` returns the event it carries in its place, with rrweb's timestamp, so that no plugin event of the guest's reaches `emit`. It reads rrweb's events as they pass and changes none of them.
+8. The plugin and the code that reads the canvas meet through one object on the page, kept under the symbol `Symbol.for('rrmobile.compose')`, so that they MAY come from two copies of the package. The object has a `version`, and a copy that finds another version does not join.
+9. The plugin puts rrweb's class for a blocked element, and the class `rrm-compose-own`, on the elements Compose Multiplatform keeps beside its canvas: they hold the screen's texts and what a user types as HTML, which rrweb would record in clear. The guest's style sheet hides `rrm-compose-own` in a replay.
 
 ## What the replay cannot match
 

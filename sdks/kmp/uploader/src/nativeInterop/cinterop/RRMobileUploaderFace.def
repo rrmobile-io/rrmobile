@@ -1,0 +1,27 @@
+# A description of the Objective-C face of the iOS SDK's uploader (feature spec 014, rules 12 to 15).
+# The library is compiled against it and holds no code of the iOS SDK: it finds the class
+# `RRMobileUploaderFaceImpl` by name when the app runs. The face itself is
+# sdks/ios/Sources/RRMobileUploader/Face.swift, and this file changes with it.
+language = Objective-C
+package = io.rrmobile.kmp.uploader.face
+---
+#import <Foundation/Foundation.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+@protocol RRMobileUploaderFace <NSObject>
+@property (nonatomic, readonly) NSInteger face;
+@property (nonatomic, readonly, copy) NSString *version;
+- (void)start:(NSDictionary<NSString *, id> *)options
+      process:(NSDictionary<NSString *, id> *_Nullable (^_Nullable)(NSDictionary<NSString *, id> *event))process
+         emit:(void (^_Nullable)(NSDictionary<NSString *, id> *event, BOOL isCheckout, NSNumber *_Nullable sequenceId))emit
+        error:(void (^_Nullable)(NSString *message))error;
+- (void)stop:(BOOL)resetRecordingId;
+- (NSString *)recordingId;
+- (void)addCustomEvent:(NSString *)tag payload:(nullable id)payload;
+- (void)addAnnotation:(NSString *)type text:(nullable NSString *)text;
+- (void)addMeta:(NSDictionary<NSString *, id> *)payload;
+- (void)addPageviewMeta:(NSDictionary<NSString *, id> *)payload;
+@end
+
+NS_ASSUME_NONNULL_END

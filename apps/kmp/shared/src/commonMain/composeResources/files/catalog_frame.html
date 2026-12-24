@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!--
+  The frame inside the page of catalog row PLC-03. The app serves it from a second origin, not
+  the page's own, so a recorder inside it has to send its events to the page around it. The app
+  replaces {{theme}} when it serves it.
+-->
+<html lang="en" class="{{theme}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A frame</title>
+<style>
+  :root { --ink: #121212; --paper: #f4f1ec; --accent: #3f51b5; }
+  .dark { --ink: #ede8e1; --paper: #1e1c1a; --accent: #9fa8da; }
+  body { margin: 0; padding: 12px; background: var(--paper); color: var(--ink); font: 14px/1.4 sans-serif; }
+  strong { color: var(--accent); }
+  label { display: block; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <strong>A frame from a second origin</strong>
+  <label><input id="agree" type="checkbox"> A checkbox in the frame</label>
+</body>
+</html>

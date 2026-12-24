@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// The host's copy of what one guest shows (feature spec 012, rules 17 and 18): the guest's wireframes
@@ -93,6 +94,35 @@ final class GuestTree {
     var json: JSONValue? {
         guard !broken, let root else { return nil }
         return GuestTree.json(root)
+    }
+
+    /// The topmost wireframe of the copy under `point`, which is measured in the guest's view, by the
+    /// rules the host's own hit test follows. Nil when the copy is empty or nothing of it is there.
+    func hit(at point: CGPoint) -> Int? {
+        guard !broken, let root else { return nil }
+        return GuestTree.find(root, point)
+    }
+
+    /// - Parameter point: measured in the wireframe that holds `entry`.
+    private static func find(_ entry: Entry, _ point: CGPoint) -> Int? {
+        func number(_ name: String) -> CGFloat? {
+            if case .number(let value)? = entry.props[name] { return CGFloat(value) }
+            return nil
+        }
+        var inner = CGPoint(x: point.x - (number("x") ?? 0), y: point.y - (number("y") ?? 0))
+        let inside = inner.x >= 0 && inner.y >= 0 && inner.x < (number("width") ?? 0) && inner.y < (number("height") ?? 0)
+        let scrollX = number("scrollX"), scrollY = number("scrollY")
+        let scrolls = scrollX != nil || scrollY != nil || entry.props["contentWidth"] != nil || entry.props["contentHeight"] != nil
+        var clips = false
+        if case .object(let style)? = entry.props["style"] { clips = style["clip"] == .bool(true) }
+        // What a view cuts off cannot be touched.
+        if !inside, clips || scrolls { return nil }
+        inner.x += scrollX ?? 0
+        inner.y += scrollY ?? 0
+        for child in entry.children.reversed() {
+            if let hit = find(child, inner) { return hit }
+        }
+        return inside ? entry.id : nil
     }
 
     private func mutation(_ data: JSONValue) {

@@ -4,6 +4,10 @@
 export { Converter, ConverterError, SUPPORTED_FORMAT_VERSIONS, convertEvents, rrwebIdOf } from './converter.ts'
 export type { ConverterOptions } from './converter.ts'
 export { styleSheet, styleSheetFor } from './stylesheet.ts'
+export { GUEST_CLASS, GUEST_HIDDEN_CLASS, GUEST_ID_BASE, GuestConverter, guestStyleSheet } from './guest.ts'
+export type { GuestConverterOptions, GuestPlace } from './guest.ts'
+export { COMPOSE_PLUGIN_NAME, composeGuest, composePlugin } from './compose-plugin.ts'
+export type { ComposeGuest, ComposeGuestOptions, ComposePlugin, ComposePluginOptions } from './compose-plugin.ts'
 export { EventType, IncrementalSource, MouseInteractions, NodeType } from './types.ts'
 export type {
   Attributes,
