@@ -36,6 +36,7 @@ import {
 import type { AppFlavor, PhoneApp, PhoneOs, Platform, PlatformSlug } from '../site.config.ts'
 import { LivePlayer } from './LivePlayer.tsx'
 import { PhoneFrame, usePhoneSize } from './PhoneFrame.tsx'
+import type { PhoneSize } from './PhoneFrame.tsx'
 import { PlatformMark } from './PlatformMark.tsx'
 import { CONTROLLER_HEIGHT, ReplayPlayer } from './ReplayPlayer.tsx'
 import type { ReplayEvent } from './ReplayPlayer.tsx'
@@ -303,7 +304,7 @@ function PlatformDemo({
   const platform = platforms[order(slug)]
   const apps = phoneApps(slug)
   if (!platform) return null
-  if (!hasPhoneDemo(slug)) return <PlannedDemo platform={platform} screen={apps[0]?.screen} onTryAndroid={onTryAndroid} />
+  if (!hasPhoneDemo(slug)) return <PlannedDemo platform={platform} screen={apps[0]?.screen} inset={apps[0]?.inset} onTryAndroid={onTryAndroid} />
   // Keyed by the named app, so a fragment that names another one opens it.
   if (apps.length > 1) return <PhoneSwitch key={first ?? ''} platform={platform} apps={apps} first={first} onBusy={onBusy} />
   return apps[0] ? <PhoneDemo platform={platform} app={apps[0]} onBusy={onBusy} /> : null
@@ -494,6 +495,7 @@ function PhoneSwitch({
                 : undefined
             }
             screen={app.screen}
+            inset={app.inset}
             onTryAndroid={() => (other ? choose({ flavor: flavorOf(other), os: other.os }) : undefined)}
           />
         )}
@@ -509,6 +511,7 @@ function PlannedDemo({
   os,
   liveOn,
   screen,
+  inset,
   onTryAndroid,
 }: {
   platform: Platform
@@ -519,10 +522,12 @@ function PlannedDemo({
   /** The demo the button opens, when it is not the Android platform's: its button's words and the sentence's. */
   liveOn?: { label: string; does: string }
   screen?: { width: number; height: number }
+  /** The room the phone keeps clear around the screen, when the app's screen has no status bar. */
+  inset?: { top: number; bottom: number }
   onTryAndroid: () => void
 }) {
   const slug = platform.slug
-  const phone = usePhoneSize(screen)
+  const phone = usePhoneSize(screen, inset)
   const who = maker ?? platform.name
   const name = os ? `${who} demo on ${OS_NAME[os]}` : `${who} demo`
   return (
@@ -545,7 +550,7 @@ function PlannedDemo({
           </Link>
         </div>
       </div>
-      <PhoneFrame width={phone.width} height={phone.height} label={`The ${platform.name} example app, once its demo is here`}>
+      <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} label={`The ${platform.name} example app, once its demo is here`}>
         <div className="flex size-full flex-col items-center justify-center gap-4 bg-slate-50 px-8 text-center">
           <PlatformMark slug={slug} className="size-16 rounded-2xl text-xl" />
           <p className="text-base font-semibold text-slate-800">{os ? `${who} on ${OS_NAME[os]}` : platform.name}</p>
@@ -564,7 +569,7 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
   const on = appDemoIsOn(app)
   const [state, setState] = useState<State>(() => (on ? { kind: 'ready' } : { kind: 'unavailable', reason: 'off' }))
   const sample = useSampleReplay(app.sample)
-  const phone = usePhoneSize(app.screen)
+  const phone = usePhoneSize(app.screen, app.inset)
   const replay = useRef<HTMLDivElement | null>(null)
   const popup = useRef<Window | null>(null)
   const client = useRef<AppetizeClient | null>(null)
@@ -748,7 +753,7 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
       </div>
       {webUrl !== null ? (
         <div ref={webApp} className="scroll-my-24">
-          <PhoneFrame width={phone.width} height={phone.height} label={`The ${platform.name} app, running in your browser`}>
+          <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} label={`The ${platform.name} app, running in your browser`}>
             {frame ? (
               // The frame is a phone's size to the app, and scaled to the replay's size on the page, so the
               // recording has the replay's shape. Keyed by its address, so each demo starts the app afresh.
@@ -771,7 +776,7 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
         </div>
       ) : null}
       {embed ? (
-        <PhoneFrame width={phone.width} height={phone.height} label={`The ${platform.name} app, running in Appetize`}>
+        <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} label={`The ${platform.name} app, running in Appetize`}>
           <iframe
             id={iframeId}
             title={`The ${platform.name} demo app in Appetize`}
@@ -800,7 +805,7 @@ function Screen({
   state: State
   sample: ReplayEvent[] | null
   slug: PlatformSlug | null
-  phone: { width: number; height: number }
+  phone: PhoneSize
   /** The app runs in a frame of the page, not on a phone. */
   web?: boolean
   callbacks: Parameters<typeof LivePlayer>[0]['callbacks']
@@ -812,6 +817,7 @@ function Screen({
       <PhoneFrame
         width={phone.width}
         height={phone.height}
+        inset={phone.inset}
         label={state.kind === 'live' ? 'Your session, replayed live' : web ? 'Waiting for the app' : 'Waiting for your phone'}
         overlay={
           state.kind === 'starting' ? (
@@ -836,7 +842,7 @@ function Screen({
 
   if (slug) {
     return (
-      <PhoneFrame width={phone.width} height={phone.height} label="Your replay plays here">
+      <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} label="Your replay plays here">
         <div className="flex size-full flex-col items-center justify-center gap-4 bg-slate-50 px-8 text-center">
           <PlatformMark slug={slug} className="size-16 rounded-2xl text-xl" />
           <p className="text-sm text-slate-600">Press Start, and your session replays here.</p>
@@ -846,7 +852,7 @@ function Screen({
   }
 
   return (
-    <PhoneFrame width={phone.width} height={phone.height} label="A sample replay, recorded with the same app">
+    <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} label="A sample replay, recorded with the same app">
       {sample ? (
         <ReplayPlayer events={sample} width={phone.width} height={phone.height} loop />
       ) : (
@@ -859,7 +865,7 @@ function Screen({
 }
 
 /** The whole recording, once the demo has ended. One made on the web starts by itself: its first frame is the page before the app drew. */
-function EndedReplay({ token, phone, web }: { token: string; phone: { width: number; height: number }; web: boolean }) {
+function EndedReplay({ token, phone, web }: { token: string; phone: PhoneSize; web: boolean }) {
   const [events, setEvents] = useState<ReplayEvent[] | null>(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
@@ -878,7 +884,7 @@ function EndedReplay({ token, phone, web }: { token: string; phone: { width: num
   }, [token])
 
   return (
-    <PhoneFrame width={phone.width} height={phone.height} extra={CONTROLLER_HEIGHT} label="Your whole session">
+    <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} extra={CONTROLLER_HEIGHT} label="Your whole session">
       {events ? (
         <ReplayPlayer events={events} width={phone.width} height={phone.height} controls autoPlay={web} />
       ) : (

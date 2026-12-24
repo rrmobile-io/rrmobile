@@ -58,6 +58,11 @@ export interface PhoneApp {
    * `FLUTTER_WEB_DEMO_URL`.
    */
   webUrl?: string | null
+  /**
+   * Room the drawn phone keeps clear above and below the screen, in the recording's own units, for an
+   * app whose screen has no status bar: a web build. A phone's own recording holds its status bar.
+   */
+  inset?: { top: number; bottom: number }
   /** Appetize's name for the phone. Not used on the web. */
   device: string
   /** The OS version, pinned to one the SDK was checked on. Null leaves it to Appetize. */
@@ -99,8 +104,13 @@ export function webAddress(value: unknown): string | null {
 /** The screens of the phones the demo runs on, in the recording's own units. */
 const ANDROID_SCREEN = { width: 411.4, height: 914.3 }
 const IOS_SCREEN = { width: 402, height: 874 }
-/** The frame a web build runs in: a phone's size, so the app lays out as it does on one. */
-const WEB_SCREEN = { width: 412, height: 915 }
+/**
+ * The frame a web build runs in: a phone's screen without its status bar, so the app lays out as it
+ * does on one. A page has no status bar, so the phone drawn around it keeps WEB_INSET clear, above
+ * for its camera and below for its corners; with it the phone is as tall as Android's.
+ */
+const WEB_SCREEN = { width: 412, height: 851 }
+const WEB_INSET = { top: 40, bottom: 24 }
 
 export const appetize = {
   /** `window` for Appetize's Free plan; `embed` once a plan that allows embedding is bought. */
@@ -201,6 +211,7 @@ export const appetize = {
         device: 'browser',
         osVersion: null,
         screen: WEB_SCREEN,
+        inset: WEB_INSET,
         sample: null,
         withoutKey: 'planned',
       },

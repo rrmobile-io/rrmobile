@@ -78,6 +78,15 @@
 }
 
 /*
+ * In a phone that keeps room around its screen, the player's own white frame goes: it is a
+ * fraction of a pixel wider than a replay scaled to the phone, and showed as a white line beside
+ * a dark app. The phone's screen is behind it.
+ */
+[data-phone-inset] .replay-host .rr-player__frame {
+  background: transparent;
+}
+
+/*
  * The demo section's platform switch: the old panel slides out on one side as the new one slides in
  * from the other, both on the same curve so they move as one strip. Demo.tsx holds the same length.
  * With reduced motion they only fade.
