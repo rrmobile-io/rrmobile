@@ -9,7 +9,7 @@ plugins {
 
 allprojects {
     group = "io.rrmobile.kmp"
-    version = "0.1.0"
+    version = "0.2.0"
 }
 
 // The web target's tests run in Node, with the npm packages the target names: `wasmJsNodeTest`.

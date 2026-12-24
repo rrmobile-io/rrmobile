@@ -4,7 +4,7 @@ import SwiftUI
 /// The recorder (specs/api/recorder.md, specs/platforms/ios.md).
 public enum RRMobile {
     /// The version of this SDK, as the meta event carries it.
-    public static let version = "0.1.0"
+    public static let version = "0.2.0"
 
     /// Starts a recording and returns the way to stop it. `emit` receives every event, one at a time and in order.
     @MainActor

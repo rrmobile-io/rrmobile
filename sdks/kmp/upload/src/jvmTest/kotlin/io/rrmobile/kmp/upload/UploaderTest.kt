@@ -191,7 +191,7 @@ class UploaderTest {
         assertEquals(3, sent.size)
         // Without includePii nothing about the user or the machine is read, and the ID is in the address.
         assertEquals(
-            """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":false,"language":"en-US","plan":"pro","recordVersion":"0.1.0","eventFormat":"wireframe"}},"timestamp":0}""",
+            """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":false,"language":"en-US","plan":"pro","recordVersion":"0.2.0","eventFormat":"wireframe"}},"timestamp":0}""",
             sent[0],
         )
         assertEquals(0, b.personalReads)
@@ -208,7 +208,7 @@ class UploaderTest {
         assertEquals(
             """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":true,"recordingId":"id-1",""" +
                 """"visitor":"v-1","timezone":"Europe/Berlin","language":"en-US","screenWidth":1440,"screenHeight":900,"devicePixelRatio":2,""" +
-                """"plan":"pro","recordVersion":"0.1.0","eventFormat":"wireframe"}},"timestamp":0}""",
+                """"plan":"pro","recordVersion":"0.2.0","eventFormat":"wireframe"}},"timestamp":0}""",
             b.socket.sent[0],
         )
     }
@@ -220,7 +220,7 @@ class UploaderTest {
         b.start(b.options(meta = meta))
         b.begin()
         assertEquals(
-            """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":false,"language":"en-US","plan":"pro","recordVersion":"0.1.0","eventFormat":"wireframe"}},"timestamp":0}""",
+            """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":false,"language":"en-US","plan":"pro","recordVersion":"0.2.0","eventFormat":"wireframe"}},"timestamp":0}""",
             b.socket.sent[0],
         )
     }

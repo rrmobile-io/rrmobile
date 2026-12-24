@@ -987,14 +987,14 @@ packages:
       path: "../../sdks/flutter/rrmobile_record"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.2.0"
   rrmobile_upload:
     dependency: "direct main"
     description:
       path: "../../sdks/flutter/rrmobile_upload"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.2.0"
   rxdart:
     dependency: transitive
     description:

@@ -556,7 +556,7 @@ public class RecordingSession(
     private fun now(): Long = Clock.System.now().toEpochMilliseconds()
 
     public companion object {
-        public const val SDK_VERSION: String = "0.1.0"
+        public const val SDK_VERSION: String = "0.2.0"
         public const val ROOT_ID: Int = 1
         private const val FORMAT_VERSION = 1
         private const val ROOT_WAIT_MS = 2_000L

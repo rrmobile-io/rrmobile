@@ -1,7 +1,7 @@
 // The Android side of rrmobile_upload: it starts the Android SDK's uploader (feature spec
 // 012, rule 1). It is built by the app that uses the package, with the app's Flutter.
 group = "io.rrmobile.flutter.upload"
-version = "0.1.0"
+version = "0.2.0"
 
 buildscript {
     val kotlinVersion = "2.4.20"

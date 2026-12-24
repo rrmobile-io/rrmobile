@@ -256,7 +256,7 @@ internal class Uploader(
 
     companion object {
         /** One version number for the recorder and the uploader (decision 0014). The recorder's is in Recorder.kt. */
-        const val VERSION = "0.1.0"
+        const val VERSION = "0.2.0"
 
         /** What the events are, for the backend: this uploader sends the wireframe format. */
         const val EVENT_FORMAT = "wireframe"

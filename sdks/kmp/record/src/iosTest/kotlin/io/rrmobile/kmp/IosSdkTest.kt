@@ -120,7 +120,7 @@ class IosSdkTest {
 
     @Test
     fun aFaceWithAnotherNumberIsNotUsed() {
-        assertNull(IosSdk.problem(found = true, face = IosSdk.FACE, version = "0.1.0"))
+        assertNull(IosSdk.problem(found = true, face = IosSdk.FACE, version = "0.2.0"))
         assertEquals(IosSdk.MISSING, IosSdk.problem(found = false, face = null, version = null))
         val other = IosSdk.problem(found = true, face = 2, version = "9.0.0")
         assertTrue(other != null && "9.0.0" in other && "number 2" in other)

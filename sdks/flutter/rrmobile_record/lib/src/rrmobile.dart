@@ -21,7 +21,7 @@ class StopHandle {
 /// writes it in Dart.
 abstract final class RRMobile {
   /// The version of this package.
-  static const String version = '0.1.0';
+  static const String version = '0.2.0';
 
   /// Starts a recording. Every event goes to [emit], in order. Only one recording can be active
   /// in a process: a second call reports an error to `errorHandler` and starts nothing.
