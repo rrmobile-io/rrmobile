@@ -36,7 +36,7 @@ Go through every group. Skip an item only when the change cannot touch it.
 **Privacy**
 
 - The SDKs keep the [principles](../../../specs/principles.md): no pixels, typed input masked by default, nothing sent anywhere the app did not configure. A change that records more, or sends more, is in an accepted spec first.
-- The website keeps its promises: no cookies or analytics, and no third party beyond those the site names in the demo's privacy note and the footer, and both stay true.
+- The website keeps its promises: no cookies and no analytics before a visitor accepts them, declining as easy as accepting, and no third party beyond those the site names in the demo's privacy note, the footer and the question about Google Analytics, and all three stay true. No link of the page holds a demo's token, since Google Analytics reports the links a visitor follows to other sites.
 - Wherever a token, key or recording travels (an address, a log, storage, a third party), only those meant to see it can.
 
 **Abuse and cost**

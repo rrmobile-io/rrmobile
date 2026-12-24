@@ -5,7 +5,7 @@ import { NotFound } from '../components/NotFound.tsx'
 import { SiteFooter } from '../components/SiteFooter.tsx'
 import { SiteHeader } from '../components/SiteHeader.tsx'
 import { THEME_SCRIPT } from '../components/ThemeSwitch.tsx'
-import { site } from '../site.config.ts'
+import { analytics, site } from '../site.config.ts'
 import appCss from '../styles.css?url'
 
 const description =
@@ -53,6 +53,8 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
+        {/* Asks the visitor, and loads Google Analytics only when they accept. The docs load the same file. */}
+        {analytics.measurementId ? <script defer src="/analytics.js" data-measurement-id={analytics.measurementId} /> : null}
       </head>
       <body>
         {children}

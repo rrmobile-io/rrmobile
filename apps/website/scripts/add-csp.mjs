@@ -13,12 +13,17 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { appetizeMode, collectorUrl, webAddress } from '../src/site.config.ts'
+import { appetizeMode, collectorUrl, measurementId, webAddress } from '../src/site.config.ts'
 
 const output = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist/client')
 const collector = new URL(process.env.VITE_COLLECTOR_URL || collectorUrl).origin
 // Vite gives the site its settings; this script runs in Node and reads the same one itself.
 const embed = appetizeMode(process.env.VITE_APPETIZE_MODE) === 'embed'
+// Google Analytics, for a visitor who accepts it: the hosts Google lists for a site without ads
+// (https://developers.google.com/tag-platform/security/guides/csp). Its pictures need no entry,
+// since they may come from any https host.
+const counts = measurementId(process.env.VITE_GA_MEASUREMENT_ID) !== null
+const tagManager = 'https://www.googletagmanager.com'
 // The web builds of the Flutter and Kotlin Multiplatform example apps, which their demos show in a
 // frame: each only when the build was given its address. The two are usually on one site.
 const webDemos = [
@@ -33,13 +38,13 @@ const webDemos = [
 function policy(scriptHashes) {
   const directives = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", ...scriptHashes, ...(embed ? ['https://js.appetize.io'] : [])],
+    'script-src': ["'self'", ...scriptHashes, ...(embed ? ['https://js.appetize.io'] : []), ...(counts ? [tagManager] : [])],
     // rrweb's player and React set styles inline.
     'style-src': ["'self'", "'unsafe-inline'"],
     // A replay shows the images the app showed, from wherever the app loaded them.
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
     'font-src': ["'self'", 'data:'],
-    'connect-src': ["'self'", collector],
+    'connect-src': ["'self'", collector, ...(counts ? [tagManager, 'https://*.google-analytics.com', 'https://*.google.com'] : [])],
     // The replay draws in an iframe of this page; embed mode adds Appetize's phone, and a web
     // demo the site its web build is served from.
     'frame-src': ["'self'", ...(embed ? ['https://appetize.io'] : []), ...webDemos],
@@ -88,4 +93,4 @@ for (const name of pages) {
   fs.writeFileSync(file, html)
 }
 
-console.log(`add-csp: a Content-Security-Policy on ${pages.length} pages, connecting to ${collector}.`)
+console.log(`add-csp: a Content-Security-Policy on ${pages.length} pages, connecting to ${collector}${counts ? ' and, once a visitor accepts, to Google Analytics' : ''}.`)

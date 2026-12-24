@@ -16,7 +16,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import type { ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
-import { WINDOW_NAME, appetizeClient, appetizeEmbedUrl, appetizeWindowUrl, besideReplay, embedFailure, openPhoneWindow, startParams } from '../lib/appetize.ts'
+import { appetizeClient, appetizeEmbedUrl, appetizeWindowUrl, besideReplay, embedFailure, followToPhone, openPhoneWindow, startParams } from '../lib/appetize.ts'
 import type { AppetizeClient, AppetizeSession } from '../lib/appetize.ts'
 import { makeToken } from '../lib/token.ts'
 import { wakeCollector } from '../lib/wake.ts'
@@ -761,13 +761,12 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
     setState({ kind: 'starting', token, url, blocked: popup.current === null, queueHint: false, queuePosition: null })
   }, [app, closePhone, embed, iframeId, phone, spot, webUrl])
 
-  // The link shown when the browser blocked the window: a click of the visitor's own may open it.
+  // The button shown when the browser blocked the window: a click of the visitor's own may open it.
   const reopen = useCallback(() => {
-    if (state.kind !== 'starting' || !state.url) return false
+    if (state.kind !== 'starting' || !state.url) return
     popup.current = openPhoneWindow(state.url, phone, spot())
-    if (!popup.current) return false
-    setState({ ...state, blocked: false })
-    return true
+    if (popup.current) setState({ ...state, blocked: false })
+    else followToPhone(state.url)
   }, [state, phone, spot])
 
   const cancel = useCallback(() => {
@@ -1074,7 +1073,7 @@ function Story({
   onCancel: () => void
   /** Ends a demo that is recording, before its time. */
   onStop: () => void
-  onReopen: () => boolean
+  onReopen: () => void
   onFocus: () => void
 }) {
   // The app is in the page, beside this text, and not in a window of its own.
@@ -1130,8 +1129,8 @@ function Story({
           <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
             {state.blocked
               ? fellBack
-                ? 'The phone could not start in this page. Open it in a window with the link below.'
-                : 'Your browser blocked the window. Open it with the link below.'
+                ? 'The phone could not start in this page. Open it in a window with the button below.'
+                : 'Your browser blocked the window. Open it with the button below.'
               : web
                 ? 'The app is starting beside this text. Your replay appears as soon as it records.'
                 : embed
@@ -1146,19 +1145,12 @@ function Story({
           ) : null}
           <div className="mt-8 flex flex-wrap gap-3">
             {state.blocked && state.url ? (
-              <a
-                className="button-primary"
-                href={state.url}
-                target={WINDOW_NAME}
-                // Followed only when the script could not open the window: then with no link back either.
-                rel="noopener"
-                onClick={(event) => {
-                  if (onReopen()) event.preventDefault()
-                }}
-              >
+              // A button and not a link: Google Analytics, for a visitor who accepts it, reports the address
+              // of each link followed to another site, and this one holds the key to the visitor's replay.
+              <button type="button" className="button-primary" onClick={onReopen}>
                 <ExternalLink className="size-4" aria-hidden />
                 Open the demo phone
-              </a>
+              </button>
             ) : !embed ? (
               <button type="button" className="button-secondary" onClick={onFocus}>
                 <Smartphone className="size-4" aria-hidden />

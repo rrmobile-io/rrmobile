@@ -6,7 +6,7 @@
 import type { PhoneApp } from '../site.config.ts'
 
 /** The window a demo's phone opens in, in window mode. A fixed name, so a second Start reuses it. */
-export const WINDOW_NAME = 'rrmobile-demo'
+const WINDOW_NAME = 'rrmobile-demo'
 
 /**
  * The window is the size of the replay's screen on this page, and Appetize shows the phone's
@@ -68,6 +68,20 @@ export function openPhoneWindow(
   }
   opened.location.replace(url)
   return opened
+}
+
+/**
+ * Opens `url` as a link does, for a browser that blocks windows opened by a script even on a click.
+ * There is no way back from it to this page, and no handle to close it with. The link is never in
+ * the page: its address holds the key to the visitor's replay, and Google Analytics, for a visitor
+ * who accepts it, reports the address of each link followed to another site.
+ */
+export function followToPhone(url: string): void {
+  const link = document.createElement('a')
+  link.href = url
+  link.target = WINDOW_NAME
+  link.rel = 'noopener'
+  link.click()
 }
 
 function launchParams(token: string): string {
