@@ -147,10 +147,32 @@ internal class LimitedTree(tables: Collection<CompositionData>) : Tree {
     override fun holdsNativeView(info: LayoutInfo): Boolean = false
 }
 
+/**
+ * The set Compose is given for the compositions under the root composable.
+ *
+ * Compose keeps the set it is given in a hash set of its own, and adds it there again with every
+ * composition that starts under the root composable, such as each item of a lazy list. A plain
+ * set's hash code is made from what it holds, so it changes with each of those compositions.
+ * Kotlin's own hash set, which the web has, then holds the one set once for each of them, and
+ * throws when it grows: at the ninth item of a list. This set is equal only to itself, and its
+ * hash code never changes, so Compose holds it once.
+ */
+internal class Tables private constructor(private val held: MutableSet<CompositionData>) : MutableSet<CompositionData> by held {
+    constructor() : this(LinkedHashSet())
+
+    private val identity = Any()
+
+    override fun equals(other: Any?): Boolean = other === this
+
+    override fun hashCode(): Int = identity.hashCode()
+
+    override fun toString(): String = held.toString()
+}
+
 /** Finds the trees on screen: the one the root composable is in, and each dialog and popup opened under it. */
 internal class Roots(given: MutableSet<CompositionData>? = null) {
     /** Compose adds every composition under the root composable here, and takes none away. */
-    val tables: MutableSet<CompositionData> = given ?: LinkedHashSet()
+    val tables: MutableSet<CompositionData> = given ?: Tables()
     private val own = given == null
     private val firstNode = HashMap<CompositionData, LayoutInfo>()
     private val empty = HashMap<CompositionData, Int>()
