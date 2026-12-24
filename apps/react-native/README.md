@@ -114,6 +114,7 @@ The app uses the React Native SDK's two packages, `@rrmobile/react-native-record
 
 - `metro.config.js` watches `sdks/react-native` and resolves the packages' imports, such as `react-native`, from the app's own `node_modules`.
 - `android/settings.gradle` includes `sdks/android` as a build, in place of the published `io.rrmobile.android` artifacts. Gradle allows one version of the Android Gradle plugin in a build, so the app takes the SDK's, 9.5.3, with Gradle 9.6.0, and compiles against Android 37.1, as the SDK asks.
+- `android/build.gradle` moves react-native-pager-view to Compose 1.13.1. The library draws its pages with Compose, 1.7.8 unless the app says otherwise, and the Android recorder reads Compose from 1.10. Compose 1.13.1 asks a library that uses it to be compiled against Android 37.1, so the same file has every library of the app compiled against 37.1, as the app is.
 - `ios/Podfile` sets `RRMOBILE_IOS_SDK_PATH` to the repo's root, so the SDK's pods add the Swift package from there.
 - The collector service is reached at `http://localhost:4100`: the iOS simulator reaches it as it is, and an Android emulator through `adb reverse tcp:4100 tcp:4100`. [Another collector](#another-collector) says how to send elsewhere.
 
