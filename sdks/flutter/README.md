@@ -79,6 +79,29 @@ Each package commits its `pubspec.lock`, which holds only the versions of what i
 
 The example app, [`apps/flutter`](../../apps/flutter/README.md), uses both packages by local path and sends its recordings to the [collector service](../../apps/collector-service/README.md).
 
+## Release
+
+A release is a tag `flutter-v<version>` on `main`, for both packages at once. pub.dev takes each version once, has no staging and never takes a version back, so a mistake is fixed by the next version.
+
+1. Release the native SDKs the packages pin, if they are not out: `rrmobileAndroidVersion` in each `android/build.gradle.kts` and `rrmobileIOSVersion` in each `Package.swift`.
+2. Change the version wherever it is written: `version` in both `pubspec.yaml` files and in both `android/build.gradle.kts` files, the recorder the uploader depends on in `rrmobile_upload/pubspec.yaml`, `RRMobile.version`, `uploaderVersion`, and `VERSION` in `rrmobile_record/assets/rrmobile_flutter.js`. Add the version to both `CHANGELOG.md` files. Merge the change to `main`.
+3. The project owner pushes the tag. A tag is never moved or deleted.
+4. The [`flutter-release`](../../.github/workflows/flutter-release.yml) workflow checks that the tag names the version in every one of those places and points at a commit on `main`, and that the pinned native SDKs are released: the three Android artifacts on Maven Central, and the iOS SDK's tag in this repo. It then runs the checks of [`flutter-sdk`](../../.github/workflows/flutter-sdk.yml).
+5. Its last job waits in the GitHub environment `pub.dev` until the project owner approves it. It then publishes the recorder, waits until pub.dev has it, and publishes the uploader.
+
+The workflow holds no pub.dev token. pub.dev trusts it through GitHub's OIDC token, for this repo, for tags of this pattern and for that environment.
+
+In `rrmobile_upload/pubspec.yaml` the uploader names the recorder by its version, as pub.dev needs it. In this repo `pubspec_overrides.yaml`, which pub does not publish, takes the recorder from its folder, and an app that uses both packages by path, as `apps/flutter` does, overrides the recorder in its own `pubspec.yaml`.
+
+### The first version
+
+pub.dev sets automated publishing on a package that already exists, so the first version of each package, 0.2.0, is published by hand, from the release commit: `flutter pub publish` in `rrmobile_record`, then, with `pubspec_overrides.yaml` moved away, in `rrmobile_upload`. The workflow's run for that version's tag checks the commit, finds the versions on pub.dev and publishes nothing.
+
+Before the first release the workflow publishes:
+
+1. On each package's Admin page on pub.dev, under Automated publishing, enable publishing from GitHub Actions for the repository `rrmobile-io/rrmobile` with the tag pattern `flutter-v{{version}}`, and require the GitHub Actions environment `pub.dev`.
+2. In this repository's settings, create the environment `pub.dev` with the project owner as a required reviewer, limited to tags that match `flutter-v*`.
+
 ## How the recorder is laid out
 
 The Kotlin side of each package is in its `android/` folder: `rrmobile_record/android` joins the Android recorder as a guest, passes on what Dart hands over and tells the recorder which native view each platform view is, and `rrmobile_upload/android` starts and stops the Android uploader. An app in this repo builds the Android SDK from `sdks/android` with them, through `includeBuild` in its `android/settings.gradle.kts`.
@@ -137,7 +160,7 @@ The Swift side of each package is in its `ios/` folder, and does the same with t
 - A mask or an ignore marker of the native SDK around a Flutter view does not reach Flutter's texts. Until it does, such a Flutter view is recorded as an empty placeholder; a block holds as it is.
 - On Android and iOS the recording's ID reaches Dart a moment after `RRMobileUpload.start` returns. A new ID after that is seen when the Flutter screen joins the new recording, when the app comes back to the front, or at the next call.
 - A recording that Swift starts while the app launches begins with one full snapshot that holds the placeholder for the Flutter screen: Dart has not attached yet. The screen is in the next one.
-- Nothing is published, and how a release is made is not written.
+- Nothing is published, and the release workflow has not run: no tag was pushed for it yet. pub.dev documents automated publishing with one workflow and one tag pattern for each package; here both packages share one of each, which the first release it publishes will show to work or not.
 - Looked at with the example app on an Android emulator, an iOS simulator, macOS and the web: a handful of screens on each, compared with their replay. No row-by-row audit of the catalog is done yet, and Windows and Linux are not tried.
 - Only Flutter 3.50 is tried. The oldest version the packages say they take, 3.44, is not.
 - A list of slivers is recorded as it is painted, with no scroll events.

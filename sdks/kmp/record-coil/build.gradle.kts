@@ -8,6 +8,16 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.maven.publish)
+}
+
+mavenPublishing {
+    // Published as io.rrmobile.kmp:record-coil.
+    coordinates(artifactId = "record-coil")
+    pom {
+        name.set("rrmobile image addresses from Coil")
+        description.set("Records an image that Coil 3 shows by its address, for the rrmobile reader of Compose.")
+    }
 }
 
 kotlin {

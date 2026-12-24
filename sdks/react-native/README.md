@@ -49,12 +49,38 @@ pnpm --filter @rrmobile/react-native-record --filter @rrmobile/react-native-uplo
 
 `typecheck` checks the TypeScript against React Native 0.87, the oldest version the SDK supports. `test` runs the tests of the parts that need no device, such as how the options are written for the native SDKs. The native code is built by an app: `./gradlew :app:assembleDebug` in an app's `android` folder, and `xcodebuild` on its workspace after `pod install`. The apps' READMEs say how.
 
+## Release
+
+A release is a tag `react-native-v<version>` on `main`, for both packages at once. npm takes each version once and never takes it back, so a mistake is fixed by the next version.
+
+1. Release the native SDKs the packages pin, if they are not out: `rrmobileAndroidVersion` in each `android/build.gradle` and `rrmobile_ios_version` in each podspec.
+2. Change `version` in both `package.json` files, and the recorder's version in the uploader's `peerDependencies`. Merge the change to `main`.
+3. The project owner pushes the tag. A tag is never moved or deleted. The pods take their sources from it.
+4. The [`react-native-release`](../../.github/workflows/react-native-release.yml) workflow checks that the tag names both versions and points at a commit on `main`, and that the pinned native SDKs are released: the three Android artifacts on Maven Central, and the iOS SDK's tag in this repo. It runs the type check and the tests, packs both packages and stages them on npm. Staged, they cannot be installed yet.
+5. The project owner approves each staged version on npmjs.com, under the package's Staged Packages, or with `npm stage list <package>` and `npm stage approve <stage-id>`, the recorder first. npm asks for their 2FA. Only then is the version published.
+
+The workflow holds no npm token. npm trusts it through GitHub's OIDC token, by the repo `rrmobile-io/rrmobile` and the file `react-native-release.yml`, and lets it stage and nothing else. Only its second job can ask for that token, and that job installs nothing: it stages the tarballs the first job tested and packed.
+
+### The first version
+
+npm sets trusted publishing on a package that already exists, so the first version of each package, 0.2.0, is published by hand, from the release commit, in the npm organization `rrmobile`: `pnpm pack` in each package's folder, which writes the recorder's version where the uploader says `workspace`, then `npm publish` of the tarball, the recorder first. The workflow's run for that version's tag tests the commit, finds the versions on npm and stages nothing.
+
+Before the first release the workflow stages, for each of the two packages:
+
+1. In the package's settings, under Publishing access, choose Require two-factor authentication and disallow tokens.
+2. Right before that release's tag is pushed, add the trusted publisher. npm drops a trusted publisher that has not published within 2 days of being added:
+
+   ```sh
+   npm trust github @rrmobile/react-native-record --repo rrmobile-io/rrmobile --file react-native-release.yml --allow-stage-publish
+   npm trust github @rrmobile/react-native-upload --repo rrmobile-io/rrmobile --file react-native-release.yml --allow-stage-publish
+   ```
+
 ## Not done yet
 
 - Nothing is published. The first release waits for native 0.2.0, which records Android Views and UIKit, and pins it.
 - React Native's Swift Package Manager mode, with no CocoaPods.
 - A build of the packages for npm. Today `main` points at the TypeScript sources, which Metro reads.
-- A release: both packages are tagged `react-native-v<version>`, which the podspecs' `source` names, but how a release is made is not written yet.
+- The release workflow has not run: no tag was pushed for it yet.
 - The pods are built and run only in debug, on React Native 0.89 (the bare app) and 0.88 (the Expo app). Release builds, archives and `USE_FRAMEWORKS=dynamic` are not tried.
 - On iOS, React Native builds each pod with a Swift package in one shared folder, where two such pods clash, so the uploader's pod adds its Swift product to the recorder's pod, through React Native's `spm_dependency`. The recorder's pod also writes a module map where pods that depend on it look for one. Both lean on how React Native 0.88 and 0.89 move pods.
 - Calls to the recorder's module while the uploader records report their errors under no recording, and JavaScript drops them.

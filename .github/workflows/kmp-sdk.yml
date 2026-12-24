@@ -30,6 +30,8 @@ on:
       - '!sdks/convert/**/*.md'
       - 'sdks/ios/Sources/**/Face.swift'
       - '.github/workflows/kmp-sdk.yml'
+  # A release runs the same checks on the tagged commit (kmp-release.yml).
+  workflow_call:
 
 permissions:
   contents: read

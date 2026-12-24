@@ -1,0 +1,5 @@
+# In this repo the uploader uses the recorder from its folder, not from pub.dev. pub reads this file
+# only where it is the package being worked on, and leaves it out of what it publishes.
+dependency_overrides:
+  rrmobile_record:
+    path: ../rrmobile_record

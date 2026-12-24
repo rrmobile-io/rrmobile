@@ -70,6 +70,12 @@ dependencies:
   image_picker: ^1.2.4
   file_selector: ^1.1.0
 
+# The uploader names the recorder as pub.dev has it, so that it can be published. Here both come
+# from this repo.
+dependency_overrides:
+  rrmobile_record:
+    path: ../../sdks/flutter/rrmobile_record
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
