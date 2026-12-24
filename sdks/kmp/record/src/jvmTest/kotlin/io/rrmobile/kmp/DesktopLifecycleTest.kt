@@ -24,6 +24,8 @@ class DesktopLifecycleTest {
         // A machine with no screen, such as a build server, has no window to minimize.
         if (GraphicsEnvironment.isHeadless()) return
         val seen = CopyOnWriteArrayList<Boolean>()
+        // What the window system itself says of the first window, apart from the code under test.
+        val states = CopyOnWriteArrayList<Int>()
         lateinit var frame: JFrame
         lateinit var second: JFrame
         lateinit var lifecycle: DesktopLifecycle
@@ -31,6 +33,7 @@ class DesktopLifecycleTest {
             frame = JFrame("first").apply {
                 setSize(200, 100)
                 isVisible = true
+                addWindowStateListener { states += it.newState }
             }
             lifecycle = DesktopLifecycle(DesktopBackground.HIDDEN) { seen += it }
             lifecycle.start()
@@ -50,13 +53,19 @@ class DesktopLifecycleTest {
 
             onEdt { frame.extendedState = Frame.ICONIFIED }
             await(seen, 1)
+            // A screen with no window manager, such as the virtual one of a build server, minimizes
+            // no window and sends no event for it: there only hiding is checked.
+            val minimizes = states.isNotEmpty()
             onEdt { frame.extendedState = Frame.NORMAL }
-            await(seen, 2)
+            if (minimizes) await(seen, 2)
+            val before = if (minimizes) listOf(true, false) else emptyList()
+            assertEquals(before, seen.toList())
+
             onEdt { frame.isVisible = false }
-            await(seen, 3)
+            await(seen, before.size + 1)
             onEdt { frame.isVisible = true }
-            await(seen, 4)
-            assertEquals(listOf(true, false, true, false), seen.toList())
+            await(seen, before.size + 2)
+            assertEquals(before + listOf(true, false), seen.toList())
         } finally {
             onEdt {
                 lifecycle.stop()
