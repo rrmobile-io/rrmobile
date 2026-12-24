@@ -66,6 +66,8 @@
 -dontwarn com.google.android.material.imageview.ShapeableImageView
 -dontwarn com.google.android.material.internal.CollapsingTextHelper
 -dontwarn com.google.android.material.materialswitch.MaterialSwitch
+-dontwarn com.google.android.material.shape.CornerSize
+-dontwarn com.google.android.material.shape.ShapeAppearanceModel
 -dontwarn com.google.android.material.shape.Shapeable
 -dontwarn com.google.android.material.slider.Slider
 -dontwarn com.google.android.material.textfield.TextInputLayout

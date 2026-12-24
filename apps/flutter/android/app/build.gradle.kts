@@ -81,8 +81,8 @@ flutter {
 dependencies {
     // The Android SDK, which the app's Kotlin code starts (DemoRecording.kt). The Flutter packages
     // bring the same artifacts; settings.gradle.kts takes them from sdks/android.
-    implementation("io.rrmobile.android:record:0.2.0")
-    implementation("io.rrmobile.android:upload:0.2.0")
+    implementation("io.rrmobile.android:record:0.2.1")
+    implementation("io.rrmobile.android:upload:0.2.1")
 
     val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)

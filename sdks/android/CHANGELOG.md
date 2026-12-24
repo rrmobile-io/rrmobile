@@ -2,6 +2,12 @@
 
 What changes for an app that uses the Android SDK: `record`, `record-compose` and `upload`, which share one version.
 
+## 0.2.1
+
+### Fixed
+
+- A release build that shrinks its code with R8 no longer stops with `Missing class com.google.android.material.shape.CornerSize` and `ShapeAppearanceModel` in an app without Material Components. An app that added `-dontwarn` rules for these two classes can take them out.
+
 ## 0.2.0
 
 ### Breaking

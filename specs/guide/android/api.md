@@ -1,14 +1,14 @@
 ---
 title: Android API
 sidebarTitle: API
-description: Every public call, option and type of the Android SDK 0.2.0, with its signature and default.
+description: Every public call, option and type of the Android SDK 0.2.1, with its signature and default.
 status: accepted
 order: 5
 ---
 
 # Android API
 
-The public API of the Android SDK 0.2.0. The recorder's types are in `io.rrmobile.android`, and the uploader's in `io.rrmobile.android.upload`. The [modifiers](#modifiers) and `RecordedWebView` are in the artifact `record-compose`, in the package `io.rrmobile.android.compose`. [Record on Android](/guide/android/record) shows how they are used together.
+The public API of the Android SDK 0.2.1. The recorder's types are in `io.rrmobile.android`, and the uploader's in `io.rrmobile.android.upload`. The [modifiers](#modifiers) and `RecordedWebView` are in the artifact `record-compose`, in the package `io.rrmobile.android.compose`. [Record on Android](/guide/android/record) shows how they are used together.
 
 - `RRMobileUpload` and `RRMobile` are objects. Java calls their functions as static methods.
 - No call throws into the app. What goes wrong goes to `errorHandler`: see [Errors](#errors).

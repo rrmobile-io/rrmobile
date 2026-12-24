@@ -36,9 +36,9 @@ An app adds them in its module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("io.rrmobile.android:record:0.2.0")
-    implementation("io.rrmobile.android:record-compose:0.2.0") // for an app with Compose screens
-    implementation("io.rrmobile.android:upload:0.2.0")
+    implementation("io.rrmobile.android:record:0.2.1")
+    implementation("io.rrmobile.android:record-compose:0.2.1") // for an app with Compose screens
+    implementation("io.rrmobile.android:upload:0.2.1")
 }
 ```
 
