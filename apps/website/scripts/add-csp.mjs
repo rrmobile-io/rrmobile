@@ -13,11 +13,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { appetize, collectorUrl, webAddress } from '../src/site.config.ts'
+import { appetizeMode, collectorUrl, webAddress } from '../src/site.config.ts'
 
 const output = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist/client')
 const collector = new URL(process.env.VITE_COLLECTOR_URL || collectorUrl).origin
-const embed = appetize.mode === 'embed'
+// Vite gives the site its settings; this script runs in Node and reads the same one itself.
+const embed = appetizeMode(process.env.VITE_APPETIZE_MODE) === 'embed'
 // The web builds of the Flutter and Kotlin Multiplatform example apps, which their demos show in a
 // frame: each only when the build was given its address. The two are usually on one site.
 const webDemos = [

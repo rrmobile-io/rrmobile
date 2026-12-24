@@ -5,15 +5,18 @@
 // visitor presses Start, the page makes a token and opens the platform's app in Appetize
 // with it, and the collector's demo stream for that token plays the visitor's session
 // live. After the demo length the page closes the window and plays the whole recording.
+// The phone is in a window of its own or, where the build says `embed`, in a frame of the
+// page; a phone that cannot start in the page opens in the window instead.
 // An app with a web build, as Flutter and Kotlin Multiplatform have, also runs with no phone:
 // in a frame of the page, in the visitor's own browser, with the token in the frame's address.
 
 import { ArrowRight, CirclePlay, ExternalLink, LoaderCircle, RotateCcw, ShieldCheck, Smartphone, Square, X } from 'lucide-react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 
-import { WINDOW_NAME, appetizeEmbedUrl, appetizeWindowUrl, besideReplay, loadAppetizeSdk, openPhoneWindow, startParams } from '../lib/appetize.ts'
+import { WINDOW_NAME, appetizeClient, appetizeEmbedUrl, appetizeWindowUrl, besideReplay, embedFailure, openPhoneWindow, startParams } from '../lib/appetize.ts'
 import type { AppetizeClient, AppetizeSession } from '../lib/appetize.ts'
 import { makeToken } from '../lib/token.ts'
 import { wakeCollector } from '../lib/wake.ts'
@@ -354,8 +357,9 @@ const OS_NAME: Record<PhoneOs, string> = { android: 'Android', ios: 'iOS', web: 
 const OS_TAB: Record<PhoneOs, string> = { android: 'Android', ios: 'iOS', web: 'Web' }
 
 /**
- * Where a demo's app runs: in a window of its own, as Appetize's Free plan asks; in Appetize's frame
- * in the page; or, for a web build, in a frame of the page with no phone at all.
+ * Where a demo's app runs: in a window of its own, as Appetize's Free plan asks, and as a phone does
+ * that could not start in the page; in Appetize's frame in the page; or, for a web build, in a frame
+ * of the page with no phone at all.
  */
 type Run = 'window' | 'embed' | 'web'
 
@@ -621,28 +625,49 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
   const phone = usePhoneSize(app.screen, app.inset)
   const replay = useRef<HTMLDivElement | null>(null)
   const popup = useRef<Window | null>(null)
+  // Appetize's client for the frame of the demo that is starting or recording.
   const client = useRef<AppetizeClient | null>(null)
   const session = useRef<AppetizeSession | null>(null)
+  // The start in the page that is still wanted, by its token: null once it is cancelled or over.
+  const attempt = useRef<string | null>(null)
+  // Whether Appetize's frame has answered that start at all: with a place in its queue, or a session.
+  const alive = useRef(false)
   const webUrl = on ? (app.webUrl ?? null) : null
-  const embed = appetize.mode === 'embed' && on && webUrl === null
+  // A phone that could not start in the page, in this demo or another, runs in the window from then on.
+  const embedFailed = useSyncExternalStore(embedFailure.subscribe, embedFailure.failed, () => false)
+  const embed = appetize.mode === 'embed' && on && webUrl === null && !embedFailed
   const run: Run = webUrl !== null ? 'web' : embed ? 'embed' : 'window'
   const iframeId = `appetize-demo-${platform.slug}-${app.flavor ?? 'app'}-${app.os}`
   // A web build's frame, with the token in its address, while its demo runs.
   const [frame, setFrame] = useState<string | null>(null)
   const webApp = useRef<HTMLDivElement | null>(null)
+  // Appetize's frame, in the page only while its demo runs, and named by the demo's token. Until
+  // Start nothing of Appetize's loads, and its frame is never there for a visitor to start a phone
+  // in by themself: that phone would have no token, and so no replay.
+  const [phoneOn, setPhoneOn] = useState<string | null>(null)
+  // Whether the phone in that frame has started. Until then the page keeps taps off the frame.
+  const [phoneUp, setPhoneUp] = useState(false)
 
   // A browser does not draw a frame of another site while it is off the screen, and an app that
-  // draws nothing records nothing: when the app starts, the page brings it into view.
+  // draws nothing records nothing: when the app starts, the page brings it into view. A phone in
+  // the page comes into view the same way.
   useEffect(() => {
-    if (frame) webApp.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-  }, [frame])
+    if (frame || phoneOn) webApp.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [frame, phoneOn])
 
   const closePhone = useCallback(() => {
     popup.current?.close()
     popup.current = null
-    void session.current?.end().catch(() => undefined)
+    if (session.current) void session.current.end().catch(() => undefined)
+    // A start in the page that Appetize has not answered yet is taken back, so no phone starts later.
+    else void client.current?.endSession().catch(() => undefined)
     session.current = null
+    client.current = null
+    attempt.current = null
     setFrame(null)
+    // Taking the frame out of the page ends its phone too, as leaving the page does.
+    setPhoneOn(null)
+    setPhoneUp(false)
   }, [])
 
   // Where the phone's window goes: beside the replay's screen, which is where the live replay plays.
@@ -664,21 +689,69 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
     closePhone()
     const token = makeToken()
     if (embed) {
-      setState({ kind: 'starting', token, url: null, blocked: false, queueHint: false, queuePosition: null })
+      attempt.current = token
+      alive.current = false
+      // Appetize's script looks for the frame in the page, so the frame is drawn before it is asked.
+      flushSync(() => {
+        setPhoneOn(token)
+        setPhoneUp(false)
+        setState({ kind: 'starting', token, url: null, blocked: false, queueHint: false, queuePosition: null })
+      })
       try {
-        await loadAppetizeSdk()
-        client.current ??= (await window.appetize?.getClient(`#${iframeId}`)) ?? null
-        const mine = client.current
-        if (!mine) throw new Error('Appetize did not start')
+        const mine = await appetizeClient(`#${iframeId}`)
+        if (attempt.current !== token) return
+        client.current = mine
         mine.on('queue', (data) => {
+          alive.current = true
           const position = (data as { position?: number }).position ?? null
           setState((before) => (before.kind === 'starting' && before.token === token ? { ...before, queuePosition: position } : before))
         })
-        const started = await mine.startSession(startParams(token))
+        // Appetize reports a failed start as an event, and its promise may then never settle. `error`
+        // is the client's own failure, and `sessionError` a phone that was given and did not come up.
+        const refused = new Promise<never>((_, reject) => {
+          const fail = () => reject(new Error('Appetize could not start the phone'))
+          mine.on('error', fail)
+          mine.on('sessionError', fail)
+        })
+        const started = await Promise.race([mine.startSession(startParams(token)), refused])
+        if (attempt.current !== token) {
+          // Cancelled while the phone was starting: the session that came anyway ends.
+          void started.end().catch(() => undefined)
+          return
+        }
+        alive.current = true
         session.current = started
-        started.on('end', () => setState((before) => (before.kind === 'live' && before.token === token ? { kind: 'ended', token } : before)))
+        setPhoneUp(true)
+        // Appetize ends a phone nobody touches. Its frame then offers a button of its own that starts
+        // a phone with no token, so the frame goes; a phone that ended before it recorded did not start.
+        started.on('end', () => {
+          if (attempt.current !== token) return
+          session.current = null
+          attempt.current = null
+          setPhoneOn(null)
+          setPhoneUp(false)
+          setState((before) => {
+            if (before.kind === 'live' && before.token === token) return { kind: 'ended', token }
+            if (before.kind === 'starting' && before.token === token) return { kind: 'unavailable', reason: 'no-phone' }
+            return before
+          })
+        })
       } catch {
-        setState({ kind: 'unavailable', reason: 'no-phone' })
+        // The phone could not start in the page: Appetize's script did not load, its frame did not
+        // answer, or it refused the start, as it does for a plan that does not allow embedding. The
+        // same demo goes on in the window, and so does every later one of this visit.
+        if (attempt.current !== token) return
+        void client.current?.endSession().catch(() => undefined)
+        client.current = null
+        attempt.current = null
+        setPhoneOn(null)
+        embedFailure.mark()
+        const url = appetizeWindowUrl({ ...app, publicKey }, token)
+        // The click that started the demo may be too long ago for the browser to let a window open:
+        // then the visitor opens it with the link, as when a browser blocks the window.
+        popup.current = openPhoneWindow(url, phone, spot())
+        const blocked = popup.current === null
+        setState((before) => (before.kind === 'starting' && before.token === token ? { ...before, url, blocked, queuePosition: null } : before))
       }
       return
     }
@@ -717,6 +790,8 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
       demo.queueHintSeconds * 1000,
     )
     const giveUp = window.setTimeout(() => {
+      // A frame that never answered may never answer: the next try opens the phone in the window.
+      if (run === 'embed' && !alive.current) embedFailure.mark()
       closePhone()
       setState((before) => (before.kind === 'starting' && before.token === token ? { kind: 'unavailable', reason: 'no-phone' } : before))
     }, demo.giveUpSeconds * 1000)
@@ -724,7 +799,8 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
       window.clearTimeout(hint)
       window.clearTimeout(giveUp)
     }
-  }, [state.kind, state.kind === 'starting' ? state.token : null, closePhone])
+    // A phone that moves from the page to the window gets the whole wait again.
+  }, [state.kind, state.kind === 'starting' ? state.token : null, run, closePhone])
 
   // Live: five seconds after the demo length, the page ends the phone's session.
   useEffect(() => {
@@ -804,6 +880,7 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
         <Story
           name={platform.name}
           run={run}
+          fellBack={appetize.mode === 'embed' && run === 'window'}
           state={state}
           onStart={start}
           onCancel={cancel}
@@ -837,15 +914,35 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
         </div>
       ) : null}
       {embed ? (
-        <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} label={`The ${platform.name} app, running in Appetize`}>
-          <iframe
-            id={iframeId}
-            title={`The ${platform.name} demo app in Appetize`}
-            src={appetizeEmbedUrl(app, app.publicKey ?? '')}
-            className="size-full border-0"
-            allow="clipboard-write"
-          />
-        </PhoneFrame>
+        <div ref={webApp} className="scroll-my-24">
+          <PhoneFrame width={phone.width} height={phone.height} inset={phone.inset} label={`The ${platform.name} app, running in Appetize`}>
+            {phoneOn ? (
+              <>
+                {/* Keyed by the demo's token, so each demo has a frame, and a phone, of its own. */}
+                <iframe
+                  key={phoneOn}
+                  id={iframeId}
+                  title={`The ${platform.name} demo app in Appetize`}
+                  src={appetizeEmbedUrl(app, app.publicKey ?? '')}
+                  className="size-full border-0"
+                  allow="clipboard-write"
+                />
+                {/* Appetize's frame opens with a button of its own that starts a phone with no token. */}
+                {phoneUp ? null : (
+                  <div className="absolute inset-0 flex items-center justify-center bg-slate-950/60" role="status">
+                    <LoaderCircle className="size-8 animate-spin text-white" aria-hidden />
+                    <span className="sr-only">The phone is starting.</span>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="flex size-full flex-col items-center justify-center gap-4 bg-slate-50 px-8 text-center">
+                <PlatformMark slug={platform.slug} className="size-16 rounded-2xl text-xl" />
+                <p className="text-sm text-slate-600">{state.kind === 'ended' ? 'The phone is off.' : 'Press Start, and the phone comes on here.'}</p>
+              </div>
+            )}
+          </PhoneFrame>
+        </div>
       ) : null}
       <div ref={replay}>
         <Screen state={state} sample={sample} slug={app.sample ? null : platform.slug} phone={phone} web={run === 'web'} callbacks={callbacks} />
@@ -960,6 +1057,7 @@ function EndedReplay({ token, phone, web }: { token: string; phone: PhoneSize; w
 function Story({
   name,
   run,
+  fellBack,
   state,
   onStart,
   onCancel,
@@ -969,6 +1067,8 @@ function Story({
 }: {
   name: string
   run: Run
+  /** The phone was to start in the page, could not, and runs in the window instead. */
+  fellBack: boolean
   state: State
   onStart: () => void
   onCancel: () => void
@@ -1029,7 +1129,9 @@ function Story({
           </h2>
           <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
             {state.blocked
-              ? 'Your browser blocked the window. Open it with the link below.'
+              ? fellBack
+                ? 'The phone could not start in this page. Open it in a window with the link below.'
+                : 'Your browser blocked the window. Open it with the link below.'
               : web
                 ? 'The app is starting beside this text. Your replay appears as soon as it records.'
                 : embed
@@ -1038,7 +1140,8 @@ function Story({
           </p>
           {web ? null : state.queuePosition !== null ? (
             <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">You are number {state.queuePosition} in Appetize's queue.</p>
-          ) : state.queueHint ? (
+          ) : state.queueHint && !embed ? (
+            // A guess, for a phone in a window: a phone in the page says its place in the queue itself.
             <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Still waiting: Appetize may have put you in a queue.</p>
           ) : null}
           <div className="mt-8 flex flex-wrap gap-3">

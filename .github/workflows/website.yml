@@ -18,6 +18,12 @@
 # Without the Android key its demo stays off and its sample replay plays; without
 # any other key that demo says it is on its way.
 #
+# APPETIZE_MODE says where a demo's phone runs. Without it, or as "window", the phone
+# opens in a small window, which every Appetize plan allows. As "embed" the phone is in
+# a frame of the page, which needs an Appetize plan that allows embedding; a phone that
+# cannot start in the page opens in the window instead. The page's
+# Content-Security-Policy lets it frame Appetize only in a build for "embed".
+#
 # FLUTTER_WEB_DEMO_URL is the address the web build of the Flutter example app is
 # served at, ending with a "/", and KMP_WEB_DEMO_URL that of the Kotlin Multiplatform
 # example app. With it that platform's demo has a third choice, Web, which runs the
@@ -62,6 +68,7 @@ jobs:
       # The docs with base /docs/, the website, the docs copied in, and the link check.
       - run: pnpm --filter website build:pages
         env:
+          VITE_APPETIZE_MODE: ${{ vars.APPETIZE_MODE }}
           VITE_APPETIZE_PUBLIC_KEY_ANDROID: ${{ vars.APPETIZE_PUBLIC_KEY_ANDROID }}
           VITE_APPETIZE_PUBLIC_KEY_IOS: ${{ vars.APPETIZE_PUBLIC_KEY_IOS }}
           VITE_APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID: ${{ vars.APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID }}

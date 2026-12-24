@@ -5,7 +5,7 @@
 
 import type { PhoneApp } from '../site.config.ts'
 
-/** The window the Free plan's demo opens in. A fixed name, so a second Start reuses it. */
+/** The window a demo's phone opens in, in window mode. A fixed name, so a second Start reuses it. */
 export const WINDOW_NAME = 'rrmobile-demo'
 
 /**
@@ -77,7 +77,8 @@ function launchParams(token: string): string {
 /**
  * The phone alone, for window mode: Appetize's embed page, opened as a window of its own. Its
  * app page would show Appetize's settings and menus around the phone. The Free plan does not
- * allow the embed page in another site's frame, but it runs as a window.
+ * allow the embed page in another site's frame, but it runs as a window. It is also where a
+ * phone goes that could not start in the page.
  */
 export function appetizeWindowUrl(app: PhoneApp & { publicKey: string }, token: string): string {
   const url = phoneUrl(app, app.publicKey)
@@ -89,9 +90,13 @@ export function appetizeWindowUrl(app: PhoneApp & { publicKey: string }, token: 
   return url.href
 }
 
-/** The emulator in an <iframe>, for embed mode. The session is started through the JavaScript SDK. */
+/**
+ * The phone's screen alone in an <iframe>, for embed mode: the page draws the phone around it. The
+ * session is started through the JavaScript SDK, which passes the token.
+ */
 export function appetizeEmbedUrl(app: PhoneApp, publicKey: string): string {
   const url = phoneUrl(app, publicKey)
+  url.searchParams.set('screenOnly', 'true')
   url.searchParams.set('scale', 'auto')
   url.searchParams.set('centered', 'both')
   return url.href
@@ -112,7 +117,50 @@ export interface AppetizeSession {
 
 export interface AppetizeClient {
   startSession: (config: { params: Record<string, string> }) => Promise<AppetizeSession>
+  /** Ends the session, or takes back a start that has not been answered yet. */
+  endSession: () => Promise<void>
   on: (event: string, handler: (data: unknown) => void) => void
+}
+
+/** How long the page waits for Appetize's frame to answer its script before it counts embedding as failed. */
+const CLIENT_SECONDS = 12
+
+/**
+ * Appetize's client for the frame, which the SDK must be loaded for. It fails when the frame does not
+ * answer in time: a frame Appetize refused to fill answers nothing, and the SDK would wait for good.
+ */
+export async function appetizeClient(selector: string): Promise<AppetizeClient> {
+  await loadAppetizeSdk()
+  const asked = window.appetize?.getClient(selector)
+  if (!asked) throw new Error('Appetize did not load')
+  let timer: number | undefined
+  const late = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error('Appetize did not answer')), CLIENT_SECONDS * 1000)
+  })
+  try {
+    return await Promise.race([asked, late])
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
+
+// Whether a phone failed to start in the page on this visit. It is the page's, not one demo's: a
+// plan that does not allow embedding refuses every app, so after the first failure every demo
+// opens its phone in the window, where the visitor's own click opens it and no browser blocks it.
+let failed = false
+const watchers = new Set<() => void>()
+
+export const embedFailure = {
+  subscribe(watcher: () => void): () => void {
+    watchers.add(watcher)
+    return () => watchers.delete(watcher)
+  },
+  failed: (): boolean => failed,
+  mark(): void {
+    if (failed) return
+    failed = true
+    for (const watcher of watchers) watcher()
+  },
 }
 
 declare global {
@@ -124,7 +172,7 @@ declare global {
 let sdk: Promise<void> | undefined
 
 /** Loads Appetize's JavaScript SDK once, for embed mode. */
-export function loadAppetizeSdk(): Promise<void> {
+function loadAppetizeSdk(): Promise<void> {
   sdk ??= new Promise<void>((resolve, reject) => {
     const script = document.createElement('script')
     script.src = 'https://js.appetize.io/embed.js'
