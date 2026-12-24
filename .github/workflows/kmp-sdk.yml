@@ -63,9 +63,9 @@ jobs:
       - name: The unit tests, on the desktop
         env:
           SKIKO_RENDER_API: SOFTWARE
-        run: xvfb-run --auto-servernum ./gradlew :recorder:jvmTest :compose:jvmTest :uploader:jvmTest
+        run: xvfb-run --auto-servernum ./gradlew :recorder:jvmTest :compose:jvmTest :uploader:jvmTest :navigation:jvmTest :coil:jvmTest
       - name: The tests of the Android target
-        run: ./gradlew :recorder:testAndroidHostTest :uploader:testAndroidHostTest :compose:compileAndroidMain
+        run: ./gradlew :recorder:testAndroidHostTest :uploader:testAndroidHostTest :compose:compileAndroidMain :navigation:compileAndroidMain :coil:compileAndroidMain
       # The web target takes the converter from this repo, as it would be published.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -80,7 +80,7 @@ jobs:
         working-directory: .
       # In Node, with no browser: the converter's own plugin, and a stand-in for rrweb.
       - name: The tests of the web target
-        run: ./gradlew :recorder:wasmJsNodeTest :uploader:wasmJsNodeTest :compose:compileKotlinWasmJs
+        run: ./gradlew :recorder:wasmJsNodeTest :uploader:wasmJsNodeTest :compose:compileKotlinWasmJs :navigation:compileKotlinWasmJs :coil:compileKotlinWasmJs
 
   ios:
     name: iOS tests in a simulator
@@ -100,4 +100,4 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: xcodebuild -version
       # These tests link no iOS SDK: they cover what crosses to it, and an app that has none.
-      - run: ./gradlew :recorder:iosSimulatorArm64Test :uploader:iosSimulatorArm64Test :compose:compileKotlinIosSimulatorArm64
+      - run: ./gradlew :recorder:iosSimulatorArm64Test :uploader:iosSimulatorArm64Test :compose:compileKotlinIosSimulatorArm64 :navigation:compileKotlinIosSimulatorArm64 :coil:compileKotlinIosSimulatorArm64

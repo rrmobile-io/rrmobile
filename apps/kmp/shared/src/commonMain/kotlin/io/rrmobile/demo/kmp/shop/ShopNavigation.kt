@@ -5,7 +5,6 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -26,6 +25,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import io.rrmobile.demo.kmp.platform.epochMillis
 import io.rrmobile.demo.kmp.platform.shortDate
 import io.rrmobile.demo.kmp.sdk.Recording
+import io.rrmobile.demo.kmp.sdk.ScreenName
 import io.rrmobile.demo.kmp.shop.bag.BagScreen
 import io.rrmobile.demo.kmp.shop.checkout.CheckoutScreen
 import io.rrmobile.demo.kmp.shop.data.Order
@@ -296,9 +296,7 @@ fun ShopFlow(
     val backStack = rememberNavBackStack(ShopKeys, ShopKey.Login)
     // The recorder cannot see Navigation 3 either: the key on top names the screen.
     val top = backStack.lastOrNull()
-    LaunchedEffect(top) {
-        if (top is ShopKey) Recording.screen(top.screenName)
-    }
+    if (top is ShopKey) ScreenName(top.screenName)
     // retain, not remember: the bag must survive rotation, but not a new launch.
     val shopState = retain { ShopState() }
 

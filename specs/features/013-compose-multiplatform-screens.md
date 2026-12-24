@@ -52,9 +52,9 @@ Box(Modifier.rrBlock()) { AccountMap() }
 AsyncImage(photo.url, contentDescription = null, Modifier.rrImageUrl(photo.url))
 ```
 
-## Planned, not built yet
+## Screen names
 
-**Screen names from the screen itself.** Today an app calls `RRMobile.setScreenName` each time it navigates. A screen will be able to name itself instead, with any navigation library:
+**From the screen itself.** An app can call `RRMobile.setScreenName` each time it navigates. A screen can also name itself, with any navigation library:
 
 ```kotlin
 @Composable
@@ -66,21 +66,29 @@ fun CheckoutScreen() {
 
 The name is set when the screen appears and when the name changes. Closing a screen sets nothing: the screen the user returns to names itself when it is shown again, as a destination of Navigation Compose is. A screen that stayed in place under a dialog or a sheet keeps the last name set, so call `RRMobile.setScreenName` there when it matters.
 
-**Screen names from Navigation Compose.** An app that uses Navigation Compose will add a second, optional library and one line beside its `NavHost`:
+**From Navigation Compose.** An app that uses Navigation Compose adds a second, optional library, `io.rrmobile.kmp:navigation`, and one line beside its `NavHost`:
 
 ```kotlin
 RRScreenNames(navController)
 ```
 
-Each screen is then named by its route as the app wrote it, such as `product/{id}`. The values of a route's arguments are never part of the name. An app gives a function to choose other names, or to leave a dialog unnamed.
+Each screen is then named by its route as the app wrote it, such as `product/{id}`. The values of a route's arguments are never part of the name. An app gives a function to choose other names, or to leave a dialog unnamed:
 
-**Image addresses from Coil.** Today a picture that an image library loads needs `rrImageUrl` with its address. An app that uses Coil 3 will add a third, optional library and call it once:
+```kotlin
+RRScreenNames(navController) { entry -> if (entry.destination.route == "filters") null else entry.destination.route }
+```
+
+Outside a composable, `navController.recordScreenNames()` does the same and returns a handle that stops it. An app on Navigation 3, which has no controller, uses `RRScreenName` in each screen.
+
+## Image addresses from Coil
+
+A picture that an image library loads needs `rrImageUrl` with its address. An app that uses Coil 3 can add a third, optional library, `io.rrmobile.kmp:coil`, and call it once, from shared code:
 
 ```kotlin
 RRMobileCoil.install()
 ```
 
-The address of each `AsyncImage` is then recorded by itself on iOS, the desktop and the web. `rrImageUrl` stays, for other libraries, for Android, and to give another address than the one Coil loads: where a picture has both, the marker's is used. `transformImageUrlFn` still sees every address before it is recorded.
+The address of each `AsyncImage`, `SubcomposeAsyncImage` and painter from `rememberAsyncImagePainter` is then recorded by itself on iOS, the desktop and the web, when it is an `http` or `https` address. It was tested with Coil 3.7.0. `rrImageUrl` stays, for other libraries, for Android, and to give another address than the one Coil loads: where a picture has both, the marker's is used. `transformImageUrlFn` still sees every address before it is recorded.
 
 ## What a replay shows
 

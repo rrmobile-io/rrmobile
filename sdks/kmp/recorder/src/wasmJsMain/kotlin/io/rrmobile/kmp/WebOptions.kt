@@ -9,6 +9,7 @@ package io.rrmobile.kmp
  * The options of [RecordOptions], and the markers, are for the Compose canvas; these are for
  * what rrweb records itself. An option of rrweb's that is a function, and rrweb's own plugins,
  * are given in JavaScript, by a page that starts rrweb itself and attaches with `RRMobile.attach`.
+ * The one function here is [eventProcessor], which is this SDK's own.
  */
 public class WebOptions(
     /** The class of an element rrweb blocks. A name; rrweb also takes a pattern, in JavaScript. */
@@ -29,6 +30,15 @@ public class WebOptions(
     public val userTriggeredOnInput: Boolean? = null,
     public val collectFonts: Boolean? = null,
     public val sampling: WebSampling? = null,
+    /**
+     * Changes an event before `emit` receives it and before rrweb's browser client sends it
+     * (feature spec 015, rules 66 to 72). It is called for every event of the recording, rrweb's
+     * own and the canvas's, and answers the event it was given, changed through
+     * [RRWebEvent.raw], or another. It cannot drop an event. When it throws, the error goes to
+     * `errorHandler` and the event is recorded unchanged: one that takes data out of events must
+     * not throw.
+     */
+    public val eventProcessor: ((RRWebEvent) -> RRWebEvent)? = null,
 )
 
 /** rrweb's `slimDOMOptions`: what of a page's head and comments is left out. */

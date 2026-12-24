@@ -5,6 +5,7 @@ package io.rrmobile.kmp.internal
 import io.rrmobile.kmp.Annotation
 import io.rrmobile.kmp.InputSampling
 import io.rrmobile.kmp.RRMobileInternalApi
+import io.rrmobile.kmp.RRWebEvent
 import io.rrmobile.kmp.RecordOptions
 import io.rrmobile.kmp.SlimDOMOptions
 import io.rrmobile.kmp.WebOptions
@@ -39,6 +40,9 @@ private const val PLUGIN = 6
 
 /** How many events of the app's are kept while no rrweb runs that could take them. */
 private const val MAX_KEPT = 1_000
+
+/** The name of the rrweb plugin that calls `WebOptions.eventProcessor`. A name of the recorder's own. */
+private const val PROCESSOR_PLUGIN = "rrmobile/kotlin-event-processor@1"
 
 /**
  * What `RRMobile.record`, `RRMobile.attach` and `RRMobileUploader.start` begin on the web: the
@@ -472,6 +476,26 @@ public object WebRecording {
         web.blockClass?.let { jsSetString(pluginOptions, "blockClass", it) }
         val plugins = jsArray()
         jsPush(plugins, composePlugin(pluginOptions))
+        // The app's own processor comes last, so it sees each event as it will be recorded: the
+        // plugin above has by then turned a canvas's plugin event into the event it carries
+        // (feature spec 015, rules 67 and 68).
+        web.eventProcessor?.let { processor ->
+            val own = jsObject()
+            jsSetString(own, "name", PROCESSOR_PLUGIN)
+            jsSetProcessor(own, "eventProcessor") { event ->
+                try {
+                    processor(RRWebEvent(event)).raw
+                } catch (error: Throwable) {
+                    // A failed processor is skipped for that event (specs/api/plugins.md).
+                    try {
+                        options.errorHandler?.invoke(error)
+                    } catch (_: Throwable) {
+                    }
+                    event
+                }
+            }
+            jsPush(plugins, own)
+        }
         jsSet(out, "plugins", plugins)
         return out
     }

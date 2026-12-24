@@ -34,8 +34,11 @@ includeBuild("../android") {
     }
 }
 
-// Builds io.rrmobile.kmp:recorder, :compose and :uploader.
+// Builds io.rrmobile.kmp:recorder, :compose and :uploader, and the two optional artifacts
+// :navigation and :coil.
 rootProject.name = "rrmobile-kmp"
 include(":recorder")
 include(":compose")
 include(":uploader")
+include(":navigation")
+include(":coil")

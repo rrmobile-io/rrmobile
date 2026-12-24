@@ -9,6 +9,8 @@ import io.rrmobile.kmp.StopHandle
 import io.rrmobile.kmp.WebOptions
 import io.rrmobile.kmp.uploader.RRMobileUploader
 import io.rrmobile.kmp.uploader.UploaderOptions
+import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.JsAny
 
 /**
  * Starts and stops a recording on the web, where rrweb records the page and the SDK adds the
@@ -38,6 +40,19 @@ internal class WebRecorder(private val way: Way, collector: String?) : PlatformR
 
     private val options = RecordOptions(errorHandler = { error -> println("rrmobile: ${error.message}") })
 
+    /**
+     * rrweb's own options for the page. The address of this page says where the app sends its
+     * recording and which way it starts, in its query string, which is nothing a recording
+     * needs: the processor takes the query string out of the address in rrweb's meta events,
+     * before an event is delivered or sent.
+     */
+    private val web = WebOptions(
+        eventProcessor = { event ->
+            if (event.type == META) cutQuery(event.raw)
+            event
+        },
+    )
+
     override fun start(): String? {
         when (way) {
             Way.Uploader -> {
@@ -48,12 +63,12 @@ internal class WebRecorder(private val way: Way, collector: String?) : PlatformR
                         meta = mapOf("app" to "kmp-web"),
                         record = options,
                     ),
-                    WebOptions(),
+                    web,
                 )
                 return RRMobileUploader.getRecordingId()
             }
             Way.Record -> {
-                if (handle == null) handle = RRMobile.record(options, WebOptions(), ::emitted)
+                if (handle == null) handle = RRMobile.record(options, web, ::emitted)
                 return "in this page only (way=record)"
             }
             Way.Attach -> {
@@ -90,6 +105,9 @@ internal class WebRecorder(private val way: Way, collector: String?) : PlatformR
     }
 
     private companion object {
+        /** rrweb's type of the event that holds the page's address. */
+        const val META = 4
+
         /** A collector service on the development machine, by its port. */
         val LOCAL_COLLECTOR = Regex("http://(localhost|127\\.0\\.0\\.1)(:[0-9]{1,5})?/?")
 
@@ -97,3 +115,9 @@ internal class WebRecorder(private val way: Way, collector: String?) : PlatformR
         const val PUBLIC_API_KEY = "public_key_kmp_web"
     }
 }
+
+/** The address of a meta event without its query string. Any other event, or an address that is none, stays as it is. */
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun cutQuery(raw: JsAny): Unit = js(
+    "{ try { if (raw.data && typeof raw.data.href === 'string') { const url = new URL(raw.data.href); url.search = ''; raw.data.href = url.toString(); } } catch (error) {} }",
+)

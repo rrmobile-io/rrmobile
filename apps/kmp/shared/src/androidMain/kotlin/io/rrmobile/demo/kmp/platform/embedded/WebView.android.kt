@@ -12,7 +12,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import java.io.ByteArrayInputStream
 
 @Composable
-actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebViewState?) {
+actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebViewState?, loadFirstPage: Boolean) {
     // A new WebView when the content changes, for example when the theme flips and the bundled
     // page is wanted in the other colors.
     key(content) {
@@ -25,7 +25,7 @@ actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebVi
                             // The site's own script adds part of the page, and links open in
                             // this WebView, not in the browser, because it has a client.
                             settings.javaScriptEnabled = true
-                            loadUrl(content.url)
+                            if (loadFirstPage) loadUrl(content.url)
                         }
                         is WebContent.Pages -> {
                             settings.javaScriptEnabled = content.javaScript

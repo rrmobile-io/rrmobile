@@ -63,6 +63,10 @@ kotlin {
             // The SDK: the recorder's calls, the root composable and the markers. `api`, so that
             // each target's entry point can call the SDK's record().
             api("io.rrmobile.kmp:compose")
+            // The SDK's two optional artifacts: screen names from Navigation Compose, and the
+            // address of a picture that Coil loads.
+            implementation("io.rrmobile.kmp:navigation")
+            implementation("io.rrmobile.kmp:coil")
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)

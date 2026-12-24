@@ -41,7 +41,7 @@ import io.rrmobile.demo.kmp.shop.LocalShopState
 import io.rrmobile.demo.kmp.shop.data.Product
 import io.rrmobile.demo.kmp.shop.data.formatPrice
 import io.rrmobile.demo.kmp.shop.sharedPhotoModifier
-import io.rrmobile.demo.kmp.sdk.rrImageUrl
+import io.rrmobile.demo.kmp.sdk.rrCoilImageUrl
 
 /** A text wordmark with an accent dot. The shop has no real name yet (decision 19). */
 @Composable
@@ -64,8 +64,9 @@ fun ShopWordmark(modifier: Modifier = Modifier) {
  * A network image (GFX-03) loaded with Coil. The product renders have transparent backgrounds,
  * so they sit on a soft backdrop that also shows while the image loads or when it fails.
  *
- * The recorder never reads pixels, so every network image in the app tells it the address the
- * picture came from, with rrImageUrl. A replay then loads the picture from that address.
+ * The recorder never reads pixels, so it records the address the picture came from, and a
+ * replay loads the picture from there. The SDK's Coil module reads that address from Coil by
+ * itself; on Android, where it does not, the marker gives it (sdk/Markers.kt).
  */
 @Composable
 fun ShopImage(
@@ -87,7 +88,7 @@ fun ShopImage(
             modifier = imageModifier
                 .fillMaxSize()
                 .padding(imagePadding)
-                .rrImageUrl(url),
+                .rrCoilImageUrl(url),
         )
     }
 }

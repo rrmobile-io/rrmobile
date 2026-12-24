@@ -123,12 +123,12 @@ A prototype with rrweb 2.4.0 and the converter in a page tried four ways to add 
 
 ### Changing events in Kotlin
 
-These rules are drafted and not built yet. The owner chose a processor for the web alone on 2026-12-23.
+The owner chose a processor for the web alone on 2026-12-23, and it is built.
 
 66. `WebOptions` gains `eventProcessor`, a function that takes an `RRWebEvent` and returns one. It is the one option of `WebOptions` that is a function (rule 34).
 67. It is called for every event of the recording, rrweb's own and the canvas's, after rrweb made the event and after the SDK's plugin turned a guest's plugin event into the event it carries (rule 4), and before `emit` receives the event and before rrweb's browser client sends it. It holds for `RRMobile.record`, `recordAsFlow` and `RRMobileUploader.start`.
-68. The SDK hands it to rrweb as the `eventProcessor` of a record plugin of its own, given last, so that it sees each event as it will be recorded. rrweb's rule holds: it returns an event for each event it is given, and cannot drop one.
-69. It returns the event it was given, changed in place through `raw`, or another: `RRWebEvent` gains a public way to make one from a JavaScript object and from JSON text. What it returns is recorded as it is. The SDK does not check it.
+68. The SDK hands it to rrweb as the `eventProcessor` of a record plugin of its own, named `rrmobile/kotlin-event-processor@1` and given last, so that it sees each event as it will be recorded. rrweb's rule holds: it returns an event for each event it is given, and cannot drop one.
+69. It returns the event it was given, changed in place through `raw`, or another: `RRWebEvent` has a public constructor that takes a JavaScript object, and `RRWebEvent.fromJson` makes one from the JSON text of an object. What it returns is recorded as it is. The SDK does not check it.
 70. When it throws, the error is reported to `errorHandler` and the event is recorded unchanged, as the rule for a failed event processor says ([Record plugins](/api/plugins)). An app that uses it to take data out of events makes sure it cannot throw.
 71. `attach` takes no `WebOptions`, so a recording that the page started has no such processor: the page gives rrweb an `eventProcessor` in JavaScript.
 72. A Kotlin plugin's `eventProcessor`, of the common `RecordPlugin`, is still not called on the web (rule 36): it takes an event of the wireframe format, which the web does not make.

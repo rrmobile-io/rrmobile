@@ -2,14 +2,12 @@ package io.rrmobile.demo.kmp.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.rrmobile.demo.kmp.catalog.CatalogScreen
 import io.rrmobile.demo.kmp.catalog.animation.AnimationSectionScreen
@@ -38,7 +36,7 @@ import io.rrmobile.demo.kmp.catalog.theme.ThemeSectionScreen
 import io.rrmobile.demo.kmp.catalog.unstructured.UnstructuredSectionScreen
 import io.rrmobile.demo.kmp.catalog.unstructured.WebsiteScreen
 import io.rrmobile.demo.kmp.home.HomeScreen
-import io.rrmobile.demo.kmp.sdk.Recording
+import io.rrmobile.demo.kmp.sdk.ScreenNames
 import io.rrmobile.demo.kmp.settings.SettingsSheet
 import io.rrmobile.demo.kmp.shop.ShopFlow
 
@@ -239,11 +237,8 @@ fun AppNavHost(openShop: Boolean = false, openRoute: String? = null) {
 
     // After the NavHost, so the first destination is known in the first composition and the
     // recording starts with its name, not with the activity's.
-    val entry by navController.currentBackStackEntryAsState()
-    val route = (entry ?: navController.currentBackStackEntry)?.destination?.route
-    SideEffect {
-        if (route != null && route != Routes.Shop) Recording.screen(route)
-    }
+    // The shop names its own screens (ShopFlow), so its destination keeps the name it has.
+    ScreenNames(navController) { route -> route != Routes.Shop }
 
     if (showSettings) {
         SettingsSheet(

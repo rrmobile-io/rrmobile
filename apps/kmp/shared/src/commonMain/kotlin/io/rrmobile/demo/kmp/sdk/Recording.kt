@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.rrmobile.kmp.Annotation
 import io.rrmobile.kmp.RRMobile
+import io.rrmobile.kmp.coil.RRMobileCoil
 
 enum class RecordingStatus(val label: String) {
     Recording("Recording"),
@@ -79,6 +80,12 @@ object Recording {
         private set
 
     private var screenName: String? = null
+
+    init {
+        // The SDK's Coil module reads the address of each picture Coil loads, where the SDK reads
+        // the screen itself: on iOS, the desktop and the web. Nothing of the SDK starts by itself.
+        RRMobileCoil.install()
+    }
     private var customEvents = 0
     private var markers = 0
 
@@ -111,12 +118,11 @@ object Recording {
     }
 
     /**
-     * Names the screen the user is on. The app shows many screens in one window, so without this
-     * every one of them would carry the same name.
+     * The SDK's helpers of ScreenNames.kt name the screens. The app keeps the last name too: a
+     * recording that starts anew is told it, and the demo event carries it.
      */
-    fun screen(name: String) {
+    fun noteScreen(name: String) {
         screenName = name
-        RRMobile.setScreenName(name)
     }
 
     /** A custom event from somewhere in the app, such as the shop. */

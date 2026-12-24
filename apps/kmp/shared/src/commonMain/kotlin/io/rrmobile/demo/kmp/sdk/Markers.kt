@@ -1,6 +1,8 @@
 package io.rrmobile.demo.kmp.sdk
 
 import androidx.compose.ui.Modifier
+import io.rrmobile.demo.kmp.platform.Target
+import io.rrmobile.demo.kmp.platform.currentTarget
 import io.rrmobile.kmp.compose.rrBlock as sdkBlock
 import io.rrmobile.kmp.compose.rrImageUrl as sdkImageUrl
 import io.rrmobile.kmp.compose.rrMask as sdkMask
@@ -25,3 +27,11 @@ fun Modifier.rrBlock(): Modifier = sdkBlock()
  * SDK's own reader does not read it yet on the other targets.
  */
 fun Modifier.rrImageUrl(url: String): Modifier = sdkImageUrl(url)
+
+/**
+ * For a picture that Coil loads. The SDK's Coil module reads its address by itself where the SDK
+ * reads the screen, on iOS, the desktop and the web, so the picture needs no marker there. On
+ * Android the Android SDK reads the screen and has no such module yet: there the marker gives
+ * the address. The shop's pictures use this; the catalog's use the marker on every target.
+ */
+fun Modifier.rrCoilImageUrl(url: String): Modifier = if (currentTarget == Target.Android) sdkImageUrl(url) else this

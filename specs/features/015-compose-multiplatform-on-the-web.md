@@ -74,15 +74,15 @@ RRMobile.record(options, WebOptions(blockClass = "private", maskTextSelector = "
 
 `WebOptions` has rrweb's options that are plain values: the classes and selectors for blocking, ignoring and masking, and the options for how the page is captured. An option that is a function, and rrweb's own plugins, are given in JavaScript, with the third way above.
 
-## Planned, not built yet
+## Changing events in Kotlin
 
-A function in `WebOptions` that changes each event in Kotlin before it is delivered or sent, rrweb's own events and the Compose screen's alike. It gets rrweb's event and gives one back:
+`WebOptions.eventProcessor` is a function that changes each event in Kotlin before it is delivered or sent, rrweb's own events and the Compose screen's alike. It gets rrweb's event and gives one back:
 
 ```kotlin
 RRMobile.record(options, WebOptions(eventProcessor = { event -> scrub(event) })) { event, _ -> send(event.toJson()) }
 ```
 
-It cannot drop an event, as in rrweb. A page that starts rrweb in JavaScript gives rrweb its function there.
+It cannot drop an event, as in rrweb. If it throws, the error goes to `errorHandler` and the event is recorded as it was, so a function that takes data out of events must not fail. A page that starts rrweb in JavaScript gives rrweb its function there.
 
 ## What a replay shows
 

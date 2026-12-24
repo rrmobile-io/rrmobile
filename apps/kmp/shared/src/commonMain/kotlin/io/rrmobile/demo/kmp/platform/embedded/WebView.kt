@@ -38,7 +38,19 @@ class WebViewState {
         internal set
 
     internal var onGoBack: (() -> Unit)? = null
+
+    /** Set by the target's web view once it is made. An address asked for before that is opened then. */
     internal var onLoad: ((String) -> Unit)? = null
+        set(value) {
+            field = value
+            val waiting = asked
+            if (value != null && waiting != null) {
+                asked = null
+                value(waiting)
+            }
+        }
+
+    private var asked: String? = null
 
     fun goBack() {
         onGoBack?.invoke()
@@ -46,7 +58,8 @@ class WebViewState {
 
     /** Leaves the page the web view is on and opens [url]. */
     fun load(url: String) {
-        onLoad?.invoke(url)
+        val open = onLoad
+        if (open == null) asked = url else open(url)
     }
 }
 
@@ -63,11 +76,18 @@ val webViewName: String = when (currentTarget) {
 
 /**
  * The target's own web view: a WebView on Android, a WKWebView on iOS, an `<iframe>` in a
- * browser. A plain web view: when the SDK exists, the one it records takes this one's place.
- * [content] is read when the web view is made, and a new one is made when it changes.
+ * browser. A plain web view: the SDK's `RRWebView` around it records its pages (sdk/WebViews.kt).
+ * [content] is read when the web view is made, and a new one is made when it changes. With
+ * [loadFirstPage] false a website is not opened until [WebViewState.load] asks for it, so that
+ * the SDK can be handed the web view before its first page loads.
  */
 @Composable
-expect fun PlatformWebView(content: WebContent, modifier: Modifier = Modifier, state: WebViewState? = null)
+expect fun PlatformWebView(
+    content: WebContent,
+    modifier: Modifier = Modifier,
+    state: WebViewState? = null,
+    loadFirstPage: Boolean = true,
+)
 
 /**
  * The bundled pages of PLC-03 and of the shop's size guide, which are Compose resources in

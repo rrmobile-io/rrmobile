@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.toSize
 import io.rrmobile.kmp.InputKind
+import io.rrmobile.kmp.compose.ImageAddressSources
 import io.rrmobile.kmp.compose.ImageUrlElement
 import io.rrmobile.kmp.compose.MarkerElement
 import io.rrmobile.kmp.internal.Inherited
@@ -248,7 +249,16 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         // a child, and the input records its value instead: inside an input only a node with no
         // children is recorded with its drawing ("Images and placeholders", rule 6).
         val boxes = boxes(info, modifiers, nodes, shapes = plain, code = plain && (leaf || !context.insideInput), progress = progress)
-        val picture = picture
+        var picture = picture
+        // The marker wins over an address that a module found in an image library's own modifier
+        // (feature spec 013, rules 61 and 62). Nothing inside a blocked node comes this far.
+        if (address == null && plain) {
+            val sourced = sourcedAddress(modifiers)
+            if (sourced != null) {
+                address = sourced.address
+                if (picture == null && sourced.scale != null) picture = Picture(null, sourced.scale, null)
+            }
+        }
         val leftOut = leftOut
         // A node that paints a picture, carries the image URL marker or has the Image role is an image ("Images and placeholders", rule 1).
         val isImage = plain && (picture != null || address != null || semantics?.getOrNull(SemanticsProperties.Role) == Role.Image)
@@ -685,6 +695,40 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         box.style["borderColor"] = color
         (values["shape"] as? Shape)?.let { radius(box, it, size, info) }
         return true
+    }
+
+    private class Sourced(val address: String, val scale: ContentScale?)
+
+    /**
+     * The address that a module of the SDK's finds in what one of the node's modifiers says about
+     * itself, such as the request of an image library's own modifier (feature spec 013, rules 59,
+     * 60 and 64). Only a modifier whose name a source asked for is read, so a node costs nothing
+     * where no module was installed.
+     */
+    private fun sourcedAddress(modifiers: List<androidx.compose.ui.layout.ModifierInfo>): Sourced? {
+        val sources = ImageAddressSources.all
+        if (sources.isEmpty()) return null
+        for (entry in modifiers) {
+            val described = entry.modifier as? InspectableValue ?: continue
+            val name = try {
+                described.nameFallback
+            } catch (_: Throwable) {
+                null
+            } ?: continue
+            var values: Map<String, Any?>? = null
+            for (source in sources) {
+                if (name !in source.modifierNames) continue
+                val read = values ?: valuesOf(described).also { values = it }
+                val found = try {
+                    source.addressOf(name, read)
+                } catch (_: Throwable) {
+                    // A library's release that says something else gives no address (rule 65).
+                    null
+                }
+                if (found != null && Privacy.isNetworkAddress(found)) return Sourced(found, read["contentScale"] as? ContentScale)
+            }
+        }
+        return null
     }
 
     private fun valuesOf(described: InspectableValue): Map<String, Any?> {

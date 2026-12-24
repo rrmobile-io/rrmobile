@@ -9,7 +9,7 @@ import kotlinx.browser.document
 import org.w3c.dom.HTMLIFrameElement
 
 @Composable
-actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebViewState?) {
+actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebViewState?, loadFirstPage: Boolean) {
     // A new frame when the content changes, for example when the theme flips.
     key(content) {
         HtmlElementView(
@@ -18,7 +18,7 @@ actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebVi
                     style.border = "none"
                     when (content) {
                         is WebContent.Site -> {
-                            src = content.url
+                            if (loadFirstPage) src = content.url
                             // Setting the address again loads the site again. What the site's
                             // history holds is hidden from the page around a frame, so there is
                             // no going back to offer.

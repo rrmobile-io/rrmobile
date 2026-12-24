@@ -86,6 +86,9 @@ internal object ComposeInternals {
     /** Whether the node holds a view of the platform's own, such as a Swing component on the desktop. */
     fun holdsNativeView(info: LayoutInfo): Boolean = (info as LayoutNode).interopViewFactoryHolder != null
 
+    /** The node that [coordinates] are of: where a composable of the SDK's stands in the tree. */
+    fun layoutInfo(coordinates: LayoutCoordinates): LayoutInfo? = (coordinates as? NodeCoordinator)?.layoutNode
+
     /** The values a `graphicsLayer { }` block sets, or `null` when the node is no such layer. */
     fun layerBlock(node: Modifier.Node, size: Size, density: Density): GraphicsLayerScope? {
         if (node !is BlockGraphicsLayerModifier) return null

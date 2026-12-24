@@ -53,12 +53,14 @@ public object Native {
      * SDK reports the wrong thread itself.
      */
     @OptIn(RRMobileGuestApi::class)
-    public fun <T> starting(options: RecordOptions, start: () -> T): T =
-        if (Looper.myLooper() == Looper.getMainLooper()) {
+    public fun <T> starting(options: RecordOptions, start: () -> T): T {
+        Reports.started(options.errorHandler)
+        return if (Looper.myLooper() == Looper.getMainLooper()) {
             GuestHost.starting(PLATFORM, options.appVersion, options.appBuild, start)
         } else {
             start()
         }
+    }
 
     /**
      * The options for the Android SDK. `appVersion` and `appBuild` are not among them: they are

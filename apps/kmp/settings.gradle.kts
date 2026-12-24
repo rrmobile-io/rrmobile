@@ -34,6 +34,8 @@ includeBuild("../../sdks/kmp") {
         substitute(module("io.rrmobile.kmp:recorder")).using(project(":recorder"))
         substitute(module("io.rrmobile.kmp:compose")).using(project(":compose"))
         substitute(module("io.rrmobile.kmp:uploader")).using(project(":uploader"))
+        substitute(module("io.rrmobile.kmp:navigation")).using(project(":navigation"))
+        substitute(module("io.rrmobile.kmp:coil")).using(project(":coil"))
     }
 }
 

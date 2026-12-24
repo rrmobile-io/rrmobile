@@ -35,6 +35,12 @@ internal fun jsMessage(error: JsAny?): String = js("String(error && error.messag
 
 internal fun jsIsFunction(value: JsAny?): Boolean = js("typeof value === 'function'")
 
+internal fun jsIsObject(value: JsAny?): Boolean = js("typeof value === 'object' && value !== null && !Array.isArray(value)")
+
+/** A plugin's `eventProcessor` of rrweb's: it takes an event and answers one. */
+internal fun jsSetProcessor(target: JsAny, key: String, process: (JsAny) -> JsAny): Unit =
+    js("{ target[key] = (event) => process(event); }")
+
 internal fun jsCall(callee: JsAny): Unit = js("{ callee(); }")
 
 internal fun jsSetAction(target: JsAny, key: String, action: () -> Unit): Unit = js("{ target[key] = () => { action(); }; }")

@@ -24,9 +24,13 @@ import io.rrmobile.demo.kmp.platform.embedded.WebContent
 import io.rrmobile.demo.kmp.platform.embedded.WebViewNotice
 import io.rrmobile.demo.kmp.platform.embedded.WebViewState
 import io.rrmobile.demo.kmp.platform.embedded.webViewOnTarget
+import io.rrmobile.demo.kmp.sdk.RecordedWebView
 import io.rrmobile.demo.kmp.sdk.Recording
 
 private val Website = WebContent.Site(Recording.WEBSITE)
+
+/** The origin whose pages are recorded. A page of any other, such as iana.org, is the web placeholder. */
+private val WebsiteOrigins = setOf(Recording.WEBSITE)
 
 /**
  * PLC-10: a real website, https://example.com, loaded from the network, which the SDK records
@@ -50,15 +54,22 @@ internal fun RealWebsite(onOpen: () -> Unit) {
             return@Element
         }
         val webView = remember { WebViewState() }
-        PlatformWebView(
-            content = Website,
-            state = webView,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(340.dp)
-                .outlined()
-                .testTag("PLC-10-web-view"),
-        )
+        // The SDK finds the web view inside the wrapper and is told before the first page loads.
+        RecordedWebView(
+            origins = WebsiteOrigins,
+            modifier = Modifier.fillMaxWidth().height(340.dp),
+            onReady = { webView.load(Recording.WEBSITE) },
+        ) {
+            PlatformWebView(
+                content = Website,
+                state = webView,
+                loadFirstPage = false,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .outlined()
+                    .testTag("PLC-10-web-view"),
+            )
+        }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -83,14 +94,18 @@ fun WebsiteScreen(onBack: () -> Unit, onOpenSettings: () -> Unit) {
     BackHandler(enabled = webView.canGoBack) { webView.goBack() }
     DemoScreen(title = "example.com", onBack = onBack, onOpenSettings = onOpenSettings) { padding ->
         if (webViewOnTarget) {
-            PlatformWebView(
-                content = Website,
-                state = webView,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .testTag("PLC-10-page"),
-            )
+            RecordedWebView(
+                origins = WebsiteOrigins,
+                modifier = Modifier.fillMaxSize().padding(padding),
+                onReady = { webView.load(Recording.WEBSITE) },
+            ) {
+                PlatformWebView(
+                    content = Website,
+                    state = webView,
+                    loadFirstPage = false,
+                    modifier = Modifier.fillMaxSize().testTag("PLC-10-page"),
+                )
+            }
         } else {
             // The row's button is not shown on this target, but a link can still open the screen.
             Box(modifier = Modifier.padding(padding).padding(16.dp)) {
