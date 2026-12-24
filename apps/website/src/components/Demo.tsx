@@ -8,8 +8,8 @@
 // An app with a web build, as Flutter and Kotlin Multiplatform have, also runs with no phone:
 // in a frame of the page, in the visitor's own browser, with the token in the frame's address.
 
-import { ArrowRight, CirclePlay, ExternalLink, LoaderCircle, RotateCcw, ShieldCheck, Smartphone, X } from 'lucide-react'
-import { Link } from '@tanstack/react-router'
+import { ArrowRight, CirclePlay, ExternalLink, LoaderCircle, RotateCcw, ShieldCheck, Smartphone, Square, X } from 'lucide-react'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -46,7 +46,7 @@ type State =
   | { kind: 'starting'; token: string; url: string | null; blocked: boolean; queueHint: boolean; queuePosition: number | null }
   | { kind: 'live'; token: string; endsAt: number }
   | { kind: 'ended'; token: string }
-  | { kind: 'unavailable'; reason: 'off' | 'no-phone' }
+  | { kind: 'unavailable'; reason: 'off' | 'no-phone' | 'busy' }
 
 function useSampleReplay(url: string | null): ReplayEvent[] | null {
   const [events, setEvents] = useState<ReplayEvent[] | null>(null)
@@ -103,6 +103,7 @@ const order = (slug: PlatformSlug) => platforms.findIndex((platform) => platform
  * The demo section, on `initial`'s demo. With `switchable`, tabs above it switch between the
  * platforms, and the panels slide sideways in the tabs' order: the old one leaves on one side as
  * the new one comes in from the other. The tabs do not switch while a demo is starting or recording.
+ * A switch, of the platform or of its app, writes the demo it opened into the page's fragment.
  */
 export function Demo({
   switchable = false,
@@ -118,10 +119,23 @@ export function Demo({
   const [shown, setShown] = useState<Slide>({ slug: initial, motion: null })
   const [leaving, setLeaving] = useState<Slide | null>(null)
   const [busy, setBusy] = useState(false)
-  // The app an address or a fragment named, and the platform it is of.
-  const [named, setNamed] = useState<{ slug: PlatformSlug; app?: string }>({ slug: initial, app })
+  // The platform that is open and the app chosen in it, when an address, a fragment or the visitor
+  // chose one. `turn` counts the fragments that named another demo: each starts the panel afresh.
+  const [named, setNamed] = useState<{ slug: PlatformSlug; app?: string; turn: number }>({ slug: initial, app, turn: 0 })
   const isBusy = useRef(false)
   isBusy.current = busy
+  const navigate = useNavigate()
+
+  // On the landing page the fragment follows the visitor's switches, so the address always opens
+  // what is on the screen: `#flutter` after Flutter's tab, `#flutter/web` after its web build. It
+  // takes the place of the address in the history, and the page stays where it is scrolled.
+  const write = useCallback(
+    (slug: PlatformSlug, chosen?: string) => {
+      if (!switchable) return
+      void navigate({ to: '.', hash: chosen ? `${slug}/${chosen}` : slug, replace: true, resetScroll: false, hashScrollIntoView: false })
+    },
+    [switchable, navigate],
+  )
 
   // On the landing page a fragment names a demo, as an address does on a platform's page:
   // `/#flutter/web` opens Flutter's tab with its web build chosen, at the demo. It is read after
@@ -132,7 +146,7 @@ export function Demo({
     const open = () => {
       const target = demoInFragment(window.location.hash)
       if (!target || isBusy.current) return
-      setNamed(target)
+      setNamed((before) => (before.slug === target.slug && before.app === target.app ? before : { ...target, turn: before.turn + 1 }))
       setLeaving(null)
       setShown((before) => (before.slug === target.slug ? before : { slug: target.slug, motion: null }))
       root.current?.scrollIntoView()
@@ -173,8 +187,19 @@ export function Demo({
       const forward = order(slug) > order(shown.slug)
       setLeaving({ slug: shown.slug, motion: forward ? 'exit-next' : 'exit-previous' })
       setShown({ slug, motion: forward ? 'enter-next' : 'enter-previous' })
+      // The platform opens with its first app, whatever was chosen in it before.
+      setNamed((before) => ({ slug, turn: before.turn }))
+      write(slug)
     },
-    [shown.slug, busy],
+    [shown.slug, busy, write],
+  )
+
+  const chooseApp = useCallback(
+    (slug: PlatformSlug, chosen: string) => {
+      setNamed((before) => ({ slug, app: chosen, turn: before.turn }))
+      write(slug, chosen)
+    },
+    [write],
   )
 
   // Keyed by platform, so the panel that leaves is the same one that was shown, with its state.
@@ -200,7 +225,14 @@ export function Demo({
               }}
               className={`${gone ? 'pointer-events-none absolute inset-x-0 top-0' : 'relative'} ${slide.motion ? `demo-slide-${slide.motion}` : ''}`}
             >
-              <PlatformDemo slug={slide.slug} first={slide.slug === named.slug ? named.app : undefined} onBusy={setBusy} onTryAndroid={() => choose('android')} />
+              <PlatformDemo
+                slug={slide.slug}
+                first={slide.slug === named.slug ? named.app : undefined}
+                turn={named.turn}
+                onBusy={setBusy}
+                onApp={chooseApp}
+                onTryAndroid={() => choose('android')}
+              />
             </div>
           )
         })}
@@ -292,21 +324,28 @@ function PlatformTabs({ current, busy, onChoose }: { current: PlatformSlug; busy
 function PlatformDemo({
   slug,
   first,
+  turn,
   onBusy,
+  onApp,
   onTryAndroid,
 }: {
   slug: PlatformSlug
   /** The app to open with, by its slug, when the page's address named one. */
   first?: string
+  /** Changes when a fragment names another of the platform's apps. */
+  turn: number
   onBusy: (busy: boolean) => void
+  /** The visitor switched to another of the platform's apps, named by its slug. */
+  onApp: (slug: PlatformSlug, app: string) => void
   onTryAndroid: () => void
 }) {
   const platform = platforms[order(slug)]
   const apps = phoneApps(slug)
   if (!platform) return null
   if (!hasPhoneDemo(slug)) return <PlannedDemo platform={platform} screen={apps[0]?.screen} inset={apps[0]?.inset} onTryAndroid={onTryAndroid} />
-  // Keyed by the named app, so a fragment that names another one opens it.
-  if (apps.length > 1) return <PhoneSwitch key={first ?? ''} platform={platform} apps={apps} first={first} onBusy={onBusy} />
+  // Keyed by the turn, so a fragment that names another app opens it. The visitor's own switch
+  // leaves the turn as it is: the switch stays, with the focus on its tab.
+  if (apps.length > 1) return <PhoneSwitch key={turn} platform={platform} apps={apps} first={first} onBusy={onBusy} onApp={(app) => onApp(slug, app)} />
   return apps[0] ? <PhoneDemo platform={platform} app={apps[0]} onBusy={onBusy} /> : null
 }
 
@@ -414,12 +453,15 @@ function PhoneSwitch({
   apps,
   first: named,
   onBusy,
+  onApp,
 }: {
   platform: Platform
   apps: PhoneApp[]
   /** The app to open with, by its slug, when the page's address named one: it opens even with no demo yet. */
   first?: string
   onBusy: (busy: boolean) => void
+  /** The visitor switched to another app, named by its slug. */
+  onApp: (app: string) => void
 }) {
   const flavors = [...new Set(apps.map((each) => each.flavor ?? 'bare'))]
   const [choice, setChoice] = useState(() => {
@@ -428,8 +470,13 @@ function PhoneSwitch({
   })
   const [busy, setBusy] = useState(false)
   const flavorOf = (each: PhoneApp) => each.flavor ?? 'bare'
+  // The app of a choice: a flavor with no app for the phone gives its first.
+  const appOf = (of: { flavor: AppFlavor; os: PhoneOs }) => {
+    const sameFlavor = apps.filter((each) => flavorOf(each) === of.flavor)
+    return sameFlavor.find((each) => each.os === of.os) ?? sameFlavor[0] ?? apps[0]
+  }
   const ofFlavor = apps.filter((each) => flavorOf(each) === choice.flavor)
-  const app = ofFlavor.find((each) => each.os === choice.os) ?? ofFlavor[0] ?? apps[0]
+  const app = appOf(choice)
 
   const report = useCallback(
     (value: boolean) => {
@@ -446,6 +493,8 @@ function PhoneSwitch({
   const choose = (next: { flavor: AppFlavor; os: PhoneOs }) => {
     if (busy) return
     setChoice(next)
+    const chosen = appOf(next)
+    if (chosen && chosen !== app) onApp(appSlug(chosen))
   }
 
   return (
@@ -734,6 +783,12 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
         if (before.kind === 'starting' && before.token === token) return { kind: 'unavailable', reason: 'no-phone' }
         return before
       })
+    },
+    // Refused before anything was shown: the demo stops and says why. A stream that is refused
+    // when the browser opens it again, in the middle of a demo, leaves the demo to end by itself.
+    onRefused: () => {
+      if (state.kind === 'starting') closePhone()
+      setState((before) => (before.kind === 'starting' && before.token === token ? { kind: 'unavailable', reason: 'busy' } : before))
     },
   }
 
@@ -1059,10 +1114,14 @@ function Story({
         <>
           <p className="eyebrow">Not right now</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            {web ? 'The demo did not start.' : 'The demo phone did not start.'}
+            {state.reason === 'busy' ? 'Too many demos are open.' : web ? 'The demo did not start.' : 'The demo phone did not start.'}
           </h2>
           <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
-            {web ? 'No recording arrived from the app. Try again in a moment.' : 'Appetize may be busy. Try again later; meanwhile, here is a replay recorded with the same app.'}
+            {state.reason === 'busy'
+              ? 'Only a few demos can run at once from one network, and a demo counts for a few minutes after it ends. Wait two minutes, then try again.'
+              : web
+                ? 'No recording arrived from the app. Try again in a moment.'
+                : 'Appetize may be busy. Try again later; meanwhile, here is a replay recorded with the same app.'}
           </p>
           <div className="mt-8">
             <button type="button" className="button-secondary" onClick={onStart}>
