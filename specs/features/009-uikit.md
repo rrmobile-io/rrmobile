@@ -7,12 +7,12 @@ platforms: [ios]
 
 # UIKit
 
-A replay shows the screens an iOS app builds with UIKit, in code or in storyboards. A screen that mixes UIKit and SwiftUI replays as one screen. The app adds nothing for it: the same recorder records both. Its rules are in its spec, `specs/feature-specs/009-uikit.md`.
+A replay shows the screens an iOS app builds with UIKit, in code, in storyboards or in XIBs. A screen that mixes UIKit and SwiftUI replays as one screen. The app adds nothing for it: the same recorder records both.
 
 ## How it works
 
 1. **The recorder walks every window's views.** Each view becomes a wireframe with its place and size, and the views inside it become its children. A view from a storyboard or a XIB is recorded like one made in code.
-2. **A view is recorded by what it is.** A `UILabel` is a text with its letters, lines and style. A `UITextView` that shows text scrolls in the replay, with its text inside its insets, flowing around its exclusion paths, and with the views you put in it. A `UITextField` is an input. A `UISwitch`, a `UISlider` and a `UIProgressView` are controls. A `UIImageView` is an image. A `UIScrollView`, a table and a collection view scroll in the replay. Any other view is a box with its background, corners, border, shadow and opacity.
+2. **A view is recorded by what it is.** A `UILabel` is a text with its letters, lines and style. A `UITextView` that shows text scrolls in the replay, with its text inside its insets, flowing around its exclusion paths, and with the views you put in it. A `UITextField`, and a `UITextView` the user can edit, is an input. A `UISwitch`, a `UISlider` and a `UIProgressView` are controls. A `UIImageView` is an image. A `UIScrollView`, a table and a collection view scroll in the replay. Any other view is a box with its background, corners, border, shadow and opacity.
 3. **The layers you add are read too.** A `CAShapeLayer` is recorded as its path, a `CAGradientLayer` as a gradient, a `CATextLayer` as a text, and a layer that shows a picture as an image.
 4. **What a view draws in `draw(_:)` is a placeholder** labelled `drawing`, behind the view's subviews. The recorder never calls your drawing code and never reads the pixels it drew.
 5. **SwiftUI inside UIKit, and UIKit inside SwiftUI, are recorded in their place.** A `UIHostingController` in a UIKit screen and a `UIViewRepresentable` in a SwiftUI view are part of the same tree.
@@ -21,9 +21,9 @@ No pixels are read at any step, with one exception: a small picture in one color
 
 ## Set it up
 
-Nothing: start the recorder as in any iOS app ([iOS](/platforms/ios)).
+Nothing: start the recorder as in any iOS app ([Record on iOS](/guide/ios/record)).
 
-To mark a view for [privacy](/api/privacy), call a method on it in Swift:
+To mark a view for [privacy](/guide/ios/record#privacy), call a method on it in Swift:
 
 ```swift
 accountMap.rrBlock()
@@ -45,7 +45,7 @@ photoView.rrImageUrl(product.imageUrl)
 ## What a replay shows
 
 - Layouts, texts with their styles and line breaks, buttons, cells, bars, tables and collection views, in the app's colors and shapes.
-- Inputs with their kind and their value, masked by default. A password input is always masked.
+- Inputs with their kind and their value, masked by default. A password input is masked whatever the options say, unless the input itself has the unmask marker.
 - Switches, sliders, steppers, segmented controls, progress bars and spinners as controls.
 - An icon of an icon font, a label with only the font's own letters, as a drawing of its shape in its color: the replay does not have the font.
 - Shapes, gradients and texts you draw with layers, and a gradient or a color cut to the letters of a label or a text layer that masks it.
@@ -57,7 +57,8 @@ photoView.rrImageUrl(product.imageUrl)
 
 - The four controls work as everywhere: block, ignore, mask and unmask, by marker or by selector.
 - A marker on a UIKit view holds for the SwiftUI views inside it, and a marker on a SwiftUI view for the UIKit views inside it.
-- What a view draws in `draw(_:)` is never recorded, so a signature pad that draws in code shows as a placeholder. Block it all the same if its subviews show something private.
+- A shape layer is recorded as its path. Block a view that shows something private with one, such as a signature pad.
+- What a view draws in `draw(_:)` is never recorded, so a signature pad that draws that way shows as a placeholder. Block it all the same if its subviews show something private.
 
 ## Limits
 
