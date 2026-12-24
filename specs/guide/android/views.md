@@ -56,7 +56,7 @@ public class App extends Application {
 
 - Layouts, cards, bars and lists, in the app's colors and shapes. Backgrounds are read from their drawing code: a shape drawable becomes a color, a border, a corner radius or a gradient.
 - A `TextView` with its letters, lines, spans and style. A `ScrollView` and a `NestedScrollView` scroll as on the device, and a `RecyclerView` shows the items it has made.
-- An `EditText` as an input with its kind and value, masked by default. A password input is always masked.
+- An `EditText` as an input with its kind and value, masked by default. A password input is masked whatever the options say, unless the input itself has the unmask marker.
 - Check boxes, radio buttons, switches, chips, sliders, rating bars and progress indicators as controls, in their state.
 - Icons that are vector drawables in one color, up to 36 points, in their colors ([Images](#images)).
 - What a custom view draws in `onDraw`, as its shapes, without the text it draws in code.
@@ -78,6 +78,8 @@ Four markers change what is recorded of a view and every view inside it, Compose
 | Ignore | An input, but not the changes to its value                  |
 
 Block wins over the others. Each marker can be set in three ways that mean the same.
+
+What a custom view draws is recorded as its shapes. Block a view that draws something private, such as a signature pad.
 
 ### In Kotlin
 
@@ -216,6 +218,7 @@ A `WebView` is recorded as a box labelled `web` unless the app records its pages
 - Material's `MaterialSwitch` replays as the replay's own switch, without the icon on its thumb.
 - A gradient that code puts on the letters of a text replays as one color on Android 10 and newer.
 - The dimming behind a dialog is not recorded.
+- Touches on a popup, such as a menu or a tooltip, are not recorded. What the popup shows is.
 - A font that is not one of the system's families replays in the default font.
 
 Next: [Web views on Android](/guide/android/web-views).
