@@ -1,14 +1,14 @@
 ---
 title: Android API
 sidebarTitle: API
-description: Every public call, option and type of the Android SDK 0.1.0, with its signature and default.
+description: Every public call, option and type of the Android SDK 0.2.0, with its signature and default.
 status: accepted
 order: 5
 ---
 
 # Android API
 
-The public API of the Android SDK 0.1.0. The uploader's types are in `io.rrmobile.android.upload`, and the recorder's in `io.rrmobile.android`. From 0.2.0 the [modifiers](#modifiers) and `RecordedWebView` are in the artifact `record-compose`, in the package `io.rrmobile.android.compose`. The names are those of 0.2.0, the next version, which is not released yet: in 0.1.0 `RRMobileUpload` is `RRMobileUploader`, `UploadOptions` is `UploaderOptions`, and the uploader's package is `io.rrmobile.android.uploader`. [Record on Android](/guide/android/record) shows how they are used together.
+The public API of the Android SDK 0.2.0. The recorder's types are in `io.rrmobile.android`, and the uploader's in `io.rrmobile.android.upload`. The [modifiers](#modifiers) and `RecordedWebView` are in the artifact `record-compose`, in the package `io.rrmobile.android.compose`. [Record on Android](/guide/android/record) shows how they are used together.
 
 - `RRMobileUpload` and `RRMobile` are objects. Java calls their functions as static methods.
 - No call throws into the app. What goes wrong goes to `errorHandler`: see [Errors](#errors).
@@ -134,7 +134,7 @@ Times are in milliseconds.
 
 ## Modifiers
 
-Compose modifiers that change what is recorded of a view and everything inside it. From 0.2.0 they are in the artifact `record-compose`, and are imported from `io.rrmobile.android.compose`:
+Compose modifiers that change what is recorded of a view and everything inside it. They are in the artifact `record-compose`, and are imported from `io.rrmobile.android.compose`:
 
 ```kotlin
 fun Modifier.rrBlock(): Modifier
@@ -156,7 +156,7 @@ Selectors and keywords match a view's test tag, set with Compose's `Modifier.tes
 
 ## Views
 
-Functions on `View`, from the version after 0.1.0. Java calls them as static methods of `RRViews`, such as `RRViews.rrBlock(view)`:
+Functions on `View`. Java calls them as static methods of `RRViews`, such as `RRViews.rrBlock(view)`:
 
 ```kotlin
 fun View.rrBlock(on: Boolean = true)
@@ -262,7 +262,7 @@ fun RecordedWebView(
 
 - `RRMobile.recordWebView` returns a `WebViewHandle`. Its `stop()` ends the recording of that web view's pages.
 - `RRWebView` is a `WebView` that records its own pages, and stops when it is destroyed. It is open, so an app can extend it.
-- `RecordedWebView` shows a web view in Compose and records its pages. Load the first page in `onCreated`. The recording stops when the web view leaves the composition. From 0.2.0 it is in the artifact `record-compose`, and is imported from `io.rrmobile.android.compose`.
+- `RecordedWebView` shows a web view in Compose and records its pages. Load the first page in `onCreated`. The recording stops when the web view leaves the composition. It is in the artifact `record-compose`, and is imported from `io.rrmobile.android.compose`.
 
 [Web views on Android](/guide/android/web-views) shows how to use them, and [Web views](/features/004-web-views) explains how it works.
 

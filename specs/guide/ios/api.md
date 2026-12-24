@@ -1,16 +1,16 @@
 ---
 title: iOS API
 sidebarTitle: API
-description: Every public call, option and type of the iOS SDK 0.1.0, with its signature and default.
+description: Every public call, option and type of the iOS SDK 0.2.0, with its signature and default.
 status: accepted
 order: 5
 ---
 
 # iOS API
 
-The public API of the iOS SDK 0.1.0. The uploader's types come from the module `RRMobileUpload`, and the recorder's from `RRMobileRecord`. The names are those of 0.2.0, the next version, which is not released yet: in 0.1.0 the modules are `RRMobileUploader` and `RRMobileRecorder`, and `RRMobileUpload`, `UploadOptions` and `RRMobileUploadError` are `RRMobileUploader`, `UploaderOptions` and `RRMobileUploaderError`. [Record on iOS](/guide/ios/record) shows how they are used together.
+The public API of the iOS SDK 0.2.0. The recorder's types come from the module `RRMobileRecord`, and the uploader's from `RRMobileUpload`. [Record on iOS](/guide/ios/record) shows how they are used together.
 
-- `RRMobileUpload` and `RRMobile` are enums with static members only. Each has a `version`, such as `"0.1.0"`.
+- `RRMobileUpload` and `RRMobile` are enums with static members only. Each has a `version`, the SDK's.
 - No call throws into the app. What goes wrong goes to `errorHandler`: see [Errors](#errors).
 - Below 1.0 the API can still change.
 

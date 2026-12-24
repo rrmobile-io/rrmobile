@@ -34,7 +34,7 @@ The workflow holds no npm token. npm trusts it through GitHub's OIDC token, by t
 
 npm sets trusted publishing on a package that already exists, so the first version of a package is published by hand, from the release commit, in the npm organization `rrmobile`, which owns the scope `@rrmobile`. It has no provenance, because the workflow did not build it. The workflow's run for that version's tag tests the commit, finds the version on npm and stages nothing.
 
-The project owner published `@rrmobile/converter` 0.1.0 this way on 2026-12-19, with the tag `converter-v0.1.0`. `@rrmobile/convert` is a new package to npm, so its first version, 0.2.0, is published the same way, with the tag `convert-v0.2.0`.
+The project owner published `@rrmobile/converter` 0.1.0 this way on 2026-12-19, with the tag `converter-v0.1.0`. They published `@rrmobile/convert` 0.2.0, the first version under the new name, the same way.
 
 Before the first release the workflow stages:
 

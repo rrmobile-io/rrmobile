@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
 
 /** A version in `file`: the one that follows `before`, a regular expression that matches once. */
-const at = (file, before) => ({ file, pattern: new RegExp(`(?<=${before})\\d+\\.\\d+\\.\\d+(?![\\w.-])`, 'gm') })
+const at = (file, before) => ({ file, pattern: new RegExp(`(?<=${before})\\d+\\.\\d+\\.\\d+(?![\\w-]|\\.\\w)`, 'gm') })
 
 const lockedPackage = (file, name) => at(file, `^  ${name}:\\n(?:    .*\\n)*?    version: "`)
 const yarnConverter = (file) => at(file, '^"@rrmobile/convert@[^\\n]*:\\n  version "')
@@ -30,6 +30,9 @@ const yarnConverter = (file) => at(file, '^"@rrmobile/convert@[^\\n]*:\\n  versi
 //           first, and in Flutter because the file's hash stands beside it.
 // `changelogs`  where what changed is written. A pull request adds to the section `Unreleased`, at the
 //           top, and a new version gives that section its number.
+// `docs`    where the published docs name the version, such as the line an app copies to install it.
+// `guide`   its pages for developers. They may say that something comes in the next release only while
+//           the changelog has something under `Unreleased`.
 // `shipped`  the files an app gets. A change to one usually belongs in the changelog.
 const COMPONENTS = {
   android: {
@@ -37,12 +40,26 @@ const COMPONENTS = {
     // Gradle writes it into the code.
     places: [at('sdks/android/gradle.properties', '^VERSION_NAME=')],
     changelogs: ['sdks/android/CHANGELOG.md'],
+    docs: [
+      at('specs/guide/android/install.md', '^    implementation\\("io\\.rrmobile\\.android:record:'),
+      at('specs/guide/android/install.md', '^    implementation\\("io\\.rrmobile\\.android:record-compose:'),
+      at('specs/guide/android/install.md', '^    implementation\\("io\\.rrmobile\\.android:upload:'),
+      at('specs/guide/android/api.md', '^description: .* Android SDK '),
+      at('specs/guide/android/api.md', '^The public API of the Android SDK '),
+    ],
+    guide: 'specs/guide/android',
     shipped: /^sdks\/android\/(record|record-compose|upload)\/(src\/main\/|consumer-rules\.pro$)/,
   },
   ios: {
     tag: '',
     places: [at('sdks/ios/Sources/RRMobileRecord/RRMobile.swift', '^    public static let version = "')],
     changelogs: ['sdks/ios/CHANGELOG.md'],
+    docs: [
+      at('specs/guide/ios/install.md', '\\.upToNextMinor\\(from: "'),
+      at('specs/guide/ios/api.md', '^description: .* iOS SDK '),
+      at('specs/guide/ios/api.md', '^The public API of the iOS SDK '),
+    ],
+    guide: 'specs/guide/ios',
     shipped: /^(sdks\/ios\/Sources\/|Package\.swift$)/,
   },
   convert: {
@@ -54,6 +71,7 @@ const COMPONENTS = {
       yarnConverter('apps/kmp/kotlin-js-store/wasm/yarn.lock'),
     ],
     changelogs: ['sdks/convert/CHANGELOG.md'],
+    guide: 'specs/guide/replay.md',
     shipped: /^sdks\/convert\/src\//,
   },
   'react-native': {
@@ -155,6 +173,20 @@ export function changelogsToCheck(files) {
     .map(({ changelogs }) => changelogs[0])
 }
 
+/** Words that say something is not out: true until a release, and wrong after it. */
+const NOT_OUT = /\b(not|nothing is|nothing)( been| yet)? (released|published)\b( yet)?|\bunpublished\b|\bnot on (npm|pub\.dev|maven central)\b|\bnext (version|release)\b|\bversions? after \d+\.\d+\.\d+/gi
+
+/** The lines under these paths that match, with the words that do. The changelogs are left out. */
+function linesAbout(pattern, paths) {
+  const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...paths], { cwd: root, encoding: 'utf8' })
+  return files
+    .split('\0')
+    .filter((file) => /\.(md|ts|tsx)$/.test(file) && !file.endsWith('CHANGELOG.md') && fs.existsSync(full(file)))
+    .flatMap((file) =>
+      read(file).split('\n').flatMap((text, i) => [...text.matchAll(pattern)].map((hit) => ({ file, line: i + 1, text: hit[0] }))),
+    )
+}
+
 /** What is wrong with the versions of one component, or of all of them. */
 export function versionProblems(names = Object.keys(COMPONENTS)) {
   const problems = []
@@ -166,8 +198,12 @@ export function versionProblems(names = Object.keys(COMPONENTS)) {
     }
   }
   for (const name of names) {
-    const { places, changelogs, pins = {}, byHand = {} } = COMPONENTS[name]
-    compare(places, versionOf(name), name)
+    const { places, changelogs, docs = [], guide, pins = {}, byHand = {} } = COMPONENTS[name]
+    compare([...places, ...docs], versionOf(name), name)
+    if (guide && !changelogs.some((file) => unreleased(file)?.text)) {
+      for (const { file, line, text } of linesAbout(NOT_OUT, [guide]))
+        problems.push({ file, message: `Line ${line} says that something is not released ("${text}"), and nothing of ${name} is under ${UNRELEASED}. Say what holds in ${versionOf(name)}, or add what is coming to the changelog.` })
+    }
     for (const file of changelogs) {
       const newest = released(file)
       if (newest?.title !== versionOf(name)) problems.push({ file, message: `The newest version here is ${newest?.title ?? 'missing'}, and ${name} is at ${versionOf(name)}.` })
@@ -206,7 +242,7 @@ function set(name, version) {
   const old = versionOf(name)
   if (old !== null && !isNewer(version, old)) fail(`${name} is at ${old}, and ${version} is not newer.`)
 
-  const edits = component.places.map((place) => ({ place, to: version }))
+  const edits = [...component.places, ...(component.docs ?? [])].map((place) => ({ place, to: version }))
   for (const [native, places] of Object.entries(component.pins ?? {})) {
     for (const place of places) edits.push({ place, to: versionOf(native) })
   }
@@ -236,19 +272,13 @@ function set(name, version) {
   for (const file of changed) console.log(`  ${file}`)
   const pins = Object.keys(component.pins ?? {})
   if (pins.length) console.log(`\nIt pins ${pins.map((native) => `${native} ${versionOf(native)}`).join(' and ')}, which must be released first.`)
-  // Pages say a version is out only once it is, so these are for a person to read.
-  const mentions = old && pagesNaming(old, [`sdks/${name}`, name === 'convert' ? 'specs/guide/replay.md' : `specs/guide/${name}`])
-  if (mentions) console.log(`\nPages that still name ${old}, for you to look at:\n${mentions}`)
-}
-
-/** Which pages name a version. git grep exits with 1 when none does. */
-function pagesNaming(version, paths) {
-  try {
-    const files = execFileSync('git', ['grep', '-lwF', version, '--', ...paths, ':!*CHANGELOG.md'], { cwd: root, encoding: 'utf8' })
-    return files.split('\n').filter((file) => file.endsWith('.md')).map((file) => `  ${file}`).join('\n')
-  } catch {
-    return ''
+  // What a page says about a release in words is for a person to read.
+  const about = [`sdks/${name}/*.md`, component.guide ?? `specs/platforms/${name}.md`, 'README.md', 'specs/guide/index.md', 'apps/website/src']
+  const list = (title, lines) => {
+    if (lines.length) console.log(`\n${title}\n${[...new Set(lines.map(({ file, line, text }) => `  ${file}:${line}  ${text}`))].join('\n')}`)
   }
+  if (old) list(`Pages that still name ${old}, for you to look at:`, linesAbout(new RegExp(`(?<![\\w.])${old.replaceAll('.', '\\.')}(?![\\w-]|\\.\\w)`, 'g'), about))
+  list('Pages that say something is not released, for you to look at:', linesAbout(NOT_OUT, about))
 }
 
 /** The component and the version a release tag names. */

@@ -15,7 +15,7 @@ The converter is a TypeScript library with no dependencies, for the browser and 
 npm install @rrmobile/convert
 ```
 
-The package has this name from 0.2.0, the next version, which is not released yet. 0.1.0 is on npm as `@rrmobile/converter`, where `ConvertOptions` and `ConvertError` are `ConverterOptions` and `ConverterError`. Below 1.0 a new minor version may change the output or the API; the range npm writes, such as `^0.2.0`, takes only the fixes of that minor version.
+The [changelog](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/convert/CHANGELOG.md) says what each version changes. 0.1.0 was published as `@rrmobile/converter`, which gets no more versions. Below 1.0 a new minor version may change the output or the API; the range npm writes, with a `^`, takes only the fixes of the minor version you installed.
 
 ## Where recordings go
 

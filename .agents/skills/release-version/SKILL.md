@@ -36,13 +36,23 @@ The command gives `Unreleased` the version's number, and stops when nothing is w
 - The converter that Flutter and Kotlin Multiplatform use is not changed: `pnpm release:version` shows it, and a person moves it after testing the new one. In Flutter the hash of its file stands beside the address, in `web_port.dart`. In Kotlin Multiplatform it is a range in `gradle/libs.versions.toml`, and below 1.0 a new minor version is outside the range.
 - After React Native, run `pod install` in `apps/react-native/ios`. Its `Podfile.lock` holds checksums, which the command cannot write.
 
-Then read the pages the command lists. Change those that describe what the release holds. A page that says a version is not released yet stays true until it is, and is changed after the release.
+It also changes the version in the guide: the lines an app copies to install the SDK, and the API page.
 
-## Step 4: Check it and open the pull request
+## Step 4: Bring the docs up to date
+
+The docs are part of the release, in the same pull request. The command lists the lines that name the old version, or that say something is not released.
+
+- **The guide** (`specs/guide/<sdk>`, or `specs/guide/replay.md` for the converter) describes the new version as released. Take out "in the next release", and check that the API page has every public call, option and type that is new, and none that is gone. `pnpm check` fails while a page still says that something is not out.
+- **Everything else on the list:** the SDK's README, the README at the root, `specs/guide/index.md` and the notes in `apps/website/src/lib/content.ts`. What says something about another SDK is changed when that one is released.
+- **A page that is still a draft** is not on the site. When the release is the first to hold what it describes, ask the project owner whether to accept it.
+
+The site is published when the pull request is merged, so the tag is pushed soon after.
+
+## Step 5: Check it and open the pull request
 
 Run `pnpm check` and the SDK's tests (`AGENTS.md`, Commands), do the security review, and open a pull request with nothing else in it.
 
-## Step 5: The release
+## Step 6: The release
 
 The project owner pushes the tag, after the pull request is merged. Never create or push a tag unless asked. What a package pins is released before it: the converter and the native SDKs first. Each SDK's README says under "Release" what its workflow does and what is done by hand. The workflow runs this skill's script with `--tag`, and stops when the tag and any place disagree, or when something is still under `Unreleased`.
 

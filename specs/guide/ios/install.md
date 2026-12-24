@@ -8,17 +8,15 @@ order: 1
 
 # Install on iOS
 
-The iOS SDK is released: its first version is 0.1.0.
-
-This guide uses the names of 0.2.0, the next version, which is not released yet. In 0.1.0 the products are `RRMobileRecorder` and `RRMobileUploader`, and the uploader's types are `RRMobileUploader`, `UploaderOptions` and `RRMobileUploaderError`.
+The iOS SDK is a Swift package. The [changelog](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/ios/CHANGELOG.md) says what each version changes, and what to rename in an app that comes from 0.1.0.
 
 ## Requirements
 
-| Requires  | iOS 17 and later                                                                                                                |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| SwiftUI   | Tested on simulators of iOS 17.5, 18.5 and 26.5. Not checked on a device yet                                                    |
-| UIKit     | The UIKit views SwiftUI puts on the screen. An app's own UIKit screens from the version after 0.1.0 ([UIKit](/guide/ios/uikit)) |
-| Web pages | Pages inside a `WKWebView` are recorded with rrweb ([Web views](/features/004-web-views))                                       |
+| Requires  | iOS 17 and later                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| SwiftUI   | Tested on simulators of iOS 17.5, 18.5 and 26.5. Not checked on a device yet                     |
+| UIKit     | An app's own screens, and the UIKit views SwiftUI puts on the screen ([UIKit](/guide/ios/uikit)) |
+| Web pages | Pages inside a `WKWebView` are recorded with rrweb ([Web views](/features/004-web-views))        |
 
 SwiftUI has no public tree of views. The SDK reads what each SwiftUI screen last drew, and the UIKit views among it ([iOS](/platforms/ios#how-a-screen-is-read)). A UIKit screen is read from its views and the layers the app adds to them, and a screen that mixes the two is one screen. It records the screen, what changes on it, touches, scrolling, typing and the keyboard.
 
@@ -48,7 +46,7 @@ targets: [
 ]
 ```
 
-- `.upToNextMinor` takes the fixes of 0.2 and no later 0.x version, because below 1.0 a new minor version may change the API. In Xcode, choose Up to Next Minor Version.
+- `.upToNextMinor` takes the fixes of that minor version and no later one, because below 1.0 a new minor version may change the API. In Xcode, choose Up to Next Minor Version.
 - An app that sends its events itself needs only `RRMobileRecord`. See [Record without the uploader](/guide/ios/record#record-without-the-uploader).
 - An app that has a type with the name of one of the SDK's names the SDK's by its module, such as `RRMobileRecord.Event`.
 - The SDK depends on no library that is not Apple's, and each product carries a privacy manifest.

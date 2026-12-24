@@ -77,7 +77,7 @@ Before the first release the workflow stages, for each of the two packages:
 
 ## Not done yet
 
-- Nothing is published. The first release waits for native 0.2.0, which records Android Views and UIKit, and pins it.
+- Nothing is published. The packages pin the native SDKs at 0.2.0, which is released, and were not tried with them outside this repo.
 - React Native's Swift Package Manager mode, with no CocoaPods.
 - A build of the packages for npm. Today `main` points at the TypeScript sources, which Metro reads.
 - The release workflow has not run: no tag was pushed for it yet.

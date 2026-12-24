@@ -8,19 +8,17 @@ order: 1
 
 # Install on Android
 
-The Android SDK is published to Maven Central: its first version is 0.1.0.
-
-This guide uses the names of 0.2.0, the next version, which is not released yet. In 0.1.0 the artifacts are `recorder` and `uploader`, the uploader's types are `RRMobileUploader` and `UploaderOptions`, and its package is `io.rrmobile.android.uploader`. In 0.1.0 there is no `record-compose` either: what it holds is inside `recorder`, in the package `io.rrmobile.android`.
+The Android SDK is on Maven Central. The [changelog](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/android/CHANGELOG.md) says what each version changes, and what to rename in an app that comes from 0.1.0.
 
 ## Requirements
 
-| Requires        | Android 7 (API 24) and later                                                                  |
-| --------------- | --------------------------------------------------------------------------------------------- |
-| Jetpack Compose | Compose 1.10 and later, from 0.2.0. Tested with Compose 1.10, 1.12 and 1.13                   |
-| Android Views   | Recorded by the same SDK from the version after 0.1.0 ([Views and XML](/guide/android/views)) |
-| Web pages       | Pages inside a `WebView` are recorded with rrweb ([Web views](/features/004-web-views))       |
+| Requires        | Android 7 (API 24) and later                                                                               |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
+| Jetpack Compose | Compose 1.10 and later. Tested with Compose 1.10, 1.12 and 1.13                                            |
+| Android Views   | XML layouts, views made in code, AppCompat and Material Components ([Views and XML](/guide/android/views)) |
+| Web pages       | Pages inside a `WebView` are recorded with rrweb ([Web views](/features/004-web-views))                    |
 
-In 0.1.0, a View inside a Compose screen is recorded as a placeholder of its size, labelled with what it is, such as `map` or `video`. From the next version, Views are recorded as they are, and a screen that mixes Views and Compose is one screen.
+Views and Compose are recorded by the same SDK, and a screen that mixes the two is one screen.
 
 The recorder and the uploader bring no Compose, AppCompat or Material Components into an app: an app built with Views alone gets none of them. Compose comes only with the artifact for Compose screens, `record-compose`.
 
