@@ -16,6 +16,24 @@ mavenPublishing {
     }
 }
 
+// The version every recording carries is VERSION_NAME in gradle.properties. This writes it into a
+// constant, which `RecordingSession.SDK_VERSION` reads.
+val versionSource = tasks.register("generateVersionSource") {
+    val version = providers.gradleProperty("VERSION_NAME")
+    val folder = layout.buildDirectory.dir("generated/version")
+    inputs.property("version", version)
+    outputs.dir(folder)
+    doLast {
+        folder.get().file("Version.kt").asFile.writeText(
+            """
+            package io.rrmobile.kmp.internal
+
+            internal const val VERSION_NAME: String = "${version.get()}"
+            """.trimIndent() + "\n",
+        )
+    }
+}
+
 kotlin {
     explicitApi()
 
@@ -59,6 +77,9 @@ kotlin {
     }
 
     sourceSets {
+        commonMain {
+            kotlin.srcDir(versionSource)
+        }
         commonMain.dependencies {
             // `recordAsFlow`, and the one background thread of the desktop.
             implementation(libs.kotlinx.coroutines.core)

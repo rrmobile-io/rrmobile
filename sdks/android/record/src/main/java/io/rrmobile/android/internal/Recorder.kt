@@ -18,6 +18,7 @@ import android.view.Window
 import android.view.WindowInsets
 import android.webkit.WebView
 import io.rrmobile.android.Annotation
+import io.rrmobile.android.BuildConfig
 import io.rrmobile.android.Event
 import io.rrmobile.android.RecordOptions
 import io.rrmobile.android.RecordPlugin
@@ -798,7 +799,8 @@ internal class Recorder(
 
     companion object {
         const val FORMAT_VERSION = 1
-        const val SDK_VERSION = "0.2.0"
+        /** `VERSION_NAME` in gradle.properties, which Gradle writes into BuildConfig. */
+        const val SDK_VERSION = BuildConfig.SDK_VERSION
         const val WEB_PLUGIN = "rrmobile/web@1"
         private const val FULL = 1
         private const val CHECKOUT = 2

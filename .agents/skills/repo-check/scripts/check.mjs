@@ -14,6 +14,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { versionProblems } from '../../release-version/scripts/version.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
 
@@ -409,6 +410,9 @@ if (exists('specs/open-questions.md')) {
     if (n !== i + 1) error('specs/open-questions.md', `Questions must be numbered 1, 2, 3 without gaps. Found ${n} where ${i + 1} was expected.`)
   })
 }
+
+// Each SDK's version is written in several places, which `pnpm release:version` changes together.
+for (const problem of versionProblems()) error(problem.file, problem.message)
 
 // ------------------------------------------------------------- 9. work/ ----
 

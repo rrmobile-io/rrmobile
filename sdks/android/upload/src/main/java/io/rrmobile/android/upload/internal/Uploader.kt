@@ -3,6 +3,8 @@ package io.rrmobile.android.upload.internal
 import io.rrmobile.android.Annotation
 import io.rrmobile.android.Event
 import io.rrmobile.android.RecordOptions
+import io.rrmobile.android.internal.RECORD_VERSION
+import io.rrmobile.android.internal.RRMobileInternalApi
 import io.rrmobile.android.upload.UploadOptions
 import java.util.UUID
 import java.util.concurrent.ScheduledExecutorService
@@ -255,8 +257,9 @@ internal class Uploader(
     }
 
     companion object {
-        /** One version number for the recorder and the uploader (decision 0014). The recorder's is in Recorder.kt. */
-        const val VERSION = "0.2.0"
+        /** The recorder's version: the two have one version number (decision 0014). */
+        @OptIn(RRMobileInternalApi::class)
+        const val VERSION = RECORD_VERSION
 
         /** What the events are, for the backend: this uploader sends the wireframe format. */
         const val EVENT_FORMAT = "wireframe"

@@ -57,8 +57,8 @@ final class Uploader: @unchecked Sendable {
         let sequenceId: Int64?
     }
 
-    /// One version number for the recorder and the uploader (decision 0014). The recorder's is `RRMobile.version`.
-    static let version = "0.2.0"
+    /// The recorder's version: the two have one version number (decision 0014).
+    static let version = RRMobile.version
 
     /// What the events are, for the backend: this uploader sends the wireframe format.
     static let eventFormat = "wireframe"

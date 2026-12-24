@@ -49,16 +49,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Check the tag
+        id: version
         # GITHUB_REF_NAME and GITHUB_SHA are read from the environment, never
         # written into the script with ${{ }}.
-        working-directory: sdks/kmp
         run: |
-          version="$(sed -n 's/^VERSION_NAME=//p' gradle.properties)"
-          carried="$(sed -n 's/.*const val SDK_VERSION: String = "\(.*\)".*/\1/p' record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Session.kt)"
-          if [ "$GITHUB_REF_NAME" != "kmp-v$version" ] || [ "$version" != "$carried" ]; then
-            echo "::error::The tag $GITHUB_REF_NAME does not match the SDK's version: $version in gradle.properties, $carried in Session.kt."
-            exit 1
-          fi
+          node .agents/skills/release-version/scripts/version.mjs --tag "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::The tag $GITHUB_REF_NAME points at a commit that is not on main."
             exit 1
@@ -66,24 +61,20 @@ jobs:
       - name: Check what the artifacts depend on
         # An app gets the Android SDK from Maven Central and the converter from npm, at the versions
         # written in gradle/libs.versions.toml. Both are released first.
-        working-directory: sdks/kmp
+        env:
+          ANDROID: ${{ steps.version.outputs.android }}
+          CONVERTER: ${{ steps.version.outputs.convert }}
         run: |
-          android="$(sed -n 's/^rrmobileAndroid = "\([0-9][0-9.]*\)".*/\1/p' gradle/libs.versions.toml)"
-          converter="$(sed -n 's/^rrmobileConverter = "^\{0,1\}\([0-9][0-9.]*\)".*/\1/p' gradle/libs.versions.toml)"
-          if [ -z "$android" ] || [ -z "$converter" ]; then
-            echo "::error::gradle/libs.versions.toml does not name the Android SDK and the converter as expected: '$android', '$converter'."
-            exit 1
-          fi
           for artifact in record record-compose upload; do
             if ! curl --fail --silent --show-error --location --output /dev/null \
-              "https://repo1.maven.org/maven2/io/rrmobile/android/$artifact/$android/$artifact-$android.pom"; then
-              echo "::error::io.rrmobile.android:$artifact:$android is not on Maven Central. Release the Android SDK first."
+              "https://repo1.maven.org/maven2/io/rrmobile/android/$artifact/$ANDROID/$artifact-$ANDROID.pom"; then
+              echo "::error::io.rrmobile.android:$artifact:$ANDROID is not on Maven Central. Release the Android SDK first."
               exit 1
             fi
           done
           if ! curl --fail --silent --show-error --location --output /dev/null \
-            "https://registry.npmjs.org/@rrmobile/convert/$converter"; then
-            echo "::error::@rrmobile/convert $converter is not on npm. Release the converter first."
+            "https://registry.npmjs.org/@rrmobile/convert/$CONVERTER"; then
+            echo "::error::@rrmobile/convert $CONVERTER is not on npm. Release the converter first."
             exit 1
           fi
 

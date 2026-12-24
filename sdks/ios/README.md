@@ -150,11 +150,11 @@ The tests run in a simulator, because the recorder's read real UIKit views and S
 
 A release is a plain version tag on `main`, such as `0.1.0` ([decision 0026](../../specs/architecture/decisions/0026-ios-names-and-releases.md)). Swift Package Manager reads the tag as soon as it is pushed, and nothing can take it back, so a release goes in this order:
 
-1. Change the version in both places it is declared: `RRMobile.version` in `Sources/RRMobileRecord/RRMobile.swift`, and `Uploader.version` in `Sources/RRMobileUpload/Internal/Uploader.swift`, which the uploader sends in each recording's metadata.
+1. Change the version with `pnpm release:version ios <version>`, from the repo root. It is `RRMobile.version` in `Sources/RRMobileRecord/RRMobile.swift`, and the uploader reads it from there.
 2. Merge the change to `main` and wait for the `ios-tests` workflow to pass. It runs the unit tests and builds the XCFrameworks.
 3. The project owner pushes the tag. A tag is never moved or deleted: a mistake is fixed by the next version.
 
-The `ios-release` workflow then checks that the tag names the version in both places and points at a commit on `main`, runs the tests, builds the XCFrameworks and creates the tag's GitHub release with them, and with each zip's SHA-256 checksum in its notes. It needs no secret but GitHub's own token.
+The `ios-release` workflow then checks that the tag names the version and points at a commit on `main`, runs the tests, builds the XCFrameworks and creates the tag's GitHub release with them, and with each zip's SHA-256 checksum in its notes. It needs no secret but GitHub's own token.
 
 0.1.0 was released on 2026-12-19, before the device check, which is still to be done ([open question 1](../../specs/open-questions.md)): the reading shown on an iPhone, and the time a reading takes on the main thread measured in a release build there.
 

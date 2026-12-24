@@ -1,0 +1,231 @@
+#!/usr/bin/env node
+// The version of each SDK and of the converter: every place it is written, and the one command that
+// changes them all. No dependencies; runs with plain Node 20 or newer.
+//
+//   node .agents/skills/release-version/scripts/version.mjs                    what each one carries
+//   node .agents/skills/release-version/scripts/version.mjs android 0.2.1      give one a new version
+//   node .agents/skills/release-version/scripts/version.mjs --tag android-v0.2.1   check a release tag
+//
+// The repo check (../../repo-check/scripts/check.mjs) fails when two places disagree, or when a place
+// listed here is gone. When a version is written in a new place, add the place here.
+
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
+
+/** A version in `file`: the one that follows `before`, a regular expression that matches once. */
+const at = (file, before) => ({ file, pattern: new RegExp(`(?<=${before})\\d+\\.\\d+\\.\\d+(?![\\w.-])`, 'gm') })
+
+const lockedPackage = (file, name) => at(file, `^  ${name}:\\n(?:    .*\\n)*?    version: "`)
+const yarnConverter = (file) => at(file, '^"@rrmobile/convert@[^\\n]*:\\n  version "')
+
+// `tag`     what a release tag has in front of the version.
+// `places`  where its own version is written. The first is the one the others are compared with.
+// `pins`    the native SDKs it is released with. A new version pins what this repo has at that time.
+// `byHand`  what it needs of the converter. A person changes it, because the new one has to be tested
+//           first, and in Flutter because the file's hash stands beside it.
+// `changelogs`  files whose newest entry is the version.
+const COMPONENTS = {
+  android: {
+    tag: 'android-v',
+    // Gradle writes it into the code.
+    places: [at('sdks/android/gradle.properties', '^VERSION_NAME=')],
+  },
+  ios: {
+    tag: '',
+    places: [at('sdks/ios/Sources/RRMobileRecord/RRMobile.swift', '^    public static let version = "')],
+  },
+  convert: {
+    tag: 'convert-v',
+    places: [
+      at('sdks/convert/package.json', '^  "version": "'),
+      // The web targets of Kotlin Multiplatform take the converter from this repo.
+      yarnConverter('sdks/kmp/kotlin-js-store/wasm/yarn.lock'),
+      yarnConverter('apps/kmp/kotlin-js-store/wasm/yarn.lock'),
+    ],
+  },
+  'react-native': {
+    tag: 'react-native-v',
+    places: [
+      at('sdks/react-native/record/package.json', '^  "version": "'),
+      at('sdks/react-native/upload/package.json', '^  "version": "'),
+      at('sdks/react-native/upload/package.json', '^    "@rrmobile/react-native-record": "'),
+    ],
+    pins: {
+      android: [
+        at('sdks/react-native/record/android/build.gradle', '^def rrmobileAndroidVersion = "'),
+        at('sdks/react-native/upload/android/build.gradle', '^def rrmobileAndroidVersion = "'),
+      ],
+      ios: [
+        at('sdks/react-native/record/RRMobileReactNativeRecord.podspec', '^rrmobile_ios_version = "'),
+        at('sdks/react-native/upload/RRMobileReactNativeUpload.podspec', '^rrmobile_ios_version = "'),
+      ],
+    },
+  },
+  flutter: {
+    tag: 'flutter-v',
+    places: [
+      at('sdks/flutter/rrmobile_record/pubspec.yaml', '^version: '),
+      at('sdks/flutter/rrmobile_upload/pubspec.yaml', '^version: '),
+      at('sdks/flutter/rrmobile_upload/pubspec.yaml', '^  rrmobile_record: '),
+      at('sdks/flutter/rrmobile_record/android/build.gradle.kts', '^version = "'),
+      at('sdks/flutter/rrmobile_upload/android/build.gradle.kts', '^version = "'),
+      at('sdks/flutter/rrmobile_record/lib/src/rrmobile.dart', "^  static const String version = '"),
+      at('sdks/flutter/rrmobile_record/assets/rrmobile_flutter.js', "^  var VERSION = '"),
+      lockedPackage('sdks/flutter/rrmobile_upload/pubspec.lock', 'rrmobile_record'),
+      lockedPackage('apps/flutter/pubspec.lock', 'rrmobile_record'),
+      lockedPackage('apps/flutter/pubspec.lock', 'rrmobile_upload'),
+    ],
+    changelogs: ['sdks/flutter/rrmobile_record/CHANGELOG.md', 'sdks/flutter/rrmobile_upload/CHANGELOG.md'],
+    pins: {
+      android: [
+        at('sdks/flutter/rrmobile_record/android/build.gradle.kts', '^val rrmobileAndroidVersion = "'),
+        at('sdks/flutter/rrmobile_upload/android/build.gradle.kts', '^val rrmobileAndroidVersion = "'),
+        at('apps/flutter/android/app/build.gradle.kts', '"io\\.rrmobile\\.android:record:'),
+        at('apps/flutter/android/app/build.gradle.kts', '"io\\.rrmobile\\.android:upload:'),
+      ],
+      ios: [
+        at('sdks/flutter/rrmobile_record/ios/rrmobile_record/Package.swift', '^let rrmobileIOSVersion: Version = "'),
+        at('sdks/flutter/rrmobile_upload/ios/rrmobile_upload/Package.swift', '^let rrmobileIOSVersion: Version = "'),
+      ],
+    },
+    byHand: {
+      convert: [at('sdks/flutter/rrmobile_record/lib/src/internal/web/web_port.dart', 'unpkg\\.com/@rrmobile/convert@')],
+    },
+  },
+  kmp: {
+    tag: 'kmp-v',
+    // Gradle writes it into the code.
+    places: [at('sdks/kmp/gradle.properties', '^VERSION_NAME=')],
+    pins: { android: [at('sdks/kmp/gradle/libs.versions.toml', '^rrmobileAndroid = "')] },
+    byHand: { convert: [at('sdks/kmp/gradle/libs.versions.toml', '^rrmobileConverter = "\\^')] },
+  },
+}
+
+const CHANGELOG_TODO = 'TODO: say what changed.'
+
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8')
+const full = (file) => path.join(root, file)
+
+/** The version at a place, or null when the file or the line is not there, or is there twice. */
+function versionAt({ file, pattern }) {
+  if (!fs.existsSync(full(file))) return null
+  const found = read(file).match(pattern) ?? []
+  return found.length === 1 ? found[0] : null
+}
+
+const versionOf = (name) => versionAt(COMPONENTS[name].places[0])
+const newestEntry = (file) => (fs.existsSync(full(file)) ? read(file).match(/^## (.+)$/m)?.[1] : undefined) ?? 'nothing'
+
+/** What is wrong with the versions of one component, or of all of them. */
+export function versionProblems(names = Object.keys(COMPONENTS)) {
+  const problems = []
+  const compare = (places, wanted, what) => {
+    for (const place of places) {
+      const found = versionAt(place)
+      if (found === null) problems.push({ file: place.file, message: `The version of ${what} is not where it was. Update the list in .agents/skills/release-version/scripts/version.mjs.` })
+      else if (wanted !== null && found !== wanted) problems.push({ file: place.file, message: `Says ${found} for ${what}, and another place says ${wanted}. \`pnpm release:version\` changes every place at once.` })
+    }
+  }
+  for (const name of names) {
+    const { places, changelogs = [], pins = {}, byHand = {} } = COMPONENTS[name]
+    compare(places, versionOf(name), name)
+    for (const file of changelogs) {
+      const entry = newestEntry(file)
+      if (entry !== versionOf(name)) problems.push({ file, message: `The newest entry is ${entry}, and the version is ${versionOf(name)}.` })
+      else if (read(file).includes(CHANGELOG_TODO)) problems.push({ file, message: `The entry for ${entry} does not say what changed yet.` })
+    }
+    for (const [of, pinned] of Object.entries({ ...pins, ...byHand })) compare(pinned, versionAt(pinned[0]), `${of}, which ${name} uses`)
+  }
+  return problems
+}
+
+function fail(...lines) {
+  for (const line of lines) console.error(line)
+  process.exit(1)
+}
+
+function show() {
+  for (const [name, { pins = {}, byHand = {} }] of Object.entries(COMPONENTS)) {
+    const uses = Object.entries({ ...pins, ...byHand }).map(([of, places]) => `${of} ${versionAt(places[0])}`)
+    console.log(`${name.padEnd(14)}${versionOf(name)}${uses.length ? `   uses ${uses.join(', ')}` : ''}`)
+  }
+  const problems = versionProblems()
+  if (problems.length) fail('', ...problems.map((p) => `${p.file}\n  ${p.message}`))
+}
+
+const isNewer = (a, b) => {
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number))
+  const i = x.findIndex((n, k) => n !== y[k])
+  return i !== -1 && x[i] > y[i]
+}
+
+function set(name, version) {
+  const component = COMPONENTS[name]
+  if (!component) fail(`There is no "${name}". Choose one of: ${Object.keys(COMPONENTS).join(', ')}.`)
+  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version ?? '')) fail(`Give the version as three numbers, such as 0.2.1. Got "${version ?? ''}".`)
+  const old = versionOf(name)
+  if (old !== null && !isNewer(version, old)) fail(`${name} is at ${old}, and ${version} is not newer.`)
+
+  const edits = component.places.map((place) => ({ place, to: version }))
+  for (const [native, places] of Object.entries(component.pins ?? {})) {
+    for (const place of places) edits.push({ place, to: versionOf(native) })
+  }
+  // Nothing is written unless every place is there.
+  const lost = edits.filter(({ place, to }) => to === null || versionAt(place) === null)
+  if (lost.length) fail('Nothing was changed. These versions are not where they were:', ...lost.map(({ place }) => `  ${place.file}`))
+
+  const changed = new Set()
+  const write = (file, text) => {
+    if (text === read(file)) return
+    fs.writeFileSync(full(file), text)
+    changed.add(file)
+  }
+  for (const { place, to } of edits) write(place.file, read(place.file).replace(place.pattern, to))
+  for (const file of component.changelogs ?? []) {
+    if (newestEntry(file) !== version) write(file, read(file).replace(/^(?=## )/m, `## ${version}\n\n${CHANGELOG_TODO}\n\n`))
+  }
+
+  console.log(`${name} ${old} -> ${version}\n`)
+  for (const file of changed) console.log(`  ${file}`)
+  const pins = Object.keys(component.pins ?? {})
+  if (pins.length) console.log(`\nIt pins ${pins.map((native) => `${native} ${versionOf(native)}`).join(' and ')}, which must be released first.`)
+  if (component.changelogs) console.log('\nSay what changed in both changelogs. `pnpm check` fails until you do.')
+  // Pages say a version is out only once it is, so these are for a person to read.
+  const mentions = old && pagesNaming(old, [`sdks/${name}`, name === 'convert' ? 'specs/guide/replay.md' : `specs/guide/${name}`])
+  if (mentions) console.log(`\nPages that still name ${old}, for you to look at:\n${mentions}`)
+}
+
+/** Which pages name a version. git grep exits with 1 when none does. */
+function pagesNaming(version, paths) {
+  try {
+    const files = execFileSync('git', ['grep', '-lwF', version, '--', ...paths, ':!*CHANGELOG.md'], { cwd: root, encoding: 'utf8' })
+    return files.split('\n').filter((file) => file.endsWith('.md')).map((file) => `  ${file}`).join('\n')
+  } catch {
+    return ''
+  }
+}
+
+/** For the release workflows: fails unless the tag names the version, and prints the versions as step outputs. */
+function checkTag(tag) {
+  const match = /^(.*?)(\d+\.\d+\.\d+)$/.exec(tag ?? '')
+  const name = match && Object.keys(COMPONENTS).find((key) => COMPONENTS[key].tag === match[1])
+  if (!name) fail(`::error::"${tag ?? ''}" is not a release tag.`)
+  const errors = versionProblems([name]).map((p) => `::error file=${p.file}::${p.message}`)
+  if (versionOf(name) !== match[2]) errors.unshift(`::error::The tag ${tag} does not match the version of ${name}, ${versionOf(name)}.`)
+  if (errors.length) fail(...errors)
+  console.log(`version=${match[2]}`)
+  const { pins = {}, byHand = {} } = COMPONENTS[name]
+  for (const [of, places] of Object.entries({ ...pins, ...byHand })) console.log(`${of}=${versionAt(places[0])}`)
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
+  const args = process.argv.slice(2)
+  if (args.length === 0) show()
+  else if (args[0] === '--tag' && args.length === 2) checkTag(args[1])
+  else if (args.length === 2) set(...args)
+  else fail('Usage: pnpm release:version [<sdk> <version>]', `  <sdk> is one of: ${Object.keys(COMPONENTS).join(', ')}`)
+}

@@ -54,7 +54,7 @@ pnpm --filter @rrmobile/react-native-record --filter @rrmobile/react-native-uplo
 A release is a tag `react-native-v<version>` on `main`, for both packages at once. npm takes each version once and never takes it back, so a mistake is fixed by the next version.
 
 1. Release the native SDKs the packages pin, if they are not out: `rrmobileAndroidVersion` in each `android/build.gradle` and `rrmobile_ios_version` in each podspec.
-2. Change `version` in both `package.json` files, and the recorder's version in the uploader's `peerDependencies`. Merge the change to `main`.
+2. Change the version with `pnpm release:version react-native <version>`, from the repo root. It changes both `package.json` files, and pins the native SDKs' versions in this repo. Merge the change to `main`.
 3. The project owner pushes the tag. A tag is never moved or deleted. The pods take their sources from it.
 4. The [`react-native-release`](../../.github/workflows/react-native-release.yml) workflow checks that the tag names both versions and points at a commit on `main`, and that the pinned native SDKs are released: the three Android artifacts on Maven Central, and the iOS SDK's tag in this repo. It runs the type check and the tests, packs both packages and stages them on npm. Staged, they cannot be installed yet.
 5. The project owner approves each staged version on npmjs.com, under the package's Staged Packages, or with `npm stage list <package>` and `npm stage approve <stage-id>`, the recorder first. npm asks for their 2FA. Only then is the version published.

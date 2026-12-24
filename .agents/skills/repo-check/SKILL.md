@@ -33,6 +33,7 @@ It checks:
 - the git hooks are turned on in this clone;
 - every spec page is plain `.md` with `title`, `description` and a valid `status`, and `internal` is `true` where it is set;
 - every link in the specs, `AGENTS.md`, the READMEs and each `DEVELOPMENT.md` points at something that exists;
+- each SDK's version is the same everywhere it is written, and so is each native SDK a package pins (the list is in `.agents/skills/release-version/scripts/version.mjs`);
 - no published spec page, one that is not a draft, internal or a template, names a decision by a link or by its number;
 - no package's page on npm or pub.dev, the README of the converter and of each React Native and Flutter package, has a relative link, or names a decision or a feature spec by a link or by its number;
 - decisions are named and numbered without gaps, carry a date, and are all listed in the decisions index;

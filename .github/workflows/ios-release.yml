@@ -45,12 +45,7 @@ jobs:
         # GITHUB_REF_NAME and GITHUB_SHA are read from the environment, never
         # written into the script with ${{ }}.
         run: |
-          recorder="$(sed -n 's/.*public static let version = "\(.*\)".*/\1/p' sdks/ios/Sources/RRMobileRecord/RRMobile.swift)"
-          uploader="$(sed -n 's/.*static let version = "\(.*\)".*/\1/p' sdks/ios/Sources/RRMobileUpload/Internal/Uploader.swift)"
-          if [ "$GITHUB_REF_NAME" != "$recorder" ] || [ "$GITHUB_REF_NAME" != "$uploader" ]; then
-            echo "::error::The tag $GITHUB_REF_NAME does not match the SDK's version: $recorder in RRMobile.swift, $uploader in Uploader.swift."
-            exit 1
-          fi
+          node .agents/skills/release-version/scripts/version.mjs --tag "$GITHUB_REF_NAME"
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::The tag $GITHUB_REF_NAME points at a commit that is not on main."
             exit 1
