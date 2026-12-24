@@ -124,7 +124,7 @@ pnpm install
 pnpm --filter @rrmobile/convert pack:local
 ```
 
-The SDK names the converter's next version, which is not on npm yet, so `build.gradle.kts` points Yarn at `sdks/convert/build/package`, and a build without it stops and says so.
+The app uses the converter as it is in this repo, not the one on npm: `build.gradle.kts` points Yarn at `sdks/convert/build/package`, and a build without it stops and says so.
 
 Two of the Kotlin libraries bring an npm package each, and the SDK brings rrweb's recorder, rrweb's browser client and the converter. Kotlin's Gradle plugin installs them with the Yarn it brings. `kotlin-js-store/wasm/yarn.lock` locks them and is committed; a build that would change it fails. After a library update changes what is needed, `./gradlew kotlinWasmUpgradeYarnLock` rewrites the file.
 

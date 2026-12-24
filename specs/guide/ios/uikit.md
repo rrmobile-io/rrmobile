@@ -10,7 +10,7 @@ order: 3
 
 The iOS SDK records an app's own UIKit screens, made in code, in storyboards or in XIBs. A screen that mixes UIKit and SwiftUI replays as one screen. The same recorder records both, so there is nothing to turn on.
 
-An app's own UIKit screens are recorded from the version after 0.1.0. 0.1.0 records SwiftUI, and the UIKit views SwiftUI puts on the screen.
+An app's own UIKit screens are recorded from 0.2.0.
 
 ## Start recording
 

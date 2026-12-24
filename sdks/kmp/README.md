@@ -106,10 +106,10 @@ All five are built for Android, iOS (arm64 and the simulator on arm64), the desk
   - a pattern or a selector that the other language's engine does not take matches everything there, and is reported and logged: a mask pattern masks every text, a selector takes everything that has an identifier;
   - a Kotlin `eventProcessor` is not called for a recording that Swift started, and is reported: such a recording's plugins are set in Swift;
   - a recording that Kotlin started and Swift code stopped leaves the Compose screens attached until Kotlin stops it too. A recording that Swift starts meanwhile is read with its own options;
-  - the iOS SDK that has the Objective-C face is not released: release 0.1.0 has none. In this repo the example app takes the iOS SDK from the repo's own Swift package;
+  - an app outside this repo, with the iOS SDK's released Swift package, was not tried: the example app takes it from this repo;
   - not checked: an iPhone, iOS 17 and 18, a release build, `recordAsFlow`, a Kotlin plugin, `maskTextFn` given in Kotlin, a popup, `rrBlock`, `rrMask` and `rrIgnore` around a native view (the tests cover what is handed over), a right-to-left screen, a rotation, an iOS SDK whose face has another number, an Xcode project without the Swift package (the Kotlin tests run with none, and cover what the calls do then), and what crossing costs for a Kotlin `emit`.
 - **On the web:**
-  - the converter the SDK needs, 0.2.0, is not published: npm has 0.1.0. In this repo the example app takes it from `sdks/convert`, and the web target cannot be released before that version is;
+  - an app outside this repo, with the converter from npm, was not tried: the example app takes it from `sdks/convert`;
   - `RRMobile.takeFullSnapshot` reports an error where rrweb's browser client or the page started rrweb: neither offers the call to the SDK;
   - a Kotlin plugin's `eventProcessor` is not called, and is reported: the events are rrweb's own objects, which `WebOptions.eventProcessor` takes. `UploadOptions.emit` is not called either: the web's `emit` is an argument of `start`;
   - the Kotlin tests of the web target run in Node, with the converter's real plugin and a stand-in for rrweb. No test runs rrweb's browser client, which does nothing without a page;
@@ -117,7 +117,7 @@ All five are built for Android, iOS (arm64 and the simulator on arm64), the desk
 - **The uploader's own code** is common Kotlin with Ktor, in the source set `ktorMain`, and only the desktop uses it. On Android and iOS the native SDK's uploader sends.
 - **On Android:**
   - `UploadOptions.domain` is not used: the Android SDK gives the app's ID;
-  - the Android SDK is pinned at 0.2.0, which is not published yet: Maven Central has 0.1.0. In this repo Gradle builds it from `sdks/android`, and the Android target cannot be released before that version is;
+  - an app outside this repo, with the Android SDK from Maven Central, was not tried: Gradle builds it from `sdks/android` here;
   - not checked: Android 17, a real device, a release build shrunk by R8, `recordWebView`, `recordAsFlow` and a plugin in a running app, and an app that starts the Android SDK itself and uses the shared calls.
 - **On the desktop:** what the reader costs. A pointer in a dialog that is a window of its own, a real mouse in a hand, a touch screen and a pen were not checked. A dialog that is a window of its own, and a Swing component, are written and were not checked. `DesktopBackground.UNFOCUSED` is written and was not checked.
 - **In the reader:**
@@ -162,9 +162,9 @@ On Android the SDK names the Android SDK by its published address, `io.rrmobile.
 A release is a tag `kmp-v<version>` on `main`, for the five artifacts at once. Maven Central never replaces a published version, so a mistake is fixed by the next version.
 
 1. Release what the artifacts depend on, if it is not out: the Android SDK at `rrmobileAndroid` and the converter at `rrmobileConverter`, both in `gradle/libs.versions.toml`. Release the iOS SDK the release was checked with too: an app adds its Swift package itself.
-2. Change the version in both places it is written: `VERSION_NAME` in `gradle.properties`, and `RecordingSession.SDK_VERSION` in `record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Session.kt`, which every recording carries. Merge the change to `main`.
+2. Change the version with `pnpm release:version kmp <version>`, from the repo root. It also closes the [changelog](CHANGELOG.md). It is `VERSION_NAME` in `gradle.properties`, which Gradle also writes into the code. The command also pins the Android SDK's version in this repo. Merge the change to `main`.
 3. The project owner pushes the tag. A tag is never moved or deleted.
-4. The [`kmp-release`](../../.github/workflows/kmp-release.yml) workflow checks that the tag names the version in both places and points at a commit on `main`, and that the Android SDK is on Maven Central and the converter on npm. It runs the tests of [`kmp-sdk`](../../.github/workflows/kmp-sdk.yml), then builds the artifacts for the four targets on a Mac, signs them and uploads them to the Central Portal.
+4. The [`kmp-release`](../../.github/workflows/kmp-release.yml) workflow checks that the tag names the version and points at a commit on `main`, and that the Android SDK is on Maven Central and the converter on npm. It runs the tests of [`kmp-sdk`](../../.github/workflows/kmp-sdk.yml), then builds the artifacts for the four targets on a Mac, signs them and uploads them to the Central Portal.
 5. The project owner publishes the upload by hand in the Central Portal, under Deployments.
 
 The workflow runs in the GitHub environment `maven-central`, with the secrets of the Android SDK's release ([`sdks/android/README.md`](../android/README.md#release)). In the repository's settings that environment is limited to tags, and takes `kmp-v*` beside `android-v*`.

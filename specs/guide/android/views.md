@@ -10,7 +10,7 @@ order: 3
 
 The Android SDK records screens built with Android Views: XML layouts, views made in code, AppCompat and Material Components. A screen that mixes Views and Jetpack Compose replays as one screen. The same recorder records both, so there is nothing to turn on.
 
-Views are recorded from the version after 0.1.0. 0.1.0 records Jetpack Compose only, and records a View inside a Compose screen as a placeholder of its size.
+Views are recorded from 0.2.0.
 
 ## Start recording
 

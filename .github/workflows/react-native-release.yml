@@ -58,49 +58,27 @@ jobs:
         # GITHUB_REF_NAME and GITHUB_SHA are read from the environment, never
         # written into the script with ${{ }}.
         run: |
-          record="$(node -p 'require("./sdks/react-native/record/package.json").version')"
-          upload="$(node -p 'require("./sdks/react-native/upload/package.json").version')"
-          peer="$(node -p 'require("./sdks/react-native/upload/package.json").peerDependencies["@rrmobile/react-native-record"]')"
-          if [ "$GITHUB_REF_NAME" != "react-native-v$record" ] || [ "$record" != "$upload" ]; then
-            echo "::error::The tag $GITHUB_REF_NAME does not match the packages' versions: $record in record/package.json, $upload in upload/package.json."
-            exit 1
-          fi
-          if [ "$peer" != "$record" ]; then
-            echo "::error::The uploader asks for the recorder $peer in its peerDependencies. A release asks for its own version, $record."
-            exit 1
-          fi
+          node .agents/skills/release-version/scripts/version.mjs --tag "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::The tag $GITHUB_REF_NAME points at a commit that is not on main."
             exit 1
           fi
-          echo "version=$record" >> "$GITHUB_OUTPUT"
       - name: Check the native SDKs the packages pin
         # An app that installs the packages gets the Android SDK from Maven Central and the iOS SDK
         # from this repo's tag, at the versions written here. Both are released first.
-        working-directory: sdks/react-native
+        env:
+          ANDROID: ${{ steps.version.outputs.android }}
+          IOS: ${{ steps.version.outputs.ios }}
         run: |
-          pin() { sed -n "s/^$1 *= *\"\\([0-9][0-9.]*\\)\".*/\\1/p" "$2"; }
-          android="$(pin 'def rrmobileAndroidVersion' record/android/build.gradle)"
-          android_upload="$(pin 'def rrmobileAndroidVersion' upload/android/build.gradle)"
-          ios="$(pin 'rrmobile_ios_version' record/RRMobileReactNativeRecord.podspec)"
-          ios_upload="$(pin 'rrmobile_ios_version' upload/RRMobileReactNativeUpload.podspec)"
-          if [ -z "$android" ] || [ "$android" != "$android_upload" ]; then
-            echo "::error::The two packages pin the Android SDK at '$android' and '$android_upload'. They pin one version."
-            exit 1
-          fi
-          if [ -z "$ios" ] || [ "$ios" != "$ios_upload" ]; then
-            echo "::error::The two packages pin the iOS SDK at '$ios' and '$ios_upload'. They pin one version."
-            exit 1
-          fi
           for artifact in record record-compose upload; do
             if ! curl --fail --silent --show-error --location --output /dev/null \
-              "https://repo1.maven.org/maven2/io/rrmobile/android/$artifact/$android/$artifact-$android.pom"; then
-              echo "::error::io.rrmobile.android:$artifact:$android is not on Maven Central. Release the Android SDK first."
+              "https://repo1.maven.org/maven2/io/rrmobile/android/$artifact/$ANDROID/$artifact-$ANDROID.pom"; then
+              echo "::error::io.rrmobile.android:$artifact:$ANDROID is not on Maven Central. Release the Android SDK first."
               exit 1
             fi
           done
-          if ! git rev-parse --verify --quiet "refs/tags/$ios" > /dev/null; then
-            echo "::error::The iOS SDK $ios has no tag in this repo. Release the iOS SDK first."
+          if ! git rev-parse --verify --quiet "refs/tags/$IOS" > /dev/null; then
+            echo "::error::The iOS SDK $IOS has no tag in this repo. Release the iOS SDK first."
             exit 1
           fi
       - run: pnpm install --frozen-lockfile --filter @rrmobile/react-native-record --filter @rrmobile/react-native-upload
@@ -185,3 +163,15 @@ jobs:
             echo
             echo "Approve each on npmjs.com, under the package's Staged Packages, or with \`npm stage list <package>\` and \`npm stage approve <stage-id>\`. Approve the recorder first."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  github-release:
+    name: GitHub release
+    needs: [build, stage]
+    # Also when the version was published by hand before, and nothing was left to stage.
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.stage.result != 'failure' }}
+    uses: ./.github/workflows/github-release.yml
+    permissions:
+      contents: write
+    with:
+      title: React Native
+      draft: true

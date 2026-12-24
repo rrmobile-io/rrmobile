@@ -123,7 +123,7 @@ adb reverse tcp:4100 tcp:4100
 
 ## Release
 
-A release is published to Maven Central by [`android-release.yml`](../../.github/workflows/android-release.yml) when a tag `android-v<version>` is pushed. The version is `VERSION_NAME` in `gradle.properties`: change it there first, then tag a commit on `main`. The workflow stops when the tag names another version or a commit that is not on `main`. It runs the unit tests, then signs the three artifacts and uploads them to the Central Portal, where the upload is published by hand under Deployments. Maven Central never replaces a published version.
+A release is published to Maven Central by [`android-release.yml`](../../.github/workflows/android-release.yml) when a tag `android-v<version>` is pushed. The version is `VERSION_NAME` in `gradle.properties`, which Gradle also writes into the code. Change it first, with `pnpm release:version android <version>` from the repo root, which also closes the [changelog](CHANGELOG.md), then tag a commit on `main`. The workflow stops when the tag names another version or a commit that is not on `main`. It runs the unit tests, then signs the three artifacts and uploads them to the Central Portal, where the upload is published by hand under Deployments. Maven Central never replaces a published version.
 
 The workflow runs in the GitHub environment `maven-central`, which holds its secrets and which the Kotlin Multiplatform SDK's release shares:
 

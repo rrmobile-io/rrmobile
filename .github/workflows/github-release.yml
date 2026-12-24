@@ -1,0 +1,55 @@
+# Creates the GitHub release of a tag, with what the SDK's changelog says about that version. The release
+# workflows call it after they published. It never runs by itself, and it changes no package. The iOS
+# release makes its own, because it carries the XCFrameworks.
+#
+# Where a version still waits for the project owner, on npm or in the Central Portal, the release is a
+# draft, which only people with access to the repo see. The owner publishes it once the version is out.
+name: github-release
+
+on:
+  workflow_call:
+    inputs:
+      title:
+        description: The name in front of the version, such as Android.
+        type: string
+        required: true
+      draft:
+        description: Whether the version is not out yet.
+        type: boolean
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  create:
+    name: Create the GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # To create the release.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ inputs.title }}
+          DRAFT: ${{ inputs.draft }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::notice::$GITHUB_REF_NAME already has a GitHub release. It is not changed."
+            exit 0
+          fi
+          node .agents/skills/release-version/scripts/version.mjs --notes "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+          version="$(node .agents/skills/release-version/scripts/version.mjs --tag "$GITHUB_REF_NAME" | sed -n 's/^version=//p')"
+          # The plain tags of the iOS SDK stay the repo's latest release.
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "$TITLE $version" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --draft="$DRAFT" \
+            --latest=false

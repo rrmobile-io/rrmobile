@@ -25,6 +25,12 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Keeps the names the recorder reads of AppCompat, Material and React Native when an app shrinks its code.
         consumerProguardFiles("consumer-rules.pro")
+        // The version every recording carries, from gradle.properties. The code reads it from here.
+        buildConfigField("String", "SDK_VERSION", "\"${providers.gradleProperty("VERSION_NAME").get()}\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     compileOptions {

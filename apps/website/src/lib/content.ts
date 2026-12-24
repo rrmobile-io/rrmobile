@@ -31,7 +31,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'Screenshots, bitmaps or video of the screen. Content with no structure to read, such as a map or a video, becomes a labelled placeholder.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'Version 0.1.0 is on Maven Central, as io.rrmobile.android:recorder and io.rrmobile.android:uploader. From 0.2.0 the artifacts are named record and upload, and an app with Compose screens adds a third, record-compose. It records Jetpack Compose; Android Views come in the next release. Its API can still change before 1.0.',
+    note: 'On Maven Central, as io.rrmobile.android:record and io.rrmobile.android:upload, with io.rrmobile.android:record-compose for an app with Compose screens. Its API can still change before 1.0.',
   },
   ios: {
     facts: [
@@ -55,7 +55,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'What an app draws in a Canvas, until the SDK records it. It is a labelled placeholder.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'Version 0.1.0 is released as a Swift package from the GitHub repo. An app\'s own UIKit screens come in the next release. It is tested in simulators and has not been checked on a device yet, and its API can still change before 1.0.',
+    note: 'Released as a Swift package from the GitHub repo. It is tested in simulators and has not been checked on a device yet, and its API can still change before 1.0.',
   },
   flutter: {
     facts: [

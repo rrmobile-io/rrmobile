@@ -20,14 +20,14 @@ What people type is masked before an event leaves the recorder, and so is text t
 
 Each platform has an SDK of its own, written in the platform's language. Every SDK emits the same wireframe format, so one converter and one player replay them all.
 
-| Platform     | Records                                                | Language   | Status                                                   |
-| ------------ | ------------------------------------------------------ | ---------- | -------------------------------------------------------- |
-| Android      | Jetpack Compose and Android Views                      | Kotlin     | 0.1.0 is on Maven Central. Records Jetpack Compose       |
-| iOS          | SwiftUI and UIKit                                      | Swift      | 0.1.0 is released. Records SwiftUI, tested in simulators |
-| Flutter      | Flutter's own widget tree                              | Dart       | Planned                                                  |
-| React Native | The Android Views and UIKit views React Native renders | TypeScript | Planned                                                  |
+| Platform     | Records                                                | Language   | Status                                                                 |
+| ------------ | ------------------------------------------------------ | ---------- | ---------------------------------------------------------------------- |
+| Android      | Jetpack Compose and Android Views                      | Kotlin     | On Maven Central                                                       |
+| iOS          | SwiftUI and UIKit                                      | Swift      | Released as a Swift package. Tested in simulators, not on a device yet |
+| Flutter      | Flutter's own widget tree                              | Dart       | Built, not on pub.dev yet                                              |
+| React Native | The Android Views and UIKit views React Native renders | TypeScript | Built, not on npm yet                                                  |
 
-Android came first, and iOS was built after it. Android Views and an app's own UIKit screens are recorded on `main`, and come in the next release of each SDK: [Views and XML on Android](/guide/android/views) and [UIKit on iOS](/guide/ios/uikit). The order of the others is chosen once the Android SDK and the converter work.
+The Android SDK also records [Views and XML](/guide/android/views), and the iOS SDK an app's own [UIKit](/guide/ios/uikit) screens.
 
 - **Flutter:** an SDK in Dart that reads Flutter's own widget tree.
 - **React Native:** an SDK that wraps the Android and iOS SDKs. React Native draws its screens with Android Views and UIKit views, which those SDKs record, so it follows them.

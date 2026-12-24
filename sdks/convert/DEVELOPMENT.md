@@ -23,7 +23,7 @@ Inside the repo the package is used from source: its `exports` point at `src/`. 
 
 A release is a tag such as `convert-v0.1.1` on `main` ([decision 0009](../../specs/architecture/decisions/0009-repo-tooling-and-releases.md)). npm takes each version once and never takes it back, so a mistake is fixed by the next version.
 
-1. Change `version` in `package.json`, and merge the change to `main`.
+1. Change the version with `pnpm release:version convert <version>`, from the repo root. It also closes the [changelog](CHANGELOG.md). Merge the change to `main`.
 2. The project owner pushes the tag. A tag is never moved or deleted.
 3. The `convert-release` workflow checks that the tag names the version in `package.json` and points at a commit on `main`, runs the type check and the tests, packs the package and stages it on npm. Staged, it cannot be installed yet.
 4. The project owner looks at the staged version and approves it on npmjs.com, under the package's Staged Packages, or with `npm stage list @rrmobile/convert` and `npm stage approve <stage-id>`. npm asks for their 2FA. Only then is the version published.
@@ -34,7 +34,7 @@ The workflow holds no npm token. npm trusts it through GitHub's OIDC token, by t
 
 npm sets trusted publishing on a package that already exists, so the first version of a package is published by hand, from the release commit, in the npm organization `rrmobile`, which owns the scope `@rrmobile`. It has no provenance, because the workflow did not build it. The workflow's run for that version's tag tests the commit, finds the version on npm and stages nothing.
 
-The project owner published `@rrmobile/converter` 0.1.0 this way on 2026-12-19, with the tag `converter-v0.1.0`. `@rrmobile/convert` is a new package to npm, so its first version, 0.2.0, is published the same way, with the tag `convert-v0.2.0`.
+The project owner published `@rrmobile/converter` 0.1.0 this way on 2026-12-19, with the tag `converter-v0.1.0`. They published `@rrmobile/convert` 0.2.0, the first version under the new name, the same way.
 
 Before the first release the workflow stages:
 

@@ -55,59 +55,28 @@ jobs:
         id: version
         # GITHUB_REF_NAME and GITHUB_SHA are read from the environment, never
         # written into the script with ${{ }}.
-        working-directory: sdks/flutter
         run: |
-          version="${GITHUB_REF_NAME#flutter-v}"
-          same() {
-            if [ "$2" != "$version" ]; then
-              echo "::error::The tag $GITHUB_REF_NAME does not match $1, which says '$2'."
-              exit 1
-            fi
-          }
-          same "version in rrmobile_record/pubspec.yaml" "$(sed -n 's/^version: *//p' rrmobile_record/pubspec.yaml)"
-          same "version in rrmobile_upload/pubspec.yaml" "$(sed -n 's/^version: *//p' rrmobile_upload/pubspec.yaml)"
-          same "the recorder the uploader depends on, in rrmobile_upload/pubspec.yaml" "$(sed -n 's/^  rrmobile_record: *//p' rrmobile_upload/pubspec.yaml)"
-          same "RRMobile.version in rrmobile_record/lib/src/rrmobile.dart" "$(sed -n "s/.*static const String version = '\(.*\)';.*/\1/p" rrmobile_record/lib/src/rrmobile.dart)"
-          same "uploaderVersion in rrmobile_upload/lib/src/uploader.dart" "$(sed -n "s/^const String uploaderVersion = '\(.*\)';.*/\1/p" rrmobile_upload/lib/src/uploader.dart)"
-          same "VERSION in rrmobile_record/assets/rrmobile_flutter.js" "$(sed -n "s/^ *var VERSION = '\(.*\)'.*/\1/p" rrmobile_record/assets/rrmobile_flutter.js)"
-          for package in rrmobile_record rrmobile_upload; do
-            same "version in $package/android/build.gradle.kts" "$(sed -n 's/^version = "\(.*\)"/\1/p' "$package/android/build.gradle.kts")"
-            if ! grep -qx "## $version" "$package/CHANGELOG.md"; then
-              echo "::error::$package/CHANGELOG.md has no entry for $version."
-              exit 1
-            fi
-          done
+          node .agents/skills/release-version/scripts/version.mjs --tag "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::The tag $GITHUB_REF_NAME points at a commit that is not on main."
             exit 1
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Check the native SDKs the packages pin
         # An app that adds the packages gets the Android SDK from Maven Central and the iOS SDK
         # from this repo's tag, at the versions written here. Both are released first.
-        working-directory: sdks/flutter
+        env:
+          ANDROID: ${{ steps.version.outputs.android }}
+          IOS: ${{ steps.version.outputs.ios }}
         run: |
-          android="$(sed -n 's/^val rrmobileAndroidVersion = "\([0-9][0-9.]*\)".*/\1/p' rrmobile_record/android/build.gradle.kts)"
-          android_upload="$(sed -n 's/^val rrmobileAndroidVersion = "\([0-9][0-9.]*\)".*/\1/p' rrmobile_upload/android/build.gradle.kts)"
-          ios="$(sed -n 's/^let rrmobileIOSVersion: Version = "\([0-9][0-9.]*\)".*/\1/p' rrmobile_record/ios/rrmobile_record/Package.swift)"
-          ios_upload="$(sed -n 's/^let rrmobileIOSVersion: Version = "\([0-9][0-9.]*\)".*/\1/p' rrmobile_upload/ios/rrmobile_upload/Package.swift)"
-          if [ -z "$android" ] || [ "$android" != "$android_upload" ]; then
-            echo "::error::The two packages pin the Android SDK at '$android' and '$android_upload'. They pin one version."
-            exit 1
-          fi
-          if [ -z "$ios" ] || [ "$ios" != "$ios_upload" ]; then
-            echo "::error::The two packages pin the iOS SDK at '$ios' and '$ios_upload'. They pin one version."
-            exit 1
-          fi
           for artifact in record record-compose upload; do
             if ! curl --fail --silent --show-error --location --output /dev/null \
-              "https://repo1.maven.org/maven2/io/rrmobile/android/$artifact/$android/$artifact-$android.pom"; then
-              echo "::error::io.rrmobile.android:$artifact:$android is not on Maven Central. Release the Android SDK first."
+              "https://repo1.maven.org/maven2/io/rrmobile/android/$artifact/$ANDROID/$artifact-$ANDROID.pom"; then
+              echo "::error::io.rrmobile.android:$artifact:$ANDROID is not on Maven Central. Release the Android SDK first."
               exit 1
             fi
           done
-          if ! git rev-parse --verify --quiet "refs/tags/$ios" > /dev/null; then
-            echo "::error::The iOS SDK $ios has no tag in this repo. Release the iOS SDK first."
+          if ! git rev-parse --verify --quiet "refs/tags/$IOS" > /dev/null; then
+            echo "::error::The iOS SDK $IOS has no tag in this repo. Release the iOS SDK first."
             exit 1
           fi
       - name: Look for the version on pub.dev
@@ -184,3 +153,15 @@ jobs:
         run: |
           rm pubspec_overrides.yaml
           flutter pub publish --force
+
+  github-release:
+    name: GitHub release
+    needs: [check, test, publish]
+    # Also when the version was published by hand before, and nothing was left to publish.
+    if: ${{ !cancelled() && needs.test.result == 'success' && needs.publish.result != 'failure' }}
+    uses: ./.github/workflows/github-release.yml
+    permissions:
+      contents: write
+    with:
+      title: Flutter
+      draft: false

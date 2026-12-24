@@ -53,16 +53,11 @@ jobs:
         # GITHUB_REF_NAME and GITHUB_SHA are read from the environment, never
         # written into the script with ${{ }}.
         run: |
-          version="$(node -p 'require("./sdks/convert/package.json").version')"
-          if [ "$GITHUB_REF_NAME" != "convert-v$version" ]; then
-            echo "::error::The tag $GITHUB_REF_NAME does not match the converter's version, $version in sdks/convert/package.json."
-            exit 1
-          fi
+          node .agents/skills/release-version/scripts/version.mjs --tag "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::The tag $GITHUB_REF_NAME points at a commit that is not on main."
             exit 1
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: pnpm install --frozen-lockfile --filter @rrmobile/convert
       - run: pnpm --filter @rrmobile/convert typecheck
       - run: pnpm --filter @rrmobile/convert test
@@ -130,3 +125,15 @@ jobs:
             echo
             echo "Approve it on npmjs.com, under the package's Staged Packages, or with \`npm stage list @rrmobile/convert\` and \`npm stage approve <stage-id>\`."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  github-release:
+    name: GitHub release
+    needs: [build, stage]
+    # Also when the version was published by hand before, and nothing was left to stage.
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.stage.result != 'failure' }}
+    uses: ./.github/workflows/github-release.yml
+    permissions:
+      contents: write
+    with:
+      title: Converter
+      draft: true

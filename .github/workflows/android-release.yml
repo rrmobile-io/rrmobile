@@ -46,12 +46,9 @@ jobs:
       - name: Check the tag
         # GITHUB_REF_NAME and GITHUB_SHA are read from the environment, never
         # written into the script with ${{ }}.
+        working-directory: .
         run: |
-          version="$(sed -n 's/^VERSION_NAME=//p' gradle.properties)"
-          if [ "$GITHUB_REF_NAME" != "android-v$version" ]; then
-            echo "::error::The tag $GITHUB_REF_NAME does not match VERSION_NAME=$version in sdks/android/gradle.properties."
-            exit 1
-          fi
+          node .agents/skills/release-version/scripts/version.mjs --tag "$GITHUB_REF_NAME"
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::The tag $GITHUB_REF_NAME points at a commit that is not on main."
             exit 1
@@ -72,3 +69,13 @@ jobs:
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+
+  github-release:
+    name: GitHub release
+    needs: publish
+    uses: ./.github/workflows/github-release.yml
+    permissions:
+      contents: write
+    with:
+      title: Android
+      draft: true

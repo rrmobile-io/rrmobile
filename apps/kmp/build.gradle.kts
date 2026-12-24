@@ -20,9 +20,9 @@ plugins.withType<org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnPlugin> {
     }
 }
 
-// The SDK's web target names the converter's next release, which is not on npm yet. Until it is,
-// the package is taken from sdks/convert, where `pnpm --filter @rrmobile/convert pack:local`
-// builds it as it would be published. Kotlin's Gradle plugin takes only a version as a yarn
+// The app uses the converter as it is in this repo, not the one on npm: the package is taken from
+// sdks/convert, where `pnpm --filter @rrmobile/convert pack:local` builds it as it would be
+// published. Kotlin's Gradle plugin takes only a version as a yarn
 // resolution, so the folder is written into the workspace's package.json after the plugin made
 // it. The path starts at build/wasm, where the plugin installs the npm packages.
 val wasmPackageJson = layout.buildDirectory.file("wasm/package.json")

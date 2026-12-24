@@ -14,6 +14,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { changelogsToCheck, versionProblems } from '../../release-version/scripts/version.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
 
@@ -233,8 +234,8 @@ for (const [file, fm] of pages) {
     )
 }
 
-// A package's README is its page on npm or pub.dev, read by people who install the
-// package and never see this repo. Its links are full addresses, since a relative
+// A package's README is its page on npm or pub.dev, and its changelog is its release
+// notes: both are read by people who install the package and never see this repo. Its links are full addresses, since a relative
 // link leads nowhere there, and it names nothing internal: no decision and no
 // feature spec, by a link or by its number. What is about the repo itself is in
 // the README of the SDK's folder, or in DEVELOPMENT.md beside the package.
@@ -244,12 +245,20 @@ const PACKAGE_PAGES = [
   'sdks/react-native/upload/README.md',
   'sdks/flutter/rrmobile_record/README.md',
   'sdks/flutter/rrmobile_upload/README.md',
+  // Read in GitHub's releases, and on pub.dev.
+  'sdks/android/CHANGELOG.md',
+  'sdks/ios/CHANGELOG.md',
+  'sdks/convert/CHANGELOG.md',
+  'sdks/react-native/CHANGELOG.md',
+  'sdks/kmp/CHANGELOG.md',
+  'sdks/flutter/rrmobile_record/CHANGELOG.md',
+  'sdks/flutter/rrmobile_upload/CHANGELOG.md',
 ]
 const INTERNAL_NAME = /\b(decisions? \d{4}|feature specs? \d{3})\b/i
 const INTERNAL_ADDRESS = /specs\/(architecture\/decisions|feature-specs)\//
 for (const file of PACKAGE_PAGES) {
   if (!exists(file)) {
-    error(file, 'Missing. It is the package\'s page where the package is published.')
+    error(file, 'Missing. People who use the package read it where the package is published.')
     continue
   }
   const text = withoutCode(read(file))
@@ -410,6 +419,9 @@ if (exists('specs/open-questions.md')) {
   })
 }
 
+// Each SDK's version is written in several places, which `pnpm release:version` changes together.
+for (const problem of versionProblems()) error(problem.file, problem.message)
+
 // ------------------------------------------------------------- 9. work/ ----
 
 for (const file of walk('work', (name) => name === 'node_modules')) {
@@ -529,11 +541,14 @@ if (commitFlag !== -1) {
     }
 
     const isCode = (f) =>
-      f.startsWith('sdks/') && path.posix.basename(f) !== 'README.md'
+      f.startsWith('sdks/') && !['README.md', 'CHANGELOG.md'].includes(path.posix.basename(f))
     const touchedCode = changes.filter((c) => isCode(c.file))
     const touchedSpecs = changes.some((c) => c.file.startsWith('specs/'))
     if (touchedCode.length > 0 && !touchedSpecs)
       warn(touchedCode[0].file, `This commit changed code in ${touchedCode.length} file(s) under sdks/ and no spec. Check that the code still matches the accepted specs.`)
+
+    for (const changelog of changelogsToCheck(changes.map((c) => c.file)))
+      warn(changelog, 'This commit changed what an app gets of this SDK, and not its changelog. If an app would notice, say so under "## Unreleased".')
   }
 }
 

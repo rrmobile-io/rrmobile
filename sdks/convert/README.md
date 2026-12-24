@@ -8,7 +8,7 @@ Turns the events of a mobile recording made with [rrmobile](https://www.rrmobile
 npm install @rrmobile/convert
 ```
 
-The package has this name from 0.2.0: 0.1.0 is on npm as `@rrmobile/converter`. Below 1.0 a new minor version may change the output or the API. The range npm writes, such as `^0.2.0`, takes only the fixes of that minor version.
+The package has this name from 0.2.0: 0.1.0 is on npm as `@rrmobile/converter`. Below 1.0 a new minor version may change the output or the API. The range npm writes, with a `^`, takes only the fixes of the minor version you installed.
 
 ## Use
 
@@ -87,4 +87,4 @@ Not done:
 
 ## Source
 
-The converter is developed in the [rrmobile repository](https://github.com/rrmobile-io/rrmobile/tree/main/sdks/convert), under the MIT license. Report a problem in its [issues](https://github.com/rrmobile-io/rrmobile/issues).
+The converter is developed in the [rrmobile repository](https://github.com/rrmobile-io/rrmobile/tree/main/sdks/convert), under the MIT license. What changed in each version is in its [changelog](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/convert/CHANGELOG.md). Report a problem in its [issues](https://github.com/rrmobile-io/rrmobile/issues).
