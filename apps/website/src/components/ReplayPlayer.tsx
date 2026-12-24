@@ -25,12 +25,19 @@ export function ReplayPlayer({
   height,
   controls = false,
   loop = false,
+  autoPlay = !controls,
 }: {
   events: ReplayEvent[]
   width: number
   height: number
   controls?: boolean
   loop?: boolean
+  /**
+   * Whether the replay starts by itself. A replay with controls waits for the visitor, on its first
+   * frame, unless this says otherwise: a recording made on the web begins with the page before the
+   * app has drawn, which is empty.
+   */
+  autoPlay?: boolean
 }) {
   const target = useRef<HTMLDivElement>(null)
 
@@ -47,7 +54,7 @@ export function ReplayPlayer({
           events: events as never,
           width,
           height,
-          autoPlay: !controls,
+          autoPlay,
           showController: controls,
           speedOption: [1, 2, 4],
           skipInactive: true,
@@ -69,7 +76,7 @@ export function ReplayPlayer({
       player?.$destroy()
       element.replaceChildren()
     }
-  }, [events, width, height, controls, loop])
+  }, [events, width, height, controls, loop, autoPlay])
 
   return <div ref={target} className="replay-host" style={{ width, height: height + (controls ? CONTROLLER_HEIGHT : 0) }} />
 }

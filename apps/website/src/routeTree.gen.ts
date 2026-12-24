@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PlatformRouteImport } from './routes/$platform'
 import { Route as R404RouteImport } from './routes/404'
+import { Route as PlatformDemoRouteImport } from './routes/$platform_.$demo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const R404Route = R404RouteImport.update({
   path: '/404',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlatformDemoRoute = PlatformDemoRouteImport.update({
+  id: '/$platform_/$demo',
+  path: '/$platform/$demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$platform': typeof PlatformRoute
   '/404': typeof R404Route
+  '/$platform/$demo': typeof PlatformDemoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$platform': typeof PlatformRoute
   '/404': typeof R404Route
+  '/$platform/$demo': typeof PlatformDemoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$platform': typeof PlatformRoute
   '/404': typeof R404Route
+  '/$platform_/$demo': typeof PlatformDemoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$platform' | '/404'
+  fullPaths: '/' | '/$platform' | '/404' | '/$platform/$demo'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$platform' | '/404'
-  id: '__root__' | '/' | '/$platform' | '/404'
+  to: '/' | '/$platform' | '/404' | '/$platform/$demo'
+  id: '__root__' | '/' | '/$platform' | '/404' | '/$platform_/$demo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PlatformRoute: typeof PlatformRoute
   R404Route: typeof R404Route
+  PlatformDemoRoute: typeof PlatformDemoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof R404RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$platform_/$demo': {
+      id: '/$platform_/$demo'
+      path: '/$platform/$demo'
+      fullPath: '/$platform/$demo'
+      preLoaderRoute: typeof PlatformDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PlatformRoute: PlatformRoute,
   R404Route: R404Route,
+  PlatformDemoRoute: PlatformDemoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
