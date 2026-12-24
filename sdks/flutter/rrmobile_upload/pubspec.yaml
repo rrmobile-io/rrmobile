@@ -11,8 +11,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  rrmobile_record:
-    path: ../rrmobile_record
+  # The recorder of the same release. In this repo pubspec_overrides.yaml takes it from its folder.
+  rrmobile_record: 0.2.0
 
 dev_dependencies:
   flutter_test:

@@ -1,0 +1,186 @@
+# Publishes the two packages of the Flutter SDK to pub.dev when a tag such as flutter-v0.2.1 is pushed.
+# The tag must name the version of both packages, wherever it is written, and point at a commit on
+# main, and the native SDKs the packages pin must be released: the Android artifacts on Maven Central
+# and the iOS SDK's tag in this repo.
+#
+# pub.dev has no staging: a version that is published can be installed at once, and is never taken
+# back. So the publish job runs in the GitHub environment pub.dev, which asks the project owner to
+# approve the run before it starts. Nothing reaches pub.dev without that step.
+#
+# No job holds a pub.dev token. pub.dev trusts the publish job through GitHub's OIDC token (automated
+# publishing), which each package allows for this repo, for tags of this pattern and for that
+# environment only. A version that is already on pub.dev, such as the first one, which the owner
+# publishes by hand, is tested and not published again.
+#
+# The publish job runs none of the packages' code and none of their tests: it gets Flutter at the
+# version the SDK pins and lets pub pack and send each folder. Each action is pinned to the commit of a
+# release, named in the comment beside it, and no build state is restored from an earlier run.
+name: flutter-release
+
+on:
+  push:
+    tags: ['flutter-v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-release
+  # Let a release that has started finish.
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Check the tag
+    # A copy of the repo does not release.
+    if: github.repository == 'rrmobile-io/rrmobile'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      record_published: ${{ steps.pub.outputs.rrmobile_record }}
+      upload_published: ${{ steps.pub.outputs.rrmobile_upload }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history and the tags, to check that the tagged commit is on main and that
+          # the iOS SDK's release exists.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the tag
+        id: version
+        # GITHUB_REF_NAME and GITHUB_SHA are read from the environment, never
+        # written into the script with ${{ }}.
+        working-directory: sdks/flutter
+        run: |
+          version="${GITHUB_REF_NAME#flutter-v}"
+          same() {
+            if [ "$2" != "$version" ]; then
+              echo "::error::The tag $GITHUB_REF_NAME does not match $1, which says '$2'."
+              exit 1
+            fi
+          }
+          same "version in rrmobile_record/pubspec.yaml" "$(sed -n 's/^version: *//p' rrmobile_record/pubspec.yaml)"
+          same "version in rrmobile_upload/pubspec.yaml" "$(sed -n 's/^version: *//p' rrmobile_upload/pubspec.yaml)"
+          same "the recorder the uploader depends on, in rrmobile_upload/pubspec.yaml" "$(sed -n 's/^  rrmobile_record: *//p' rrmobile_upload/pubspec.yaml)"
+          same "RRMobile.version in rrmobile_record/lib/src/rrmobile.dart" "$(sed -n "s/.*static const String version = '\(.*\)';.*/\1/p" rrmobile_record/lib/src/rrmobile.dart)"
+          same "uploaderVersion in rrmobile_upload/lib/src/uploader.dart" "$(sed -n "s/^const String uploaderVersion = '\(.*\)';.*/\1/p" rrmobile_upload/lib/src/uploader.dart)"
+          same "VERSION in rrmobile_record/assets/rrmobile_flutter.js" "$(sed -n "s/^ *var VERSION = '\(.*\)'.*/\1/p" rrmobile_record/assets/rrmobile_flutter.js)"
+          for package in rrmobile_record rrmobile_upload; do
+            same "version in $package/android/build.gradle.kts" "$(sed -n 's/^version = "\(.*\)"/\1/p' "$package/android/build.gradle.kts")"
+            if ! grep -qx "## $version" "$package/CHANGELOG.md"; then
+              echo "::error::$package/CHANGELOG.md has no entry for $version."
+              exit 1
+            fi
+          done
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tag $GITHUB_REF_NAME points at a commit that is not on main."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Check the native SDKs the packages pin
+        # An app that adds the packages gets the Android SDK from Maven Central and the iOS SDK
+        # from this repo's tag, at the versions written here. Both are released first.
+        working-directory: sdks/flutter
+        run: |
+          android="$(sed -n 's/^val rrmobileAndroidVersion = "\([0-9][0-9.]*\)".*/\1/p' rrmobile_record/android/build.gradle.kts)"
+          android_upload="$(sed -n 's/^val rrmobileAndroidVersion = "\([0-9][0-9.]*\)".*/\1/p' rrmobile_upload/android/build.gradle.kts)"
+          ios="$(sed -n 's/^let rrmobileIOSVersion: Version = "\([0-9][0-9.]*\)".*/\1/p' rrmobile_record/ios/rrmobile_record/Package.swift)"
+          ios_upload="$(sed -n 's/^let rrmobileIOSVersion: Version = "\([0-9][0-9.]*\)".*/\1/p' rrmobile_upload/ios/rrmobile_upload/Package.swift)"
+          if [ -z "$android" ] || [ "$android" != "$android_upload" ]; then
+            echo "::error::The two packages pin the Android SDK at '$android' and '$android_upload'. They pin one version."
+            exit 1
+          fi
+          if [ -z "$ios" ] || [ "$ios" != "$ios_upload" ]; then
+            echo "::error::The two packages pin the iOS SDK at '$ios' and '$ios_upload'. They pin one version."
+            exit 1
+          fi
+          for artifact in record record-compose upload; do
+            if ! curl --fail --silent --show-error --location --output /dev/null \
+              "https://repo1.maven.org/maven2/io/rrmobile/android/$artifact/$android/$artifact-$android.pom"; then
+              echo "::error::io.rrmobile.android:$artifact:$android is not on Maven Central. Release the Android SDK first."
+              exit 1
+            fi
+          done
+          if ! git rev-parse --verify --quiet "refs/tags/$ios" > /dev/null; then
+            echo "::error::The iOS SDK $ios has no tag in this repo. Release the iOS SDK first."
+            exit 1
+          fi
+      - name: Look for the version on pub.dev
+        id: pub
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          for package in rrmobile_record rrmobile_upload; do
+            if curl --fail --silent --location --output /dev/null "https://pub.dev/api/packages/$package/versions/$VERSION"; then
+              echo "::notice::$package $VERSION is already on pub.dev. It is not published again."
+              echo "$package=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$package=false" >> "$GITHUB_OUTPUT"
+            fi
+          done
+
+  test:
+    name: Analyze and test
+    needs: check
+    uses: ./.github/workflows/flutter-sdk.yml
+    permissions:
+      contents: read
+
+  publish:
+    name: Publish to pub.dev
+    needs: [check, test]
+    if: needs.check.outputs.record_published == 'false' || needs.check.outputs.upload_published == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # The project owner approves the run here. Each package on pub.dev asks for this environment.
+    environment: pub.dev
+    permissions:
+      contents: read
+      # The OIDC token pub.dev's automated publishing reads. It proves which repo, tag and
+      # environment ran.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the Flutter version the SDK pins
+        run: |
+          version="$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' sdks/flutter/.fvmrc)"
+          git clone --depth 1 --branch "$version" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+      # Asks GitHub for the OIDC token and hands it to pub. The Dart it installs is not used: the
+      # steps below run Flutter's own.
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+      - name: Use Flutter's Dart
+        run: |
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" --version
+      - name: Publish the recorder
+        if: needs.check.outputs.record_published == 'false'
+        working-directory: sdks/flutter/rrmobile_record
+        run: flutter pub publish --force
+      - name: Wait for the recorder on pub.dev
+        # The uploader depends on the recorder of this version.
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --location --output /dev/null "https://pub.dev/api/packages/rrmobile_record/versions/$VERSION"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::pub.dev does not have rrmobile_record $VERSION after 5 minutes. The uploader is not published: run this job again once it does."
+          exit 1
+      - name: Publish the uploader
+        if: needs.check.outputs.upload_published == 'false'
+        working-directory: sdks/flutter/rrmobile_upload
+        # Without the override that takes the recorder from its folder, pub resolves it from
+        # pub.dev, as an app will.
+        run: |
+          rm pubspec_overrides.yaml
+          flutter pub publish --force

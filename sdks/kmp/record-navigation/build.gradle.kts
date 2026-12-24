@@ -10,6 +10,16 @@ plugins {
     alias(libs.plugins.compose.compiler)
     // The tests name a destination by a class, as an app with type-safe routes does.
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.maven.publish)
+}
+
+mavenPublishing {
+    // Published as io.rrmobile.kmp:record-navigation.
+    coordinates(artifactId = "record-navigation")
+    pom {
+        name.set("rrmobile screen names from Navigation Compose")
+        description.set("Names the screens of an rrmobile recording from the routes of Navigation Compose.")
+    }
 }
 
 kotlin {

@@ -1,0 +1,187 @@
+# Stages the two packages of the React Native SDK on npm when a tag such as react-native-v0.2.1 is
+# pushed. The tag must name the version in both packages' package.json and point at a commit on main,
+# and the native SDKs the packages pin must be released: the Android artifacts on Maven Central and the
+# iOS SDK's tag in this repo.
+#
+# Staging does not publish. The project owner approves each staged version on npmjs.com, or with
+# `npm stage approve`, which asks for their 2FA, and only then can it be installed. A version that is
+# already on npm, such as the first one, which the owner publishes by hand, is tested and not staged
+# again.
+#
+# No job holds an npm token. npm trusts the stage job by this repo and this file's name, through GitHub's
+# OIDC token (trusted publishing), and lets it stage and nothing else. The build job installs the dev
+# tools, tests and packs without access to that token; the stage job, which has it, installs nothing and
+# runs no code of the project or its dependencies. Each action is pinned to the commit of a release,
+# named in the comment beside it, and no build state is restored from an earlier run.
+name: react-native-release
+
+on:
+  push:
+    tags: ['react-native-v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: react-native-release
+  # Let a release that has started finish.
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test and pack the packages
+    # A copy of the repo does not release.
+    if: github.repository == 'rrmobile-io/rrmobile'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      record_published: ${{ steps.npm.outputs.record }}
+      upload_published: ${{ steps.npm.outputs.upload }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history and the tags, to check that the tagged commit is on main and that
+          # the iOS SDK's release exists.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.17.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Check the tag
+        id: version
+        # GITHUB_REF_NAME and GITHUB_SHA are read from the environment, never
+        # written into the script with ${{ }}.
+        run: |
+          record="$(node -p 'require("./sdks/react-native/record/package.json").version')"
+          upload="$(node -p 'require("./sdks/react-native/upload/package.json").version')"
+          peer="$(node -p 'require("./sdks/react-native/upload/package.json").peerDependencies["@rrmobile/react-native-record"]')"
+          if [ "$GITHUB_REF_NAME" != "react-native-v$record" ] || [ "$record" != "$upload" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match the packages' versions: $record in record/package.json, $upload in upload/package.json."
+            exit 1
+          fi
+          if [ "$peer" != "$record" ]; then
+            echo "::error::The uploader asks for the recorder $peer in its peerDependencies. A release asks for its own version, $record."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tag $GITHUB_REF_NAME points at a commit that is not on main."
+            exit 1
+          fi
+          echo "version=$record" >> "$GITHUB_OUTPUT"
+      - name: Check the native SDKs the packages pin
+        # An app that installs the packages gets the Android SDK from Maven Central and the iOS SDK
+        # from this repo's tag, at the versions written here. Both are released first.
+        working-directory: sdks/react-native
+        run: |
+          pin() { sed -n "s/^$1 *= *\"\\([0-9][0-9.]*\\)\".*/\\1/p" "$2"; }
+          android="$(pin 'def rrmobileAndroidVersion' record/android/build.gradle)"
+          android_upload="$(pin 'def rrmobileAndroidVersion' upload/android/build.gradle)"
+          ios="$(pin 'rrmobile_ios_version' record/RRMobileReactNativeRecord.podspec)"
+          ios_upload="$(pin 'rrmobile_ios_version' upload/RRMobileReactNativeUpload.podspec)"
+          if [ -z "$android" ] || [ "$android" != "$android_upload" ]; then
+            echo "::error::The two packages pin the Android SDK at '$android' and '$android_upload'. They pin one version."
+            exit 1
+          fi
+          if [ -z "$ios" ] || [ "$ios" != "$ios_upload" ]; then
+            echo "::error::The two packages pin the iOS SDK at '$ios' and '$ios_upload'. They pin one version."
+            exit 1
+          fi
+          for artifact in record record-compose upload; do
+            if ! curl --fail --silent --show-error --location --output /dev/null \
+              "https://repo1.maven.org/maven2/io/rrmobile/android/$artifact/$android/$artifact-$android.pom"; then
+              echo "::error::io.rrmobile.android:$artifact:$android is not on Maven Central. Release the Android SDK first."
+              exit 1
+            fi
+          done
+          if ! git rev-parse --verify --quiet "refs/tags/$ios" > /dev/null; then
+            echo "::error::The iOS SDK $ios has no tag in this repo. Release the iOS SDK first."
+            exit 1
+          fi
+      - run: pnpm install --frozen-lockfile --filter @rrmobile/react-native-record --filter @rrmobile/react-native-upload
+      - run: pnpm --filter @rrmobile/react-native-record --filter @rrmobile/react-native-upload typecheck
+      - run: pnpm --filter @rrmobile/react-native-record --filter @rrmobile/react-native-upload test
+      - name: Pack
+        # pnpm writes the version of the recorder where the uploader's package.json says workspace.
+        run: |
+          for package in record upload; do
+            (cd "sdks/react-native/$package" && pnpm pack --pack-destination "$RUNNER_TEMP/package")
+          done
+          for tarball in "$RUNNER_TEMP/package/"*.tgz; do
+            echo "$tarball"
+            tar -tzf "$tarball"
+          done
+      - name: Look for the version on npm
+        id: npm
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          for package in record upload; do
+            if npm view "@rrmobile/react-native-$package@$VERSION" version 2>/dev/null | grep -qx "$VERSION"; then
+              echo "::notice::@rrmobile/react-native-$package $VERSION is already on npm. It is not staged."
+              echo "$package=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$package=false" >> "$GITHUB_OUTPUT"
+            fi
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.npm.outputs.record == 'false' || steps.npm.outputs.upload == 'false'
+        with:
+          name: react-native-packages
+          path: ${{ runner.temp }}/package/
+          if-no-files-found: error
+          retention-days: 1
+
+  stage:
+    name: Stage the packages on npm
+    needs: build
+    if: needs.build.outputs.record_published == 'false' || needs.build.outputs.upload_published == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # The OIDC token npm's trusted publishing reads. It proves which repo and workflow ran.
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check npm
+        # Staging needs npm 11.15.0 or later.
+        run: |
+          npm --version
+          node -e '
+            const [major, minor] = process.argv[1].split(".").map(Number)
+            if (major < 11 || (major === 11 && minor < 15)) {
+              console.log(`::error::npm ${process.argv[1]} cannot stage a package. It needs 11.15.0 or later.`)
+              process.exit(1)
+            }' "$(npm --version)"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: react-native-packages
+          path: ${{ runner.temp }}/package
+      - name: Stage on npm
+        # npm stages the tarballs the build job made. It runs none of the packages' scripts. The
+        # recorder goes first: the uploader needs it.
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          RECORD_PUBLISHED: ${{ needs.build.outputs.record_published }}
+          UPLOAD_PUBLISHED: ${{ needs.build.outputs.upload_published }}
+        run: |
+          if [ "$RECORD_PUBLISHED" = "false" ]; then
+            npm stage publish "$RUNNER_TEMP/package/rrmobile-react-native-record-$VERSION.tgz"
+            echo "Staged @rrmobile/react-native-record $VERSION on npm. It is not published yet." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$UPLOAD_PUBLISHED" = "false" ]; then
+            npm stage publish "$RUNNER_TEMP/package/rrmobile-react-native-upload-$VERSION.tgz"
+            echo "Staged @rrmobile/react-native-upload $VERSION on npm. It is not published yet." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            echo
+            echo "Approve each on npmjs.com, under the package's Staged Packages, or with \`npm stage list <package>\` and \`npm stage approve <stage-id>\`. Approve the recorder first."
+          } >> "$GITHUB_STEP_SUMMARY"
