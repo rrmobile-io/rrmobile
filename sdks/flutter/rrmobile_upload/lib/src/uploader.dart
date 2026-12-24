@@ -13,7 +13,7 @@ import 'upload_options.dart';
 /// The uploader's version, sent as `recordVersion` (specs/api/uploader.md, Recording
 /// metadata). The recorder and the uploader share one version (specs/platforms/flutter.md,
 /// Name and package, rule 2).
-const String uploaderVersion = '0.1.0';
+const String uploaderVersion = '0.2.0';
 
 /// One `start`, until the `stop` that ends it.
 class _Run {

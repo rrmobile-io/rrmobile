@@ -1,6 +1,6 @@
 {
   "name": "@rrmobile/react-native-upload",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Sends rrmobile recordings of a React Native app to a backend, through the rrmobile Android and iOS uploaders.",
   "license": "MIT",
   "homepage": "https://www.rrmobile.io",
@@ -26,7 +26,7 @@
     "test": "node --test test/*.test.ts"
   },
   "peerDependencies": {
-    "@rrmobile/react-native-record": "0.1.0",
+    "@rrmobile/react-native-record": "0.2.0",
     "react": "*",
     "react-native": ">=0.87.0"
   },

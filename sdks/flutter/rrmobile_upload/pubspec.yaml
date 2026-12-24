@@ -1,6 +1,6 @@
 name: rrmobile_upload
 description: Sends the recordings of rrmobile_record to a server, by WebSocket and by POST.
-version: 0.1.0
+version: 0.2.0
 homepage: https://www.rrmobile.io
 repository: https://github.com/rrmobile-io/rrmobile
 

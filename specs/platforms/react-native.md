@@ -263,7 +263,7 @@ import { RRWebView } from "@rrmobile/react-native-record/webview";
    1. An app with such screens sets the Gradle property `rrmobile.compose=true` in its `android/gradle.properties`. The recorder package then adds `record-compose`, in the version of the Android SDK it pins.
    2. Without the property such a screen is a placeholder labelled `compose`, and the Android SDK writes one warning to the log.
    3. `record-compose` depends on Compose UI 1.10, the lowest Compose it reads, so the build moves an older one up. react-native-pager-view 10 draws its pages with Compose, 1.7.8 unless the app sets `composeVersion` in its root `build.gradle`; the example apps set `ext.composeVersion = "1.13.1"`.
-6. A release of both packages is tagged `react-native-v` and its version, such as `react-native-v0.1.0`. The pods take their sources from that tag. Nothing is published yet.
+6. A release of both packages is tagged `react-native-v` and its version, such as `react-native-v0.2.0`. The pods take their sources from that tag. Nothing is published yet.
 
 ## To be decided
 

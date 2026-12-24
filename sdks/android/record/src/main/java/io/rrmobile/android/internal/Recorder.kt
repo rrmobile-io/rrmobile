@@ -798,7 +798,7 @@ internal class Recorder(
 
     companion object {
         const val FORMAT_VERSION = 1
-        const val SDK_VERSION = "0.1.0"
+        const val SDK_VERSION = "0.2.0"
         const val WEB_PLUGIN = "rrmobile/web@1"
         private const val FULL = 1
         private const val CHECKOUT = 2
