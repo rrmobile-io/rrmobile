@@ -62,7 +62,7 @@ public class App extends Application {
 - What a custom view draws in `onDraw`, as its shapes, without the text it draws in code.
 - A `ComposeView` in a layout, and an `AndroidView` in a composable, in their place.
 
-What a replay leaves out is under [Limits](#limits).
+The [Android Views](/features/007-android-views) feature page lists everything a replay shows, and what it leaves out.
 
 ## Privacy
 
