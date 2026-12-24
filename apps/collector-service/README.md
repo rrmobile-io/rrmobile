@@ -52,6 +52,7 @@ An Android app needs cleartext traffic allowed for the address, because the serv
 | `GET /api/recordings/{id}/events`              | The stored events, as they were sent                  |
 | `GET /api/recordings/{id}/events?format=rrweb` | The events for rrweb's player, converted where needed |
 | `GET /api/recordings/{id}/live`                | The same events as they arrive, as server-sent events |
+| `GET /api/live`                                | Every recording that is receiving, in one such stream |
 | `DELETE /api/recordings/{id}`                  | Deletes the recording                                 |
 
 ## Settings
@@ -74,15 +75,23 @@ Open a recording that is still arriving and choose **Live** above the player; a 
 
 The view is rrweb's player in its own live mode. It shows one recording. When the app starts a new recording, open that one from the list.
 
+## Watch every device live
+
+**Live devices**, at `http://localhost:4100/live`, shows the screen of every device that is sending now, side by side, each in a live view. A device appears with its first events. It leaves when it has sent nothing for 30 seconds, or when its app pauses or stops the recording: an idle device is not shown. It comes back with its next events. Click a device to open its recording.
+
+A device here is a recording that is receiving: the wireframe format has no ID for a device. An app that starts a new recording shows twice for a moment, until the old recording has been quiet for 30 seconds.
+
+The page reads all the devices from one stream, `GET /api/live`, because a browser keeps only a few connections open to one address. The service knows which recordings are receiving from what it stored since it started, so after a restart a device shows again with its next events.
+
 ## Layout
 
 ```text
 src/routes/                  pages, the ingest route and the read API
 src/server/                  storage, ingest, conversion and the live stream; server only
-src/lib/                     server functions and helpers the pages use
-src/components/              the player, the live player, the event list
+src/lib/                     server functions and helpers the pages use, and the page's end of the stream of live devices
+src/components/              the player, the live player and the live view both live pages use, the event list
 scripts/send-sample.mjs      sends a made-up recording
-test/                        tests for parsing, ordering, the summary and the live view
+test/                        tests for parsing, ordering, the summary and the live views
 ```
 
 ## Check

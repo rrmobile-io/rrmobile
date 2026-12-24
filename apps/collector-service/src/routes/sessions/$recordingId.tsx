@@ -9,6 +9,7 @@ import { Player, playerSize } from '../../components/Player.tsx'
 import type { PlayerControls } from '../../components/Player.tsx'
 import { StatusBadge } from '../../components/StatusBadge.tsx'
 import { formatBytes, formatDateTime, formatDuration } from '../../lib/format.ts'
+import { isReceiving } from '../../lib/live.ts'
 import { fetchRecording, fetchSessionEvents, removeRecording } from '../../lib/recordings.ts'
 import type { RecordedEvent, RecordingMeta, Replay, SessionEvents } from '../../lib/types.ts'
 
@@ -27,10 +28,6 @@ export const Route = createFileRoute('/sessions/$recordingId')({
 type Tab = 'wireframe' | 'rrweb' | 'details'
 type Mode = 'replay' | 'live'
 
-/** A recording that got events this recently, and was not closed, opens in its live view. */
-const RECEIVING_MS = 30_000
-const isReceiving = (recording: RecordingMeta) => !recording.closed && Date.now() - recording.updatedAt < RECEIVING_MS
-
 function SessionPage() {
   const recording = Route.useLoaderData()
   const router = useRouter()
@@ -39,6 +36,7 @@ function SessionPage() {
   const [wireframeEvents, setWireframeEvents] = useState<RecordedEvent[] | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('wireframe')
+  // A recording that is receiving opens in its live view.
   const [mode, setMode] = useState<Mode>(() => (isReceiving(recording) ? 'live' : 'replay'))
 
   // The events can be large, so they are fetched in the browser and kept out of the page's HTML.

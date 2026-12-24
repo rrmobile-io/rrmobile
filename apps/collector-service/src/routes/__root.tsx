@@ -36,12 +36,31 @@ function RootComponent() {
             rrmobile collector
           </Link>
           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">internal</span>
+          <nav className="ml-auto flex items-center gap-1 text-sm" aria-label="Pages">
+            <NavLink to="/" exact>
+              Recordings
+            </NavLink>
+            <NavLink to="/live">Live devices</NavLink>
+          </nav>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-6 py-8">
         <Outlet />
       </main>
     </RootDocument>
+  )
+}
+
+function NavLink({ to, exact = false, children }: { to: '/' | '/live'; exact?: boolean; children: ReactNode }) {
+  return (
+    <Link
+      to={to}
+      activeOptions={{ exact }}
+      className="rounded-lg px-3 py-1.5 font-medium text-slate-500 hover:text-slate-900"
+      activeProps={{ className: 'bg-slate-100 text-slate-900' }}
+    >
+      {children}
+    </Link>
   )
 }
 

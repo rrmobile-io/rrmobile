@@ -24,10 +24,14 @@ interface PlayerInstance {
 const MAX_HEIGHT = 640
 const MAX_WIDTH = 720
 
-export function playerSize(viewport: { width: number; height: number } | null) {
+/** The size a replay is drawn at: the recording's window, scaled down to fit [max]. */
+export function playerSize(
+  viewport: { width: number; height: number } | null,
+  max: { width: number; height: number } = { width: MAX_WIDTH, height: MAX_HEIGHT },
+) {
   const width = viewport?.width || 390
   const height = viewport?.height || 844
-  const scale = Math.min(1, MAX_HEIGHT / height, MAX_WIDTH / width)
+  const scale = Math.min(1, max.height / height, max.width / width)
   return { width: Math.round(width * scale), height: Math.round(height * scale) }
 }
 
