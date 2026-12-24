@@ -11,8 +11,8 @@
 		5A0000000000000000000083 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000085 /* Lottie */; };
 		5A0000000000000000000086 /* DGCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000088 /* DGCharts */; };
 		5A0000000000000000000089 /* GoogleMaps in Frameworks */ = {isa = PBXBuildFile; productRef = 5A000000000000000000008B /* GoogleMaps */; };
-		5A000000000000000000008C /* RRMobileRecorder in Frameworks */ = {isa = PBXBuildFile; productRef = 5A000000000000000000008E /* RRMobileRecorder */; };
-		5A000000000000000000008F /* RRMobileUploader in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000090 /* RRMobileUploader */; };
+		5A000000000000000000008C /* RRMobileRecord in Frameworks */ = {isa = PBXBuildFile; productRef = 5A000000000000000000008E /* RRMobileRecord */; };
+		5A000000000000000000008F /* RRMobileUpload in Frameworks */ = {isa = PBXBuildFile; productRef = 5A0000000000000000000090 /* RRMobileUpload */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -38,8 +38,8 @@
 				5A0000000000000000000083 /* Lottie in Frameworks */,
 				5A0000000000000000000086 /* DGCharts in Frameworks */,
 				5A0000000000000000000089 /* GoogleMaps in Frameworks */,
-				5A000000000000000000008C /* RRMobileRecorder in Frameworks */,
-				5A000000000000000000008F /* RRMobileUploader in Frameworks */,
+				5A000000000000000000008C /* RRMobileRecord in Frameworks */,
+				5A000000000000000000008F /* RRMobileUpload in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -88,8 +88,8 @@
 				5A0000000000000000000085 /* Lottie */,
 				5A0000000000000000000088 /* DGCharts */,
 				5A000000000000000000008B /* GoogleMaps */,
-				5A000000000000000000008E /* RRMobileRecorder */,
-				5A0000000000000000000090 /* RRMobileUploader */,
+				5A000000000000000000008E /* RRMobileRecord */,
+				5A0000000000000000000090 /* RRMobileUpload */,
 			);
 			productName = RRMobileDemo;
 			productReference = 5A0000000000000000000010 /* RRMobileDemo.app */;
@@ -406,15 +406,15 @@
 			package = 5A000000000000000000008A /* XCRemoteSwiftPackageReference "ios-maps-sdk" */;
 			productName = GoogleMaps;
 		};
-		5A000000000000000000008E /* RRMobileRecorder */ = {
+		5A000000000000000000008E /* RRMobileRecord */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 5A000000000000000000008D /* XCLocalSwiftPackageReference "../.." */;
-			productName = RRMobileRecorder;
+			productName = RRMobileRecord;
 		};
-		5A0000000000000000000090 /* RRMobileUploader */ = {
+		5A0000000000000000000090 /* RRMobileUpload */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 5A000000000000000000008D /* XCLocalSwiftPackageReference "../.." */;
-			productName = RRMobileUploader;
+			productName = RRMobileUpload;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

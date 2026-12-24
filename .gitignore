@@ -2,7 +2,7 @@
 node_modules/
 specs/.vitepress/dist/
 # The converter as it would be published, packed for the web target of sdks/kmp
-sdks/converter/build/
+sdks/convert/build/
 specs/.vitepress/cache/
 .DS_Store
 # Swift Package Manager and Xcode, for the package at the repo root

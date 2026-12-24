@@ -31,7 +31,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'Screenshots, bitmaps or video of the screen. Content with no structure to read, such as a map or a video, becomes a labelled placeholder.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'Version 0.1.0 is on Maven Central, as io.rrmobile.android:recorder and io.rrmobile.android:uploader. It records Jetpack Compose; Android Views come in the next release. Its API can still change before 1.0.',
+    note: 'Version 0.1.0 is on Maven Central, as io.rrmobile.android:recorder and io.rrmobile.android:uploader. From 0.2.0 the artifacts are named record and upload. It records Jetpack Compose; Android Views come in the next release. Its API can still change before 1.0.',
   },
   ios: {
     facts: [
@@ -87,19 +87,19 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'Taps, scrolling, input values (masked by default) and your own custom events.',
     ],
     doesNot: ['Screenshots, bitmaps or video of the screen.', 'What a user types, unless you unmask it.'],
-    note: 'Not on npm yet. The two packages, @rrmobile/react-native-recorder and @rrmobile/react-native-uploader, are built and tried in the repo\'s example apps, a bare app and an Expo app. Its API can still change before 1.0.',
+    note: 'Not on npm yet. The two packages, @rrmobile/react-native-record and @rrmobile/react-native-upload, are built and tried in the repo\'s example apps, a bare app and an Expo app. Its API can still change before 1.0.',
   },
 }
 
-export const kotlinSample = `RRMobileUploader.start(
+export const kotlinSample = `RRMobileUpload.start(
     application,
-    UploaderOptions(
+    UploadOptions(
         serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
         publicApiKey = "public_key_...",
     ),
 )
 
-RRMobileUploader.addMeta(mapOf("plan" to "pro"))`
+RRMobileUpload.addMeta(mapOf("plan" to "pro"))`
 
 export const wireframeSample = `{
   "id": 162,

@@ -64,7 +64,7 @@ RRMobile.recordWebView(webView, options: options)
 ```
 
 ```tsx [React Native]
-import { RRWebView } from "@rrmobile/react-native-recorder/webview";
+import { RRWebView } from "@rrmobile/react-native-record/webview";
 
 // In place of react-native-webview's WebView
 <RRWebView

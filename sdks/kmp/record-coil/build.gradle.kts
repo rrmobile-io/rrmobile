@@ -1,0 +1,61 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+// io.rrmobile.kmp:record-coil: reads the address of an image that Coil 3 shows (feature spec 013, rules
+// 57 to 65). Brings `record-compose` and Coil's `coil-compose-core`. `record-compose` depends on no image
+// library: an app that uses Coil adds this one.
+plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.compose.compiler)
+}
+
+kotlin {
+    explicitApi()
+
+    android {
+        namespace = "io.rrmobile.kmp.coil"
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
+        minSdk = 24
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+
+    iosArm64()
+    iosSimulatorArm64()
+
+    jvm {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+    wasmJs {
+        browser()
+    }
+
+    compilerOptions {
+        optIn.add("io.rrmobile.kmp.RRMobileInternalApi")
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":record-compose"))
+            implementation(libs.coil.compose.core)
+        }
+        jvmTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.ui)
+            implementation(libs.compose.ui.test)
+            implementation(libs.compose.desktop.current.os)
+            implementation(libs.kotlinx.coroutines.swing)
+        }
+    }
+}

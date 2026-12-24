@@ -7,8 +7,8 @@ import io.rrmobile.kmp.Event
 import io.rrmobile.kmp.RRMobile
 import io.rrmobile.kmp.RecordOptions
 import io.rrmobile.kmp.StopHandle
-import io.rrmobile.kmp.uploader.RRMobileUploader
-import io.rrmobile.kmp.uploader.UploaderOptions
+import io.rrmobile.kmp.upload.RRMobileUpload
+import io.rrmobile.kmp.upload.UploadOptions
 import platform.Foundation.NSUserDefaults
 
 /**
@@ -51,8 +51,8 @@ private class IosRecorder(private val startInSwift: (() -> Unit)?) : PlatformRec
         } else {
             // Must be called on the main thread: the shell calls this when the app starts, and the
             // catalog's controls call it from a tap.
-            RRMobileUploader.start(
-                UploaderOptions(
+            RRMobileUpload.start(
+                UploadOptions(
                     serverUrl = serverUrl,
                     publicApiKey = PUBLIC_API_KEY,
                     meta = mapOf("app" to "kmp-ios"),
@@ -62,7 +62,7 @@ private class IosRecorder(private val startInSwift: (() -> Unit)?) : PlatformRec
             )
         }
         // Empty when the app was built without the rrmobile Swift package: nothing started.
-        return RRMobileUploader.getRecordingId().ifEmpty { null }
+        return RRMobileUpload.getRecordingId().ifEmpty { null }
     }
 
     private var attached: StopHandle? = null
@@ -72,7 +72,7 @@ private class IosRecorder(private val startInSwift: (() -> Unit)?) : PlatformRec
     }
 
     override fun stop(reset: Boolean) {
-        RRMobileUploader.stop(reset)
+        RRMobileUpload.stop(reset)
     }
 
     /** Every event of the iOS SDK, on its own queue: for the app's counters (SDK-05). */

@@ -1,5 +1,5 @@
-import RRMobileRecorder
-import RRMobileUploader
+import RRMobileRecord
+import RRMobileUpload
 import SwiftUI
 import WebKit
 
@@ -78,7 +78,7 @@ nonisolated enum Recording {
             let text = "\(error)"
             Task { @MainActor in RecordingState.shared.problem = text }
         }
-        RRMobileUploader.start(UploaderOptions(
+        RRMobileUpload.start(UploadOptions(
             serverUrl: serverURL,
             publicApiKey: publicAPIKey,
             meta: ["app": "ios", "appVersion": .string(appVersion)],
@@ -86,7 +86,7 @@ nonisolated enum Recording {
             emit: emitted
         ))
         // A paused recording keeps its ID, so its file carries on. Any other start has a new one.
-        let id = RRMobileUploader.getRecordingId()
+        let id = RRMobileUpload.getRecordingId()
         if file.begin(id) {
             state.eventCount = 0
             state.byteCount = 0
@@ -100,13 +100,13 @@ nonisolated enum Recording {
     /// and puts the demo's token in the recording's metadata as `demo`.
     @MainActor static func joinDemo(_ token: String) {
         if RecordingState.shared.phase != .recording { start() }
-        RRMobileUploader.addMeta(["demo": .string(token)])
+        RRMobileUpload.addMeta(["demo": .string(token)])
     }
 
     /// Stops recording for now. Resume carries on with the same recording.
     @MainActor static func pause() {
         guard RecordingState.shared.phase == .recording else { return }
-        RRMobileUploader.stop(resetRecordingId: false)
+        RRMobileUpload.stop(resetRecordingId: false)
         RecordingState.shared.phase = .paused
     }
 
@@ -119,13 +119,13 @@ nonisolated enum Recording {
     @MainActor static func stop() {
         let state = RecordingState.shared
         guard state.phase == .recording || state.phase == .paused else { return }
-        RRMobileUploader.stop(resetRecordingId: true)
+        RRMobileUpload.stop(resetRecordingId: true)
         state.phase = .stopped
     }
 
     /// A custom event with a name and a few values.
     static func addCustomEvent(_ tag: String, payload: [String: any Sendable] = [:]) {
-        RRMobileUploader.addCustomEvent(tag, payload: .object(payload.mapValues(json)))
+        RRMobileUpload.addCustomEvent(tag, payload: .object(payload.mapValues(json)))
     }
 
     /// The custom event the SDK panel sends (SDK-04).
@@ -135,7 +135,7 @@ nonisolated enum Recording {
 
     /// A marker on the player's timeline (SDK-04).
     static func addTimelineMarker() {
-        RRMobileUploader.addAnnotation(.timelineMarker("Marker from the SDK section"))
+        RRMobileUpload.addAnnotation(.timelineMarker("Marker from the SDK section"))
     }
 
     /// Asks the recorder for a full snapshot now (SDK-04).
@@ -165,7 +165,7 @@ nonisolated enum Recording {
     private static func emitted(_ event: Event, _ isCheckout: Bool, _ sequenceId: Int64?) {
         // The uploader began a new recording by itself, after a long time in the background.
         if sequenceId == 0 {
-            let id = RRMobileUploader.getRecordingId()
+            let id = RRMobileUpload.getRecordingId()
             if file.begin(id) {
                 Task { @MainActor in
                     let state = RecordingState.shared

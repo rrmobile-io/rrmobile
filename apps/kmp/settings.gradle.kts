@@ -31,11 +31,11 @@ rootProject.name = "kmp"
 // That build includes sdks/android in the same way, for the Android SDK that the SDK calls on Android.
 includeBuild("../../sdks/kmp") {
     dependencySubstitution {
-        substitute(module("io.rrmobile.kmp:recorder")).using(project(":recorder"))
-        substitute(module("io.rrmobile.kmp:compose")).using(project(":compose"))
-        substitute(module("io.rrmobile.kmp:uploader")).using(project(":uploader"))
-        substitute(module("io.rrmobile.kmp:navigation")).using(project(":navigation"))
-        substitute(module("io.rrmobile.kmp:coil")).using(project(":coil"))
+        substitute(module("io.rrmobile.kmp:record")).using(project(":record"))
+        substitute(module("io.rrmobile.kmp:record-compose")).using(project(":record-compose"))
+        substitute(module("io.rrmobile.kmp:upload")).using(project(":upload"))
+        substitute(module("io.rrmobile.kmp:record-navigation")).using(project(":record-navigation"))
+        substitute(module("io.rrmobile.kmp:record-coil")).using(project(":record-coil"))
     }
 }
 

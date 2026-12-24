@@ -8,19 +8,19 @@ order: 5
 
 # Android API
 
-The public API of the Android SDK 0.1.0. The uploader's types are in `io.rrmobile.android.uploader`, and the recorder's in `io.rrmobile.android`. [Record on Android](/guide/android/record) shows how they are used together.
+The public API of the Android SDK 0.1.0. The uploader's types are in `io.rrmobile.android.upload`, and the recorder's in `io.rrmobile.android`. The names are those of 0.2.0, the next version, which is not released yet: in 0.1.0 `RRMobileUpload` is `RRMobileUploader`, `UploadOptions` is `UploaderOptions`, and the uploader's package is `io.rrmobile.android.uploader`. [Record on Android](/guide/android/record) shows how they are used together.
 
-- `RRMobileUploader` and `RRMobile` are objects. Java calls their functions as static methods.
+- `RRMobileUpload` and `RRMobile` are objects. Java calls their functions as static methods.
 - No call throws into the app. What goes wrong goes to `errorHandler`: see [Errors](#errors).
 - Below 1.0 the API can still change.
 
-## RRMobileUploader
+## RRMobileUpload
 
 Starts the recorder, gives the recording an ID and sends its events to a backend. The [Uploader](/api/uploader) page has its protocol and what it adds to a recording.
 
 ```kotlin
-object RRMobileUploader {
-    fun start(application: Application, options: UploaderOptions)
+object RRMobileUpload {
+    fun start(application: Application, options: UploadOptions)
     fun stop(resetRecordingId: Boolean)
     fun getRecordingId(): String
     fun addCustomEvent(tag: String, payload: Any? = null)
@@ -40,10 +40,10 @@ object RRMobileUploader {
 | `addMeta`         | Adds to the recording's metadata. Values are strings, numbers and booleans                                                                  |
 | `addPageviewMeta` | Adds metadata for the current screen. Values are strings, numbers and booleans                                                              |
 
-### UploaderOptions
+### UploadOptions
 
 ```kotlin
-UploaderOptions(serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws", publicApiKey = "public_key_...")
+UploadOptions(serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws", publicApiKey = "public_key_...")
 ```
 
 | Option             | Type                                 | Default           | What it is                                                                                          |
@@ -270,10 +270,10 @@ fun RecordedWebView(
 
 `errorHandler` gets a `Throwable`. Without one, the uploader writes its errors to the log.
 
-| Error                           | When                                                                                                                                                                                                        |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `IllegalStateException`         | `record`, `recordWebView` or `RRMobileUploader.start` is called off the main thread, or `record` while a recording is active. Also when the upload queue is full: events are dropped until it has been sent |
-| `IllegalArgumentException`      | An option has a value it cannot have, such as a `serverUrl` that is not a URL the uploader can use, or a plugin name that starts with `rrmobile/`                                                           |
-| `UnsupportedOperationException` | A web view cannot run a script at the start of a page, so its pages cannot be recorded                                                                                                                      |
+| Error                           | When                                                                                                                                                                                                      |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IllegalStateException`         | `record`, `recordWebView` or `RRMobileUpload.start` is called off the main thread, or `record` while a recording is active. Also when the upload queue is full: events are dropped until it has been sent |
+| `IllegalArgumentException`      | An option has a value it cannot have, such as a `serverUrl` that is not a URL the uploader can use, or a plugin name that starts with `rrmobile/`                                                         |
+| `UnsupportedOperationException` | A web view cannot run a script at the start of a page, so its pages cannot be recorded                                                                                                                    |
 
 A send that fails is not reported: the uploader writes it to the log and sends the events again.

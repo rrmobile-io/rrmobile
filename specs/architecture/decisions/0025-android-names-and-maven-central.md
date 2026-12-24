@@ -7,6 +7,8 @@ date: 2026-12-18
 
 # 0025: The Android SDK's names, and Maven Central
 
+The names in points 2 and 3 are replaced by [decision 0039](/architecture/decisions/0039-packages-named-record-upload-and-convert): the artifacts are `io.rrmobile.android:record` and `io.rrmobile.android:upload`, and the uploader's package is `io.rrmobile.android.upload`.
+
 For the Android SDK, this record replaces point 2 of [decision 0020](/architecture/decisions/0020-name-and-public-site). The package names of the other SDKs are still open.
 
 ## Context

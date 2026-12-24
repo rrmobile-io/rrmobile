@@ -17,10 +17,10 @@ Example apps for trying and testing the SDKs. Each app is a small, real app on o
 
 Not example apps, and not named after a platform. The rules below are for apps; a service follows its own README.
 
-| Service             | What it is                                                                                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `collector-service` | An internal backend for development. Receives recordings from an SDK, stores them, runs the converter from `sdks/converter` and replays them in an admin UI. |
-| `website`           | The public site at www.rrmobile.io, with the spec site under `/docs` and a live demo of the `android` app. Deployed to GitHub Pages.                         |
+| Service             | What it is                                                                                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `collector-service` | An internal backend for development. Receives recordings from an SDK, stores them, runs the converter from `sdks/convert` and replays them in an admin UI. |
+| `website`           | The public site at www.rrmobile.io, with the spec site under `/docs` and a live demo of the `android` app. Deployed to GitHub Pages.                       |
 
 ## Adding an app
 

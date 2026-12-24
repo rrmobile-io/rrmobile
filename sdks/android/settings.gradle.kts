@@ -20,9 +20,9 @@ dependencyResolutionManagement {
     }
 }
 
-// Builds io.rrmobile.android:recorder and :uploader, which are released to Maven Central (decision 0025).
+// Builds io.rrmobile.android:record and :upload, which are released to Maven Central (decision 0025).
 rootProject.name = "rrmobile-android"
-include(":recorder")
-include(":uploader")
+include(":record")
+include(":upload")
 // Not released: runs the recorder in an APK with no Compose (feature spec 007, rule 40).
 include(":views-only")

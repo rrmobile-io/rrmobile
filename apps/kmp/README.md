@@ -89,7 +89,7 @@ MAPS_API_KEY=your-key
 
 ### iOS
 
-Needs a Mac with Xcode 26. Open `iosApp/iosApp.xcodeproj` and run the `iosApp` scheme on a simulator. The project's first build phase runs Gradle to build the shared code as a framework, so there is no step to do by hand. Xcode does not pass the shell's `JAVA_HOME` on; the build phase falls back to Android Studio's JDK. The project takes the iOS SDK from this repo as a local Swift package, the `Package.swift` at the repo root, and links its product `RRMobileUploader`.
+Needs a Mac with Xcode 26. Open `iosApp/iosApp.xcodeproj` and run the `iosApp` scheme on a simulator. The project's first build phase runs Gradle to build the shared code as a framework, so there is no step to do by hand. Xcode does not pass the shell's `JAVA_HOME` on; the build phase falls back to Android Studio's JDK. The project takes the iOS SDK from this repo as a local Swift package, the `Package.swift` at the repo root, and links its product `RRMobileUpload`.
 
 From the command line:
 
@@ -115,17 +115,17 @@ The window opens in a phone's shape and can be resized. `:desktopApp:assemble` o
 
 This serves the app and opens it in a browser. `:webApp:wasmJsBrowserDevelopmentExecutableDistribution` writes the files to `webApp/build/dist/wasmJs/developmentExecutable/`, which any static server can serve. The app needs a browser with WebAssembly garbage collection: a current Chrome, Firefox or Safari.
 
-The web app needs the converter of this repo, packed as it would be published. Before the first build, and after a change in `sdks/converter`, run from the repo root:
+The web app needs the converter of this repo, packed as it would be published. Before the first build, and after a change in `sdks/convert`, run from the repo root:
 
 ```bash
 pnpm install
 ```
 
 ```bash
-pnpm --filter @rrmobile/converter pack:local
+pnpm --filter @rrmobile/convert pack:local
 ```
 
-The SDK names the converter's next version, which is not on npm yet, so `build.gradle.kts` points Yarn at `sdks/converter/build/package`, and a build without it stops and says so.
+The SDK names the converter's next version, which is not on npm yet, so `build.gradle.kts` points Yarn at `sdks/convert/build/package`, and a build without it stops and says so.
 
 Two of the Kotlin libraries bring an npm package each, and the SDK brings rrweb's recorder, rrweb's browser client and the converter. Kotlin's Gradle plugin installs them with the Yarn it brings. `kotlin-js-store/wasm/yarn.lock` locks them and is committed; a build that would change it fails. After a library update changes what is needed, `./gradlew kotlinWasmUpgradeYarnLock` rewrites the file.
 
@@ -162,14 +162,14 @@ On the web rrweb records the page, and the SDK adds the Compose canvas to rrweb'
 
 | Address                            | What it does                                                                                                                                         |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| no `way`                           | `RRMobileUploader.start`: rrweb's browser client records the page and sends it to the collector service                                              |
+| no `way`                           | `RRMobileUpload.start`: rrweb's browser client records the page and sends it to the collector service                                                |
 | `?way=record`                      | `RRMobile.record`: the events stay in the page and feed the app's counters and its log (SDK-05). A full snapshot can be asked for (SDK-04)           |
 | `?way=attach`                      | `RRMobile.attach`: the app waits for an rrweb that the page's own JavaScript starts with the converter's `composePlugin()`. A check adds that script |
 | `?collector=http://localhost:4110` | Sends to another collector service on this machine than the one on port 4100. Any other address is not taken                                         |
 
 The app's own navigation takes the `?` part out of the address once the page has loaded, so a reload needs it again. The recording's metadata says `eventFormat: rrweb`, so the collector service keeps it as it is and replays it with no conversion.
 
-On iOS the iOS SDK records and sends, and the SDK for Kotlin Multiplatform starts it: `RrmobileKmpApp` calls `startRecording` in the shared code's `IosRecorder.kt`, which calls `RRMobileUploader.start`. A simulator reaches the collector service on the Mac as `localhost`. Two launch arguments change that for a check:
+On iOS the iOS SDK records and sends, and the SDK for Kotlin Multiplatform starts it: `RrmobileKmpApp` calls `startRecording` in the shared code's `IosRecorder.kt`, which calls `RRMobileUpload.start`. A simulator reaches the collector service on the Mac as `localhost`. Two launch arguments change that for a check:
 
 ```bash
 xcrun simctl launch booted io.rrmobile.demo.kmp -rrmobileCollector http://localhost:4110 -rrmobileWay swift

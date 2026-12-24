@@ -27,8 +27,8 @@ import io.rrmobile.android.RecordOptions
 import io.rrmobile.android.StopHandle
 import io.rrmobile.android.rrIdentifier
 import io.rrmobile.android.rrMask
-import io.rrmobile.android.uploader.RRMobileUploader
-import io.rrmobile.android.uploader.UploaderOptions
+import io.rrmobile.android.upload.RRMobileUpload
+import io.rrmobile.android.upload.UploadOptions
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -74,7 +74,7 @@ class ViewsOnlyTest {
             stop?.invoke()
             stop = null
         }
-        RRMobileUploader.stop(true)
+        RRMobileUpload.stop(true)
     }
 
     @Test
@@ -231,16 +231,16 @@ class ViewsOnlyTest {
                     activity.setContentView(title)
                 }
                 drawn(scenario, title)
-                val options = UploaderOptions(
+                val options = UploadOptions(
                     serverUrl = "http://localhost:${server.port}/recordings/{recordingId}/events/ws",
                     publicApiKey = "public_key_test",
                     record = RecordOptions(errorHandler = { errors += it }),
                 )
-                scenario.onActivity { RRMobileUploader.start(application, options) }
+                scenario.onActivity { RRMobileUpload.start(application, options) }
                 waitFor("the recording to arrive") { bodies.any { it.contains("\"text\":\"Plain views\"") } }
             }
         } finally {
-            RRMobileUploader.stop(true)
+            RRMobileUpload.stop(true)
             server.close()
         }
         assertEquals(emptyList<Throwable>(), errors.toList())

@@ -26,17 +26,17 @@ No picture of the screen is ever taken.
 
 ## Set it up
 
-Add the SDK's `compose` artifact to the app and start a recording in the code of each target. On Android the call takes the `Application`:
+Add the SDK's `record-compose` artifact to the app and start a recording in the code of each target. On Android the call takes the `Application`:
 
 ```kotlin
 // Android
-RRMobileUploader.start(application, UploaderOptions(serverUrl = url, publicApiKey = key))
+RRMobileUpload.start(application, UploadOptions(serverUrl = url, publicApiKey = key))
 
 // iOS
-RRMobileUploader.start(UploaderOptions(serverUrl = url, publicApiKey = key))
+RRMobileUpload.start(UploadOptions(serverUrl = url, publicApiKey = key))
 
 // The desktop: the app also says where the visitor ID is kept
-RRMobileUploader.start(UploaderOptions(serverUrl = url, publicApiKey = key), VisitorStore.preferences("my-app"))
+RRMobileUpload.start(UploadOptions(serverUrl = url, publicApiKey = key), VisitorStore.preferences("my-app"))
 
 // The web: rrweb records the page, and the app sends what it emits
 RRMobile.record(options) { event, _ -> send(event) }
@@ -66,7 +66,7 @@ fun CheckoutScreen() {
 
 The name is set when the screen appears and when the name changes. Closing a screen sets nothing: the screen the user returns to names itself when it is shown again, as a destination of Navigation Compose is. A screen that stayed in place under a dialog or a sheet keeps the last name set, so call `RRMobile.setScreenName` there when it matters.
 
-**From Navigation Compose.** An app that uses Navigation Compose adds a second, optional library, `io.rrmobile.kmp:navigation`, and one line beside its `NavHost`:
+**From Navigation Compose.** An app that uses Navigation Compose adds a second, optional library, `io.rrmobile.kmp:record-navigation`, and one line beside its `NavHost`:
 
 ```kotlin
 RRScreenNames(navController)
@@ -82,7 +82,7 @@ Outside a composable, `navController.recordScreenNames()` does the same and retu
 
 ## Image addresses from Coil
 
-A picture that an image library loads needs `rrImageUrl` with its address. An app that uses Coil 3 can add a third, optional library, `io.rrmobile.kmp:coil`, and call it once, from shared code:
+A picture that an image library loads needs `rrImageUrl` with its address. An app that uses Coil 3 can add a third, optional library, `io.rrmobile.kmp:record-coil`, and call it once, from shared code:
 
 ```kotlin
 RRMobileCoil.install()

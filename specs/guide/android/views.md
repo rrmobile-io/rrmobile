@@ -20,9 +20,9 @@ Start the uploader once, in the app's `Application`, as in any Android app ([Sta
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
-        RRMobileUploader.start(
+        RRMobileUpload.start(
             this,
-            UploaderOptions(
+            UploadOptions(
                 serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
                 publicApiKey = "public_key_...",
             ),
@@ -38,9 +38,9 @@ public class App extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        RRMobileUploader.start(
+        RRMobileUpload.start(
             this,
-            new UploaderOptions(
+            new UploadOptions(
                 "https://replay.example.com/recordings/{recordingId}/events/ws",
                 "public_key_..."
             )

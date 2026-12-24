@@ -18,8 +18,8 @@ rrmobileAndroid = "0.2.0"
 rrwebRecord = "^2.4.1"
 rrwebBrowserClient = "^2.4.1"
 rrmobileConverter = "^0.2.0"
-# The two optional artifacts (feature spec 013, rules 51 and 57): `navigation` names screens from
-# Navigation Compose, and `coil` reads image addresses from Coil 3. Each is built and tested with
+# The two optional artifacts (feature spec 013, rules 51 and 57): `record-navigation` names screens from
+# Navigation Compose, and `record-coil` reads image addresses from Coil 3. Each is built and tested with
 # this version of its library, the one apps/kmp uses.
 navigationCompose = "2.10.0"
 coil = "3.7.0"
@@ -37,8 +37,8 @@ coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref 
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
-rrmobile-android-recorder = { group = "io.rrmobile.android", name = "recorder", version.ref = "rrmobileAndroid" }
-rrmobile-android-uploader = { group = "io.rrmobile.android", name = "uploader", version.ref = "rrmobileAndroid" }
+rrmobile-android-record = { group = "io.rrmobile.android", name = "record", version.ref = "rrmobileAndroid" }
+rrmobile-android-upload = { group = "io.rrmobile.android", name = "upload", version.ref = "rrmobileAndroid" }
 ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
 ktor-client-websockets = { group = "io.ktor", name = "ktor-client-websockets", version.ref = "ktor" }
 ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }

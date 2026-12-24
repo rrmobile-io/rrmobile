@@ -981,17 +981,17 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
-  rrmobile_recorder:
+  rrmobile_record:
     dependency: "direct main"
     description:
-      path: "../../sdks/flutter/rrmobile_recorder"
+      path: "../../sdks/flutter/rrmobile_record"
       relative: true
     source: path
     version: "0.1.0"
-  rrmobile_uploader:
+  rrmobile_upload:
     dependency: "direct main"
     description:
-      path: "../../sdks/flutter/rrmobile_uploader"
+      path: "../../sdks/flutter/rrmobile_upload"
       relative: true
     source: path
     version: "0.1.0"

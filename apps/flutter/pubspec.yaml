@@ -16,10 +16,10 @@ dependencies:
     sdk: flutter
 
   # The SDK under test, by local path.
-  rrmobile_recorder:
-    path: ../../sdks/flutter/rrmobile_recorder
-  rrmobile_uploader:
-    path: ../../sdks/flutter/rrmobile_uploader
+  rrmobile_record:
+    path: ../../sdks/flutter/rrmobile_record
+  rrmobile_upload:
+    path: ../../sdks/flutter/rrmobile_upload
 
   # The two widget sets. From Flutter 3.47 they are packages of their own.
   material_ui: ^1.1.0

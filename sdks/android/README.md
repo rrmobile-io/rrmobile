@@ -2,14 +2,14 @@
 
 Records Jetpack Compose screens and Android Views as wireframe events, in one SDK and one tree ([decision 0021](../../specs/architecture/decisions/0021-android-views-and-uikit-in-v1.md)). Specs: [`specs/platforms/android.md`](../../specs/platforms/android.md) and, for Views, [`specs/feature-specs/007-android-views.md`](../../specs/feature-specs/007-android-views.md).
 
-The artifacts are `io.rrmobile.android:recorder` and `io.rrmobile.android:uploader`, on Maven Central ([decision 0025](../../specs/architecture/decisions/0025-android-names-and-maven-central.md)). The first version, 0.1.0, was released on 2026-12-19.
+The artifacts are `io.rrmobile.android:record` and `io.rrmobile.android:upload`, on Maven Central ([decision 0025](../../specs/architecture/decisions/0025-android-names-and-maven-central.md)). The first version, 0.1.0, was released on 2026-12-19, with the artifacts `recorder` and `uploader`; from 0.2.0 they are `record` and `upload`.
 
 ## Modules
 
 | Module       | What it is                                                                                                                                                      |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `recorder`   | The recorder: reads the UI and hands events to the app's callback.                                                                                              |
-| `uploader`   | The uploader: wraps the recorder and sends its events to a backend with the rrweb Cloud protocol. Spec: [`specs/api/uploader.md`](../../specs/api/uploader.md). |
+| `record`     | The recorder: reads the UI and hands events to the app's callback.                                                                                              |
+| `upload`     | The uploader: wraps the recorder and sends its events to a backend with the rrweb Cloud protocol. Spec: [`specs/api/uploader.md`](../../specs/api/uploader.md). |
 | `views-only` | Not released. Instrumented tests that run the recorder and the uploader in an APK with no Compose, no AppCompat and no Material Components.                     |
 
 ## What works so far
@@ -28,7 +28,7 @@ The whole recorder API of [`specs/api/`](../../specs/api/recorder.md):
 - Privacy: the `rrBlock`, `rrIgnore`, `rrMask` and `rrUnmask` modifiers, and the same markers for a view, selectors, keywords, patterns, password inputs, the mask functions and `rrImageUrl` with `transformImageUrlFn`.
 - Every option: checkouts, sampling, record plugins, `errorHandler`, `emitExecutor`, `includePii` and `inlineIconSize`.
 
-The whole uploader API of [`specs/api/uploader.md`](../../specs/api/uploader.md): `RRMobileUploader.start`, `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta`. It sends over a WebSocket and falls back to POST, from a queue in memory. `allowedRedirects` says which redirects it follows, and it stores and sends no cookie.
+The whole uploader API of [`specs/api/uploader.md`](../../specs/api/uploader.md): `RRMobileUpload.start`, `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta`. It sends over a WebSocket and falls back to POST, from a queue in memory. `allowedRedirects` says which redirects it follows, and it stores and sends no cookie.
 
 An entry for a guest, the package `io.rrmobile.android.guest`: another recorder puts its own UI into a recording of this SDK's, and names the native views inside it, which this SDK reads and places there, web views included. The Flutter SDK uses it for Flutter's screens ([feature spec 012](../../specs/feature-specs/012-flutter-on-android-and-ios.md), and the section "A guest" of the platform page). It is not part of the public API.
 
@@ -78,7 +78,7 @@ The meta event's `toolkit` says what the reading beside it recorded: `views` whe
 
 Not recorded for Views: the drawing code of Android's own views is not run, so the dividers of a `LinearLayout` are left out; a `CheckedTextView` is the text it is; the gap an outlined `TextInputLayout` leaves in its border for the label is not cut out; and a progress bar or a seek bar in a right-to-left layout, or one with tick marks, holds nothing.
 
-How the code is laid out, in `recorder/src/main/java/io/rrmobile/android/internal/`: `TreeWalker.kt` is the walk of views. What a view of some class shows of its own is read by a `Widget` (`Widget.kt`, `Widgets.kt`, `ControlWidget.kt`, `MaterialLayoutWidget.kt`), and a new class is recorded in its own way by adding a widget to `TreeWalker.widgets`. Everything that reads Compose is behind `ComposeDoor.kt`, in `ComposeWalker.kt`. `DrawableReader.kt` and `RecordingCanvas.kt` read drawables, `ViewDrawingReader.kt` a view's own drawing code, `ViewTextReader.kt` texts, and `ViewMarks.kt` markers and identifiers.
+How the code is laid out, in `record/src/main/java/io/rrmobile/android/internal/`: `TreeWalker.kt` is the walk of views. What a view of some class shows of its own is read by a `Widget` (`Widget.kt`, `Widgets.kt`, `ControlWidget.kt`, `MaterialLayoutWidget.kt`), and a new class is recorded in its own way by adding a widget to `TreeWalker.widgets`. Everything that reads Compose is behind `ComposeDoor.kt`, in `ComposeWalker.kt`. `DrawableReader.kt` and `RecordingCanvas.kt` read drawables, `ViewDrawingReader.kt` a view's own drawing code, `ViewTextReader.kt` texts, and `ViewMarks.kt` markers and identifiers.
 
 ## Build and test
 
@@ -86,11 +86,11 @@ Use Android Studio's JDK:
 
 ```sh
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-./gradlew :recorder:assembleDebug
-./gradlew :recorder:testDebugUnitTest
-./gradlew :recorder:connectedDebugAndroidTest
-./gradlew :uploader:testDebugUnitTest
-./gradlew :uploader:connectedDebugAndroidTest
+./gradlew :record:assembleDebug
+./gradlew :record:testDebugUnitTest
+./gradlew :record:connectedDebugAndroidTest
+./gradlew :upload:testDebugUnitTest
+./gradlew :upload:connectedDebugAndroidTest
 ./gradlew :views-only:connectedDebugAndroidTest
 ```
 
@@ -100,7 +100,7 @@ The uploader's unit tests run it against a backend on this machine, with a made-
 
 ```sh
 adb reverse tcp:4100 tcp:4100
-./gradlew :uploader:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.collectorUrl=http://localhost:4100
+./gradlew :upload:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.collectorUrl=http://localhost:4100
 ```
 
 `adb reverse` makes the service reachable as `localhost` on the device. The emulator's usual address for the development machine, `10.0.2.2`, did not work from an app on Android 17: the connection timed out, though it worked from the device's shell and on Android 10.
@@ -108,7 +108,7 @@ adb reverse tcp:4100 tcp:4100
 `MeasureTest` writes what recording costs on a busy screen to logcat under the tag `rrmobile-measure`. `ViewsMeasureTest` does the same for Android Views. Its loops take about nine minutes on an emulator, so it is skipped unless it is asked for:
 
 ```sh
-./gradlew :recorder:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.measure=true -Pandroid.testInstrumentationRunnerArguments.class=io.rrmobile.android.ViewsMeasureTest
+./gradlew :record:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.measure=true -Pandroid.testInstrumentationRunnerArguments.class=io.rrmobile.android.ViewsMeasureTest
 ```
 
 ## Release
@@ -132,16 +132,16 @@ To see what a release holds, publish into a folder of your own, unsigned:
 
 ## AppCompat and Material Components
 
-The recorder is built against both and brings neither into an app. A view of theirs is told by the name of its class, and the few public methods the recorder calls on one are in `recorder/src/main/java/io/rrmobile/android/internal/LibraryViews.kt`, in small objects that load only when such a view is on the screen. It is checked against AppCompat 1.8.0 and Material Components 1.14.0.
+The recorder is built against both and brings neither into an app. A view of theirs is told by the name of its class, and the few public methods the recorder calls on one are in `record/src/main/java/io/rrmobile/android/internal/LibraryViews.kt`, in small objects that load only when such a view is on the screen. It is checked against AppCompat 1.8.0 and Material Components 1.14.0.
 
-Three things have no public API. The helper that draws the label of a `TextInputLayout` and the title of a `CollapsingToolbarLayout`, the two lines under a filled text field, and how much of a collapsing toolbar's scrim shows and whether its title is drawn, are private fields that `MaterialLayoutWidget.kt` reads by name. `recorder/consumer-rules.pro` keeps those names when an app is shrunk with R8. A field that is not there, in another release of the library, leaves that one detail out of the recording.
+Three things have no public API. The helper that draws the label of a `TextInputLayout` and the title of a `CollapsingToolbarLayout`, the two lines under a filled text field, and how much of a collapsing toolbar's scrim shows and whether its title is drawn, are private fields that `MaterialLayoutWidget.kt` reads by name. `record/consumer-rules.pro` keeps those names when an app is shrunk with R8. A field that is not there, in another release of the library, leaves that one detail out of the recording.
 
 A view's `onDraw` is a protected method of Android's public API. The recorder calls it by reflection, with its own canvas, and never calls `draw`, which would change when Android draws the view next.
 
 ## Compose internals
 
-Compose's public API reaches only the views that have semantics. The recorder reads every layout node through Compose's internal `LayoutNode`, from one file: `recorder/src/main/java/io/rrmobile/android/internal/ComposeInternals.java`. It is checked against Compose UI 1.13.1.
+Compose's public API reaches only the views that have semantics. The recorder reads every layout node through Compose's internal `LayoutNode`, from one file: `record/src/main/java/io/rrmobile/android/internal/ComposeInternals.java`. It is checked against Compose UI 1.13.1.
 
-Style is not in any public API either. `background`, `border`, `graphicsLayer` and `shadow` keep their values in private fields of internal classes, which `StyleReader.kt` reads by class name and field name. The scrolling box, a painter, a drawing modifier, a text field's keyboard type, the graphics layer a layout modifier places its content in, and the list of a view's modifier nodes, where a progress indicator's own drawing node is found, are read the same way. `recorder/consumer-rules.pro` keeps those names when an app is shrunk with R8.
+Style is not in any public API either. `background`, `border`, `graphicsLayer` and `shadow` keep their values in private fields of internal classes, which `StyleReader.kt` reads by class name and field name. The scrolling box, a painter, a drawing modifier, a text field's keyboard type, the graphics layer a layout modifier places its content in, and the list of a view's modifier nodes, where a progress indicator's own drawing node is found, are read the same way. `record/consumer-rules.pro` keeps those names when an app is shrunk with R8.
 
 The tests pass with Compose 1.10, 1.12 and 1.13. The SDK does not compile against Compose 1.9 or older.

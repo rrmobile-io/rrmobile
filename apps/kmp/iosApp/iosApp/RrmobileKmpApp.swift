@@ -1,4 +1,4 @@
-import RRMobileUploader
+import RRMobileUpload
 import Shared
 import SwiftUI
 
@@ -16,7 +16,7 @@ struct RrmobileKmpApp: App {
         if UserDefaults.standard.string(forKey: "rrmobileWay") == "swift" {
             IosRecorderKt.startRecording {
                 MainActor.assumeIsolated {
-                    RRMobileUploader.start(UploaderOptions(
+                    RRMobileUpload.start(UploadOptions(
                         serverUrl: IosRecorderKt.recordingServerUrl(),
                         // Made up. The collector service stores which key a recording used and does not check it.
                         publicApiKey: "public_key_kmp_ios_swift",

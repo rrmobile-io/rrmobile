@@ -7,6 +7,8 @@ date: 2026-12-19
 
 # 0028: The converter is published to npm as @rrmobile/converter
 
+The names in points 1 and 3 are replaced by [decision 0039](/architecture/decisions/0039-packages-named-record-upload-and-convert): the package is `@rrmobile/convert`, and a release is a `convert-v` tag.
+
 ## Context
 
 [Decision 0013](/architecture/decisions/0013-converter-typescript-library) makes the converter one npm package, and [decision 0014](/architecture/decisions/0014-versions-license-and-working-name) gives it a version of its own. Its name was left pending, with `@rrmobile/converter` as the working name, and nothing was published. Replaying a recording outside this repo meant copying the converter's source.

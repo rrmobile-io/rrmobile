@@ -4,7 +4,7 @@
 // The page gives the events to rrweb's player, which has a live mode of its
 // own. Nothing here replays anything; this only carries events to the page.
 
-import { ConverterError } from '@rrmobile/converter'
+import { ConvertError } from '@rrmobile/convert'
 
 import type { RecordedEvent } from '../lib/types.ts'
 import { ReplayReader } from './convert.server.ts'
@@ -83,7 +83,7 @@ export async function liveStream(request: Request, recordingId: string): Promise
     try {
       converted = convert(events)
     } catch (error) {
-      if (!(error instanceof ConverterError)) throw error
+      if (!(error instanceof ConvertError)) throw error
       send('failure', { error: error.message })
       end()
       return

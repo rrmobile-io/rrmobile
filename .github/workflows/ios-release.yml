@@ -45,8 +45,8 @@ jobs:
         # GITHUB_REF_NAME and GITHUB_SHA are read from the environment, never
         # written into the script with ${{ }}.
         run: |
-          recorder="$(sed -n 's/.*public static let version = "\(.*\)".*/\1/p' sdks/ios/Sources/RRMobileRecorder/RRMobile.swift)"
-          uploader="$(sed -n 's/.*static let version = "\(.*\)".*/\1/p' sdks/ios/Sources/RRMobileUploader/Internal/Uploader.swift)"
+          recorder="$(sed -n 's/.*public static let version = "\(.*\)".*/\1/p' sdks/ios/Sources/RRMobileRecord/RRMobile.swift)"
+          uploader="$(sed -n 's/.*static let version = "\(.*\)".*/\1/p' sdks/ios/Sources/RRMobileUpload/Internal/Uploader.swift)"
           if [ "$GITHUB_REF_NAME" != "$recorder" ] || [ "$GITHUB_REF_NAME" != "$uploader" ]; then
             echo "::error::The tag $GITHUB_REF_NAME does not match the SDK's version: $recorder in RRMobile.swift, $uploader in Uploader.swift."
             exit 1
@@ -67,7 +67,7 @@ jobs:
           {
             echo "The iOS SDK, version $GITHUB_REF_NAME."
             echo
-            echo "Add the package \`https://github.com/rrmobile-io/rrmobile\` with Swift Package Manager, or use the two XCFrameworks below. \`RRMobileUploader\` needs \`RRMobileRecorder\`."
+            echo "Add the package \`https://github.com/rrmobile-io/rrmobile\` with Swift Package Manager, or use the two XCFrameworks below. \`RRMobileUpload\` needs \`RRMobileRecord\`."
             echo
             echo "Built with $(xcodebuild -version | head -n 1). An app needs that Xcode or a later one to use the XCFrameworks."
             echo
@@ -82,5 +82,5 @@ jobs:
             --verify-tag \
             --title "iOS $GITHUB_REF_NAME" \
             --notes-file "$notes" \
-            "$dir/RRMobileRecorder.xcframework.zip" \
-            "$dir/RRMobileUploader.xcframework.zip"
+            "$dir/RRMobileRecord.xcframework.zip" \
+            "$dir/RRMobileUpload.xcframework.zip"

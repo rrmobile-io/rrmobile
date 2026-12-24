@@ -7,6 +7,8 @@ date: 2026-12-18
 
 # 0026: The iOS SDK's names, and its releases
 
+The names in points 2 and 4 are replaced by [decision 0039](/architecture/decisions/0039-packages-named-record-upload-and-convert): the products and modules are `RRMobileRecord` and `RRMobileUpload`.
+
 For the iOS SDK, this record replaces point 2 of [decision 0020](/architecture/decisions/0020-name-and-public-site). The package names of the Flutter SDK are still open; those of the React Native SDK are chosen in [decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges).
 
 ## Context

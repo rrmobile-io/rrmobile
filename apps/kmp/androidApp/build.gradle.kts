@@ -51,7 +51,7 @@ android {
 dependencies {
     implementation(project(":shared"))
     // The SDK's uploader, which on Android is the Android SDK's. It brings the recorder.
-    implementation("io.rrmobile.kmp:uploader")
+    implementation("io.rrmobile.kmp:upload")
     implementation(libs.compose.runtime)
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)

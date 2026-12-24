@@ -8,31 +8,31 @@ let package = Package(
     platforms: [.iOS(.v17)],
     products: [
         // The recorder.
-        .library(name: "RRMobileRecorder", targets: ["RRMobileRecorder"]),
+        .library(name: "RRMobileRecord", targets: ["RRMobileRecord"]),
         // The uploader. It brings the recorder with it.
-        .library(name: "RRMobileUploader", targets: ["RRMobileUploader"]),
+        .library(name: "RRMobileUpload", targets: ["RRMobileUpload"]),
     ],
     targets: [
         .target(
-            name: "RRMobileRecorder",
-            path: "sdks/ios/Sources/RRMobileRecorder",
+            name: "RRMobileRecord",
+            path: "sdks/ios/Sources/RRMobileRecord",
             resources: [.copy("PrivacyInfo.xcprivacy")]
         ),
         .target(
-            name: "RRMobileUploader",
-            dependencies: ["RRMobileRecorder"],
-            path: "sdks/ios/Sources/RRMobileUploader",
+            name: "RRMobileUpload",
+            dependencies: ["RRMobileRecord"],
+            path: "sdks/ios/Sources/RRMobileUpload",
             resources: [.copy("PrivacyInfo.xcprivacy")]
         ),
         .testTarget(
-            name: "RRMobileRecorderTests",
-            dependencies: ["RRMobileRecorder"],
-            path: "sdks/ios/Tests/RRMobileRecorderTests"
+            name: "RRMobileRecordTests",
+            dependencies: ["RRMobileRecord"],
+            path: "sdks/ios/Tests/RRMobileRecordTests"
         ),
         .testTarget(
-            name: "RRMobileUploaderTests",
-            dependencies: ["RRMobileUploader"],
-            path: "sdks/ios/Tests/RRMobileUploaderTests"
+            name: "RRMobileUploadTests",
+            dependencies: ["RRMobileUpload"],
+            path: "sdks/ios/Tests/RRMobileUploadTests"
         ),
     ]
 )

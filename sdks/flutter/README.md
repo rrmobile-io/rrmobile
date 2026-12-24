@@ -6,17 +6,19 @@ Specs: [`specs/platforms/flutter.md`](../../specs/platforms/flutter.md) for the 
 
 ## Packages
 
-| Package                                            | What it is                                                                                          |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| [`rrmobile_recorder`](rrmobile_recorder)           | The recorder: `RRMobile.record`, the options, the marker widgets and `RRScreenObserver`             |
-| [`rrmobile_uploader`](rrmobile_uploader/README.md) | The uploader: starts the recorder and sends the recording to a backend. Brings the recorder with it |
+| Package                                        | What it is                                                                                          |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [`rrmobile_record`](rrmobile_record)           | The recorder: `RRMobile.record`, the options, the marker widgets and `RRScreenObserver`             |
+| [`rrmobile_upload`](rrmobile_upload/README.md) | The uploader: starts the recorder and sends the recording to a backend. Brings the recorder with it |
 
-Both are Dart, and depend on Flutter and on nothing else in Dart. On Android each is also a Flutter plugin with a small Kotlin side, which depends on the Android SDK of this repo, `io.rrmobile.android:recorder` and `:uploader`. Flutter 3.44 and later; they are built and tested here with the Flutter version in `.fvmrc`, through [FVM](https://fvm.app).
+Each folder has its package's name, and must keep it. pub.dev has no scopes, so the packages cannot be `record` and `upload`. And Flutter builds a plugin whose folder is named otherwise from a copy in the app's build folder, on iOS, where the plugin's `Package.swift` no longer finds the iOS SDK of this repo.
+
+Both are Dart, and depend on Flutter and on nothing else in Dart. On Android each is also a Flutter plugin with a small Kotlin side, which depends on the Android SDK of this repo, `io.rrmobile.android:record` and `:upload`. Flutter 3.44 and later; they are built and tested here with the Flutter version in `.fvmrc`, through [FVM](https://fvm.app).
 
 ## Use
 
 ```dart
-import 'package:rrmobile_recorder/rrmobile_recorder.dart';
+import 'package:rrmobile_record/rrmobile_record.dart';
 
 final stop = RRMobile.record(
   emit: (event, isCheckout) => queue.add(event),
@@ -27,7 +29,7 @@ RRMobile.setScreenName('Checkout');
 stop();
 ```
 
-On Android and iOS the native SDK owns the recording ([feature spec 012](../../specs/feature-specs/012-flutter-on-android-and-ios.md)): `RRMobileUploader.start` in Dart starts the native uploader and recorder, and the Flutter screen joins their recording. An app that started the native SDK itself, in Kotlin or Swift, joins from Dart:
+On Android and iOS the native SDK owns the recording ([feature spec 012](../../specs/feature-specs/012-flutter-on-android-and-ios.md)): `RRMobileUpload.start` in Dart starts the native uploader and recorder, and the Flutter screen joins their recording. An app that started the native SDK itself, in Kotlin or Swift, joins from Dart:
 
 ```dart
 final leave = RRMobile.attach(
@@ -41,12 +43,12 @@ Starting in native code, as the example app does, begins the recording before an
 
 ```kotlin
 // Android, in Application.onCreate
-RRMobileUploader.start(this, UploaderOptions(serverUrl = url, publicApiKey = key))
+RRMobileUpload.start(this, UploadOptions(serverUrl = url, publicApiKey = key))
 ```
 
 ```swift
 // iOS, in application(_:didFinishLaunchingWithOptions:)
-RRMobileUploader.start(UploaderOptions(serverUrl: url, publicApiKey: key))
+RRMobileUpload.start(UploadOptions(serverUrl: url, publicApiKey: key))
 ```
 
 Such a recording's meta event says `platform: android` or `ios`, and one that Dart started says `flutter`. Until Dart has called `attach`, the Flutter screen is a placeholder labelled `flutter`.
@@ -65,10 +67,10 @@ fvm flutter test
 
 The uploader's tests also run in a browser: `fvm flutter test --platform chrome`.
 
-The recorder has a script for the web, `rrmobile_recorder/assets/rrmobile_flutter.js`: the rrweb record plugin through which a Flutter screen enters rrweb's recording. It is plain JavaScript with no build step, and its tests run in Node 24 or later, from the repo root, against the converter's source:
+The recorder has a script for the web, `rrmobile_record/assets/rrmobile_flutter.js`: the rrweb record plugin through which a Flutter screen enters rrweb's recording. It is plain JavaScript with no build step, and its tests run in Node 24 or later, from the repo root, against the converter's source:
 
 ```sh
-node --test sdks/flutter/rrmobile_recorder/test/script/plugin.test.mjs
+node --test sdks/flutter/rrmobile_record/test/script/plugin.test.mjs
 ```
 
 Each package commits its `pubspec.lock`, which holds only the versions of what its tests need: neither package depends on anything but Flutter. CI gets them with `flutter pub get --enforce-lockfile`, so a version changes only when the lock file does.
@@ -77,11 +79,11 @@ The example app, [`apps/flutter`](../../apps/flutter/README.md), uses both packa
 
 ## How the recorder is laid out
 
-The Kotlin side of each package is in its `android/` folder: `rrmobile_recorder/android` joins the Android recorder as a guest, passes on what Dart hands over and tells the recorder which native view each platform view is, and `rrmobile_uploader/android` starts and stops the Android uploader. An app in this repo builds the Android SDK from `sdks/android` with them, through `includeBuild` in its `android/settings.gradle.kts`.
+The Kotlin side of each package is in its `android/` folder: `rrmobile_record/android` joins the Android recorder as a guest, passes on what Dart hands over and tells the recorder which native view each platform view is, and `rrmobile_upload/android` starts and stops the Android uploader. An app in this repo builds the Android SDK from `sdks/android` with them, through `includeBuild` in its `android/settings.gradle.kts`.
 
 The Swift side of each package is in its `ios/` folder, and does the same with the iOS SDK. It is a Swift package, with no podspec: an app needs Flutter's Swift Package Manager support, and iOS 17 or later, as the iOS SDK does. Each `Package.swift` takes the iOS SDK from this repo's root when the package is used from inside this repo, and from its published release otherwise.
 
-| File in `rrmobile_recorder/lib/src`                                                   | What it holds                                                                                                 |
+| File in `rrmobile_record/lib/src`                                                     | What it holds                                                                                                 |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `rrmobile.dart`, `options.dart`, `event.dart`, `markers.dart`, `screen_observer.dart` | The public API                                                                                                |
 | `internal/recorder.dart`                                                              | A recording: when the UI is read, touches, lifecycle, keyboard, screen names and the meta event               |
@@ -96,13 +98,13 @@ The Swift side of each package is in its `ios/` folder, and does the same with t
 
 ## Not done yet
 
-- Recording through rrweb on the web, with the page, its HTML and the mouse in one recording, is drafted in `specs/feature-specs/016-flutter-on-the-web.md` and partly built: `RRMobileUploader.start` starts rrweb and sends its events, and `RRMobile.attach()` joins a recording that the page started with rrweb and the plugin of the package's script. A script the page lacks, and `webScripts` does not name by an address and its integrity hash, comes from a default address at an open CDN. rrweb's is its record build of 2.4.0 at `https://cdn.rrweb.com/record/2.4.0/dist/record.umd.min.cjs`, loaded with its hash. The converter's is its build in one file of 0.2.0 at `https://static.rrmobile.io/sdks/converter/0.2.0/rrmobile-converter.js`, loaded with its hash. A page may also provide either script itself, the converter as `rrmobileConverter`. Where a default script cannot be loaded, `RRMobileUploader.start` makes and sends the recording in Dart, and says so once in the browser's log. A script the app named that cannot be loaded is an error: the recording does not start, and `errorHandler` is told. A screen's name adds nothing to a recording of rrweb's yet.
+- Recording through rrweb on the web, with the page, its HTML and the mouse in one recording, is drafted in `specs/feature-specs/016-flutter-on-the-web.md` and partly built: `RRMobileUpload.start` starts rrweb and sends its events, and `RRMobile.attach()` joins a recording that the page started with rrweb and the plugin of the package's script. A script the page lacks, and `webScripts` does not name by an address and its integrity hash, comes from a default address at an open CDN. rrweb's is its record build of 2.4.0 at `https://cdn.rrweb.com/record/2.4.0/dist/record.umd.min.cjs`, loaded with its hash. The converter's is its build in one file of 0.2.0 at `https://static.rrmobile.io/sdks/converter/0.2.0/rrmobile-converter.js`, loaded with its hash. A page may also provide either script itself, the converter as `rrmobileConverter`. Where a default script cannot be loaded, `RRMobileUpload.start` makes and sends the recording in Dart, and says so once in the browser's log. A script the app named that cannot be loaded is an error: the recording does not start, and `errorHandler` is told. A screen's name adds nothing to a recording of rrweb's yet.
 - The web with rrweb is tried in one Chromium browser, with a test page. Safari, Firefox, a Wasm build, a page with a content security policy and accessibility turned on are not tried.
 - The published Android and iOS SDKs, 0.2.0, do not hold the entry for a guest yet. Until their next release the packages build only inside this repo, against the SDKs' source.
 - A page that a web view inside `RRWebView` loaded before `onReady` was called is not recorded: the next page it loads is. Starting to record a page that is already loaded is not built.
 - A video, and any other texture that is not a native view, is a placeholder labelled `video`.
 - A mask or an ignore marker of the native SDK around a Flutter view does not reach Flutter's texts. Until it does, such a Flutter view is recorded as an empty placeholder; a block holds as it is.
-- On Android and iOS the recording's ID reaches Dart a moment after `RRMobileUploader.start` returns. A new ID after that is seen when the Flutter screen joins the new recording, when the app comes back to the front, or at the next call.
+- On Android and iOS the recording's ID reaches Dart a moment after `RRMobileUpload.start` returns. A new ID after that is seen when the Flutter screen joins the new recording, when the app comes back to the front, or at the next call.
 - A recording that Swift starts while the app launches begins with one full snapshot that holds the placeholder for the Flutter screen: Dart has not attached yet. The screen is in the next one.
 - Nothing is published, and how a release is made is not written.
 - Looked at with the example app on an Android emulator, an iOS simulator, macOS and the web: a handful of screens on each, compared with their replay. No row-by-row audit of the catalog is done yet, and Windows and Linux are not tried.

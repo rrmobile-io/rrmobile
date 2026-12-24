@@ -84,8 +84,8 @@ kotlin {
 dependencies {
     // The Android SDK under test, built from sdks/android (see settings.gradle.kts).
     // The uploader brings the recorder with it; the recorder is named for the markers.
-    implementation("io.rrmobile.android:recorder")
-    implementation("io.rrmobile.android:uploader")
+    implementation("io.rrmobile.android:record")
+    implementation("io.rrmobile.android:upload")
 
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)

@@ -9,14 +9,14 @@ on:
     paths:
       - 'sdks/flutter/**'
       - '!sdks/flutter/**/*.md'
-      - 'sdks/converter/src/**'
+      - 'sdks/convert/src/**'
       - '.github/workflows/flutter-sdk.yml'
   push:
     branches: [main]
     paths:
       - 'sdks/flutter/**'
       - '!sdks/flutter/**/*.md'
-      - 'sdks/converter/src/**'
+      - 'sdks/convert/src/**'
       - '.github/workflows/flutter-sdk.yml'
 
 permissions:
@@ -47,7 +47,7 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter --version
       - name: The recorder
-        working-directory: sdks/flutter/rrmobile_recorder
+        working-directory: sdks/flutter/rrmobile_record
         run: |
           flutter pub get --enforce-lockfile
           flutter analyze
@@ -58,9 +58,9 @@ jobs:
         with:
           node-version: 24
       - name: The recorder's script for the web
-        run: node --test sdks/flutter/rrmobile_recorder/test/script/plugin.test.mjs
+        run: node --test sdks/flutter/rrmobile_record/test/script/plugin.test.mjs
       - name: The uploader
-        working-directory: sdks/flutter/rrmobile_uploader
+        working-directory: sdks/flutter/rrmobile_upload
         run: |
           flutter pub get --enforce-lockfile
           flutter analyze

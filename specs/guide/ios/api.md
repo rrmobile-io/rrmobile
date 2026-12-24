@@ -8,19 +8,19 @@ order: 5
 
 # iOS API
 
-The public API of the iOS SDK 0.1.0. The uploader's types come from the module `RRMobileUploader`, and the recorder's from `RRMobileRecorder`. [Record on iOS](/guide/ios/record) shows how they are used together.
+The public API of the iOS SDK 0.1.0. The uploader's types come from the module `RRMobileUpload`, and the recorder's from `RRMobileRecord`. The names are those of 0.2.0, the next version, which is not released yet: in 0.1.0 the modules are `RRMobileUploader` and `RRMobileRecorder`, and `RRMobileUpload`, `UploadOptions` and `RRMobileUploadError` are `RRMobileUploader`, `UploaderOptions` and `RRMobileUploaderError`. [Record on iOS](/guide/ios/record) shows how they are used together.
 
-- `RRMobileUploader` and `RRMobile` are enums with static members only. Each has a `version`, such as `"0.1.0"`.
+- `RRMobileUpload` and `RRMobile` are enums with static members only. Each has a `version`, such as `"0.1.0"`.
 - No call throws into the app. What goes wrong goes to `errorHandler`: see [Errors](#errors).
 - Below 1.0 the API can still change.
 
-## RRMobileUploader
+## RRMobileUpload
 
 Starts the recorder, gives the recording an ID and sends its events to a backend. The [Uploader](/api/uploader) page has its protocol and what it adds to a recording.
 
 ```swift
-public enum RRMobileUploader {
-    @MainActor static func start(_ options: UploaderOptions)
+public enum RRMobileUpload {
+    @MainActor static func start(_ options: UploadOptions)
     static func stop(resetRecordingId: Bool)
     static func getRecordingId() -> String
     static func addCustomEvent(_ tag: String, payload: JSONValue = .null)
@@ -42,10 +42,10 @@ public enum RRMobileUploader {
 
 A `MetaValue` is a string, a number or a boolean, and is written as a literal: `["plan": "pro", "seats": 3]`.
 
-### UploaderOptions
+### UploadOptions
 
 ```swift
-UploaderOptions(serverUrl: "https://replay.example.com/recordings/{recordingId}/events/ws", publicApiKey: "public_key_...")
+UploadOptions(serverUrl: "https://replay.example.com/recordings/{recordingId}/events/ws", publicApiKey: "public_key_...")
 ```
 
 | Option             | Type                               | Default           | What it is                                                                                          |
@@ -290,19 +290,19 @@ public struct RecordedWebView: UIViewRepresentable {
 
 ## Errors
 
-`errorHandler` gets the recorder's `RRMobileError` and the uploader's `RRMobileUploaderError`. Without one, the uploader writes its errors to the unified log.
+`errorHandler` gets the recorder's `RRMobileError` and the uploader's `RRMobileUploadError`. Without one, the uploader writes its errors to the unified log.
 
-| Error                                   | When                                                                                |
-| --------------------------------------- | ----------------------------------------------------------------------------------- |
-| `RRMobileError.notOnMainThread`         | `record` is called off the main thread. Nothing is started                          |
-| `RRMobileError.alreadyRecording`        | `record` is called while a recording is active. No second one is started            |
-| `RRMobileError.invalidOption`           | An option has a value it cannot have. Its default is used                           |
-| `RRMobileError.readFailed`              | The UI could not be read this time. The recorder tries again                        |
-| `RRMobileError.unreadableSystem`        | This release of iOS keeps its UI in a form the SDK cannot read. The recording stops |
-| `RRMobileError.reservedPluginName`      | A plugin's name starts with `rrmobile/`. The plugin is left out                     |
-| `RRMobileError.webView`                 | A web view cannot be recorded as asked, or a recorded page reported a failure       |
-| `RRMobileUploaderError.notOnMainThread` | `start` is called off the main thread. Nothing is started                           |
-| `RRMobileUploaderError.invalidOption`   | An option has a value it cannot have. Nothing is started                            |
-| `RRMobileUploaderError.queueFull`       | The queue of unsent events is full. Events are dropped until it has been sent       |
+| Error                                 | When                                                                                |
+| ------------------------------------- | ----------------------------------------------------------------------------------- |
+| `RRMobileError.notOnMainThread`       | `record` is called off the main thread. Nothing is started                          |
+| `RRMobileError.alreadyRecording`      | `record` is called while a recording is active. No second one is started            |
+| `RRMobileError.invalidOption`         | An option has a value it cannot have. Its default is used                           |
+| `RRMobileError.readFailed`            | The UI could not be read this time. The recorder tries again                        |
+| `RRMobileError.unreadableSystem`      | This release of iOS keeps its UI in a form the SDK cannot read. The recording stops |
+| `RRMobileError.reservedPluginName`    | A plugin's name starts with `rrmobile/`. The plugin is left out                     |
+| `RRMobileError.webView`               | A web view cannot be recorded as asked, or a recorded page reported a failure       |
+| `RRMobileUploadError.notOnMainThread` | `start` is called off the main thread. Nothing is started                           |
+| `RRMobileUploadError.invalidOption`   | An option has a value it cannot have. Nothing is started                            |
+| `RRMobileUploadError.queueFull`       | The queue of unsent events is full. Events are dropped until it has been sent       |
 
 Each error's `description` says what happened. A send that fails is not reported: the uploader sends the events again.

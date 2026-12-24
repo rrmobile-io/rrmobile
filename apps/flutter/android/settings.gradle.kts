@@ -27,11 +27,11 @@ plugins {
 
 include(":app")
 
-// The rrmobile packages depend on io.rrmobile.android:recorder and :uploader. In this repo they
+// The rrmobile packages depend on io.rrmobile.android:record and :upload. In this repo they
 // come from the SDK's sources, so a change Flutter needs in the SDK is built with the app.
 includeBuild("../../../sdks/android") {
     dependencySubstitution {
-        substitute(module("io.rrmobile.android:recorder")).using(project(":recorder"))
-        substitute(module("io.rrmobile.android:uploader")).using(project(":uploader"))
+        substitute(module("io.rrmobile.android:record")).using(project(":record"))
+        substitute(module("io.rrmobile.android:upload")).using(project(":upload"))
     }
 }

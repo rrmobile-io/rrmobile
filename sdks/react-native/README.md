@@ -4,10 +4,10 @@ Records React Native screens through the [Android](../android/README.md) and [iO
 
 ## Packages
 
-| Package                          | npm name                          | What it is                                                                                                     |
-| -------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| [`recorder`](recorder/README.md) | `@rrmobile/react-native-recorder` | The recorder's TypeScript API, the four markers, the screen name helpers and the Expo config plugin            |
-| [`uploader`](uploader/README.md) | `@rrmobile/react-native-uploader` | The uploader: starts the native uploader, which sends the recording to a backend. Needs the recorder beside it |
+| Package                      | npm name                        | What it is                                                                                                     |
+| ---------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [`record`](record/README.md) | `@rrmobile/react-native-record` | The recorder's TypeScript API, the four markers, the screen name helpers and the Expo config plugin            |
+| [`upload`](upload/README.md) | `@rrmobile/react-native-upload` | The uploader: starts the native uploader, which sends the recording to a backend. Needs the recorder beside it |
 
 Each is a Turbo Module made with React Native's codegen, with Kotlin on Android and a Swift class behind an Objective-C++ module on iOS. The recorder's markers are a Fabric component. React Native 0.87 and later, the New Architecture only, and Expo SDK 58 and later in a development build.
 
@@ -15,7 +15,7 @@ Each is a Turbo Module made with React Native's codegen, with Kotlin on Android 
 
 While the SDK is built in this repo, both packages use the native SDKs from their sources, so a change React Native needs in a native SDK lands in the same commit:
 
-- **Android:** each package depends on `io.rrmobile.android:recorder` or `:uploader`. The app's `settings.gradle` includes `sdks/android` as a build, which takes their place.
+- **Android:** each package depends on `io.rrmobile.android:record` or `:upload`. The app's `settings.gradle` includes `sdks/android` as a build, which takes their place.
 - **iOS:** each pod adds the Swift package with React Native's `spm_dependency`. With `RRMOBILE_IOS_SDK_PATH` set to the repo's root in the app's `Podfile`, it is the local package; without it, `https://github.com/rrmobile-io/rrmobile` at the pinned version.
 
 The two example apps, [`apps/react-native`](../../apps/react-native/README.md) and [`apps/react-native-expo`](../../apps/react-native-expo/README.md), do both: the bare app by hand, the Expo app with a config plugin of its own.
@@ -26,8 +26,8 @@ From the repo root:
 
 ```sh
 pnpm install
-pnpm --filter @rrmobile/react-native-recorder --filter @rrmobile/react-native-uploader typecheck
-pnpm --filter @rrmobile/react-native-recorder --filter @rrmobile/react-native-uploader test
+pnpm --filter @rrmobile/react-native-record --filter @rrmobile/react-native-upload typecheck
+pnpm --filter @rrmobile/react-native-record --filter @rrmobile/react-native-upload test
 ```
 
 `typecheck` checks the TypeScript against React Native 0.87, the oldest version the SDK supports. `test` runs the tests of the parts that need no device, such as how the options are written for the native SDKs. The native code is built by an app: `./gradlew :app:assembleDebug` in an app's `android` folder, and `xcodebuild` on its workspace after `pod install`. The apps' READMEs say how.

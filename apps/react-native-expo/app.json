@@ -47,7 +47,7 @@
           }
         }
       ],
-      "@rrmobile/react-native-recorder",
+      "@rrmobile/react-native-record",
       "./plugins/withLocalRRMobileSdk",
       "./plugins/withComposeVersion"
     ],

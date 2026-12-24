@@ -89,8 +89,8 @@ stop()
 The [uploader](/api/uploader) in Swift. It is its own library product, and brings the recorder with it.
 
 ```swift
-RRMobileUploader.start(
-    UploaderOptions(
+RRMobileUpload.start(
+    UploadOptions(
         serverUrl: "https://replay.example.com/recordings/{recordingId}/events/ws",
         publicApiKey: "public_key_...",
         meta: ["environment": "production"],
@@ -98,15 +98,15 @@ RRMobileUploader.start(
     )
 )
 
-RRMobileUploader.addMeta(["plan": "pro"])
-RRMobileUploader.addAnnotation(.timelineMarker("Checkout started"))
-let id = RRMobileUploader.getRecordingId()
+RRMobileUpload.addMeta(["plan": "pro"])
+RRMobileUpload.addAnnotation(.timelineMarker("Checkout started"))
+let id = RRMobileUpload.getRecordingId()
 
-RRMobileUploader.stop(resetRecordingId: false)
+RRMobileUpload.stop(resetRecordingId: false)
 ```
 
 1. `start` is bound to the main actor, like `record`.
-2. `UploaderOptions` holds the uploader's own options. The record options are a `RecordOptions` in its `record` property, so `includePii` and `errorHandler` are set there.
+2. `UploadOptions` holds the uploader's own options. The record options are a `RecordOptions` in its `record` property, so `includePii` and `errorHandler` are set there.
 3. The `emit` option has a third parameter, `sequenceId: Int64?`, because an `Event` has no place for another field. It is `nil` for a `recording-meta` event.
 4. `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta` MAY be called from any thread.
 5. `setScreenName` and `takeFullSnapshot` stay calls of `RRMobile`.
@@ -117,9 +117,9 @@ RRMobileUploader.stop(resetRecordingId: false)
 10. `allowedRedirects` is `.any`, `.sameHost` or `.none`, of the type `AllowedRedirects`.
 11. The uploader runs its timers on one queue of its own and its network work on `URLSession`'s. On the main thread it does only what `start` does, and it asks iOS for background time there.
 12. When the app goes to the background the uploader asks iOS for background time, sends what the queue holds, and gives the time back when the queue is empty, when a request fails or when iOS takes it away. What is not sent by then waits in the queue until the app returns. It is lost if iOS ends the process first ([Uploader](/api/uploader#what-can-be-lost)).
-13. An app adds the product `RRMobileUploader`, and the recorder comes with it. It imports `RRMobileUploader` for the uploader's calls, and `RRMobileRecorder` for the recorder's own: `RecordOptions`, `Annotation`, `setScreenName` and `takeFullSnapshot`.
+13. An app adds the product `RRMobileUpload`, and the recorder comes with it. It imports `RRMobileUpload` for the uploader's calls, and `RRMobileRecord` for the recorder's own: `RecordOptions`, `Annotation`, `setScreenName` and `takeFullSnapshot`.
 14. `meta`, `addMeta` and `addPageviewMeta` take `[String: MetaValue]`. A `MetaValue` is a string, a number or a boolean, and can be written as a literal. A number that is not finite is a wrong option.
-15. What the uploader reports to `errorHandler` is an `RRMobileUploaderError`: `.notOnMainThread`, `.invalidOption` or `.queueFull`. Without an `errorHandler` it is written to the unified log.
+15. What the uploader reports to `errorHandler` is an `RRMobileUploadError`: `.notOnMainThread`, `.invalidOption` or `.queueFull`. Without an `errorHandler` it is written to the unified log.
 16. The personal details of the [recording's metadata](/api/uploader#recording-metadata) are read once, in `start`.
 17. The uploader has a privacy manifest of its own. It says that the uploader keeps the visitor ID in user defaults, and that it tracks no one.
 
@@ -190,7 +190,7 @@ for await recorded in RRMobile.recordedEvents(options) {
 
 The entry another recorder uses to put its own UI into a recording of this SDK's. The Flutter SDK uses it from Swift, and the [Kotlin Multiplatform SDK](/platforms/kmp) through the [face for Objective-C](#for-the-kotlin-multiplatform-sdk).
 
-1. The entry is behind `@_spi(Guest)` in the module `RRMobileRecorder`. It is not part of the public API: an app that imports the module does not see it, and it MAY change in any release.
+1. The entry is behind `@_spi(Guest)` in the module `RRMobileRecord`. It is not part of the public API: an app that imports the module does not see it, and it MAY change in any release.
 2. `GuestHost.join(_:traits:)` returns a `Guest`. A guest joins on the main thread, with or without a recording, and stays joined across recordings until `leave()`.
 3. `Guest.idBase` is the first of the IDs the guest may give: 1,000,000,000 for the first guest of a process, 2,000,000,000 for the second, and so on. A guest that joins again gets a new one. The guests of one recorder may all give their IDs in the range of the first of them, when that recorder gives each ID once across them: the Kotlin Multiplatform SDK does, for the Compose views of one app.
 4. `Guest.setView(_:)` names the view the guest draws into. The SDK records that view as a `view` wireframe at its box, does not read inside it, and puts the guest's subtree under it.
@@ -752,7 +752,7 @@ Built for the [Kotlin Multiplatform SDK](/platforms/kmp), with the [entry for a 
 3. An app with Compose Multiplatform screens adds this package itself. The Kotlin library does not hold it.
 4. The face is part of the two products, and not a product of its own: such an app adds the package as any app does. Its classes have fixed names for Objective-C, and the Kotlin library finds them by those names when it runs.
 5. The face over the API for apps came first. The entry for a guest was added to the face in a second step.
-6. The face is one protocol and one class in each product: `RRMobileRecorderFace` and its class `RRMobileRecorderFaceImpl`, and `RRMobileUploaderFace` and `RRMobileUploaderFaceImpl`, by their Objective-C names. In Swift they are behind `@_spi(Face)`, so an app that imports the module does not see them.
+6. The face is one protocol and one class in each product: `RRMobileRecordFace` and its class `RRMobileRecordFaceImpl`, and `RRMobileUploadFace` and `RRMobileUploadFaceImpl`, by their Objective-C names. In Swift they are behind `@_spi(Face)`, so an app that imports the module does not see them.
 7. Options cross as a dictionary of the options that are data, by their names. A regular expression is a dictionary with `pattern` and `flags`, where `i` ignores case and `m` matches `^` and `$` at each line. One that `NSRegularExpression` does not take is reported to `errorHandler` and written to the log, without the pattern, and one that matches everything stands in its place: it cannot say what is safe to record. An option the dictionary does not hold keeps its default.
 8. `errorHandler`, `emit` and the caller's event processor, `process`, are blocks. `process` is called as the [event processor](/api/plugins#event-processor) of one more plugin, after the app's own: it gets each event as a dictionary and answers with the event to deliver, or with nothing to keep the one it was given. An answer that is no event is reported, and the event is kept. An error crosses as its text. An event crosses as a dictionary with `type`, `data` and `timestamp`, where a whole number is an integer and `null` is `NSNull`; the uploader's `emit` also gets the event's place in the recording.
 9. `record` returns the block that stops the recording, or nothing when no recording was started. `record` and the uploader's `start` called off the main thread report that and start nothing, as the Swift calls do.
@@ -771,15 +771,15 @@ Built for the [Kotlin Multiplatform SDK](/platforms/kmp), with the [entry for a 
 
 The project's name is `rrmobile`, and the iOS SDK's names are these:
 
-| Part     | Product and module | Type               | XCFramework                    |
-| -------- | ------------------ | ------------------ | ------------------------------ |
-| Recorder | `RRMobileRecorder` | `RRMobile`         | `RRMobileRecorder.xcframework` |
-| Uploader | `RRMobileUploader` | `RRMobileUploader` | `RRMobileUploader.xcframework` |
+| Part     | Product and module | Type             | XCFramework                  |
+| -------- | ------------------ | ---------------- | ---------------------------- |
+| Recorder | `RRMobileRecord`   | `RRMobile`       | `RRMobileRecord.xcframework` |
+| Uploader | `RRMobileUpload`   | `RRMobileUpload` | `RRMobileUpload.xcframework` |
 
 1. The SDK is one Swift package, added from this repo, `https://github.com/rrmobile-io/rrmobile`, with Swift Package Manager. Its identity is `rrmobile`. It is not published to CocoaPods.
 2. A release is a plain version tag on `main`. Each release also has the two XCFrameworks on its GitHub release, built for iOS devices and the simulator, for distribution. They are not signed.
 3. The recorder and the uploader have one version number and are released together. The first version, `0.1.0`, was released on 2026-12-19, before the device check ([open question 1](/open-questions)), which is still to be done.
-4. An app whose own type has the name of one of the SDK's names the SDK's by its module, such as `RRMobileRecorder.Event`.
+4. An app whose own type has the name of one of the SDK's names the SDK's by its module, such as `RRMobileRecord.Event`.
 5. The example app uses the SDK by local path, never a published version.
 
 ## To be decided

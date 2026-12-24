@@ -165,7 +165,7 @@ onMounted(async () => {
     const response = await fetch(withBase(RECORDING))
     if (!response.ok) throw new Error(`The recording answered ${response.status}`)
     const events = (await response.json()) as RecordedEvent[]
-    const { Converter } = await import('@rrmobile/converter')
+    const { Converter } = await import('@rrmobile/convert')
     const converter = new Converter()
     converted.value = events.map((event) => converter.convert(event as never) as RecordedEvent[])
     wireframe.value = events

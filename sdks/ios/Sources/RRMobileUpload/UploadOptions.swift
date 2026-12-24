@@ -1,0 +1,97 @@
+import Foundation
+import RRMobileRecord
+
+/// A value of a recording's metadata: a string, a number or a boolean (specs/api/uploader.md#addmeta-and-addpageviewmeta).
+public enum MetaValue: Sendable, Equatable, ExpressibleByStringLiteral, ExpressibleByIntegerLiteral,
+    ExpressibleByFloatLiteral, ExpressibleByBooleanLiteral {
+    case string(String)
+    case number(Double)
+    case bool(Bool)
+
+    public init(stringLiteral value: String) { self = .string(value) }
+    public init(integerLiteral value: Int) { self = .number(Double(value)) }
+    public init(floatLiteral value: Double) { self = .number(value) }
+    public init(booleanLiteral value: Bool) { self = .bool(value) }
+
+    var json: JSONValue {
+        switch self {
+        case .string(let value): return .string(value)
+        case .number(let value): return .number(value)
+        case .bool(let value): return .bool(value)
+        }
+    }
+}
+
+/// Which redirects the uploader follows when the backend answers with one (specs/api/uploader.md#redirects-and-cookies).
+public enum AllowedRedirects: Sendable, Equatable {
+    /// Every redirect is followed.
+    case any
+    /// A redirect is followed only to the same scheme, host and port. Any other fails the send.
+    case sameHost
+    /// No redirect is followed: each fails the send.
+    case none
+}
+
+/// The options of `RRMobileUpload.start` (specs/api/uploader.md#options).
+///
+/// `includePii` and `errorHandler` are the recorder's options: set them in `record`. `includePii` also
+/// decides what the uploader puts in the recording's metadata, and `errorHandler` also receives the
+/// uploader's errors.
+public struct UploadOptions: @unchecked Sendable {
+    /// Where events are sent, for example `https://host/recordings/{recordingId}/events/ws`.
+    /// `{recordingId}` is replaced by the recording ID.
+    public var serverUrl: String
+    /// The backend's public, write-only key. Sent with every request.
+    public var publicApiKey: String
+    /// Added to the recording's metadata when the recording starts.
+    public var meta: [String: MetaValue]
+    /// Milliseconds in the background after which the app's return starts a new recording.
+    public var sessionTimeout: Int
+    /// The most the queue of unsent events may hold, in bytes of JSON.
+    public var maxQueueBytes: Int
+    /// Which redirects are followed.
+    public var allowedRedirects: AllowedRedirects
+    /// The recorder's options.
+    public var record: RecordOptions
+    /// Also receives every event of the recorder, after the uploader has numbered it. `sequenceId` is the
+    /// event's place in the recording; a `recording-meta` event has none.
+    public var emit: (@Sendable (_ event: Event, _ isCheckout: Bool, _ sequenceId: Int64?) -> Void)?
+
+    public init(
+        serverUrl: String,
+        publicApiKey: String,
+        meta: [String: MetaValue] = [:],
+        sessionTimeout: Int = 30 * 60 * 1000,
+        maxQueueBytes: Int = 10_000_000,
+        allowedRedirects: AllowedRedirects = .any,
+        record: RecordOptions = RecordOptions(),
+        emit: (@Sendable (_ event: Event, _ isCheckout: Bool, _ sequenceId: Int64?) -> Void)? = nil
+    ) {
+        self.serverUrl = serverUrl
+        self.publicApiKey = publicApiKey
+        self.meta = meta
+        self.sessionTimeout = sessionTimeout
+        self.maxQueueBytes = maxQueueBytes
+        self.allowedRedirects = allowedRedirects
+        self.record = record
+        self.emit = emit
+    }
+}
+
+/// What the uploader reports to the record option `errorHandler`.
+public enum RRMobileUploadError: Error, Sendable, Equatable, CustomStringConvertible {
+    /// `start` was called on a thread that is not the main thread. Nothing was started.
+    case notOnMainThread
+    /// An option had a value it cannot have. Nothing was started.
+    case invalidOption(String)
+    /// The queue of unsent events is full. Events are dropped until it has been sent.
+    case queueFull(maxQueueBytes: Int)
+
+    public var description: String {
+        switch self {
+        case .notOnMainThread: return "rrmobile uploader: start must be called on the main thread"
+        case .invalidOption(let text): return "rrmobile uploader: invalid option: \(text)"
+        case .queueFull(let bytes): return "rrmobile uploader: the upload queue holds \(bytes) bytes. Events are dropped until it has been sent"
+        }
+    }
+}

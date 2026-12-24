@@ -31,7 +31,7 @@ The Android SDK is built first. It proves the [wireframe format](/format/) and t
 
 ## Kotlin API
 
-This is how the [SDK API](/api/) looks in Kotlin. It is a draft. The recorder's types are in the package `io.rrmobile.android`, and the uploader's in `io.rrmobile.android.uploader` ([Name and package](#name-and-package)).
+This is how the [SDK API](/api/) looks in Kotlin. It is a draft. The recorder's types are in the package `io.rrmobile.android`, and the uploader's in `io.rrmobile.android.upload` ([Name and package](#name-and-package)).
 
 ### Recording
 
@@ -66,12 +66,12 @@ stop()
 
 ### Uploader
 
-The [uploader](/api/uploader) in Kotlin. It is its own artifact, `uploader`, and brings the recorder with it.
+The [uploader](/api/uploader) in Kotlin. It is its own artifact, `upload`, and brings the recorder with it.
 
 ```kotlin
-RRMobileUploader.start(
+RRMobileUpload.start(
     application,
-    UploaderOptions(
+    UploadOptions(
         serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
         publicApiKey = "public_key_...",
         meta = mapOf("environment" to "production"),
@@ -79,15 +79,15 @@ RRMobileUploader.start(
     ),
 )
 
-RRMobileUploader.addMeta(mapOf("plan" to "pro"))
-RRMobileUploader.addAnnotation(Annotation.TimelineMarker("Checkout started"))
-val id = RRMobileUploader.getRecordingId()
+RRMobileUpload.addMeta(mapOf("plan" to "pro"))
+RRMobileUpload.addAnnotation(Annotation.TimelineMarker("Checkout started"))
+val id = RRMobileUpload.getRecordingId()
 
-RRMobileUploader.stop(resetRecordingId = false)
+RRMobileUpload.stop(resetRecordingId = false)
 ```
 
 1. `start` takes the `Application` as its first argument and MUST be called on the main thread, like `record`. Called on another thread, it reports an error to `errorHandler` and starts nothing.
-2. `UploaderOptions` holds the uploader's own options. The record options are a `RecordOptions` in its `record` property, so `includePii` and `errorHandler` are set there.
+2. `UploadOptions` holds the uploader's own options. The record options are a `RecordOptions` in its `record` property, so `includePii` and `errorHandler` are set there.
 3. The `emit` option has a third parameter, `sequenceId: Long?`, because an `Event` has no place for another field. It is `null` for a `recording-meta` event.
 4. `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta` MAY be called from any thread.
 5. `setScreenName` and `takeFullSnapshot` stay calls of `RRMobile`.
@@ -565,10 +565,10 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 
 The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)). The Android SDK's names are chosen in [decision 0025](/architecture/decisions/0025-android-names-and-maven-central):
 
-| Artifact | Maven coordinates              | Kotlin package                 |
-| -------- | ------------------------------ | ------------------------------ |
-| Recorder | `io.rrmobile.android:recorder` | `io.rrmobile.android`          |
-| Uploader | `io.rrmobile.android:uploader` | `io.rrmobile.android.uploader` |
+| Artifact | Maven coordinates            | Kotlin package               |
+| -------- | ---------------------------- | ---------------------------- |
+| Recorder | `io.rrmobile.android:record` | `io.rrmobile.android`        |
+| Uploader | `io.rrmobile.android:upload` | `io.rrmobile.android.upload` |
 
 1. The SDK is published to Maven Central. Its first version, `0.1.0`, was released with the tag `android-v0.1.0` on 2026-12-19.
 2. The recorder and the uploader are separate artifacts with one version number, released together.

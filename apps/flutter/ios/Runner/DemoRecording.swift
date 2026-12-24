@@ -1,7 +1,7 @@
 import Flutter
 import Foundation
-import RRMobileRecorder
-import RRMobileUploader
+import RRMobileRecord
+import RRMobileUpload
 
 /// The app's recording. Native code owns it: the iOS SDK's uploader and recorder are started here, in
 /// Swift, when the app starts, and send each recording to the collector service of this repo. Dart
@@ -59,8 +59,8 @@ enum DemoRecording {
       let message = "\(error)"
       Task { @MainActor in failed(message) }
     }
-    RRMobileUploader.start(
-      UploaderOptions(
+    RRMobileUpload.start(
+      UploadOptions(
         serverUrl: serverURL,
         // Made up. The collector service stores which key a recording used and does not check it.
         publicApiKey: "public_key_\(app)",
@@ -72,7 +72,7 @@ enum DemoRecording {
 
   /// Stops recording. With `reset` the next start begins a new recording.
   static func stop(reset: Bool) {
-    RRMobileUploader.stop(resetRecordingId: reset)
+    RRMobileUpload.stop(resetRecordingId: reset)
     recording = false
   }
 

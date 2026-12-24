@@ -29,8 +29,8 @@ There are three ways. Use one.
 **Send with rrweb's browser client, from Kotlin.** This is the shortest way. It starts rrweb for the whole page and sends the recording:
 
 ```kotlin
-RRMobileUploader.start(
-    UploaderOptions(
+RRMobileUpload.start(
+    UploadOptions(
         serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
         publicApiKey = "public_key_...",
     ),
@@ -51,7 +51,7 @@ An event is rrweb's own object, not a copy. `event.type` and `event.timestamp` c
 
 ```js
 import { record } from "@rrweb/record";
-import { composePlugin } from "@rrmobile/converter";
+import { composePlugin } from "@rrmobile/convert";
 
 record({ emit, blockClass: "private", plugins: [composePlugin()] });
 ```
@@ -104,7 +104,7 @@ The SDK never turns on rrweb's recording of canvases or of image data, and `WebO
 - Start rrweb once: from Kotlin, or in the page's JavaScript, not both.
 - rrmobile's selectors and keywords name Compose views, and rrweb's name HTML elements. Neither reaches the other's part of the page.
 - A Kotlin plugin's function that changes events before they are delivered is not called on the web. A Kotlin plugin that adds events of its own works: they are rrweb plugin events under its name.
-- `RRMobile.takeFullSnapshot()` works where `RRMobile.record` started rrweb. In a recording that the page's JavaScript or `RRMobileUploader.start` started, a full snapshot is asked for with rrweb's own call.
+- `RRMobile.takeFullSnapshot()` works where `RRMobile.record` started rrweb. In a recording that the page's JavaScript or `RRMobileUpload.start` started, a full snapshot is asked for with rrweb's own call.
 - A page with more than one Compose canvas has each of them recorded, when each has an `RRMobileRoot`.
 - After a recording stops and a new one starts, call `setScreenName` again.
 - A web app built with HTML needs rrweb only.

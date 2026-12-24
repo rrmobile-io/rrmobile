@@ -7,6 +7,8 @@ date: 2026-12-20
 
 # 0032: The React Native SDK's packages, and how it reaches the native SDKs
 
+The names in point 1 are replaced by [decision 0039](/architecture/decisions/0039-packages-named-record-upload-and-convert): the packages are `@rrmobile/react-native-record` and `@rrmobile/react-native-upload`.
+
 For the React Native SDK, this record answers [open question 6](/open-questions) and replaces point 2 of [decision 0020](/architecture/decisions/0020-name-and-public-site). It builds on [decision 0004](/architecture/decisions/0004-react-native-wraps-native): the SDK wraps the native SDKs and has no capture code of its own.
 
 ## Context

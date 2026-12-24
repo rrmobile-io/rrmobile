@@ -19,7 +19,7 @@ kotlin {
         wasmJsMain.dependencies {
             implementation(project(":shared"))
             // The uploader brings the recorder with it. On the web it starts rrweb's browser client.
-            implementation("io.rrmobile.kmp:uploader")
+            implementation("io.rrmobile.kmp:upload")
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
         }

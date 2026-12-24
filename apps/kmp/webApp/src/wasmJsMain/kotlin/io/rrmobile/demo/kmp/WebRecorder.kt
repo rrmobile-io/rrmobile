@@ -7,8 +7,8 @@ import io.rrmobile.kmp.RRWebEvent
 import io.rrmobile.kmp.RecordOptions
 import io.rrmobile.kmp.StopHandle
 import io.rrmobile.kmp.WebOptions
-import io.rrmobile.kmp.uploader.RRMobileUploader
-import io.rrmobile.kmp.uploader.UploaderOptions
+import io.rrmobile.kmp.upload.RRMobileUpload
+import io.rrmobile.kmp.upload.UploadOptions
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsAny
 
@@ -17,7 +17,7 @@ import kotlin.js.JsAny
  * Compose canvas to rrweb's recording.
  *
  * The SDK has three ways to start there, and a check picks one with `?way=` in the address:
- * - no `way`: `RRMobileUploader.start`, which starts rrweb's browser client and sends the
+ * - no `way`: `RRMobileUpload.start`, which starts rrweb's browser client and sends the
  *   recording to the collector service;
  * - `way=record`: `RRMobile.record`, whose events only feed this app's counters and its log;
  * - `way=attach`: `RRMobile.attach`, for a page whose own JavaScript starts rrweb with the
@@ -56,8 +56,8 @@ internal class WebRecorder(private val way: Way, collector: String?) : PlatformR
     override fun start(): String? {
         when (way) {
             Way.Uploader -> {
-                RRMobileUploader.start(
-                    UploaderOptions(
+                RRMobileUpload.start(
+                    UploadOptions(
                         serverUrl = serverUrl,
                         publicApiKey = PUBLIC_API_KEY,
                         meta = mapOf("app" to "kmp-web"),
@@ -65,7 +65,7 @@ internal class WebRecorder(private val way: Way, collector: String?) : PlatformR
                     ),
                     web,
                 )
-                return RRMobileUploader.getRecordingId()
+                return RRMobileUpload.getRecordingId()
             }
             Way.Record -> {
                 if (handle == null) handle = RRMobile.record(options, web, ::emitted)
@@ -80,7 +80,7 @@ internal class WebRecorder(private val way: Way, collector: String?) : PlatformR
 
     override fun stop(reset: Boolean) {
         if (way == Way.Uploader) {
-            RRMobileUploader.stop(reset)
+            RRMobileUpload.stop(reset)
             return
         }
         handle?.invoke()

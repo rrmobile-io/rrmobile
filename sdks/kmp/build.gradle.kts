@@ -26,24 +26,24 @@ plugins.withType<org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnPlugin> {
 }
 
 // The web target names the converter's next release, which is not on npm yet. Until it is, the
-// tests take the package from sdks/converter, where `pnpm --filter @rrmobile/converter pack:local`
+// tests take the package from sdks/convert, where `pnpm --filter @rrmobile/convert pack:local`
 // builds it as it would be published, as the example app does. Kotlin's Gradle plugin takes only a
 // version as a yarn resolution, so the folder is written into the workspace's package.json after
 // the plugin made it. The path starts at build/wasm, where the plugin installs the npm packages.
 val wasmPackageJson = layout.buildDirectory.file("wasm/package.json")
-val localConverter = layout.projectDirectory.dir("../converter/build/package")
+val localConverter = layout.projectDirectory.dir("../convert/build/package")
 tasks.matching { it.name == "wasmRootPackageJson" }.configureEach {
     doLast {
         if (!localConverter.file("package.json").asFile.exists()) {
             throw GradleException(
                 "The web target's tests need the converter of this repo. Run `pnpm install` and then " +
-                    "`pnpm --filter @rrmobile/converter pack:local` from the repo root, and run them again.",
+                    "`pnpm --filter @rrmobile/convert pack:local` from the repo root, and run them again.",
             )
         }
         val file = wasmPackageJson.get().asFile
         val empty = "\"resolutions\": {}"
         val text = file.readText()
         if (empty !in text) throw GradleException("build/wasm/package.json is not as expected: the local converter cannot be named in it.")
-        file.writeText(text.replace(empty, "\"resolutions\": { \"@rrmobile/converter\": \"file:../../../converter/build/package\" }"))
+        file.writeText(text.replace(empty, "\"resolutions\": { \"@rrmobile/convert\": \"file:../../../convert/build/package\" }"))
     }
 }

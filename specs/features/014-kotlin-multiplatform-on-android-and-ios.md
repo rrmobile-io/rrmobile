@@ -27,11 +27,11 @@ Start the recording in the code of each platform.
 
 ```kotlin
 // Android, in the Application
-RRMobileUploader.start(this, UploaderOptions(serverUrl = url, publicApiKey = key))
+RRMobileUpload.start(this, UploadOptions(serverUrl = url, publicApiKey = key))
 
 // iOS, in a Kotlin function the Swift app calls when it starts
 fun startRecording() {
-    RRMobileUploader.start(UploaderOptions(serverUrl = url, publicApiKey = key))
+    RRMobileUpload.start(UploadOptions(serverUrl = url, publicApiKey = key))
 }
 ```
 
@@ -49,7 +49,7 @@ On iOS every Compose view the app shows needs `RRMobileRoot` around its content:
 
 ### An app that shares only logic
 
-Start the Android SDK in the Android app and the iOS SDK in the iOS app, as a native app does. Shared code cannot use those SDKs, so it adds the Kotlin Multiplatform SDK's `recorder` artifact, which needs no Compose, and uses the same recording:
+Start the Android SDK in the Android app and the iOS SDK in the iOS app, as a native app does. Shared code cannot use those SDKs, so it adds the Kotlin Multiplatform SDK's `record` artifact, which needs no Compose, and uses the same recording:
 
 ```kotlin
 RRMobile.setScreenName("Checkout")

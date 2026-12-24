@@ -25,7 +25,7 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 
 ### Starting and joining
 
-6. On Android and iOS `RRMobileUploader.start` in Dart starts the native uploader with the same options, which starts the native recorder, and joins the guest of the engine it was called on. Its other calls, and `RRMobile.setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot`, are calls of the host's. Every call returns at once, and they reach the host in the order they were made.
+6. On Android and iOS `RRMobileUpload.start` in Dart starts the native uploader with the same options, which starts the native recorder, and joins the guest of the engine it was called on. Its other calls, and `RRMobile.setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot`, are calls of the host's. Every call returns at once, and they reach the host in the order they were made.
 7. The native uploader answers every call of Dart's with the recording's ID. Dart asks for it when the uploader is first used, when the Flutter screen's part of a recording begins, whoever started that recording, and when the app comes back to the front. `getRecordingId` answers at once in Dart, with the ID it was last told. Before the first answer it returns the empty string.
 8. A recording that native code started, in Kotlin or Swift, is joined from Dart with `RRMobile.attach()`. `attach` takes the options that are Dart functions (rule 28), and returns a handle that leaves the recording.
 9. `attach` MAY be called before the native recording starts. The guest then joins when it starts, and joins again each time a new one starts, until its handle is called.
@@ -87,7 +87,7 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 
 45. `RRMobile.record`, which takes a Dart `emit`, and `RRMobile.recordAsStream` make a recording wholly in Dart on every platform, Android and iOS included, by the rules of the [Flutter page](/platforms/flutter). It holds Flutter's own UI only. No event of the native side reaches a Dart `emit`.
 46. In such a recording a native view is a placeholder labelled `native`, a web view a placeholder labelled `web`, and a native screen in front of the Flutter one is not recorded.
-47. `RRMobileUploader.start` with an `emit` in its options is a host recording all the same on Android and iOS. Its `emit` is not called there, which is reported to `errorHandler` once.
+47. `RRMobileUpload.start` with an `emit` in its options is a host recording all the same on Android and iOS. Its `emit` is not called there, which is reported to `errorHandler` once.
 
 ### The meta event
 
@@ -115,7 +115,7 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 
 ## Errors and edge cases
 
-- A native recorder that is missing, because the app's build left it out: `RRMobileUploader.start` and `attach` report it to `errorHandler` and start nothing.
+- A native recorder that is missing, because the app's build left it out: `RRMobileUpload.start` and `attach` report it to `errorHandler` and start nothing.
 - A change that names a wireframe the host's copy does not hold: the host removes the guest's subtree from the recording, empties its copy and asks the guest for the whole subtree (rule 19).
 - The app's UI is blocked and the guest does not read: the host goes on recording native content and touches, and the Flutter subtree stays as it was last handed over.
 - A reading of the guest's that fails is reported and tried again. After five failures in a row the guest leaves the recording, its view becomes the placeholder of rule 10, and the host's recording goes on.
@@ -141,7 +141,7 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 
 Each check maps to a conformance scenario.
 
-- [ ] Given a Flutter app that calls `RRMobileUploader.start` on Android, the backend receives one recording whose meta event says `platform: flutter`, and whose full snapshot holds a `view` for the Flutter view with the screen's wireframes inside it, with IDs above 1,000,000,000.
+- [ ] Given a Flutter app that calls `RRMobileUpload.start` on Android, the backend receives one recording whose meta event says `platform: flutter`, and whose full snapshot holds a `view` for the Flutter view with the screen's wireframes inside it, with IDs above 1,000,000,000.
 - [ ] Given the same on iOS, the same.
 - [ ] Given a text that changes in a Flutter screen, the host emits one UI change with that text's ID, and nothing for a frame that changed nothing.
 - [ ] Given a recording started in Kotlin and no `attach`, the Flutter view is a placeholder labelled `flutter`; after `attach` it is replaced by the screen's wireframes.

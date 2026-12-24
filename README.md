@@ -2,10 +2,10 @@
 
 Session replay for mobile apps that records UI structure, not pixels.
 
-**Status: early development.** The Android SDK records Jetpack Compose screens, and the converter turns its recordings into rrweb events. The iOS SDK records SwiftUI screens and uploads the recording: full snapshots, UI changes, touches, scrolling and typing, with markers that block, mask and ignore SwiftUI views, network pictures by their URL, and record plugins; and the web pages inside the web views an app chooses. The Flutter and React Native SDKs are not started. The Android SDK (`io.rrmobile.android` on Maven Central), the iOS SDK (a Swift package from this repo) and the converter (`@rrmobile/converter` on npm) are published at 0.1.0. Below 1.0 the API and the wireframe format can still change.
+**Status: early development.** The Android SDK records Jetpack Compose screens, and the converter turns its recordings into rrweb events. The iOS SDK records SwiftUI screens and uploads the recording: full snapshots, UI changes, touches, scrolling and typing, with markers that block, mask and ignore SwiftUI views, network pictures by their URL, and record plugins; and the web pages inside the web views an app chooses. The Flutter and React Native SDKs are not started. The Android SDK (`io.rrmobile.android` on Maven Central), the iOS SDK (a Swift package from this repo) and the converter (`@rrmobile/convert` on npm) are published at 0.1.0. Below 1.0 the API and the wireframe format can still change.
 
 - **Specs** live in [`specs/`](specs/index.md) and are the source of truth. Start with [`specs/index.md`](specs/index.md).
-- **SDK code** lives in `sdks/`, one folder per platform. The rrweb converter lives beside them in [`sdks/converter`](sdks/converter/README.md).
+- **SDK code** lives in `sdks/`, one folder per platform. The rrweb converter lives beside them in [`sdks/convert`](sdks/convert/README.md).
 - **Example apps** for testing the SDKs live in [`apps/`](apps/README.md), together with the collector service that receives and replays recordings, and the website at www.rrmobile.io.
 
 ## Run it
@@ -42,11 +42,11 @@ pnpm --filter website dev
 
 ### Converter
 
-The service uses the converter from source, so a change shows in the running service at once. More in [`sdks/converter`](sdks/converter/README.md).
+The service uses the converter from source, so a change shows in the running service at once. More in [`sdks/convert`](sdks/convert/README.md).
 
 ```shell
-pnpm --filter @rrmobile/converter test
-pnpm --filter @rrmobile/converter typecheck
+pnpm --filter @rrmobile/convert test
+pnpm --filter @rrmobile/convert typecheck
 ```
 
 ### Spec site
@@ -80,8 +80,8 @@ Install the example app on a running emulator or a connected phone, from [`apps/
 Build and test the SDK, from [`sdks/android`](sdks/android/README.md):
 
 ```shell
-./gradlew :recorder:assembleDebug
-./gradlew :recorder:testDebugUnitTest
+./gradlew :record:assembleDebug
+./gradlew :record:testDebugUnitTest
 ```
 
 ## Contributing

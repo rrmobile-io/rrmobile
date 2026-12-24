@@ -97,7 +97,7 @@ For checking one screen or one condition without tapping through the app. Pass t
 
 ## Recording
 
-`App/SDK/Recording.swift` is the only file that talks to the SDK. The app uses the package at the repo root by local path, as the products `RRMobileRecorder` and `RRMobileUploader`.
+`App/SDK/Recording.swift` is the only file that talks to the SDK. The app uses the package at the repo root by local path, as the products `RRMobileRecord` and `RRMobileUpload`.
 
 - The app records itself from the moment it starts: `RRMobileApp` starts the uploader, and the uploader starts the recorder. The SDK panel and the catalog's SDK section (SDK-01) pause, resume, stop and start it. Launched with the argument `-record NO`, the app records nothing until Start is tapped.
 - Every recording goes to the [collector service](../collector-service/README.md) of this repo, each event as it is made, over the collector's WebSocket. SDK-01 shows the address and the recording's ID, which is the recording's name in the collector.

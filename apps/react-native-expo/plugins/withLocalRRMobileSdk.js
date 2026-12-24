@@ -43,8 +43,8 @@ function withAndroidSdk(config) {
 ${MARK}
 includeBuild('${sdk}') {
   dependencySubstitution {
-    substitute(module('io.rrmobile.android:recorder')).using(project(':recorder'))
-    substitute(module('io.rrmobile.android:uploader')).using(project(':uploader'))
+    substitute(module('io.rrmobile.android:record')).using(project(':record'))
+    substitute(module('io.rrmobile.android:upload')).using(project(':upload'))
   }
 }
 `;

@@ -39,7 +39,7 @@ The script cannot judge a change. For each change it lists:
 3. If its name only fits a mouse or a web page, propose a mobile name and add it to the name map on the parity page.
 4. A row with the status Same or Adapted is part of the rrmobile API. Change `specs/api/recorder.md`, `options.md`, `privacy.md` or `plugins.md` in the same change, and each platform page that shows the API in its own language.
 5. Read rrweb's release notes for changes the lists cannot show, such as a changed default or changed behavior of an existing option. Treat each one the same way.
-6. In `specs/api/web-views.md`, change the default `scriptUrl` to the new release's record build on `https://cdn.rrweb.com/record/<release>/dist/record.umd.min.cjs`, and `scriptIntegrity` to that file's `sha384-` hash. Do the same in each SDK that ships the default: the Android and iOS SDKs for a web view, and the Flutter SDK for the web (`DefaultScripts` in `sdks/flutter/rrmobile_recorder`). Check that the converter reads the new release's events, and list what differs in your report.
+6. In `specs/api/web-views.md`, change the default `scriptUrl` to the new release's record build on `https://cdn.rrweb.com/record/<release>/dist/record.umd.min.cjs`, and `scriptIntegrity` to that file's `sha384-` hash. Do the same in each SDK that ships the default: the Android and iOS SDKs for a web view, and the Flutter SDK for the web (`DefaultScripts` in `sdks/flutter/rrmobile_record`). Check that the converter reads the new release's events, and list what differs in your report.
 7. Update the "Tracked release" table at the top of the parity page: release, published date and the date you checked.
 8. Run the script again, then run `pnpm check`.
 

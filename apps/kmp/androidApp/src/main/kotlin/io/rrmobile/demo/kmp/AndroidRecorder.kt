@@ -6,8 +6,8 @@ import io.rrmobile.demo.kmp.sdk.PlatformRecorder
 import io.rrmobile.demo.kmp.sdk.Recording
 import io.rrmobile.kmp.Event
 import io.rrmobile.kmp.RecordOptions
-import io.rrmobile.kmp.uploader.RRMobileUploader
-import io.rrmobile.kmp.uploader.UploaderOptions
+import io.rrmobile.kmp.upload.RRMobileUpload
+import io.rrmobile.kmp.upload.UploadOptions
 import java.io.File
 import java.io.Writer
 
@@ -27,7 +27,7 @@ internal class AndroidRecorder(private val application: Application) : PlatformR
     override val serverUrl: String = BuildConfig.COLLECTOR_URL + "/recordings/{recordingId}/events/ws"
 
     override fun start(): String? {
-        val options = UploaderOptions(
+        val options = UploadOptions(
             serverUrl = serverUrl,
             publicApiKey = PUBLIC_API_KEY,
             meta = mapOf("app" to "kmp-android"),
@@ -35,14 +35,14 @@ internal class AndroidRecorder(private val application: Application) : PlatformR
             emit = ::emitted,
         )
         // Must be called on the main thread: the Application calls this from onCreate.
-        RRMobileUploader.start(application, options)
-        val id = RRMobileUploader.getRecordingId()
+        RRMobileUpload.start(application, options)
+        val id = RRMobileUpload.getRecordingId()
         synchronized(lock) { if (id != fileOf) open(id) }
         return id
     }
 
     override fun stop(reset: Boolean) {
-        RRMobileUploader.stop(reset)
+        RRMobileUpload.stop(reset)
     }
 
     override fun export(): String? = synchronized(lock) { file?.takeIf { it.exists() }?.path }

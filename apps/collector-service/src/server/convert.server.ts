@@ -1,8 +1,8 @@
-// Runs the converter from sdks/converter over a stored recording, unless its
+// Runs the converter from sdks/convert over a stored recording, unless its
 // events are rrweb's already.
 
-import { Converter, ConverterError } from '@rrmobile/converter'
-import type { ConverterOptions } from '@rrmobile/converter'
+import { Converter, ConvertError } from '@rrmobile/convert'
+import type { ConvertOptions } from '@rrmobile/convert'
 
 import type { ConverterWarning, RecordedEvent, Replay } from '../lib/types.ts'
 
@@ -84,13 +84,13 @@ export class ReplayReader {
   private readonly converter: Converter
   private readonly format = new FormatOf()
 
-  constructor(options: ConverterOptions = {}) {
+  constructor(options: ConvertOptions = {}) {
     this.converter = new Converter(options)
   }
 
   /**
    * The events to replay for the next events of the recording, in order.
-   * Throws a ConverterError as the converter does, and for a format this
+   * Throws a ConvertError as the converter does, and for a format this
    * service does not know.
    */
   read(events: RecordedEvent[]): RecordedEvent[] {
@@ -101,7 +101,7 @@ export class ReplayReader {
       const format = this.format.value
       if (format === 'rrweb') out.push(event)
       else if (format === null || format === 'wireframe') out.push(...(this.converter.convert(event as never) as RecordedEvent[]))
-      else throw new ConverterError(unknownFormat(format))
+      else throw new ConvertError(unknownFormat(format))
     }
     return out
   }
@@ -117,7 +117,7 @@ export function convertRecording(events: RecordedEvent[]): Replay {
   try {
     return { events: reader.read(events), warnings, error: null }
   } catch (error) {
-    if (error instanceof ConverterError) return { events: [], warnings, error: error.message }
+    if (error instanceof ConvertError) return { events: [], warnings, error: error.message }
     throw error
   }
 }

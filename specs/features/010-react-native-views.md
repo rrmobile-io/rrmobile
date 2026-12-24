@@ -32,7 +32,7 @@ Nothing. It is on in every recording of a React Native app made with the React N
 An image library the SDK does not read, such as FastImage, shows an empty box in the replay until you tell the SDK the picture's URL:
 
 ```tsx
-import { RRImageUrl } from "@rrmobile/react-native-recorder";
+import { RRImageUrl } from "@rrmobile/react-native-record";
 
 <RRImageUrl url={product.imageUrl}>
   <FastImage source={{ uri: product.imageUrl }} style={styles.photo} />

@@ -62,11 +62,11 @@ kotlin {
         commonMain.dependencies {
             // The SDK: the recorder's calls, the root composable and the markers. `api`, so that
             // each target's entry point can call the SDK's record().
-            api("io.rrmobile.kmp:compose")
+            api("io.rrmobile.kmp:record-compose")
             // The SDK's two optional artifacts: screen names from Navigation Compose, and the
             // address of a picture that Coil loads.
-            implementation("io.rrmobile.kmp:navigation")
-            implementation("io.rrmobile.kmp:coil")
+            implementation("io.rrmobile.kmp:record-navigation")
+            implementation("io.rrmobile.kmp:record-coil")
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
@@ -118,7 +118,7 @@ kotlin {
         iosMain.dependencies {
             // The SDK's uploader, which starts the iOS SDK's. The iOS shell adds that SDK itself,
             // as the rrmobile Swift package.
-            implementation("io.rrmobile.kmp:uploader")
+            implementation("io.rrmobile.kmp:upload")
             implementation(libs.ktor.client.darwin)
         }
         wasmJsMain.dependencies {

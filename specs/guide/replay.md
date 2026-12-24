@@ -9,13 +9,13 @@ order: 1
 
 A recording is a list of events in rrmobile's wireframe format. To watch it, the converter turns the events into rrweb events, and rrweb's own player plays them.
 
-The converter is a TypeScript library with no dependencies, for the browser and Node. It is the npm package `@rrmobile/converter`:
+The converter is a TypeScript library with no dependencies, for the browser and Node. It is the npm package `@rrmobile/convert`:
 
 ```sh
-npm install @rrmobile/converter
+npm install @rrmobile/convert
 ```
 
-Its first version is 0.1.0. Below 1.0 a new minor version may change the output or the API; the range npm writes, `^0.1.0`, takes only the fixes of 0.1.
+The package has this name from 0.2.0, the next version, which is not released yet. 0.1.0 is on npm as `@rrmobile/converter`, where `ConvertOptions` and `ConvertError` are `ConverterOptions` and `ConverterError`. Below 1.0 a new minor version may change the output or the API; the range npm writes, such as `^0.2.0`, takes only the fixes of that minor version.
 
 ## Where recordings go
 
@@ -29,7 +29,7 @@ rrmobile runs no service of its own: the recordings go to your backend.
 Convert the whole recording and give it to [rrweb-player](https://github.com/rrweb-io/rrweb/tree/master/packages/rrweb-player):
 
 ```ts
-import { convertEvents } from "@rrmobile/converter";
+import { convertEvents } from "@rrmobile/convert";
 import rrwebPlayer from "rrweb-player";
 import "rrweb-player/dist/style.css";
 
@@ -54,7 +54,7 @@ Choose an event to see it before and after the converter, and the replay goes to
 To replay a recording while it is still being made, keep one converter for it and give it the events in order, as they arrive:
 
 ```ts
-import { Converter } from "@rrmobile/converter";
+import { Converter } from "@rrmobile/convert";
 
 const converter = new Converter({
   onWarning: (message) => console.warn(message),
@@ -67,6 +67,6 @@ for (const event of arrivingEvents) {
 
 - `convert` returns a list: usually one rrweb event, none for an event the replay does not use, and two when the converter adds one, such as the click after a tap.
 - A piece of a recording can be converted on its own when it starts with a fresh snapshot of the screen.
-- A recording in a format version the converter does not read throws a `ConverterError`.
+- A recording in a format version the converter does not read throws a `ConvertError`.
 
 The live demo on [rrmobile.io](https://www.rrmobile.io/#demo) replays this way.

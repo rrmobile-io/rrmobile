@@ -110,7 +110,7 @@ The demo build is the release build, made with `COLLECTOR_URL=https://collector.
 
 ## The SDK from this repo
 
-The app uses the React Native SDK's two packages, `@rrmobile/react-native-recorder` and `@rrmobile/react-native-uploader`, by local path (`link:` in `package.json`), and through them the Android and iOS SDKs from their sources:
+The app uses the React Native SDK's two packages, `@rrmobile/react-native-record` and `@rrmobile/react-native-upload`, by local path (`link:` in `package.json`), and through them the Android and iOS SDKs from their sources:
 
 - `metro.config.js` watches `sdks/react-native` and resolves the packages' imports, such as `react-native`, from the app's own `node_modules`.
 - `android/settings.gradle` includes `sdks/android` as a build, in place of the published `io.rrmobile.android` artifacts. Gradle allows one version of the Android Gradle plugin in a build, so the app takes the SDK's, 9.5.3, with Gradle 9.6.0, and compiles against Android 37.1, as the SDK asks.

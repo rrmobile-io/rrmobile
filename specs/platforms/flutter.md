@@ -9,15 +9,15 @@ order: 3
 
 ## Scope
 
-|                 |                                                                                                                                     |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Code            | `sdks/flutter`                                                                                                                      |
-| Language        | Dart, with Kotlin and Swift for the plugins' native sides                                                                           |
-| Platforms       | Android, iOS, macOS, Windows, Linux and the web                                                                                     |
-| Minimum version | Flutter 3.44. On Android API 24, on iOS 17                                                                                          |
-| v1 toolkit      | Flutter's own UI: Material, Cupertino and an app's own widgets                                                                      |
-| Android and iOS | The Android or iOS SDK owns the recording, and the Flutter SDK is its guest: [Android and iOS](#android-and-ios)                    |
-| Packages        | `rrmobile_recorder` and `rrmobile_uploader` ([decision 0036](/architecture/decisions/0036-flutter-packages-platforms-and-versions)) |
+|                 |                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Code            | `sdks/flutter`                                                                                                                  |
+| Language        | Dart, with Kotlin and Swift for the plugins' native sides                                                                       |
+| Platforms       | Android, iOS, macOS, Windows, Linux and the web                                                                                 |
+| Minimum version | Flutter 3.44. On Android API 24, on iOS 17                                                                                      |
+| v1 toolkit      | Flutter's own UI: Material, Cupertino and an app's own widgets                                                                  |
+| Android and iOS | The Android or iOS SDK owns the recording, and the Flutter SDK is its guest: [Android and iOS](#android-and-ios)                |
+| Packages        | `rrmobile_record` and `rrmobile_upload` ([decision 0036](/architecture/decisions/0036-flutter-packages-platforms-and-versions)) |
 
 Flutter draws its own UI and does not use native views for it. The Flutter SDK reads that UI itself, in Dart, the same way on all six platforms ([decision 0033](/architecture/decisions/0033-flutter-reads-a-screen-by-painting-it)). On Android and iOS the recording itself is the native SDK's, which the Flutter SDK brings with it: the Flutter SDK reads the Flutter screen and hands it what changed, and the native SDK reads what Flutter does not draw, a native view, a native screen or a web view, makes the events and sends them ([decision 0034](/architecture/decisions/0034-the-native-sdks-record-a-flutter-app)). On macOS, Windows, Linux and the web the Flutter SDK does all of it in Dart.
 
@@ -31,7 +31,7 @@ Flutter draws its own UI and does not use native views for it. The Flutter SDK r
 
 ## Dart API
 
-This is how the [SDK API](/api/) looks in Dart. It is a draft. The recorder's types come from `package:rrmobile_recorder/rrmobile_recorder.dart`, and the uploader's from `package:rrmobile_uploader/rrmobile_uploader.dart`.
+This is how the [SDK API](/api/) looks in Dart. It is a draft. The recorder's types come from `package:rrmobile_record/rrmobile_record.dart`, and the uploader's from `package:rrmobile_upload/rrmobile_upload.dart`.
 
 ### Android and iOS
 
@@ -39,7 +39,7 @@ This is how the [SDK API](/api/) looks in Dart. It is a draft. The recorder's ty
 
 ```dart
 // In a Flutter app: start from Dart. The native SDK records and sends.
-RRMobileUploader.start(UploaderOptions(serverUrl: url, publicApiKey: key));
+RRMobileUpload.start(UploadOptions(serverUrl: url, publicApiKey: key));
 
 // In an app that started the SDK in Kotlin or Swift: join that recording.
 final detach = RRMobile.attach(
@@ -48,20 +48,20 @@ final detach = RRMobile.attach(
 ```
 
 1. On Android and iOS the native SDK owns the recording: it makes every event, calls `emit` and sends. The Flutter SDK is its guest. It reads the Flutter screen, masks it, compares it with its last reading and hands the native SDK what changed.
-2. `RRMobileUploader.start` in Dart starts the native uploader and recorder and joins them. An app that started the native SDK in Kotlin or Swift joins from Dart with `RRMobile.attach()`.
+2. `RRMobileUpload.start` in Dart starts the native uploader and recorder and joins them. An app that started the native SDK in Kotlin or Swift joins from Dart with `RRMobile.attach()`.
 3. `attach` returns a `StopHandle` that leaves the recording. It MAY be called before the native recording starts, and joins it when it does. `AttachOptions` holds the options that are Dart functions: `maskTextFn`, `maskInputFn`, `transformImageUrlFn`, `plugins` and `errorHandler`. Every other option is the native recording's.
 4. A Flutter screen that has not joined is a placeholder labelled `flutter`.
 5. `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot` in Dart are calls of the native SDK's there.
 6. No event comes back from the native side to Dart. `RRMobile.record` and `recordAsStream`, which hand events to Dart, make a recording of their own in Dart on every platform, of Flutter's own UI only ([Recording](#recording), rule 9).
 7. Where a section below says that the SDK emits an event, in a recording of the native SDK's the Flutter SDK hands over what the event would hold, and the native SDK emits it. The lifecycle, the keyboard, the size of the window, checkouts and the meta event are the native SDK's there, by the [Android](/platforms/android) and [iOS](/platforms/ios) pages.
-8. On macOS, Windows, Linux and the web there is no native SDK: `RRMobileUploader.start` records and sends in Dart, and `attach` does nothing on macOS, Windows and Linux. On the web, `RRMobileUploader.start` starts rrweb where the page has rrweb's record build and the converter, or `webScripts` names them, and the Dart uploader sends rrweb's events. `attach` joins a recording that the page started with rrweb and rrmobile's plugin.
+8. On macOS, Windows, Linux and the web there is no native SDK: `RRMobileUpload.start` records and sends in Dart, and `attach` does nothing on macOS, Windows and Linux. On the web, `RRMobileUpload.start` starts rrweb where the page has rrweb's record build and the converter, or `webScripts` names them, and the Dart uploader sends rrweb's events. `attach` joins a recording that the page started with rrweb and rrmobile's plugin.
 
-For the web another way is drafted and partly built: rrweb records the page, and the Flutter SDK adds what Flutter draws to its recording ([feature spec 016](/feature-specs/016-flutter-on-the-web)). `attach` and `RRMobileUploader.start` work that way on the web, and that spec says what differs from this page in such a recording. `webScripts`, in the record options and in `attach`'s, names the scripts it needs where the page does not provide them. A script that is in neither place is loaded from its default address at an open CDN, with its integrity hash. Where a default script cannot be loaded, `RRMobileUploader.start` records in Dart; where one the app named cannot, the recording does not start and `errorHandler` is told. `RRMobile.record` with a Dart `emit` records in Dart too, and for a recording made in Dart every rule on this page holds for the web as it is written.
+For the web another way is drafted and partly built: rrweb records the page, and the Flutter SDK adds what Flutter draws to its recording ([feature spec 016](/feature-specs/016-flutter-on-the-web)). `attach` and `RRMobileUpload.start` work that way on the web, and that spec says what differs from this page in such a recording. `webScripts`, in the record options and in `attach`'s, names the scripts it needs where the page does not provide them. A script that is in neither place is loaded from its default address at an open CDN, with its integrity hash. Where a default script cannot be loaded, `RRMobileUpload.start` records in Dart; where one the app named cannot, the recording does not start and `errorHandler` is told. `RRMobile.record` with a Dart `emit` records in Dart too, and for a recording made in Dart every rule on this page holds for the web as it is written.
 
 ### Recording
 
 ```dart
-import 'package:rrmobile_recorder/rrmobile_recorder.dart';
+import 'package:rrmobile_record/rrmobile_record.dart';
 
 final stop = RRMobile.record(
   emit: (event, isCheckout) => queue.add(event),
@@ -131,13 +131,13 @@ Where an [option](/api/options) has a type that Dart writes differently:
 
 ### Uploader
 
-The [uploader](/api/uploader) in Dart. It is its own package, `rrmobile_uploader`, and brings the recorder with it. On Android and iOS it is the native SDK's uploader, started from Dart; on macOS, Windows, Linux and the web it is written in Dart.
+The [uploader](/api/uploader) in Dart. It is its own package, `rrmobile_upload`, and brings the recorder with it. On Android and iOS it is the native SDK's uploader, started from Dart; on macOS, Windows, Linux and the web it is written in Dart.
 
 ```dart
-import 'package:rrmobile_uploader/rrmobile_uploader.dart';
+import 'package:rrmobile_upload/rrmobile_upload.dart';
 
-RRMobileUploader.start(
-  UploaderOptions(
+RRMobileUpload.start(
+  UploadOptions(
     serverUrl: 'https://replay.example.com/recordings/{recordingId}/events/ws',
     publicApiKey: 'public_key_...',
     meta: {'environment': 'production'},
@@ -145,19 +145,19 @@ RRMobileUploader.start(
   ),
 );
 
-RRMobileUploader.addMeta({'plan': 'pro'});
-RRMobileUploader.addAnnotation(const RRAnnotation.timelineMarker('Checkout started'));
-final id = RRMobileUploader.getRecordingId();
+RRMobileUpload.addMeta({'plan': 'pro'});
+RRMobileUpload.addAnnotation(const RRAnnotation.timelineMarker('Checkout started'));
+final id = RRMobileUpload.getRecordingId();
 
-RRMobileUploader.stop(resetRecordingId: false);
+RRMobileUpload.stop(resetRecordingId: false);
 ```
 
-1. `UploaderOptions` holds the uploader's own options. The record options are a `RecordOptions` in its `record` property, so `includePii` and `errorHandler` are set there.
+1. `UploadOptions` holds the uploader's own options. The record options are a `RecordOptions` in its `record` property, so `includePii` and `errorHandler` are set there.
 2. The `emit` option has a third parameter, `int? sequenceId`, because an `RREvent` has no place for another field. It is `null` for a `recording-meta` event. On Android and iOS the events are made on the native side and `emit` is not called; giving one is reported to `errorHandler` once.
 3. `setScreenName` and `takeFullSnapshot` stay calls of `RRMobile`.
 4. On Android and iOS every call is a call of the native uploader's, and the [Android](/platforms/android) and [iOS](/platforms/ios) pages say how it sends, what it keeps and what its metadata holds. `getRecordingId` returns the ID the native uploader last told Dart, and the empty string before the first. Rules 5 to 12 are for the Dart uploader of the other four platforms, which uses `dart:io` for its WebSocket and its requests, and the browser's `WebSocket` and `fetch` on the web. It has no dependency but the recorder.
-5. `domain` in the [recording's metadata](/api/uploader#recording-metadata) is what the app gives in `UploaderOptions.domain`, such as its application ID. Dart cannot ask for it on every platform without a plugin; when it is left out, `domain` is left out. On the web it is the page's host.
-6. `visitor` is kept only for the life of the process, unless the app gives one in `UploaderOptions.visitor`: keeping it across starts needs storage that differs on each platform. On the web it is kept in `localStorage` under the name `rrmobile-uploader`.
+5. `domain` in the [recording's metadata](/api/uploader#recording-metadata) is what the app gives in `UploadOptions.domain`, such as its application ID. Dart cannot ask for it on every platform without a plugin; when it is left out, `domain` is left out. On the web it is the page's host.
+6. `visitor` is kept only for the life of the process, unless the app gives one in `UploadOptions.visitor`: keeping it across starts needs storage that differs on each platform. On the web it is kept in `localStorage` under the name `rrmobile-uploader`.
 7. `screenWidth` and `screenHeight` are the size of the app's view in logical pixels, and `devicePixelRatio` is the view's.
 8. A request that failed is written with `debugPrint`, with the prefix `rrmobile`.
 9. On the web a browser does not let code set the `Authorization` header of a WebSocket, which the uploader does not need, and follows redirects itself: `allowedRedirects` other than `any` is reported to `errorHandler` there and not applied.
@@ -381,9 +381,9 @@ In the [meta event](/format/events#meta):
 
 ## Name and package
 
-1. The recorder is the package `rrmobile_recorder` and the uploader `rrmobile_uploader`, both in `sdks/flutter`.
+1. The recorder is the package `rrmobile_record` and the uploader `rrmobile_upload`, both in `sdks/flutter`.
 2. Both are published on pub.dev. A release is tagged `flutter-v<version>`, and the two packages share one version.
-3. On Android the recorder's native side depends on `io.rrmobile.android:recorder` and the uploader's on `io.rrmobile.android:uploader`, and on iOS on the Swift package products `RRMobileRecorder` and `RRMobileUploader`. An app adds none of them itself.
+3. On Android the recorder's native side depends on `io.rrmobile.android:record` and the uploader's on `io.rrmobile.android:upload`, and on iOS on the Swift package products `RRMobileRecord` and `RRMobileUpload`. An app adds none of them itself.
 4. The packages are licensed as the rest of rrmobile.
 
 ## To be decided
