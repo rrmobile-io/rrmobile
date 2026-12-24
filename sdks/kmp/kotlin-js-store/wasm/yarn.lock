@@ -3,7 +3,7 @@
 
 
 "@rrmobile/convert@^0.2.0", "@rrmobile/convert@file:../../../convert/build/package":
-  version "0.2.0"
+  version "0.2.1"
 
 "@rrweb/browser-client@^2.4.1":
   version "2.4.1"

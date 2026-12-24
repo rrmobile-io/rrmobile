@@ -2,6 +2,13 @@
 
 What changes for a page or a service that uses `@rrmobile/convert`.
 
+## 0.2.1
+
+### Changed
+
+- The README is shorter and says only what a page or a service needs. The code is the same as in 0.2.0.
+- npm shows the provenance of the package: the workflow and the commit it was built from.
+
 ## 0.2.0
 
 ### Breaking
