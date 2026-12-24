@@ -21,8 +21,8 @@ export const WEB_DEMO_SANDBOX = 'allow-scripts allow-same-origin'
 /**
  * What the Flutter web build loads from sites other than its own and the collector, as measured
  * in its build of 2026-12-24: the two scripts the Flutter SDK records the web with, the tiles of
- * the shop's store map, and a font for a character the app's own fonts lack. The demo's note and
- * the footer say it. The product photos, from dummyjson.com, are named there for every app.
+ * the shop's store map, and a font for a character the app's own fonts lack. The footer says it,
+ * and the demo's note points there. The product photos, from dummyjson.com, are named there too.
  */
 export const WEB_DEMO_LOADS =
   "rrweb's recorder from cdn.rrweb.com, rrmobile's converter from unpkg.com, the shop's store map from tile.openstreetmap.org, and a font the app lacks from fonts.gstatic.com"

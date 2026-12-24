@@ -17,7 +17,7 @@ import { WINDOW_NAME, appetizeEmbedUrl, appetizeWindowUrl, besideReplay, loadApp
 import type { AppetizeClient, AppetizeSession } from '../lib/appetize.ts'
 import { makeToken } from '../lib/token.ts'
 import { wakeCollector } from '../lib/wake.ts'
-import { WEB_DEMO_LOADS, WEB_DEMO_SANDBOX, webDemoUrl } from '../lib/webDemo.ts'
+import { WEB_DEMO_SANDBOX, webDemoUrl } from '../lib/webDemo.ts'
 import {
   anyDemoIsOn,
   appDemoIsOn,
@@ -743,7 +743,6 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
         <Story
           name={platform.name}
           run={run}
-          webHost={webUrl !== null ? new URL(webUrl).host : null}
           state={state}
           onStart={start}
           onCancel={cancel}
@@ -899,7 +898,6 @@ function EndedReplay({ token, phone, web }: { token: string; phone: PhoneSize; w
 function Story({
   name,
   run,
-  webHost,
   state,
   onStart,
   onCancel,
@@ -908,8 +906,6 @@ function Story({
 }: {
   name: string
   run: Run
-  /** The site a web build is served from, when the app runs in a frame of the page. */
-  webHost: string | null
   state: State
   onStart: () => void
   onCancel: () => void
@@ -924,10 +920,10 @@ function Story({
       <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600 dark:text-brand-400" aria-hidden />
       <span>
         {demoLength(web)}. Your taps in the app are recorded and kept for {demo.keptDays} days, and what you type is masked.{' '}
+        {/* The web's note is short: the footer names the site the app runs from and every site it loads from. */}
         {web
-          ? `The app runs in your own browser, from ${webHost ?? 'its own site'}. It loads ${WEB_DEMO_LOADS}. The key to your replay goes only to the collector.`
-          : "The phone runs on Appetize, under Appetize's own privacy policy, and the key to your replay passes through it."}{' '}
-        The app's product photos load from dummyjson.com.
+          ? 'The app runs in your own browser; the footer names the sites it loads from.'
+          : "The phone runs on Appetize, under Appetize's own privacy policy, and the key to your replay passes through it. The app's product photos load from dummyjson.com."}
       </span>
     </p>
   )
