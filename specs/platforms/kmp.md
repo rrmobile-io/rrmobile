@@ -480,12 +480,12 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 | `io.rrmobile.kmp:upload`         | The uploader. Brings `record`                                               | Android, iOS, desktop and web | No            |
 | `io.rrmobile.kmp:record-compose` | The Compose reader and the markers. Brings `record`                         | Android, iOS, desktop and web | Yes           |
 
-| On      | `record` calls                                         | `upload` calls               | `record-compose` calls                     |
-| ------- | ------------------------------------------------------ | ---------------------------- | ------------------------------------------ |
-| Android | `io.rrmobile.android:record`                           | `io.rrmobile.android:upload` | The Android SDK's markers, in its recorder |
-| iOS     | `RRMobileRecord`                                       | `RRMobileUpload`             | The guest entry of `RRMobileRecord`        |
-| Web     | `@rrweb/record` and the converter, `@rrmobile/convert` | `@rrweb/browser-client`      | Nothing                                    |
-| Desktop | Nothing                                                | Nothing                      | Nothing                                    |
+| On      | `record` calls                                         | `upload` calls               | `record-compose` calls               |
+| ------- | ------------------------------------------------------ | ---------------------------- | ------------------------------------ |
+| Android | `io.rrmobile.android:record`                           | `io.rrmobile.android:upload` | `io.rrmobile.android:record-compose` |
+| iOS     | `RRMobileRecord`                                       | `RRMobileUpload`             | The guest entry of `RRMobileRecord`  |
+| Web     | `@rrweb/record` and the converter, `@rrmobile/convert` | `@rrweb/browser-client`      | Nothing                              |
+| Desktop | Nothing                                                | Nothing                      | Nothing                              |
 
 The Kotlin packages are `io.rrmobile.kmp`, `io.rrmobile.kmp.upload` and `io.rrmobile.kmp.compose`.
 
@@ -493,7 +493,7 @@ Two more artifacts are optional: `io.rrmobile.kmp:record-navigation`, which name
 
 1. The artifacts are Kotlin Multiplatform libraries, published to Maven Central. They share one version, and a release is tagged `kmp-v<version>`. Nothing is published yet.
 2. An app with Compose screens adds `record-compose`, and `upload` when it uses the uploader. An app that shares only logic adds `record`, and `upload` when it uses it, and gets no Compose.
-3. On Android each artifact depends on the Android artifact of the table, at the version the release pins. An app adds no Android artifact itself.
+3. On Android each artifact depends on the Android artifact of the table, at the version the release pins. An app adds no Android artifact itself. `io.rrmobile.android:record-compose` is the Android SDK's reader of Compose, with its markers ([Android](/platforms/android#the-recorder-and-the-toolkits)): an app with Compose screens gets it with `record-compose`, and an app that shares only logic, which adds `record` alone, gets no Compose.
 4. On iOS the Kotlin library does not hold the iOS SDK. The app adds the rrmobile Swift package in Xcode, at the version the release names, and links it. The library is compiled against the Objective-C face of the iOS SDK ([feature spec 014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios)) and finds it when the app runs.
 5. An app whose build uses Kotlin's own import of Swift packages MAY add the iOS SDK that way instead. It is experimental in Kotlin, and documented as a second way.
 6. On the web `record` depends on rrweb's recorder, the npm package `@rrweb/record`, and on the converter's package, and `upload` on `@rrweb/browser-client`. Each is named as a range of versions, the lowest one the release was tested with, and not as one exact version: the app's own lock file, which Kotlin's Gradle plugin writes, holds the exact versions.

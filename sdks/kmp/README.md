@@ -24,7 +24,7 @@ All five are built for Android, iOS (arm64 and the simulator on arm64), the desk
   - the shared calls of the recorder and of the uploader are the Android SDK's, and reach a recording that the app started with the Android SDK itself too;
   - `RRMobile.recordWebView(webView, WebViewOptions(...))` is the Android SDK's;
   - the markers `rrBlock`, `rrIgnore`, `rrMask`, `rrUnmask` and `rrImageUrl` are the Android SDK's modifiers, and `RRMobileRoot` does nothing: the SDK's own reader does not run on Android;
-  - `record` and `upload` bring the Android SDK's artifacts, `io.rrmobile.android:record` and `io.rrmobile.android:upload`, so an app adds none itself and can still call them.
+  - `record` and `upload` bring the Android SDK's artifacts, `io.rrmobile.android:record` and `io.rrmobile.android:upload`, and `record-compose` brings its reader of Compose, `io.rrmobile.android:record-compose`, so an app adds none itself and can still call them.
 - **iOS**, over the iOS SDK, which does the recording there (feature spec 014, rules 8 to 45):
   - `RRMobile.record(options, emit)`, `RRMobile.recordAsFlow(options)` and `RRMobileUpload.start(options)` start the iOS SDK through its Objective-C face, with the options that are data. The recording's meta event says `platform: kmp` and `os: ios`, with the app's version and build when Kotlin gives them;
   - each Compose view with `RRMobileRoot` around its content is a guest of the iOS SDK's recording: the SDK's reader reads it, masks it, compares it with its last reading and hands the iOS SDK the whole screen first and what changed after that. A second Compose view, such as a card inside a SwiftUI screen, is a guest of its own;

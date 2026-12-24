@@ -6,6 +6,9 @@
 agp = "9.5.3"
 kotlin = "2.4.10"
 composeBom = "2026.12.00"
+# The lowest Compose the reader in record-compose reads, and the one that artifact depends on
+# (feature spec 007, rule 40). The tests run with the BOM above.
+composeFloor = "1.10.0"
 junit = "4.13.2"
 # The version Compose 1.13 itself depends on, so the recorder does not move an app to another one.
 coroutines = "1.9.0"
@@ -28,6 +31,7 @@ recyclerview = "1.4.0"
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-ui-floor = { group = "androidx.compose.ui", name = "ui", version.ref = "composeFloor" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }

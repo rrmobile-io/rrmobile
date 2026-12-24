@@ -8,7 +8,8 @@ import java.lang.reflect.Field
  * renamed it or R8 did, reads as null and that part of the style is left out.
  * Main thread only.
  */
-internal class Reflection {
+@RRMobileInternalApi
+class Reflection {
     private val fields = HashMap<Class<*>, HashMap<String, Field?>>()
 
     fun get(target: Any, name: String): Any? {

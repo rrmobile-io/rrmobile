@@ -35,12 +35,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import io.rrmobile.android.compose.rrImageUrl
 import io.rrmobile.demo.R
 import io.rrmobile.demo.shop.LocalShopState
 import io.rrmobile.demo.shop.data.Product
 import io.rrmobile.demo.shop.data.formatPrice
 import io.rrmobile.demo.shop.sharedPhotoModifier
-import io.rrmobile.android.rrImageUrl
 import java.util.Locale
 
 /** A text wordmark with an accent dot. The shop has no real name yet (decision 19). */

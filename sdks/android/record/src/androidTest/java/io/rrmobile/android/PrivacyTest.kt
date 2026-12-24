@@ -16,6 +16,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.rrmobile.android.compose.rrBlock
+import io.rrmobile.android.compose.rrMask
+import io.rrmobile.android.compose.rrUnmask
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

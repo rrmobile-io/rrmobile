@@ -15,7 +15,7 @@ Each is a Turbo Module made with React Native's codegen, with Kotlin on Android 
 
 While the SDK is built in this repo, both packages use the native SDKs from their sources, so a change React Native needs in a native SDK lands in the same commit:
 
-- **Android:** each package depends on `io.rrmobile.android:record` or `:upload`. The app's `settings.gradle` includes `sdks/android` as a build, which takes their place.
+- **Android:** each package depends on `io.rrmobile.android:record` or `:upload`. The app's `settings.gradle` includes `sdks/android` as a build, which takes their place. For an app with screens drawn with Jetpack Compose, its own or a library's, the recorder package also adds `io.rrmobile.android:record-compose`, the Android SDK's reader of Compose: the app sets `rrmobile.compose=true` in `android/gradle.properties`, or gives the Expo config plugin `compose: true`.
 - **iOS:** each pod adds the Swift package with React Native's `spm_dependency`. With `RRMOBILE_IOS_SDK_PATH` set to the repo's root in the app's `Podfile`, it is the local package; without it, `https://github.com/rrmobile-io/rrmobile` at the pinned version.
 
 The two example apps, [`apps/react-native`](../../apps/react-native/README.md) and [`apps/react-native-expo`](../../apps/react-native-expo/README.md), do both: the bare app by hand, the Expo app with a config plugin of its own.

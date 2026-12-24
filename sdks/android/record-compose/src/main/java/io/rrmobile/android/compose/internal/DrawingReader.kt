@@ -1,4 +1,4 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.compose.internal
 
 import androidx.compose.ui.draw.BuildDrawCacheParams
 import androidx.compose.ui.draw.CacheDrawScope
@@ -24,6 +24,11 @@ import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import io.rrmobile.android.internal.Drawn
+import io.rrmobile.android.internal.PathSegments
+import io.rrmobile.android.internal.PathWriter
+import io.rrmobile.android.internal.RecordingCanvas
+import io.rrmobile.android.internal.Reflection
 
 /**
  * Reads what a drawing modifier draws in code, as specs/features/003-drawings-made-in-code.md

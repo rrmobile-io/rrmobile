@@ -238,14 +238,15 @@ import { RRWebView } from "@rrmobile/react-native-record/webview";
 ```json
 {
   "expo": {
-    "plugins": ["@rrmobile/react-native-record"]
+    "plugins": [["@rrmobile/react-native-record", { "compose": true }]]
   }
 }
 ```
 
-1. The recorder package has an Expo config plugin. It sets the iOS deployment target to 17 at least, in the Podfile's properties, and changes nothing else.
-2. The SDK records in a development build. In Expo Go there is no native module: the first call writes one warning, and every call does nothing.
-3. The uploader package needs no plugin of its own.
+1. The recorder package has an Expo config plugin. It sets the iOS deployment target to 17 at least, in the Podfile's properties.
+2. Its one option is `compose`, `false` when left out. With `true` it sets `rrmobile.compose=true` in the Gradle properties of the Android project, for an app with Compose screens ([Name and package](#name-and-package), rule 5). The plugin changes nothing else.
+3. The SDK records in a development build. In Expo Go there is no native module: the first call writes one warning, and every call does nothing.
+4. The uploader package needs no plugin of its own.
 
 ## Name and package
 
@@ -256,9 +257,12 @@ import { RRWebView } from "@rrmobile/react-native-record/webview";
 
 1. Each package pins the version of the native SDK it was released with, on both platforms. The first release pins 0.2.0, the first native release that records Android Views and UIKit.
 2. On iOS the recorder's pod adds the native SDK with React Native's `spm_dependency`, from `https://github.com/rrmobile-io/rrmobile`, and the uploader's pod adds the product `RRMobileUpload` to the recorder's pod. React Native builds each pod with a Swift package in one shared folder, where two pods with Swift modules of their own clash, so one pod holds the package. An app does not add the Swift package itself.
-3. While the SDK is built in this repo, it uses the native SDKs from their sources. On Android the app's `settings.gradle` includes `sdks/android` as a build, which takes the place of the two artifacts. On iOS the environment variable `RRMOBILE_IOS_SDK_PATH`, set in the app's `Podfile`, names the repo's root, and the pod adds the Swift package from there.
+3. While the SDK is built in this repo, it uses the native SDKs from their sources. On Android the app's `settings.gradle` includes `sdks/android` as a build, which takes the place of the artifacts, `record-compose` included. On iOS the environment variable `RRMOBILE_IOS_SDK_PATH`, set in the app's `Podfile`, names the repo's root, and the pod adds the Swift package from there.
 4. The Android SDK is written for Kotlin 2.2 and its standard library, which React Native 0.87 and later compile with or above, and it asks an app to compile against Android 37.1, for Compose 1.13. An app on React Native compiles against Android 37 by default and raises it to 37.1. The two packages compile against 37.1 or newer themselves, whatever the app sets: a release build checks every library that depends on the Android SDK.
-5. A library for React Native that draws with Jetpack Compose is recorded by the Android SDK's Compose rules, which read Compose 1.10 and newer. An older Compose is not read, and what the library draws is missing from the replay. react-native-pager-view 10 draws its pages with Compose 1.7.8 unless the app sets `composeVersion` in its root `build.gradle`, such as `ext.composeVersion = "1.13.1"`; the example apps do.
+5. A screen that is drawn with Jetpack Compose, by a library for React Native or by the app's own native code, is read by the Android SDK's artifact for Compose, `io.rrmobile.android:record-compose` ([Android](/platforms/android#the-recorder-and-the-toolkits)). The packages do not bring it, so an app with no Compose gets none from them:
+   1. An app with such screens sets the Gradle property `rrmobile.compose=true` in its `android/gradle.properties`. The recorder package then adds `record-compose`, in the version of the Android SDK it pins.
+   2. Without the property such a screen is a placeholder labelled `compose`, and the Android SDK writes one warning to the log.
+   3. `record-compose` depends on Compose UI 1.10, the lowest Compose it reads, so the build moves an older one up. react-native-pager-view 10 draws its pages with Compose, 1.7.8 unless the app sets `composeVersion` in its root `build.gradle`; the example apps set `ext.composeVersion = "1.13.1"`.
 6. A release of both packages is tagged `react-native-v` and its version, such as `react-native-v0.1.0`. The pods take their sources from that tag. Nothing is published yet.
 
 ## To be decided

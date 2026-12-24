@@ -1,4 +1,4 @@
-package io.rrmobile.android.internal;
+package io.rrmobile.android.compose.internal;
 
 import android.view.View;
 

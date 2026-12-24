@@ -1,4 +1,4 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.compose.internal
 
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.ModifierInfo
@@ -13,6 +13,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.ImeOptions
 import androidx.compose.ui.text.input.KeyboardType
 import io.rrmobile.android.InputKind
+import io.rrmobile.android.internal.Control
+import io.rrmobile.android.internal.Reflection
+import io.rrmobile.android.internal.Wireframe
 
 /**
  * Tells what a Compose view is, where it is more than a container: an input, a control or an

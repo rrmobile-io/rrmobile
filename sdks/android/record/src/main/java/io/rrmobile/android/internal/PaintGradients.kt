@@ -16,7 +16,8 @@ import java.lang.reflect.Field
  * kind, such as one between two circles, has only its first color recorded
  * (specs/format/wireframes.md#gradients, rule 3).
  */
-internal class PaintGradient(
+@RRMobileInternalApi
+class PaintGradient(
     val kind: Int,
     val colors: IntArray,
     val offsets: FloatArray,

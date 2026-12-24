@@ -31,7 +31,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'Screenshots, bitmaps or video of the screen. Content with no structure to read, such as a map or a video, becomes a labelled placeholder.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'Version 0.1.0 is on Maven Central, as io.rrmobile.android:recorder and io.rrmobile.android:uploader. From 0.2.0 the artifacts are named record and upload. It records Jetpack Compose; Android Views come in the next release. Its API can still change before 1.0.',
+    note: 'Version 0.1.0 is on Maven Central, as io.rrmobile.android:recorder and io.rrmobile.android:uploader. From 0.2.0 the artifacts are named record and upload, and an app with Compose screens adds a third, record-compose. It records Jetpack Compose; Android Views come in the next release. Its API can still change before 1.0.',
   },
   ios: {
     facts: [

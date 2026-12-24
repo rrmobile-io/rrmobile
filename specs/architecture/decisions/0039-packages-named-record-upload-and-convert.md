@@ -51,4 +51,4 @@ On 2026-12-23 and 2026-12-24 the project owner chose the names below.
 - npm sets trusted publishing on a package that exists, so the project owner publishes the first version of `@rrmobile/convert` by hand, as `@rrmobile/converter@0.1.0` was ([decision 0028](/architecture/decisions/0028-converter-on-npm), point 6). Whether `@rrmobile/converter` gets a note that points to the new name is the project owner's to say at that release.
 - On iOS the module `RRMobileUpload` holds a type of the same name, as `RRMobileUploader` did. The recorder's module, `RRMobileRecord`, holds `RRMobile`, so `RRMobileRecord.Event` still names the SDK's `Event`.
 - The earlier decision records keep the names they were written with. They are the record of what was decided then.
-- The Compose reader of the Android SDK is still inside `io.rrmobile.android:record`. Moving it to an artifact of its own is a later change with a record of its own.
+- The Compose reader of the Android SDK is still inside `io.rrmobile.android:record`. Moving it to an artifact of its own is [decision 0040](/architecture/decisions/0040-the-android-compose-reader-is-its-own-artifact).

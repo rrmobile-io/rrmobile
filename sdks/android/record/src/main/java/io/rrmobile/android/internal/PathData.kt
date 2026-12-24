@@ -4,7 +4,8 @@ package io.rrmobile.android.internal
  * How path data and colors are written, for every reader that writes a drawing
  * (specs/format/wireframes.md#drawings). It knows nothing about a toolkit.
  */
-internal object PathData {
+@RRMobileInternalApi
+object PathData {
     /** Path data longer than this in all, clips included, leaves the drawing out. */
     const val MAX = 10_000
 

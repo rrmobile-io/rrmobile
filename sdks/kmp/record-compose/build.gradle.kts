@@ -67,6 +67,11 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.kotlinx.coroutines.core)
         }
+        androidMain.dependencies {
+            // On Android the Android SDK reads Compose, from its artifact for Compose: its reader,
+            // and the markers that this module's markers call.
+            api(libs.rrmobile.android.record.compose)
+        }
         jvmTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.compose.material3)

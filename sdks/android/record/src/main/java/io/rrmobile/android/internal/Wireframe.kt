@@ -8,7 +8,8 @@ import io.rrmobile.android.InputKind
  * them: [Masker] applies the privacy rules on the background thread and makes the [Node] that
  * goes into an event.
  */
-internal class Wireframe(
+@RRMobileInternalApi
+class Wireframe(
     var id: Int,
     var type: String,
     var x: Float,
@@ -135,10 +136,12 @@ internal class Wireframe(
  * The letters of an icon as a drawing: how far its box starts from the text's, [left] and [top],
  * its size, all in points, and the [vector] of the letters' outlines in their colors.
  */
-internal class Glyphs(val left: Float, val top: Float, val width: Float, val height: Float, val vector: Map<String, Any?>)
+@RRMobileInternalApi
+class Glyphs(val left: Float, val top: Float, val width: Float, val height: Float, val vector: Map<String, Any?>)
 
 /** A native view inside what a guest shows: what was read of it, and the guest's wireframe it belongs in. */
-internal class NativeWireframe(val anchor: Long, val wireframe: Wireframe)
+@RRMobileInternalApi
+class NativeWireframe(val anchor: Long, val wireframe: Wireframe)
 
 /** The same after masking. */
 internal class NativeNode(val anchor: Long, val node: Node)

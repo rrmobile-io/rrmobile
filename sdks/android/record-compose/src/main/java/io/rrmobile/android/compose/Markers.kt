@@ -1,4 +1,4 @@
-package io.rrmobile.android
+package io.rrmobile.android.compose
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.node.ModifierNodeElement

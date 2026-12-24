@@ -312,7 +312,7 @@ Stands in for content that is not recorded.
 1. Content with no structure to record becomes a placeholder: a map, a video, a camera preview, a web view whose page is not recorded, a drawing that cannot be recorded as paths.
 2. A blocked view becomes a placeholder ([Privacy](/api/privacy#block)).
 3. A placeholder has no children.
-4. An SDK SHOULD use one of these labels: `blocked`, `map`, `video`, `camera`, `web`, `drawing`, `native`, `flutter`. Any other short word is allowed.
+4. An SDK SHOULD use one of these labels: `blocked`, `map`, `video`, `camera`, `web`, `drawing`, `native`, `flutter`, `compose`. Any other short word is allowed.
 
 ## Style
 

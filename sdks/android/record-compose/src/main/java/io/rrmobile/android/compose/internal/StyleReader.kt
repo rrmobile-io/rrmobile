@@ -1,4 +1,4 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.compose.internal
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.LayoutInfo
 import androidx.compose.ui.unit.IntSize
+import io.rrmobile.android.internal.Reflection
 
 /**
  * Turns Compose's style modifiers into the style of a wireframe.

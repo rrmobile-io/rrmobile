@@ -68,6 +68,8 @@ dependencies {
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.org.json)
 
+    // The device tests show a Compose screen, which the recorder reads with its reader for Compose.
+    androidTestImplementation(project(":record-compose"))
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.foundation)
     androidTestImplementation(libs.androidx.compose.material3)

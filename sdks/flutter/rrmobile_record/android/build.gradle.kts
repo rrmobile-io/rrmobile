@@ -66,4 +66,11 @@ kotlin {
 dependencies {
     // api: the uploader package reads the recorder's options from its own module.
     api("io.rrmobile.android:record:$rrmobileAndroidVersion")
+    // The Android SDK's reader of Jetpack Compose, which brings Compose UI. A Flutter app has no
+    // Compose of its own, so it is added only for an app that says its Android code has Compose
+    // screens, with rrmobile.compose=true in android/gradle.properties
+    // (specs/platforms/flutter.md, "Name and package", rule 4).
+    if (project.findProperty("rrmobile.compose")?.toString() == "true") {
+        api("io.rrmobile.android:record-compose:$rrmobileAndroidVersion")
+    }
 }

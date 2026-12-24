@@ -27,7 +27,8 @@ import java.lang.reflect.Method
  * something that is not recorded, such as a bitmap or a text, or more path data than a drawing
  * may hold.
  */
-internal class Drawn(
+@RRMobileInternalApi
+class Drawn(
     val behind: Map<String, Any?>?,
     val over: Map<String, Any?>?,
     val leftOut: Boolean,
@@ -41,12 +42,14 @@ internal class Drawn(
  * Only shapes that are neither clipped nor turned or scaled count. [Drawn.pathReach] is the same
  * without the outlines' width.
  */
-internal data class Reach(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+@RRMobileInternalApi
+data class Reach(val left: Float, val top: Float, val right: Float, val bottom: Float) {
     fun union(other: Reach) = Reach(minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom))
 }
 
 /** Reads the outline of a platform path into path data. */
-internal interface PathSegments {
+@RRMobileInternalApi
+interface PathSegments {
     /** Writes [path] to [writer]. False when the path cannot be read: it is then left out. */
     fun write(path: Path, writer: PathWriter): Boolean
 }
@@ -56,7 +59,8 @@ internal interface PathSegments {
  * tell a plain box (feature spec 007, rule 11). [bounds] are in pixels of the drawing's own
  * space, after the transform in force.
  */
-internal class DrawnShape(
+@RRMobileInternalApi
+class DrawnShape(
     val kind: Int,
     val bounds: RectF,
     /** The corner radius of a rounded rectangle, in pixels. */
@@ -96,7 +100,8 @@ internal class DrawnShape(
  * space, after the transform in force, and [scale] is how much larger that transform draws the
  * letters than [paint], a copy of the paint they were drawn with, says.
  */
-internal class DrawnText(val text: String, val left: Float, val baseline: Float, val scale: Float, val paint: TextPaint, val color: Int)
+@RRMobileInternalApi
+class DrawnText(val text: String, val left: Float, val baseline: Float, val scale: Float, val paint: TextPaint, val color: Int)
 
 /**
  * A canvas that draws nothing and writes down every shape it is asked to draw, with the
@@ -105,7 +110,8 @@ internal class DrawnText(val text: String, val left: Float, val baseline: Float,
  *
  * One canvas is used again for every drawing: making an Android canvas allocates native memory.
  */
-internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
+@RRMobileInternalApi
+class RecordingCanvas(private val paths: PathSegments) : Canvas() {
     private class State(val matrix: Matrix, val clips: List<String>, val alpha: Float, val clipBox: RectF?)
 
     init {
@@ -846,7 +852,8 @@ internal class RecordingCanvas(private val paths: PathSegments) : Canvas() {
 }
 
 /** Writes SVG path data from coordinates in pixels, multiplied by [scale]. */
-internal class PathWriter(private val scale: Float) {
+@RRMobileInternalApi
+class PathWriter(private val scale: Float) {
     private val out = StringBuilder()
     private var minX = Float.POSITIVE_INFINITY
     private var minY = Float.POSITIVE_INFINITY

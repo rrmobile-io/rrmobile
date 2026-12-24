@@ -21,7 +21,7 @@ The project owner chose the order of the work on iOS. The Objective-C face and t
 
 ### Android
 
-1. On Android the artifact `record` depends on the published Android recorder, and `upload` on the published Android uploader, each at the version the release pins. `record-compose` reaches the Android SDK's markers through `record`.
+1. On Android the artifact `record` depends on the published Android recorder, and `upload` on the published Android uploader, each at the version the release pins. `record-compose` depends on the Android SDK's artifact for Compose, `io.rrmobile.android:record-compose`, which holds the Android SDK's reader of Compose and its markers ([Android](/platforms/android#the-recorder-and-the-toolkits)): Compose is this SDK's UI, so an app gets the reader without adding it.
 2. Every call of this SDK on Android is a call of the Android SDK's. The options are handed over as they are, the functions in them included.
 3. The Android SDK reads every screen, by its own rules. This SDK's reader MUST NOT run on Android.
 4. A marker of this SDK's on Android is the Android SDK's modifier of the same name, so the Android SDK reads it as its own.

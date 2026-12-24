@@ -8,7 +8,7 @@ order: 2
 
 # Record on Android
 
-The recorder's types come from `io.rrmobile.android`, and the uploader's from `io.rrmobile.android.upload`. To add them, see [Install on Android](/guide/android/install). The code below leaves the imports out.
+The recorder's types come from `io.rrmobile.android`, the Compose modifiers and `RecordedWebView` from `io.rrmobile.android.compose`, and the uploader's types from `io.rrmobile.android.upload`. To add them, see [Install on Android](/guide/android/install). The code below leaves the imports out.
 
 ## Start recording
 

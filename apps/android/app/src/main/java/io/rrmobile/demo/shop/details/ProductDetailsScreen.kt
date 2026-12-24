@@ -73,6 +73,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import io.rrmobile.android.compose.rrImageUrl
 import io.rrmobile.demo.R
 import io.rrmobile.demo.sdk.Recording
 import io.rrmobile.demo.shop.LocalShopState
@@ -90,7 +91,6 @@ import io.rrmobile.demo.shop.data.ShopData
 import io.rrmobile.demo.shop.data.formatPrice
 import io.rrmobile.demo.shop.home.BagIcon
 import io.rrmobile.demo.shop.sharedPhotoModifier
-import io.rrmobile.android.rrImageUrl
 import kotlinx.coroutines.launch
 
 private const val RELATED_FROM = "details-related"

@@ -50,7 +50,7 @@ public class App extends Application {
 ```
 
 - The recorder walks every window the user can see from its root view: the activity, and the dialogs, bottom sheets, menus and popups over it, each a window of its own.
-- An app with no Compose gets none from the SDK. The recorder and the uploader depend on neither Compose, AppCompat nor Material Components, and read each only in an app that has it.
+- An app with no Compose gets none from the SDK. The recorder and the uploader depend on neither Compose, AppCompat nor Material Components. An app that also has Compose screens adds `record-compose` ([Install on Android](/guide/android/install#add-the-sdk)).
 
 ## What a replay shows
 

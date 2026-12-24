@@ -85,6 +85,8 @@ dependencies {
     // The Android SDK under test, built from sdks/android (see settings.gradle.kts).
     // The uploader brings the recorder with it; the recorder is named for the markers.
     implementation("io.rrmobile.android:record")
+    // The recorder's reader of Compose, with the Compose markers and RecordedWebView.
+    implementation("io.rrmobile.android:record-compose")
     implementation("io.rrmobile.android:upload")
 
     val composeBom = platform(libs.androidx.compose.bom)

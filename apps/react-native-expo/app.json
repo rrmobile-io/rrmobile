@@ -47,7 +47,12 @@
           }
         }
       ],
-      "@rrmobile/react-native-record",
+      [
+        "@rrmobile/react-native-record",
+        {
+          "compose": true
+        }
+      ],
       "./plugins/withLocalRRMobileSdk",
       "./plugins/withComposeVersion"
     ],
