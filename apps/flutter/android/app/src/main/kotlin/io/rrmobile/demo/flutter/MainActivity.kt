@@ -28,6 +28,8 @@ class MainActivity : FlutterFragmentActivity() {
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
     val messenger = flutterEngine.dartExecutor.binaryMessenger
+    // The live demo of www.rrmobile.io starts the app with a token as this extra.
+    DemoRecording.demoToken = intent?.getStringExtra(DEMO_TOKEN_EXTRA)
     DemoRecording.listen(application, messenger)
     // One factory per view type serves both ways Flutter shows a native view on Android: as a
     // texture (AndroidView) and composed with the Flutter view (PlatformViewLink).
@@ -55,6 +57,7 @@ class MainActivity : FlutterFragmentActivity() {
   }
 
   private companion object {
+    const val DEMO_TOKEN_EXTRA = "rrmobileDemo"
     const val NATIVE_LABEL = "io.rrmobile.demo/native-label"
     const val NATIVE_CIRCLES = "io.rrmobile.demo/native-circles"
     const val NATIVE_SCREEN = "io.rrmobile.demo/native-screen"

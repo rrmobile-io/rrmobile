@@ -247,6 +247,31 @@ class Recording extends ChangeNotifier {
     _move(RecordingPhase.stopped, 'stop');
   }
 
+  /// The demo token the app was started with, as its native code read it: the launch intent's
+  /// extra on Android and the user default on iOS. Null anywhere else, and when there is none.
+  /// `DemoMode` checks that it is a token.
+  Future<Object?> launchDemoToken() async {
+    if (!_nativeRecords) {
+      return null;
+    }
+    try {
+      return await _native.invokeMethod<Object?>('demoToken');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Joins the recording to a demo of www.rrmobile.io: the token goes into the recording's
+  /// metadata as `demo`, and the website finds the visitor's replay by it. The uploader keeps
+  /// it until the recording has started, and on Android and iOS hands it to the native one.
+  void joinDemo(String token) {
+    if (live) {
+      RRMobileUpload.addMeta(<String, Object>{'demo': token});
+    }
+    _note('demo');
+    notifyListeners();
+  }
+
   /// Sends a custom event with a tag and a payload.
   void addCustomEvent(String tag, Map<String, Object?> payload) {
     if (live) {

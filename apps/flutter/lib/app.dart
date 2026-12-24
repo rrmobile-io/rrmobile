@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoApp, GlobalCupertinoLocalizations;
 import 'package:flutter/widgets.dart';
@@ -9,7 +11,9 @@ import 'package:material_ui/material_ui.dart'
 
 import 'catalog/catalog_set.dart';
 import 'navigation/router.dart';
+import 'sdk/demo_mode.dart';
 import 'settings/app_settings.dart';
+import 'shell/demo_notice.dart';
 import 'shell/legacy_bridge.dart';
 import 'shop/data/shop_state.dart';
 import 'theme/palette.dart';
@@ -53,11 +57,33 @@ class _RRMobileDemoAppState extends State<RRMobileDemoApp> {
   /// shop's routes, screens, sheets and dialogs all reach it, and it outlives a change of set.
   final ShopState _shop = ShopState();
 
+  bool _saidDemoEnded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    DemoMode.instance.addListener(_demoChanged);
+  }
+
   @override
   void dispose() {
+    DemoMode.instance.removeListener(_demoChanged);
     _router.dispose();
     _shop.dispose();
     super.dispose();
+  }
+
+  /// When a demo's time is up, says so once, over whatever screen is in front.
+  void _demoChanged() {
+    if (!DemoMode.instance.ended || _saidDemoEnded) {
+      return;
+    }
+    final context = _router.routerDelegate.navigatorKey.currentContext;
+    if (context == null) {
+      return;
+    }
+    _saidDemoEnded = true;
+    unawaited(showDemoEnded(context, widget.settings.set));
   }
 
   @override
