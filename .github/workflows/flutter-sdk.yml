@@ -42,6 +42,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The packages the lock files name, and those of Flutter's own tool, which the Flutter version
+      # sets, so the key changes with either. Flutter itself is not cached: it is large, and the
+      # repo's caches share 10 GB.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: flutter-sdk-pub-${{ runner.os }}-${{ hashFiles('sdks/flutter/.fvmrc', 'sdks/flutter/*/pubspec.lock') }}
       - name: Install the Flutter version the SDK pins
         run: |
           version="$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' sdks/flutter/.fvmrc)"
