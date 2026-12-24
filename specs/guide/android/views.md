@@ -2,7 +2,7 @@
 title: Views and XML on Android
 sidebarTitle: Views and XML
 description: Record Android screens built with Views and XML layouts, mark views for privacy in Kotlin, Java or XML, give views identifiers and image addresses, and name screens.
-status: draft
+status: accepted
 order: 3
 ---
 
@@ -62,7 +62,7 @@ public class App extends Application {
 - What a custom view draws in `onDraw`, as its shapes, without the text it draws in code.
 - A `ComposeView` in a layout, and an `AndroidView` in a composable, in their place.
 
-The [Android Views](/features/007-android-views) feature page lists everything a replay shows, and what it leaves out.
+What a replay leaves out is under [Limits](#limits).
 
 ## Privacy
 
