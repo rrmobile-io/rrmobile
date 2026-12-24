@@ -1,6 +1,6 @@
 {
   "name": "@rrmobile/react-native-record",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Session replay for React Native: records the UI as structure, never as pixels, through the rrmobile Android and iOS SDKs.",
   "license": "MIT",
   "homepage": "https://www.rrmobile.io",
