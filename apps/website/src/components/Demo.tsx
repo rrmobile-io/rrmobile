@@ -702,6 +702,12 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
     setState({ kind: 'ready' })
   }, [closePhone])
 
+  // The visitor ends a demo before its time: what was recorded so far plays in full, and the
+  // other platforms and apps can be chosen again. Ended takes the app out of the page.
+  const stop = useCallback(() => {
+    setState((before) => (before.kind === 'live' ? { kind: 'ended', token: before.token } : before))
+  }, [])
+
   // Starting: a hint about Appetize's queue, then give up.
   useEffect(() => {
     if (state.kind !== 'starting') return
@@ -801,6 +807,7 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
           state={state}
           onStart={start}
           onCancel={cancel}
+          onStop={stop}
           onReopen={reopen}
           onFocus={() => popup.current?.focus()}
         />
@@ -956,6 +963,7 @@ function Story({
   state,
   onStart,
   onCancel,
+  onStop,
   onReopen,
   onFocus,
 }: {
@@ -964,6 +972,8 @@ function Story({
   state: State
   onStart: () => void
   onCancel: () => void
+  /** Ends a demo that is recording, before its time. */
+  onStop: () => void
   onReopen: () => boolean
   onFocus: () => void
 }) {
@@ -1077,6 +1087,15 @@ function Story({
               <button type="button" className="button-secondary" onClick={onFocus}>
                 <Smartphone className="size-4" aria-hidden />
                 Show the phone
+              </button>
+            </div>
+          ) : null}
+          {/* A demo on the web is minutes long, and nothing else on the page can be chosen while it records. */}
+          {web ? (
+            <div className="mt-8">
+              <button type="button" className="button-secondary" onClick={onStop}>
+                <Square className="size-4" aria-hidden />
+                Stop the demo
               </button>
             </div>
           ) : null}
