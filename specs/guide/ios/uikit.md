@@ -2,7 +2,7 @@
 title: UIKit on iOS
 sidebarTitle: UIKit
 description: Record iOS screens built with UIKit, in code, storyboards or XIBs, mark views for privacy in Swift or in Interface Builder, give views identifiers and image addresses, and name screens.
-status: draft
+status: accepted
 order: 3
 ---
 
@@ -51,7 +51,7 @@ The recorder finds the app's windows itself: it needs no window, scene or view c
 - Search bars, alerts, action sheets, popovers, sheets and menus, each where it is on the screen.
 - A `UIHostingController` on a UIKit screen, and a `UIViewRepresentable` in a SwiftUI view, in their place.
 
-A view from a storyboard or a XIB is recorded as the same view made in code. The [UIKit](/features/009-uikit) feature page lists everything a replay shows, and what it leaves out.
+A view from a storyboard or a XIB is recorded as the same view made in code. What a replay leaves out is under [Limits](#limits).
 
 ## Privacy
 
