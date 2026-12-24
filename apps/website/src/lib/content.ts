@@ -79,7 +79,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'A screen under another one, or a row of a list that is not on the screen: only what is painted is recorded.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'Not on pub.dev yet. The two packages, rrmobile_record and rrmobile_upload, are built and tried in the repo\'s example app, on all six platforms. Its specs are still drafts, and its API can still change before 1.0.',
+    note: 'On pub.dev, as rrmobile_record and rrmobile_upload. An Android app compiles against Android 37.1, and an iOS app targets iOS 17. Its specs are still drafts, and its API can still change before 1.0.',
   },
   'react-native': {
     facts: [
@@ -97,7 +97,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'Taps, scrolling, input values (masked by default) and your own custom events.',
     ],
     doesNot: ['Screenshots, bitmaps or video of the screen.', 'What a user types, unless you unmask it.'],
-    note: 'Not on npm yet. The two packages, @rrmobile/react-native-record and @rrmobile/react-native-upload, are built and tried in the repo\'s example apps, a bare app and an Expo app. Its API can still change before 1.0.',
+    note: 'On npm, as @rrmobile/react-native-record and @rrmobile/react-native-upload. An Android app compiles against Android 37.1, and an iOS app targets iOS 17. Its API can still change before 1.0.',
   },
   kmp: {
     facts: [

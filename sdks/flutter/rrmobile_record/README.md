@@ -4,6 +4,26 @@ The recorder of the [rrmobile](https://www.rrmobile.io) Flutter SDK. It records 
 
 It reads the screen in Dart, depends in Dart on Flutter and on nothing else, and works on Android, iOS, macOS, Windows, Linux and the web. On Android and iOS it also has a small native side, which hands what it read to the native SDK when that SDK owns the recording.
 
+## Set up the app
+
+```sh
+flutter pub add rrmobile_record
+```
+
+**Android:** the app compiles against Android 37.1. A release build with an older one stops with "requires libraries and applications that depend on it to compile against version 37.1 or later". In `android/app/build.gradle.kts`, replace `compileSdk = flutter.compileSdkVersion` with:
+
+```kotlin
+compileSdk {
+    version = release(37) {
+        minorApiLevel = 1
+    }
+}
+```
+
+**iOS:** the app targets iOS 17 or later. Set the deployment target of the Runner project to 17.0 in Xcode. The package is a Swift package, with no podspec, so the app uses Flutter's Swift Package Manager support.
+
+The other platforms need no setup.
+
 ## Use
 
 ```dart

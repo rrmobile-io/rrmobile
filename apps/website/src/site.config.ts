@@ -415,14 +415,14 @@ export const platforms: Platform[] = [
     tabName: 'React Native/Expo',
     summary: 'Records React Native screens through the Android and iOS SDKs, with a TypeScript API.',
     status: 'recording',
-    statusLabel: 'Not on npm yet',
+    statusLabel: 'On npm',
   },
   {
     slug: 'flutter',
     name: 'Flutter',
     summary: 'Records Flutter screens in Dart, with the Android and iOS SDKs on phones and rrweb on the web.',
     status: 'recording',
-    statusLabel: 'Not on pub.dev yet',
+    statusLabel: 'On pub.dev',
   },
   {
     slug: 'kmp',

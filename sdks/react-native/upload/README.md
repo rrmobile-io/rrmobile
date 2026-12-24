@@ -11,7 +11,7 @@ Uploader.start({
 });
 ```
 
-An app adds both this package and [`@rrmobile/react-native-record`](https://www.npmjs.com/package/@rrmobile/react-native-record): React Native links the native code only of the packages the app lists itself.
+An app adds both this package and [`@rrmobile/react-native-record`](https://www.npmjs.com/package/@rrmobile/react-native-record): React Native links the native code only of the packages the app lists itself. The app also compiles against Android 37.1 and targets iOS 17: the [recorder's page](https://www.npmjs.com/package/@rrmobile/react-native-record) says how.
 
 ## Source
 

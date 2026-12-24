@@ -14,6 +14,48 @@ const stop = record({
 
 An app that sends its recordings to a backend uses [`@rrmobile/react-native-upload`](https://www.npmjs.com/package/@rrmobile/react-native-upload) instead, so that no event crosses into JavaScript.
 
+## Set up the app
+
+```sh
+npm install @rrmobile/react-native-record
+```
+
+**Android:** the app compiles against Android 37.1. React Native's template sets 37.0, and a release build then stops with "requires libraries and applications that depend on it to compile against version 37.1 or later". In `android/app/build.gradle`, replace `compileSdk rootProject.ext.compileSdkVersion` with:
+
+```groovy
+compileSdk {
+    version = release(37) {
+        minorApiLevel = 1
+    }
+}
+```
+
+**iOS:** the app targets iOS 17 or later. Set `platform :ios, '17.0'` in `ios/Podfile` and the same deployment target in the Xcode project, then run `pod install`.
+
+**Expo:** add the package's config plugin, which sets iOS 17. Android 37.1 needs a small plugin of the app's own, because Expo writes `build.gradle`:
+
+```js
+// plugins/withAndroid37_1.js
+const { withAppBuildGradle } = require("expo/config-plugins");
+
+module.exports = (config) =>
+  withAppBuildGradle(config, (gradle) => {
+    gradle.modResults.contents = gradle.modResults.contents.replace(
+      /^([ \t]*)compileSdk rootProject\.ext\.compileSdkVersion$/m,
+      "$1compileSdk {\n$1    version = release(37) {\n$1        minorApiLevel = 1\n$1    }\n$1}",
+    );
+    return gradle;
+  });
+```
+
+```json
+{
+  "expo": {
+    "plugins": ["@rrmobile/react-native-record", "./plugins/withAndroid37_1"]
+  }
+}
+```
+
 ## What is in it
 
 - `record(options)`, which returns the function that stops it, with `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot`.
