@@ -13,7 +13,7 @@ def safeExtGet(name, fallback) {
 // The native SDK this package was released with (specs/platforms/react-native.md, "Name and
 // package", rule 1). The same version is in the podspec and in package.json. In this repo the app's
 // settings.gradle includes sdks/android as a build, which takes the artifact's place (rule 3).
-def rrmobileAndroidVersion = "0.2.0"
+def rrmobileAndroidVersion = "0.2.1"
 
 android {
     namespace "io.rrmobile.reactnative.record"
