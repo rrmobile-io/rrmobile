@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 
 import { Logo } from './Logo.tsx'
 import { WEB_DEMO_LOADS } from '../lib/webDemo.ts'
-import { demo, docs, platforms, site, webDemoHosts, webDemoPlatforms } from '../site.config.ts'
+import { analytics, demo, docs, platforms, site, webDemoHosts, webDemoPlatforms } from '../site.config.ts'
 
 const heading = 'text-xs font-semibold tracking-wider text-slate-900 uppercase dark:text-white'
 const item = 'text-sm text-slate-600 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300'
@@ -84,7 +84,18 @@ export function SiteFooter() {
         <div className="section flex flex-col gap-2 py-6 text-xs text-slate-500 sm:flex-row sm:justify-between dark:text-slate-400">
           <p>© {new Date().getFullYear()} rrmobile contributors.</p>
           <p>
-            This site sets no cookies. Replays load the example app's product photos from dummyjson.com, and the live demo's phone runs on Appetize.
+            {analytics.measurementId ? (
+              <>
+                This site counts visits with Google Analytics, and sets its cookies, only if you accept.{' '}
+                <button type="button" data-analytics-choice className="cursor-pointer underline underline-offset-2 hover:text-brand-700 dark:hover:text-brand-300">
+                  Change your choice
+                </button>
+                .
+              </>
+            ) : (
+              'This site sets no cookies.'
+            )}{' '}
+            Replays load the example app's product photos from dummyjson.com, and the live demo's phone runs on Appetize.
             {webHosts.length > 0
               ? ` A demo on the web runs in your own browser, from ${webHosts.join(' and ')}.${webLoads}`
               : ''}{' '}

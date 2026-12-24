@@ -30,6 +30,20 @@ export const site = {
  */
 export const collectorUrl: string = (import.meta.env?.VITE_COLLECTOR_URL as string | undefined) ?? 'https://collector.rrmobile.io'
 
+/** A Google Analytics 4 measurement ID, or null when the value is not one. */
+export function measurementId(value: unknown): string | null {
+  return typeof value === 'string' && /^G-[A-Z0-9]+$/.test(value) ? value : null
+}
+
+/**
+ * Google Analytics, which loads only for a visitor who accepts (public/analytics.js). While the ID is
+ * null the site counts nobody and asks nothing. `VITE_GA_MEASUREMENT_ID` sets it in a build; the
+ * website workflow takes it from the repository variable `GA_MEASUREMENT_ID`.
+ */
+export const analytics = {
+  measurementId: measurementId(import.meta.env?.VITE_GA_MEASUREMENT_ID),
+}
+
 /** Where an example app runs: on a phone from Appetize, or as its web build in the visitor's own browser. */
 export type PhoneOs = 'android' | 'ios' | 'web'
 

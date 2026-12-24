@@ -29,6 +29,10 @@
 # example app. With it that platform's demo has a third choice, Web, which runs the
 # app in a frame of the page; without it that choice says it is on its way. The
 # page's Content-Security-Policy lets it frame those sites and no other.
+#
+# GA_MEASUREMENT_ID is the site's Google Analytics 4 measurement ID, such as G-XXXXXXXXXX,
+# which is public. With it the website and the docs ask each visitor, and load Google
+# Analytics only for one who accepts; without it they count nobody and ask nothing.
 name: website
 
 on:
@@ -81,6 +85,7 @@ jobs:
           VITE_APPETIZE_PUBLIC_KEY_KMP_ANDROID: ${{ vars.APPETIZE_PUBLIC_KEY_KMP_ANDROID }}
           VITE_APPETIZE_PUBLIC_KEY_KMP_IOS: ${{ vars.APPETIZE_PUBLIC_KEY_KMP_IOS }}
           VITE_KMP_WEB_DEMO_URL: ${{ vars.KMP_WEB_DEMO_URL }}
+          VITE_GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/website/dist/client

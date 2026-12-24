@@ -1,6 +1,6 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vitepress'
+import { defineConfig, type HeadConfig } from 'vitepress'
 import llmstxt from 'vitepress-plugin-llms'
 import { scanPages, hiddenPages, buildSidebar, unlinkHiddenPages } from './pages.mjs'
 
@@ -19,13 +19,21 @@ const hidden = hiddenPages(pages, isBuild)
 const base = process.env.DOCS_BASE ?? '/'
 const homeUrl = process.env.DOCS_HOME_URL
 
+// Published within the website, the docs count visits as the website does: its /analytics.js asks
+// the visitor, and loads Google Analytics only when they accept.
+const measurementId = process.env.VITE_GA_MEASUREMENT_ID ?? ''
+const countsVisits = homeUrl !== undefined && /^G-[A-Z0-9]+$/.test(measurementId)
+
 export default defineConfig({
   base,
   title: 'rrmobile',
   description: 'Session replay for mobile apps that records UI structure, not pixels.',
   // The website's favicon: specs/public/favicon.svg is a copy of apps/website/public/favicon.svg.
   // VitePress does not add the base to links in head.
-  head: [['link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' }]],
+  head: [
+    ['link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' }],
+    ...(countsVisits ? [['script', { defer: '', src: '/analytics.js', 'data-measurement-id': measurementId }] satisfies HeadConfig] : []),
+  ],
   srcExclude: hidden,
   // A link to a page left out shows as its text, so every link that remains must lead to a page.
   markdown: { config: (md) => md.use(unlinkHiddenPages(hidden)) },
@@ -37,6 +45,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: 'https://github.com/rrmobile-io/rrmobile' }],
   },
   vite: {
+    define: { __COUNTS_VISITS__: JSON.stringify(countsVisits) },
     // Writes llms.txt, llms-full.txt and a Markdown copy of each page.
     plugins: [llmstxt({ ignoreFiles: hidden })],
   },
