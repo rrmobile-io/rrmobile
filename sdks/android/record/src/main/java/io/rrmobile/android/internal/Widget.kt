@@ -310,6 +310,8 @@ internal class ViewTraits {
                 name == ReactNativeViews.VIEW_GROUP -> traits = traits or REACT_GROUP
                 name == ReactNativeViews.IMAGE -> traits = traits or REACT_IMAGE
                 name == ReactNativeViews.EXPO_IMAGE -> traits = traits or EXPO_IMAGE
+                // The view that hosts a Compose tree, told by name: the recorder does not know Compose.
+                name == Toolkits.COMPOSE_VIEW -> traits = traits or COMPOSE
             }
             if (name.startsWith(ReactNativeViews.PACKAGE)) traits = traits or REACT
             current = current.superclass
@@ -378,6 +380,9 @@ internal class ViewTraits {
 
         /** expo-image's `ExpoImageView`, an `ImageView` whose source the view around it keeps (feature spec 010, rule 27). */
         const val EXPO_IMAGE = 1 shl 24
+
+        /** Hosts a Compose tree: a placeholder in an app without the artifact `record-compose` (rule 40). */
+        const val COMPOSE = 1 shl 25
     }
 }
 

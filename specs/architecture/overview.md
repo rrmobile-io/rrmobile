@@ -38,6 +38,8 @@ status: draft
 | Example apps             | `apps`                   | Small apps, one per platform and toolkit, for trying and testing the SDKs.                                                                                 |
 | Player                   | not in this repo         | The rrweb player.                                                                                                                                          |
 
+[Packages](/architecture/packages) shows every package these parts are published as, and which of them each one depends on.
+
 ## What keeps four SDKs consistent
 
 The SDKs share no code ([decision 0002](/architecture/decisions/0002-no-shared-code)). Three things hold them together:

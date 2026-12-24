@@ -26,6 +26,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import io.rrmobile.android.compose.rrBlock
+import io.rrmobile.android.compose.rrMask
+import io.rrmobile.android.compose.rrUnmask
 import io.rrmobile.demo.catalog.components.Caption
 import io.rrmobile.demo.catalog.components.ChoiceChips
 import io.rrmobile.demo.catalog.components.DemoFrame
@@ -35,9 +38,6 @@ import io.rrmobile.demo.catalog.components.SectionPage
 import io.rrmobile.demo.catalog.components.outlined
 import io.rrmobile.demo.sdk.Recording
 import io.rrmobile.demo.sdk.RecordingStatus
-import io.rrmobile.android.rrBlock
-import io.rrmobile.android.rrMask
-import io.rrmobile.android.rrUnmask
 import java.util.Locale
 
 /**

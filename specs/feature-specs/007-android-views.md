@@ -135,7 +135,11 @@ Most Android apps are built with Views: XML layouts, AppCompat and Material Comp
 
 ### The recorder and Compose
 
-40. The recorder MUST NOT bring Compose into an app that has none: its published artifact does not depend on Compose. It reads Compose only when the app has it, and finds that out once, when recording starts.
+40. The recorder MUST NOT bring Compose into an app that has none. Everything that reads Compose is in an artifact of its own, `io.rrmobile.android:record-compose`, which an app with Compose screens adds ([Android](/platforms/android#the-recorder-and-the-toolkits)):
+    1. The recorder's artifact, `io.rrmobile.android:record`, does not depend on Compose or on `record-compose`, and nothing in it reads Compose.
+    2. `record-compose` depends on the recorder and on Compose UI 1.10.0, the lowest Compose the SDK reads.
+    3. The recorder looks for the reader of `record-compose` once, when recording starts, by the name of its class.
+    4. In an app with no reader, or with one of another version than the recorder's, a view that hosts a Compose tree is a `placeholder` labelled `compose`, with nothing of what it shows, and the meta event's `toolkit` does not count it as Compose. The recorder writes one warning to the log, which names the artifact to add or the two versions it found.
 41. The recorder MUST NOT depend on AppCompat or Material Components either. It knows their classes by name and reads them only in an app that has them.
 42. A shrunk app is recorded like an unshrunk one: the recorder's artifact carries the keep rules for what it reads of AppCompat and Material by name.
 
@@ -234,4 +238,5 @@ Each check maps to a conformance scenario.
 - [ ] Given a text whose paragraphs run in opposite directions and are aligned by them, the SDK emits one text for each paragraph, on its side.
 - [ ] Given a `ReplacementSpan` of the app that draws a shape, its inline box holds an image with `vector`.
 - [ ] Given an app that has no Compose, the recorder starts and records its Views.
+- [ ] Given an app that has Compose and no `record-compose`, a Compose screen is one placeholder labelled `compose`, the views beside it are recorded, and `toolkit` is `views`.
 - [ ] Given a release build shrunk by R8, the recording is the same as the unshrunk build's.

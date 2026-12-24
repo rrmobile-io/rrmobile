@@ -48,4 +48,11 @@ dependencies {
     implementation "com.facebook.react:react-android"
     // api: the uploader package uses the recorder's options from its own module.
     api("io.rrmobile.android:record:${rrmobileAndroidVersion}")
+    // The Android SDK's reader of Jetpack Compose, which brings Compose UI. A React Native app has
+    // no Compose of its own, so it is added only for an app that says it has Compose screens, its
+    // own or a library's, with rrmobile.compose=true in android/gradle.properties
+    // (specs/platforms/react-native.md, "Name and package", rule 5).
+    if (project.findProperty("rrmobile.compose")?.toString() == "true") {
+        api("io.rrmobile.android:record-compose:${rrmobileAndroidVersion}")
+    }
 }

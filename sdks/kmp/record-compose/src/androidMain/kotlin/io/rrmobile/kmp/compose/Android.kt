@@ -2,11 +2,11 @@ package io.rrmobile.kmp.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import io.rrmobile.android.rrBlock as nativeBlock
-import io.rrmobile.android.rrIgnore as nativeIgnore
-import io.rrmobile.android.rrImageUrl as nativeImageUrl
-import io.rrmobile.android.rrMask as nativeMask
-import io.rrmobile.android.rrUnmask as nativeUnmask
+import io.rrmobile.android.compose.rrBlock as nativeBlock
+import io.rrmobile.android.compose.rrIgnore as nativeIgnore
+import io.rrmobile.android.compose.rrImageUrl as nativeImageUrl
+import io.rrmobile.android.compose.rrMask as nativeMask
+import io.rrmobile.android.compose.rrUnmask as nativeUnmask
 
 // On Android the Android SDK reads the screen, and this SDK's reader does not run. Each marker
 // is the Android SDK's modifier of the same name, so the Android SDK reads it as its own

@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import io.rrmobile.android.compose.rrImageUrl
 import io.rrmobile.demo.R
 import io.rrmobile.demo.shop.LocalShopState
 import io.rrmobile.demo.shop.ShopTab
@@ -65,7 +66,6 @@ import io.rrmobile.demo.shop.components.ShopWordmark
 import io.rrmobile.demo.shop.data.DemoImages
 import io.rrmobile.demo.shop.data.ShopAccount
 import io.rrmobile.demo.shop.data.ShopData
-import io.rrmobile.android.rrImageUrl
 
 private data class Hero(val slot: String, val kicker: String, val title: String, val categoryId: String)
 

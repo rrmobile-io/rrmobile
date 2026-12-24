@@ -1,0 +1,87 @@
+# The recorder, io.rrmobile.android:record, does not depend on this artifact. It finds the reader
+# by this class name and makes it with the constructor that takes nothing
+# (specs/feature-specs/007-android-views.md, rule 40).
+-keep class io.rrmobile.android.compose.internal.Reader { <init>(); }
+
+# The Compose reader reads the style of a view from private fields of Compose's
+# modifier and brush classes, by class name and field name
+# (internal/StyleReader.kt and internal/TextReader.kt). These rules keep those
+# names when the app is shrunk with R8. Tried against a release build shrunk by R8 in
+# full mode, with Compose 1.13.1: the recording was the same as the unshrunk build's.
+-keepnames class androidx.compose.foundation.BackgroundElement
+-keepclassmembers class androidx.compose.foundation.BackgroundElement { <fields>; }
+-keepnames class androidx.compose.foundation.BorderModifierNodeElement
+-keepclassmembers class androidx.compose.foundation.BorderModifierNodeElement { <fields>; }
+-keepnames class androidx.compose.ui.graphics.GraphicsLayerElement
+-keepclassmembers class androidx.compose.ui.graphics.GraphicsLayerElement { <fields>; }
+-keepnames class androidx.compose.ui.graphics.BlockGraphicsLayerElement
+-keepclassmembers class androidx.compose.ui.graphics.BlockGraphicsLayerElement { <fields>; }
+-keepnames class androidx.compose.ui.draw.ShadowGraphicsLayerElement
+-keepclassmembers class androidx.compose.ui.draw.ShadowGraphicsLayerElement { <fields>; }
+-keepnames class androidx.compose.ui.graphics.SolidColor
+-keepclassmembers class androidx.compose.ui.graphics.SolidColor { <fields>; }
+# A layout modifier the recorder does not know may place what is inside it in a graphics layer,
+# as Material's carousel parallax does to clip its items: the layer's block is kept by the box.
+-keepclassmembers class androidx.compose.ui.node.NodeCoordinator { kotlin.jvm.functions.Function1 layerBlock; }
+# Inside a progress indicator the recorder runs a library's own drawing node, such as Material's
+# wavy indicators: it walks a view's modifier nodes, the delegates a node hands its drawing to, and
+# builds a cache node's drawing again from its block.
+-keepclassmembers class androidx.compose.ui.node.LayoutNode { androidx.compose.ui.node.NodeChain nodes; }
+-keepclassmembers class androidx.compose.ui.node.NodeChain { androidx.compose.ui.Modifier$Node head; androidx.compose.ui.Modifier$Node tail; }
+-keepclassmembers class androidx.compose.ui.Modifier$Node { androidx.compose.ui.Modifier$Node child; }
+-keepclassmembers class androidx.compose.ui.node.DelegatingNode { androidx.compose.ui.Modifier$Node delegate; }
+-keepnames class androidx.compose.ui.draw.CacheDrawModifierNodeImpl
+-keepclassmembers class androidx.compose.ui.draw.CacheDrawModifierNodeImpl { kotlin.jvm.functions.Function1 block; }
+-keepnames class androidx.compose.ui.graphics.LinearGradient
+-keepclassmembers class androidx.compose.ui.graphics.LinearGradient { <fields>; }
+-keepnames class androidx.compose.ui.graphics.RadialGradient
+-keepclassmembers class androidx.compose.ui.graphics.RadialGradient { <fields>; }
+-keepclassmembers class androidx.compose.ui.graphics.SweepGradient { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.modifiers.TextStringSimpleElement { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.modifiers.TextAnnotatedStringElement { <fields>; }
+# A text that is sized to fit its box: the size Compose chose is in the layout its node keeps.
+# Tried in a release build shrunk by R8: with these five rules the size is recorded, without
+# them the text keeps the size in its style.
+-keepclassmembers class androidx.compose.foundation.text.modifiers.SelectableTextAnnotatedStringElement { <fields>; }
+-keepclassmembers class androidx.compose.ui.node.LayoutModifierNodeCoordinator { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.modifiers.TextAnnotatedStringNode { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.modifiers.SelectableTextAnnotatedStringNode { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.modifiers.MultiParagraphLayoutCache { <fields>; }
+# A text the device cut short: the text as shown is in the platform's own layout of it, which
+# the text's node keeps, and so is whether the text is larger than its box. Tried in the same way:
+# without these six rules a cut-off text is recorded in full.
+-keepclassmembers class androidx.compose.foundation.text.modifiers.TextStringSimpleNode { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.modifiers.ParagraphLayoutCache { <fields>; }
+-keepclassmembers class androidx.compose.ui.text.MultiParagraph { <fields>; }
+-keepclassmembers class androidx.compose.ui.text.ParagraphInfo { <fields>; }
+-keepclassmembers class androidx.compose.ui.text.AndroidParagraph { <fields>; }
+-keepclassmembers class androidx.compose.ui.text.android.TextLayout { <fields>; }
+
+# Vector drawings (specs/features/001-vector-drawings.md): the groups and paths a VectorPainter
+# draws, the drawing's own size and tint, and whether it mirrors itself, are in these fields.
+-keepclassmembers class androidx.compose.ui.graphics.vector.VectorPainter { <fields>; }
+-keepclassmembers class androidx.compose.ui.graphics.vector.VectorComponent { <fields>; }
+-keepclassmembers class androidx.compose.ui.graphics.vector.GroupComponent { <fields>; }
+-keepclassmembers class androidx.compose.ui.graphics.vector.PathComponent { <fields>; }
+
+# The scrolling box of verticalScroll and horizontalScroll, images, and drawing modifiers.
+# A drawing modifier keeps its drawing code in a field (specs/features/003-drawings-made-in-code.md).
+-keepnames class androidx.compose.foundation.ScrollingLayoutElement
+-keepclassmembers class androidx.compose.foundation.ScrollingLayoutElement { <fields>; }
+-keepnames class androidx.compose.ui.draw.PainterElement
+-keepclassmembers class androidx.compose.ui.draw.PainterElement { <fields>; }
+-keepnames class androidx.compose.ui.draw.DrawBehindElement
+-keepclassmembers class androidx.compose.ui.draw.DrawBehindElement { <fields>; }
+-keepnames class androidx.compose.ui.draw.DrawWithCacheElement
+-keepclassmembers class androidx.compose.ui.draw.DrawWithCacheElement { <fields>; }
+# drawWithCache: its build block runs again on a cache scope the recorder makes, and the
+# drawing code it returns is in a field of the result.
+-keepclassmembers class androidx.compose.ui.draw.CacheDrawScope { <init>(); <fields>; }
+-keepclassmembers class androidx.compose.ui.draw.DrawResult { <fields>; }
+-keepnames class androidx.compose.ui.draw.DrawWithContentElement
+-keepclassmembers class androidx.compose.ui.draw.DrawWithContentElement { <fields>; }
+
+# The keyboard type of a text field. The modifier is found by these field names.
+-keepclassmembers class androidx.compose.foundation.text.input.internal.CoreTextFieldSemanticsModifier { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.input.internal.TextFieldDecoratorModifier { <fields>; }
+-keepclassmembers class androidx.compose.foundation.text.KeyboardOptions { <fields>; }

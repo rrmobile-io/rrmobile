@@ -7,7 +7,8 @@ import java.util.WeakHashMap
  * as it exists, and an ID is never given to a second view in one recording.
  * Used on the main thread only.
  */
-internal class IdRegistry {
+@RRMobileInternalApi
+class IdRegistry {
     private val ids = WeakHashMap<Any, Int>()
     private val layerIds = WeakHashMap<Any, ArrayList<Int>>()
     private val imageIds = WeakHashMap<Any, Int>()

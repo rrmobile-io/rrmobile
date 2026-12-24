@@ -16,6 +16,7 @@ order: 1
 | Minimum Android version | Android 7 (API 24)                |
 | Kotlin of an app        | 2.2 or newer                      |
 | Compile SDK of an app   | Android 37.1                      |
+| Minimum Compose         | 1.10                              |
 | Compose releases tested | 1.10, 1.12 and 1.13               |
 | View libraries tested   | AppCompat 1.8 and Material 1.14   |
 | v1 toolkits             | Jetpack Compose and Android Views |
@@ -31,7 +32,7 @@ The Android SDK is built first. It proves the [wireframe format](/format/) and t
 
 ## Kotlin API
 
-This is how the [SDK API](/api/) looks in Kotlin. It is a draft. The recorder's types are in the package `io.rrmobile.android`, and the uploader's in `io.rrmobile.android.upload` ([Name and package](#name-and-package)).
+This is how the [SDK API](/api/) looks in Kotlin. It is a draft. The recorder's types are in the package `io.rrmobile.android`, what it has for Compose alone, the markers and `RecordedWebView`, in `io.rrmobile.android.compose`, and the uploader's in `io.rrmobile.android.upload` ([Name and package](#name-and-package)).
 
 ### Recording
 
@@ -153,7 +154,7 @@ handle.stop()
 4. `allowedOrigins` are passed to both calls as their origin rules, so they follow `androidx.webkit`'s rules for origins.
 5. The bridge accepts events only from the top frame. It answers a frame of a listed origin with the options only while the top frame's page is recorded, and only when every page around the frame is of a listed origin: a frame's rrweb hands its events to the page around it. The script reads those origins from `location.ancestorOrigins`, which the WebView fills in, and the SDK compares them with `allowedOrigins`.
 6. When the SDK reads the UI, it reads the URL of each recorded WebView. A URL whose origin is not listed means the page left, unless the WebView had that URL when the page that is showing started: only a page of a listed origin starts. A page loaded from a string with `loadDataWithBaseURL` has the URL `about:blank`, or its history URL, whatever its base URL, as React Native's `WebView` loads its `html`.
-7. `RRWebView` is a `WebView` that records its own pages. Its constructor takes a `WebViewOptions`, and it is `open`, so an app can extend it. `RecordedWebView` is a composable that shows a WebView through `AndroidView` and records it. It records the WebView before it calls `onCreated`, where the app loads the first page, and stops recording it when the composable leaves.
+7. `RRWebView` is a `WebView` that records its own pages. Its constructor takes a `WebViewOptions`, and it is `open`, so an app can extend it. `RecordedWebView` is a composable that shows a WebView through `AndroidView` and records it. It is in the artifact for Compose, `record-compose`. It records the WebView before it calls `onCreated`, where the app loads the first page, and stops recording it when the composable leaves.
 8. A page loaded from `file:///android_asset/` has no origin that can be listed. An app serves such pages with `WebViewAssetLoader`, whose origin is `https://appassets.androidplatform.net`.
 9. The SDK depends on `androidx.webkit`.
 10. A `web` wireframe has the WebView's own box, where the page is drawn: inside any padding that modifiers put around the WebView ([Boxes of one view](#boxes-of-one-view), rule 2).
@@ -379,8 +380,12 @@ searchField.rrIgnore()
 
 #### The recorder and the toolkits
 
-1. The recorder does not bring Compose into an app that has none: its published artifact does not depend on Compose. It reads Compose only when the app has it, and finds that out once, when recording starts.
-2. It does not depend on AppCompat or Material Components either. It knows their classes by name and reads them only in an app that has them.
+1. The recorder does not bring Compose into an app that has none. Everything that reads Compose is in an artifact of its own, `io.rrmobile.android:record-compose`: the reader of a Compose tree, the [markers](#markers) for Compose, `RecordedWebView` and the keep rules for Compose ([decision 0040](/architecture/decisions/0040-the-android-compose-reader-is-its-own-artifact)). An app with Compose screens adds it.
+2. The recorder's artifact does not depend on Compose or on `record-compose`, and nothing in it reads Compose. `record-compose` depends on the recorder and on Compose UI 1.10.0, so Gradle moves an app on an older Compose up to 1.10, and an app on a newer one keeps its own.
+3. The recorder looks for the reader once, when recording starts, by the name of its class. It uses a reader of its own version only.
+4. In an app with no reader, or with one of another version, a view that hosts a Compose tree is a [placeholder](/format/wireframes#placeholder) labelled `compose`, with nothing of what it shows, and the meta event's `toolkit` does not count it as Compose. The recorder writes one warning to the log, which names the artifact to add, or the two versions it found.
+5. What the reader needs of the recorder is public in bytecode and is not part of the API: it is in the package `io.rrmobile.android.internal`, behind an annotation that a Kotlin caller must opt in to.
+6. The recorder does not depend on AppCompat or Material Components either. It knows their classes by name and reads them only in an app that has them.
 
 #### What Views do not give
 
@@ -395,7 +400,7 @@ searchField.rrIgnore()
 
 ### Markers
 
-In Compose the [privacy](/api/privacy) markers are modifiers. A view has markers of its own, in Kotlin and in XML ([Android Views](#markers-of-a-view)).
+In Compose the [privacy](/api/privacy) markers are modifiers. They are in the artifact for Compose, `record-compose`, in the package `io.rrmobile.android.compose`. A view has markers of its own, in Kotlin and in XML ([Android Views](#markers-of-a-view)), which are in the recorder.
 
 ```kotlin
 Box(Modifier.rrBlock()) { AccountMap() }
@@ -558,25 +563,25 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 
 ### Shrunk apps
 
-1. The recorder reads some of Compose through private fields, and knows some classes of AppCompat and Material Components by their names. Its artifact carries the keep rules for them, so an app that is shrunk with R8 needs no rules of its own.
+1. The reader reads some of Compose through private fields, and the recorder knows some classes of AppCompat and Material Components by their names. Each artifact carries the keep rules for what it reads, `record-compose` for Compose and the recorder for the rest, so an app that is shrunk with R8 needs no rules of its own.
 2. A shrunk app is recorded like an unshrunk one.
 
 ## Name and package
 
-The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)). The Android SDK's names are chosen in [decision 0025](/architecture/decisions/0025-android-names-and-maven-central):
+The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-name-and-public-site)). The Android SDK's names are chosen in [decision 0025](/architecture/decisions/0025-android-names-and-maven-central), and the artifact for Compose in [decision 0040](/architecture/decisions/0040-the-android-compose-reader-is-its-own-artifact):
 
-| Artifact | Maven coordinates            | Kotlin package               |
-| -------- | ---------------------------- | ---------------------------- |
-| Recorder | `io.rrmobile.android:record` | `io.rrmobile.android`        |
-| Uploader | `io.rrmobile.android:upload` | `io.rrmobile.android.upload` |
+| Artifact             | Maven coordinates                    | Kotlin package                |
+| -------------------- | ------------------------------------ | ----------------------------- |
+| Recorder             | `io.rrmobile.android:record`         | `io.rrmobile.android`         |
+| Recorder for Compose | `io.rrmobile.android:record-compose` | `io.rrmobile.android.compose` |
+| Uploader             | `io.rrmobile.android:upload`         | `io.rrmobile.android.upload`  |
 
 1. The SDK is published to Maven Central. Its first version, `0.1.0`, was released with the tag `android-v0.1.0` on 2026-12-19.
-2. The recorder and the uploader are separate artifacts with one version number, released together.
+2. The three are separate artifacts with one version number, released together. `record-compose` is new in 0.2.0: in 0.1.0 its part was inside the recorder.
 3. The example app uses the SDK by local path, never a published version.
 
 ## To be decided
 
-- Minimum Compose version. The SDK is built against Compose 1.13, and its tests pass with 1.10 and 1.12. It does not compile against 1.9 or older without changes. The published artifacts no longer depend on Compose ([Android Views](#the-recorder-and-the-toolkits)), so they do not move an app to another Compose release. The project owner chooses the minimum.
 - The performance budget ([open question 5](/open-questions)).
 - Whether `sampling.scroll` and `sampling.input` should work apart from `sampling.mutation` ([How the UI is observed](#how-the-ui-is-observed), rules 3 and 4). This is [open question 6](/open-questions).
 - How the Coil module reads the URL from `AsyncImage`.

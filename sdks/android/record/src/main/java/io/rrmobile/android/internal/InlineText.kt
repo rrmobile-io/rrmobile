@@ -5,17 +5,20 @@ package io.rrmobile.android.internal
  * tree walk found it: [offset] is the place's character in the recorded text, and the box is in
  * points, relative to the text's box. Main thread only; it never reaches an event as it is.
  */
-internal class InlineSlot(val offset: Int, val x: Float, val y: Float, val width: Float, val height: Float, val verticalAlign: String?)
+@RRMobileInternalApi
+class InlineSlot(val offset: Int, val x: Float, val y: Float, val width: Float, val height: Float, val verticalAlign: String?)
 
 /** An inline box as it goes into an event: a slot and the wireframes the toolkit placed in it. */
-internal class InlineBox(val offset: Int, val width: Float, val height: Float, val verticalAlign: String?, val children: List<Wireframe>)
+@RRMobileInternalApi
+class InlineBox(val offset: Int, val width: Float, val height: Float, val verticalAlign: String?, val children: List<Wireframe>)
 
 /**
  * Puts one U+FFFC character in place of each of [ranges], the text a toolkit keeps for an inline
  * view and does not show, and moves offsets into the text to match. The ranges are in order and do
  * not overlap.
  */
-internal class InlineText(private val ranges: List<Pair<Int, Int>>) {
+@RRMobileInternalApi
+class InlineText(private val ranges: List<Pair<Int, Int>>) {
     fun text(text: String): String {
         val out = StringBuilder(text.length)
         var at = 0

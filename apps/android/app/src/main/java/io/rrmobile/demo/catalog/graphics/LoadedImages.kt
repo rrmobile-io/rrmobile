@@ -52,11 +52,11 @@ import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import io.rrmobile.android.compose.rrImageUrl
 import io.rrmobile.demo.R
 import io.rrmobile.demo.catalog.components.Caption
 import io.rrmobile.demo.catalog.components.Element
 import io.rrmobile.demo.shop.data.DemoImages
-import io.rrmobile.android.rrImageUrl
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 

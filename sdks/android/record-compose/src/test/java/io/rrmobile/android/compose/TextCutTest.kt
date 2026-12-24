@@ -1,6 +1,6 @@
-package io.rrmobile.android
+package io.rrmobile.android.compose
 
-import io.rrmobile.android.internal.TextCut
+import io.rrmobile.android.compose.internal.TextCut
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

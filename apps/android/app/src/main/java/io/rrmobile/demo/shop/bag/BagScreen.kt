@@ -59,6 +59,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import io.rrmobile.android.compose.rrUnmask
 import io.rrmobile.demo.R
 import io.rrmobile.demo.shop.BagLine
 import io.rrmobile.demo.shop.LocalShopState
@@ -69,7 +70,6 @@ import io.rrmobile.demo.shop.components.ShopTabBar
 import io.rrmobile.demo.shop.data.DemoImages
 import io.rrmobile.demo.shop.data.ShopAccount
 import io.rrmobile.demo.shop.data.formatPrice
-import io.rrmobile.android.rrUnmask
 import kotlinx.coroutines.launch
 
 /**

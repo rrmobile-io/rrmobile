@@ -2,15 +2,17 @@
 
 Records Jetpack Compose screens and Android Views as wireframe events, in one SDK and one tree ([decision 0021](../../specs/architecture/decisions/0021-android-views-and-uikit-in-v1.md)). Specs: [`specs/platforms/android.md`](../../specs/platforms/android.md) and, for Views, [`specs/feature-specs/007-android-views.md`](../../specs/feature-specs/007-android-views.md).
 
-The artifacts are `io.rrmobile.android:record` and `io.rrmobile.android:upload`, on Maven Central ([decision 0025](../../specs/architecture/decisions/0025-android-names-and-maven-central.md)). The first version, 0.1.0, was released on 2026-12-19, with the artifacts `recorder` and `uploader`; from 0.2.0 they are `record` and `upload`.
+The artifacts are `io.rrmobile.android:record`, `io.rrmobile.android:record-compose` and `io.rrmobile.android:upload`, on Maven Central ([decision 0025](../../specs/architecture/decisions/0025-android-names-and-maven-central.md)). The first version, 0.1.0, was released on 2026-12-19, with the artifacts `recorder` and `uploader`; from 0.2.0 they are `record` and `upload`, and what reads Compose is `record-compose` ([decision 0040](../../specs/architecture/decisions/0040-the-android-compose-reader-is-its-own-artifact.md)).
 
 ## Modules
 
-| Module       | What it is                                                                                                                                                      |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `record`     | The recorder: reads the UI and hands events to the app's callback.                                                                                              |
-| `upload`     | The uploader: wraps the recorder and sends its events to a backend with the rrweb Cloud protocol. Spec: [`specs/api/uploader.md`](../../specs/api/uploader.md). |
-| `views-only` | Not released. Instrumented tests that run the recorder and the uploader in an APK with no Compose, no AppCompat and no Material Components.                     |
+| Module              | What it is                                                                                                                                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `record`            | The recorder: reads the UI and hands events to the app's callback. It reads Android Views itself, and nothing in it reads Compose.                                                                        |
+| `record-compose`    | The recorder's part for Jetpack Compose: the reader of a Compose tree, the Compose markers and `RecordedWebView`. It depends on `record` and on Compose UI 1.10, and an app with Compose screens adds it. |
+| `upload`            | The uploader: wraps the recorder and sends its events to a backend with the rrweb Cloud protocol. Spec: [`specs/api/uploader.md`](../../specs/api/uploader.md).                                           |
+| `views-only`        | Not released. Instrumented tests that run the recorder and the uploader in an APK with no Compose, no AppCompat and no Material Components.                                                               |
+| `compose-no-reader` | Not released. An instrumented test that runs the recorder in an APK that has Compose and not `record-compose`: a Compose screen is a placeholder there.                                                   |
 
 ## What works so far
 
@@ -24,8 +26,8 @@ The whole recorder API of [`specs/api/`](../../specs/api/recorder.md):
 - What a view draws in code, such as a divider, a chart or the track of a slider, as paths ([feature 003](../../specs/features/003-drawings-made-in-code.md)).
 - Controls as they look: a checkbox, switch, slider or other control keeps its state and holds what it shows ([feature 002](../../specs/features/002-controls-as-they-look.md)).
 - Text: color, size, weight, italic, generic font family, alignment, line height, letter spacing, decoration, shadow, gradient fill, line breaks, spans and links. A text that is sized to fit its box has the size it was drawn at, and a text that was cut short is recorded as the screen showed it, ellipsis included. The meta event names the font the device draws each family with.
-- Web views ([feature 004](../../specs/features/004-web-views.md)): `RRMobile.recordWebView`, `RRWebView` and the `RecordedWebView` composable record the page with rrweb, which the SDK's script loads into each page of a listed origin. The page needs JavaScript. Any other WebView is a `web` placeholder.
-- Privacy: the `rrBlock`, `rrIgnore`, `rrMask` and `rrUnmask` modifiers, and the same markers for a view, selectors, keywords, patterns, password inputs, the mask functions and `rrImageUrl` with `transformImageUrlFn`.
+- Web views ([feature 004](../../specs/features/004-web-views.md)): `RRMobile.recordWebView`, `RRWebView` and the `RecordedWebView` composable, which is in `record-compose`, record the page with rrweb, which the SDK's script loads into each page of a listed origin. The page needs JavaScript. Any other WebView is a `web` placeholder.
+- Privacy: the `rrBlock`, `rrIgnore`, `rrMask` and `rrUnmask` modifiers, which are in `record-compose`, and the same markers for a view, selectors, keywords, patterns, password inputs, the mask functions and `rrImageUrl` with `transformImageUrlFn`.
 - Every option: checkouts, sampling, record plugins, `errorHandler`, `emitExecutor`, `includePii` and `inlineIconSize`.
 
 The whole uploader API of [`specs/api/uploader.md`](../../specs/api/uploader.md): `RRMobileUpload.start`, `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta`. It sends over a WebSocket and falls back to POST, from a queue in memory. `allowedRedirects` says which redirects it follows, and it stores and sends no cookie.
@@ -72,13 +74,17 @@ From Java the functions are the static methods of `RRViews`, such as `RRViews.rr
 
 A view's identifier, which selectors and keywords are matched against, is the name of its `android:id`, such as `account_number` for `@+id/account_number`. `rrIdentifier`, or the keyed tag `@id/rr_identifier`, gives it another one. A view that Android marks as sensitive (`setContentSensitivity`, Android 15 and newer) is masked.
 
-Neither artifact brings Compose into an app: the recorder and the uploader depend on neither Compose, AppCompat nor Material Components, and the recorder reads each only in an app that has it. `./gradlew :views-only:connectedDebugAndroidTest` runs both in an APK with none of them.
+The recorder and the uploader bring no Compose into an app: they depend on neither Compose, AppCompat nor Material Components, and the recorder reads the last two only in an app that has them. `./gradlew :views-only:connectedDebugAndroidTest` runs both in an APK with none of them.
+
+Compose comes only with `record-compose`, which depends on Compose UI 1.10.0, the lowest Compose it reads. The recorder does not depend on it: when a recording starts it looks for the class `io.rrmobile.android.compose.internal.Reader` by name, and uses it when it is there in the recorder's own version. In an app that has Compose and not that artifact, a view that hosts a Compose tree is a placeholder labelled `compose`, and one warning in the log, under the tag `rrmobile`, names the artifact to add. `./gradlew :compose-no-reader:connectedDebugAndroidTest` checks that in such an APK.
+
+What the reader needs of the recorder is public in bytecode and is not API: it is in `io.rrmobile.android.internal`, marked `@RRMobileInternalApi`, which a Kotlin caller must opt in to. The recorder's artifact carries a version constraint on `record-compose`, so a build never pairs it with an older reader.
 
 The meta event's `toolkit` says what the reading beside it recorded: `views` when no window holds a Compose tree, `compose` when one does and no view around it shows anything of its own but a background, and `compose+views` when both show something.
 
 Not recorded for Views: the drawing code of Android's own views is not run, so the dividers of a `LinearLayout` are left out; a `CheckedTextView` is the text it is; the gap an outlined `TextInputLayout` leaves in its border for the label is not cut out; and a progress bar or a seek bar in a right-to-left layout, or one with tick marks, holds nothing.
 
-How the code is laid out, in `record/src/main/java/io/rrmobile/android/internal/`: `TreeWalker.kt` is the walk of views. What a view of some class shows of its own is read by a `Widget` (`Widget.kt`, `Widgets.kt`, `ControlWidget.kt`, `MaterialLayoutWidget.kt`), and a new class is recorded in its own way by adding a widget to `TreeWalker.widgets`. Everything that reads Compose is behind `ComposeDoor.kt`, in `ComposeWalker.kt`. `DrawableReader.kt` and `RecordingCanvas.kt` read drawables, `ViewDrawingReader.kt` a view's own drawing code, `ViewTextReader.kt` texts, and `ViewMarks.kt` markers and identifiers.
+How the code is laid out, in `record/src/main/java/io/rrmobile/android/internal/`: `TreeWalker.kt` is the walk of views. What a view of some class shows of its own is read by a `Widget` (`Widget.kt`, `Widgets.kt`, `ControlWidget.kt`, `MaterialLayoutWidget.kt`), and a new class is recorded in its own way by adding a widget to `TreeWalker.widgets`. Everything that reads Compose is behind `ComposeDoor.kt`, in the module `record-compose`: `ComposeWalker.kt` and the readers beside it, in `record-compose/src/main/java/io/rrmobile/android/compose/internal/`, which `Reader.kt` there hands to the recorder. `DrawableReader.kt` and `RecordingCanvas.kt` read drawables, `ViewDrawingReader.kt` a view's own drawing code, `ViewTextReader.kt` texts, and `ViewMarks.kt` markers and identifiers.
 
 ## Build and test
 
@@ -88,11 +94,15 @@ Use Android Studio's JDK:
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew :record:assembleDebug
 ./gradlew :record:testDebugUnitTest
+./gradlew :record-compose:testDebugUnitTest
 ./gradlew :record:connectedDebugAndroidTest
 ./gradlew :upload:testDebugUnitTest
 ./gradlew :upload:connectedDebugAndroidTest
 ./gradlew :views-only:connectedDebugAndroidTest
+./gradlew :compose-no-reader:connectedDebugAndroidTest
 ```
+
+The instrumented tests of both toolkits are in `record`: they share one base class and read the recorder's internal classes. That module takes `record-compose` and Compose for its tests alone.
 
 The `connected` commands need a running emulator or a connected device, and run on all of them. Set `ANDROID_SERIAL` to run on one. The tests send real touches and turn the screen off and on, so nothing else should be using the device.
 
@@ -113,7 +123,7 @@ adb reverse tcp:4100 tcp:4100
 
 ## Release
 
-A release is published to Maven Central by [`android-release.yml`](../../.github/workflows/android-release.yml) when a tag `android-v<version>` is pushed. The version is `VERSION_NAME` in `gradle.properties`: change it there first, then tag a commit on `main`. The workflow stops when the tag names another version or a commit that is not on `main`. It runs the unit tests, then signs the artifacts and uploads them to the Central Portal, where the upload is published by hand under Deployments. Maven Central never replaces a published version.
+A release is published to Maven Central by [`android-release.yml`](../../.github/workflows/android-release.yml) when a tag `android-v<version>` is pushed. The version is `VERSION_NAME` in `gradle.properties`: change it there first, then tag a commit on `main`. The workflow stops when the tag names another version or a commit that is not on `main`. It runs the unit tests, then signs the three artifacts and uploads them to the Central Portal, where the upload is published by hand under Deployments. Maven Central never replaces a published version.
 
 The workflow runs in the GitHub environment `maven-central`, which holds its secrets:
 
@@ -140,8 +150,8 @@ A view's `onDraw` is a protected method of Android's public API. The recorder ca
 
 ## Compose internals
 
-Compose's public API reaches only the views that have semantics. The recorder reads every layout node through Compose's internal `LayoutNode`, from one file: `record/src/main/java/io/rrmobile/android/internal/ComposeInternals.java`. It is checked against Compose UI 1.13.1.
+Compose's public API reaches only the views that have semantics. The reader reads every layout node through Compose's internal `LayoutNode`, from one file: `record-compose/src/main/java/io/rrmobile/android/compose/internal/ComposeInternals.java`. It is compiled against Compose UI 1.10.0, the release `record-compose` depends on, and the instrumented tests run it with Compose UI 1.13.1.
 
-Style is not in any public API either. `background`, `border`, `graphicsLayer` and `shadow` keep their values in private fields of internal classes, which `StyleReader.kt` reads by class name and field name. The scrolling box, a painter, a drawing modifier, a text field's keyboard type, the graphics layer a layout modifier places its content in, and the list of a view's modifier nodes, where a progress indicator's own drawing node is found, are read the same way. `record/consumer-rules.pro` keeps those names when an app is shrunk with R8.
+Style is not in any public API either. `background`, `border`, `graphicsLayer` and `shadow` keep their values in private fields of internal classes, which `StyleReader.kt` reads by class name and field name. The scrolling box, a painter, a drawing modifier, a text field's keyboard type, the graphics layer a layout modifier places its content in, and the list of a view's modifier nodes, where a progress indicator's own drawing node is found, are read the same way. `record-compose/consumer-rules.pro` keeps those names when an app is shrunk with R8.
 
-The tests pass with Compose 1.10, 1.12 and 1.13. The SDK does not compile against Compose 1.9 or older.
+Before the reader was an artifact of its own, the tests passed with Compose 1.10, 1.12 and 1.13, each compiled against the release it ran with. The reader does not compile against Compose 1.9 or older.

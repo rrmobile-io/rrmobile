@@ -65,7 +65,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-disabled: true
-      - run: ./gradlew :record:testDebugUnitTest :upload:testDebugUnitTest
+      - run: ./gradlew :record:testDebugUnitTest :record-compose:testDebugUnitTest :upload:testDebugUnitTest
       - run: ./gradlew publishToMavenCentral
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}

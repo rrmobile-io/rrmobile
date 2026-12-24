@@ -1,7 +1,8 @@
 plugins {
     alias(libs.plugins.android.library)
-    // For the one composable the recorder has, RecordedWebView, and for the instrumented
-    // tests, which build small Compose screens to record.
+    // For the instrumented tests only, which build small Compose screens to record. The recorder
+    // itself has no composable and names no Compose type. The compiler still marks each of its
+    // classes with an annotation of Compose's runtime, which nothing loads (consumer-rules.pro).
     alias(libs.plugins.compose.compiler)
     // Publishes the artifact to Maven Central (decision 0025). Group, version and the
     // rest of the POM are in gradle.properties.
@@ -11,7 +12,8 @@ plugins {
 android {
     // The artifact's Kotlin package (decision 0025).
     namespace = "io.rrmobile.android"
-    // Compose 1.13 (BOM 2026.12.00) needs Android API 37.1 to compile against.
+    // The instrumented tests run with Compose 1.13 (BOM 2026.12.00), which needs Android API 37.1
+    // to compile against.
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -21,17 +23,13 @@ android {
     defaultConfig {
         minSdk = 24
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Keeps the names the recorder reads of Compose, AppCompat and Material when an app shrinks its code.
+        // Keeps the names the recorder reads of AppCompat, Material and React Native when an app shrinks its code.
         consumerProguardFiles("consumer-rules.pro")
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    buildFeatures {
-        compose = true
     }
 }
 
@@ -42,6 +40,9 @@ kotlin {
     compilerOptions {
         languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
         apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+        // What the artifact record-compose needs of the recorder is public and marked with this
+        // annotation, which the recorder's own code may use freely.
+        optIn.add("io.rrmobile.android.internal.RRMobileInternalApi")
     }
 }
 
@@ -55,25 +56,36 @@ mavenPublishing {
 }
 
 dependencies {
-    // Compose is read only in an app that has it (feature spec 007, rule 40): the recorder is
-    // built against it and does not bring it. The same holds for AppCompat and Material
-    // Components (rule 41): a view of theirs is told by its class name, and the few classes that
-    // call their methods (internal/LibraryViews.kt) load only when such a view is on the screen.
-    compileOnly(platform(libs.androidx.compose.bom))
-    compileOnly(libs.androidx.compose.ui)
+    // The recorder does not know Compose: its reader is the artifact record-compose, which an app
+    // with Compose screens adds (feature spec 007, rule 40). It does not bring AppCompat or
+    // Material Components either (rule 41): a view of theirs is told by its class name, and the
+    // few classes that call their methods (internal/LibraryViews.kt) load only when such a view
+    // is on the screen.
     compileOnly(libs.androidx.appcompat)
     compileOnly(libs.material)
+    // Only because the Compose compiler, which the instrumented tests need, runs on every
+    // compilation of a module and wants Compose's runtime there. The recorder uses none of it,
+    // and neither do the unit tests.
+    compileOnly(platform(libs.androidx.compose.bom))
+    compileOnly(libs.androidx.compose.runtime)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.runtime)
     // Flow is part of the public API (recordAsFlow). The Android artifact brings the main dispatcher.
     api(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
     // Records the page inside a web view (feature 004): addDocumentStartJavaScript and addWebMessageListener.
     implementation(libs.androidx.webkit)
 
-    testImplementation(libs.junit)
-    // The unit tests build Compose's path commands.
-    testImplementation(platform(libs.androidx.compose.bom))
-    testImplementation(libs.androidx.compose.ui)
+    // The reader for Compose is used in the recorder's own version only. This brings nothing: it
+    // says that an app which has record-compose gets it in this version or a newer one.
+    constraints {
+        api(project(":record-compose"))
+    }
 
+    testImplementation(libs.junit)
+
+    // The instrumented tests record both toolkits, with the reader for Compose beside the recorder.
+    androidTestImplementation(project(":record-compose"))
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.foundation)
     // Material 3 is what apps are built with; the tests record its components.

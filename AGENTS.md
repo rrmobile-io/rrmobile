@@ -51,7 +51,7 @@ specs/          source of truth, and the source of the docs site (VitePress)
   guide/                    getting started, platforms, install and integration, for people who use rrmobile
   principles.md             rules that never bend
   open-questions.md         undecided things; check before building
-  architecture/             overview and decision records; the decisions are internal and never published
+  architecture/             overview, the packages and what they depend on, and decision records; the decisions are internal and never published
   format/                   the wireframe format every SDK emits
   api/                      public SDK API contract
   platforms/                per-platform rules and scope
@@ -73,7 +73,7 @@ apps/           example apps for testing the SDKs, one folder per platform or <p
 - `pnpm docs:build` builds the publishable site. Pages with `status: draft`, the decisions in `specs/architecture/decisions/` and pages marked `internal: true` are left out.
 - `pnpm format` formats all Markdown files with Prettier; `pnpm format:check` only reports them.
 - `pnpm rrweb:check` compares `specs/api/rrweb-parity.md` with rrweb's recording interface and reports a newer rrweb release. It needs network access.
-- Android SDK, from `sdks/android`, with Android Studio's JDK as `JAVA_HOME`: `./gradlew :record:assembleDebug` builds it, `./gradlew :record:testDebugUnitTest` runs the unit tests, and `./gradlew :record:connectedDebugAndroidTest` runs the instrumented tests on every connected device or emulator. The uploader is the module `:upload`, with the same three tasks. `./gradlew publishToMavenLocal -PsignAllPublications=false` builds both artifacts as they would be published; `sdks/android/README.md` says how a release is made.
+- Android SDK, from `sdks/android`, with Android Studio's JDK as `JAVA_HOME`: `./gradlew :record:assembleDebug` builds it, `./gradlew :record:testDebugUnitTest` runs the unit tests, and `./gradlew :record:connectedDebugAndroidTest` runs the instrumented tests, of Views and of Compose, on every connected device or emulator. The reader of Compose is the module `:record-compose`, with `assembleDebug` and `testDebugUnitTest`, and the uploader is the module `:upload`, with the same three tasks as the recorder. `./gradlew publishToMavenLocal -PsignAllPublications=false` builds the three artifacts as they would be published; `sdks/android/README.md` says how a release is made.
 - Converter: `pnpm --filter @rrmobile/convert test` runs its tests and `pnpm --filter @rrmobile/convert typecheck` checks its types. `pnpm pack` in `sdks/convert` builds the package as it is published, and `pnpm --filter @rrmobile/convert pack:local` unpacks that into `sdks/convert/build/package` for the web target of `sdks/kmp`; `sdks/convert/README.md` says how a release is made.
 - Catalog audit: `node .agents/skills/catalog-audit/scripts/audit.mjs run --toolkit views` (or `compose`) walks the catalog of the Android app on a device and lists where its recording differs from the screen. `.agents/skills/catalog-audit/SKILL.md` has the rest.
 - Collector service: `pnpm --filter collector-service dev` starts it at `http://localhost:4100`, and `pnpm --filter collector-service sample` sends it a made-up recording. `apps/collector-service/README.md` has the rest.

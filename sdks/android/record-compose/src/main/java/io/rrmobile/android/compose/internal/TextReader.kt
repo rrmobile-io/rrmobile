@@ -1,21 +1,21 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.compose.internal
 
 import android.text.Layout
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.layout.LayoutInfo
 import androidx.compose.ui.layout.ModifierInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -29,6 +29,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
+import io.rrmobile.android.internal.InlineSlot
+import io.rrmobile.android.internal.InlineText
+import io.rrmobile.android.internal.Reflection
+import io.rrmobile.android.internal.Wireframe
 import java.util.WeakHashMap
 import kotlin.math.abs
 

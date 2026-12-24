@@ -1,4 +1,4 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.compose.internal
 
 import android.os.SystemClock
 import android.view.View
@@ -12,7 +12,19 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.IntSize
-import io.rrmobile.android.MarkerElement
+import io.rrmobile.android.compose.MarkerElement
+import io.rrmobile.android.internal.ComposeDoor
+import io.rrmobile.android.internal.Control
+import io.rrmobile.android.internal.IdRegistry
+import io.rrmobile.android.internal.InlineBox
+import io.rrmobile.android.internal.InlineSlot
+import io.rrmobile.android.internal.PrivacyRules
+import io.rrmobile.android.internal.Reflection
+import io.rrmobile.android.internal.Shows
+import io.rrmobile.android.internal.ViewWalk
+import io.rrmobile.android.internal.isRecordingAnyWebView
+import io.rrmobile.android.internal.isWebViewRecorded
+import io.rrmobile.android.internal.Wireframe
 
 /**
  * Reads a Compose tree into wireframes. This is everything behind the [ComposeDoor]: the only
@@ -143,12 +155,12 @@ internal class ComposeWalker(
             val blocked = place(ids.of(node), Wireframe.TYPE_PLACEHOLDER, parentFrame, outermost(node, parent), rootX, rootY)
             blocked.put("label", "blocked")
             // The pages of recorded web views in here are not recorded either.
-            if (WebViewRegistry.isRecordingAny()) blockWebViews(node)
+            if (isRecordingAnyWebView()) blockWebViews(node)
             return blocked
         }
         // A web view whose page is recorded (feature 004).
         val androidView = ComposeInternals.interopViewOf(node)
-        if (androidView is WebView && WebViewRegistry.isRecorded(androidView)) {
+        if (androidView is WebView && isWebViewRecorded(androidView)) {
             webViews[androidView] = false
             // The page is drawn where the WebView is: the node's innermost box, inside any padding.
             val web = place(ids.of(androidView), Wireframe.TYPE_WEB, parentFrame, node.coordinates, rootX, rootY)

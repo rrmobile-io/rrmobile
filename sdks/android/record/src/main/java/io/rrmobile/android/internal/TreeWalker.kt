@@ -95,10 +95,14 @@ internal class TreeWalker(
      */
     private var viewContent = false
 
-    /** Null in an app with no Compose, and when the app's Compose is one this recorder cannot read. */
-    private val compose: ComposeDoor? = if (!Toolkits.hasCompose) null else try {
-        ComposeWalker(ids, density, rules, this, webViews)
-    } catch (_: Throwable) {
+    /**
+     * Null in an app without the artifact `record-compose`, and when the app's Compose is one its
+     * reader cannot read.
+     */
+    private val compose: ComposeDoor? = try {
+        Toolkits.composeReader?.door(ids, density, rules, this, webViews)
+    } catch (error: Throwable) {
+        Toolkits.warnUnreadable(error)
         null
     }
 
@@ -181,6 +185,15 @@ internal class TreeWalker(
 
         // What a view of this class shows, worked out once for each class.
         val trait = traits.of(view)
+        // With no reader, a Compose tree is a placeholder of its size, and the log says why (rule 40).
+        if (door == null && trait and ViewTraits.COMPOSE != 0) {
+            Toolkits.warnNoReader()
+            val unread = Wireframe(ids.of(view), Wireframe.TYPE_PLACEHOLDER, points(x), points(y), points(width.toFloat()), points(height.toFloat()))
+            unread.box = view
+            unread.put("label", "compose")
+            viewContent = true
+            return unread
+        }
         // A React Native view that React Native handed out again for another element is a new
         // view, with new wireframe IDs (feature spec 010, rule 22).
         if (trait and ViewTraits.REACT != 0 && react.retagged(view)) ids.forget(view)
@@ -843,7 +856,8 @@ internal class TreeWalker(
  * Leaving out the views that show nothing, for both toolkits (feature spec 007, rule 6;
  * specs/platforms/android.md, "Views that show nothing").
  */
-internal object Shows {
+@RRMobileInternalApi
+object Shows {
     /** The style properties that paint something. Clipping, opacity and a transform show nothing when there is nothing to show. */
     val PAINT = arrayOf("backgroundColor", "backgroundGradient", "borderWidth", "elevation")
 

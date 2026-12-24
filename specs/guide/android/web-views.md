@@ -40,7 +40,7 @@ val webOptions = WebViewOptions(
 
 ### In Compose
 
-`RecordedWebView` shows a WebView and records it:
+`RecordedWebView` shows a WebView and records it. It comes with the artifact `record-compose`, and is imported from `io.rrmobile.android.compose`:
 
 ```kotlin
 RecordedWebView(

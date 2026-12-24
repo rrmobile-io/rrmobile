@@ -384,7 +384,8 @@ In the [meta event](/format/events#meta):
 1. The recorder is the package `rrmobile_record` and the uploader `rrmobile_upload`, both in `sdks/flutter`.
 2. Both are published on pub.dev. A release is tagged `flutter-v<version>`, and the two packages share one version.
 3. On Android the recorder's native side depends on `io.rrmobile.android:record` and the uploader's on `io.rrmobile.android:upload`, and on iOS on the Swift package products `RRMobileRecord` and `RRMobileUpload`. An app adds none of them itself.
-4. The packages are licensed as the rest of rrmobile.
+4. A screen of the app's own Android code that is drawn with Jetpack Compose is read by the Android SDK's artifact for Compose, `io.rrmobile.android:record-compose` ([Android](/platforms/android#the-recorder-and-the-toolkits)). The packages do not bring it, so an app with no Compose gets none from them. An app with such screens sets the Gradle property `rrmobile.compose=true` in its `android/gradle.properties`, and the recorder package then adds `record-compose`, in the version of the Android SDK it pins. Without the property such a screen is a placeholder labelled `compose`.
+5. The packages are licensed as the rest of rrmobile.
 
 ## To be decided
 

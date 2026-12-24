@@ -32,6 +32,7 @@ include(":app")
 includeBuild("../../../sdks/android") {
     dependencySubstitution {
         substitute(module("io.rrmobile.android:record")).using(project(":record"))
+        substitute(module("io.rrmobile.android:record-compose")).using(project(":record-compose"))
         substitute(module("io.rrmobile.android:upload")).using(project(":upload"))
     }
 }

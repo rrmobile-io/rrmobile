@@ -21,7 +21,7 @@ An app that sends its recordings to a backend uses [`@rrmobile/react-native-uplo
 - `<RRImageUrl url>`, which records the image inside it by that URL, for an image library the SDK does not read or for a URL the app rewrote. React Native's `Image` and expo-image's need none.
 - `<RRWebView>`, from `@rrmobile/react-native-record/webview`: react-native-webview's `WebView`, whose pages are recorded with rrweb inside them. It holds the first page back until the native SDK has the web view.
 - `recordScreenNames(navigationRef)`, for React Navigation and Expo Router, and `useScreenName(name)`.
-- An Expo config plugin, `app.plugin.js`, that raises the iOS deployment target to 17.
+- An Expo config plugin, `app.plugin.js`, that raises the iOS deployment target to 17 and, with `compose: true`, sets `rrmobile.compose=true` in the Android project's Gradle properties. With that property the package adds the Android SDK's reader of Jetpack Compose, for an app with Compose screens.
 
 ## Files
 

@@ -10,7 +10,8 @@ import io.rrmobile.android.ViewKind
  * Used by the tree walk on the main thread. The answer for an identifier never changes during
  * a recording, so it is worked out once.
  */
-internal class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
+@RRMobileInternalApi
+class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
     private val block = matchers(options.blockSelector, "blockSelector", report)
     private val ignore = matchers(options.ignoreSelector, "ignoreSelector", report)
     private val mask = matchers(options.maskTextSelector, "maskTextSelector", report)

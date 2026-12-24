@@ -1,8 +1,8 @@
-package io.rrmobile.android
+package io.rrmobile.android.compose
 
 import androidx.compose.ui.graphics.vector.PathNode
+import io.rrmobile.android.compose.internal.VectorReader
 import io.rrmobile.android.internal.InlineText
-import io.rrmobile.android.internal.VectorReader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

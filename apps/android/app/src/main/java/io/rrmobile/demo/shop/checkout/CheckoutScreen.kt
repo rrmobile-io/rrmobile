@@ -69,6 +69,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.rrmobile.android.compose.rrMask
 import io.rrmobile.demo.R
 import io.rrmobile.demo.shop.LocalShopState
 import io.rrmobile.demo.shop.bag.TotalsTable
@@ -77,7 +78,6 @@ import io.rrmobile.demo.shop.data.Address
 import io.rrmobile.demo.shop.data.DeliveryOption
 import io.rrmobile.demo.shop.data.ShopAccount
 import io.rrmobile.demo.shop.data.formatPrice
-import io.rrmobile.android.rrMask
 import kotlinx.coroutines.delay
 
 private enum class Step(val title: String, val next: String) {

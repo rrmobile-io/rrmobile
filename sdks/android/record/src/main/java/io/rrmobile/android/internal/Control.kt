@@ -4,7 +4,8 @@ package io.rrmobile.android.internal
  * A checkbox, radio button, switch, slider or progress indicator: what kind it is and the state it
  * is in. Compose's semantics give it, and so does the class of an Android view.
  */
-internal class Control(
+@RRMobileInternalApi
+class Control(
     val type: String,
     private val checked: Boolean? = null,
     val value: Float? = null,

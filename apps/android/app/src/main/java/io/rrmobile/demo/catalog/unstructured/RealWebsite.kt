@@ -20,7 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import io.rrmobile.android.RecordedWebView
+import io.rrmobile.android.compose.RecordedWebView
 import io.rrmobile.demo.catalog.components.DemoScreen
 import io.rrmobile.demo.catalog.components.Element
 import io.rrmobile.demo.catalog.components.OpenDemoButton

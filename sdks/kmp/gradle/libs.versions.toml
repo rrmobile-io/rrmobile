@@ -38,6 +38,7 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 rrmobile-android-record = { group = "io.rrmobile.android", name = "record", version.ref = "rrmobileAndroid" }
+rrmobile-android-record-compose = { group = "io.rrmobile.android", name = "record-compose", version.ref = "rrmobileAndroid" }
 rrmobile-android-upload = { group = "io.rrmobile.android", name = "upload", version.ref = "rrmobileAndroid" }
 ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
 ktor-client-websockets = { group = "io.ktor", name = "ktor-client-websockets", version.ref = "ktor" }

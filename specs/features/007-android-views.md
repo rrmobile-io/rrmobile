@@ -21,7 +21,7 @@ No pixels are read at any step, with one exception: a small icon that is a vecto
 
 ## Set it up
 
-Nothing: start the recorder as on any Android app ([Android](/platforms/android)). An app that has no Compose gets none from the recorder.
+Nothing: start the recorder as on any Android app ([Android](/platforms/android)). An app that has no Compose gets none from the recorder. An app that also has Compose screens adds the SDK's artifact for Compose, `record-compose`, beside the recorder: without it a Compose screen is a box labelled `compose` in the replay.
 
 To mark a view for [privacy](/api/privacy), use Kotlin, Java or XML:
 

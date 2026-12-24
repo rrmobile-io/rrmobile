@@ -1,4 +1,4 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.compose.internal
 
 import androidx.compose.runtime.State
 import androidx.compose.ui.geometry.Size
@@ -9,6 +9,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.unit.LayoutDirection
+import io.rrmobile.android.internal.PathData
+import io.rrmobile.android.internal.Reflection
 import java.util.WeakHashMap
 
 /**
