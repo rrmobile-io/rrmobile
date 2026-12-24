@@ -37,6 +37,11 @@ export interface LiveCallbacks {
   onClosed: () => void
   /** The collector gave up: no recording arrived, or an event could not be converted. */
   onFailure: (error: string) => void
+  /**
+   * The collector did not open the stream at all: it answers so when too many demos are open,
+   * from this visitor's network or in all. The browser tells no more than that it was refused.
+   */
+  onRefused: () => void
 }
 
 export function LivePlayer({
@@ -138,6 +143,11 @@ export function LivePlayer({
     source.addEventListener('failure', (message) => {
       source.close()
       latest.current.onFailure((JSON.parse((message as MessageEvent<string>).data) as { error: string }).error)
+    })
+    // A stream that drops is opened again by the browser, and is "connecting" meanwhile. Closed
+    // here means the collector answered with something other than a stream, and no retry follows.
+    source.addEventListener('error', () => {
+      if (source.readyState === EventSource.CLOSED) latest.current.onRefused()
     })
 
     return () => {
