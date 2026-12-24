@@ -32,8 +32,9 @@ It checks:
 - nothing unexpected sits at the repo root, and no npm or yarn lockfile exists;
 - the git hooks are turned on in this clone;
 - every spec page is plain `.md` with `title`, `description` and a valid `status`, and `internal` is `true` where it is set;
-- every link in the specs, `AGENTS.md` and the READMEs points at something that exists;
+- every link in the specs, `AGENTS.md`, the READMEs and each `DEVELOPMENT.md` points at something that exists;
 - no published spec page, one that is not a draft, internal or a template, names a decision by a link or by its number;
+- no package's page on npm or pub.dev, the README of the converter and of each React Native and Flutter package, has a relative link, or names a decision or a feature spec by a link or by its number;
 - decisions are named and numbered without gaps, carry a date, and are all listed in the decisions index;
 - feature pages and feature specs are named and numbered correctly, every feature has a spec with the same name and every spec a feature, and a feature page has no MUST, SHOULD or MAY;
 - every SDK folder has a platform spec, and every platform spec has an SDK folder;

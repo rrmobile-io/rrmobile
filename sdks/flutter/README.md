@@ -8,10 +8,12 @@ Specs: [`specs/platforms/flutter.md`](../../specs/platforms/flutter.md) for the 
 
 | Package                                        | What it is                                                                                          |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| [`rrmobile_record`](rrmobile_record)           | The recorder: `RRMobile.record`, the options, the marker widgets and `RRScreenObserver`             |
+| [`rrmobile_record`](rrmobile_record/README.md) | The recorder: `RRMobile.record`, the options, the marker widgets and `RRScreenObserver`             |
 | [`rrmobile_upload`](rrmobile_upload/README.md) | The uploader: starts the recorder and sends the recording to a backend. Brings the recorder with it |
 
 Each folder has its package's name, and must keep it. pub.dev has no scopes, so the packages cannot be `record` and `upload`. And Flutter builds a plugin whose folder is named otherwise from a copy in the app's build folder, on iOS, where the plugin's `Package.swift` no longer finds the iOS SDK of this repo.
+
+Each package's `README.md` is its page on pub.dev: it is written for people who use the package, so its links are full addresses, to published pages only, and it names no decision and no feature spec. The repo check holds it to that. What is about this repo is on this page.
 
 Both are Dart, and depend on Flutter and on nothing else in Dart. On Android each is also a Flutter plugin with a small Kotlin side, which depends on the Android SDK of this repo, `io.rrmobile.android:record` and `:upload`. For an app whose Android code has screens drawn with Jetpack Compose, the recorder also adds `io.rrmobile.android:record-compose`, the Android SDK's reader of Compose, when the app sets `rrmobile.compose=true` in `android/gradle.properties`. Flutter 3.44 and later; they are built and tested here with the Flutter version in `.fvmrc`, through [FVM](https://fvm.app).
 
@@ -95,6 +97,35 @@ The Swift side of each package is in its `ios/` folder, and does the same with t
 | `internal/differ.dart`, `internal/pipeline.dart`                                      | What changed between two readings, and the events made of it, with sampling and checkouts                     |
 | `internal/ids.dart`, `internal/wireframe.dart`                                        | IDs that last as long as their render object, and the wireframe as it is kept                                 |
 | `internal/guest.dart`, `../guest.dart`                                                | The guest of a native recording: joining, the hand-over of what changed, and the calls that become the host's |
+
+## How the uploader is laid out
+
+| File in `rrmobile_upload`           | What it holds                                                                             |
+| ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| `lib/rrmobile_upload.dart`          | The public library: the uploader, its options and the recorder types a caller names       |
+| `lib/src/rrmobile_upload.dart`      | `RRMobileUpload`, the static API                                                          |
+| `lib/src/upload_options.dart`       | `UploadOptions` and the type of its `emit`                                                |
+| `lib/src/allowed_redirects.dart`    | `AllowedRedirects`                                                                        |
+| `lib/src/uploader.dart`             | The recording ID, the numbering, the kept calls, the metadata and the session timeout     |
+| `lib/src/transport.dart`            | The queue, the WebSocket and its new attempts, POST and its batches, the queue limit      |
+| `lib/src/addresses.dart`            | The WebSocket and POST addresses made from `serverUrl`                                    |
+| `lib/src/redirects.dart`            | Which redirects are followed and where the key goes                                       |
+| `lib/src/network.dart`              | What the transport needs of the network, and the choice of the platform's network         |
+| `lib/src/transport_io.dart`         | The network with `dart:io`: requests and the opening of a WebSocket, with their redirects |
+| `lib/src/transport_web.dart`        | The network in a browser, with `fetch` and `WebSocket`                                    |
+| `lib/src/sha1.dart`                 | SHA-1, to check the answer to the opening of a WebSocket                                  |
+| `lib/src/environment.dart`          | What the metadata reads from Flutter: language, view size, visitor; and the UUIDs         |
+| `lib/src/device_io.dart`            | The time zone, and no domain or stored visitor, off the web                               |
+| `lib/src/device_web.dart`           | The page's host, the time zone and the visitor in `localStorage`, on the web              |
+| `lib/src/recorder_port.dart`        | The recorder as the uploader uses it, so that tests can put a made-up one behind it       |
+| `lib/src/rrmobile_record_port.dart` | The real recorder behind that port: `RRMobile`                                            |
+| `lib/src/recorder_types.dart`       | The recorder types the uploader uses                                                      |
+| `test/support/fakes.dart`           | A made-up recorder, network and environment for the tests                                 |
+| `test/uploader_test.dart`           | The uploader's rules on a made-up clock                                                   |
+| `test/addresses_test.dart`          | The addresses                                                                             |
+| `test/redirects_test.dart`          | The redirect rules and SHA-1                                                              |
+| `test/environment_test.dart`        | The metadata read from Flutter                                                            |
+| `test/io_network_test.dart`         | POST, WebSocket and redirects against a backend on this machine, off the web only         |
 
 ## Not done yet
 

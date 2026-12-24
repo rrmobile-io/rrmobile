@@ -33,4 +33,4 @@ On 2026-12-19 the project owner chose the converter's name, how a release reache
 - Each version is published once. npm does not let a version be used again, so a mistake in a release is fixed by the next version.
 - A version the workflow stages carries provenance: npm shows that it was built by that workflow from that commit. `0.1.0`, built by hand, has none.
 - npm drops a trusted publisher that has not published within 2 days of being added. The project owner adds it right before the first release the workflow stages.
-- `sdks/converter/README.md` says how a release and the first version are made. It is also the package's page on npm, so its links are full addresses.
+- `sdks/convert/DEVELOPMENT.md` says how a release and the first version are made. `sdks/convert/README.md` is the package's page on npm, so its links are full addresses, and it names nothing internal.
