@@ -24,13 +24,13 @@ Each platform has an SDK of its own, written in the platform's language. Every S
 | ------------ | ------------------------------------------------------ | ---------- | ---------------------------------------------------------------------- |
 | Android      | Jetpack Compose and Android Views                      | Kotlin     | On Maven Central                                                       |
 | iOS          | SwiftUI and UIKit                                      | Swift      | Released as a Swift package. Tested in simulators, not on a device yet |
-| Flutter      | Flutter's own widget tree                              | Dart       | Built, not on pub.dev yet                                              |
-| React Native | The Android Views and UIKit views React Native renders | TypeScript | Built, not on npm yet                                                  |
+| Flutter      | Flutter's own widget tree                              | Dart       | On pub.dev                                                             |
+| React Native | The Android Views and UIKit views React Native renders | TypeScript | On npm                                                                 |
 
 The Android SDK also records [Views and XML](/guide/android/views), and the iOS SDK an app's own [UIKit](/guide/ios/uikit) screens.
 
-- **Flutter:** an SDK in Dart that reads Flutter's own widget tree.
-- **React Native:** an SDK that wraps the Android and iOS SDKs. React Native draws its screens with Android Views and UIKit views, which those SDKs record, so it follows them.
+- **Flutter:** an SDK in Dart that reads Flutter's own widget tree. Its packages are [`rrmobile_record`](https://pub.dev/packages/rrmobile_record) and [`rrmobile_upload`](https://pub.dev/packages/rrmobile_upload), whose pages say how to use them.
+- **React Native:** an SDK that wraps the Android and iOS SDKs. React Native draws its screens with Android Views and UIKit views, which those SDKs record, so it follows them. Its packages are [`@rrmobile/react-native-record`](https://www.npmjs.com/package/@rrmobile/react-native-record) and [`@rrmobile/react-native-upload`](https://www.npmjs.com/package/@rrmobile/react-native-upload), whose pages say how to use them.
 
 ## Steps
 

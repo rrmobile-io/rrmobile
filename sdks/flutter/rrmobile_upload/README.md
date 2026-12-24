@@ -8,6 +8,14 @@ On macOS, Windows, Linux and the web it is Dart only. Off the web it uses `dart:
 
 What it sends, and when, is on the [Uploader](https://www.rrmobile.io/docs/api/uploader) page of the rrmobile docs.
 
+## Set up the app
+
+```sh
+flutter pub add rrmobile_record rrmobile_upload
+```
+
+An Android app compiles against Android 37.1, and an iOS app targets iOS 17: the page of [`rrmobile_record`](https://pub.dev/packages/rrmobile_record) says how.
+
 ## Use
 
 ```dart
