@@ -150,7 +150,7 @@ The tests run in a simulator, because the recorder's read real UIKit views and S
 
 A release is a plain version tag on `main`, such as `0.1.0` ([decision 0026](../../specs/architecture/decisions/0026-ios-names-and-releases.md)). Swift Package Manager reads the tag as soon as it is pushed, and nothing can take it back, so a release goes in this order:
 
-1. Change the version with `pnpm release:version ios <version>`, from the repo root. It is `RRMobile.version` in `Sources/RRMobileRecord/RRMobile.swift`, and the uploader reads it from there.
+1. Change the version with `pnpm release:version ios <version>`, from the repo root. It also closes the [changelog](CHANGELOG.md). It is `RRMobile.version` in `Sources/RRMobileRecord/RRMobile.swift`, and the uploader reads it from there.
 2. Merge the change to `main` and wait for the `ios-tests` workflow to pass. It runs the unit tests and builds the XCFrameworks.
 3. The project owner pushes the tag. A tag is never moved or deleted: a mistake is fixed by the next version.
 

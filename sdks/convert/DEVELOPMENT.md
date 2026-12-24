@@ -23,7 +23,7 @@ Inside the repo the package is used from source: its `exports` point at `src/`. 
 
 A release is a tag such as `convert-v0.1.1` on `main` ([decision 0009](../../specs/architecture/decisions/0009-repo-tooling-and-releases.md)). npm takes each version once and never takes it back, so a mistake is fixed by the next version.
 
-1. Change the version with `pnpm release:version convert <version>`, from the repo root, and merge the change to `main`.
+1. Change the version with `pnpm release:version convert <version>`, from the repo root. It also closes the [changelog](CHANGELOG.md). Merge the change to `main`.
 2. The project owner pushes the tag. A tag is never moved or deleted.
 3. The `convert-release` workflow checks that the tag names the version in `package.json` and points at a commit on `main`, runs the type check and the tests, packs the package and stages it on npm. Staged, it cannot be installed yet.
 4. The project owner looks at the staged version and approves it on npmjs.com, under the package's Staged Packages, or with `npm stage list @rrmobile/convert` and `npm stage approve <stage-id>`. npm asks for their 2FA. Only then is the version published.

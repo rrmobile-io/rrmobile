@@ -15,4 +15,4 @@ An app adds both this package and [`@rrmobile/react-native-record`](https://www.
 
 ## Source
 
-The package is developed in the [rrmobile repository](https://github.com/rrmobile-io/rrmobile/tree/main/sdks/react-native), under the MIT license. Report a problem in its [issues](https://github.com/rrmobile-io/rrmobile/issues).
+The package is developed in the [rrmobile repository](https://github.com/rrmobile-io/rrmobile/tree/main/sdks/react-native), under the MIT license. What changed in each version is in its [changelog](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/react-native/CHANGELOG.md). Report a problem in its [issues](https://github.com/rrmobile-io/rrmobile/issues).

@@ -1,0 +1,20 @@
+# Changelog
+
+What changes for an app that uses the iOS SDK: `RRMobileRecord` and `RRMobileUpload`, which share one version.
+
+## 0.2.0
+
+### Breaking
+
+- The products and their modules have new names: `RRMobileRecorder` is `RRMobileRecord`, and `RRMobileUploader` is `RRMobileUpload`. Change the products in the app's target and the imports.
+- The uploader's types follow: `RRMobileUploader` is `RRMobileUpload`, `UploaderOptions` is `UploadOptions`, and `RRMobileUploaderError` is `RRMobileUploadError`.
+
+### Added
+
+- An app's own UIKit screens are recorded, from code, storyboards or XIBs, alone or on one screen with SwiftUI. Before you update, check which of them show something to mask or block: their content is now recorded.
+- Markers for UIKit views: `rrMask()`, `rrUnmask()`, `rrBlock()`, `rrIgnore()`, `rrIdentifier(_:)`, and `rrImageUrl(_:)` on an image view. In Interface Builder, the Rr Class field takes words such as `rr-mask`.
+- More of how text looks is recorded: the style and color of underlines and strikethroughs, letter spacing, raised and lowered letters, outlines, line and paragraph spacing, pictures inside a text, and SwiftUI's gradient and redacted text.
+
+## 0.1.0
+
+First version. Records SwiftUI screens and the pages of web views, and sends the recordings to a backend.

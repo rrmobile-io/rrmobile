@@ -163,3 +163,15 @@ jobs:
             echo
             echo "Approve each on npmjs.com, under the package's Staged Packages, or with \`npm stage list <package>\` and \`npm stage approve <stage-id>\`. Approve the recorder first."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  github-release:
+    name: GitHub release
+    needs: [build, stage]
+    # Also when the version was published by hand before, and nothing was left to stage.
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.stage.result != 'failure' }}
+    uses: ./.github/workflows/github-release.yml
+    permissions:
+      contents: write
+    with:
+      title: React Native
+      draft: true

@@ -1,6 +1,6 @@
 # Builds the iOS SDK's XCFrameworks when a plain version tag such as 0.1.0 is pushed, and creates that
-# tag's GitHub release with them (decision 0026). The tag must name the version the SDK declares, in
-# RRMobile.version and in the uploader's copy, and point at a commit on main.
+# tag's GitHub release with them (decision 0026) and with what the changelog says about the version. The
+# tag must name the version the SDK declares, in RRMobile.version, and point at a commit on main.
 #
 # Swift Package Manager reads the tag itself, as soon as it is pushed: this workflow cannot stop or take
 # back a release. The tests pass on main (ios-tests) before a tag is pushed, and a tag is never moved.
@@ -60,7 +60,9 @@ jobs:
           dir="$RUNNER_TEMP/xcframeworks"
           notes="$RUNNER_TEMP/notes.md"
           {
-            echo "The iOS SDK, version $GITHUB_REF_NAME."
+            node .agents/skills/release-version/scripts/version.mjs --notes "$GITHUB_REF_NAME"
+            echo
+            echo "## Install"
             echo
             echo "Add the package \`https://github.com/rrmobile-io/rrmobile\` with Swift Package Manager, or use the two XCFrameworks below. \`RRMobileUpload\` needs \`RRMobileRecord\`."
             echo

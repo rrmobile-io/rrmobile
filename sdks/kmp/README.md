@@ -162,7 +162,7 @@ On Android the SDK names the Android SDK by its published address, `io.rrmobile.
 A release is a tag `kmp-v<version>` on `main`, for the five artifacts at once. Maven Central never replaces a published version, so a mistake is fixed by the next version.
 
 1. Release what the artifacts depend on, if it is not out: the Android SDK at `rrmobileAndroid` and the converter at `rrmobileConverter`, both in `gradle/libs.versions.toml`. Release the iOS SDK the release was checked with too: an app adds its Swift package itself.
-2. Change the version with `pnpm release:version kmp <version>`, from the repo root. It is `VERSION_NAME` in `gradle.properties`, which Gradle also writes into the code. The command also pins the Android SDK's version in this repo. Merge the change to `main`.
+2. Change the version with `pnpm release:version kmp <version>`, from the repo root. It also closes the [changelog](CHANGELOG.md). It is `VERSION_NAME` in `gradle.properties`, which Gradle also writes into the code. The command also pins the Android SDK's version in this repo. Merge the change to `main`.
 3. The project owner pushes the tag. A tag is never moved or deleted.
 4. The [`kmp-release`](../../.github/workflows/kmp-release.yml) workflow checks that the tag names the version and points at a commit on `main`, and that the Android SDK is on Maven Central and the converter on npm. It runs the tests of [`kmp-sdk`](../../.github/workflows/kmp-sdk.yml), then builds the artifacts for the four targets on a Mac, signs them and uploads them to the Central Portal.
 5. The project owner publishes the upload by hand in the Central Portal, under Deployments.

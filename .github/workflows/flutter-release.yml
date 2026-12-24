@@ -153,3 +153,15 @@ jobs:
         run: |
           rm pubspec_overrides.yaml
           flutter pub publish --force
+
+  github-release:
+    name: GitHub release
+    needs: [check, test, publish]
+    # Also when the version was published by hand before, and nothing was left to publish.
+    if: ${{ !cancelled() && needs.test.result == 'success' && needs.publish.result != 'failure' }}
+    uses: ./.github/workflows/github-release.yml
+    permissions:
+      contents: write
+    with:
+      title: Flutter
+      draft: false
