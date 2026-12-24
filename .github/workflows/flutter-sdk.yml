@@ -18,6 +18,8 @@ on:
       - '!sdks/flutter/**/*.md'
       - 'sdks/convert/src/**'
       - '.github/workflows/flutter-sdk.yml'
+  # A release runs the same checks on the tagged commit (flutter-release.yml).
+  workflow_call:
 
 permissions:
   contents: read

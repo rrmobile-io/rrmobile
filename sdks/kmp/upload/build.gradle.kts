@@ -7,6 +7,16 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.maven.publish)
+}
+
+mavenPublishing {
+    // Published as io.rrmobile.kmp:upload.
+    coordinates(artifactId = "upload")
+    pom {
+        name.set("rrmobile Kotlin Multiplatform uploader")
+        description.set("Sends the recordings of the rrmobile recorder to a backend, by WebSocket and by POST.")
+    }
 }
 
 kotlin {

@@ -4,6 +4,16 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.maven.publish)
+}
+
+mavenPublishing {
+    // Published as io.rrmobile.kmp:record.
+    coordinates(artifactId = "record")
+    pom {
+        name.set("rrmobile Kotlin Multiplatform recorder")
+        description.set("Records the UI of a Kotlin Multiplatform app as structure, never as pixels, on Android, iOS, the desktop and the web. Holds the calls and the types, and no Compose.")
+    }
 }
 
 kotlin {
