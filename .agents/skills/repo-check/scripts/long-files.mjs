@@ -2,6 +2,10 @@
 // The length of the SDKs' source files: 400 lines at most. The files that were longer when the limit
 // came are in long-files.json with the length they had, and may not grow. check.mjs runs this.
 //
+// The TypeScript and JavaScript of the converter and of the React Native SDK are not checked here:
+// ESLint has a rule for it, in the eslint.config.js of each. The tools for Kotlin, Swift and Dart
+// have none.
+//
 //   node .agents/skills/repo-check/scripts/long-files.mjs --lower
 //
 // lowers the lengths in the list to what the files have now, and takes out a file that is within the
@@ -20,8 +24,11 @@ const CODE = /\.(kt|java|swift|dart|tsx?|[cm]?jsx?|mm?|h|c|cpp)$/
 // A folder of tests: test, tests, Tests, androidTest, jvmTest and so on.
 const TESTS = /(^|\/)[A-Za-z0-9]*[tT]ests?\//
 
-/** Whether the limit holds for a file: the source of an SDK or of the converter, not its tests. */
-export const isSource = (file) => file.startsWith('sdks/') && CODE.test(file) && !TESTS.test(file)
+// What ESLint checks.
+const LINTED = /^sdks\/(convert|react-native)\/.*\.(tsx?|[cm]?jsx?)$/
+
+/** Whether the limit holds for a file here: the source of an SDK, not its tests or what ESLint checks. */
+export const isSource = (file) => file.startsWith('sdks/') && CODE.test(file) && !TESTS.test(file) && !LINTED.test(file)
 
 /** The lines of a text, as `wc -l` counts them, with a last line that does not end. */
 export const lineCount = (text) => text.split('\n').length - (text === '' || text.endsWith('\n') ? 1 : 0)

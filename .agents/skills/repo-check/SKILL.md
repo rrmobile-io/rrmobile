@@ -42,7 +42,7 @@ It checks:
 - every app follows the naming rule or is a known service, has a README and is listed in `apps/README.md`;
 - `AGENTS.md` mentions every top-level folder, and the internal page `specs/reading-the-specs.md` links to every section;
 - open questions are numbered without gaps;
-- no source file of an SDK or of the converter is over 400 lines, tests aside, and none of those in `long-files.json`, which were longer when the limit came, has grown. A file that got shorter is a warning until `node .agents/skills/repo-check/scripts/long-files.mjs --lower` lowers its number;
+- no source file of an SDK is over 400 lines, tests and what ESLint checks aside (the TypeScript and JavaScript of the converter and of the React Native SDK), and none of those in `long-files.json`, which were longer when the limit came, has grown. A file that got shorter is a warning until `node .agents/skills/repo-check/scripts/long-files.mjs --lower` lowers its number;
 - no file git would commit holds a private key or a token in a known format (GitHub, AWS, Google, Stripe, Slack, npm, Anthropic, OpenAI). A made-up value that only looks like one may carry `repo-check: not a secret` on its line.
 
 ## Step 2: Review what the script cannot check
