@@ -18,11 +18,11 @@ final class Guests: @unchecked Sendable {
   private static let wait: CFTimeInterval = 0.3
   private static let noGuest: CFTimeInterval = 5
   /// How long a web view to record may take to appear inside its native view before that is reported.
-  private static let webWait: CFTimeInterval = 2
+  static let webWait: CFTimeInterval = 2
   private static let log = Logger(subsystem: "io.rrmobile", category: "recorder")
 
   private let lock = NSLock()
-  private var joined: [Guest] = []
+  private(set) var joined: [Guest] = []
   private var count = 0
   private var recording: Recorder.Session?
   // Main thread only.
@@ -34,7 +34,11 @@ final class Guests: @unchecked Sendable {
   /// For the next recording, when a guest's code starts it. Main thread.
   var next: Description?
 
-  private func locked<T>(_ work: () -> T) -> T {
+  /// The wireframe of the guest's that stands for each recorded web view. Held weakly.
+  let webIds = NSMapTable<WKWebView, NSNumber>(
+    keyOptions: .weakMemory, valueOptions: .strongMemory)
+
+  func locked<T>(_ work: () -> T) -> T {
     lock.lock()
     defer { lock.unlock() }
     return work()
@@ -125,143 +129,6 @@ final class Guests: @unchecked Sendable {
   /// The recording a guest that has not left hands things to. What it hands over while none runs is dropped.
   private func active(for guest: Guest) -> Recorder.Session? {
     locked { guest.left ? nil : recording }
-  }
-
-  // MARK: Web views inside what a guest shows (feature spec 012, rule 42). Main thread.
-
-  /// A web view inside what a guest shows, whose pages are recorded.
-  final class Web {
-    let native: GuestNativeView
-    let since: CFTimeInterval
-    weak var view: WKWebView?
-    var handle: WebViewHandle?
-    var reported = false
-
-    init(native: GuestNativeView, since: CFTimeInterval) {
-      self.native = native
-      self.since = since
-    }
-  }
-
-  /// A web view the guest had recorded before it named it (feature spec 012, rule 52): no wireframe
-  /// of the guest's stands for it yet.
-  final class Prepared {
-    weak var view: WKWebView?
-    let options: WebViewOptions
-    let handle: WebViewHandle
-    /// When a reading first saw it unnamed while the guest's subtree was here, or 0.
-    var since: CFTimeInterval = 0
-
-    init(view: WKWebView, options: WebViewOptions, handle: WebViewHandle) {
-      self.view = view
-      self.options = options
-      self.handle = handle
-    }
-  }
-
-  /// Main thread.
-  func prepareWebView(in view: UIView, options: WebViewOptions, of guest: Guest) -> Bool {
-    guard !locked({ guest.left }), let web = Guests.firstWebView(in: view) else { return false }
-    // Named already: its pages are recorded.
-    if webIds.object(forKey: web) != nil { return true }
-    let key = ObjectIdentifier(web)
-    if let prepared = guest.prepared[key], prepared.view === web, prepared.options == options {
-      return true
-    }
-    guest.prepared[key] = Prepared(
-      view: web, options: options, handle: WebViewRegistry.shared.record(web, options: options))
-    return true
-  }
-
-  /// Main thread.
-  func forgetWebView(in view: UIView, of guest: Guest) {
-    guard let web = Guests.firstWebView(in: view) else { return }
-    guest.prepared.removeValue(forKey: ObjectIdentifier(web))?.handle.stop()
-  }
-
-  /// Main thread. True for a web view a guest prepared and has not named: what its page sends waits,
-  /// since the wireframe it belongs to is not known (rule 53).
-  func holds(_ webView: WKWebView) -> Bool {
-    let key = ObjectIdentifier(webView)
-    return locked({ joined }).contains { $0.prepared[key]?.view === webView }
-  }
-
-  /// The wireframe of the guest's that stands for each recorded web view. Held weakly.
-  private let webIds = NSMapTable<WKWebView, NSNumber>(
-    keyOptions: .weakMemory, valueOptions: .strongMemory)
-
-  /// The ID a web view's page events carry, when the web view is inside what a guest shows.
-  func webId(_ webView: WKWebView) -> Int? {
-    webIds.count == 0 ? nil : webIds.object(forKey: webView)?.intValue
-  }
-
-  /// In each reading that finds the guest's view. Starts recording the pages of the web views that
-  /// could not be found before, and notes each one in `found`, blocked while the guest's own view is
-  /// hidden: their pages are then not recorded, as those of a web view in a blocked view are not.
-  func readWebs(_ guest: Guest, hidden: Bool, into found: inout [ObjectIdentifier: Bool]) {
-    guard !guest.webs.isEmpty || !guest.prepared.isEmpty else { return }
-    let now = CACurrentMediaTime()
-    if !guest.prepared.isEmpty {
-      let hasTree = locked { guest.hasTree }
-      for (key, prepared) in guest.prepared {
-        guard prepared.view != nil else {
-          guest.prepared[key] = nil
-          continue
-        }
-        // A prepared web view the guest does not name within two seconds of its subtree is one
-        // it does not record, such as one inside a block marker: its pages are not recorded.
-        if hidden {
-          found[key] = true
-        } else if !hasTree {
-          prepared.since = 0
-        } else {
-          if prepared.since == 0 { prepared.since = now }
-          if now - prepared.since >= Guests.webWait { found[key] = true }
-        }
-      }
-    }
-    for web in guest.webs.values {
-      if web.handle == nil { find(web, of: guest) }
-      if let view = web.view {
-        found[ObjectIdentifier(view)] = hidden
-      } else if !web.reported, now - web.since >= Guests.webWait {
-        web.reported = true
-        WebViewRegistry.shared.report(
-          .webView(
-            "RRWebView: no web view was found inside the native view, so its pages are not recorded"
-          ))
-      }
-    }
-  }
-
-  /// The first web view inside the native view, and the recording of its pages.
-  private func find(_ web: Web, of guest: Guest) {
-    guard let options = web.native.web, let view = Guests.firstWebView(in: web.native.view) else {
-      return
-    }
-    web.view = view
-    webIds.setObject(NSNumber(value: web.native.id), forKey: view)
-    // One the guest prepared with the same options is recorded already, and stays so (rule 52).
-    if let prepared = guest.prepared.removeValue(forKey: ObjectIdentifier(view)),
-      prepared.view === view, prepared.options == options
-    {
-      web.handle = prepared.handle
-    } else {
-      web.handle = WebViewRegistry.shared.record(view, options: options)
-    }
-  }
-
-  private func stop(_ web: Web) {
-    web.handle?.stop()
-    if let view = web.view { webIds.removeObject(forKey: view) }
-  }
-
-  private static func firstWebView(in view: UIView) -> WKWebView? {
-    if let webView = view as? WKWebView { return webView }
-    for sub in view.subviews {
-      if let found = firstWebView(in: sub) { return found }
-    }
-    return nil
   }
 
   // MARK: The host's reading. Main thread.
