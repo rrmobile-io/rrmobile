@@ -14,7 +14,7 @@ rrmobile records what people see and do in a mobile app, and replays it in [rrwe
 2. **The events go where you send them.** The recorder hands every event to a function in your app. The uploader, a separate module, sends them to a backend for you.
 3. **The converter turns them into rrweb events.** Every SDK emits the same wireframe format. The converter turns it into rrweb events, and rrweb's own player replays the session in a browser.
 
-What people type is masked before an event leaves the recorder, and so is text that looks private, such as an email address or a card number. See Privacy on [Android](/guide/android/record#privacy) and [iOS](/guide/ios/record#privacy).
+What people type is masked before an event leaves the recorder, and so is text that looks private, such as an email address or a card number. See Privacy on [Android](/guide/android/record#privacy), [iOS](/guide/ios/record#privacy), [React Native](/guide/react-native/record#privacy), [Flutter](/guide/flutter/record#privacy) and [Kotlin Multiplatform](/guide/kmp/record#privacy).
 
 ## Platforms
 
@@ -24,15 +24,15 @@ Each platform has an SDK of its own, written in the platform's language. Every S
 | -------------------- | --------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------- |
 | Android              | Jetpack Compose and Android Views                               | Kotlin     | On Maven Central                                                       |
 | iOS                  | SwiftUI and UIKit                                               | Swift      | Released as a Swift package. Tested in simulators, not on a device yet |
-| Flutter              | Flutter's own widget tree                                       | Dart       | On pub.dev                                                             |
 | React Native         | The Android Views and UIKit views React Native renders          | TypeScript | On npm                                                                 |
+| Flutter              | Flutter's own widget tree                                       | Dart       | On pub.dev                                                             |
 | Kotlin Multiplatform | Compose Multiplatform, on Android, iOS, the desktop and the web | Kotlin     | On Maven Central. Not tried on a real device yet                       |
 
 The Android SDK also records [Views and XML](/guide/android/views), and the iOS SDK an app's own [UIKit](/guide/ios/uikit) screens.
 
-- **Flutter:** an SDK in Dart that reads Flutter's own widget tree. Its packages are [`rrmobile_record`](https://pub.dev/packages/rrmobile_record) and [`rrmobile_upload`](https://pub.dev/packages/rrmobile_upload), whose pages say how to use them.
-- **React Native:** an SDK that wraps the Android and iOS SDKs. React Native draws its screens with Android Views and UIKit views, which those SDKs record, so it follows them. Its packages are [`@rrmobile/react-native-record`](https://www.npmjs.com/package/@rrmobile/react-native-record) and [`@rrmobile/react-native-upload`](https://www.npmjs.com/package/@rrmobile/react-native-upload), whose pages say how to use them.
-- **Kotlin Multiplatform:** an SDK that reads Compose Multiplatform screens on iOS, the desktop and the web, and records through the Android SDK, the iOS SDK and, on the web, rrweb. Its artifacts are `io.rrmobile.kmp:record`, `record-compose` and `upload`, and [its README](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/kmp/README.md#add-it-to-an-app) says how to add them.
+- **React Native:** an SDK that wraps the Android and iOS SDKs. React Native draws its screens with Android Views and UIKit views, which those SDKs record, so it follows them. Its packages are [`@rrmobile/react-native-record`](https://www.npmjs.com/package/@rrmobile/react-native-record) and [`@rrmobile/react-native-upload`](https://www.npmjs.com/package/@rrmobile/react-native-upload). [Install on React Native](/guide/react-native/install) says how to add them, to a bare app and to an Expo app.
+- **Flutter:** an SDK in Dart that reads Flutter's own widget tree. Its packages are [`rrmobile_record`](https://pub.dev/packages/rrmobile_record) and [`rrmobile_upload`](https://pub.dev/packages/rrmobile_upload). [Install on Flutter](/guide/flutter/install) says how to add them. The SDK also records the [native parts](/guide/flutter/native) of a Flutter app, and Flutter apps [on the web](/guide/flutter/web).
+- **Kotlin Multiplatform:** an SDK that reads Compose Multiplatform screens on iOS, the desktop and the web, and records through the Android SDK, the iOS SDK and, on the web, rrweb. Its artifacts are `io.rrmobile.kmp:record`, `record-compose` and `upload`, and [Install on Kotlin Multiplatform](/guide/kmp/install) says how to add them. What differs by target is under [Android and iOS](/guide/kmp/native) and [the web](/guide/kmp/web).
 
 ## Versions
 
@@ -53,8 +53,8 @@ Each SDK has a version number of its own, so the numbers differ. These are the n
 
 ## Steps
 
-1. Add the SDK to the app: [Install on Android](/guide/android/install) or [Install on iOS](/guide/ios/install).
-2. Start recording: [Record on Android](/guide/android/record) or [Record on iOS](/guide/ios/record). For screens built with Views or UIKit, see [Views and XML on Android](/guide/android/views) or [UIKit on iOS](/guide/ios/uikit).
+1. Add the SDK to the app: install it on [Android](/guide/android/install), [iOS](/guide/ios/install), [React Native](/guide/react-native/install), [Flutter](/guide/flutter/install) or [Kotlin Multiplatform](/guide/kmp/install).
+2. Start recording: record on [Android](/guide/android/record), [iOS](/guide/ios/record), [React Native](/guide/react-native/record), [Flutter](/guide/flutter/record) or [Kotlin Multiplatform](/guide/kmp/record). For screens built with Views or UIKit, see [Views and XML on Android](/guide/android/views) or [UIKit on iOS](/guide/ios/uikit).
 3. Watch the recordings: [Replay](/guide/replay).
 
 ## What a replay shows

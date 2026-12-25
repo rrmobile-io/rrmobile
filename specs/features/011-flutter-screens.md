@@ -1,13 +1,13 @@
 ---
 title: Flutter screens
 description: A Flutter screen is replayed with its boxes, texts, inputs, controls, pictures, icons and drawings, whether it is built with Material, Cupertino or widgets of the app's own.
-status: draft
+status: accepted
 platforms: [flutter]
 ---
 
 # Flutter screens
 
-Flutter draws every screen itself, so to Android and iOS a Flutter app is one flat surface. The Flutter SDK reads the screen in Dart and records it as structure: a replay shows the screen as the device drew it, and not one pixel of it was captured. Its rules are in its spec, `specs/feature-specs/011-flutter-screens.md`.
+Flutter draws every screen itself, so to Android and iOS a Flutter app is one flat surface. The Flutter SDK reads the screen in Dart and records it as structure: a replay shows the screen as the device drew it, and not one pixel of it was captured.
 
 ## How it works
 
@@ -40,7 +40,7 @@ To name screens, give the observer to the app's navigator, or call `RRMobile.set
 MaterialApp(navigatorObservers: [RRScreenObserver()], ...)
 ```
 
-To send recordings to a server, use the uploader package in place of `record`: [Flutter](/platforms/flutter#uploader).
+To send recordings to a server, use the uploader package in place of `record`: [Record on Flutter](/guide/flutter/record#start-recording).
 
 ## What a replay shows
 

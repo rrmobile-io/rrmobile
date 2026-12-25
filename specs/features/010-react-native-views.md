@@ -1,13 +1,13 @@
 ---
 title: React Native views
 description: A React Native screen is replayed with its text, its identifiers, its clipping and its images, though React Native draws some of its views itself.
-status: draft
+status: accepted
 platforms: [android, ios, react-native]
 ---
 
 # React Native views
 
-React Native draws its screens with Android and iOS views, so the native SDKs record them. A few of its views are its own: its text draws itself, without the text views of the platform, and it keeps a view's `testID` and `nativeID` where the platform does not. The native SDKs know those views, so a React Native screen is replayed with its text and matched by its identifiers. Its rules are in its spec, `specs/feature-specs/010-react-native-views.md`.
+React Native draws its screens with Android and iOS views, so the native SDKs record them. A few of its views are its own: its text draws itself, without the text views of the platform, and it keeps a view's `testID` and `nativeID` where the platform does not. The native SDKs know those views, so a React Native screen is replayed with its text and matched by its identifiers.
 
 ## How it works
 
