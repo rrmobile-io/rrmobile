@@ -109,7 +109,7 @@ public enum class InputKind(
     Select("select"),
 }
 
-public enum class ViewKind { Text, Input, Image, Other }
+public enum class ViewKind { Text, Input, Image }
 
 /** What `maskInputFn`, `maskTextFn` and `transformImageUrlFn` are told about a view. It gives no access to the view. */
 public class ViewInfo @RRMobileInternalApi constructor(

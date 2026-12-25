@@ -171,7 +171,6 @@ public final class io/rrmobile/kmp/ViewInfo {
 public final class io/rrmobile/kmp/ViewKind : java/lang/Enum {
 	public static final field Image Lio/rrmobile/kmp/ViewKind;
 	public static final field Input Lio/rrmobile/kmp/ViewKind;
-	public static final field Other Lio/rrmobile/kmp/ViewKind;
 	public static final field Text Lio/rrmobile/kmp/ViewKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/rrmobile/kmp/ViewKind;

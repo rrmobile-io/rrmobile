@@ -4,6 +4,10 @@ What changes for an app that uses the Kotlin Multiplatform SDK: `record`, `recor
 
 ## Unreleased
 
+### Breaking
+
+- `ViewKind.Other` is gone. The SDK never used it: a view's `kind` is `Text`, `Input` or `Image`. If your code names `Other`, for example in a `when`, take it out.
+
 ### Added
 
 - A BOM, `io.rrmobile.kmp:bom`: an app names one version there and leaves it out of the SDK's other artifacts. It also has the version of the Android SDK, for an app that adds one of its artifacts in Android code.
