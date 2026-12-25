@@ -438,6 +438,14 @@ Every Compose text field is an `input`: `BasicTextField`, `TextField`, `Outlined
 1. The first row that fits, from the top, is the kind.
 2. A text field with the password semantics property or a password keyboard is a [password input](/api/privacy#password-inputs), whatever the table says. Its `inputType` is `password`.
 3. The value read is what was typed, not the dots a password field shows. It is masked before it leaves the recorder ([Privacy](/api/privacy)).
+4. A text inside a text field, such as its label, prefix or supporting text, is recorded as any other text, and only when it is drawn: when Compose has a text layout for it. A text that a view inside the field only says to a screen reader is not recorded, because it can be what was typed. Material 3 says the typed text once more that way, on a box between the prefix and the suffix.
+5. A text inside a text field that repeats what was typed is masked when the field's value is, as in a code entry that draws a box for each digit. Every other text there, such as a label, is recorded by the rules for text.
+   - A text repeats the value when it is the value or a part of it, when it holds the value as words of its own (`Age: 48.`), or when its letters and digits are those of the value (`12/34` for `1234`). For a value with four letters and digits or more it is enough that they are among the text's, one after the other. Capitals make no difference. A label that repeats the value by chance is masked too.
+   - What was typed and what the field shows for it are both compared.
+   - A text that repeated the value stays masked for as long as it is the same text, also after the value has changed: a deleted digit can still be fading out.
+   - Such a text is masked with the built-in mask. `maskTextFn` and `maskInputFn` are not called for it: they are written for a whole value, and one that leaves the last sign would show every digit.
+   - An unmask marker on the text, or around it inside the field, shows it. In a password input only the marker on the field itself does.
+   - A text beside the field is not inside it, and is masked only by the rules for text. Put `rrMask()` on it.
 
 ### Controls
 

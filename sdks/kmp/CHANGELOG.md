@@ -12,6 +12,11 @@ What changes for an app that uses the Kotlin Multiplatform SDK: `record`, `recor
 
 - A BOM, `io.rrmobile.kmp:bom`: an app names one version there and leaves it out of the SDK's other artifacts. It also has the version of the Android SDK, for an app that adds one of its artifacts in Android code.
 
+### Fixed
+
+- What is typed into a Material 3 `TextField` or `OutlinedTextField` with a `prefix` or a `suffix` is masked everywhere in the recording. With Material 3 1.5, which comes with Compose 1.13, it was also recorded a second time, as it was typed, beside the masked value. There is nothing to change in the app.
+- What a text field draws of its value by itself is masked when the value is, as in a code entry with a box for each digit. The boxes were recorded as they were typed, inside a masked field. A label that repeats what was typed is masked too. `Modifier.rrUnmask()` on a text inside the field shows it, except in a password field. Digits drawn beside a hidden field still need `Modifier.rrMask()`.
+
 ## 0.2.0
 
 First version. Records Compose Multiplatform apps on Android, iOS, the desktop and the web, and sends the recordings to a backend.

@@ -47,7 +47,7 @@ Text outside inputs can also be masked by keyword and by pattern. See [Keywords 
 
 ## Mask and unmask
 
-1. A masked text is replaced by the result of `maskTextFn`. A masked input value is replaced by the result of `maskInputFn`. Both are in [Options](/api/options#privacy).
+1. A masked text is replaced by the result of `maskTextFn`. A masked input value is replaced by the result of `maskInputFn`. Both are in [Options](/api/options#privacy). One text goes through neither: a text inside an input that repeats what was typed there, on a platform whose page masks such a text ([Android](/platforms/android#inputs)). It always gets the built-in mask, because the functions are written for a whole value.
 2. The real value MUST NOT leave the recorder. Masking happens before the event reaches a plugin or `emit`.
 3. A masked value MUST be marked as masked in the event, so a replay can show that something was hidden ([wireframe format](/format/)).
 4. Mask and unmask apply to their view and to every view inside it.

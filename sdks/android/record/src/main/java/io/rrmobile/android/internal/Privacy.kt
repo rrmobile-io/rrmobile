@@ -223,7 +223,7 @@ internal class Masker(
         text: String,
         wireframe: Wireframe,
     ): String {
-        val custom = options.maskTextFn
+        val custom = if (wireframe.typed) null else options.maskTextFn
         if (custom != null) {
             try {
                 return custom(text, info(wireframe, ViewKind.Text))

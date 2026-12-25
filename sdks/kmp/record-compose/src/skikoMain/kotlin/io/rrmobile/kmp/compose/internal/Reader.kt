@@ -75,6 +75,9 @@ internal class Reader(
     private val ids = HashMap<Long, Int>()
     private var live = HashSet<Long>()
 
+    /** The texts inside inputs that repeated what was typed when they were last read, by the node's key. */
+    private val repeated = HashMap<Long, String>()
+
     /** The native views of the reading that is being made, and the window it is in now. */
     private var natives = ArrayList<NativeRead>()
     private var windowIndex = 0
@@ -101,13 +104,14 @@ internal class Reader(
 
     /**
      * [ignored] is an ignore marker around the node: it reaches a native view, which the platform's
-     * SDK reads. [insideInput] is true inside an input, and [insideProgress] inside a progress indicator.
+     * SDK reads. [input] is what was typed in the input around the node, and [insideProgress] is true
+     * inside a progress indicator.
      */
     private class Context(
         val masking: Inherited,
         val insideControl: Boolean,
         val ignored: Boolean = false,
-        val insideInput: Boolean = false,
+        val input: TypedText? = null,
         val insideProgress: Boolean = false,
     )
 
@@ -188,6 +192,7 @@ internal class Reader(
         vectors.keys.retainAll(drawnPainters)
         // A progress indicator that left the screen is read again when it comes back.
         held.values.retainAll { it.seen == walks }
+        repeated.keys.retainAll(live)
         return Reading(
             root,
             scale.toDouble(),
@@ -206,6 +211,26 @@ internal class Reader(
         } catch (_: Throwable) {
             null
         }
+
+    /**
+     * True for a text inside an input that repeats what was typed there, where the input's value is
+     * masked. An unmask marker inside the input shows such a text, but never a password's.
+     *
+     * A text found to repeat the value stays so for as long as it is the same: a digit that was
+     * deleted can be on the screen for a moment after the value has let go of it.
+     */
+    private fun repeats(
+        info: LayoutInfo,
+        text: String,
+        input: TypedText,
+        masking: Inherited,
+    ): Boolean {
+        if (!input.masked || (masking == Inherited.Unmask && !input.password)) return false
+        val key = info.semanticsId.toLong() shl 12
+        val repeats = repeated[key] == text || input.isRepeatedBy(text)
+        if (repeats) repeated[key] = text
+        return repeats
+    }
 
     private fun id(
         info: LayoutInfo,
@@ -259,7 +284,10 @@ internal class Reader(
 
         val sensitive = semantics?.contains(SemanticsProperties.IsSensitiveData) == true
         val editable = semantics?.getOrNull(SemanticsProperties.EditableText)
-        val texts = if (editable == null) semantics?.getOrNull(SemanticsProperties.Text) else null
+        // Inside an input a text is one that was drawn, which has a layout. One with none is only said to
+        // a screen reader, and can be what was typed: Material 3 1.5 says it there beside a prefix or a suffix.
+        val said = editable == null && context.input != null && semantics?.contains(SemanticsActions.GetTextLayoutResult) != true
+        val texts = if (editable == null && !said) semantics?.getOrNull(SemanticsProperties.Text) else null
         val control = if (editable == null && texts == null) controlOf(semantics, info) else null
         // A text shows its letters and an input its value: neither is read from what it draws.
         val plain = editable == null && texts == null
@@ -278,7 +306,7 @@ internal class Reader(
         // Compose's text fields draw their letters, cursor and selection in code, in a node that has
         // a child, and the input records its value instead: inside an input only a node with no
         // children is recorded with its drawing ("Images and placeholders", rule 6).
-        val boxes = boxes(info, modifiers, nodes, shapes = plain, code = plain && (leaf || !context.insideInput), progress = progress)
+        val boxes = boxes(info, modifiers, nodes, shapes = plain, code = plain && (leaf || context.input == null), progress = progress)
         var picture = picture
         // The marker wins over an address that a module found in an image library's own modifier
         // (feature spec 013, rules 61 and 62). Nothing inside a blocked node comes this far.
@@ -296,12 +324,46 @@ internal class Reader(
 
         val inner = kept.last()
         val scroll = scrollOf(semantics, boxes)
+        // An input is read before the views inside it: a text among them can repeat what was typed.
+        var typed: TypedText? = null
+        var value = ""
+        var inputType = ""
+        var layout: TextLayoutResult? = null
+        if (editable != null) {
+            val whole = semantics.getOrNull(SemanticsProperties.InputText)?.text ?: editable.text
+            // A field that shows one sign for every letter hides what was typed, also when it
+            // does not say it is a password: it is one for the recording.
+            val shown = editable.text
+            val hidden = shown != whole && shown.length == whole.length && shown.isNotEmpty() && shown.all { it == shown[0] }
+            val keyboard = keyboardOf(modifiers, nodes)
+            // A password keyboard makes a password input, whatever else the field says (specs/platforms/android.md, "Inputs", rule 2).
+            val password =
+                hidden || semantics.contains(SemanticsProperties.Password) ||
+                    keyboard == KeyboardType.Password || keyboard == KeyboardType.NumberPassword
+            layout = layoutOf(semantics)
+            // The first row that fits, from the top of the table of specs/platforms/android.md, "Inputs".
+            val kind =
+                when {
+                    semantics.getOrNull(SemanticsProperties.Role) == Role.DropdownList -> InputKind.Select
+                    keyboard == KeyboardType.Email -> InputKind.Email
+                    keyboard == KeyboardType.Number || keyboard == KeyboardType.Decimal -> InputKind.Number
+                    keyboard == KeyboardType.Phone -> InputKind.Tel
+                    keyboard == KeyboardType.Uri -> InputKind.Url
+                    semantics.getOrNull(SemanticsProperties.ImeAction) == ImeAction.Search -> InputKind.Search
+                    whole.contains('\n') || (layout?.lineCount ?: 1) > 1 -> InputKind.Textarea
+                    else -> InputKind.Text
+                }
+            val (recorded, isMasked) = privacy.input(whole, kind, password, markers, identifier, sensitive, context.masking)
+            value = recorded
+            inputType = if (password) "password" else kind.key
+            typed = TypedText(whole, shown, isMasked, password)
+        }
         val inside =
             Context(
                 privacy.inherit(context.masking, markers, identifier, sensitive),
                 context.insideControl || control != null,
                 context.ignored || privacy.isIgnored(markers, identifier),
-                context.insideInput || editable != null,
+                typed ?: context.input,
                 progress,
             )
         val children = ArrayList<Wireframe>()
@@ -325,47 +387,32 @@ internal class Reader(
         when {
             editable != null -> {
                 type = "input"
-                val typed = semantics.getOrNull(SemanticsProperties.InputText)?.text ?: editable.text
-                // A field that shows one sign for every letter hides what was typed, also when it
-                // does not say it is a password: it is one for the recording.
-                val shown = editable.text
-                val hidden = shown != typed && shown.length == typed.length && shown.isNotEmpty() && shown.all { it == shown[0] }
-                val keyboard = keyboardOf(modifiers, nodes)
-                // A password keyboard makes a password input, whatever else the field says (specs/platforms/android.md, "Inputs", rule 2).
-                val password =
-                    hidden || semantics.contains(SemanticsProperties.Password) ||
-                        keyboard == KeyboardType.Password || keyboard == KeyboardType.NumberPassword
-                val layout = layoutOf(semantics)
-                // The first row that fits, from the top of the table of specs/platforms/android.md, "Inputs".
-                val kind =
-                    when {
-                        semantics.getOrNull(SemanticsProperties.Role) == Role.DropdownList -> InputKind.Select
-                        keyboard == KeyboardType.Email -> InputKind.Email
-                        keyboard == KeyboardType.Number || keyboard == KeyboardType.Decimal -> InputKind.Number
-                        keyboard == KeyboardType.Phone -> InputKind.Tel
-                        keyboard == KeyboardType.Uri -> InputKind.Url
-                        semantics.getOrNull(SemanticsProperties.ImeAction) == ImeAction.Search -> InputKind.Search
-                        typed.contains('\n') || (layout != null && layout.lineCount > 1) -> InputKind.Textarea
-                        else -> InputKind.Text
-                    }
-                val (value, masked) = privacy.input(typed, kind, password, markers, identifier, sensitive, context.masking)
-                props["inputType"] = if (password) "password" else kind.key
+                props["inputType"] = inputType
                 props["value"] = value
-                if (masked) props["masked"] = true
+                if (typed?.masked == true) props["masked"] = true
                 ignored = privacy.isIgnored(markers, identifier)
                 // A change of it is a focus or a blur in the recording (specs/platforms/kmp.md, "How the UI is observed").
                 focused = semantics.getOrNull(SemanticsProperties.Focused) == true
-                if (layout != null) textStyle(layout, info, textStyle)
+                layout?.let { textStyle(it, info, textStyle) }
             }
 
             texts != null -> {
                 type = "text"
-                val layout = semantics?.let { layoutOf(it) }
+                layout = semantics?.let { layoutOf(it) }
                 val whole = layout?.layoutInput?.text?.text ?: texts.joinToString("\n") { it.text }
                 val read = if (layout != null) readText(layout, whole, info, textStyle) else null
                 // What the screen showed: the text the device cut short, with U+FFFC for each inline view.
                 val shown = read?.text ?: whole
-                val (text, masked) = privacy.text(shown, markers, identifier, sensitive, context.masking, whole)
+                val input = context.input
+                val repeats = input != null && repeats(info, whole, input, privacy.inherit(context.masking, markers, identifier, sensitive))
+                // Not with the app's function: it is written for a whole value, and one that leaves the
+                // last sign would leave every box of a code.
+                val (text, masked) =
+                    if (repeats) {
+                        Privacy.defaultTextMask(shown) to true
+                    } else {
+                        privacy.text(shown, markers, identifier, sensitive, context.masking, whole)
+                    }
                 props["text"] = text
                 if (masked) props["masked"] = true
                 // Offsets into the text only mean something while the masked text has the same
