@@ -1,0 +1,50 @@
+# Once a week, opens an issue for each notice or warning GitHub shows on the runs of main that has no
+# issue yet, such as "Gradle 9.6.0 is out of date". They have the label `ci-notice`, so they can be picked
+# up when there is time. Closed as completed, a notice gets a new issue when it comes back; closed as not
+# planned, it never does. What is left out, and why, is in .github/scripts/notices.mjs.
+#
+# Run by hand, it only prints what it would open, unless `open` is chosen.
+name: ci-notices
+
+on:
+  schedule:
+    # Mondays at 06:30 UTC.
+    - cron: '30 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      open:
+        description: Open the issues. Without this they are only printed.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-notices
+  cancel-in-progress: false
+
+jobs:
+  notices:
+    name: Notices of the last week
+    # The issues are about main, so the script is main's too.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # To read the runs and what GitHub wrote on their jobs.
+      actions: read
+      checks: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node .github/scripts/notices.mjs $OPEN
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPEN: ${{ (github.event_name == 'schedule' || inputs.open) && '--open' || '' }}
