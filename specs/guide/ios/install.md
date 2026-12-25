@@ -18,7 +18,7 @@ The iOS SDK is a Swift package. The [changelog](https://github.com/rrmobile-io/r
 | UIKit     | An app's own screens, and the UIKit views SwiftUI puts on the screen ([UIKit](/guide/ios/uikit)) |
 | Web pages | Pages inside a `WKWebView` are recorded with rrweb ([Web views](/features/004-web-views))        |
 
-SwiftUI has no public tree of views. The SDK reads what each SwiftUI screen last drew, and the UIKit views among it ([iOS](/platforms/ios#how-a-screen-is-read)). A UIKit screen is read from its views and the layers the app adds to them, and a screen that mixes the two is one screen. It records the screen, what changes on it, touches, scrolling, typing and the keyboard.
+SwiftUI has no public tree of views. The SDK reads what each SwiftUI screen last drew, and the UIKit views among it. A UIKit screen is read from its views and the layers the app adds to them, and a screen that mixes the two is one screen. It records the screen, what changes on it, touches, scrolling, typing and the keyboard.
 
 ## Add the package
 
@@ -50,7 +50,7 @@ targets: [
 - An app that sends its events itself needs only `RRMobileRecord`. See [Record without the uploader](/guide/ios/record#record-without-the-uploader).
 - An app that has a type with the name of one of the SDK's names the SDK's by its module, such as `RRMobileRecord.Event`.
 - The SDK depends on no library that is not Apple's, and each product carries a privacy manifest.
-- The SDK reads SwiftUI's own structure, by reflection and without calling private API ([iOS](/platforms/ios#private-structure-and-the-app-store)). Whether App Review accepts it is not known until an app with it has been reviewed.
+- The SDK reads SwiftUI's own structure, by reflection and without calling private API. Whether App Review accepts it is not known until an app with it has been reviewed.
 
 ## Without Swift Package Manager
 

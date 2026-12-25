@@ -2,6 +2,7 @@
 title: iOS
 description: Scope and rules for the iOS SDK. Records SwiftUI and UIKit in v1, and reads SwiftUI from the list of what it last drew.
 status: accepted
+internal: true
 order: 2
 ---
 
