@@ -50,11 +50,22 @@ test('the code of the iOS SDK runs the build of the Kotlin Multiplatform app on 
   }
 })
 
+test('the converter does not need a Mac: only the web target of Kotlin Multiplatform uses it', () => {
+  for (const file of ['sdks/convert/src/converter.ts', 'sdks/convert/package.json']) {
+    assert.equal(matches(file, pathsOf(workflow('kmp-ios'))), false, file)
+    for (const name of ['kmp-sdk', 'kmp-app']) assert.equal(matches(file, pathsOf(workflow(name))), true, `${name}: ${file}`)
+  }
+})
+
 test('the Mac job of Kotlin Multiplatform runs for every other change that the SDK or the app runs for', () => {
   const ios = pathsOf(workflow('kmp-ios'))
   for (const name of ['kmp-sdk', 'kmp-app']) {
     const missing = pathsOf(workflow(name)).filter(
-      (path) => path !== `.github/workflows/${name}.yml` && !ios.includes(path) && !matches(path, ios),
+      (path) =>
+        path !== `.github/workflows/${name}.yml` &&
+        !/^!?sdks\/convert\//.test(path) &&
+        !ios.includes(path) &&
+        !matches(path, ios),
     )
     assert.deepEqual(missing, [], name)
   }
