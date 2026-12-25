@@ -1,0 +1,73 @@
+name: Bug report
+description: A replay that looks wrong, a crash, a slowdown, or a recording that does not arrive
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting this. Issues are public: please leave out real users' data and API keys, and record a test account instead.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - Android
+        - iOS
+        - React Native
+        - Flutter
+        - Kotlin Multiplatform
+        - Converter or replay
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: rrmobile version
+      description: The version of the SDK, and of `@rrmobile/convert` when the replay looks wrong.
+      placeholder: Android SDK 0.2.1, converter 0.2.1
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What goes wrong
+      options:
+        - The replay looks different from the app
+        - Something private is not masked
+        - The app crashes or does not build
+        - The app gets slower
+        - The recording does not start or does not arrive
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: For a replay that looks wrong, add a screenshot of the app and one of the replay, side by side.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we see it ourselves?
+      description: The code of the view that goes wrong is the most useful thing here, or a small project that shows it.
+      placeholder: |
+        1. Open a screen with …
+        2. Tap …
+        3. The replay shows …
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device and tools
+      description: The device or simulator, its system version, and the version of your UI toolkit or framework.
+      placeholder: Pixel 9, Android 16, Compose 1.12
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: What `errorHandler` reports, the stack trace of a crash, or the build error.
+      render: text
