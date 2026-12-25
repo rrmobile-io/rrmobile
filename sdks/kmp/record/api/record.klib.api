@@ -60,7 +60,6 @@ final enum class io.rrmobile.kmp/TouchInteraction : kotlin/Enum<io.rrmobile.kmp/
 final enum class io.rrmobile.kmp/ViewKind : kotlin/Enum<io.rrmobile.kmp/ViewKind> { // io.rrmobile.kmp/ViewKind|null[0]
     enum entry Image // io.rrmobile.kmp/ViewKind.Image|null[0]
     enum entry Input // io.rrmobile.kmp/ViewKind.Input|null[0]
-    enum entry Other // io.rrmobile.kmp/ViewKind.Other|null[0]
     enum entry Text // io.rrmobile.kmp/ViewKind.Text|null[0]
 
     final val entries // io.rrmobile.kmp/ViewKind.entries|#static{}entries[0]
