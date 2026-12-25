@@ -5,7 +5,7 @@
 
 # The Compose reader reads the style of a view from private fields of Compose's
 # modifier and brush classes, by class name and field name
-# (internal/StyleReader.kt and internal/TextReader.kt). These rules keep those
+# (the folders style and text in internal). These rules keep those
 # names when the app is shrunk with R8. Tried against a release build shrunk by R8 in
 # full mode, with Compose 1.13.1: the recording was the same as the unshrunk build's.
 -keepnames class androidx.compose.foundation.BackgroundElement

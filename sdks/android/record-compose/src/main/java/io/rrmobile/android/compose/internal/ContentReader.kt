@@ -133,8 +133,6 @@ internal class ContentReader(
             else -> null
         }
 
-    private fun round3(value: Float): Float = Math.round(value * 1000f) / 1000f
-
     private companion object {
         // The numbers behind Compose's KeyboardType values. Checked against Compose UI 1.13.1.
         const val KEYBOARD_NUMBER = 3
