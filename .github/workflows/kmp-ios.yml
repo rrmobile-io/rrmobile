@@ -5,13 +5,16 @@
 #
 # The app builds the SDK with itself, and takes the iOS SDK from this repo's Swift package. Gradle
 # reads the Android SDK, sdks/android, and the converter, sdks/convert, with both of them. So a change
-# to any of these runs this. A change to nothing but Markdown files is skipped.
+# to any of these runs this. A change to nothing but Markdown files is skipped, and so is one to nothing
+# but the code of the Android SDK: no iOS task compiles it. Only `checkKotlinAbi` does, and kmp-sdk.yml
+# compares what comes of it, the API of Android. The build files of the Android SDK still count.
 name: kmp-ios
 
 on:
   push:
     branches: [main]
-    # All the paths of kmp-sdk.yml are among these (.github/scripts/changed.test.mjs).
+    # All the paths of kmp-sdk.yml are among these, but for the code of the Android SDK
+    # (.github/scripts/changed.test.mjs).
     paths:
       - 'apps/kmp/**'
       - '!apps/kmp/**/*.md'
@@ -19,6 +22,7 @@ on:
       - '!sdks/kmp/**/*.md'
       - 'sdks/android/**'
       - '!sdks/android/**/*.md'
+      - '!sdks/android/*/src/**'
       - 'sdks/convert/**'
       - '!sdks/convert/**/*.md'
       - 'sdks/ios/**'

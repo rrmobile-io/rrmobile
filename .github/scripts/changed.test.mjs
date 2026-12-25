@@ -30,7 +30,20 @@ test('every workflow a pull request calls can be called, and says which paths it
   }
 })
 
-test('the Mac job of Kotlin Multiplatform runs for every change that the SDK or the app runs for', () => {
+test('the code of the Android SDK does not need a Mac, and its build files do', () => {
+  const ios = pathsOf(workflow('kmp-ios'))
+  const code = 'sdks/android/record/src/main/java/io/rrmobile/android/RRMobile.kt'
+  assert.equal(matches(code, ios), false)
+  assert.equal(matches('sdks/android/upload/src/test/java/A.kt', ios), false)
+  for (const file of ['build.gradle.kts', 'settings.gradle.kts', 'gradle/libs.versions.toml', 'record/build.gradle.kts'])
+    assert.equal(matches(`sdks/android/${file}`, ios), true, file)
+  for (const file of ['sdks/kmp/record/src/commonMain/kotlin/A.kt', 'sdks/ios/Sources/RRMobileRecord/Face.swift', 'apps/kmp/shared/src/A.kt'])
+    assert.equal(matches(file, ios), true, file)
+  // What Linux runs for it, the API of the SDK's Android target included.
+  for (const name of ['android-sdk', 'kmp-sdk', 'kmp-app']) assert.equal(matches(code, pathsOf(workflow(name))), true, name)
+})
+
+test('the Mac job of Kotlin Multiplatform runs for every other change that the SDK or the app runs for', () => {
   const ios = pathsOf(workflow('kmp-ios'))
   for (const name of ['kmp-sdk', 'kmp-app']) {
     const missing = pathsOf(workflow(name)).filter(
