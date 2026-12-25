@@ -2,7 +2,7 @@
 
 The recorder for iOS apps and its uploader, written in Swift. Spec: [`specs/platforms/ios.md`](../../specs/platforms/ios.md) and [`specs/api/uploader.md`](../../specs/api/uploader.md).
 
-**Status: four batches of the recorder, and the uploader.** The recorder reads a screen into a meta event and a full snapshot, and records what happens after it: UI changes, touches, scrolling, typing and the keyboard. An app blocks, masks, unmasks and ignores its views with markers, and gives a network picture its address with one. Record plugins add events and change them. A web view's pages are recorded with rrweb, inside the page. The uploader sends what the recorder emits to a backend. iOS 17 and newer.
+The recorder reads a screen into a meta event and a full snapshot, and records what happens after it: UI changes, touches, scrolling, typing and the keyboard. An app blocks, masks, unmasks and ignores its views with markers, and gives a network picture its address with one. Record plugins add events and change them. A web view's pages are recorded with rrweb, inside the page. The uploader sends what the recorder emits to a backend. iOS 17 and newer.
 
 The Swift package has two library products, as the Android SDK has two modules:
 
@@ -38,13 +38,11 @@ Both have one version number and are released together. Apps add the package fro
 | The Objective-C face      | For rrmobile's Kotlin Multiplatform SDK, which cannot call Swift: `RRMobileRecordFace` and `RRMobileUploadFace`, with options and events as dictionaries, and the entry for a guest as `RRMobileGuestFace`. It is not part of the API for apps, is behind `@_spi(Face)` in Swift, and changes without notice ([iOS](../../specs/platforms/ios.md#for-the-kotlin-multiplatform-sdk))                                                                                                                                                                                                                                                                                                                                                 |
 | `PrivacyInfo.xcprivacy`   | A privacy manifest in each product                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
-## Not built yet
+## Limits
 
-- SwiftUI's own `WebView` of iOS 26. A `WKWebView` is recorded.
-- A module that reads a picture's address from an image library by itself. Today a network picture needs `rrImageUrl`.
-- What the uploader spec leaves for later: a queue on disk, compression, and sending only on an unmetered network.
-
-What is left open is in the spec's [To be decided](../../specs/platforms/ios.md#to-be-decided): the time a reading takes on the main thread while a list scrolls, and how much the snapshot at a change of screen holds.
+- A `WKWebView` is recorded. In place of SwiftUI's own `WebView` of iOS 26, use `RecordedWebView`.
+- A network picture needs `rrImageUrl` to be recorded with its address.
+- The uploader keeps its queue in memory.
 
 ## Use it
 

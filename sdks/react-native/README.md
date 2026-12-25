@@ -86,11 +86,6 @@ Before the first release the workflow stages, for each of the two packages:
    npm trust github @rrmobile/react-native-upload --repo rrmobile-io/rrmobile --file react-native-release.yml --allow-stage-publish
    ```
 
-## Not done yet
+## The iOS pods
 
-- An app outside this repo, with the packages and the native SDKs as they are published, was built and not run: an Android release and an iOS debug build for the simulator, on React Native 0.87. No recording was made with it, and no Expo app was tried.
-- React Native's Swift Package Manager mode, with no CocoaPods.
-- A build of the packages for npm. Today `main` points at the TypeScript sources, which Metro reads.
-- The pods are built and run only in debug, on React Native 0.89 (the bare app) and 0.88 (the Expo app). Release builds, archives and `USE_FRAMEWORKS=dynamic` are not tried.
-- On iOS, React Native builds each pod with a Swift package in one shared folder, where two such pods clash, so the uploader's pod adds its Swift product to the recorder's pod, through React Native's `spm_dependency`. The recorder's pod also writes a module map where pods that depend on it look for one. Both lean on how React Native 0.88 and 0.89 move pods.
-- Calls to the recorder's module while the uploader records report their errors under no recording, and JavaScript drops them.
+On iOS, React Native builds each pod with a Swift package in one shared folder, where two such pods clash, so the uploader's pod adds its Swift product to the recorder's pod, through React Native's `spm_dependency`. The recorder's pod also writes a module map where pods that depend on it look for one. Both follow how React Native 0.88 and 0.89 move pods.

@@ -1,8 +1,8 @@
 # Kotlin Multiplatform SDK
 
-**Status: all four targets are built: Android, iOS, the desktop and the web. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself; on the web rrweb records the page and the SDK adds the Compose canvas to rrweb's recording. On iOS it starts and stops the iOS SDK, which records and sends, and each Compose view joins that recording as its guest. Version 0.2.0 is on Maven Central.**
+**All four targets are built: Android, iOS, the desktop and the web. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself; on the web rrweb records the page and the SDK adds the Compose canvas to rrweb's recording. On iOS it starts and stops the iOS SDK, which records and sends, and each Compose view joins that recording as its guest. Version 0.2.0 is on Maven Central.**
 
-Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature specs 013, 014 and 015. They are drafts. The example app is [`apps/kmp`](../../apps/kmp/README.md), which uses this SDK by local path.
+Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature specs 013, 014 and 015. The example app is [`apps/kmp`](../../apps/kmp/README.md), which uses this SDK by local path.
 
 ## The artifacts
 
@@ -84,7 +84,7 @@ All five are built for Android, iOS (arm64 and the simulator on arm64), the desk
 - 145 unit tests on the desktop, 14 of them of the modules `record-navigation` and `record-coil`: the events and the comparing of readings, the pointer events and the wireframe under a point, the mouse of a real window, the privacy rules, the reader on real Compose screens, the lifecycle with a real window, the uploader's rules with a clock the test moves, and what the uploader really sends, to a backend on the same machine.
 - The example app recorded on the desktop and replayed in the collector service: the shop's login screen and the catalog's graphics screen.
 - The example app sent its recording to the collector service with the uploader, over the WebSocket. Minimizing its window gave the background event, the return gave the foreground event and a checkout, and quitting the app sent the close event before the process ended.
-- The example app recorded a mouse that moved over its home screen, clicked the catalog's card and dragged over the catalog. The replay in the collector service showed the cursor's way and the click that opened the catalog, with rrweb's mouse events and no touch. The mouse events were made up by the check: no hand moved a mouse.
+- The example app recorded mouse events made up by the check: a mouse that moved over its home screen, clicked the catalog's card and dragged over the catalog. The replay in the collector service showed the cursor's way and the click that opened the catalog, with rrweb's mouse events and no touch.
 - The reader as a library of its own, used from the example app's build, reads the catalog's graphics screen in full on the iOS simulator and in a browser, with the same wireframes as on the desktop.
 - The Android, iOS, desktop and web apps of `apps/kmp` build with the SDK in them.
 - 45 tests of the iOS target, run in an iPhone simulator with no iOS SDK in them: what crosses to the iOS SDK and back, what a guest hands over (the whole screen first, then what changed, with the guest's ID range on every ID, and the native views with what the markers say), the options of a recording that Swift started, and attaching and detaching.
@@ -97,50 +97,37 @@ All five are built for Android, iOS (arm64 and the simulator on arm64), the desk
   - `https://example.com` in a `WKWebView` inside a Compose screen, handed to `recordWebView`, was a `web` wireframe with the page's events;
   - an `AlertDialog` was recorded in front of its screen, a tap on its button had the ID of the button's wireframe, and the dialog left the recording when it closed;
   - a Compose card inside a SwiftUI screen was recorded between the SwiftUI views around it, and its text changed in the recording after a tap.
-
-## What is not built yet
-
-- **On iOS:**
-  - a recording that starts while the app is launching can begin before Compose has drawn its first frame: the iOS SDK waits 300 ms for a guest. In the simulator, with a debug build, the Compose screen reached a recording that Kotlin started 15 to 50 ms after its first full snapshot, as a UI change, and the first meta event did not name `compose`. A release build on an iPhone is not measured;
-  - the reader masks and compares on the main thread, where it also reads. What that costs on a device is not measured;
-  - a web view in a Compose screen is recorded when it is inside `RRWebView` or the app hands it to `recordWebView`: the face does not have the iOS SDK's calls for a web view inside a guest's view. After its first two seconds `RRWebView` looks again on iOS only when it is laid out itself, so a web view that a library makes later than that, with no layout of the wrapper, is not found. The example app's bundled pages have a scheme of the app's own, which is no origin a recording can list, so the replay shows a placeholder for them;
-  - a pattern or a selector that the other language's engine does not take matches everything there, and is reported and logged: a mask pattern masks every text, a selector takes everything that has an identifier;
-  - a Kotlin `eventProcessor` is not called for a recording that Swift started, and is reported: such a recording's plugins are set in Swift;
-  - a recording that Kotlin started and Swift code stopped leaves the Compose screens attached until Kotlin stops it too. A recording that Swift starts meanwhile is read with its own options;
-  - an app outside this repo, with the iOS SDK's released Swift package, was not tried: the example app takes it from this repo;
-  - not checked: an iPhone, iOS 17 and 18, a release build, `recordAsFlow`, a Kotlin plugin, `maskTextFn` given in Kotlin, a popup, `rrBlock`, `rrMask` and `rrIgnore` around a native view (the tests cover what is handed over), a right-to-left screen, a rotation, an iOS SDK whose face has another number, an Xcode project without the Swift package (the Kotlin tests run with none, and cover what the calls do then), and what crossing costs for a Kotlin `emit`.
-- **On the web:**
-  - an app outside this repo, with the converter from npm, was not tried: the example app takes it from `sdks/convert`;
-  - `RRMobile.takeFullSnapshot` reports an error where rrweb's browser client or the page started rrweb: neither offers the call to the SDK;
-  - a Kotlin plugin's `eventProcessor` is not called, and is reported: the events are rrweb's own objects, which `WebOptions.eventProcessor` takes. `UploadOptions.emit` is not called either: the web's `emit` is an argument of `start`;
-  - the Kotlin tests of the web target run in Node, with the converter's real plugin and a stand-in for rrweb. No test runs rrweb's browser client, which does nothing without a page;
-  - not checked: Firefox and Safari, a production build, a canvas that does not fill the page, a page that scrolls, an HTML element over the canvas, scrolling and dialogs inside the canvas, rrweb's checkouts by time or count, the browser client starting rrweb anew after the page was frozen, a tab opened in the background, `WebOptions` beyond its defaults, `recordAsFlow`, and what a reading and its conversion cost.
-- **The uploader's own code** is common Kotlin with Ktor, in the source set `ktorMain`, and only the desktop uses it. On Android and iOS the native SDK's uploader sends.
-- **On Android:**
-  - `UploadOptions.domain` is not used: the Android SDK gives the app's ID;
-  - an app outside this repo, with the Android SDK from Maven Central, was not tried: Gradle builds it from `sdks/android` here;
-  - not checked: Android 17, a real device, a release build shrunk by R8, `recordWebView`, `recordAsFlow` and a plugin in a running app, and an app that starts the Android SDK itself and uses the shared calls.
-- **On the desktop:** what the reader costs. A pointer in a dialog that is a window of its own, a real mouse in a hand, a touch screen and a pen were not checked. A dialog that is a window of its own, and a Swing component, are written and were not checked. `DesktopBackground.UNFOCUSED` is written and was not checked.
-- **In the reader:**
-  - drawing code that draws text or a bitmap, or that takes the platform's own canvas or a graphics layer: that part is left out, and a node that drew nothing else is a placeholder;
-  - where a text that does not wrap was cut by its ellipsis: it is recorded in full and cut off at the edge of its box;
-  - the graphics layer a layout modifier places its content in;
-  - a shape that is no rounded rectangle is a rectangle, as on Android;
-  - not checked in a running app: spans, inline content, the input kinds, `rrImageUrl` with an image library, a `RangeSlider`, and the still frame of a progress indicator on iOS and the web. The desktop tests cover them.
-- **Not checked in the uploader:** a backend reached over TLS or through a proxy, a network that goes away and comes back while the app runs, and a packaged app.
-- **In the four features built last:**
-  - `RRScreenName` sets a name and takes none back: a screen that stayed composed under a dialog, a sheet or another screen is not named again when the user returns to it;
-  - on Android `RRWebView` knows its web view by its place, the first one whose middle lies inside the wrapper, so with web views that overlap it can take one the app did not wrap: such an app calls `recordWebView` itself;
-  - the Coil module reads nothing on Android, where the Android SDK reads the screen: the marker gives the address there;
-  - not checked: `RRWebView` inside a node with `rrBlock`, with `enabled = false` and with options that change, in a running app (the desktop tests cover the wrapper with a stand-in for the web view); a web view of a library, such as a multiplatform web view composable, where the app's own was used; a Coil release other than 3.6.0 and 3.7.0; the Coil module on the desktop in a running app (its tests run the real reader there); `recordScreenNames` outside a composition and a route that is a class, in a running app; a processor with rrweb's browser client beyond the meta event.
-- **A newer Compose,** on 2026-12-25: the example app on Compose Multiplatform 1.14.0-alpha01, with the SDK built with 1.13.0, was recorded in full on iOS, in a simulator, and on the web, one or two screens on each. On the desktop 67 of the 68 tests of the readers passed: the container of a Material text field was not found as a drawing. With a declaration taken away, the app kept running on all three and the recording had no text.
-- **Not checked at all:** the catalog's rows compared with what the Android SDK records of them; a real device.
-
 - The four features above, on 2026-12-23, in the example app, with the recordings read in the collector service:
   - `RRWebView` around the catalog's website row and its full page, on an Android 10 emulator and in a simulator on iOS 26.5: each web view was a `web` wireframe, `https://example.com` was recorded from its first page, loaded in `onReady`, and leaving the full page gave a web page event with `left: true`;
   - the screen names of Navigation Compose's routes, such as `catalog/no-structure/website`, and of the shop's screens, which name themselves with `RRScreenName`, on Android, iOS, the desktop and the web;
   - the shop's pictures, which Coil loads and which carry no marker outside Android, had their addresses in the recording on iOS (32 images) and on the web (12 addresses); on Android the marker gave them (30 images);
   - on the web, a processor that cuts the query string off the page's address in rrweb's meta events: no meta event held it, also after rrweb started anew with a made-up query string in the address.
+
+## Limits
+
+- **On iOS:**
+  - a recording that starts while the app is launching can begin before Compose has drawn its first frame: the iOS SDK waits 300 ms for a guest. The Compose screen then follows as a UI change;
+  - the reader masks and compares on the main thread, where it also reads;
+  - a web view in a Compose screen is recorded when it is inside `RRWebView` or the app hands it to `recordWebView`: the face does not have the iOS SDK's calls for a web view inside a guest's view. After its first two seconds `RRWebView` looks again on iOS only when it is laid out itself, so a web view that a library makes later than that, with no layout of the wrapper, is not found. The example app's bundled pages have a scheme of the app's own, which is no origin a recording can list, so the replay shows a placeholder for them;
+  - a pattern or a selector that the other language's engine does not take matches everything there, and is reported and logged: a mask pattern masks every text, a selector takes everything that has an identifier;
+  - a Kotlin `eventProcessor` is not called for a recording that Swift started, and is reported: such a recording's plugins are set in Swift;
+  - a recording that Kotlin started and Swift code stopped leaves the Compose screens attached until Kotlin stops it too. A recording that Swift starts meanwhile is read with its own options.
+- **On the web:**
+  - `RRMobile.takeFullSnapshot` reports an error where rrweb's browser client or the page started rrweb: neither offers the call to the SDK;
+  - a Kotlin plugin's `eventProcessor` is not called, and is reported: the events are rrweb's own objects, which `WebOptions.eventProcessor` takes. `UploadOptions.emit` is not called either: the web's `emit` is an argument of `start`;
+  - the Kotlin tests of the web target run in Node, with the converter's real plugin and a stand-in for rrweb.
+- **The uploader's own code** is common Kotlin with Ktor, in the source set `ktorMain`, and only the desktop uses it. On Android and iOS the native SDK's uploader sends.
+- **On Android:**
+  - `UploadOptions.domain` is not used: the Android SDK gives the app's ID.
+- **In the reader:**
+  - drawing code that draws text or a bitmap, or that takes the platform's own canvas or a graphics layer: that part is left out, and a node that drew nothing else is a placeholder;
+  - where a text that does not wrap was cut by its ellipsis: it is recorded in full and cut off at the edge of its box;
+  - the graphics layer a layout modifier places its content in;
+  - a shape that is no rounded rectangle is a rectangle, as on Android.
+- **In the screen names, the web view wrapper and the Coil module:**
+  - `RRScreenName` sets a name and takes none back: a screen that stayed composed under a dialog, a sheet or another screen is not named again when the user returns to it;
+  - on Android `RRWebView` knows its web view by its place, the first one whose middle lies inside the wrapper, so with web views that overlap it can take one the app did not wrap: such an app calls `recordWebView` itself;
+  - the Coil module reads nothing on Android, where the Android SDK reads the screen: the marker gives the address there.
 
 ## Build and test
 

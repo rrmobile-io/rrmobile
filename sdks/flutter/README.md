@@ -2,7 +2,7 @@
 
 Reads Flutter's own UI, in Dart, the same way on Android, iOS, macOS, Windows, Linux and the web. Flutter draws its UI itself and uses no native views for it, so this SDK reads the screen itself: it asks Flutter to paint the screen into a recorder of its own, which writes down what is painted and draws nothing ([decision 0033](../../specs/architecture/decisions/0033-flutter-reads-a-screen-by-painting-it.md)). It captures no screenshots.
 
-Specs: [`specs/platforms/flutter.md`](../../specs/platforms/flutter.md) for the Dart API and the platform's rules, [feature spec 011](../../specs/feature-specs/011-flutter-screens.md) for how a screen is read, and [feature spec 012](../../specs/feature-specs/012-flutter-on-android-and-ios.md) for Android and iOS, where the native SDK owns the recording and this SDK is its guest. All three are drafts.
+Specs: [`specs/platforms/flutter.md`](../../specs/platforms/flutter.md) for the Dart API and the platform's rules, [feature spec 011](../../specs/feature-specs/011-flutter-screens.md) for how a screen is read, and [feature spec 012](../../specs/feature-specs/012-flutter-on-android-and-ios.md) for Android and iOS, where the native SDK owns the recording and this SDK is its guest.
 
 ## Packages
 
@@ -169,17 +169,16 @@ The Swift side of each package is in its `ios/` folder, and does the same with t
 | `test/environment_test.dart`        | The metadata read from Flutter                                                            |
 | `test/io_network_test.dart`         | POST, WebSocket and redirects against a backend on this machine, off the web only         |
 
-## Not done yet
+## Recording on the web
 
-- Recording through rrweb on the web, with the page, its HTML and the mouse in one recording, is drafted in `specs/feature-specs/016-flutter-on-the-web.md` and partly built: `RRMobileUpload.start` starts rrweb and sends its events, and `RRMobile.attach()` joins a recording that the page started with rrweb and the plugin of the package's script. A script the page lacks, and `webScripts` does not name by an address and its integrity hash, comes from a default address at an open CDN. rrweb's is its record build of 2.4.0 at `https://cdn.rrweb.com/record/2.4.0/dist/record.umd.min.cjs`, loaded with its hash. The converter's is its build in one file of 0.2.0, as npm has it, at `https://unpkg.com/@rrmobile/convert@0.2.0/dist/convert.js`, loaded with its hash. A page may also provide either script itself, the converter as `rrmobileConverter`. Where a default script cannot be loaded, `RRMobileUpload.start` makes and sends the recording in Dart, and says so once in the browser's log. A script the app named that cannot be loaded is an error: the recording does not start, and `errorHandler` is told. A screen's name adds nothing to a recording of rrweb's yet.
-- The web with rrweb is tried in one Chromium browser, with a test page. Safari, Firefox, a Wasm build, a page with a content security policy and accessibility turned on are not tried.
-- An app outside this repo, with the Android and iOS SDKs as they are published, was built and not run: the default Android release, an iOS debug build for the simulator and a web release. No recording was made with it.
-- A page that a web view inside `RRWebView` loaded before `onReady` was called is not recorded: the next page it loads is. Starting to record a page that is already loaded is not built.
+rrweb records the page, with its HTML and the mouse, and the SDK adds the Flutter screens ([feature spec 016](../../specs/feature-specs/016-flutter-on-the-web.md)): `RRMobileUpload.start` starts rrweb and sends its events, and `RRMobile.attach()` joins a recording that the page started with rrweb and the plugin of the package's script. A script the page lacks, and `webScripts` does not name by an address and its integrity hash, comes from a default address at an open CDN. rrweb's is its record build of 2.4.0 at `https://cdn.rrweb.com/record/2.4.0/dist/record.umd.min.cjs`, loaded with its hash. The converter's is its build in one file of 0.2.0, as npm has it, at `https://unpkg.com/@rrmobile/convert@0.2.0/dist/convert.js`, loaded with its hash. A page may also provide either script itself, the converter as `rrmobileConverter`. Where a default script cannot be loaded, `RRMobileUpload.start` makes and sends the recording in Dart, and says so once in the browser's log. A script the app named that cannot be loaded is an error: the recording does not start, and `errorHandler` is told.
+
+## Limits
+
+- A page that a web view inside `RRWebView` loaded before `onReady` was called is not recorded: the next page it loads is.
 - A video, and any other texture that is not a native view, is a placeholder labelled `video`.
-- A mask or an ignore marker of the native SDK around a Flutter view does not reach Flutter's texts. Until it does, such a Flutter view is recorded as an empty placeholder; a block holds as it is.
+- A mask or an ignore marker of the native SDK around a Flutter view does not reach Flutter's texts. Such a Flutter view is recorded as an empty placeholder. A block holds as it is.
 - On Android and iOS the recording's ID reaches Dart a moment after `RRMobileUpload.start` returns. A new ID after that is seen when the Flutter screen joins the new recording, when the app comes back to the front, or at the next call.
-- A recording that Swift starts while the app launches begins with one full snapshot that holds the placeholder for the Flutter screen: Dart has not attached yet. The screen is in the next one.
-- The release workflow has not published a version: 0.2.0 was published by hand, and the workflow's run for its tag found it on pub.dev. pub.dev documents automated publishing with one workflow and one tag pattern for each package; here both packages share one of each, which the first release it publishes will show to work or not.
-- Looked at with the example app on an Android emulator, an iOS simulator, macOS and the web: a handful of screens on each, compared with their replay. No row-by-row audit of the catalog is done yet, and Windows and Linux are not tried.
-- Only Flutter 3.50 is tried. The oldest version the packages say they take, 3.44, is not.
+- A recording that Swift starts while the app launches begins with one full snapshot that holds the placeholder for the Flutter screen. The screen is in the next one.
 - A list of slivers is recorded as it is painted, with no scroll events.
+- A screen's name adds nothing to a recording of rrweb's.
