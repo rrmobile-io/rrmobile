@@ -1,4 +1,9 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.events
+
+import io.rrmobile.android.internal.Json
+import io.rrmobile.android.internal.NativeNode
+import io.rrmobile.android.internal.Node
+import io.rrmobile.android.internal.Wireframe
 
 /**
  * The host's copy of what one guest shows (feature spec 012, rules 17 and 18): the guest's

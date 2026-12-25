@@ -7,6 +7,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
 import io.rrmobile.android.guest.RRMobileGuestApi
+import io.rrmobile.android.internal.drawing.DrawableReader
+import io.rrmobile.android.internal.drawing.InsideDrawables
+import io.rrmobile.android.internal.drawing.OneColorPictures
+import io.rrmobile.android.internal.drawing.ViewDrawingReader
+import io.rrmobile.android.internal.react.ReactNativeViews
 import io.rrmobile.android.internal.text.ViewTextReader
 import io.rrmobile.android.internal.views.GuestViewReader
 import io.rrmobile.android.internal.views.Inputs
@@ -15,6 +20,7 @@ import io.rrmobile.android.internal.views.ViewHits
 import io.rrmobile.android.internal.views.ViewMarks
 import io.rrmobile.android.internal.views.ViewReading
 import io.rrmobile.android.internal.views.ViewTraits
+import io.rrmobile.android.internal.web.WebViewRegistry
 import io.rrmobile.android.internal.widgets.ControlWidget
 import io.rrmobile.android.internal.widgets.EditorWidget
 import io.rrmobile.android.internal.widgets.ImageWidget

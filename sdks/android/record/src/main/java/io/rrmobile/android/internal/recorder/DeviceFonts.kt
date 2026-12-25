@@ -1,4 +1,4 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.recorder
 
 import android.graphics.Paint
 import android.graphics.Typeface

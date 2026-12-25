@@ -31,8 +31,8 @@ import com.google.android.material.checkbox.MaterialCheckBox
 import io.rrmobile.android.internal.IdRegistry
 import io.rrmobile.android.internal.PrivacyRules
 import io.rrmobile.android.internal.TreeWalker
-import io.rrmobile.android.internal.WindowRoots
 import io.rrmobile.android.internal.Wireframe
+import io.rrmobile.android.internal.recorder.WindowRoots
 import io.rrmobile.android.test.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

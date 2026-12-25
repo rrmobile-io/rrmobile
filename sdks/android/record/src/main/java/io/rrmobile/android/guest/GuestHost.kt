@@ -84,7 +84,7 @@ public class Guest internal constructor(
     ) {
         if (left) return
         hasTree = true
-        Guests.recorder?.guestTree(this, node, toolkit)
+        Guests.recorder?.guests?.tree(this, node, toolkit)
     }
 
     /**
@@ -94,7 +94,7 @@ public class Guest internal constructor(
      */
     public fun change(data: Map<String, Any?>) {
         if (left) return
-        Guests.recorder?.guestChange(this, data)
+        Guests.recorder?.guests?.change(this, data)
     }
 
     /**
@@ -124,7 +124,7 @@ public class Guest internal constructor(
         payload: Any?,
     ) {
         if (left) return
-        Guests.recorder?.guestPlugin(name, payload)
+        Guests.recorder?.guests?.plugin(name, payload)
     }
 
     /** Main thread. The guest leaves: its view is a placeholder from the next reading on (rule 10). */

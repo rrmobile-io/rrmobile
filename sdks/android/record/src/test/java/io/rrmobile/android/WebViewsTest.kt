@@ -1,9 +1,9 @@
 package io.rrmobile.android
 
 import io.rrmobile.android.internal.Json
-import io.rrmobile.android.internal.WebOrigins
-import io.rrmobile.android.internal.WebPageOptions
-import io.rrmobile.android.internal.WebPages
+import io.rrmobile.android.internal.web.WebOrigins
+import io.rrmobile.android.internal.web.WebPageOptions
+import io.rrmobile.android.internal.web.WebPages
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

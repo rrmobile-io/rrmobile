@@ -4,8 +4,8 @@ import android.app.Application
 import android.os.Looper
 import android.webkit.WebView
 import io.rrmobile.android.internal.Guests
-import io.rrmobile.android.internal.Recorder
-import io.rrmobile.android.internal.WebViewRegistry
+import io.rrmobile.android.internal.recorder.Recorder
+import io.rrmobile.android.internal.web.WebViewRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose

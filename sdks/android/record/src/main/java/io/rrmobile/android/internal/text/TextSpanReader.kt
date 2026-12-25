@@ -8,7 +8,7 @@ import android.text.style.CharacterStyle
 import android.text.style.ClickableSpan
 import io.rrmobile.android.internal.PaintGradients
 import io.rrmobile.android.internal.PathData
-import io.rrmobile.android.internal.ReactTextLines
+import io.rrmobile.android.internal.react.ReactTextLines
 import io.rrmobile.android.internal.toPoints
 
 /** Reads the parts of a text that look different from the rest (feature spec 007, rule 17). Main thread only. */

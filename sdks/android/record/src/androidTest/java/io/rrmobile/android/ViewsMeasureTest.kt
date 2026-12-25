@@ -18,13 +18,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import io.rrmobile.android.internal.Differ
 import io.rrmobile.android.internal.IdRegistry
 import io.rrmobile.android.internal.Masker
 import io.rrmobile.android.internal.PrivacyRules
 import io.rrmobile.android.internal.TreeWalker
-import io.rrmobile.android.internal.WindowRoots
 import io.rrmobile.android.internal.Wireframe
+import io.rrmobile.android.internal.events.Differ
+import io.rrmobile.android.internal.recorder.WindowRoots
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue

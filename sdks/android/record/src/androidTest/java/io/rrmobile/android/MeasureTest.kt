@@ -20,13 +20,13 @@ import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.rrmobile.android.internal.Differ
 import io.rrmobile.android.internal.IdRegistry
 import io.rrmobile.android.internal.Masker
 import io.rrmobile.android.internal.PrivacyRules
 import io.rrmobile.android.internal.TreeWalker
-import io.rrmobile.android.internal.WindowRoots
 import io.rrmobile.android.internal.Wireframe
+import io.rrmobile.android.internal.events.Differ
+import io.rrmobile.android.internal.recorder.WindowRoots
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

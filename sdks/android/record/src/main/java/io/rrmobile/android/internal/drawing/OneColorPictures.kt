@@ -1,4 +1,4 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.drawing
 
 import android.graphics.Bitmap
 import android.graphics.Canvas

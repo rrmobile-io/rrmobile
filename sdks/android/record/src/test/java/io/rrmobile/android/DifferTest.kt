@@ -1,8 +1,8 @@
 package io.rrmobile.android
 
-import io.rrmobile.android.internal.Differ
-import io.rrmobile.android.internal.Ignored
 import io.rrmobile.android.internal.Node
+import io.rrmobile.android.internal.events.Differ
+import io.rrmobile.android.internal.events.Ignored
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

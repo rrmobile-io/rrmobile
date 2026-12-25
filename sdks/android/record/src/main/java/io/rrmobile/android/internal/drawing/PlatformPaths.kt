@@ -1,9 +1,11 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.drawing
 
 import android.graphics.Path
 import android.graphics.PathIterator
 import android.os.Build
 import androidx.annotation.RequiresApi
+import io.rrmobile.android.internal.PathSegments
+import io.rrmobile.android.internal.PathWriter
 import java.lang.reflect.Method
 
 /**
