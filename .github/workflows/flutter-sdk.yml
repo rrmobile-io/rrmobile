@@ -5,12 +5,6 @@
 name: flutter-sdk
 
 on:
-  pull_request:
-    paths:
-      - 'sdks/flutter/**'
-      - '!sdks/flutter/**/*.md'
-      - 'sdks/convert/src/**'
-      - '.github/workflows/flutter-sdk.yml'
   push:
     branches: [main]
     paths:
@@ -18,7 +12,8 @@ on:
       - '!sdks/flutter/**/*.md'
       - 'sdks/convert/src/**'
       - '.github/workflows/flutter-sdk.yml'
-  # A release runs the same checks on the tagged commit (flutter-release.yml).
+  # A pull request that changes one of the paths above runs this (pull-request.yml), and a release
+  # runs the same checks on the tagged commit (flutter-release.yml).
   workflow_call:
 
 permissions:

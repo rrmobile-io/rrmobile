@@ -4,14 +4,6 @@
 name: flutter-app
 
 on:
-  pull_request:
-    paths:
-      - 'apps/flutter/**'
-      - '!apps/flutter/**/*.md'
-      # The app uses the SDK by local path, so a change to the SDK builds the app again.
-      - 'sdks/flutter/**'
-      - '!sdks/flutter/**/*.md'
-      - '.github/workflows/flutter-app.yml'
   push:
     branches: [main]
     paths:
@@ -21,6 +13,8 @@ on:
       - 'sdks/flutter/**'
       - '!sdks/flutter/**/*.md'
       - '.github/workflows/flutter-app.yml'
+  # A pull request that changes one of the paths above runs this (pull-request.yml).
+  workflow_call:
 
 permissions:
   contents: read

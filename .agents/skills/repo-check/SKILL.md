@@ -105,6 +105,8 @@ The script runs in four places, with no agent involved. The first three are loca
 
 Warnings never stop a commit or a push. Do not use `--no-verify` to get past an error; fix the error.
 
+The title of a commit is checked too, by `.githooks/commit-msg`, and that of a pull request by `.github/workflows/pr-title.yml`, both with `scripts/title.mjs`. `AGENTS.md` has the format.
+
 None of these can do the review in Step 2. After a commit to `main` that touched `specs/`, `AGENTS.md` or a README, the agent that made the commit does Step 2 for the pages it touched and fixes what it finds in a follow-up commit.
 
 ## Keeping this skill current

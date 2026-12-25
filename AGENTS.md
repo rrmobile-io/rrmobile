@@ -47,6 +47,17 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 - This file is the only place for agent instructions, whatever tool or model you are. Do not add tool-specific instruction files such as `CLAUDE.md`, `GEMINI.md` or `.cursorrules`. If a tool needs one, it may contain only a pointer to this file.
 - Do not add files or folders at the repo root. Everything belongs in one of the folders below.
 
+## Commits and pull requests
+
+The title of a commit and of a pull request reads `type(scope): what changed`, as most of rrweb's do ([Conventional Commits](https://www.conventionalcommits.org)). For example: `fix(android): keep the scroll position of a nested list`.
+
+- Types: `feat` for something new for the people who use rrmobile, `fix`, `perf`, `refactor`, `docs`, `test`, `ci`, `build`, `style` for formatting only, `chore` for the rest, such as a release, and `revert`.
+- Scopes: `android`, `ios`, `flutter`, `react-native`, `kmp`, `convert`, `collector`, `website`, `specs`, and `repo` for the checks, skills and hooks. An example app has the scope of its SDK. Name several as `android,ios`, and leave the scope out when the change is wider.
+- `!` before the colon marks a change that breaks the public API or the wireframe format, such as `feat(convert)!: ...`.
+- Say what changed for the reader, in plain words, with no period at the end. Aim for 72 characters or fewer. The body says why, when the title does not.
+- A pull request is merged by squash, so its title becomes the title of the commit on `main`. Its description says what changed, how it was checked and what is not done.
+- `.githooks/commit-msg` checks each commit's title, and `.github/workflows/pr-title.yml` each pull request's, both with `.agents/skills/repo-check/scripts/title.mjs`, which holds the types and scopes. Commits from before this rule keep their titles.
+
 ## Layout
 
 ```
@@ -64,8 +75,8 @@ specs/          source of truth, and the source of the docs site (VitePress)
 sdks/           android/  ios/  flutter/  react-native/  kmp/ (records on Android, the desktop and the web, and through the iOS SDK on iOS, where its Compose screens join that SDK's recording)  and convert/ (wireframe format -> rrweb events)
 apps/           example apps for testing the SDKs, one folder per platform or <platform>-<variant>, plus collector-service/ and website/
 .agents/        skills any coding agent can follow; skills/repo-check keeps this repo clean, skills/security-review checks every commit, skills/rrweb-sync follows rrweb releases, skills/release-version changes the version of an SDK or the converter, skills/catalog-audit compares the Android app's catalog with its replay, skills/ios-catalog-audit compares every row of the iOS app's catalog with its replay, skills/react-native-catalog-audit compares every row of the React Native app's catalog with its replay on Android and iOS
-.githooks/      local git hooks that format Markdown and run the repo check: pre-commit, post-commit, pre-push
-.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, the rrweb check once a week, deploys the website, publishes the Android SDK on an android-v tag, puts each release's changelog in its GitHub release, tests the iOS SDK, builds its XCFrameworks for a GitHub release on a plain version tag, stages the converter on npm on a convert-v tag, checks the Flutter example app and builds it for Linux and Windows, analyzes and tests the Flutter SDK, builds the Kotlin Multiplatform example app for its four targets, tests the Kotlin Multiplatform SDK, stages the React Native SDK on npm on a react-native-v tag, publishes the Flutter SDK to pub.dev on a flutter-v tag, and uploads the Kotlin Multiplatform SDK to Maven Central on a kmp-v tag
+.githooks/      local git hooks that format Markdown, run the repo check and check the title of a commit: pre-commit, commit-msg, post-commit, pre-push
+.github/        CI; runs the repo check and the Markdown format check on pushes to main and pull requests, checks the title of a pull request, runs the tests a pull request needs (`pull-request.yml`, whose job "Tests passed" speaks for all of them), the rrweb check once a week, deploys the website, publishes the Android SDK on an android-v tag, puts each release's changelog in its GitHub release, tests the Android SDK, tests the converter, the React Native SDK and the collector service, tests the iOS SDK, builds its XCFrameworks for a GitHub release on a plain version tag, stages the converter on npm on a convert-v tag, checks the Flutter example app and builds it for Linux and Windows, analyzes and tests the Flutter SDK, builds the Kotlin Multiplatform example app for its four targets, tests the Kotlin Multiplatform SDK, stages the React Native SDK on npm on a react-native-v tag, publishes the Flutter SDK to pub.dev on a flutter-v tag, and uploads the Kotlin Multiplatform SDK to Maven Central on a kmp-v tag
 ```
 
 ## Commands

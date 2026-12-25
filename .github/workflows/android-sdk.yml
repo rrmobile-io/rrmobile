@@ -1,0 +1,42 @@
+# Runs the unit tests of the Android SDK, sdks/android: the recorder, the Compose reader and the
+# uploader. The instrumented tests need a device or an emulator and are run by hand. A change to
+# nothing but Markdown files is skipped.
+name: android-sdk
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sdks/android/**'
+      - '!sdks/android/**/*.md'
+      - '.github/workflows/android-sdk.yml'
+  # A pull request that changes one of the paths above runs this (pull-request.yml).
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-sdk-${{ github.ref }}
+  # Cancel superseded runs on a pull request; let every run on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: sdks/android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The JDK that gradle/gradle-daemon-jvm.properties asks for.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - run: ./gradlew :record:testDebugUnitTest :record-compose:testDebugUnitTest :upload:testDebugUnitTest

@@ -1,0 +1,33 @@
+# Checks the title of a pull request: type(scope): what changed. A squash merge makes it the title of
+# the commit on main. AGENTS.md has the format. It is a workflow of its own because it also runs when
+# only the title is edited, which runs no tests again.
+name: pr-title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-title-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: Pull request title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node --test .agents/skills/repo-check/scripts/title.test.mjs
+      # Anyone can write a title, so it is read from the environment, never written into the script.
+      - run: node .agents/skills/repo-check/scripts/title.mjs --title "$TITLE"
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
