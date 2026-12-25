@@ -20,7 +20,7 @@
   "sdks/ios/Sources/RRMobileRecord/Internal/Pipeline.swift": 522,
   "sdks/ios/Sources/RRMobileRecord/Internal/Recorder.swift": 746,
   "sdks/ios/Sources/RRMobileRecord/Internal/TextReader.swift": 1071,
-  "sdks/ios/Sources/RRMobileRecord/Internal/TreeReader.swift": 3327,
+  "sdks/ios/Sources/RRMobileRecord/Internal/TreeReader.swift": 3325,
   "sdks/ios/Sources/RRMobileRecord/Internal/WebPageScript.swift": 499,
   "sdks/ios/Sources/RRMobileRecord/Internal/WebViewRegistry.swift": 570,
   "sdks/ios/Sources/RRMobileRecord/Internal/Wireframe.swift": 442,

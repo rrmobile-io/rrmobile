@@ -203,6 +203,13 @@ enum UIKitNames {
   static let searchBarBackground = "UISearchBarBackground"
   /// One token of a search field: its background, its picture and its label. iOS 26.5.
   static let searchToken = "_UISearchAtomView"
+  /// The view a text field draws what was typed in, when it is not typed in. iOS 17.5, 18.5 and 26.5.
+  static let typedText = "_UITextLayoutCanvasView"
+  /// What UIKit puts up around the caret that is no caret by its protocol: a glow, and signs such as
+  /// the one for caps lock. iOS 17.5, 18.5 and 26.5.
+  static let besideCaret: Set<String> = [
+    "_UITextCursorTrailingGlowView", "_UICursorAccessoryHostView",
+  ]
   /// The glass UIKit puts beside some of its views, outside their subviews. iOS 26.5.
   static let glassGroup = "_GlassGroupView"
   /// The Sign in with Apple button, and the field it keeps its style in: 0 white, 1 white with an
