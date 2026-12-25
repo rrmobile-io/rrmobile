@@ -2,7 +2,7 @@
   "name": "website",
   "version": "0.1.0",
   "private": true,
-  "description": "www.rrmobile.io: the project's website, with a live demo of the Android SDK. Prerendered to static files for GitHub Pages.",
+  "description": "www.rrmobile.io: the project's website, with live demos of the SDKs. Prerendered to static files for GitHub Pages.",
   "type": "module",
   "scripts": {
     "dev": "vite dev",

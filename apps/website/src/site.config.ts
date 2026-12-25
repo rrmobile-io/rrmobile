@@ -20,6 +20,11 @@ export const site = {
   name: 'rrmobile',
   url: 'https://www.rrmobile.io',
   tagline: 'Session replay for mobile apps',
+  /**
+   * The picture other sites show beside a link to a page: public/social-card.png. The docs name it
+   * too, in specs/.vitepress/config.mts.
+   */
+  card: { path: '/social-card.png', width: 1200, height: 630, alt: "rrmobile: session replay for mobile apps, from structure and not screenshots, beside a phone that shows a replay" },
   /** The GitHub repo. Links to it are left out while this is null. */
   repoUrl: 'https://github.com/rrmobile-io/rrmobile' as string | null,
 }
@@ -414,7 +419,7 @@ export const platforms: Platform[] = [
     name: 'Android',
     summary: 'Records Jetpack Compose and Android Views screens, in Kotlin.',
     status: 'recording',
-    statusLabel: 'Recording now',
+    statusLabel: 'On Maven Central',
   },
   {
     slug: 'ios',

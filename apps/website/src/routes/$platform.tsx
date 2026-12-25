@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 
 import { PlatformPage } from '../components/PlatformPage.tsx'
+import { platformMeta } from '../lib/pageMeta.ts'
 import { platformBySlug, site } from '../site.config.ts'
 
 export const Route = createFileRoute('/$platform')({
@@ -13,10 +14,8 @@ export const Route = createFileRoute('/$platform')({
     const platform = loaderData ? platformBySlug(loaderData.slug) : undefined
     return platform
       ? {
-          meta: [
-            { title: `${platform.name} · ${site.name}` },
-            { name: 'description', content: `${site.name} for ${platform.name}: ${platform.summary} ${platform.statusLabel}.` },
-          ],
+          meta: platformMeta(platform, platform.name, `/${platform.slug}`),
+          links: [{ rel: 'canonical', href: `${site.url}/${platform.slug}` }],
         }
       : {}
   },

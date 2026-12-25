@@ -6,7 +6,7 @@ status: accepted
 
 # Overview
 
-rrmobile records what people see and do in a mobile app, and replays it in [rrweb](https://www.rrweb.io/)'s player.
+rrmobile records a mobile app's screens, taps and scrolling as UI structure, and replays them in [rrweb](https://www.rrweb.io/)'s player.
 
 ## How it works
 
