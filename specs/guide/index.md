@@ -34,6 +34,23 @@ The Android SDK also records [Views and XML](/guide/android/views), and the iOS 
 - **React Native:** an SDK that wraps the Android and iOS SDKs. React Native draws its screens with Android Views and UIKit views, which those SDKs record, so it follows them. Its packages are [`@rrmobile/react-native-record`](https://www.npmjs.com/package/@rrmobile/react-native-record) and [`@rrmobile/react-native-upload`](https://www.npmjs.com/package/@rrmobile/react-native-upload), whose pages say how to use them.
 - **Kotlin Multiplatform:** an SDK that reads Compose Multiplatform screens on iOS, the desktop and the web, and records through the Android SDK, the iOS SDK and, on the web, rrweb. Its artifacts are `io.rrmobile.kmp:record`, `record-compose` and `upload`, and [its README](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/kmp/README.md#add-it-to-an-app) says how to add them.
 
+## Versions
+
+Each SDK has a version number of its own, so the numbers differ. These are the newest versions, and the native SDKs that belong to each:
+
+| SDK                  | Version | Android SDK | iOS SDK |
+| -------------------- | ------- | ----------- | ------- |
+| Android              | 0.2.1   |             |         |
+| iOS                  | 0.2.0   |             |         |
+| React Native         | 0.2.1   | 0.2.1       | 0.2.0   |
+| Flutter              | 0.2.0   | 0.2.1       | 0.2.0   |
+| Kotlin Multiplatform | 0.2.0   | 0.2.1       | 0.2.0   |
+| Converter            | 0.2.1   |             |         |
+
+- React Native, Flutter and Kotlin Multiplatform bring the Android SDK with them, and React Native and Flutter bring the iOS SDK too. An app adds neither.
+- **Kotlin Multiplatform on iOS** is the exception: the app adds the iOS SDK's Swift package in Xcode itself. Add the version in the table.
+- The converter here replays the recordings of every SDK here.
+
 ## Steps
 
 1. Add the SDK to the app: [Install on Android](/guide/android/install) or [Install on iOS](/guide/ios/install).

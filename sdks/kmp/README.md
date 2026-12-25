@@ -6,13 +6,14 @@ Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature
 
 ## The artifacts
 
-| Module              | Artifact                            | What it is                                                                                                      |
-| ------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `record`            | `io.rrmobile.kmp:record`            | The public API and the events. It has no Compose in it                                                          |
-| `record-compose`    | `io.rrmobile.kmp:record-compose`    | `RRMobileRoot`, the markers, and the reader that turns a Compose screen into wireframes                         |
-| `upload`            | `io.rrmobile.kmp:upload`            | Sends a recording to a backend with the rrweb Cloud protocol. It brings the recorder with it                    |
-| `record-navigation` | `io.rrmobile.kmp:record-navigation` | Optional. Names screens from Navigation Compose. It brings the recorder and Navigation Compose                  |
-| `record-coil`       | `io.rrmobile.kmp:record-coil`       | Optional. Reads the address of an image Coil 3 shows. It brings `record-compose` and Coil's `coil-compose-core` |
+| Module              | Artifact                            | What it is                                                                                                               |
+| ------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `record`            | `io.rrmobile.kmp:record`            | The public API and the events. It has no Compose in it                                                                   |
+| `record-compose`    | `io.rrmobile.kmp:record-compose`    | `RRMobileRoot`, the markers, and the reader that turns a Compose screen into wireframes                                  |
+| `upload`            | `io.rrmobile.kmp:upload`            | Sends a recording to a backend with the rrweb Cloud protocol. It brings the recorder with it                             |
+| `record-navigation` | `io.rrmobile.kmp:record-navigation` | Optional. Names screens from Navigation Compose. It brings the recorder and Navigation Compose                           |
+| `record-coil`       | `io.rrmobile.kmp:record-coil`       | Optional. Reads the address of an image Coil 3 shows. It brings `record-compose` and Coil's `coil-compose-core`          |
+| `bom`               | `io.rrmobile.kmp:bom`               | No code. One version for the five above, and the Android SDK's version. Not released yet: it comes with the next version |
 
 All five are built for Android, iOS (arm64 and the simulator on arm64), the desktop (JVM) and the web (Wasm). They are built with Kotlin 2.4.21 and Compose Multiplatform 1.13.0, and the two optional ones with Navigation Compose 2.10.0 and Coil 3.6.0. That Kotlin is the lowest an iOS or web app can have, so raising it is a breaking change for apps ([Versions](../../specs/platforms/kmp.md#versions)). On the web `record` brings the npm packages `@rrweb/record` and `@rrmobile/convert`, and `upload` brings `@rrweb/browser-client`.
 
@@ -160,7 +161,7 @@ On Android the SDK names the Android SDK by its published address, `io.rrmobile.
 
 ## Release
 
-A release is a tag `kmp-v<version>` on `main`, for the five artifacts at once. Maven Central never replaces a published version, so a mistake is fixed by the next version.
+A release is a tag `kmp-v<version>` on `main`, for the five artifacts and the BOM at once. Maven Central never replaces a published version, so a mistake is fixed by the next version.
 
 1. Release what the artifacts depend on, if it is not out: the Android SDK at `rrmobileAndroid` and the converter at `rrmobileConverter`, both in `gradle/libs.versions.toml`. Release the iOS SDK the release was checked with too: an app adds its Swift package itself.
 2. Change the version with `pnpm release:version kmp <version>`, from the repo root. It also closes the [changelog](CHANGELOG.md). It is `VERSION_NAME` in `gradle.properties`, which Gradle also writes into the code. The command also pins the Android SDK's version in this repo. Merge the change to `main`.
@@ -192,6 +193,14 @@ kotlin {
     }
 }
 ```
+
+- **One version:** the next release comes with a BOM. An app then names the version once, and leaves it out of the other lines:
+
+  ```kotlin
+  implementation(project.dependencies.platform("io.rrmobile.kmp:bom:<version>"))
+  implementation("io.rrmobile.kmp:record-compose")
+  implementation("io.rrmobile.kmp:upload")
+  ```
 
 - **Versions:** an iOS or web app needs Kotlin 2.4.21 or newer. Gradle raises a Compose Multiplatform older than 1.13.0 to that.
 - **Android:** the app compiles against Android 37.1:

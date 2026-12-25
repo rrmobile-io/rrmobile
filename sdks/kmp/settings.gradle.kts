@@ -43,3 +43,5 @@ include(":record-compose")
 include(":upload")
 include(":record-navigation")
 include(":record-coil")
+// One version for all of them (decision 0041).
+include(":bom")

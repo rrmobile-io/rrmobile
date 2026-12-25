@@ -21,6 +21,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const at = (file, before) => ({ file, pattern: new RegExp(`(?<=${before})\\d+\\.\\d+\\.\\d+(?![\\w-]|\\.\\w)`, 'gm') })
 
 const lockedPackage = (file, name) => at(file, `^  ${name}:\\n(?:    .*\\n)*?    version: "`)
+/** A cell of the version table in the guide's overview: 1 is the SDK's own version, 2 its Android SDK, 3 its iOS SDK. */
+const cell = (sdk, column) => at('specs/guide/index.md', `^\\| ${sdk} +(?:\\| +[\\d.]+ +){${column - 1}}\\| +`)
 const yarnConverter = (file) => at(file, '^"@rrmobile/convert@[^\\n]*:\\n  version "')
 
 // `tag`     what a release tag has in front of the version.
@@ -44,6 +46,7 @@ const COMPONENTS = {
       at('specs/guide/android/install.md', '^    implementation\\("io\\.rrmobile\\.android:record:'),
       at('specs/guide/android/install.md', '^    implementation\\("io\\.rrmobile\\.android:record-compose:'),
       at('specs/guide/android/install.md', '^    implementation\\("io\\.rrmobile\\.android:upload:'),
+      cell('Android', 1),
       at('specs/guide/android/api.md', '^description: .* Android SDK '),
       at('specs/guide/android/api.md', '^The public API of the Android SDK '),
     ],
@@ -56,6 +59,7 @@ const COMPONENTS = {
     changelogs: ['sdks/ios/CHANGELOG.md'],
     docs: [
       at('specs/guide/ios/install.md', '\\.upToNextMinor\\(from: "'),
+      cell('iOS', 1),
       at('specs/guide/ios/api.md', '^description: .* iOS SDK '),
       at('specs/guide/ios/api.md', '^The public API of the iOS SDK '),
     ],
@@ -71,6 +75,7 @@ const COMPONENTS = {
       yarnConverter('apps/kmp/kotlin-js-store/wasm/yarn.lock'),
     ],
     changelogs: ['sdks/convert/CHANGELOG.md'],
+    docs: [cell('Converter', 1)],
     guide: 'specs/guide/replay.md',
     shipped: /^sdks\/convert\/src\//,
   },
@@ -82,15 +87,18 @@ const COMPONENTS = {
       at('sdks/react-native/upload/package.json', '^    "@rrmobile/react-native-record": "'),
     ],
     changelogs: ['sdks/react-native/CHANGELOG.md'],
+    docs: [cell('React Native', 1)],
     shipped: /^sdks\/react-native\/(record|upload)\/((src|android|ios)\/|[^/]+\.podspec$|app\.plugin\.js$)/,
     pins: {
       android: [
         at('sdks/react-native/record/android/build.gradle', '^def rrmobileAndroidVersion = "'),
         at('sdks/react-native/upload/android/build.gradle', '^def rrmobileAndroidVersion = "'),
+        cell('React Native', 2),
       ],
       ios: [
         at('sdks/react-native/record/RRMobileReactNativeRecord.podspec', '^rrmobile_ios_version = "'),
         at('sdks/react-native/upload/RRMobileReactNativeUpload.podspec', '^rrmobile_ios_version = "'),
+        cell('React Native', 3),
       ],
     },
   },
@@ -110,6 +118,7 @@ const COMPONENTS = {
     ],
     // pub.dev shows each package its own.
     changelogs: ['sdks/flutter/rrmobile_record/CHANGELOG.md', 'sdks/flutter/rrmobile_upload/CHANGELOG.md'],
+    docs: [cell('Flutter', 1)],
     shipped: /^sdks\/flutter\/rrmobile_(record|upload)\/(lib|assets|android|ios)\//,
     pins: {
       android: [
@@ -117,10 +126,12 @@ const COMPONENTS = {
         at('sdks/flutter/rrmobile_upload/android/build.gradle.kts', '^val rrmobileAndroidVersion = "'),
         at('apps/flutter/android/app/build.gradle.kts', '"io\\.rrmobile\\.android:record:'),
         at('apps/flutter/android/app/build.gradle.kts', '"io\\.rrmobile\\.android:upload:'),
+        cell('Flutter', 2),
       ],
       ios: [
         at('sdks/flutter/rrmobile_record/ios/rrmobile_record/Package.swift', '^let rrmobileIOSVersion: Version = "'),
         at('sdks/flutter/rrmobile_upload/ios/rrmobile_upload/Package.swift', '^let rrmobileIOSVersion: Version = "'),
+        cell('Flutter', 3),
       ],
     },
     byHand: {
@@ -132,8 +143,17 @@ const COMPONENTS = {
     // Gradle writes it into the code.
     places: [at('sdks/kmp/gradle.properties', '^VERSION_NAME=')],
     changelogs: ['sdks/kmp/CHANGELOG.md'],
+    docs: [
+      cell('Kotlin Multiplatform', 1),
+      at('sdks/kmp/README.md', '^            implementation\\("io\\.rrmobile\\.kmp:record-compose:'),
+      at('sdks/kmp/README.md', '^            implementation\\("io\\.rrmobile\\.kmp:upload:'),
+    ],
     shipped: /^sdks\/kmp\/[^/]+\/src\/\w*Main\//,
-    pins: { android: [at('sdks/kmp/gradle/libs.versions.toml', '^rrmobileAndroid = "')] },
+    pins: {
+      android: [at('sdks/kmp/gradle/libs.versions.toml', '^rrmobileAndroid = "'), cell('Kotlin Multiplatform', 2)],
+      // The app adds the Swift package itself, so only the docs name the version.
+      ios: [cell('Kotlin Multiplatform', 3), at('sdks/kmp/README.md', 'add the Swift package `https://github\\.com/rrmobile-io/rrmobile` at ')],
+    },
     byHand: { convert: [at('sdks/kmp/gradle/libs.versions.toml', '^rrmobileConverter = "\\^')] },
   },
 }
