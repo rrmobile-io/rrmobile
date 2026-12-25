@@ -19,7 +19,8 @@ on:
       - '!sdks/android/**/*.md'
       - 'sdks/convert/**'
       - '!sdks/convert/**/*.md'
-      - 'sdks/ios/Sources/**/Face.swift'
+      # Nothing of sdks/ios, not even Face.swift: the tests of this SDK, here and on a Mac, read only the
+      # description of it that is in sdks/kmp. The build of the example app has both (kmp-ios.yml).
       - '.github/workflows/kmp-sdk.yml'
       # So that a change to the tests of the iOS target runs them.
       - '.github/workflows/kmp-ios.yml'
