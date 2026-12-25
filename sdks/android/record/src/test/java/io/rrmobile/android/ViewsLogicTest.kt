@@ -1,9 +1,9 @@
 package io.rrmobile.android
 
 import io.rrmobile.android.internal.PathData
-import io.rrmobile.android.internal.TextGaps
 import io.rrmobile.android.internal.Tints
-import io.rrmobile.android.internal.ViewMarks
+import io.rrmobile.android.internal.text.TextGaps
+import io.rrmobile.android.internal.views.ViewMarks
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

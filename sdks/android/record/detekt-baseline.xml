@@ -2,33 +2,33 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:ControlWidget.kt:ControlWidget$last == null || last.value != value || last.width != view.width || last.height != view.height</ID>
     <ID>ComplexCondition:DeviceFonts.kt:SystemFontList$file.isNotEmpty() &amp;&amp; !file.contains('/') &amp;&amp; (best == null || (regular &amp;&amp; !bestIsRegular))</ID>
     <ID>ComplexCondition:DrawableReader.kt:DrawableReader$pathReach.left &gt; -0.01f &amp;&amp; pathReach.top &gt; -0.01f &amp;&amp; pathReach.right &lt; width + 0.01f &amp;&amp; pathReach.bottom &lt; height + 0.01f</ID>
+    <ID>ComplexCondition:InlineBoxReader.kt:InlineBoxReader$span !is DynamicDrawableSpan &amp;&amp; width &gt; 0 &amp;&amp; height &gt; 0 &amp;&amp; slot &lt; ViewSlots.INLINE + ViewSlots.MOST_INLINE</ID>
     <ID>ComplexCondition:Json.kt:Json.Reader$at &lt; text.length &amp;&amp; (text[at] == ' ' || text[at] == '\n' || text[at] == '\r' || text[at] == '\t')</ID>
     <ID>ComplexCondition:Json.kt:Json.Reader$c == '.' || c == 'e' || c == 'E' || c == '+' || c == '-'</ID>
     <ID>ComplexCondition:PaintGradients.kt:PaintGradients.Layout$focal != null &amp;&amp; (focal[0].getFloat(shader) != values[0] || focal[1].getFloat(shader) != values[1] || focal[2].getFloat(shader) != 0f)</ID>
+    <ID>ComplexCondition:ParagraphMarks.kt:ParagraphMarks$last != null &amp;&amp; last.left == left &amp;&amp; last.right == right &amp;&amp; Math.abs(last.bottom - top) &lt; 0.5f</ID>
     <ID>ComplexCondition:Pipeline.kt:Pipeline$(nth != null &amp;&amp; incrementalSinceSnapshot &gt;= nth) || (nms != null &amp;&amp; timestamp - lastSnapshotAt &gt; nms)</ID>
+    <ID>ComplexCondition:PreparedTextReader.kt:PreparedTextReader$style["clip"] != true &amp;&amp; lineHeight &gt; 0f &amp;&amp; (lineHeight &lt; size || laid.boxes != null) &amp;&amp; tallerThanView(view, layout, lines, paint, top)</ID>
+    <ID>ComplexCondition:ProgressFrames.kt:ProgressFrames$last == null || last.value != value || last.width != view.width || last.height != view.height</ID>
     <ID>ComplexCondition:Recorder.kt:Recorder$touchMove != given.touchMove || touchMoveCallback != given.touchMoveCallback || scroll != given.scroll || mutation != given.mutation</ID>
     <ID>ComplexCondition:Recorder.kt:Recorder.&lt;no name provided&gt;$foreground &amp;&amp; started &amp;&amp; startedActivities.isEmpty() &amp;&amp; !activity.isChangingConfigurations</ID>
     <ID>ComplexCondition:RecordingCanvas.kt:RecordingCanvas$transform == null || (transform[0] == 1f &amp;&amp; transform[1] == 0f &amp;&amp; transform[2] == 0f &amp;&amp; transform[3] == 1f)</ID>
     <ID>ComplexCondition:RecordingCanvas.kt:RecordingCanvas$values[Matrix.MSKEW_X] != 0f || values[Matrix.MSKEW_Y] != 0f || !(sx &gt; 0f) || !(sy &gt; 0f)</ID>
     <ID>ComplexCondition:RecordingCanvas.kt:RecordingCanvas$values[Matrix.MSKEW_X] != 0f || values[Matrix.MSKEW_Y] != 0f || values[Matrix.MPERSP_0] != 0f || values[Matrix.MPERSP_1] != 0f</ID>
-    <ID>ComplexCondition:TreeWalker.kt:TreeWalker$cut == null &amp;&amp; first != null &amp;&amp; first.type == Wireframe.TYPE_VIEW &amp;&amp; wireframe.type == Wireframe.TYPE_VIEW &amp;&amp; fills(first.box, 0f, 0f, width.toFloat(), height.toFloat())</ID>
-    <ID>ComplexCondition:TreeWalker.kt:TreeWalker$lazy || (axes == 0 &amp;&amp; outside &amp;&amp; clipped(group))</ID>
-    <ID>ComplexCondition:TreeWalker.kt:TreeWalker$leftOut &amp;&amp; shown.isEmpty() &amp;&amp; wireframe.type == Wireframe.TYPE_VIEW &amp;&amp; !Shows.paints(wireframe)</ID>
-    <ID>ComplexCondition:TreeWalker.kt:TreeWalker$padded &amp;&amp; group.clipToPadding &amp;&amp; innerRight &gt; padLeft &amp;&amp; innerBottom &gt; padTop &amp;&amp; (axes != 0 || lazy || inPadding)</ID>
-    <ID>ComplexCondition:TreeWalker.kt:TreeWalker$reach.left &lt; -EDGE || reach.top &lt; -EDGE || reach.right &gt; group.width + EDGE || reach.bottom &gt; group.height + EDGE</ID>
-    <ID>ComplexCondition:TreeWalker.kt:TreeWalker$reach.left &lt; padLeft - EDGE || reach.top &lt; padTop - EDGE || reach.right &gt; innerRight + EDGE || reach.bottom &gt; innerBottom + EDGE</ID>
-    <ID>ComplexCondition:TreeWalker.kt:TreeWalker$rect &amp;&amp; !(outlineRect.left == 0 &amp;&amp; outlineRect.top == 0 &amp;&amp; outlineRect.right == view.width &amp;&amp; outlineRect.bottom == view.height)</ID>
-    <ID>ComplexCondition:TreeWalker.kt:TreeWalker$scrollX != 0 || scrollY != 0 || (scrolled.isNotEmpty() &amp;&amp; scrolled.containsKey(group))</ID>
-    <ID>ComplexCondition:TreeWalker.kt:TreeWalker$trait and ViewTraits.DRAWS != 0 &amp;&amp; parts?.ownsDrawing != true &amp;&amp; view !is TextView &amp;&amp; view !is ImageView</ID>
-    <ID>ComplexCondition:ViewParagraphs.kt:ViewParagraphs$last != null &amp;&amp; last.left == left &amp;&amp; last.right == right &amp;&amp; Math.abs(last.bottom - top) &lt; 0.5f</ID>
+    <ID>ComplexCondition:TextSpanReader.kt:TextSpanReader$radius &gt; 0f &amp;&amp; Color.alpha(shadowColor) != 0 &amp;&amp; ( radius != base.shadowLayerRadius || shadowColor != base.shadowLayerColor || work.shadowLayerDx != base.shadowLayerDx || work.shadowLayerDy != base.shadowLayerDy )</ID>
+    <ID>ComplexCondition:ViewChildren.kt:ViewChildren$lazy || (axes == 0 &amp;&amp; outside &amp;&amp; clipped(group))</ID>
+    <ID>ComplexCondition:ViewChildren.kt:ViewChildren$padded &amp;&amp; group.clipToPadding &amp;&amp; innerRight &gt; padLeft &amp;&amp; innerBottom &gt; padTop &amp;&amp; (axes != 0 || lazy || inPadding)</ID>
+    <ID>ComplexCondition:ViewChildren.kt:ViewChildren$reach.left &lt; -EDGE || reach.top &lt; -EDGE || reach.right &gt; group.width + EDGE || reach.bottom &gt; group.height + EDGE</ID>
+    <ID>ComplexCondition:ViewChildren.kt:ViewChildren$reach.left &lt; padLeft - EDGE || reach.top &lt; padTop - EDGE || reach.right &gt; innerRight + EDGE || reach.bottom &gt; innerBottom + EDGE</ID>
+    <ID>ComplexCondition:ViewChildren.kt:ViewChildren$scrollX != 0 || scrollY != 0 || (scrolled.isNotEmpty() &amp;&amp; scrolled.containsKey(group))</ID>
+    <ID>ComplexCondition:ViewContent.kt:ViewContent$cut == null &amp;&amp; first != null &amp;&amp; first.type == Wireframe.TYPE_VIEW &amp;&amp; wireframe.type == Wireframe.TYPE_VIEW &amp;&amp; fills(first.box, 0f, 0f, width.toFloat(), height.toFloat())</ID>
+    <ID>ComplexCondition:ViewContent.kt:ViewContent$leftOut &amp;&amp; shown.isEmpty() &amp;&amp; wireframe.type == Wireframe.TYPE_VIEW &amp;&amp; !Shows.paints(wireframe)</ID>
+    <ID>ComplexCondition:ViewContent.kt:ViewContent$trait and ViewTraits.DRAWS != 0 &amp;&amp; parts?.ownsDrawing != true &amp;&amp; view !is TextView &amp;&amp; view !is ImageView</ID>
+    <ID>ComplexCondition:ViewLook.kt:ViewLook$rect &amp;&amp; !(outlineRect.left == 0 &amp;&amp; outlineRect.top == 0 &amp;&amp; outlineRect.right == view.width &amp;&amp; outlineRect.bottom == view.height)</ID>
     <ID>ComplexCondition:ViewParagraphs.kt:ViewParagraphs$run == null || opens || run.left != left || run.right != right || run.side != side</ID>
     <ID>ComplexCondition:ViewParagraphs.kt:ViewParagraphs$runs.size == 1 &amp;&amp; marks.isEmpty() &amp;&amp; only.left == 0 &amp;&amp; only.right == layout.width</ID>
-    <ID>ComplexCondition:ViewTextReader.kt:ViewTextReader$radius &gt; 0f &amp;&amp; Color.alpha(shadowColor) != 0 &amp;&amp; ( radius != base.shadowLayerRadius || shadowColor != base.shadowLayerColor || work.shadowLayerDx != base.shadowLayerDx || work.shadowLayerDy != base.shadowLayerDy )</ID>
-    <ID>ComplexCondition:ViewTextReader.kt:ViewTextReader$span !is DynamicDrawableSpan &amp;&amp; width &gt; 0 &amp;&amp; height &gt; 0 &amp;&amp; slot &lt; ViewSlots.INLINE + ViewSlots.MOST_INLINE</ID>
-    <ID>ComplexCondition:ViewTextReader.kt:ViewTextReader$style["clip"] != true &amp;&amp; lineHeight &gt; 0f &amp;&amp; (lineHeight &lt; size || laid.boxes != null) &amp;&amp; tallerThanView(view, layout, lines, paint, top)</ID>
     <ID>ComplexCondition:WebOrigins.kt:WebOrigins.Companion$rest.isEmpty() || rest.contains('/') || rest.contains('?') || rest.contains('#') || rest.contains('@')</ID>
     <ID>CyclomaticComplexMethod:ControlWidget.kt:ControlWidget$private fun button: ViewParts?</ID>
     <ID>CyclomaticComplexMethod:DeviceFonts.kt:FontName$private fun familyName: String?</ID>
@@ -39,14 +39,20 @@
     <ID>CyclomaticComplexMethod:DrawableReader.kt:DrawableReader$private fun gradient: Boolean</ID>
     <ID>CyclomaticComplexMethod:DrawableReader.kt:DrawableReader$private fun holdsPicture: Boolean</ID>
     <ID>CyclomaticComplexMethod:DrawableReader.kt:DrawableReader$private fun open</ID>
+    <ID>CyclomaticComplexMethod:DrawnTextReader.kt:DrawnTextReader$fun drawn: Boolean</ID>
+    <ID>CyclomaticComplexMethod:EditorWidget.kt:EditorWidget$override fun read: ViewParts?</ID>
     <ID>CyclomaticComplexMethod:GuestTree.kt:GuestTree$fun apply</ID>
     <ID>CyclomaticComplexMethod:GuestTree.kt:GuestTree$private fun mutation</ID>
+    <ID>CyclomaticComplexMethod:IconOutlines.kt:IconOutlines$private fun outlines: Glyphs?</ID>
+    <ID>CyclomaticComplexMethod:ImageWidget.kt:ImageWidget$override fun read: ViewParts?</ID>
+    <ID>CyclomaticComplexMethod:InlineBoxReader.kt:InlineBoxReader$fun inline: List&lt;InlineBox&gt;</ID>
     <ID>CyclomaticComplexMethod:Json.kt:Json.Reader$private fun number: Any</ID>
     <ID>CyclomaticComplexMethod:Json.kt:Json.Reader$private fun string: String</ID>
     <ID>CyclomaticComplexMethod:PaintGradients.kt:PaintGradients.Layout$fun read: PaintGradient?</ID>
     <ID>CyclomaticComplexMethod:PaintGradients.kt:PaintGradients.Layout.Companion$fun of: Layout?</ID>
     <ID>CyclomaticComplexMethod:Pipeline.kt:Pipeline$private fun natives</ID>
     <ID>CyclomaticComplexMethod:Pipeline.kt:Pipeline$private fun rest</ID>
+    <ID>CyclomaticComplexMethod:PreparedTextReader.kt:PreparedTextReader$fun prepared: Boolean</ID>
     <ID>CyclomaticComplexMethod:Privacy.kt:Masker$fun node: Node</ID>
     <ID>CyclomaticComplexMethod:ReactNativeViews.kt:ReactNativeViews$fun expoImageUrl: String?</ID>
     <ID>CyclomaticComplexMethod:Recorder.kt:Recorder$private fun checked: RecordOptions</ID>
@@ -54,33 +60,26 @@
     <ID>CyclomaticComplexMethod:Recorder.kt:Recorder$private fun read</ID>
     <ID>CyclomaticComplexMethod:RecorderTest.kt:RecorderTest.Replay$fun apply</ID>
     <ID>CyclomaticComplexMethod:RecordingCanvas.kt:RecordingCanvas$private fun emit</ID>
+    <ID>CyclomaticComplexMethod:ShapeCutter.kt:ShapeCutter$fun shape</ID>
+    <ID>CyclomaticComplexMethod:SharedSpanStyle.kt:SharedSpanStyle$fun hoist: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
     <ID>CyclomaticComplexMethod:StyleTest.kt:StyleTest$@Test fun aTextTheDeviceCutShortIsRecordedAsShown</ID>
+    <ID>CyclomaticComplexMethod:TextSpanReader.kt:TextSpanReader$fun spans: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
+    <ID>CyclomaticComplexMethod:TextSpanReader.kt:TextSpanReader$private fun difference: Map&lt;String, Any?&gt;?</ID>
     <ID>CyclomaticComplexMethod:TouchRecorder.kt:TouchRecorder$private fun onTouch</ID>
-    <ID>CyclomaticComplexMethod:TreeWalker.kt:TreeWalker$private fun children</ID>
-    <ID>CyclomaticComplexMethod:TreeWalker.kt:TreeWalker$private fun content: Wireframe?</ID>
-    <ID>CyclomaticComplexMethod:TreeWalker.kt:TreeWalker$private fun end</ID>
-    <ID>CyclomaticComplexMethod:TreeWalker.kt:TreeWalker$private fun outline</ID>
-    <ID>CyclomaticComplexMethod:TreeWalker.kt:TreeWalker$private fun shape</ID>
     <ID>CyclomaticComplexMethod:TreeWalker.kt:TreeWalker$private fun view: Wireframe?</ID>
+    <ID>CyclomaticComplexMethod:ViewChildren.kt:ViewChildren$fun children</ID>
+    <ID>CyclomaticComplexMethod:ViewChildren.kt:ViewChildren$private fun end</ID>
+    <ID>CyclomaticComplexMethod:ViewContent.kt:ViewContent$fun read: Wireframe?</ID>
     <ID>CyclomaticComplexMethod:ViewDrawingReader.kt:ViewDrawingReader$fun read: Map&lt;String, Any?&gt;?</ID>
+    <ID>CyclomaticComplexMethod:ViewLook.kt:ViewLook$fun outline</ID>
     <ID>CyclomaticComplexMethod:ViewParagraphs.kt:ViewParagraphs$fun split</ID>
-    <ID>CyclomaticComplexMethod:ViewTextReader.kt:SharedSpanStyle$fun hoist: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
-    <ID>CyclomaticComplexMethod:ViewTextReader.kt:ViewTextReader$fun drawn: Boolean</ID>
-    <ID>CyclomaticComplexMethod:ViewTextReader.kt:ViewTextReader$fun prepared: Boolean</ID>
-    <ID>CyclomaticComplexMethod:ViewTextReader.kt:ViewTextReader$fun style</ID>
     <ID>CyclomaticComplexMethod:ViewTextReader.kt:ViewTextReader$fun text: Boolean</ID>
-    <ID>CyclomaticComplexMethod:ViewTextReader.kt:ViewTextReader$private fun difference: Map&lt;String, Any?&gt;?</ID>
-    <ID>CyclomaticComplexMethod:ViewTextReader.kt:ViewTextReader$private fun inline: List&lt;InlineBox&gt;</ID>
-    <ID>CyclomaticComplexMethod:ViewTextReader.kt:ViewTextReader$private fun outlines: Glyphs?</ID>
-    <ID>CyclomaticComplexMethod:ViewTextReader.kt:ViewTextReader$private fun spans: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
+    <ID>CyclomaticComplexMethod:ViewTraits.kt:ViewTraits$private fun read: Int</ID>
     <ID>CyclomaticComplexMethod:ViewsIgnoreTest.kt:ViewsIgnoreTest$@Test fun textsAndViewsOfAnIgnoredInputKeepTheirState</ID>
     <ID>CyclomaticComplexMethod:ViewsTextTest.kt:ViewsTextTest$@Test fun theTextAsShown</ID>
     <ID>CyclomaticComplexMethod:WebOrigins.kt:WebOrigins.Companion$private fun rule: Rule?</ID>
     <ID>CyclomaticComplexMethod:WebPages.kt:WebPages$private fun images</ID>
     <ID>CyclomaticComplexMethod:WebViewRegistry.kt:WebViewRegistry$fun afterRead</ID>
-    <ID>CyclomaticComplexMethod:Widget.kt:ViewTraits$private fun read: Int</ID>
-    <ID>CyclomaticComplexMethod:Widgets.kt:EditorWidget$override fun read: ViewParts?</ID>
-    <ID>CyclomaticComplexMethod:Widgets.kt:ImageWidget$override fun read: ViewParts?</ID>
     <ID>EmptyFunctionBlock:InteractionTest.kt:InteractionTest.&lt;no name provided&gt;${}</ID>
     <ID>EmptyFunctionBlock:PreparedLayoutTextView.kt:PreparedLayoutTextView${}</ID>
     <ID>EmptyFunctionBlock:Recorder.kt:Recorder.&lt;no name provided&gt;${}</ID>
@@ -92,32 +91,31 @@
     <ID>FunctionOnlyReturningConstant:PreparedLayout.kt:ShrunkTextView$fun getText: CharSequence</ID>
     <ID>LargeClass:Recorder.kt:Recorder</ID>
     <ID>LargeClass:RecordingCanvas.kt:RecordingCanvas : Canvas</ID>
-    <ID>LargeClass:TreeWalker.kt:TreeWalker : ViewWalk</ID>
-    <ID>LargeClass:ViewTextReader.kt:ViewTextReader</ID>
     <ID>LongMethod:ChangesTest.kt:ChangesTest$@Test fun textAddedRemovedMovedAndRestyled</ID>
     <ID>LongMethod:ContentTest.kt:ContentTest$@Suppress("DEPRECATION") // Sliders made from a value and a callback are deprecated, and still in every app. @OptIn(ExperimentalMaterial3Api::class) @Test fun controls</ID>
     <ID>LongMethod:ControlWidget.kt:ControlWidget$private fun button: ViewParts?</ID>
     <ID>LongMethod:DeviceFonts.kt:SystemFontList$fun parse: Map&lt;String, Entry&gt;</ID>
     <ID>LongMethod:DrawableReader.kt:DrawableReader$private fun open</ID>
+    <ID>LongMethod:DrawnTextReader.kt:DrawnTextReader$fun drawn: Boolean</ID>
     <ID>LongMethod:FullSnapshotTest.kt:FullSnapshotTest$@Test fun firstEventsAreMetaThenFullSnapshot</ID>
+    <ID>LongMethod:IconOutlines.kt:IconOutlines$private fun outlines: Glyphs?</ID>
+    <ID>LongMethod:ImageWidget.kt:ImageWidget$override fun read: ViewParts?</ID>
     <ID>LongMethod:InteractionTest.kt:InteractionTest$@Test fun customEventsAnnotationsAndPlugins</ID>
     <ID>LongMethod:MeasureTest.kt:MeasureTest$@Test fun aFeedOfCards</ID>
+    <ID>LongMethod:PreparedTextReader.kt:PreparedTextReader$fun prepared: Boolean</ID>
     <ID>LongMethod:Privacy.kt:Masker$fun node: Node</ID>
     <ID>LongMethod:Recorder.kt:Recorder$private fun read</ID>
     <ID>LongMethod:RecordingCanvas.kt:RecordingCanvas$private fun emit</ID>
+    <ID>LongMethod:ShapeCutter.kt:ShapeCutter$fun shape</ID>
     <ID>LongMethod:StyleTest.kt:StyleTest$@Test fun aTextTheDeviceCutShortIsRecordedAsShown</ID>
     <ID>LongMethod:StyleTest.kt:StyleTest$@Test fun clipShapesDrawnAsPathsAndPlacedLayers</ID>
     <ID>LongMethod:StyleTest.kt:StyleTest$@Test fun gradientsShadowsAndTransforms</ID>
     <ID>LongMethod:StyleTest.kt:StyleTest$@Test fun textStyleLineBreaksAndSpans</ID>
-    <ID>LongMethod:TreeWalker.kt:TreeWalker$private fun children</ID>
-    <ID>LongMethod:TreeWalker.kt:TreeWalker$private fun content: Wireframe?</ID>
-    <ID>LongMethod:TreeWalker.kt:TreeWalker$private fun shape</ID>
     <ID>LongMethod:TreeWalker.kt:TreeWalker$private fun view: Wireframe?</ID>
     <ID>LongMethod:VectorTest.kt:VectorTest$@Test fun vectorDrawingsAreRecordedAsTheirPaths</ID>
+    <ID>LongMethod:ViewChildren.kt:ViewChildren$fun children</ID>
+    <ID>LongMethod:ViewContent.kt:ViewContent$fun read: Wireframe?</ID>
     <ID>LongMethod:ViewParagraphs.kt:ViewParagraphs$fun split</ID>
-    <ID>LongMethod:ViewTextReader.kt:ViewTextReader$fun drawn: Boolean</ID>
-    <ID>LongMethod:ViewTextReader.kt:ViewTextReader$fun prepared: Boolean</ID>
-    <ID>LongMethod:ViewTextReader.kt:ViewTextReader$private fun outlines: Glyphs?</ID>
     <ID>LongMethod:ViewsDrawableTest.kt:ViewsDrawableTest$@Test fun plainBoxesAreStyle</ID>
     <ID>LongMethod:ViewsGradientTest.kt:ViewsGradientTest$@Test fun aLinearAndARadialGradientOnAText</ID>
     <ID>LongMethod:ViewsMeasureTest.kt:ViewsMeasureTest$@Test fun aScreenOfViews</ID>
@@ -129,20 +127,19 @@
     <ID>LongMethod:ViewsScrollTest.kt:ViewsScrollTest$@Test fun theReplayScrollsAsFarAsTheDevice</ID>
     <ID>LongMethod:ViewsTest.kt:ViewsTest$@Test fun viewsThatCutOffWhatIsInside</ID>
     <ID>LongMethod:ViewsTextTest.kt:ViewsTextTest$@Test fun theTextAsShown</ID>
-    <ID>LongMethod:Widgets.kt:ImageWidget$override fun read: ViewParts?</ID>
     <ID>LoopWithTooManyJumpStatements:ControlWidget.kt:ControlWidget$for</ID>
     <ID>LoopWithTooManyJumpStatements:DeviceFonts.kt:FontName$for</ID>
     <ID>LoopWithTooManyJumpStatements:DrawableReader.kt:DrawableReader$for</ID>
+    <ID>LoopWithTooManyJumpStatements:GuestViewReader.kt:GuestViewReader$for</ID>
     <ID>LoopWithTooManyJumpStatements:Guests.kt:Guests$for</ID>
+    <ID>LoopWithTooManyJumpStatements:LaidText.kt:LaidText.Companion$for</ID>
     <ID>LoopWithTooManyJumpStatements:Pipeline.kt:Pipeline$for</ID>
     <ID>LoopWithTooManyJumpStatements:Privacy.kt:Masker$for</ID>
     <ID>LoopWithTooManyJumpStatements:ReactNativeViews.kt:ReactNativeViews$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TextWidget.kt:TextWidget$for</ID>
     <ID>LoopWithTooManyJumpStatements:TouchRecorder.kt:TouchRecorder$for</ID>
-    <ID>LoopWithTooManyJumpStatements:TreeWalker.kt:TreeWalker$for</ID>
-    <ID>LoopWithTooManyJumpStatements:ViewTextReader.kt:ViewTextReader$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ViewChildren.kt:ViewChildren$for</ID>
     <ID>LoopWithTooManyJumpStatements:WebPages.kt:WebPages$for</ID>
-    <ID>LoopWithTooManyJumpStatements:Widgets.kt:TextWidget$for</ID>
-    <ID>MagicNumber:ControlWidget.kt:ControlWidget$1000f</ID>
     <ID>MagicNumber:ControlWidget.kt:ControlWidget$26</ID>
     <ID>MagicNumber:DeviceFonts.kt:DeviceFonts$31</ID>
     <ID>MagicNumber:DeviceFonts.kt:FontName$0xffff</ID>
@@ -159,9 +156,23 @@
     <ID>MagicNumber:DrawableReader.kt:DrawableReader$4</ID>
     <ID>MagicNumber:DrawableReader.kt:DrawableReader$6</ID>
     <ID>MagicNumber:DrawableReader.kt:DrawableReader$8</ID>
+    <ID>MagicNumber:DrawnTextReader.kt:DrawnTextReader$0.5f</ID>
+    <ID>MagicNumber:IconLetters.kt:IconLetters$0x100000</ID>
+    <ID>MagicNumber:IconLetters.kt:IconLetters$0x10FFFD</ID>
+    <ID>MagicNumber:IconLetters.kt:IconLetters$0xE000</ID>
+    <ID>MagicNumber:IconLetters.kt:IconLetters$0xF0000</ID>
+    <ID>MagicNumber:IconLetters.kt:IconLetters$0xF8FF</ID>
+    <ID>MagicNumber:IconLetters.kt:IconLetters$0xFFFFD</ID>
     <ID>MagicNumber:Json.kt:Json$1e15</ID>
     <ID>MagicNumber:Json.kt:Json.Reader$16</ID>
     <ID>MagicNumber:Json.kt:Json.Reader$4</ID>
+    <ID>MagicNumber:LetterStyle.kt:LetterStyle$0.5f</ID>
+    <ID>MagicNumber:LetterStyle.kt:LetterStyle$400</ID>
+    <ID>MagicNumber:LetterStyle.kt:LetterStyle$600</ID>
+    <ID>MagicNumber:LetterStyle.kt:LetterStyle$700</ID>
+    <ID>MagicNumber:Numbers.kt:1000f</ID>
+    <ID>MagicNumber:Numbers.kt:100f</ID>
+    <ID>MagicNumber:Numbers.kt:10f</ID>
     <ID>MagicNumber:OneColorPictures.kt:OneColor$0xFF</ID>
     <ID>MagicNumber:OneColorPictures.kt:OneColor$16</ID>
     <ID>MagicNumber:OneColorPictures.kt:OneColor$24</ID>
@@ -175,6 +186,9 @@
     <ID>MagicNumber:PaintGradients.kt:PaintGradients$26</ID>
     <ID>MagicNumber:PaintGradients.kt:PaintGradients$32</ID>
     <ID>MagicNumber:PaintGradients.kt:PaintGradients.Layout$3</ID>
+    <ID>MagicNumber:ParagraphMarks.kt:ParagraphMarks$0.5f</ID>
+    <ID>MagicNumber:ParagraphMarks.kt:ParagraphMarks$1.2f</ID>
+    <ID>MagicNumber:ParagraphMarks.kt:ParagraphMarks$28</ID>
     <ID>MagicNumber:PathData.kt:PathData$10</ID>
     <ID>MagicNumber:PathData.kt:PathData$100</ID>
     <ID>MagicNumber:PathData.kt:PathData$10000f</ID>
@@ -224,43 +238,23 @@
     <ID>MagicNumber:RecordingCanvas.kt:Tints$255f</ID>
     <ID>MagicNumber:RecordingCanvas.kt:Tints$29</ID>
     <ID>MagicNumber:RecordingCanvas.kt:Tints$8</ID>
+    <ID>MagicNumber:SpinnerWidget.kt:SpinnerWidget$4</ID>
+    <ID>MagicNumber:TextSides.kt:26</ID>
+    <ID>MagicNumber:TextSides.kt:29</ID>
+    <ID>MagicNumber:TextSpanReader.kt:TextSpanReader$29</ID>
+    <ID>MagicNumber:TextWidget.kt:TextWidget$4</ID>
     <ID>MagicNumber:TouchRecorder.kt:TouchRecorder.Wrapper$26</ID>
-    <ID>MagicNumber:TreeWalker.kt:Shows$10f</ID>
-    <ID>MagicNumber:TreeWalker.kt:TreeWalker$0.5f</ID>
-    <ID>MagicNumber:TreeWalker.kt:TreeWalker$1000f</ID>
-    <ID>MagicNumber:TreeWalker.kt:TreeWalker$100f</ID>
-    <ID>MagicNumber:TreeWalker.kt:TreeWalker$10f</ID>
+    <ID>MagicNumber:ViewLook.kt:ViewLook$0.5f</ID>
     <ID>MagicNumber:ViewMarks.kt:ViewMarks$24</ID>
     <ID>MagicNumber:ViewMarks.kt:ViewMarks$35</ID>
-    <ID>MagicNumber:ViewParagraphs.kt:ViewParagraphs$0.5f</ID>
-    <ID>MagicNumber:ViewParagraphs.kt:ViewParagraphs$1.2f</ID>
-    <ID>MagicNumber:ViewParagraphs.kt:ViewParagraphs$10f</ID>
-    <ID>MagicNumber:ViewParagraphs.kt:ViewParagraphs$28</ID>
-    <ID>MagicNumber:ViewTextReader.kt:26</ID>
-    <ID>MagicNumber:ViewTextReader.kt:29</ID>
-    <ID>MagicNumber:ViewTextReader.kt:IconLetters$0x100000</ID>
-    <ID>MagicNumber:ViewTextReader.kt:IconLetters$0x10FFFD</ID>
-    <ID>MagicNumber:ViewTextReader.kt:IconLetters$0xE000</ID>
-    <ID>MagicNumber:ViewTextReader.kt:IconLetters$0xF0000</ID>
-    <ID>MagicNumber:ViewTextReader.kt:IconLetters$0xF8FF</ID>
-    <ID>MagicNumber:ViewTextReader.kt:IconLetters$0xFFFFD</ID>
-    <ID>MagicNumber:ViewTextReader.kt:ViewTextReader$0.5f</ID>
-    <ID>MagicNumber:ViewTextReader.kt:ViewTextReader$100f</ID>
-    <ID>MagicNumber:ViewTextReader.kt:ViewTextReader$10f</ID>
     <ID>MagicNumber:ViewTextReader.kt:ViewTextReader$29</ID>
-    <ID>MagicNumber:ViewTextReader.kt:ViewTextReader$400</ID>
-    <ID>MagicNumber:ViewTextReader.kt:ViewTextReader$600</ID>
-    <ID>MagicNumber:ViewTextReader.kt:ViewTextReader$700</ID>
     <ID>MagicNumber:WebOrigins.kt:WebOrigins.Companion$443</ID>
     <ID>MagicNumber:WebOrigins.kt:WebOrigins.Companion$65535</ID>
     <ID>MagicNumber:WebOrigins.kt:WebOrigins.Companion$80</ID>
-    <ID>MagicNumber:Widget.kt:ViewReading$10f</ID>
-    <ID>MagicNumber:Widgets.kt:SpinnerWidget$4</ID>
-    <ID>MagicNumber:Widgets.kt:TextWidget$4</ID>
     <ID>MayBeConstant:WebPageScript.kt:WebPageScript$private val TEMPLATE = """ (function () { 'use strict'; var BRIDGE = __RRM_BRIDGE__; var SCRIPT_URL = __RRM_SCRIPT_URL__; var SCRIPT_INTEGRITY = __RRM_SCRIPT_INTEGRITY__; var KEEP_DATA_URLS = __RRM_KEEP_DATA_URLS__; var KEY = Symbol.for('rrmobile.web'); var BLOCK_MARK = 'data-rrm-block'; var IGNORE_MARK = 'data-rrm-ignore'; var BLOCK = 1, IGNORE = 2, MASK = 4, KEYWORD = 8; // Every input goes through maskInput, which applies the recording's rules. var EVERY_INPUT = { color: true, date: true, 'datetime-local': true, email: true, month: true, number: true, range: true, search: true, tel: true, text: true, time: true, url: true, week: true, textarea: true, select: true, password: true }; var has = Object.prototype.hasOwnProperty; // Taken before the page's own scripts run, which may replace them. var stringify = JSON.stringify, parse = JSON.parse; var LETTER = /\p{L}/u, DIGIT = /\p{Nd}/u, UPPER = /\p{Lu}/u, LOWER = /\p{Ll}/u; var CSS_URL = /url\(\s*(?:"\s*(data|blob):[^"]*"|'\s*(data|blob):[^']*'|(data|blob):[^)]*)\s*\)/gi; var bridge = window[BRIDGE]; if (!bridge || typeof bridge.postMessage !== 'function') return; if (has.call(window, KEY)) return; var isTop = window.top === window; // A frame is recorded only when every page around it is of a listed origin (feature spec 004, rule 4): // its rrweb hands its events to the page around it. The browser names those origins, and the SDK // compares them with the list. var around = []; if (!isTop) { var ancestors = window.location.ancestorOrigins; if (!ancestors || !ancestors.length) return; for (var a = 0; a &lt; ancestors.length; a++) around.push(String(ancestors[a])); } var parentController = null; if (!isTop) { try { parentController = window.parent[KEY] || null; } catch (e) { parentController = null; } } var options = null; var lib = null; var loading = false; var next = null; var stopRecording = null; var observer = null; var children = []; var controller = { adopt: function (child) { children.push(child); if (options) child.start(options); }, release: function (child) { var i = children.indexOf(child); if (i &gt;= 0) children.splice(i, 1); }, start: function (compiled) { start(compiled); }, stop: function () { stop(); } }; try { Object.defineProperty(window, KEY, { value: controller, configurable: true }); } catch (e) { return; } function post(message) { try { bridge.postMessage(stringify(message)); } catch (e) {} } function fail(message, left) { post({ t: 'error', m: message, left: left === true }); } // ------------------------------------------------------------ options -- function compile(o) { var unreadable = []; function regex(spec) { try { return new RegExp(spec.source, (spec.flags || '') + 'u'); } catch (e) { unreadable.push(spec.source); return null; } } function matcher(list) { var exact = [], patterns = []; (list || []).forEach(function (item) { if (typeof item === 'string') { exact.push(item); return; } if (item &amp;&amp; typeof item.source === 'string') { var re = regex(item); if (re) patterns.push(re); } }); return { exact: exact, patterns: patterns }; } var compiled = { raw: o, maskAllInputs: o.maskAllInputs === true, maskedKinds: o.maskInputKinds || [], keywords: o.maskTextKeywords || [], patterns: [], block: matcher(o.blockSelector), ignore: matcher(o.ignoreSelector), mask: matcher(o.maskTextSelector), known: new Map(), everything: false }; (o.maskTextPatterns || []).forEach(function (spec) { var re = regex(spec); if (re) compiled.patterns.push(re); }); if (unreadable.length) { compiled.everything = true; fail('JavaScript cannot read these regular expressions, so the page masks every text and every input value: ' + unreadable.join(', '), false); } return compiled; } // ------------------------------------------------------------ privacy -- function identifierOf(el) { if (!el || el.nodeType !== 1 || typeof el.getAttribute !== 'function') return null; return el.getAttribute('data-testid') || el.getAttribute('id') || null; } function words(identifier) { var out = [], word = '', previous = ' '; function end() { if (word) { out.push(word.toLowerCase()); word = ''; } } for (var i = 0; i &lt; identifier.length; i++) { var c = identifier[i]; if (LETTER.test(c)) { if (DIGIT.test(previous) || (UPPER.test(c) &amp;&amp; LOWER.test(previous))) end(); word += c; } else if (DIGIT.test(c)) { if (LETTER.test(previous)) end(); word += c; } else { end(); } previous = c; } end(); return out; } function matches(matcher, identifier) { if (matcher.exact.indexOf(identifier) &gt;= 0) return true; for (var i = 0; i &lt; matcher.patterns.length; i++) if (matcher.patterns[i].test(identifier)) return true; return false; } function flagsOf(el) { var identifier = identifierOf(el); if (identifier === null || !options) return 0; var flags = options.known.get(identifier); if (flags === undefined) { flags = 0; if (matches(options.block, identifier)) flags |= BLOCK; if (matches(options.ignore, identifier)) flags |= IGNORE; if (matches(options.mask, identifier)) flags |= MASK; if (options.keywords.length &amp;&amp; words(identifier).some(function (w) { return options.keywords.indexOf(w) &gt;= 0; })) flags |= KEYWORD; options.known.set(identifier, flags); } return flags; } // 1 when the element or the nearest element around it that says something about masking masks, -1 when it unmasks, 0 when none says. function scopeOf(el) { for (var node = el; node &amp;&amp; node.nodeType === 1; node = node.parentElement) { var list = node.classList; if (list &amp;&amp; list.contains('rr-mask')) return 1; if (list &amp;&amp; list.contains('rrm-unmask')) return -1; if (flagsOf(node) &amp; MASK) return 1; } return 0; } function hide(text) { return String(text).replace(/\S/g, '*'); } function stars(text) { return '*'.repeat(String(text).length); } function maskText(text, el) { var o = options; if (!o || o.everything) return hide(text); if (el) { var scope = scopeOf(el); if (scope === 1) return hide(text); if (scope === -1) return text; if (flagsOf(el) &amp; KEYWORD) return hide(text); } for (var i = 0; i &lt; o.patterns.length; i++) if (o.patterns[i].test(text)) return hide(text); return text; } function isPassword(el) { if (el.hasAttribute &amp;&amp; el.hasAttribute('data-rr-is-password')) return true; return String(el.tagName).toLowerCase() === 'input' &amp;&amp; String(el.type).toLowerCase() === 'password'; } function kindOf(el) { var tag = String(el.tagName).toLowerCase(); if (tag === 'textarea' || tag === 'select') return tag; return String(el.type || 'text').toLowerCase(); } function maskInput(text, el) { var o = options; if (!o || o.everything || !el) return stars(text); var list = el.classList; if (isPassword(el)) return list &amp;&amp; list.contains('rrm-unmask') &amp;&amp; !list.contains('rr-mask') ? text : stars(text); var scope = scopeOf(el); if (scope === 1) return stars(text); if (scope === -1) return text; return o.maskAllInputs || o.maskedKinds.indexOf(kindOf(el)) &gt;= 0 ? stars(text) : text; } // rrweb takes a CSS selector. An identifier matches it by attribute; one that a regular // expression matches gets a mark, while the page is recorded. function selector(matcher, mark) { var parts = []; matcher.exact.forEach(function (identifier) { var value = '"' + CSS.escape(identifier) + '"'; parts.push('[data-testid=' + value + ']', '[id=' + value + ']:not([data-testid])', '[id=' + value + '][data-testid=""]'); }); if (matcher.patterns.length) parts.push('[' + mark + ']'); return parts.length ? parts.join(',') : null; } function anyPattern(patterns, identifier) { for (var i = 0; i &lt; patterns.length; i++) if (patterns[i].test(identifier)) return true; return false; } function toggle(el, name, on) { if (on) { if (!el.hasAttribute(name)) el.setAttribute(name, ''); } else if (el.hasAttribute(name)) el.removeAttribute(name); } function mark(el) { var identifier = identifierOf(el); toggle(el, BLOCK_MARK, identifier !== null &amp;&amp; anyPattern(options.block.patterns, identifier)); toggle(el, IGNORE_MARK, identifier !== null &amp;&amp; anyPattern(options.ignore.patterns, identifier)); } function markAll(root) { if (root.nodeType === 1) mark(root); if (typeof root.querySelectorAll !== 'function') return; var list = root.querySelectorAll('[id],[data-testid]'); for (var i = 0; i &lt; list.length; i++) mark(list[i]); } // Created before rrweb's observer, so a new element has its mark before rrweb reads it. function watch() { if (!options.block.patterns.length &amp;&amp; !options.ignore.patterns.length) return; markAll(document); observer = new MutationObserver(function (records) { records.forEach(function (record) { if (record.type === 'attributes') { if (record.target.nodeType === 1) mark(record.target); return; } record.addedNodes.forEach(function (node) { if (node.nodeType === 1) markAll(node); }); }); }); observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['id', 'data-testid'] }); } function unwatch() { if (!observer) return; observer.disconnect(); observer = null; var list = document.querySelectorAll('[' + BLOCK_MARK + '],[' + IGNORE_MARK + ']'); for (var i = 0; i &lt; list.length; i++) { list[i].removeAttribute(BLOCK_MARK); list[i].removeAttribute(IGNORE_MARK); } } // ---------------------------------------------------------- URLs -------- function cleanUrl(value) { if (/^\s*blob:/i.test(value) || (!KEEP_DATA_URLS &amp;&amp; /^\s*data:/i.test(value))) return ''; return value; } function cleanSrcset(value) { if (/(^|,)\s*blob:/i.test(value) || (!KEEP_DATA_URLS &amp;&amp; /(^|,)\s*data:/i.test(value))) return ''; return value; } function cleanCss(value) { return value.replace(CSS_URL, function (all, a, b, c) { var scheme = String(a || b || c).toLowerCase(); return scheme === 'blob' || !KEEP_DATA_URLS ? 'url()' : all; }); } // Used while the event is written as JSON, so rrweb's own objects stay as they are. function clean(key, value) { if (typeof value === 'string') return /url\(/i.test(value) ? cleanCss(value) : value; if (key === 'attributes' &amp;&amp; value &amp;&amp; typeof value === 'object' &amp;&amp; !Array.isArray(value)) { var copy = {}; for (var name in value) { if (!has.call(value, name)) continue; var item = value[name]; if (typeof item === 'string') item = name === 'srcset' ? cleanSrcset(item) : cleanUrl(item); copy[name] = item; } return copy; } return value; } function send(event) { var json; try { json = stringify(event, clean); } catch (e) { return; } try { bridge.postMessage('{"t":"event","e":' + json + '}'); } catch (e) {} } // ---------------------------------------------------------- recording -- function insert(script) { var parent = document.head || document.documentElement; if (parent) { parent.appendChild(script); return; } var waiting = new MutationObserver(function () { var root = document.head || document.documentElement; if (root) { waiting.disconnect(); root.appendChild(script); } }); waiting.observe(document, { childList: true, subtree: true }); } function load(done) { if (lib) { done(); return; } next = done; if (loading) return; loading = true; var had = has.call(window, 'rrwebRecord'); var own = window.rrwebRecord; var script = document.createElement('script'); script.async = true; script.crossOrigin = 'anonymous'; script.referrerPolicy = 'no-referrer'; script.integrity = SCRIPT_INTEGRITY; script.src = SCRIPT_URL; function finish(loaded) { var found = loaded ? window.rrwebRecord : undefined; if (loaded &amp;&amp; found !== own) { if (had) window.rrwebRecord = own; else { try { delete window.rrwebRecord; } catch (e) { window.rrwebRecord = undefined; } } } if (script.parentNode) script.parentNode.removeChild(script); loading = false; var then = next; next = null; if (loaded &amp;&amp; found !== own &amp;&amp; found &amp;&amp; typeof found.record === 'function') { lib = found; if (then) then(); } else if (loaded) { fail('rrweb loaded from ' + SCRIPT_URL + ' but did not set rrwebRecord. The page may use an AMD loader such as RequireJS.', true); } else { fail('rrweb did not load from ' + SCRIPT_URL + '. The content security policy of the page, the network or the integrity hash stopped it.', true); } } script.addEventListener('load', function () { finish(true); }); script.addEventListener('error', function () { finish(false); }); insert(script); } function begin(compiled) { var raw = compiled.raw; var sampling = raw.sampling || {}; var recordOptions = { emit: isTop ? send : function () {}, maskAllInputs: false, maskInputOptions: EVERY_INPUT, maskInputFn: maskInput, maskTextFn: maskText, maskTextSelector: '*', blockSelector: selector(compiled.block, BLOCK_MARK), ignoreSelector: selector(compiled.ignore, IGNORE_MARK), sampling: { mousemove: false, mouseInteraction: false, scroll: sampling.scroll, input: sampling.input }, recordCrossOriginIframes: true, recordCanvas: false, inlineImages: false, collectFonts: false }; if (raw.checkoutEveryNth) recordOptions.checkoutEveryNth = raw.checkoutEveryNth; if (raw.checkoutEveryNms) recordOptions.checkoutEveryNms = raw.checkoutEveryNms; try { stopRecording = lib.record(recordOptions) || null; } catch (e) { stopRecording = null; fail('rrweb could not start in the page: ' + e, true); return; } if (!stopRecording) fail('rrweb did not start in the page.', true); } function start(compiled) { stop(); options = compiled; watch(); children.slice().forEach(function (child) { try { child.start(compiled); } catch (e) {} }); // A frame of the same origin is recorded by the rrweb of the page around it. if (parentController) return; load(function () { if (options === compiled) begin(compiled); }); } function stop() { next = null; if (stopRecording) { try { stopRecording(); } catch (e) {} stopRecording = null; } children.slice().forEach(function (child) { try { child.stop(); } catch (e) {} }); unwatch(); options = null; } if (parentController) { parentController.adopt(controller); window.addEventListener('pagehide', function () { parentController.release(controller); }); return; } bridge.addEventListener('message', function (event) { var message; try { message = parse(event.data); } catch (e) { return; } if (!message) return; if (message.t === 'start') { var compiled; try { compiled = compile(message.o || {}); } catch (e) { fail('The options could not be used in the page: ' + e, true); return; } start(compiled); } else if (message.t === 'stop') { stop(); } }); post({ t: 'hello', a: around }); })(); """</ID>
     <ID>NestedBlockDepth:ControlWidget.kt:ControlWidget$private fun button: ViewParts?</ID>
+    <ID>NestedBlockDepth:IconOutlines.kt:IconOutlines$private fun outlines: Glyphs?</ID>
     <ID>NestedBlockDepth:RecorderTest.kt:RecorderTest.Replay$fun apply</ID>
-    <ID>NestedBlockDepth:ViewTextReader.kt:ViewTextReader$private fun outlines: Glyphs?</ID>
     <ID>NestedBlockDepth:WebViewRegistry.kt:WebViewRegistry$fun afterRead</ID>
     <ID>ReturnCount:ControlWidget.kt:ControlWidget$private fun amount: Control</ID>
     <ID>ReturnCount:ControlWidget.kt:ControlWidget$private fun button: ViewParts?</ID>
@@ -275,6 +269,7 @@
     <ID>ReturnCount:DrawableReader.kt:DrawableReader$private fun insides</ID>
     <ID>ReturnCount:DrawableReader.kt:DrawableReader$private fun radiusAround: Float</ID>
     <ID>ReturnCount:DrawableReader.kt:DrawableReader$private fun reactShadow: Boolean</ID>
+    <ID>ReturnCount:DrawingOrder.kt:DrawingOrder$private fun drawingOrder: ArrayList&lt;View&gt;?</ID>
     <ID>ReturnCount:GuestTree.kt:GuestTree$fun apply</ID>
     <ID>ReturnCount:GuestTree.kt:GuestTree$fun toMap: Map&lt;String, Any?&gt;?</ID>
     <ID>ReturnCount:GuestTree.kt:GuestTree$private fun build: Entry?</ID>
@@ -282,7 +277,14 @@
     <ID>ReturnCount:Guests.kt:Guests$fun of: Guest?</ID>
     <ID>ReturnCount:Guests.kt:Guests$fun prepareWebView: Boolean</ID>
     <ID>ReturnCount:Guests.kt:Guests$private fun firstWebView: WebView?</ID>
+    <ID>ReturnCount:IconLetters.kt:IconLetters$fun only: Boolean</ID>
+    <ID>ReturnCount:IconOutlines.kt:IconOutlines$fun glyphs: Glyphs?</ID>
+    <ID>ReturnCount:IconOutlines.kt:IconOutlines$private fun outlines: Glyphs?</ID>
+    <ID>ReturnCount:ImageWidget.kt:ImageWidget$override fun read: ViewParts?</ID>
+    <ID>ReturnCount:InlineBoxReader.kt:InlineBoxReader$private fun drawn: Wireframe?</ID>
+    <ID>ReturnCount:InlineBoxReader.kt:InlineBoxReader$private fun lookOf: SpanLook?</ID>
     <ID>ReturnCount:InteractionTest.kt:InteractionTest$private fun keyboardPixels: Int</ID>
+    <ID>ReturnCount:LetterStyle.kt:LetterStyle$fun variant: String?</ID>
     <ID>ReturnCount:MaterialLayoutWidget.kt:MaterialLayoutWidget$private fun text: Wireframe?</ID>
     <ID>ReturnCount:MaterialLayoutWidget.kt:MaterialLayoutWidget$private fun toolbarIn: View?</ID>
     <ID>ReturnCount:OneColorPictures.kt:OneColor$fun of: Int?</ID>
@@ -291,13 +293,17 @@
     <ID>ReturnCount:PaintGradients.kt:PaintGradients$fun of: PaintGradient?</ID>
     <ID>ReturnCount:PaintGradients.kt:PaintGradients.Layout$fun read: PaintGradient?</ID>
     <ID>ReturnCount:PaintGradients.kt:PaintGradients.Layout.Companion$fun of: Layout?</ID>
+    <ID>ReturnCount:ParagraphMarks.kt:ParagraphMarks$private fun extra: Int</ID>
     <ID>ReturnCount:Pipeline.kt:Pipeline$fun guestChange</ID>
+    <ID>ReturnCount:PreparedTextReader.kt:PreparedTextReader$fun prepared: Boolean</ID>
+    <ID>ReturnCount:PreparedTextReader.kt:PreparedTextReader$private fun tallerThanView: Boolean</ID>
     <ID>ReturnCount:Privacy.kt:PrivacyRules$private fun matches: Boolean</ID>
     <ID>ReturnCount:RRMobile.kt:RRMobile$@JvmStatic @JvmOverloads public fun record: StopHandle</ID>
     <ID>ReturnCount:ReactNativeViews.kt:PreparedAccess$fun read: PreparedText?</ID>
     <ID>ReturnCount:ReactNativeViews.kt:PreparedAccess.Companion$private fun find: PreparedAccess?</ID>
     <ID>ReturnCount:ReactNativeViews.kt:ReactBoxShadows$private fun find: Fields?</ID>
     <ID>ReturnCount:ReactNativeViews.kt:ReactTextLines$fun at: Lines?</ID>
+    <ID>ReturnCount:ReactWidgets.kt:ReactTextWidget$override fun read: ViewParts?</ID>
     <ID>ReturnCount:Recorder.kt:Recorder$private fun keyboard</ID>
     <ID>ReturnCount:Recorder.kt:Recorder$private fun locate: Int</ID>
     <ID>ReturnCount:Recorder.kt:Recorder$private fun onTick</ID>
@@ -308,49 +314,37 @@
     <ID>ReturnCount:RecordingCanvas.kt:RecordingCanvas$private fun emit</ID>
     <ID>ReturnCount:RecordingCanvas.kt:RecordingCanvas$private fun wroteText</ID>
     <ID>ReturnCount:RecordingCanvas.kt:Tints$fun apply: Int?</ID>
+    <ID>ReturnCount:ShapeCutter.kt:ShapeCutter$fun shape</ID>
+    <ID>ReturnCount:SharedSpanStyle.kt:SharedSpanStyle$fun hoist: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
+    <ID>ReturnCount:Shows.kt:Shows$public fun simplify: Wireframe?</ID>
+    <ID>ReturnCount:SpinnerWidget.kt:SpinnerWidget$private fun textIn: TextView?</ID>
+    <ID>ReturnCount:TextSides.kt:internal fun hintSide: String?</ID>
+    <ID>ReturnCount:TextSides.kt:internal fun textSide: String?</ID>
+    <ID>ReturnCount:TextWidget.kt:TextWidget$private fun checkMark: ArrayList&lt;Wireframe&gt;?</ID>
     <ID>ReturnCount:TouchRecorder.kt:TouchRecorder$private fun onTouch</ID>
-    <ID>ReturnCount:TreeWalker.kt:Shows$public fun simplify: Wireframe?</ID>
-    <ID>ReturnCount:TreeWalker.kt:TreeWalker$private fun backgroundRadius: Float?</ID>
-    <ID>ReturnCount:TreeWalker.kt:TreeWalker$private fun content: Wireframe?</ID>
-    <ID>ReturnCount:TreeWalker.kt:TreeWalker$private fun drawingOrder: ArrayList&lt;View&gt;?</ID>
-    <ID>ReturnCount:TreeWalker.kt:TreeWalker$private fun end</ID>
-    <ID>ReturnCount:TreeWalker.kt:TreeWalker$private fun local: Boolean</ID>
-    <ID>ReturnCount:TreeWalker.kt:TreeWalker$private fun outline</ID>
-    <ID>ReturnCount:TreeWalker.kt:TreeWalker$private fun shape</ID>
     <ID>ReturnCount:TreeWalker.kt:TreeWalker$private fun view: Wireframe?</ID>
+    <ID>ReturnCount:UnstructuredWidget.kt:UnstructuredWidget$override fun read: ViewParts?</ID>
+    <ID>ReturnCount:ViewChildren.kt:ViewChildren$private fun end</ID>
+    <ID>ReturnCount:ViewContent.kt:ViewContent$fun read: Wireframe?</ID>
     <ID>ReturnCount:ViewDrawingReader.kt:ViewDrawingReader$fun read: Map&lt;String, Any?&gt;?</ID>
     <ID>ReturnCount:ViewDrawingReader.kt:ViewDrawingReader.Companion$fun declarer: Class&lt;*&gt;?</ID>
+    <ID>ReturnCount:ViewHits.kt:ViewHits$private fun local: Boolean</ID>
+    <ID>ReturnCount:ViewLook.kt:ViewLook$fun backgroundRadius: Float?</ID>
+    <ID>ReturnCount:ViewLook.kt:ViewLook$fun outline</ID>
     <ID>ReturnCount:ViewMarks.kt:ViewMarks$fun identifier: String?</ID>
     <ID>ReturnCount:ViewMarks.kt:ViewMarks$fun nativeId: String?</ID>
     <ID>ReturnCount:ViewMarks.kt:ViewMarks$private fun keyed: Boolean</ID>
     <ID>ReturnCount:ViewParagraphs.kt:ViewParagraphs$fun sides: Boolean</ID>
     <ID>ReturnCount:ViewParagraphs.kt:ViewParagraphs$fun split</ID>
-    <ID>ReturnCount:ViewParagraphs.kt:ViewParagraphs$private fun extra: Int</ID>
-    <ID>ReturnCount:ViewTextReader.kt:IconLetters$fun only: Boolean</ID>
-    <ID>ReturnCount:ViewTextReader.kt:SharedSpanStyle$fun hoist: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
+    <ID>ReturnCount:ViewReading.kt:ViewReading$fun look: Boolean</ID>
     <ID>ReturnCount:ViewTextReader.kt:ViewTextReader$fun hint: Boolean</ID>
-    <ID>ReturnCount:ViewTextReader.kt:ViewTextReader$fun prepared: Boolean</ID>
     <ID>ReturnCount:ViewTextReader.kt:ViewTextReader$fun text: Boolean</ID>
-    <ID>ReturnCount:ViewTextReader.kt:ViewTextReader$private fun drawn: Wireframe?</ID>
-    <ID>ReturnCount:ViewTextReader.kt:ViewTextReader$private fun glyphs: Glyphs?</ID>
     <ID>ReturnCount:ViewTextReader.kt:ViewTextReader$private fun gradient: PaintGradient?</ID>
-    <ID>ReturnCount:ViewTextReader.kt:ViewTextReader$private fun lookOf: SpanLook?</ID>
-    <ID>ReturnCount:ViewTextReader.kt:ViewTextReader$private fun outlines: Glyphs?</ID>
-    <ID>ReturnCount:ViewTextReader.kt:ViewTextReader$private fun tallerThanView: Boolean</ID>
-    <ID>ReturnCount:ViewTextReader.kt:ViewTextReader$private fun variant: String?</ID>
-    <ID>ReturnCount:ViewTextReader.kt:internal fun hintSide: String?</ID>
-    <ID>ReturnCount:ViewTextReader.kt:internal fun textSide: String?</ID>
     <ID>ReturnCount:WebOrigins.kt:WebOrigins$fun matches: Boolean</ID>
     <ID>ReturnCount:WebOrigins.kt:WebOrigins.Companion$fun parse: Result&lt;WebOrigins&gt;</ID>
     <ID>ReturnCount:WebOrigins.kt:WebOrigins.Companion$private fun rule: Rule?</ID>
     <ID>ReturnCount:WebPages.kt:WebPages$fun event: Map&lt;String, Any?&gt;?</ID>
     <ID>ReturnCount:WebViewRegistry.kt:WebViewRegistry$fun record: WebViewHandle</ID>
-    <ID>ReturnCount:Widget.kt:ViewReading$fun look: Boolean</ID>
-    <ID>ReturnCount:Widgets.kt:ImageWidget$override fun read: ViewParts?</ID>
-    <ID>ReturnCount:Widgets.kt:ReactTextWidget$override fun read: ViewParts?</ID>
-    <ID>ReturnCount:Widgets.kt:SpinnerWidget$private fun textIn: TextView?</ID>
-    <ID>ReturnCount:Widgets.kt:TextWidget$private fun checkMark: ArrayList&lt;Wireframe&gt;?</ID>
-    <ID>ReturnCount:Widgets.kt:UnstructuredWidget$override fun read: ViewParts?</ID>
     <ID>ReturnCount:Wireframe.kt:Wireframe$public fun hasText: Boolean</ID>
     <ID>StringShouldBeRawString:EventJsonTest.kt:EventJsonTest$"text" to "a \"b\"\n\\c\u0001"</ID>
     <ID>StringShouldBeRawString:ViewsParagraphTest.kt:ViewsParagraphTest$"Free returns within 30 days.\n\nמשלוח חינם בהזמנות מעל 80.\n\nNew drops every Friday."</ID>
@@ -372,9 +366,6 @@
     <ID>TooManyFunctions:Pipeline.kt:Pipeline</ID>
     <ID>TooManyFunctions:Recorder.kt:Recorder</ID>
     <ID>TooManyFunctions:RecordingCanvas.kt:RecordingCanvas : Canvas</ID>
-    <ID>TooManyFunctions:TreeWalker.kt:TreeWalker : ViewWalk</ID>
-    <ID>TooManyFunctions:ViewParagraphs.kt:ViewParagraphs</ID>
-    <ID>TooManyFunctions:ViewTextReader.kt:ViewTextReader</ID>
     <ID>TooManyFunctions:WebViewRegistry.kt:WebViewRegistry</ID>
   </CurrentIssues>
 </SmellBaseline>

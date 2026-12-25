@@ -1,9 +1,10 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.views
 
 import android.os.Build
 import android.util.SparseArray
 import android.view.View
 import io.rrmobile.android.R
+import io.rrmobile.android.internal.PrivacyRules
 
 /**
  * Reads what a developer put on an Android view for the recorder: the four privacy markers, the

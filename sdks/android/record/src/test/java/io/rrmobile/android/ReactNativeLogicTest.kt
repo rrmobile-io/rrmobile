@@ -5,7 +5,7 @@ import com.facebook.react.views.text.PreparedLayout
 import com.facebook.react.views.text.ShrunkTextView
 import io.rrmobile.android.internal.PreparedAccess
 import io.rrmobile.android.internal.ReactNativeViews
-import io.rrmobile.android.internal.SharedSpanStyle
+import io.rrmobile.android.internal.text.SharedSpanStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

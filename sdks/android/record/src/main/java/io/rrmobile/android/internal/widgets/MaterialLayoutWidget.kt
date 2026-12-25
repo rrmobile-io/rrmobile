@@ -1,8 +1,15 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.widgets
 
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
+import io.rrmobile.android.internal.PlatformPaths
+import io.rrmobile.android.internal.RecordingCanvas
+import io.rrmobile.android.internal.Reflection
+import io.rrmobile.android.internal.Wireframe
+import io.rrmobile.android.internal.views.ViewReading
+import io.rrmobile.android.internal.views.ViewSlots
+import io.rrmobile.android.internal.views.ViewTraits
 
 /**
  * What two layouts of Material Components draw in code over the views inside them (feature spec

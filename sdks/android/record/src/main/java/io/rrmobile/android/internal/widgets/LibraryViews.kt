@@ -1,4 +1,4 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.widgets
 
 import android.annotation.SuppressLint
 import android.graphics.Canvas
@@ -19,6 +19,8 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.shape.Shapeable
 import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputLayout
+import io.rrmobile.android.internal.Inside
+import io.rrmobile.android.internal.views.ViewTraits
 
 // The only classes of the recorder that name a class of AppCompat or of Material Components.
 //

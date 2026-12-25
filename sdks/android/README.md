@@ -85,7 +85,13 @@ The meta event's `toolkit` says what the reading beside it recorded: `views` whe
 
 Not recorded for Views: the drawing code of Android's own views is not run, so the dividers of a `LinearLayout` are left out; a `CheckedTextView` is the text it is; the gap an outlined `TextInputLayout` leaves in its border for the label is not cut out; and a progress bar or a seek bar in a right-to-left layout, or one with tick marks, holds nothing.
 
-How the code is laid out, in `record/src/main/java/io/rrmobile/android/internal/`: `TreeWalker.kt` is the walk of views. What a view of some class shows of its own is read by a `Widget` (`Widget.kt`, `Widgets.kt`, `ControlWidget.kt`, `MaterialLayoutWidget.kt`), and a new class is recorded in its own way by adding a widget to `TreeWalker.widgets`. Everything that reads Compose is behind `ComposeDoor.kt`, in the module `record-compose`. `DrawableReader.kt` and `RecordingCanvas.kt` read drawables, `ViewDrawingReader.kt` a view's own drawing code, `ViewTextReader.kt` texts, and `ViewMarks.kt` markers and identifiers.
+How the code is laid out, in `record/src/main/java/io/rrmobile/android/internal/`: `TreeWalker.kt` is the walk of views, and asks the readers in the folders beside it:
+
+- `views/`: what every view has, such as its look, its shape, the views inside it, and its markers and identifier (`ViewMarks.kt`).
+- `widgets/`: what a view of some class shows of its own. Each is read by a `Widget`, and a new class is recorded in its own way by adding a widget to `TreeWalker.widgets`.
+- `text/`: texts, their spans, their paragraphs and what stands in place of letters.
+
+Everything that reads Compose is behind `ComposeDoor.kt`, in the module `record-compose`. `DrawableReader.kt` and `RecordingCanvas.kt` read drawables, and `ViewDrawingReader.kt` a view's own drawing code.
 
 In `record-compose/src/main/java/io/rrmobile/android/compose/internal/`, `Reader.kt` hands `ComposeWalker.kt` to the recorder, and `NodeReader.kt` is the walk of layout nodes: what a node is, which of its boxes stands for it, and what is inside it. It asks the readers in the folders beside it:
 
@@ -179,7 +185,7 @@ To see what a release holds, publish into a folder of your own, unsigned:
 
 ## AppCompat and Material Components
 
-The recorder is built against both and brings neither into an app. A view of theirs is told by the name of its class, and the few public methods the recorder calls on one are in `record/src/main/java/io/rrmobile/android/internal/LibraryViews.kt`, in small objects that load only when such a view is on the screen. It is checked against AppCompat 1.8.0 and Material Components 1.14.0.
+The recorder is built against both and brings neither into an app. A view of theirs is told by the name of its class, and the few public methods the recorder calls on one are in `record/src/main/java/io/rrmobile/android/internal/widgets/LibraryViews.kt`, in small objects that load only when such a view is on the screen. It is checked against AppCompat 1.8.0 and Material Components 1.14.0.
 
 Three things have no public API. The helper that draws the label of a `TextInputLayout` and the title of a `CollapsingToolbarLayout`, the two lines under a filled text field, and how much of a collapsing toolbar's scrim shows and whether its title is drawn, are private fields that `MaterialLayoutWidget.kt` reads by name. `record/consumer-rules.pro` keeps those names when an app is shrunk with R8. A field that is not there, in another release of the library, leaves that one detail out of the recording.
 

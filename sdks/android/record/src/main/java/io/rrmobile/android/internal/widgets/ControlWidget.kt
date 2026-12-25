@@ -1,9 +1,8 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.widgets
 
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.os.Build
-import android.os.SystemClock
 import android.view.View
 import android.widget.AbsSeekBar
 import android.widget.CompoundButton
@@ -11,6 +10,13 @@ import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.RatingBar
 import android.widget.Switch
+import io.rrmobile.android.internal.Control
+import io.rrmobile.android.internal.Wireframe
+import io.rrmobile.android.internal.round1
+import io.rrmobile.android.internal.round3
+import io.rrmobile.android.internal.views.ViewReading
+import io.rrmobile.android.internal.views.ViewSlots
+import io.rrmobile.android.internal.views.ViewTraits
 
 /**
  * A check box, radio button, switch, slider or progress indicator (feature spec 007, rules 24 to
@@ -28,30 +34,7 @@ import android.widget.Switch
  * drawable in one color is read, as an image with its PNG (feature spec 005, rule 16).
  */
 internal class ControlWidget : Widget {
-    /**
-     * The frame of a progress indicator, whose drawing can change on every frame while its value
-     * stays the same (decision 0018). [since] is when its value or size last changed, [renewed]
-     * whether it has been read again a second after that, and [still] whether this reading keeps
-     * the frame: then the indicator holds [children], what it held when it was last read.
-     */
-    private class Frame(
-        val value: Float?,
-        val width: Int,
-        val height: Int,
-        val since: Long,
-        var seen: Int,
-    ) {
-        var renewed = false
-        var still = false
-        var children: MutableList<Wireframe>? = null
-    }
-
-    /**
-     * The frame of every progress indicator of the last reading. A frame holds wireframes, which
-     * know their view, so the frames of views that are gone are dropped after every reading
-     * ([forget]): nothing here keeps a view alive.
-     */
-    private val frames = HashMap<View, Frame>()
+    private val frames = ProgressFrames()
     private val looks = ArrayList<Drawable?>(ViewSlots.MOST_LOOKS)
 
     /** The tint the view gives each of [looks], where it says, in the same order: a new tint makes a new PNG (feature spec 005, rule 17). */
@@ -104,9 +87,7 @@ internal class ControlWidget : Widget {
 
     /** Drops what is kept of the indicators that the reading numbered [walk] did not meet. */
     fun forget(walk: Int) {
-        if (frames.isEmpty()) return
-        val each = frames.values.iterator()
-        while (each.hasNext()) if (each.next().seen != walk) each.remove()
+        frames.forget(walk)
     }
 
     /** A `CompoundButton`: a switch, a radio button, or else a check box (rule 24). */
@@ -248,7 +229,7 @@ internal class ControlWidget : Widget {
         parts.ownsDrawing = true
         val part = whole(view, control, reading)
         // A progress indicator keeps a still frame (rule 26).
-        val frame = if (control.type == Wireframe.TYPE_PROGRESS) frameOf(view, control.value, reading) else null
+        val frame = if (control.type == Wireframe.TYPE_PROGRESS) frames.of(view, control.value, reading) else null
         if (frame != null && frame.still) {
             part.children = frame.children
         } else {
@@ -365,8 +346,8 @@ internal class ControlWidget : Widget {
         reading: ViewReading,
     ) {
         for (child in shown) {
-            child.x = reading.round1(child.x - part.x)
-            child.y = reading.round1(child.y - part.y)
+            child.x = round1(child.x - part.x)
+            child.y = round1(child.y - part.y)
             part.add(child)
         }
     }
@@ -381,33 +362,4 @@ internal class ControlWidget : Widget {
     }
 
     private fun min(view: ProgressBar): Int = if (Build.VERSION.SDK_INT >= 26) view.min else 0
-
-    /**
-     * Whether a progress indicator keeps its frame. It is read when it appears, once more a second
-     * later, and whenever its value or size changes, and keeps its frame in between. The second
-     * reading keeps an animation from being held at its first frame, which can be nearly empty.
-     * One that was not on the screen at the last reading is read anew: its frame is gone.
-     */
-    private fun frameOf(
-        view: View,
-        value: Float?,
-        reading: ViewReading,
-    ): Frame {
-        val now = SystemClock.uptimeMillis()
-        val last = frames[view]
-        if (last == null || last.value != value || last.width != view.width || last.height != view.height) {
-            return Frame(value, view.width, view.height, now, reading.walk).also { frames[view] = it }
-        }
-        last.seen = reading.walk
-        last.still = last.renewed || now - last.since < RENEW_AFTER
-        if (!last.still) last.renewed = true
-        return last
-    }
-
-    private fun round3(value: Float): Float = Math.round(value * 1000f) / 1000f
-
-    private companion object {
-        /** How long after a progress indicator appears, or changes, it is read once more, in milliseconds. */
-        const val RENEW_AFTER = 1000L
-    }
 }
