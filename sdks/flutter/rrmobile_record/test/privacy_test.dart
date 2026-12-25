@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rrmobile_record/src/internal/privacy.dart';
-import 'package:rrmobile_record/src/internal/wireframe.dart';
+import 'package:rrmobile_record/src/internal/privacy/masker.dart';
+import 'package:rrmobile_record/src/internal/privacy/privacy_rules.dart';
+import 'package:rrmobile_record/src/internal/privacy/mask_text_rules.dart';
+import 'package:rrmobile_record/src/internal/tree/values.dart';
+import 'package:rrmobile_record/src/internal/tree/wireframe.dart';
 import 'package:rrmobile_record/src/options.dart';
 
 /// The privacy rules that need no widget: specs/api/privacy.md.

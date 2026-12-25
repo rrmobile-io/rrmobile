@@ -1,21 +1,19 @@
 import 'dart:collection';
 import 'dart:convert';
 
-import 'package:rrmobile_record/rrmobile_record.dart' show RRMobile;
-
 import 'addresses.dart';
 import 'allowed_redirects.dart';
 import 'environment.dart';
+import 'events.dart';
 import 'network.dart';
+import 'options_problem.dart';
+import 'outgoing.dart';
 import 'recorder_port.dart';
 import 'recorder_types.dart';
+import 'recording_metadata.dart';
+import 'timing.dart';
 import 'transport.dart';
 import 'upload_options.dart';
-
-/// The uploader's version, sent as `recordVersion` (specs/api/uploader.md, Recording
-/// metadata). The recorder and the uploader share one version (specs/platforms/flutter.md,
-/// Name and package, rule 2).
-const String uploaderVersion = RRMobile.version;
 
 /// One `start`, until the `stop` that ends it.
 class _Run {
@@ -58,12 +56,6 @@ class Uploader {
   /// (Before the recording starts, rule 4).
   static const int mostWaiting = 1000;
 
-  static const int _fullSnapshot = 2;
-  static const int _metaEvent = 4;
-  static const int _customEvent = 5;
-  static const int _pluginEvent = 6;
-  static const int _annotationEvent = 8;
-
   final RecorderPort _recorder;
   final Network Function() _network;
   final UploaderEnvironment _environment;
@@ -91,7 +83,7 @@ class Uploader {
   int get waitingCount => _waiting.length;
 
   void start(UploadOptions options) {
-    final String? problem = _problem(options);
+    final String? problem = problemWith(options);
     if (problem != null) {
       _report(options, RRMobileError(problem));
       return;
@@ -161,7 +153,7 @@ class Uploader {
         run.emitted
             ? _outgoing(
                 run,
-                _custom(tag, const <String, Object>{}, _now()),
+                customEvent(tag, const <String, Object>{}, _now()),
                 _number(),
               )
             : null,
@@ -176,7 +168,7 @@ class Uploader {
   void addCustomEvent(String tag, Object? payload) {
     final _Run? run = _run;
     if (run == null || !run.ready) {
-      _keep(_custom(tag, _copy(payload), _now()));
+      _keep(customEvent(tag, copyOf(payload), _now()));
       return;
     }
     _guarded(run.options, () => _recorder.addCustomEvent(tag, payload));
@@ -196,7 +188,7 @@ class Uploader {
       } else if (text != null) {
         data['text'] = text;
       }
-      _keep(RREvent(type: _annotationEvent, data: data, timestamp: _now()));
+      _keep(RREvent(type: annotationEvent, data: data, timestamp: _now()));
       return;
     }
     _guarded(run.options, () => _recorder.addAnnotation(annotation));
@@ -216,7 +208,7 @@ class Uploader {
   void _emitted(_Run run, RREvent event, bool isCheckout) {
     if (!identical(_run, run)) return;
     final List<_Numbered> out = <_Numbered>[];
-    final String? state = _lifecycle(event);
+    final String? state = lifecycleOf(event);
     if (state == 'background') run.backgroundedAt = event.timestamp;
     if (state == 'foreground') {
       final int? since = run.backgroundedAt;
@@ -229,7 +221,11 @@ class Uploader {
           run.emitted
               ? _outgoing(
                   run,
-                  _custom('close-permanent', const <String, Object>{}, since),
+                  customEvent(
+                    'close-permanent',
+                    const <String, Object>{},
+                    since,
+                  ),
                   _number(),
                 )
               : null,
@@ -243,7 +239,7 @@ class Uploader {
     out.add(_send(run, event, isCheckout));
     if (state == 'background') run.transport.background();
 
-    if (event.type == _fullSnapshot && !run.ready) {
+    if (event.type == fullSnapshotEvent && !run.ready) {
       // Before the recording starts, rule 3.
       run.ready = true;
       for (final RREvent kept in _waiting) {
@@ -279,7 +275,7 @@ class Uploader {
       if (meta != null) run.transport.send(meta);
     }
     // Numbering, rules 1 to 3.
-    final int? sequenceId = _isRecordingMeta(event) ? null : _number();
+    final int? sequenceId = isRecordingMeta(event) ? null : _number();
     final Outgoing? item = _outgoing(run, event, sequenceId);
     if (item != null) run.transport.send(item);
     return (event: event, isCheckout: isCheckout, sequenceId: sequenceId);
@@ -314,62 +310,18 @@ class Uploader {
       onRoom: () => _guarded(options, _recorder.takeFullSnapshot),
     );
     run.emitted = false;
-    run.recordingMeta = _custom(
+    run.recordingMeta = customEvent(
       'recording-meta',
-      _metadata(options, addresses, id),
+      recordingMetadata(
+        options,
+        addresses,
+        id,
+        _environment,
+        (Object error) => _report(options, error),
+      ),
       timestamp,
     );
     return true;
-  }
-
-  /// The recording's metadata, in the order of specs/api/uploader.md, Recording metadata.
-  Map<String, Object?> _metadata(
-    UploadOptions options,
-    Addresses addresses,
-    String id,
-  ) {
-    final bool includePii = options.record.includePii;
-    final Map<String, Object?> payload = <String, Object?>{};
-    final String? domain =
-        options.domain ?? _read(options, () => _environment.defaultDomain);
-    if (domain != null) payload['domain'] = domain;
-    payload['includePii'] = includePii;
-    if (!addresses.idInAddress) payload['recordingId'] = id;
-    if (includePii) {
-      // Recording metadata, rule 2: without includePii the visitor is neither made nor read.
-      final String? visitor =
-          options.visitor ?? _read(options, _environment.visitor);
-      if (visitor != null) payload['visitor'] = visitor;
-      final String? timeZone = _read(options, _environment.timeZone);
-      if (timeZone != null) payload['timezone'] = timeZone;
-    }
-    final String? language = _read(options, _environment.language);
-    if (language != null) payload['language'] = language;
-    if (includePii) {
-      final ScreenSize? screen = _read(options, _environment.screen);
-      if (screen != null) {
-        payload['screenWidth'] = screen.width;
-        payload['screenHeight'] = screen.height;
-        payload['devicePixelRatio'] = screen.devicePixelRatio;
-      }
-    }
-    // A later entry replaces an earlier one with the same name.
-    payload.addAll(options.meta);
-    payload.remove('recordVersion');
-    payload['recordVersion'] = uploaderVersion;
-    return payload;
-  }
-
-  T? _read<T>(UploadOptions options, T? Function() read) {
-    try {
-      return read();
-    } catch (error) {
-      _report(
-        options,
-        RRMobileError('Could not read the recording metadata', error),
-      );
-      return null;
-    }
   }
 
   String _currentRecordingId() => _recordingId ??= _newRecordingId();
@@ -388,8 +340,8 @@ class Uploader {
       if (sequenceId != null) json['sequenceId'] = sequenceId;
       return Outgoing(
         jsonEncode(json),
-        isRecordingMeta: _isRecordingMeta(event),
-        isMeta: event.type == _metaEvent,
+        isRecordingMeta: isRecordingMeta(event),
+        isMeta: event.type == metaEvent,
       );
     } catch (error) {
       _report(
@@ -419,58 +371,5 @@ class Uploader {
     } catch (_) {
       // An error handler that throws must not reach the app.
     }
-  }
-
-  static RREvent _custom(String tag, Object? payload, int timestamp) => RREvent(
-    type: _customEvent,
-    data: <String, Object?>{'tag': tag, 'payload': payload},
-    timestamp: timestamp,
-  );
-
-  static bool _isRecordingMeta(RREvent event) =>
-      event.type == _customEvent && event.data['tag'] == 'recording-meta';
-
-  /// `background` or `foreground` for one of the recorder's lifecycle events
-  /// (specs/api/uploader.md, Recording ID, rule 5).
-  static String? _lifecycle(RREvent event) {
-    if (event.type != _pluginEvent ||
-        event.data['plugin'] != 'rrmobile/lifecycle@1') {
-      return null;
-    }
-    final Object? payload = event.data['payload'];
-    if (payload is! Map) return null;
-    final Object? state = payload['state'];
-    return state is String ? state : null;
-  }
-
-  /// A payload as it is now, so a later change by the app does not reach an event that is
-  /// still waiting (Before the recording starts, rule 2).
-  static Object? _copy(Object? value) {
-    if (value is Map) {
-      return <String, Object?>{
-        for (final MapEntry<Object?, Object?> entry in value.entries)
-          '${entry.key}': _copy(entry.value),
-      };
-    }
-    if (value is Iterable) {
-      return <Object?>[for (final Object? item in value) _copy(item)];
-    }
-    return value;
-  }
-
-  /// What is wrong with [options], or null.
-  static String? _problem(UploadOptions options) {
-    if (options.sessionTimeout < 0) {
-      return 'sessionTimeout must be 0 or more, but is ${options.sessionTimeout}';
-    }
-    if (options.maxQueueBytes <= 0) {
-      return 'maxQueueBytes must be more than 0, but is ${options.maxQueueBytes}';
-    }
-    for (final Object value in options.meta.values) {
-      if (value is! String && value is! num && value is! bool) {
-        return 'meta values must be strings, numbers or booleans';
-      }
-    }
-    return null;
   }
 }

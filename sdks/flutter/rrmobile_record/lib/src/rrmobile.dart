@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'event.dart';
-import 'internal/guest.dart';
-import 'internal/recorder.dart';
-import 'internal/web_guest.dart';
+import 'internal/guest/guest.dart';
+import 'internal/recorder/recorder.dart';
+import 'internal/web/web_guest.dart';
 import 'options.dart';
 
 /// Stops the recording that `RRMobile.record` started. Calling it a second time does nothing.

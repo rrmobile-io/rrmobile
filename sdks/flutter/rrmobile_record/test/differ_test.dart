@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rrmobile_record/src/internal/differ.dart';
-import 'package:rrmobile_record/src/internal/wireframe.dart';
+import 'package:rrmobile_record/src/internal/tree/changes.dart';
+import 'package:rrmobile_record/src/internal/tree/differ.dart';
+import 'package:rrmobile_record/src/internal/tree/ignored.dart';
+import 'package:rrmobile_record/src/internal/tree/values.dart';
+import 'package:rrmobile_record/src/internal/tree/wireframe.dart';
 
 /// The difference between two wireframe trees: specs/format/events.md, UI change.
 void main() {

@@ -7,9 +7,9 @@ library;
 import 'dart:convert';
 
 import 'src/event.dart';
-import 'src/internal/guest.dart';
-import 'src/internal/recorder.dart';
-import 'src/internal/web_guest.dart';
+import 'src/internal/guest/guest.dart';
+import 'src/internal/recorder/recorder.dart';
+import 'src/internal/web/web_guest.dart';
 import 'src/options.dart';
 
 /// The Flutter recorder as the guest of the native recorder.

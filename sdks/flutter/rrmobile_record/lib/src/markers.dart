@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import 'internal/guest.dart';
-import 'internal/widget_scan.dart' show markerChanges, nativeViewId;
+import 'internal/guest/guest.dart';
+import 'internal/screen/widget_scan.dart' show markerChanges, nativeViewId;
 import 'options.dart';
 
 /// A widget that tells the recorder something about its child and shows nothing itself. It adds

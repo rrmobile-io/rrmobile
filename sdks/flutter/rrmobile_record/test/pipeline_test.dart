@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rrmobile_record/src/event.dart';
-import 'package:rrmobile_record/src/internal/pipeline.dart';
-import 'package:rrmobile_record/src/internal/wireframe.dart';
+import 'package:rrmobile_record/src/internal/recorder/pipeline.dart';
+import 'package:rrmobile_record/src/internal/tree/wireframe.dart';
 import 'package:rrmobile_record/src/options.dart';
 
 class _Emitted {
