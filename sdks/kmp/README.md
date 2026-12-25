@@ -161,7 +161,7 @@ On Android the SDK names the Android SDK by its published address, `io.rrmobile.
 
 ## The public API
 
-What an app can call is written in `api/` in each module: a file for Android, one for the desktop, and one, `*.klib.api`, for iOS and the web. `./gradlew checkKotlinAbi` fails when the code no longer matches, and CI runs it. After a change that is meant, write the files again on a Mac, which can build every target, and commit them with the change:
+What an app can call is written in `api/` in each module: a file for Android, one for the desktop, and one, `*.klib.api`, for iOS and the web. `./gradlew checkKotlinAbi` fails when the code no longer matches. Run it on a Mac: Linux cannot build the iOS part, and fails. CI runs it on a Mac, and on Linux compares the files for Android and the desktop. After a change that is meant, write the files again on a Mac, which can build every target, and commit them with the change:
 
 ```sh
 ./gradlew updateKotlinAbi

@@ -76,9 +76,13 @@ jobs:
       # In Node, with no browser: the converter's own plugin, and a stand-in for rrweb.
       - name: The tests of the web target
         run: ./gradlew :record:wasmJsNodeTest :upload:wasmJsNodeTest :record-compose:compileKotlinWasmJs :record-navigation:compileKotlinWasmJs :record-coil:compileKotlinWasmJs
-      # Android, the desktop and the web. Linux cannot build the iOS part, which the job below compares.
-      - name: The public API is the one written in api/
-        run: ./gradlew checkKotlinAbi
+      # Android and the desktop. iOS and the web share one file, and Linux cannot build the iOS part of
+      # it: `checkKotlinAbi` guesses that part here and fails. The job below compares that file. So
+      # this one writes the files again, and looks only at the two that Linux writes right.
+      - name: The public API of Android and the desktop is the one written in api/
+        run: |
+          ./gradlew updateKotlinAbi
+          git diff --exit-code -- '*/api/android/*' '*/api/jvm/*'
 
   ios:
     name: iOS tests in a simulator
