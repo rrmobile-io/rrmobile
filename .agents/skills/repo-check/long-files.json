@@ -1,5 +1,5 @@
 {
-  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/ComposeWalker.kt": 922,
+  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/ComposeWalker.kt": 960,
   "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/StyleReader.kt": 580,
   "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/TextReader.kt": 577,
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/ControlWidget.kt": 413,
@@ -44,7 +44,7 @@
   "sdks/ios/Sources/RRMobileRecord/Internal/Wireframe.swift": 442,
   "sdks/ios/Sources/RRMobileUpload/Internal/Transport.swift": 413,
   "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/DrawRecorder.kt": 1698,
-  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/Reader.kt": 1846,
+  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/Reader.kt": 1893,
   "sdks/kmp/record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Session.kt": 768,
   "sdks/kmp/record/src/iosMain/kotlin/io/rrmobile/kmp/internal/IosGuests.kt": 615,
   "sdks/kmp/record/src/wasmJsMain/kotlin/io/rrmobile/kmp/internal/WebRecording.kt": 559,
