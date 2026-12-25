@@ -16,6 +16,9 @@ plugins {
 allprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
     extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> { version.set(rootProject.libs.versions.ktlint) }
+    // Always reads every file. When it reads only what changed, it goes on failing for a file that was
+    // deleted or renamed.
+    tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().configureEach { outputs.upToDateWhen { false } }
     plugins.withId("com.android.library") {
         apply(plugin = "dev.detekt")
         extensions.configure<dev.detekt.gradle.extensions.DetektExtension> {
