@@ -1,7 +1,7 @@
 # Checks the types of the packages in the repo's pnpm workspace and runs their tests: the converter,
-# the React Native SDK, the collector service and the website, which has no tests of its own. The
-# native code of the React Native SDK is built by its example apps, by hand. A change to nothing but
-# Markdown files is skipped.
+# the React Native SDK, the collector service and the website, which has no tests of its own. It also
+# checks the code of the first two with ESLint and Prettier. The native code of the React Native SDK
+# is built by its example apps, by hand. A change to nothing but Markdown files is skipped.
 name: packages
 
 on:
@@ -47,7 +47,12 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # Every package that has the script, so a new package is checked too.
+      - id: install
+        run: pnpm install --frozen-lockfile
+      # Every package that has the script, so a new package is checked too. The types and the tests
+      # also run when the lint fails, so that one run reports everything.
+      - run: pnpm --recursive --no-bail --if-present lint
       - run: pnpm --recursive --if-present typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - run: pnpm --recursive --if-present test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}

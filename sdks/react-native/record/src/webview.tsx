@@ -2,17 +2,22 @@
 // recorded (specs/platforms/react-native.md, "Web views"). A path of its own, so that an app that
 // does not import it needs no react-native-webview.
 
-import React, { forwardRef, useEffect, useRef, useState } from 'react';
-import { findNodeHandle, StyleSheet, View } from 'react-native';
-import { WebView, type WebViewProps } from 'react-native-webview';
-import { nativeRecorder } from './native/module';
-import { webViewOptionsJSON, type WebViewRecordOptions } from './webViewOptions';
+import React, { forwardRef, useEffect, useRef, useState } from "react";
+import { findNodeHandle, StyleSheet, View } from "react-native";
+import { WebView, type WebViewProps } from "react-native-webview";
+import { nativeRecorder } from "./native/module";
+import {
+  webViewOptionsJSON,
+  type WebViewRecordOptions,
+} from "./webViewOptions";
 
-export type { WebViewRecordOptions } from './webViewOptions';
+export type { WebViewRecordOptions } from "./webViewOptions";
 
 // The class react-native-webview declares has props of `WebViewProps & undefined` by default, which
 // TypeScript reads as none. This is the same component, with the props it takes.
-const PlainWebView = WebView as unknown as React.ComponentType<WebViewProps & React.RefAttributes<WebView>>;
+const PlainWebView = WebView as unknown as React.ComponentType<
+  WebViewProps & React.RefAttributes<WebView>
+>;
 
 export type RRWebViewProps = WebViewProps & {
   /** The options of `recordWebView`: the origins whose pages are recorded, and the script. */
@@ -43,7 +48,7 @@ export const RRWebView = forwardRef<WebView, RRWebViewProps>(function RRWebView(
     let mounted = true;
     let handle = 0;
     recorder.recordWebView(tag, options).then(
-      number => {
+      (number) => {
         if (mounted) {
           handle = number;
           setReady(true);
@@ -64,7 +69,11 @@ export const RRWebView = forwardRef<WebView, RRWebViewProps>(function RRWebView(
 
   // Rule 4: the view the native SDK looks in takes WebView's container style, and the WebView fills it.
   return (
-    <View ref={host} collapsable={false} style={[styles.container, containerStyle]}>
+    <View
+      ref={host}
+      collapsable={false}
+      style={[styles.container, containerStyle]}
+    >
       <PlainWebView
         ref={ref}
         {...props}
@@ -77,6 +86,6 @@ export const RRWebView = forwardRef<WebView, RRWebViewProps>(function RRWebView(
 
 const styles = StyleSheet.create({
   // WebView's own container style, which the app's containerStyle is laid over.
-  container: { flex: 1, overflow: 'hidden' },
+  container: { flex: 1, overflow: "hidden" },
   fill: { flex: 1 },
 });

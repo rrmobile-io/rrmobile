@@ -4,12 +4,12 @@
 // Android, the word in rrClass on iOS. `imageUrl` is the address of `<RRImageUrl>`, which the native
 // side gives to the image views inside the view with the native SDK's image URL marker.
 
-import type { ViewProps } from 'react-native';
-import { codegenNativeComponent } from 'react-native';
+import type { ViewProps } from "react-native";
+import { codegenNativeComponent } from "react-native";
 
 export interface NativeProps extends ViewProps {
   marker: string;
   imageUrl?: string;
 }
 
-export default codegenNativeComponent<NativeProps>('RRMobileMarkerView');
+export default codegenNativeComponent<NativeProps>("RRMobileMarkerView");

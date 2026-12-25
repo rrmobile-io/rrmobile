@@ -24,71 +24,73 @@
 // This file uses the page (`document`, `MutationObserver`) only inside its
 // functions, so the package still loads in Node.
 
-import { GUEST_HIDDEN_CLASS, GUEST_ID_BASE, GuestConverter } from './guest.ts'
-import type { GuestPlace } from './guest.ts'
-import { EventType } from './types.ts'
-import type { RecordedEvent, WireframeEvent } from './types.ts'
+import { GUEST_HIDDEN_CLASS, GUEST_ID_BASE, GuestConverter } from "./guest.ts";
+import type { GuestPlace } from "./guest.ts";
+import { EventType } from "./types.ts";
+import type { RecordedEvent, WireframeEvent } from "./types.ts";
 
 /** The plugin's name in rrweb. No event with it reaches `emit`. */
-export const COMPOSE_PLUGIN_NAME = 'rrmobile/compose@1'
+export const COMPOSE_PLUGIN_NAME = "rrmobile/compose@1";
 
 /** rrweb's own default for `blockClass`. */
-const DEFAULT_BLOCK_CLASS = 'rr-block'
+const DEFAULT_BLOCK_CLASS = "rr-block";
 
 // ------------------------------------------------------------ the page -----
 // Only what is used of the page is typed: the package has no DOM types.
 
 interface PageNode {
-  nodeType: number
-  parentNode: PageNode | null
-  nextSibling: PageNode | null
-  isConnected: boolean
+  nodeType: number;
+  parentNode: PageNode | null;
+  nextSibling: PageNode | null;
+  isConnected: boolean;
   /** Of a shadow root: the element it belongs to. */
-  host?: PageElement
+  host?: PageElement;
 }
 
 interface PageElement extends PageNode {
-  tagName: string
-  textContent: string | null
-  shadowRoot: PageRoot | null
-  children: ArrayLike<PageElement>
-  classList: { add(name: string): void; contains(name: string): boolean }
-  contains(node: PageNode): boolean
-  querySelector(selector: string): PageElement | null
-  querySelectorAll(selector: string): ArrayLike<PageElement>
-  offsetLeft: number
-  offsetTop: number
-  offsetWidth: number
-  offsetHeight: number
+  tagName: string;
+  textContent: string | null;
+  shadowRoot: PageRoot | null;
+  children: ArrayLike<PageElement>;
+  classList: { add(name: string): void; contains(name: string): boolean };
+  contains(node: PageNode): boolean;
+  querySelector(selector: string): PageElement | null;
+  querySelectorAll(selector: string): ArrayLike<PageElement>;
+  offsetLeft: number;
+  offsetTop: number;
+  offsetWidth: number;
+  offsetHeight: number;
 }
 
 interface PageRoot extends PageNode {
-  children: ArrayLike<PageElement>
-  querySelector(selector: string): PageElement | null
-  querySelectorAll(selector: string): ArrayLike<PageElement>
+  children: ArrayLike<PageElement>;
+  querySelector(selector: string): PageElement | null;
+  querySelectorAll(selector: string): ArrayLike<PageElement>;
 }
 
 interface PageObserver {
-  observe(node: PageNode, options: Record<string, unknown>): void
-  disconnect(): void
+  observe(node: PageNode, options: Record<string, unknown>): void;
+  disconnect(): void;
 }
 
 interface Page {
-  document?: PageRoot
-  MutationObserver?: new (callback: (records: Array<{ addedNodes: ArrayLike<PageNode> }>) => void) => PageObserver
-  ResizeObserver?: new (callback: () => void) => PageObserver
-  innerWidth?: number
-  innerHeight?: number
-  console?: { warn(...args: unknown[]): void }
+  document?: PageRoot;
+  MutationObserver?: new (
+    callback: (records: Array<{ addedNodes: ArrayLike<PageNode> }>) => void,
+  ) => PageObserver;
+  ResizeObserver?: new (callback: () => void) => PageObserver;
+  innerWidth?: number;
+  innerHeight?: number;
+  console?: { warn(...args: unknown[]): void };
   // Timers are the same in a browser and in Node, and in neither's types here.
-  setTimeout(task: () => void, ms: number): unknown
-  clearTimeout(timer: unknown): void
-  queueMicrotask?: (task: () => void) => void
+  setTimeout(task: () => void, ms: number): unknown;
+  clearTimeout(timer: unknown): void;
+  queueMicrotask?: (task: () => void) => void;
 }
 
-const page = globalThis as unknown as Page & Record<symbol, unknown>
-const ELEMENT = 1
-const SHADOW_ROOT = 11
+const page = globalThis as unknown as Page & Record<symbol, unknown>;
+const ELEMENT = 1;
+const SHADOW_ROOT = 11;
 
 // ------------------------------------------------ Compose's own elements ---
 
@@ -100,26 +102,28 @@ const SHADOW_ROOT = 11
  * typed, with the class `compose-backing-field`.
  */
 function isComposeRoot(root: PageRoot): boolean {
-  if (!root.querySelector('canvas')) return false
-  if (root.querySelector('#cmp_a11y_root')) return true
-  return Array.from(root.querySelectorAll('style')).some((style) => (style.textContent ?? '').includes('compose-backing-field'))
+  if (!root.querySelector("canvas")) return false;
+  if (root.querySelector("#cmp_a11y_root")) return true;
+  return Array.from(root.querySelectorAll("style")).some((style) =>
+    (style.textContent ?? "").includes("compose-backing-field"),
+  );
 }
 
 /** The shadow roots of Compose canvases in a part of the page. */
 function composeRootsIn(node: PageNode | undefined): PageRoot[] {
-  const out: PageRoot[] = []
-  if (!node) return out
+  const out: PageRoot[] = [];
+  if (!node) return out;
   const look = (element: PageElement) => {
-    const root = element.shadowRoot
-    if (!root) return
-    if (isComposeRoot(root)) out.push(root)
+    const root = element.shadowRoot;
+    if (!root) return;
+    if (isComposeRoot(root)) out.push(root);
     // A canvas may sit in a shadow root inside another one.
-    Array.from(root.querySelectorAll('*')).forEach(look)
-  }
-  if (node.nodeType === ELEMENT) look(node as PageElement)
-  const all = (node as Partial<PageRoot>).querySelectorAll
-  if (typeof all === 'function') Array.from(all.call(node, '*')).forEach(look)
-  return out
+    Array.from(root.querySelectorAll("*")).forEach(look);
+  };
+  if (node.nodeType === ELEMENT) look(node as PageElement);
+  const all = (node as Partial<PageRoot>).querySelectorAll;
+  if (typeof all === "function") Array.from(all.call(node, "*")).forEach(look);
+  return out;
 }
 
 /**
@@ -145,84 +149,98 @@ function composeRootsIn(node: PageNode | undefined): PageRoot[] {
  */
 function shieldCompose(blockClass: string): Shield {
   // One for the page and each class: a plugin is made anew each time a recording starts.
-  const known = shields.get(blockClass)
+  const known = shields.get(blockClass);
   if (known) {
-    known.scan()
-    return known
+    known.scan();
+    return known;
   }
-  const made = makeShield(blockClass)
+  const made = makeShield(blockClass);
   // Where there is no page yet, nothing is kept: the next call looks again.
-  if (!made) return { scan: () => {}, cover: () => {} }
-  shields.set(blockClass, made)
-  return made
+  if (!made) return { scan: () => {}, cover: () => {} };
+  shields.set(blockClass, made);
+  return made;
 }
 
 interface Shield {
   /** Looks for a Compose canvas in the page, while none is known. */
-  scan(): void
+  scan(): void;
   /**
    * Covers the shadow root of a canvas that the SDK names as Compose's. The
    * SDK has the canvas from Compose itself, so the root is not looked at
    * first: one whose tree for screen readers is turned off is covered too.
    */
-  cover(canvas: unknown): void
+  cover(canvas: unknown): void;
 }
 
-const shields = new Map<string, Shield>()
+const shields = new Map<string, Shield>();
 
 function makeShield(blockClass: string): Shield | null {
-  const Observer = page.MutationObserver
-  const document = page.document
-  if (!Observer || !document) return null
+  const Observer = page.MutationObserver;
+  const document = page.document;
+  if (!Observer || !document) return null;
 
-  const guarded = new Set<PageRoot>()
+  const guarded = new Set<PageRoot>();
   // Compose may write an element's classes again; the class is put back.
-  const classes = new Observer(() => guarded.forEach(guard))
-  const levels = new Observer(() => guarded.forEach(guard))
+  const classes = new Observer(() => guarded.forEach(guard));
+  const levels = new Observer(() => guarded.forEach(guard));
 
   const mark = (element: PageElement, canvas: PageElement) => {
-    if (element === canvas || element.contains(canvas)) return
-    if (element.tagName === 'STYLE' || element.tagName === 'LINK') return
-    if (element.classList.contains(blockClass) && element.classList.contains(GUEST_HIDDEN_CLASS)) return
-    element.classList.add(blockClass)
-    element.classList.add(GUEST_HIDDEN_CLASS)
-    classes.observe(element, { attributes: true, attributeFilter: ['class'] })
-  }
+    if (element === canvas || element.contains(canvas)) return;
+    if (element.tagName === "STYLE" || element.tagName === "LINK") return;
+    if (
+      element.classList.contains(blockClass) &&
+      element.classList.contains(GUEST_HIDDEN_CLASS)
+    )
+      return;
+    element.classList.add(blockClass);
+    element.classList.add(GUEST_HIDDEN_CLASS);
+    classes.observe(element, { attributes: true, attributeFilter: ["class"] });
+  };
 
   function guard(root: PageRoot): void {
-    const canvas = root.querySelector('canvas')
-    if (!canvas) return
+    const canvas = root.querySelector("canvas");
+    if (!canvas) return;
     for (let level = canvas.parentNode; level; level = level.parentNode) {
-      Array.from((level as PageRoot).children).forEach((child) => mark(child, canvas))
+      Array.from((level as PageRoot).children).forEach((child) =>
+        mark(child, canvas),
+      );
       // A new child of this level, such as the field that appears when a text field takes the focus.
-      levels.observe(level, { childList: true })
-      if (level === root) break
+      levels.observe(level, { childList: true });
+      if (level === root) break;
     }
   }
 
   const add = (root: PageRoot) => {
-    guarded.add(root)
-    guard(root)
-  }
+    guarded.add(root);
+    guard(root);
+  };
   // The whole page is walked only until a canvas is known: one that comes later is seen by the observer below,
   // or named by its guest.
   const scan = () => {
-    if (!guarded.size) composeRootsIn(document).forEach(add)
-  }
+    if (!guarded.size) composeRootsIn(document).forEach(add);
+  };
   const cover = (canvas: unknown) => {
-    const element = canvas as Partial<PageElement> | null | undefined
-    if (!element || element.nodeType !== ELEMENT || element.tagName !== 'CANVAS') return
-    let level = element.parentNode ?? null
-    while (level && level.nodeType !== SHADOW_ROOT) level = level.parentNode
-    if (level && !guarded.has(level as PageRoot)) add(level as PageRoot)
-  }
+    const element = canvas as Partial<PageElement> | null | undefined;
+    if (
+      !element ||
+      element.nodeType !== ELEMENT ||
+      element.tagName !== "CANVAS"
+    )
+      return;
+    let level = element.parentNode ?? null;
+    while (level && level.nodeType !== SHADOW_ROOT) level = level.parentNode;
+    if (level && !guarded.has(level as PageRoot)) add(level as PageRoot);
+  };
 
   // rrweb's own observer is made after this one, so this one is told first.
   new Observer((records) => {
-    for (const record of records) Array.from(record.addedNodes).forEach((node) => composeRootsIn(node).forEach(add))
-  }).observe(document, { childList: true, subtree: true })
-  scan()
-  return { scan, cover }
+    for (const record of records)
+      Array.from(record.addedNodes).forEach((node) =>
+        composeRootsIn(node).forEach(add),
+      );
+  }).observe(document, { childList: true, subtree: true });
+  scan();
+  return { scan, cover };
 }
 
 // ------------------------------------------------------------- the hub -----
@@ -230,9 +248,9 @@ function makeShield(blockClass: string): Shield | null {
 /** What a plugin in a running rrweb offers a guest. */
 interface Link {
   /** Puts one event into rrweb's stream. False when rrweb did not take it. */
-  emit(event: { type: number; data: unknown }): boolean
+  emit(event: { type: number; data: unknown }): boolean;
   /** rrweb's ID of a node of the page, or -1 when rrweb has not recorded it. */
-  idOf(node: unknown): number
+  idOf(node: unknown): number;
 }
 
 /**
@@ -241,54 +259,55 @@ interface Link {
  * versions of the package: change `version` when it changes.
  */
 interface Hub {
-  version: number
-  link: Link | null
+  version: number;
+  link: Link | null;
   /** Told `link` when a plugin starts or stops, and `snapshot` after each full snapshot of rrweb's. */
-  listeners: Array<(what: 'link' | 'snapshot') => void>
+  listeners: Array<(what: "link" | "snapshot") => void>;
   /**
    * Which ranges of node IDs the guests of the page hold, by their number: two
    * canvases are two guests, and no two may give a node the same ID. It is
    * made by the first guest that needs one, so a hub that a plugin made alone
    * has none.
    */
-  ranges?: boolean[]
+  ranges?: boolean[];
 }
 
-const HUB_KEY = Symbol.for('rrmobile.compose')
-const HUB_VERSION = 1
+const HUB_KEY = Symbol.for("rrmobile.compose");
+const HUB_VERSION = 1;
 
 /** The page's hub, or null when another version of this package made one this version cannot use. */
 function hub(): Hub | null {
-  const existing = page[HUB_KEY] as Hub | undefined
-  if (existing) return existing.version === HUB_VERSION ? existing : null
-  const made: Hub = { version: HUB_VERSION, link: null, listeners: [] }
-  page[HUB_KEY] = made
-  return made
+  const existing = page[HUB_KEY] as Hub | undefined;
+  if (existing) return existing.version === HUB_VERSION ? existing : null;
+  const made: Hub = { version: HUB_VERSION, link: null, listeners: [] };
+  page[HUB_KEY] = made;
+  return made;
 }
 
-const tell = (target: Hub, what: 'link' | 'snapshot') => target.listeners.slice().forEach((listener) => listener(what))
+const tell = (target: Hub, what: "link" | "snapshot") =>
+  target.listeners.slice().forEach((listener) => listener(what));
 
 /**
  * The converter numbers the nodes of one guest below GUEST_ID_BASE, so each
  * guest has that many IDs of its own: the first from GUEST_ID_BASE on, the
  * second from twice that on. JavaScript counts whole numbers up to 2^53.
  */
-const MAX_GUESTS = Math.floor(Number.MAX_SAFE_INTEGER / GUEST_ID_BASE) - 1
+const MAX_GUESTS = Math.floor(Number.MAX_SAFE_INTEGER / GUEST_ID_BASE) - 1;
 
 /** The lowest range of node IDs that no guest of the page holds, or -1 when all are held. */
 function takeRange(target: Hub): number {
-  const ranges = (target.ranges ??= [])
-  let index = ranges.indexOf(false)
-  if (index === -1) index = ranges.length
-  if (index >= MAX_GUESTS) return -1
-  ranges[index] = true
-  return index
+  const ranges = (target.ranges ??= []);
+  let index = ranges.indexOf(false);
+  if (index === -1) index = ranges.length;
+  if (index >= MAX_GUESTS) return -1;
+  ranges[index] = true;
+  return index;
 }
 
 const later = (task: () => void) => {
-  if (typeof page.queueMicrotask === 'function') page.queueMicrotask(task)
-  else void Promise.resolve().then(task)
-}
+  if (typeof page.queueMicrotask === "function") page.queueMicrotask(task);
+  else void Promise.resolve().then(task);
+};
 
 // ---------------------------------------------------------- the plugin -----
 
@@ -299,20 +318,28 @@ export interface ComposePluginOptions {
    * elements beside the canvas, so that rrweb keeps what they hold out of the
    * recording.
    */
-  blockClass?: string
+  blockClass?: string;
 }
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- rrweb's own types, which differ by version */
 
 /**
  * An rrweb record plugin. Its members are typed loosely, so that it fits
  * rrweb's `RecordPlugin` of each version without this package importing rrweb.
  */
 export interface ComposePlugin {
-  name: string
-  options: ComposePluginOptions
-  observer: (callback: (payload: unknown) => void, window: any, options: any) => () => void
-  eventProcessor: (event: any) => any
-  getMirror: (mirrors: any) => void
+  name: string;
+  options: ComposePluginOptions;
+  observer: (
+    callback: (payload: unknown) => void,
+    window: any,
+    options: any,
+  ) => () => void;
+  eventProcessor: (event: any) => any;
+  getMirror: (mirrors: any) => void;
 }
+
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /**
  * The record plugin that adds a Compose Multiplatform canvas to rrweb's
@@ -326,68 +353,81 @@ export interface ComposePlugin {
  * Until Kotlin attaches, the canvas is the empty element rrweb records, and
  * the plugin adds no event.
  */
-export function composePlugin(options: ComposePluginOptions = {}): ComposePlugin {
-  const shared = hub()
-  const shield = shieldCompose(options.blockClass || DEFAULT_BLOCK_CLASS)
-  let mirror: { getId(node: unknown): number } | null = null
-  let callback: ((payload: unknown) => void) | null = null
+export function composePlugin(
+  options: ComposePluginOptions = {},
+): ComposePlugin {
+  const shared = hub();
+  const shield = shieldCompose(options.blockClass || DEFAULT_BLOCK_CLASS);
+  let mirror: { getId(node: unknown): number } | null = null;
+  let callback: ((payload: unknown) => void) | null = null;
   // Set by eventProcessor while rrweb handles an event of the guest's.
-  let carried = false
+  let carried = false;
 
   const link: Link = {
     emit(event) {
-      if (!callback) return false
-      carried = false
-      callback({ type: event.type, data: event.data })
-      return carried
+      if (!callback) return false;
+      carried = false;
+      callback({ type: event.type, data: event.data });
+      return carried;
     },
     idOf(node) {
-      shield.scan()
+      shield.scan();
       // A guest asks for its canvas by name: Compose's own elements beside it are covered under this rrweb's class.
-      shield.cover(node)
-      const id = mirror?.getId(node)
-      return typeof id === 'number' ? id : -1
+      shield.cover(node);
+      const id = mirror?.getId(node);
+      return typeof id === "number" ? id : -1;
     },
-  }
+  };
 
   return {
     name: COMPOSE_PLUGIN_NAME,
     options,
     getMirror(mirrors: { nodeMirror?: { getId(node: unknown): number } }) {
-      mirror = mirrors?.nodeMirror ?? null
+      mirror = mirrors?.nodeMirror ?? null;
     },
     observer(given, window) {
       // rrweb also calls this for each frame of the page it records. The canvas is in none of them.
-      if (!shared || window !== globalThis) return () => {}
-      callback = given
-      shared.link = link
-      tell(shared, 'link')
+      if (!shared || window !== globalThis) return () => {};
+      callback = given;
+      shared.link = link;
+      tell(shared, "link");
       return () => {
-        if (callback !== given) return
-        callback = null
-        if (shared.link !== link) return
-        shared.link = null
-        tell(shared, 'link')
-      }
+        if (callback !== given) return;
+        callback = null;
+        if (shared.link !== link) return;
+        shared.link = null;
+        tell(shared, "link");
+      };
     },
     eventProcessor(event: RecordedEvent) {
-      if (!event || typeof event !== 'object') return event
+      if (!event || typeof event !== "object") return event;
       if (event.type === EventType.FullSnapshot && shared) {
         // rrweb's full snapshot has nothing of the guest's. It is told once rrweb has emitted this one.
         later(() => {
-          if (shared.link === link) tell(shared, 'snapshot')
-        })
-        return event
+          if (shared.link === link) tell(shared, "snapshot");
+        });
+        return event;
       }
-      const data = event.data as { plugin?: unknown; payload?: { type?: unknown; data?: unknown } } | null
-      if (event.type !== EventType.Plugin || data?.plugin !== COMPOSE_PLUGIN_NAME) return event
-      const payload = data.payload
-      if (!payload || typeof payload.type !== 'number') return event
-      carried = true
+      const data = event.data as {
+        plugin?: unknown;
+        payload?: { type?: unknown; data?: unknown };
+      } | null;
+      if (
+        event.type !== EventType.Plugin ||
+        data?.plugin !== COMPOSE_PLUGIN_NAME
+      )
+        return event;
+      const payload = data.payload;
+      if (!payload || typeof payload.type !== "number") return event;
+      carried = true;
       // A new object: rrweb goes on to count the event it made, which is a plugin event.
-      return { type: payload.type, data: payload.data, timestamp: event.timestamp }
+      return {
+        type: payload.type,
+        data: payload.data,
+        timestamp: event.timestamp,
+      };
     },
-  }
+  };
 }
 
 // ----------------------------------------------------------- the guest -----
@@ -403,40 +443,42 @@ export interface ComposeGuestOptions {
    * screen, and nothing else. The SDK makes one such guest for its calls,
    * beside one guest for each canvas.
    */
-  requestSnapshot?: () => void
+  requestSnapshot?: () => void;
   /**
    * Told when a running rrweb gets the plugin, and when it stops. While none
    * runs, what is pushed goes nowhere, so the screen need not be read.
    */
-  onJoined?: (joined: boolean) => void
+  onJoined?: (joined: boolean) => void;
   /** Told what failed. The guest goes on, and leaves after five failures in a row. */
-  onError?: (error: Error) => void
+  onError?: (error: Error) => void;
   /**
    * The canvas, when the caller knows it. Left out, the first Compose canvas
    * of the page is taken. A page with two canvases has two guests, and each
    * names its own: a guest has a range of node IDs to itself.
    */
-  canvas?: () => unknown
+  canvas?: () => unknown;
 }
 
 export interface ComposeGuest {
   /** One wireframe-format event of the canvas, in the order the SDK made them. */
-  push(event: WireframeEvent): void
+  push(event: WireframeEvent): void;
   /** Whether a running rrweb has the plugin, so that what is pushed can enter its recording. */
-  readonly isJoined: boolean
+  readonly isJoined: boolean;
   /** Leaves the recording: the canvas is the empty element again, and nothing more is added. */
-  leave(): void
+  leave(): void;
 }
 
-const FIRST_RETRY_MS = 250
-const LAST_RETRY_MS = 5000
-const MAX_FAILURES = 5
+const FIRST_RETRY_MS = 250;
+const LAST_RETRY_MS = 5000;
+const MAX_FAILURES = 5;
 
 /** Puts one event into rrweb's stream, or throws when this rrweb does not take it from a plugin. */
 function put(link: Link, event: RecordedEvent): void {
-  if (link.emit(event)) return
+  if (link.emit(event)) return;
   // rrweb took the event and the plugin did not see it: this rrweb does not run a plugin's eventProcessor as 2.4 does.
-  throw new Error('This version of rrweb does not let the plugin put events into its stream. The canvas does not join.')
+  throw new Error(
+    "This version of rrweb does not let the plugin put events into its stream. The canvas does not join.",
+  );
 }
 
 /**
@@ -444,81 +486,93 @@ function put(link: Link, event: RecordedEvent): void {
  * this one has the name. Null for a meta event that names none.
  */
 function screenOf(event: WireframeEvent): string | null {
-  const name = (event.data as { href?: unknown } | null)?.href
-  return typeof name === 'string' && name ? name : null
+  const name = (event.data as { href?: unknown } | null)?.href;
+  return typeof name === "string" && name ? name : null;
 }
 
 const screenEvent = (name: string, timestamp: number): RecordedEvent => ({
   type: EventType.Meta,
-  data: { href: name, width: page.innerWidth ?? 0, height: page.innerHeight ?? 0 },
+  data: {
+    href: name,
+    width: page.innerWidth ?? 0,
+    height: page.innerHeight ?? 0,
+  },
   timestamp,
-})
+});
 
 /**
  * The guest that stands for no canvas: what the SDK's calls add to the
  * recording, whichever canvas the app shows. It converts nothing and holds no
  * node ID.
  */
-function guestOfCalls(shared: Hub, options: ComposeGuestOptions, report: (error: unknown) => void): ComposeGuest {
-  let gone = false
-  let failures = 0
-  let screen: string | null = null
+function guestOfCalls(
+  shared: Hub,
+  options: ComposeGuestOptions,
+  report: (error: unknown) => void,
+): ComposeGuest {
+  let gone = false;
+  let failures = 0;
+  let screen: string | null = null;
 
   const joined = (now: boolean) => {
     try {
-      options.onJoined?.(now)
+      options.onJoined?.(now);
     } catch (error) {
-      report(error)
+      report(error);
     }
-  }
-  const onHub = (what: 'link' | 'snapshot') => {
-    if (gone || what !== 'link') return
+  };
+  const onHub = (what: "link" | "snapshot") => {
+    if (gone || what !== "link") return;
     // A new start of rrweb is told the screen's name again.
-    screen = null
-    joined(shared.link !== null)
-  }
+    screen = null;
+    joined(shared.link !== null);
+  };
   const leave = () => {
-    if (gone) return
-    gone = true
-    const index = shared.listeners.indexOf(onHub)
-    if (index !== -1) shared.listeners.splice(index, 1)
-  }
-  shared.listeners.push(onHub)
-  if (shared.link) joined(true)
+    if (gone) return;
+    gone = true;
+    const index = shared.listeners.indexOf(onHub);
+    if (index !== -1) shared.listeners.splice(index, 1);
+  };
+  shared.listeners.push(onHub);
+  if (shared.link) joined(true);
 
   return {
     get isJoined() {
-      return !gone && shared.link !== null
+      return !gone && shared.link !== null;
     },
     push(event) {
-      const link = shared.link
-      if (gone || !link || !event || typeof event !== 'object') return
+      const link = shared.link;
+      if (gone || !link || !event || typeof event !== "object") return;
       try {
         switch (event.type) {
           case EventType.Meta: {
-            const name = screenOf(event)
-            if (name === null || name === screen) break
-            screen = name
-            put(link, screenEvent(name, event.timestamp))
-            break
+            const name = screenOf(event);
+            if (name === null || name === screen) break;
+            screen = name;
+            put(link, screenEvent(name, event.timestamp));
+            break;
           }
           case EventType.Custom:
           case EventType.Plugin:
           case EventType.Annotation:
-            put(link, { type: event.type, data: event.data, timestamp: event.timestamp })
-            break
+            put(link, {
+              type: event.type,
+              data: event.data,
+              timestamp: event.timestamp,
+            });
+            break;
           default:
           // What names a node belongs to a canvas, and has no place here.
         }
-        failures = 0
+        failures = 0;
       } catch (error) {
-        failures += 1
-        report(error)
-        if (failures >= MAX_FAILURES) leave()
+        failures += 1;
+        report(error);
+        if (failures >= MAX_FAILURES) leave();
       }
     },
     leave,
-  }
+  };
 }
 
 /**
@@ -527,44 +581,56 @@ function guestOfCalls(shared: Hub, options: ComposeGuestOptions, report: (error:
  * One guest stands for one canvas.
  */
 export function composeGuest(options: ComposeGuestOptions): ComposeGuest {
-  const shared = hub()
-  const report = (error: unknown) => options.onError?.(error instanceof Error ? error : new Error(String(error)))
+  const shared = hub();
+  const report = (error: unknown) =>
+    options.onError?.(
+      error instanceof Error ? error : new Error(String(error)),
+    );
   if (!shared) {
-    report(new Error('The page holds a plugin of another version of @rrmobile/convert. The canvas does not join.'))
-    return { push: () => {}, isJoined: false, leave: () => {} }
+    report(
+      new Error(
+        "The page holds a plugin of another version of @rrmobile/convert. The canvas does not join.",
+      ),
+    );
+    return { push: () => {}, isJoined: false, leave: () => {} };
   }
 
-  const shield = shieldCompose(DEFAULT_BLOCK_CLASS)
-  const requestSnapshot = options.requestSnapshot
-  if (typeof requestSnapshot !== 'function') return guestOfCalls(shared, options, report)
+  const shield = shieldCompose(DEFAULT_BLOCK_CLASS);
+  const requestSnapshot = options.requestSnapshot;
+  if (typeof requestSnapshot !== "function")
+    return guestOfCalls(shared, options, report);
 
-  const range = takeRange(shared)
+  const range = takeRange(shared);
   if (range === -1) {
-    report(new Error('The page holds more Compose canvases than their node IDs can be told apart. This one does not join.'))
-    return { push: () => {}, isJoined: false, leave: () => {} }
+    report(
+      new Error(
+        "The page holds more Compose canvases than their node IDs can be told apart. This one does not join.",
+      ),
+    );
+    return { push: () => {}, isJoined: false, leave: () => {} };
   }
   const converter = new GuestConverter({
     idBase: (range + 1) * GUEST_ID_BASE,
     onWarning: (message) => page.console?.warn(`rrmobile: ${message}`),
-  })
-  let gone = false
-  let wanted = false
-  let delay = FIRST_RETRY_MS
-  let timer: unknown
-  let failures = 0
-  let screen: string | null = null
-  let canvas: PageElement | null = null
-  let parent: PageNode | null = null
-  let parentId = -1
-  let boxChanged = true
-  let sizes: PageObserver | null = null
+  });
+  let gone = false;
+  let wanted = false;
+  let delay = FIRST_RETRY_MS;
+  let timer: unknown;
+  let failures = 0;
+  let screen: string | null = null;
+  let canvas: PageElement | null = null;
+  let parent: PageNode | null = null;
+  let parentId = -1;
+  let boxChanged = true;
+  let sizes: PageObserver | null = null;
 
   const findCanvas = (): PageElement | null => {
-    const given = options.canvas?.() as PageElement | null | undefined
-    if (given) return given
-    if (canvas?.isConnected) return canvas
-    return composeRootsIn(page.document)[0]?.querySelector('canvas') ?? null
-  }
+    const given = options.canvas?.() as PageElement | null | undefined;
+    if (given) return given;
+    if (canvas?.isConnected) return canvas;
+    return composeRootsIn(page.document)[0]?.querySelector("canvas") ?? null;
+  };
 
   /**
    * Keeps Compose's own elements beside a canvas the caller names out of the
@@ -572,27 +638,33 @@ export function composeGuest(options: ComposeGuestOptions): ComposeGuest {
    * runs, which its plugin knows. A second canvas of a page is found this way.
    */
   const cover = () => {
-    const given = options.canvas?.()
-    if (!given) return
-    shield.cover(given)
-    shared.link?.idOf(given)
-  }
+    const given = options.canvas?.();
+    if (!given) return;
+    shield.cover(given);
+    shared.link?.idOf(given);
+  };
 
   /** Where the canvas is in rrweb's recording of the page, or null while rrweb has not recorded it. */
-  const place = (link: Link): (GuestPlace & { canvas: PageElement; parent: PageNode }) | null => {
-    const found = findCanvas()
-    const holder = found?.parentNode
-    if (!found || !holder || !found.isConnected) return null
-    const inShadowRoot = holder.nodeType === SHADOW_ROOT && !!holder.host
-    const id = link.idOf(inShadowRoot ? holder.host : holder)
+  const place = (
+    link: Link,
+  ): (GuestPlace & { canvas: PageElement; parent: PageNode }) | null => {
+    const found = findCanvas();
+    const holder = found?.parentNode;
+    if (!found || !holder || !found.isConnected) return null;
+    const inShadowRoot = holder.nodeType === SHADOW_ROOT && !!holder.host;
+    const id = link.idOf(inShadowRoot ? holder.host : holder);
     // rrweb gives no ID to what the page blocks, or to what it has not emitted yet.
-    if (id <= 0 || link.idOf(found) <= 0) return null
-    let nextId: number | null = null
-    for (let sibling = found.nextSibling; sibling; sibling = sibling.nextSibling) {
-      const siblingId = link.idOf(sibling)
+    if (id <= 0 || link.idOf(found) <= 0) return null;
+    let nextId: number | null = null;
+    for (
+      let sibling = found.nextSibling;
+      sibling;
+      sibling = sibling.nextSibling
+    ) {
+      const siblingId = link.idOf(sibling);
       if (siblingId > 0) {
-        nextId = siblingId
-        break
+        nextId = siblingId;
+        break;
       }
     }
     return {
@@ -605,177 +677,191 @@ export function composeGuest(options: ComposeGuestOptions): ComposeGuest {
       top: found.offsetTop,
       width: found.offsetWidth,
       height: found.offsetHeight,
-    }
-  }
+    };
+  };
 
   const watch = (element: PageElement) => {
-    if (element === canvas) return
-    sizes?.disconnect()
-    sizes = null
-    canvas = element
-    const Observer = page.ResizeObserver
-    if (!Observer) return
+    if (element === canvas) return;
+    sizes?.disconnect();
+    sizes = null;
+    canvas = element;
+    const Observer = page.ResizeObserver;
+    if (!Observer) return;
     sizes = new Observer(() => {
-      boxChanged = true
-    })
-    sizes.observe(element, {})
-  }
+      boxChanged = true;
+    });
+    sizes.observe(element, {});
+  };
 
   const request = () => {
-    page.clearTimeout(timer)
-    if (gone || !shared.link) return
+    page.clearTimeout(timer);
+    if (gone || !shared.link) return;
     try {
-      requestSnapshot()
+      requestSnapshot();
     } catch (error) {
-      report(error)
+      report(error);
     }
     timer = page.setTimeout(() => {
-      if (!wanted) return
-      delay = Math.min(delay * 2, LAST_RETRY_MS)
-      request()
-    }, delay)
-  }
+      if (!wanted) return;
+      delay = Math.min(delay * 2, LAST_RETRY_MS);
+      request();
+    }, delay);
+  };
   const ask = () => {
-    wanted = true
-    delay = FIRST_RETRY_MS
-    request()
-  }
+    wanted = true;
+    delay = FIRST_RETRY_MS;
+    request();
+  };
 
-  const emit = put
+  const emit = put;
 
   const joined = (now: boolean) => {
     try {
-      options.onJoined?.(now)
+      options.onJoined?.(now);
     } catch (error) {
-      report(error)
+      report(error);
     }
-  }
-  const onHub = (what: 'link' | 'snapshot') => {
-    if (gone) return
-    cover()
-    if (what === 'link') joined(shared.link !== null)
+  };
+  const onHub = (what: "link" | "snapshot") => {
+    if (gone) return;
+    cover();
+    if (what === "link") joined(shared.link !== null);
     if (!shared.link) {
-      page.clearTimeout(timer)
-      return
+      page.clearTimeout(timer);
+      return;
     }
-    if (what === 'link') screen = null
+    if (what === "link") screen = null;
     // rrweb's full snapshot has the page as it is, and nothing of the guest's.
-    converter.left()
-    ask()
-  }
-  shared.listeners.push(onHub)
-  cover()
+    converter.left();
+    ask();
+  };
+  shared.listeners.push(onHub);
+  cover();
   if (shared.link) {
-    joined(true)
-    ask()
+    joined(true);
+    ask();
   }
 
   const leave = () => {
-    if (gone) return
-    gone = true
-    page.clearTimeout(timer)
-    sizes?.disconnect()
-    const index = shared.listeners.indexOf(onHub)
-    if (index !== -1) shared.listeners.splice(index, 1)
-  }
+    if (gone) return;
+    gone = true;
+    page.clearTimeout(timer);
+    sizes?.disconnect();
+    const index = shared.listeners.indexOf(onHub);
+    if (index !== -1) shared.listeners.splice(index, 1);
+  };
 
   const handle = (link: Link, event: WireframeEvent) => {
     switch (event.type) {
       case EventType.Meta: {
-        converter.convert(event)
-        const name = screenOf(event)
-        if (name === null || name === screen) return
-        screen = name
-        emit(link, screenEvent(name, event.timestamp))
-        return
+        converter.convert(event);
+        const name = screenOf(event);
+        if (name === null || name === screen) return;
+        screen = name;
+        emit(link, screenEvent(name, event.timestamp));
+        return;
       }
       case EventType.FullSnapshot: {
-        cover()
-        const at = place(link)
+        cover();
+        const at = place(link);
         if (!at) {
-          if (!wanted) ask()
-          return
+          if (!wanted) ask();
+          return;
         }
         // The canvas is under another element than before: the old container goes with a remove of its own.
-        if (converter.isPresent && at.parentId !== parentId) leaveOldParent(link, event.timestamp)
-        for (const converted of converter.convert(event, at)) emit(link, converted)
-        watch(at.canvas)
-        parent = at.parent
-        parentId = at.parentId
-        boxChanged = false
-        wanted = false
-        page.clearTimeout(timer)
-        return
+        if (converter.isPresent && at.parentId !== parentId)
+          leaveOldParent(link, event.timestamp);
+        for (const converted of converter.convert(event, at))
+          emit(link, converted);
+        watch(at.canvas);
+        parent = at.parent;
+        parentId = at.parentId;
+        boxChanged = false;
+        wanted = false;
+        page.clearTimeout(timer);
+        return;
       }
       case EventType.IncrementalSnapshot: {
         if (!converter.isPresent) {
-          if (!wanted) ask()
-          return
+          if (!wanted) ask();
+          return;
         }
-        const still = canvas?.isConnected && canvas.parentNode === parent && link.idOf(parentIdNode()) === parentId
+        const still =
+          canvas?.isConnected &&
+          canvas.parentNode === parent &&
+          link.idOf(parentIdNode()) === parentId;
         if (!still) {
           // The page took the canvas out, or moved it. The whole canvas is handed over again where it is now.
-          leaveOldParent(link, event.timestamp)
-          ask()
-          return
+          leaveOldParent(link, event.timestamp);
+          ask();
+          return;
         }
         if (boxChanged && canvas) {
-          boxChanged = false
+          boxChanged = false;
           const moved = converter.move(
-            { left: canvas.offsetLeft, top: canvas.offsetTop, width: canvas.offsetWidth, height: canvas.offsetHeight },
+            {
+              left: canvas.offsetLeft,
+              top: canvas.offsetTop,
+              width: canvas.offsetWidth,
+              height: canvas.offsetHeight,
+            },
             event.timestamp,
-          )
-          if (moved) emit(link, moved)
+          );
+          if (moved) emit(link, moved);
         }
-        for (const converted of converter.convert(event)) emit(link, converted)
-        return
+        for (const converted of converter.convert(event)) emit(link, converted);
+        return;
       }
       default:
-        for (const converted of converter.convert(event)) emit(link, converted)
+        for (const converted of converter.convert(event)) emit(link, converted);
     }
-  }
+  };
 
   /** The node whose rrweb ID the container was added under. */
-  const parentIdNode = (): PageNode | null => (parent?.nodeType === SHADOW_ROOT && parent.host ? parent.host : parent)
+  const parentIdNode = (): PageNode | null =>
+    parent?.nodeType === SHADOW_ROOT && parent.host ? parent.host : parent;
 
   /** Takes the container out of its old parent, where rrweb still has that parent, and forgets it. */
   const leaveOldParent = (link: Link, timestamp: number) => {
-    const removal = link.idOf(parentIdNode()) === parentId ? converter.remove(timestamp) : null
-    converter.left()
-    if (removal) emit(link, removal)
-  }
+    const removal =
+      link.idOf(parentIdNode()) === parentId
+        ? converter.remove(timestamp)
+        : null;
+    converter.left();
+    if (removal) emit(link, removal);
+  };
 
   return {
     get isJoined() {
-      return !gone && shared.link !== null
+      return !gone && shared.link !== null;
     },
     push(event) {
-      const link = shared.link
-      if (gone || !link || !event || typeof event !== 'object') return
+      const link = shared.link;
+      if (gone || !link || !event || typeof event !== "object") return;
       try {
-        handle(link, event)
-        failures = 0
+        handle(link, event);
+        failures = 0;
       } catch (error) {
-        failures += 1
-        report(error)
-        if (failures >= MAX_FAILURES) leave()
-        else ask()
+        failures += 1;
+        report(error);
+        if (failures >= MAX_FAILURES) leave();
+        else ask();
       }
     },
     leave() {
-      if (gone) return
-      const link = shared.link
+      if (gone) return;
+      const link = shared.link;
       // Whether nothing of this guest is left in a recording that runs.
-      let cleared = !link || !converter.isPresent
+      let cleared = !link || !converter.isPresent;
       try {
-        const removal = link && converter.remove(Date.now())
-        if (link && removal) cleared = link.emit(removal)
+        const removal = link && converter.remove(Date.now());
+        if (link && removal) cleared = link.emit(removal);
       } catch (error) {
-        report(error)
+        report(error);
       }
-      leave()
+      leave();
       // The range goes to the next guest only then: a container that stayed would meet that guest's node IDs.
-      if (cleared && shared.ranges) shared.ranges[range] = false
+      if (cleared && shared.ranges) shared.ranges[range] = false;
     },
-  }
+  };
 }

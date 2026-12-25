@@ -2,12 +2,7 @@
 
 /** A JSON value, as `JSON.stringify` writes it. */
 export type JSONValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JSONValue[]
-  | { [key: string]: JSONValue };
+  string | number | boolean | null | JSONValue[] | { [key: string]: JSONValue };
 
 /** An event of the recording, with rrweb's envelope (specs/api/recorder.md, "Emit"). */
 export type RecordedEvent = {
@@ -18,17 +13,18 @@ export type RecordedEvent = {
 
 /** The kinds of input `maskInputOptions` names (specs/api/options.md, "Input kinds"). */
 export type InputKind =
-  | 'text'
-  | 'textarea'
-  | 'email'
-  | 'number'
-  | 'tel'
-  | 'url'
-  | 'search'
-  | 'select';
+  | "text"
+  | "textarea"
+  | "email"
+  | "number"
+  | "tel"
+  | "url"
+  | "search"
+  | "select";
 
 /** rrweb's names of the touch interactions the format records. */
-export type TouchInteraction = 'TouchStart' | 'TouchEnd' | 'TouchCancel' | 'Focus' | 'Blur';
+export type TouchInteraction =
+  "TouchStart" | "TouchEnd" | "TouchCancel" | "Focus" | "Blur";
 
 /** A matcher of a view's identifier: a string matches it exactly, a RegExp by a search. */
 export type IdentifierMatcher = string | RegExp;
@@ -43,7 +39,7 @@ export type Sampling = {
   /** At most one scroll position per scrolling view per this many milliseconds. */
   scroll?: number;
   /** `'all'` records every change to an input, `'last'` its value when editing ends. */
-  input?: 'all' | 'last';
+  input?: "all" | "last";
   /** At most one UI change event per this many milliseconds. */
   mutation?: number;
 };
@@ -52,11 +48,15 @@ export type Sampling = {
 export type RecordPlugin<Options = unknown> = {
   name: string;
   options?: Options;
-  observer?: (callback: (payload: JSONValue) => void, options: Options) => (() => void) | void;
+  observer?: (
+    callback: (payload: JSONValue) => void,
+    options: Options,
+  ) => (() => void) | void;
 };
 
 /** The record options other than `emit`, as the uploader takes them. */
 export type RecordOptionsWithoutEmit = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each plugin has options of its own type
   plugins?: RecordPlugin<any>[];
   errorHandler?: (error: Error) => void;
   checkoutEveryNth?: number;
@@ -86,5 +86,5 @@ export type RecordOptions = RecordOptionsWithoutEmit & {
 };
 
 export type Annotation =
-  | { type: 'caption'; text?: string | null }
-  | { type: 'timelineMarker'; text: string };
+  | { type: "caption"; text?: string | null }
+  | { type: "timelineMarker"; text: string };

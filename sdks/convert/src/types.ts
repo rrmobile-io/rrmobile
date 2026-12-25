@@ -5,17 +5,17 @@
 
 /** rrweb's envelope. A wireframe-format event and an rrweb event both have it. */
 export interface RecordedEvent {
-  type: number
-  data: unknown
-  timestamp: number
-  [key: string]: unknown
+  type: number;
+  data: unknown;
+  timestamp: number;
+  [key: string]: unknown;
 }
 
 /** A wireframe-format event, as an SDK emits it. */
-export type WireframeEvent = RecordedEvent
+export type WireframeEvent = RecordedEvent;
 
 /** An rrweb event, as the rrweb player reads it. */
-export type RrwebEvent = RecordedEvent
+export type RrwebEvent = RecordedEvent;
 
 /** rrweb's `EventType` numbers. */
 export const EventType = {
@@ -25,7 +25,7 @@ export const EventType = {
   Custom: 5,
   Plugin: 6,
   Annotation: 8,
-} as const
+} as const;
 
 /** rrweb's `IncrementalSource` numbers that the format uses. */
 export const IncrementalSource = {
@@ -36,7 +36,7 @@ export const IncrementalSource = {
   ViewportResize: 4,
   Input: 5,
   TouchMove: 6,
-} as const
+} as const;
 
 /** rrweb's `MouseInteractions` numbers that the format or the converter uses. */
 export const MouseInteractions = {
@@ -48,154 +48,154 @@ export const MouseInteractions = {
   TouchStart: 7,
   TouchEnd: 9,
   TouchCancel: 10,
-} as const
+} as const;
 
 // --------------------------------------------------------- wireframes ------
 
 export interface Gradient {
-  type?: string
-  stops?: { offset?: number; color?: string }[]
-  from?: number[]
-  to?: number[]
-  center?: number[]
-  radius?: number
+  type?: string;
+  stops?: { offset?: number; color?: string }[];
+  from?: number[];
+  to?: number[];
+  center?: number[];
+  radius?: number;
 }
 
 export interface Shadow {
-  color?: string
-  offsetX?: number
-  offsetY?: number
-  blur?: number
+  color?: string;
+  offsetX?: number;
+  offsetY?: number;
+  blur?: number;
 }
 
 /** A line along the edge of every letter (specs/format/wireframes.md#outlined-letters). */
 export interface TextStroke {
-  width?: number
-  color?: string
+  width?: number;
+  color?: string;
 }
 
 export interface Transform {
-  rotation?: number
-  scaleX?: number
-  scaleY?: number
-  originX?: number
-  originY?: number
+  rotation?: number;
+  scaleX?: number;
+  scaleY?: number;
+  originX?: number;
+  originY?: number;
 }
 
 export interface WireframeStyle {
-  backgroundColor?: string
-  opacity?: number
-  borderWidth?: number
-  borderColor?: string
-  borderRadius?: number | number[]
-  clip?: boolean
-  backgroundGradient?: Gradient
-  shadow?: Shadow
-  elevation?: number
-  transform?: Transform
-  backdropBlur?: number
-  blur?: number
-  color?: string
-  fontSize?: number
-  fontWeight?: number
-  fontStyle?: string
-  fontFamily?: string
-  textAlign?: string
-  lineHeight?: number
-  letterSpacing?: number
-  textDecoration?: string
-  textDecorationStyle?: string
-  textDecorationColor?: string
-  textDecorationThickness?: number
-  textShadow?: Shadow
-  textStroke?: TextStroke
-  fontStretch?: number
-  fontVariant?: string
-  baselineShift?: number
-  textIndent?: number
-  paragraphSpacing?: number
-  colorGradient?: Gradient
-  [key: string]: unknown
+  backgroundColor?: string;
+  opacity?: number;
+  borderWidth?: number;
+  borderColor?: string;
+  borderRadius?: number | number[];
+  clip?: boolean;
+  backgroundGradient?: Gradient;
+  shadow?: Shadow;
+  elevation?: number;
+  transform?: Transform;
+  backdropBlur?: number;
+  blur?: number;
+  color?: string;
+  fontSize?: number;
+  fontWeight?: number;
+  fontStyle?: string;
+  fontFamily?: string;
+  textAlign?: string;
+  lineHeight?: number;
+  letterSpacing?: number;
+  textDecoration?: string;
+  textDecorationStyle?: string;
+  textDecorationColor?: string;
+  textDecorationThickness?: number;
+  textShadow?: Shadow;
+  textStroke?: TextStroke;
+  fontStretch?: number;
+  fontVariant?: string;
+  baselineShift?: number;
+  textIndent?: number;
+  paragraphSpacing?: number;
+  colorGradient?: Gradient;
+  [key: string]: unknown;
 }
 
 export interface TextSpan {
-  start: number
-  end: number
-  style?: WireframeStyle
-  link?: boolean
+  start: number;
+  end: number;
+  style?: WireframeStyle;
+  link?: boolean;
 }
 
 export interface Wireframe {
-  id: number
-  type: string
-  x?: number
-  y?: number
-  width?: number
-  height?: number
-  identifier?: string
-  style?: WireframeStyle
-  disabled?: boolean
-  children?: Wireframe[]
-  scrollX?: number
-  scrollY?: number
-  contentWidth?: number
-  contentHeight?: number
-  text?: string
-  masked?: boolean
-  lineBreaks?: number[]
-  spans?: TextSpan[]
+  id: number;
+  type: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  identifier?: string;
+  style?: WireframeStyle;
+  disabled?: boolean;
+  children?: Wireframe[];
+  scrollX?: number;
+  scrollY?: number;
+  contentWidth?: number;
+  contentHeight?: number;
+  text?: string;
+  masked?: boolean;
+  lineBreaks?: number[];
+  spans?: TextSpan[];
   /** The device made a line taller for the letters it raised or lowered in it. */
-  shiftGrowsLines?: boolean
-  inputType?: string
-  value?: string | number
-  checked?: boolean
-  min?: number
-  max?: number
-  shape?: string
-  src?: string
-  fit?: string
-  vector?: Drawing
-  inline?: InlineBox[]
-  label?: string
-  [key: string]: unknown
+  shiftGrowsLines?: boolean;
+  inputType?: string;
+  value?: string | number;
+  checked?: boolean;
+  min?: number;
+  max?: number;
+  shape?: string;
+  src?: string;
+  fit?: string;
+  vector?: Drawing;
+  inline?: InlineBox[];
+  label?: string;
+  [key: string]: unknown;
 }
 
 /** A box among a text's letters that holds other wireframes (specs/format/wireframes.md#inline-content). */
 export interface InlineBox {
-  offset: number
-  width: number
-  height: number
-  verticalAlign?: string
-  children?: Wireframe[]
+  offset: number;
+  width: number;
+  height: number;
+  verticalAlign?: string;
+  children?: Wireframe[];
 }
 
 /** A picture described as paths (specs/format/wireframes.md#drawings). */
 export interface Drawing {
-  width: number
-  height: number
-  tint?: string
-  children: (DrawingGroup | DrawingPath)[]
+  width: number;
+  height: number;
+  tint?: string;
+  children: (DrawingGroup | DrawingPath)[];
 }
 
 export interface DrawingGroup {
-  type: 'group'
-  transform?: number[]
-  clip?: string
-  clipRule?: string
-  children: (DrawingGroup | DrawingPath)[]
+  type: "group";
+  transform?: number[];
+  clip?: string;
+  clipRule?: string;
+  children: (DrawingGroup | DrawingPath)[];
 }
 
 export interface DrawingPath {
-  type: 'path'
-  d: string
-  fill?: string
-  fillRule?: string
-  stroke?: string
-  strokeWidth?: number
-  lineCap?: string
-  lineJoin?: string
-  miterLimit?: number
-  trim?: number[]
+  type: "path";
+  d: string;
+  fill?: string;
+  fillRule?: string;
+  stroke?: string;
+  strokeWidth?: number;
+  lineCap?: string;
+  lineJoin?: string;
+  miterLimit?: number;
+  trim?: number[];
 }
 
 // --------------------------------------------------------- rrweb nodes -----
@@ -206,69 +206,70 @@ export const NodeType = {
   DocumentType: 1,
   Element: 2,
   Text: 3,
-} as const
+} as const;
 
-export type Attributes = Record<string, string | number | true>
+export type Attributes = Record<string, string | number | true>;
 
 export interface DocumentNode {
-  type: 0
-  id: number
-  childNodes: SerializedNode[]
+  type: 0;
+  id: number;
+  childNodes: SerializedNode[];
 }
 
 export interface DocumentTypeNode {
-  type: 1
-  id: number
-  name: string
-  publicId: string
-  systemId: string
+  type: 1;
+  id: number;
+  name: string;
+  publicId: string;
+  systemId: string;
 }
 
 export interface ElementNode {
-  type: 2
-  id: number
-  tagName: string
-  attributes: Attributes
-  childNodes: SerializedNode[]
-  isSVG?: true
+  type: 2;
+  id: number;
+  tagName: string;
+  attributes: Attributes;
+  childNodes: SerializedNode[];
+  isSVG?: true;
 }
 
 export interface TextNode {
-  type: 3
-  id: number
-  textContent: string
-  isStyle?: true
+  type: 3;
+  id: number;
+  textContent: string;
+  isStyle?: true;
 }
 
-export type SerializedNode = DocumentNode | DocumentTypeNode | ElementNode | TextNode
+export type SerializedNode =
+  DocumentNode | DocumentTypeNode | ElementNode | TextNode;
 
 // ------------------------------------------------------ rrweb mutations ----
 
 export interface RrwebRemove {
-  parentId: number
-  id: number
+  parentId: number;
+  id: number;
 }
 
 export interface RrwebAdd {
-  parentId: number
-  nextId: number | null
-  node: SerializedNode
+  parentId: number;
+  nextId: number | null;
+  node: SerializedNode;
 }
 
 export interface RrwebTextChange {
-  id: number
-  value: string
+  id: number;
+  value: string;
 }
 
 export interface RrwebAttributeChange {
-  id: number
-  attributes: Record<string, string | number | true | null>
+  id: number;
+  attributes: Record<string, string | number | true | null>;
 }
 
 export interface RrwebMutationData {
-  source: 0
-  removes: RrwebRemove[]
-  adds: RrwebAdd[]
-  texts: RrwebTextChange[]
-  attributes: RrwebAttributeChange[]
+  source: 0;
+  removes: RrwebRemove[];
+  adds: RrwebAdd[];
+  texts: RrwebTextChange[];
+  attributes: RrwebAttributeChange[];
 }

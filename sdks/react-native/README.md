@@ -49,6 +49,17 @@ pnpm --filter @rrmobile/react-native-record --filter @rrmobile/react-native-uplo
 
 `typecheck` checks the TypeScript against React Native 0.87, the oldest version the SDK supports. `test` runs the tests of the parts that need no device, such as how the options are written for the native SDKs. The native code is built by an app: `./gradlew :app:assembleDebug` in an app's `android` folder, and `xcodebuild` on its workspace after `pod install`. The apps' READMEs say how.
 
+## Lint and format
+
+[ESLint](https://eslint.org) finds what is likely wrong in the TypeScript code, with its recommended rules and those of [typescript-eslint](https://typescript-eslint.io), and [Prettier](https://prettier.io) lays it out, with its defaults. CI runs both. From the repo root:
+
+```sh
+pnpm --filter "./sdks/react-native/*" format
+pnpm --filter "./sdks/react-native/*" lint
+```
+
+`format` lays the code out, and `lint` checks it and changes nothing. The rules of both packages are in `eslint.config.js`. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. The Kotlin, Swift and Objective-C++ code is not checked yet.
+
 ## Release
 
 A release is a tag `react-native-v<version>` on `main`, for both packages at once. npm takes each version once and never takes it back, so a mistake is fixed by the next version.

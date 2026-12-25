@@ -3,10 +3,10 @@
 // never flattens away. Without the native module, as in Expo Go, each is a plain View that is not
 // flattened either.
 
-import React from 'react';
-import { View, type ViewProps } from 'react-native';
-import { hasNativeRecorder } from './native/module';
-import NativeMarkerView from './native/RRMobileMarkerViewNativeComponent';
+import React from "react";
+import { View, type ViewProps } from "react-native";
+import { hasNativeRecorder } from "./native/module";
+import NativeMarkerView from "./native/RRMobileMarkerViewNativeComponent";
 
 export type MarkerProps = ViewProps & { children?: React.ReactNode };
 
@@ -20,13 +20,13 @@ function marker(className: string, displayName: string) {
 }
 
 /** Records a placeholder in place of everything inside. */
-export const RRBlock = marker('rr-block', 'RRBlock');
+export const RRBlock = marker("rr-block", "RRBlock");
 /** Records the inputs inside without their values or changes. */
-export const RRIgnore = marker('rr-ignore', 'RRIgnore');
+export const RRIgnore = marker("rr-ignore", "RRIgnore");
 /** Masks the text inside. */
-export const RRMask = marker('rr-mask', 'RRMask');
+export const RRMask = marker("rr-mask", "RRMask");
 /** Records the text and the inputs inside unmasked. */
-export const RRUnmask = marker('rr-unmask', 'RRUnmask');
+export const RRUnmask = marker("rr-unmask", "RRUnmask");
 
 export type ImageUrlProps = ViewProps & {
   /** The address the image inside is recorded by. Only an http or https address is recorded. */
@@ -41,6 +41,12 @@ export type ImageUrlProps = ViewProps & {
  */
 export function RRImageUrl({ url, ...props }: ImageUrlProps) {
   if (!hasNativeRecorder()) return <View collapsable={false} {...props} />;
-  return <NativeMarkerView {...props} marker="" imageUrl={typeof url === 'string' ? url : ''} />;
+  return (
+    <NativeMarkerView
+      {...props}
+      marker=""
+      imageUrl={typeof url === "string" ? url : ""}
+    />
+  );
 }
-RRImageUrl.displayName = 'RRImageUrl';
+RRImageUrl.displayName = "RRImageUrl";

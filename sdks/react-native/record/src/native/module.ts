@@ -1,4 +1,4 @@
-import NativeRecorder, { type Spec } from './NativeRRMobileReactNativeRecord';
+import NativeRecorder, { type Spec } from "./NativeRRMobileReactNativeRecord";
 
 let warned = false;
 
@@ -11,8 +11,8 @@ export function nativeRecorder(): Spec | null {
   if (!warned) {
     warned = true;
     console.warn(
-      'rrmobile: the native module of @rrmobile/react-native-record is not in this app, so nothing is recorded. ' +
-        'Build the app again after adding the package; in Expo, use a development build, not Expo Go.',
+      "rrmobile: the native module of @rrmobile/react-native-record is not in this app, so nothing is recorded. " +
+        "Build the app again after adding the package; in Expo, use a development build, not Expo Go.",
     );
   }
   return null;

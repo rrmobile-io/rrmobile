@@ -10,6 +10,10 @@ export {
   report,
   recorderError,
   type Session,
-} from './session';
-export { nativeRecordOptions, payloadJSON, type NativeRecordOptions } from './options';
-export { nativeRecorder } from './native/module';
+} from "./session";
+export {
+  nativeRecordOptions,
+  payloadJSON,
+  type NativeRecordOptions,
+} from "./options";
+export { nativeRecorder } from "./native/module";
