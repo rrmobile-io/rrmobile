@@ -4,8 +4,8 @@
 // Every call but getRecordingId returns at once and runs on the main thread, in order.
 // getRecordingId is synchronous (specs/platforms/react-native.md, "Uploader", rule 5).
 
-import type { CodegenTypes, TurboModule } from 'react-native';
-import { TurboModuleRegistry } from 'react-native';
+import type { CodegenTypes, TurboModule } from "react-native";
+import { TurboModuleRegistry } from "react-native";
 
 export type NativeUploadedEvent = {
   recording: CodegenTypes.Int32;
@@ -22,7 +22,11 @@ export type NativeUploaderError = {
 
 export interface Spec extends TurboModule {
   /** `options` is the JSON of options.ts: the uploader's options with the record options in `record`. */
-  start(recording: CodegenTypes.Int32, options: string, sendsEvents: boolean): void;
+  start(
+    recording: CodegenTypes.Int32,
+    options: string,
+    sendsEvents: boolean,
+  ): void;
   stop(resetRecordingId: boolean): void;
   getRecordingId(): string;
   /** `payload` is JSON. */
@@ -36,4 +40,4 @@ export interface Spec extends TurboModule {
   readonly onError: CodegenTypes.EventEmitter<NativeUploaderError>;
 }
 
-export default TurboModuleRegistry.get<Spec>('RRMobileReactNativeUpload');
+export default TurboModuleRegistry.get<Spec>("RRMobileReactNativeUpload");

@@ -21,8 +21,8 @@
 // adds nothing to how far an element scrolls, so it is 1 pixel at least. An
 // inline box does not take a paragraph's `text-indent` to what it holds.
 
-import { familyCss } from './style.ts'
-import type { FontTable } from './style.ts'
+import { familyCss } from "./style.ts";
+import type { FontTable } from "./style.ts";
 
 /** The style sheet of a recording that names no fonts. */
 export const styleSheet = `
@@ -61,7 +61,7 @@ img.rrm-image::before { content: ""; position: absolute; left: 0; top: 0; width:
 .rrm-progress-circular::-moz-progress-bar { background: transparent; }
 .rrm-holder:has(> .rrm-progress-circular:indeterminate:not(:only-child)) { animation: rrm-turn 1.5s linear infinite; }
 @keyframes rrm-turn { to { rotate: 360deg; } }
-`.trim()
+`.trim();
 
 /**
  * The style sheet for a recording whose meta event names the device's fonts.
@@ -69,6 +69,6 @@ img.rrm-image::before { content: ""; position: absolute; left: 0; top: 0; width:
  * that shows text starts from that font.
  */
 export function styleSheetFor(fonts: FontTable): string {
-  if (!fonts['sans-serif']) return styleSheet
-  return `${styleSheet}body.rrm-root, .rrm-text, .rrm-control { font-family: ${familyCss('sans-serif', fonts)}; }\n`
+  if (!fonts["sans-serif"]) return styleSheet;
+  return `${styleSheet}body.rrm-root, .rrm-text, .rrm-control { font-family: ${familyCss("sans-serif", fonts)}; }\n`;
 }

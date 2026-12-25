@@ -19,6 +19,17 @@ Inside the repo the package is used from source: its `exports` point at `src/`. 
 
 `dist/` holds the modules that TypeScript writes, their type declarations, and the one file for a page. `scripts/build-global.mjs` makes that file from the same source with [esbuild](https://esbuild.github.io/), the package's one build tool besides TypeScript: `pnpm --filter @rrmobile/convert build` runs both. `test/global.test.mjs` builds the file, runs it as a page would, and compares what it converts with the source.
 
+## Lint and format
+
+[ESLint](https://eslint.org) finds what is likely wrong in the code, with its recommended rules and those of [typescript-eslint](https://typescript-eslint.io), and [Prettier](https://prettier.io) lays the code out, with its defaults. CI runs both. From the repo root:
+
+```sh
+pnpm --filter @rrmobile/convert format
+pnpm --filter @rrmobile/convert lint
+```
+
+`format` lays the code out, and `lint` checks it and changes nothing. The rules are in `eslint.config.js`. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. typescript-eslint cannot read TypeScript 7 yet, which the converter is built with, so ESLint uses the TypeScript 6 in the root `package.json`.
+
 ## Releases
 
 A release is a tag such as `convert-v0.1.1` on `main` ([decision 0009](../../specs/architecture/decisions/0009-repo-tooling-and-releases.md)). npm takes each version once and never takes it back, so a mistake is fixed by the next version.

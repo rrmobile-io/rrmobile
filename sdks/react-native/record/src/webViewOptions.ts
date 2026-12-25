@@ -20,11 +20,12 @@ export type WebViewRecordOptions = {
 export function webViewOptionsJSON(options: WebViewRecordOptions): string {
   const out: Record<string, unknown> = {
     allowedOrigins: Array.isArray(options.allowedOrigins)
-      ? options.allowedOrigins.filter(origin => typeof origin === 'string')
+      ? options.allowedOrigins.filter((origin) => typeof origin === "string")
       : [],
   };
-  if (typeof options.scriptUrl === 'string') out.scriptUrl = options.scriptUrl;
-  if (typeof options.scriptIntegrity === 'string') out.scriptIntegrity = options.scriptIntegrity;
+  if (typeof options.scriptUrl === "string") out.scriptUrl = options.scriptUrl;
+  if (typeof options.scriptIntegrity === "string")
+    out.scriptIntegrity = options.scriptIntegrity;
   if (options.keepDataUrls === true) out.keepDataUrls = true;
   return JSON.stringify(out);
 }

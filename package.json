@@ -14,12 +14,17 @@
     "docs:preview": "vitepress preview specs"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@fontsource-variable/dancing-script": "^5.3.1",
     "@fontsource-variable/noto-serif": "^5.3.1",
     "@fontsource-variable/roboto": "^5.3.1",
     "@rrmobile/convert": "workspace:*",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "prettier": "3.10.2",
     "rrweb-player": "2.4.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
     "vitepress": "^1.6.4",
     "vitepress-plugin-llms": "^1.13.0"
   }

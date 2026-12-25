@@ -1,7 +1,10 @@
 // Writes the uploader's options as the JSON the native module reads. Imports nothing but types,
 // so that its tests run in Node.
 
-import type { internal, RecordOptionsWithoutEmit } from '@rrmobile/react-native-record';
+import type {
+  internal,
+  RecordOptionsWithoutEmit,
+} from "@rrmobile/react-native-record";
 
 type NativeRecordOptions = internal.NativeRecordOptions;
 
@@ -14,7 +17,7 @@ export type NativeUploadOptions = {
   meta?: Record<string, MetaValue>;
   sessionTimeout?: number;
   maxQueueBytes?: number;
-  allowedRedirects?: 'any' | 'sameHost' | 'none';
+  allowedRedirects?: "any" | "sameHost" | "none";
   record: NativeRecordOptions;
 };
 
@@ -27,15 +30,20 @@ export function metaValues(
   report: (message: string) => void,
 ): Record<string, MetaValue> | undefined {
   if (meta === undefined) return undefined;
-  if (meta === null || typeof meta !== 'object' || Array.isArray(meta)) {
-    report('meta must be an object of strings, numbers and booleans.');
+  if (meta === null || typeof meta !== "object" || Array.isArray(meta)) {
+    report("meta must be an object of strings, numbers and booleans.");
     return undefined;
   }
   const out: Record<string, MetaValue> = {};
   for (const [key, value] of Object.entries(meta)) {
-    if (typeof value === 'string' || typeof value === 'boolean') out[key] = value;
-    else if (typeof value === 'number' && Number.isFinite(value)) out[key] = value;
-    else report(`The value of ${key} in meta is not a string, a finite number or a boolean, and is left out.`);
+    if (typeof value === "string" || typeof value === "boolean")
+      out[key] = value;
+    else if (typeof value === "number" && Number.isFinite(value))
+      out[key] = value;
+    else
+      report(
+        `The value of ${key} in meta is not a string, a finite number or a boolean, and is left out.`,
+      );
   }
   return out;
 }
@@ -46,7 +54,7 @@ export type UploadOptionsInput = {
   meta?: Record<string, MetaValue>;
   sessionTimeout?: number;
   maxQueueBytes?: number;
-  allowedRedirects?: 'any' | 'sameHost' | 'none';
+  allowedRedirects?: "any" | "sameHost" | "none";
   record?: RecordOptionsWithoutEmit;
 };
 
@@ -56,12 +64,15 @@ export function nativeUploadOptions(
   record: NativeRecordOptions,
   report: (message: string) => void,
 ): NativeUploadOptions | undefined {
-  if (typeof options.serverUrl !== 'string' || options.serverUrl.length === 0) {
-    report('serverUrl is required, so the uploader does not start.');
+  if (typeof options.serverUrl !== "string" || options.serverUrl.length === 0) {
+    report("serverUrl is required, so the uploader does not start.");
     return undefined;
   }
-  if (typeof options.publicApiKey !== 'string' || options.publicApiKey.length === 0) {
-    report('publicApiKey is required, so the uploader does not start.');
+  if (
+    typeof options.publicApiKey !== "string" ||
+    options.publicApiKey.length === 0
+  ) {
+    report("publicApiKey is required, so the uploader does not start.");
     return undefined;
   }
   const out: NativeUploadOptions = {
@@ -71,16 +82,20 @@ export function nativeUploadOptions(
   };
   const meta = metaValues(options.meta, report);
   if (meta) out.meta = meta;
-  for (const key of ['sessionTimeout', 'maxQueueBytes'] as const) {
+  for (const key of ["sessionTimeout", "maxQueueBytes"] as const) {
     const value = options[key];
     if (value === undefined) continue;
-    if (typeof value === 'number' && Number.isFinite(value)) out[key] = value;
+    if (typeof value === "number" && Number.isFinite(value)) out[key] = value;
     else report(`The option ${key} must be a number; its default is used.`);
   }
   if (options.allowedRedirects !== undefined) {
     const value = options.allowedRedirects;
-    if (value === 'any' || value === 'sameHost' || value === 'none') out.allowedRedirects = value;
-    else report("allowedRedirects must be 'any', 'sameHost' or 'none'; its default is used.");
+    if (value === "any" || value === "sameHost" || value === "none")
+      out.allowedRedirects = value;
+    else
+      report(
+        "allowedRedirects must be 'any', 'sameHost' or 'none'; its default is used.",
+      );
   }
   return out;
 }

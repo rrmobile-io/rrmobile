@@ -36,6 +36,8 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check ../eslint.config.js app.plugin.js src test",
+    "format": "prettier --write ../eslint.config.js app.plugin.js src test",
     "test": "node --test test/*.test.ts"
   },
   "peerDependencies": {

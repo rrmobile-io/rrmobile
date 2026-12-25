@@ -7,36 +7,40 @@
 // The file is dist/convert.js unless another is named. It holds the package's own
 // code and nothing else: the converter has no dependencies.
 
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
-import { build } from 'esbuild'
+import { build } from "esbuild";
 
-const root = fileURLToPath(new URL('..', import.meta.url))
-const { name, version } = JSON.parse(readFileSync(`${root}package.json`, 'utf8'))
+const root = fileURLToPath(new URL("..", import.meta.url));
+const { name, version } = JSON.parse(
+  readFileSync(`${root}package.json`, "utf8"),
+);
 
-export const GLOBAL_NAME = 'rrmobileConverter'
-export const GLOBAL_FILE = 'dist/convert.js'
+export const GLOBAL_NAME = "rrmobileConverter";
+export const GLOBAL_FILE = "dist/convert.js";
 
 /** Builds the file and gives back its path. */
 export async function buildGlobal(outfile = `${root}${GLOBAL_FILE}`) {
   await build({
     absWorkingDir: root,
-    entryPoints: ['src/index.ts'],
+    entryPoints: ["src/index.ts"],
     outfile,
     bundle: true,
-    format: 'iife',
+    format: "iife",
     globalName: GLOBAL_NAME,
     // Every browser that a Flutter web app runs in.
-    target: 'es2020',
+    target: "es2020",
     minify: true,
-    legalComments: 'none',
-    banner: { js: `/*! ${name} ${version} | MIT License | https://github.com/rrmobile-io/rrmobile */` },
-    logLevel: 'warning',
-  })
-  return outfile
+    legalComments: "none",
+    banner: {
+      js: `/*! ${name} ${version} | MIT License | https://github.com/rrmobile-io/rrmobile */`,
+    },
+    logLevel: "warning",
+  });
+  return outfile;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  console.log(await buildGlobal(process.argv[2]))
+  console.log(await buildGlobal(process.argv[2]));
 }

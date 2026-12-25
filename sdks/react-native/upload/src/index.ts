@@ -8,15 +8,15 @@ import {
   type JSONValue,
   type RecordedEvent,
   type RecordOptionsWithoutEmit,
-} from '@rrmobile/react-native-record';
+} from "@rrmobile/react-native-record";
 import NativeUploader, {
   type NativeUploadedEvent,
   type NativeUploaderError,
   type Spec,
-} from './native/NativeRRMobileReactNativeUpload';
-import { metaValues, nativeUploadOptions, type MetaValue } from './options';
+} from "./native/NativeRRMobileReactNativeUpload";
+import { metaValues, nativeUploadOptions, type MetaValue } from "./options";
 
-export type { MetaValue } from './options';
+export type { MetaValue } from "./options";
 
 export type UploadOptions = {
   /** Where events are sent. `{recordingId}` is where the uploader puts the recording's ID. */
@@ -26,11 +26,15 @@ export type UploadOptions = {
   meta?: Record<string, MetaValue>;
   sessionTimeout?: number;
   maxQueueBytes?: number;
-  allowedRedirects?: 'any' | 'sameHost' | 'none';
+  allowedRedirects?: "any" | "sameHost" | "none";
   /** The record options other than emit. includePii and errorHandler are set here. */
   record?: RecordOptionsWithoutEmit;
   /** Also receives every event, after the uploader has numbered it. Each event then crosses into JavaScript. */
-  emit?: (event: RecordedEvent, isCheckout: boolean, sequenceId: number | null) => void;
+  emit?: (
+    event: RecordedEvent,
+    isCheckout: boolean,
+    sequenceId: number | null,
+  ) => void;
 };
 
 let warned = false;
@@ -55,8 +59,8 @@ function native(): Spec | null {
   if (!warned) {
     warned = true;
     console.warn(
-      'rrmobile: the native module of @rrmobile/react-native-upload is not in this app, so nothing is sent. ' +
-        'Build the app again after adding the package; in Expo, use a development build, not Expo Go.',
+      "rrmobile: the native module of @rrmobile/react-native-upload is not in this app, so nothing is sent. " +
+        "Build the app again after adding the package; in Expo, use a development build, not Expo Go.",
     );
   }
   return null;
@@ -65,7 +69,9 @@ function native(): Spec | null {
 /** Starts the recorder and starts sending its events. */
 export function start(options: UploadOptions): void {
   const errorHandler =
-    typeof options?.record?.errorHandler === 'function' ? options.record.errorHandler : undefined;
+    typeof options?.record?.errorHandler === "function"
+      ? options.record.errorHandler
+      : undefined;
   const uploader = native();
   if (!uploader || !options) return;
   const report = (message: string) => internal.report(errorHandler, message);
@@ -74,11 +80,17 @@ export function start(options: UploadOptions): void {
   if (!json) return;
 
   if (session) internal.end(session);
-  const emit = typeof options.emit === 'function' ? options.emit : null;
+  const emit = typeof options.emit === "function" ? options.emit : null;
   const current = internal.begin(
     emit
       ? (event, isCheckout, extra) =>
-          emit(event, isCheckout, extra.sequenceId === undefined || extra.sequenceId < 0 ? null : extra.sequenceId)
+          emit(
+            event,
+            isCheckout,
+            extra.sequenceId === undefined || extra.sequenceId < 0
+              ? null
+              : extra.sequenceId,
+          )
       : null,
     errorHandler,
   );
@@ -98,14 +110,19 @@ export function stop(resetRecordingId: boolean): void {
 
 /** The recording's ID. */
 export function getRecordingId(): string {
-  return native()?.getRecordingId() ?? '';
+  return native()?.getRecordingId() ?? "";
 }
 
 /** Adds a custom event. The uploader keeps it while no recording is active. */
-export function addCustomEvent(tag: string, payload?: JSONValue | object): void {
+export function addCustomEvent(
+  tag: string,
+  payload?: JSONValue | object,
+): void {
   const uploader = native();
-  if (!uploader || typeof tag !== 'string') return;
-  const json = internal.payloadJSON(payload, message => internal.report(session?.errorHandler, message));
+  if (!uploader || typeof tag !== "string") return;
+  const json = internal.payloadJSON(payload, (message) =>
+    internal.report(session?.errorHandler, message),
+  );
   if (json !== undefined) uploader.addCustomEvent(tag, json);
 }
 
@@ -113,26 +130,37 @@ export function addCustomEvent(tag: string, payload?: JSONValue | object): void 
 export function addAnnotation(annotation: Annotation): void {
   const uploader = native();
   if (!uploader || !annotation) return;
-  if (annotation.type === 'caption') {
-    uploader.addAnnotation('caption', typeof annotation.text === 'string' ? annotation.text : null);
-  } else if (annotation.type === 'timelineMarker' && typeof annotation.text === 'string') {
-    uploader.addAnnotation('timelineMarker', annotation.text);
+  if (annotation.type === "caption") {
+    uploader.addAnnotation(
+      "caption",
+      typeof annotation.text === "string" ? annotation.text : null,
+    );
+  } else if (
+    annotation.type === "timelineMarker" &&
+    typeof annotation.text === "string"
+  ) {
+    uploader.addAnnotation("timelineMarker", annotation.text);
   }
 }
 
-function meta(call: 'addMeta' | 'addPageviewMeta', payload: Record<string, MetaValue>) {
+function meta(
+  call: "addMeta" | "addPageviewMeta",
+  payload: Record<string, MetaValue>,
+) {
   const uploader = native();
   if (!uploader) return;
-  const values = metaValues(payload, message => internal.report(session?.errorHandler, message));
+  const values = metaValues(payload, (message) =>
+    internal.report(session?.errorHandler, message),
+  );
   if (values) uploader[call](JSON.stringify(values));
 }
 
 /** Adds to the recording's metadata. */
 export function addMeta(payload: Record<string, MetaValue>): void {
-  meta('addMeta', payload);
+  meta("addMeta", payload);
 }
 
 /** Adds metadata for the current screen, as a custom event of pageview-meta. */
 export function addPageviewMeta(payload: Record<string, MetaValue>): void {
-  meta('addPageviewMeta', payload);
+  meta("addPageviewMeta", payload);
 }
