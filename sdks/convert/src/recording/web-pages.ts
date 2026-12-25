@@ -1,16 +1,16 @@
 // The web pages of a recording, each in the frame of its web view
 // (specs/format/rrweb-mapping.md#web-views). web.ts has one page.
 
-import { isId, PAGE_ID_BASE } from "./ids.ts";
+import { isId, PAGE_ID_BASE } from "../ids.ts";
 import { emptyMutation, isEmptyMutation } from "./nodes.ts";
 import type { Screen } from "./screen.ts";
-import { EventType, IncrementalSource } from "./types.ts";
+import { EventType, IncrementalSource } from "../types.ts";
 import type {
   RrwebEvent,
   SerializedNode,
   Wireframe,
   WireframeEvent,
-} from "./types.ts";
+} from "../types.ts";
 import { Page } from "./web.ts";
 
 export class WebPages {

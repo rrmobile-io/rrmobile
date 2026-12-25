@@ -1,11 +1,11 @@
 // A UI change: wireframes added, removed and changed.
 
-import { isId, rrwebIdOf } from "./ids.ts";
+import { isId, rrwebIdOf } from "../ids.ts";
 import { applyAttributes, emptyMutation, list } from "./nodes.ts";
 import type { Screen, ScrollPosition } from "./screen.ts";
-import { borderWidthOf } from "./style.ts";
-import { EventType, IncrementalSource } from "./types.ts";
-import type { RrwebEvent, Wireframe, WireframeEvent } from "./types.ts";
+import { borderWidthOf } from "../style/style.ts";
+import { EventType, IncrementalSource } from "../types.ts";
+import type { RrwebEvent, Wireframe, WireframeEvent } from "../types.ts";
 
 /** Writes a UI change into the copy of the screen, and gives back what changed in the page. */
 export function changeScreen(

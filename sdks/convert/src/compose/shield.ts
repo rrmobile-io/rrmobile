@@ -1,8 +1,8 @@
 // Keeps the HTML that Compose writes beside its canvas out of rrweb's recording.
 
-import { composeRootsIn, ELEMENT, page, SHADOW_ROOT } from "./compose-page.ts";
-import type { PageElement, PageRoot } from "./compose-page.ts";
-import { GUEST_HIDDEN_CLASS } from "./guest.ts";
+import { composeRootsIn, ELEMENT, page, SHADOW_ROOT } from "./page.ts";
+import type { PageElement, PageRoot } from "./page.ts";
+import { GUEST_HIDDEN_CLASS } from "../guest.ts";
 
 /** rrweb's own default for `blockClass`. */
 export const DEFAULT_BLOCK_CLASS = "rr-block";

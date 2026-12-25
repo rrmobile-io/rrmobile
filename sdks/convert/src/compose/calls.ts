@@ -1,9 +1,9 @@
 // The Compose guest for what the app's calls add to the recording.
 
-import type { ComposeGuest, ComposeGuestOptions } from "./compose-guest.ts";
-import { MAX_FAILURES, put, screenEvent, screenOf } from "./compose-hub.ts";
-import type { Hub } from "./compose-hub.ts";
-import { EventType } from "./types.ts";
+import type { ComposeGuest, ComposeGuestOptions } from "./guest.ts";
+import { MAX_FAILURES, put, screenEvent, screenOf } from "./hub.ts";
+import type { Hub } from "./hub.ts";
+import { EventType } from "../types.ts";
 
 /**
  * The guest that stands for no canvas: what the SDK's calls add to the

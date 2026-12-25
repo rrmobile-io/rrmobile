@@ -5,9 +5,9 @@
 // IDs in the others. To do that it keeps a copy of the wireframe tree, so one
 // converter reads one recording, in order, starting at a full snapshot.
 
-import { changeScreen } from "./change.ts";
-import { isNumber } from "./css.ts";
-import { fontTable } from "./fonts.ts";
+import { changeScreen } from "./recording/change.ts";
+import { isNumber } from "./style/css.ts";
+import { fontTable } from "./style/fonts.ts";
 import {
   DOCTYPE_ID,
   DOCUMENT_ID,
@@ -18,10 +18,10 @@ import {
   STYLE_ID,
   STYLE_TEXT_ID,
 } from "./ids.ts";
-import { emptyMutation, isEmptyMutation } from "./nodes.ts";
-import { Pointer } from "./pointer.ts";
-import { Screen } from "./screen.ts";
-import { styleSheetFor } from "./stylesheet.ts";
+import { emptyMutation, isEmptyMutation } from "./recording/nodes.ts";
+import { Pointer } from "./recording/pointer.ts";
+import { Screen } from "./recording/screen.ts";
+import { styleSheetFor } from "./render/stylesheet.ts";
 import { EventType, IncrementalSource } from "./types.ts";
 import type {
   RrwebEvent,
@@ -29,8 +29,8 @@ import type {
   Wireframe,
   WireframeEvent,
 } from "./types.ts";
-import { WebPages } from "./web-pages.ts";
-import { WEB_PLUGIN } from "./web.ts";
+import { WebPages } from "./recording/web-pages.ts";
+import { WEB_PLUGIN } from "./recording/web.ts";
 
 /** The wireframe format versions this converter reads. */
 export const SUPPORTED_FORMAT_VERSIONS: readonly number[] = [1];

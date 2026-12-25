@@ -3,12 +3,12 @@
 // A box holds wireframes, and one of them may be a text with boxes of its own:
 // this file calls `render`, which calls it for a text.
 
-import { css, isNumber, num } from "./css.ts";
-import type { FontTable } from "./fonts.ts";
+import { css, isNumber, num } from "../style/css.ts";
+import type { FontTable } from "../style/fonts.ts";
 import { canHaveChildren, render } from "./render.ts";
 import type { InnerSpec } from "./rendered.ts";
-import { borderWidthOf } from "./style.ts";
-import type { InlineBox, Wireframe } from "./types.ts";
+import { borderWidthOf } from "../style/style.ts";
+import type { InlineBox, Wireframe } from "../types.ts";
 
 /** The character that stands for an inline box in a text. */
 const OBJECT = "\uFFFC";

@@ -1,7 +1,7 @@
 // A gradient of the wireframe format -> a CSS image.
 
 import { color, isNumber, num, px } from "./css.ts";
-import type { Gradient } from "./types.ts";
+import type { Gradient } from "../types.ts";
 
 function gradientStops(
   gradient: Gradient,

@@ -3,7 +3,7 @@
 
 import { color, isNumber, num, px, shadowCss } from "./css.ts";
 import { gradientImage } from "./gradient.ts";
-import type { Wireframe, WireframeStyle } from "./types.ts";
+import type { Wireframe, WireframeStyle } from "../types.ts";
 
 function borderRadius(value: unknown): string | null {
   if (isNumber(value)) return value > 0 ? px(value) : null;

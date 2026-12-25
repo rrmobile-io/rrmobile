@@ -1,7 +1,7 @@
 // The lines of a text: where the device broke it, and how high they are.
 
-import { isNumber } from "./css.ts";
-import type { Wireframe, WireframeStyle } from "./types.ts";
+import { isNumber } from "../style/css.ts";
+import type { Wireframe, WireframeStyle } from "../types.ts";
 
 export function validBreaks(value: unknown, length: number): number[] {
   if (!Array.isArray(value)) return [];

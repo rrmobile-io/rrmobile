@@ -5,7 +5,7 @@ import { color, isNumber, num, px, shadowCss } from "./css.ts";
 import { fontFamily, NO_FONTS } from "./fonts.ts";
 import type { FontTable } from "./fonts.ts";
 import { firstStopColor, gradientImage } from "./gradient.ts";
-import type { TextStroke, WireframeStyle } from "./types.ts";
+import type { TextStroke, WireframeStyle } from "../types.ts";
 
 const TEXT_ALIGN = new Set(["left", "center", "right", "justify"]);
 const TEXT_DECORATION = new Set(["underline", "line-through"]);
@@ -105,13 +105,13 @@ export function textDeclarations(
   if (span) {
     // A part of the letters' own size, which `em` is in a span. CSS raises a box
     // for a positive length, as the format does. Whether the line grows is the
-    // text's to say (text.ts).
+    // text's to say (render/text.ts).
     const shift = baselineShiftOf(style);
     if (shift) out.push(`vertical-align: ${num(shift)}em`);
     const background = color(style.backgroundColor);
     if (background) out.push(`background-color: ${background}`);
   } else {
-    // On a text, every paragraph's element takes it from the text's element (text.ts).
+    // On a text, every paragraph's element takes it from the text's element (render/text.ts).
     const indent = textIndentOf(style);
     if (indent) out.push(`text-indent: ${px(indent)}`);
   }

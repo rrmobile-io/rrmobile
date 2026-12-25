@@ -1,9 +1,9 @@
 // The converter's copy of the wireframe tree, and the element each wireframe
 // has in the replay.
 
-import { isNumber } from "./css.ts";
-import type { FontTable } from "./fonts.ts";
-import { INNER_ID_BASE, isId, rrwebIdOf } from "./ids.ts";
+import { isNumber } from "../style/css.ts";
+import type { FontTable } from "../style/fonts.ts";
+import { INNER_ID_BASE, isId, rrwebIdOf } from "../ids.ts";
 import {
   diffAttributes,
   flatten,
@@ -13,16 +13,16 @@ import {
   serializeInner,
 } from "./nodes.ts";
 import type { InnerNode } from "./nodes.ts";
-import { canHaveChildren, isScrolling, render } from "./render.ts";
-import type { InnerSpec, Rendered } from "./rendered.ts";
-import { borderWidthOf } from "./style.ts";
+import { canHaveChildren, isScrolling, render } from "../render/render.ts";
+import type { InnerSpec, Rendered } from "../render/rendered.ts";
+import { borderWidthOf } from "../style/style.ts";
 import type {
   ElementNode,
   RrwebMutationData,
   RrwebRemove,
   SerializedNode,
   Wireframe,
-} from "./types.ts";
+} from "../types.ts";
 
 export interface Entry {
   /** The wireframe's own properties, kept up to date. Its children are in `children`. */

@@ -1,7 +1,7 @@
 // The guest's side of the Compose plugin: one Compose canvas in rrweb's
-// recording of its page. compose-plugin.ts says how the two work together.
+// recording of its page. plugin.ts says how the two work together.
 
-import { guestOfCalls } from "./compose-calls.ts";
+import { guestOfCalls } from "./calls.ts";
 import {
   hub,
   MAX_FAILURES,
@@ -9,15 +9,15 @@ import {
   screenEvent,
   screenOf,
   takeRange,
-} from "./compose-hub.ts";
-import type { Link } from "./compose-hub.ts";
-import { composeRootsIn, page, SHADOW_ROOT } from "./compose-page.ts";
-import type { PageElement, PageNode, PageObserver } from "./compose-page.ts";
-import { DEFAULT_BLOCK_CLASS, shieldCompose } from "./compose-shield.ts";
-import { GUEST_ID_BASE, GuestConverter } from "./guest.ts";
-import type { GuestPlace } from "./guest.ts";
-import { EventType } from "./types.ts";
-import type { WireframeEvent } from "./types.ts";
+} from "./hub.ts";
+import type { Link } from "./hub.ts";
+import { composeRootsIn, page, SHADOW_ROOT } from "./page.ts";
+import type { PageElement, PageNode, PageObserver } from "./page.ts";
+import { DEFAULT_BLOCK_CLASS, shieldCompose } from "./shield.ts";
+import { GUEST_ID_BASE, GuestConverter } from "../guest.ts";
+import type { GuestPlace } from "../guest.ts";
+import { EventType } from "../types.ts";
+import type { WireframeEvent } from "../types.ts";
 
 export interface ComposeGuestOptions {
   /**

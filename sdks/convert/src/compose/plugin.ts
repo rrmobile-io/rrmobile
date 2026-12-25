@@ -21,14 +21,14 @@
 // guest stands for no canvas: it takes what the app's calls add, and what the
 // SDK's own record plugins report.
 //
-// compose-guest.ts has the guest of a canvas, compose-calls.ts the one that
-// stands for no canvas, and compose-hub.ts where they meet the plugin.
+// guest.ts has the guest of a canvas, calls.ts the one that stands for no
+// canvas, and hub.ts where they meet the plugin.
 
-import { hub, later, tell } from "./compose-hub.ts";
-import type { Link } from "./compose-hub.ts";
-import { DEFAULT_BLOCK_CLASS, shieldCompose } from "./compose-shield.ts";
-import { EventType } from "./types.ts";
-import type { RecordedEvent } from "./types.ts";
+import { hub, later, tell } from "./hub.ts";
+import type { Link } from "./hub.ts";
+import { DEFAULT_BLOCK_CLASS, shieldCompose } from "./shield.ts";
+import { EventType } from "../types.ts";
+import type { RecordedEvent } from "../types.ts";
 
 /** The plugin's name in rrweb. No event with it reaches `emit`. */
 export const COMPOSE_PLUGIN_NAME = "rrmobile/compose@1";

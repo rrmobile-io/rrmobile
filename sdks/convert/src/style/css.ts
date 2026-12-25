@@ -2,7 +2,7 @@
 // Every value is checked before it is written, so a recording cannot put
 // CSS of its own into the replay.
 
-import type { Shadow } from "./types.ts";
+import type { Shadow } from "../types.ts";
 
 const COLOR = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i;
 

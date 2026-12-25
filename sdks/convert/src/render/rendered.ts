@@ -1,6 +1,6 @@
 // What an element of the replay is made of, before it has an ID.
 
-import type { Attributes } from "./types.ts";
+import type { Attributes } from "../types.ts";
 
 /** A node inside a wireframe's element that no wireframe stands for. */
 export type InnerSpec =

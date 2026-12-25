@@ -1,14 +1,14 @@
 // The small steps between a wireframe's element and rrweb's nodes: to number
 // it, to serialize it, and to write what changed in it.
 
-import type { InnerSpec } from "./rendered.ts";
+import type { InnerSpec } from "../render/rendered.ts";
 import type {
   ElementNode,
   RrwebAdd,
   RrwebMutationData,
   SerializedNode,
   Wireframe,
-} from "./types.ts";
+} from "../types.ts";
 
 export interface InnerNode {
   id: number;

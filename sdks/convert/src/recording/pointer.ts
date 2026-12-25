@@ -1,10 +1,10 @@
 // Touches, and the pointer of a mouse.
 
-import { isNumber } from "./css.ts";
+import { isNumber } from "../style/css.ts";
 import { list } from "./nodes.ts";
 import type { Screen } from "./screen.ts";
-import { EventType, IncrementalSource, MouseInteractions } from "./types.ts";
-import type { RrwebEvent, WireframeEvent } from "./types.ts";
+import { EventType, IncrementalSource, MouseInteractions } from "../types.ts";
+import type { RrwebEvent, WireframeEvent } from "../types.ts";
 
 /** A tap: a finger that comes up this soon and this close to where it went down. */
 const TAP_MAX_MS = 500;

@@ -3,19 +3,19 @@
 // wireframe becomes and which nodes it holds beside its child wireframes.
 
 import { inputControl, widget } from "./controls.ts";
-import { css, isNumber } from "./css.ts";
+import { css, isNumber } from "../style/css.ts";
 import { drawingSvg } from "./drawing.ts";
-import type { FontTable } from "./fonts.ts";
+import type { FontTable } from "../style/fonts.ts";
 import type { InnerSpec, Rendered } from "./rendered.ts";
 import {
   boxDeclarations,
   contentSizeDeclarations,
   surfaceDeclarations,
-} from "./style.ts";
+} from "../style/style.ts";
 import { textInner } from "./text.ts";
 import { isOneLine } from "./text-lines.ts";
-import { textDeclarations } from "./text-style.ts";
-import type { Attributes, Wireframe } from "./types.ts";
+import { textDeclarations } from "../style/text-style.ts";
+import type { Attributes, Wireframe } from "../types.ts";
 
 export const isScrolling = (wireframe: Wireframe): boolean =>
   wireframe.type === "view" &&

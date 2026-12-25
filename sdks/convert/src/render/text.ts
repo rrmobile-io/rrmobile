@@ -1,8 +1,8 @@
 // The nodes inside the element of a text: its lines, spans, paragraphs and
 // inline boxes, as specs/format/rrweb-mapping.md#text says.
 
-import { css, num } from "./css.ts";
-import type { FontTable } from "./fonts.ts";
+import { css, num } from "../style/css.ts";
+import type { FontTable } from "../style/fonts.ts";
 import { inlineBox, validInline } from "./inline-box.ts";
 import type { PlacedBox } from "./inline-box.ts";
 import type { InnerSpec } from "./rendered.ts";
@@ -12,13 +12,13 @@ import {
   paragraphSpacingOf,
   textDeclarations,
   textIndentOf,
-} from "./text-style.ts";
+} from "../style/text-style.ts";
 import type {
   Attributes,
   TextSpan,
   Wireframe,
   WireframeStyle,
-} from "./types.ts";
+} from "../types.ts";
 
 function validSpans(value: unknown, length: number): TextSpan[] {
   if (!Array.isArray(value)) return [];

@@ -6,8 +6,8 @@
 // (IframeManager.transformCrossOriginEvent in rrweb 2.4.0). Nothing here knows
 // about wireframes: the converter decides where a page goes.
 
-import { EventType, IncrementalSource, NodeType } from "./types.ts";
-import type { RrwebEvent, SerializedNode } from "./types.ts";
+import { EventType, IncrementalSource, NodeType } from "../types.ts";
+import type { RrwebEvent, SerializedNode } from "../types.ts";
 
 /** The plugin name of a web page event (specs/format/events.md#web-pages). */
 export const WEB_PLUGIN = "rrmobile/web@1";

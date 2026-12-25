@@ -1,11 +1,11 @@
 // The form elements of the controls: an input, and a checkbox, radio button,
 // switch, slider or progress indicator.
 
-import { css, isNumber } from "./css.ts";
-import type { FontTable } from "./fonts.ts";
+import { css, isNumber } from "../style/css.ts";
+import type { FontTable } from "../style/fonts.ts";
 import type { InnerSpec } from "./rendered.ts";
-import { textDeclarations } from "./text-style.ts";
-import type { Attributes, Wireframe } from "./types.ts";
+import { textDeclarations } from "../style/text-style.ts";
+import type { Attributes, Wireframe } from "../types.ts";
 
 const INPUT_TYPES = new Set([
   "text",

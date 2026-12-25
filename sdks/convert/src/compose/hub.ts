@@ -1,10 +1,10 @@
 // Where the Compose plugin and its guests meet, and what a guest puts into
 // rrweb's stream through it.
 
-import { page } from "./compose-page.ts";
-import { GUEST_ID_BASE } from "./guest.ts";
-import { EventType } from "./types.ts";
-import type { RecordedEvent, WireframeEvent } from "./types.ts";
+import { page } from "./page.ts";
+import { GUEST_ID_BASE } from "../guest.ts";
+import { EventType } from "../types.ts";
+import type { RecordedEvent, WireframeEvent } from "../types.ts";
 
 /** What a plugin in a running rrweb offers a guest. */
 export interface Link {
