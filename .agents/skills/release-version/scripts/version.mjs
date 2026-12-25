@@ -116,7 +116,9 @@ const COMPONENTS = {
       at('sdks/flutter/rrmobile_record/android/build.gradle.kts', '^version = "'),
       at('sdks/flutter/rrmobile_upload/android/build.gradle.kts', '^version = "'),
       at('sdks/flutter/rrmobile_record/lib/src/rrmobile.dart', "^  static const String version = '"),
+      // The script for the web, and the part it is built from.
       at('sdks/flutter/rrmobile_record/assets/rrmobile_flutter.js', "^  var VERSION = '"),
+      at('sdks/flutter/rrmobile_record/script/state.js', "^var VERSION = '"),
       lockedPackage('sdks/flutter/rrmobile_upload/pubspec.lock', 'rrmobile_record'),
       lockedPackage('apps/flutter/pubspec.lock', 'rrmobile_record'),
       lockedPackage('apps/flutter/pubspec.lock', 'rrmobile_upload'),

@@ -4,7 +4,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rrmobile_upload/src/environment.dart';
 import 'package:rrmobile_upload/src/network.dart';
-import 'package:rrmobile_upload/src/transport.dart';
+import 'package:rrmobile_upload/src/outgoing.dart';
 
 /// What the uploader reads from the app and the device (specs/api/uploader.md, Recording
 /// metadata, and specs/platforms/flutter.md, Uploader). Runs on the VM and in a browser.

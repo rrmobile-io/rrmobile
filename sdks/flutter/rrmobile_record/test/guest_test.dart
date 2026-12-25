@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rrmobile_record/guest.dart';
 import 'package:rrmobile_record/rrmobile_record.dart';
-import 'package:rrmobile_record/src/internal/guest.dart';
-import 'package:rrmobile_record/src/internal/recorder.dart';
+import 'package:rrmobile_record/src/internal/guest/guest.dart';
+import 'package:rrmobile_record/src/internal/recorder/recorder.dart';
 
 /// The Flutter recorder as the guest of a native recorder (feature spec 012). A made-up native
 /// side stands behind the two channels.

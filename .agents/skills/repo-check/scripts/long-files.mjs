@@ -27,8 +27,11 @@ const TESTS = /(^|\/)[A-Za-z0-9]*[tT]ests?\//
 // What ESLint checks.
 const LINTED = /^sdks\/(convert|react-native)\/.*\.(tsx?|[cm]?jsx?)$/
 
-/** Whether the limit holds for a file here: the source of an SDK, not its tests or what ESLint checks. */
-export const isSource = (file) => file.startsWith('sdks/') && CODE.test(file) && !TESTS.test(file) && !LINTED.test(file)
+// Built from parts, which the limit holds for.
+const BUILT = 'sdks/flutter/rrmobile_record/assets/rrmobile_flutter.js'
+
+/** Whether the limit holds for a file here: the source of an SDK, not its tests, what is built or what ESLint checks. */
+export const isSource = (file) => file.startsWith('sdks/') && CODE.test(file) && !TESTS.test(file) && !LINTED.test(file) && file !== BUILT
 
 /** The lines of a text, as `wc -l` counts them, with a last line that does not end. */
 export const lineCount = (text) => text.split('\n').length - (text === '' || text.endsWith('\n') ? 1 : 0)

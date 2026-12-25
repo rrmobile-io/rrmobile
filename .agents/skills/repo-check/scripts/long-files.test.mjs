@@ -4,10 +4,10 @@ import { LIMIT, isSource, lineCount, longFileProblems, lowered, readFrozen } fro
 
 const levels = (lengths, frozen) => longFileProblems(new Map(Object.entries(lengths)), frozen).map((p) => [p.level, p.file])
 
-test('the limit holds for the source of the SDKs, and not for tests, apps, other files or what ESLint checks', () => {
-  for (const file of ['sdks/ios/Sources/RRMobileRecord/Face.swift', 'sdks/react-native/record/ios/RRMobileMarkerView.mm', 'sdks/kmp/record/src/jvmMain/kotlin/A.kt', 'sdks/flutter/rrmobile_record/assets/rrmobile_flutter.js'])
+test('the limit holds for the source of the SDKs, and not for tests, apps, other files, what is built or what ESLint checks', () => {
+  for (const file of ['sdks/ios/Sources/RRMobileRecord/Face.swift', 'sdks/react-native/record/ios/RRMobileMarkerView.mm', 'sdks/kmp/record/src/jvmMain/kotlin/A.kt', 'sdks/flutter/rrmobile_record/script/page.js'])
     assert.equal(isSource(file), true, file)
-  for (const file of ['sdks/ios/Tests/RRMobileRecordTests/A.swift', 'sdks/android/record/src/androidTest/java/A.kt', 'sdks/kmp/record/src/jvmTest/kotlin/A.kt', 'sdks/convert/test/converter.test.ts', 'sdks/convert/src/render/render.ts', 'sdks/react-native/record/src/webview.tsx', 'sdks/react-native/record/app.plugin.js', 'apps/ios/A.swift', 'sdks/convert/README.md', 'sdks/android/record/api/record.api'])
+  for (const file of ['sdks/ios/Tests/RRMobileRecordTests/A.swift', 'sdks/android/record/src/androidTest/java/A.kt', 'sdks/kmp/record/src/jvmTest/kotlin/A.kt', 'sdks/convert/test/converter.test.ts', 'sdks/convert/src/render/render.ts', 'sdks/react-native/record/src/webview.tsx', 'sdks/react-native/record/app.plugin.js', 'apps/ios/A.swift', 'sdks/convert/README.md', 'sdks/android/record/api/record.api', 'sdks/flutter/rrmobile_record/assets/rrmobile_flutter.js'])
     assert.equal(isSource(file), false, file)
 })
 

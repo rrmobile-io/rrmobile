@@ -4,7 +4,8 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rrmobile_upload/src/recorder_types.dart';
 import 'package:rrmobile_upload/src/allowed_redirects.dart';
-import 'package:rrmobile_upload/src/transport.dart';
+import 'package:rrmobile_upload/src/recording_metadata.dart';
+import 'package:rrmobile_upload/src/timing.dart';
 import 'package:rrmobile_upload/src/uploader.dart';
 import 'package:rrmobile_upload/src/upload_options.dart';
 

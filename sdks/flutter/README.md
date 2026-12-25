@@ -69,9 +69,10 @@ fvm flutter test
 
 The uploader's tests also run in a browser: `fvm flutter test --platform chrome`.
 
-The recorder has a script for the web, `rrmobile_record/assets/rrmobile_flutter.js`: the rrweb record plugin through which a Flutter screen enters rrweb's recording. It is plain JavaScript with no build step, and its tests run in Node 24 or later, from the repo root, against the converter's source:
+The recorder has a script for the web, `rrmobile_record/assets/rrmobile_flutter.js`: the rrweb record plugin through which a Flutter screen enters rrweb's recording. A page loads it with one tag, so it is one file, built from the parts in `rrmobile_record/script/`: plain JavaScript that `build.mjs` puts together as it is. Change a part, never the built file, and build it again before you commit; its tests fail when that was forgotten. They run in Node 24 or later, from the repo root, against the converter's source:
 
 ```sh
+node sdks/flutter/rrmobile_record/script/build.mjs
 node --test sdks/flutter/rrmobile_record/test/script/plugin.test.mjs
 ```
 
@@ -119,18 +120,20 @@ The Kotlin side of each package is in its `android/` folder: `rrmobile_record/an
 
 The Swift side of each package is in its `ios/` folder, and does the same with the iOS SDK. It is a Swift package, with no podspec: an app needs Flutter's Swift Package Manager support, and iOS 17 or later, as the iOS SDK does. Each `Package.swift` takes the iOS SDK from this repo's root when the package is used from inside this repo, and from its published release otherwise.
 
-| File in `rrmobile_record/lib/src`                                                     | What it holds                                                                                                 |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `rrmobile.dart`, `options.dart`, `event.dart`, `markers.dart`, `screen_observer.dart` | The public API                                                                                                |
-| `internal/recorder.dart`                                                              | A recording: when the UI is read, touches, lifecycle, keyboard, screen names and the meta event               |
-| `internal/screen_reader.dart`                                                         | The `PaintingContext` and the `Canvas` that Flutter paints into, and the wireframes made of it                |
-| `internal/widget_scan.dart`                                                           | Markers, identifiers and image addresses, found in the widgets before a reading                               |
-| `internal/text_reader.dart`, `box_reader.dart`, `drawing.dart`, `affine.dart`         | Texts and inputs, decorations, drawings made in code, and the arithmetic of placing them                      |
-| `internal/icons.dart`, `internal/fonts/`                                              | The outline of an icon, read from its font file                                                               |
-| `internal/privacy.dart`                                                               | Block, ignore, mask and unmask: selectors, keywords, patterns and the functions                               |
-| `internal/differ.dart`, `internal/pipeline.dart`                                      | What changed between two readings, and the events made of it, with sampling and checkouts                     |
-| `internal/ids.dart`, `internal/wireframe.dart`                                        | IDs that last as long as their render object, and the wireframe as it is kept                                 |
-| `internal/guest.dart`, `../guest.dart`                                                | The guest of a native recording: joining, the hand-over of what changed, and the calls that become the host's |
+| File in `rrmobile_record/lib/src`                                                     | What it holds                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rrmobile.dart`, `options.dart`, `event.dart`, `markers.dart`, `screen_observer.dart` | The public API                                                                                                                                                                                                                                                                                                                            |
+| `../guest.dart`                                                                       | What the uploader calls where another recorder owns the recording                                                                                                                                                                                                                                                                         |
+| `internal/recorder/`                                                                  | A recording: `recorder.dart` takes the calls of the API, `session.dart` runs one recording, and beside it are when the UI is read, touches, the keyboard, the meta event, plugins, and the events made of what changed, with sampling and checkouts (`pipeline.dart`)                                                                     |
+| `internal/screen/`                                                                    | How a screen is read. `screen_reader.dart` starts a reading; `screen_context.dart` is the `PaintingContext` and `screen_canvas.dart` the `Canvas` that Flutter paints into; the files beside them make the wireframes of one kind each. `widget_scan.dart` finds markers, identifiers and image addresses in the widgets before a reading |
+| `internal/text/`                                                                      | Texts and inputs, and the letters that are icons                                                                                                                                                                                                                                                                                          |
+| `internal/drawing/`                                                                   | Decorations, drawings made in code, and the arithmetic of placing them                                                                                                                                                                                                                                                                    |
+| `internal/fonts/`                                                                     | The outline of an icon, read from its font file                                                                                                                                                                                                                                                                                           |
+| `internal/privacy/`                                                                   | Block, ignore, mask and unmask: selectors, keywords, patterns and the functions                                                                                                                                                                                                                                                           |
+| `internal/tree/`                                                                      | The wireframe as it is kept, IDs that last as long as their render object, what changed between two readings, and the layers of a screen with HTML in it                                                                                                                                                                                  |
+| `internal/guest/`                                                                     | The guest of a native recording: joining, the hand-over of what changed, and the calls that become the host's                                                                                                                                                                                                                             |
+| `internal/web/`                                                                       | The guest of rrweb's recording on the web, and the calls to the package's script                                                                                                                                                                                                                                                          |
+| `internal/os/`                                                                        | The operating system's version                                                                                                                                                                                                                                                                                                            |
 
 ## How the uploader is laid out
 
@@ -140,8 +143,13 @@ The Swift side of each package is in its `ios/` folder, and does the same with t
 | `lib/src/rrmobile_upload.dart`      | `RRMobileUpload`, the static API                                                          |
 | `lib/src/upload_options.dart`       | `UploadOptions` and the type of its `emit`                                                |
 | `lib/src/allowed_redirects.dart`    | `AllowedRedirects`                                                                        |
-| `lib/src/uploader.dart`             | The recording ID, the numbering, the kept calls, the metadata and the session timeout     |
+| `lib/src/uploader.dart`             | The recording ID, the numbering, the kept calls and the session timeout                   |
+| `lib/src/options_problem.dart`      | What is wrong with the options of a start                                                 |
+| `lib/src/recording_metadata.dart`   | The recording's metadata                                                                  |
+| `lib/src/events.dart`               | The events the uploader makes, and what it reads of the recorder's                        |
 | `lib/src/transport.dart`            | The queue, the WebSocket and its new attempts, POST and its batches, the queue limit      |
+| `lib/src/outgoing.dart`             | An event as it is sent                                                                    |
+| `lib/src/timing.dart`               | The times and sizes the transport keeps to                                                |
 | `lib/src/addresses.dart`            | The WebSocket and POST addresses made from `serverUrl`                                    |
 | `lib/src/redirects.dart`            | Which redirects are followed and where the key goes                                       |
 | `lib/src/network.dart`              | What the transport needs of the network, and the choice of the platform's network         |

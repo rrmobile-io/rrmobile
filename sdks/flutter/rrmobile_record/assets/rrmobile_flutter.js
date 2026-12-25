@@ -1,3 +1,5 @@
+// Built by script/build.mjs from the parts in script/. Change those, and not this file.
+//
 // rrmobile_record's script for the web (specs/feature-specs/016-flutter-on-the-web.md).
 //
 // On the web rrweb owns a recording, and the Flutter recorder is its guest. This script is how

@@ -2,11 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rrmobile_record/src/internal/icons.dart';
-import 'package:rrmobile_record/src/internal/ids.dart';
-import 'package:rrmobile_record/src/internal/privacy.dart';
-import 'package:rrmobile_record/src/internal/screen_reader.dart';
-import 'package:rrmobile_record/src/internal/wireframe.dart';
+import 'package:rrmobile_record/src/internal/fonts/icons.dart';
+import 'package:rrmobile_record/src/internal/tree/ids.dart';
+import 'package:rrmobile_record/src/internal/privacy/masker.dart';
+import 'package:rrmobile_record/src/internal/privacy/privacy_rules.dart';
+import 'package:rrmobile_record/src/internal/screen/reading.dart';
+import 'package:rrmobile_record/src/internal/screen/screen_reader.dart';
+import 'package:rrmobile_record/src/internal/tree/wireframe.dart';
 import 'package:rrmobile_record/src/options.dart';
 
 /// Reads what the tester shows, as the recorder would, and keeps its IDs between readings.

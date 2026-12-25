@@ -5,13 +5,17 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { fileURLToPath } from 'node:url'
 
 import * as converter from '../../../../convert/src/index.ts'
+import { BUILT, build } from '../../script/build.mjs'
 
-const source = readFileSync(fileURLToPath(new URL('../../assets/rrmobile_flutter.js', import.meta.url)), 'utf8')
+const source = readFileSync(BUILT, 'utf8')
 const NAME = 'rrmobile/flutter@1'
 const OWN_IDS = 2 ** 41
+
+test('the script is what its parts make it: run script/build.mjs after a change to one', () => {
+  assert.ok(source === build())
+})
 
 /** Loads a copy of the script of its own, with timers the test runs by hand. */
 function load(extra = {}) {

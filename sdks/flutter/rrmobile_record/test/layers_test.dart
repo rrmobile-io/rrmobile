@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rrmobile_record/src/internal/differ.dart';
-import 'package:rrmobile_record/src/internal/layers.dart';
-import 'package:rrmobile_record/src/internal/wireframe.dart';
+import 'package:rrmobile_record/src/internal/tree/changes.dart';
+import 'package:rrmobile_record/src/internal/tree/differ.dart';
+import 'package:rrmobile_record/src/internal/tree/layers.dart';
+import 'package:rrmobile_record/src/internal/tree/wireframe.dart';
 
 /// A Flutter screen that shows HTML, split into layers by draw order
 /// (specs/feature-specs/016-flutter-on-the-web.md, rules 50 to 53).

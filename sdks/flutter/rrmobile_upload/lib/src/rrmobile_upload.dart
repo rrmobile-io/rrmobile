@@ -6,6 +6,7 @@ import 'environment.dart';
 import 'host_uploader.dart';
 import 'network.dart';
 import 'recorder_types.dart';
+import 'recording_metadata.dart';
 import 'rrmobile_record_port.dart';
 import 'uploader.dart';
 import 'upload_options.dart';

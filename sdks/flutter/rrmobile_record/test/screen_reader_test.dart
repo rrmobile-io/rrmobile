@@ -10,7 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rrmobile_record/rrmobile_record.dart';
-import 'package:rrmobile_record/src/internal/icons.dart';
+import 'package:rrmobile_record/src/internal/fonts/icons.dart';
 
 import 'support/reading.dart';
 

@@ -4,7 +4,7 @@ library;
 
 import 'package:flutter_web_plugins/flutter_web_plugins.dart';
 
-import 'src/internal/web/web_port_web.dart';
+import 'src/internal/web/flutter_elements.dart';
 
 /// Keeps Flutter's own elements out of what rrweb records in this page, from the engine's start
 /// and whether or not the app ever records (specs/feature-specs/016-flutter-on-the-web.md,

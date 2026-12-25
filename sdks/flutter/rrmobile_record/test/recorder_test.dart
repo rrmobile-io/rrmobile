@@ -4,7 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rrmobile_record/rrmobile_record.dart';
-import 'package:rrmobile_record/src/internal/recorder.dart';
+import 'package:rrmobile_record/src/internal/recorder/recorder.dart';
 
 Map<String, Object?> _map(Object? value) => value! as Map<String, Object?>;
 

@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rrmobile_record/guest.dart';
 import 'package:rrmobile_record/rrmobile_record.dart';
-import 'package:rrmobile_record/src/internal/recorder.dart';
+import 'package:rrmobile_record/src/internal/recorder/recorder.dart';
 import 'package:rrmobile_record/src/internal/web/web_port.dart';
-import 'package:rrmobile_record/src/internal/web_guest.dart';
+import 'package:rrmobile_record/src/internal/web/web_guest.dart';
 
 /// The Flutter recorder as the guest of rrweb, on the web
 /// (specs/feature-specs/016-flutter-on-the-web.md). A made-up script stands in the page's place.
