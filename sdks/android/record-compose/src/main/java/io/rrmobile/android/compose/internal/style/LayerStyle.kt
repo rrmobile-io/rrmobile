@@ -1,4 +1,4 @@
-package io.rrmobile.android.compose.internal
+package io.rrmobile.android.compose.internal.style
 
 import androidx.compose.ui.geometry.Rect
 

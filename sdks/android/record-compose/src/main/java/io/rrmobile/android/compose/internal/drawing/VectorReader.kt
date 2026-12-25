@@ -1,4 +1,4 @@
-package io.rrmobile.android.compose.internal
+package io.rrmobile.android.compose.internal.drawing
 
 import androidx.compose.runtime.State
 import androidx.compose.ui.geometry.Size
@@ -9,6 +9,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.unit.LayoutDirection
+import io.rrmobile.android.compose.internal.round2
+import io.rrmobile.android.compose.internal.round3
+import io.rrmobile.android.compose.internal.style.BrushReader
+import io.rrmobile.android.compose.internal.style.hex
 import io.rrmobile.android.internal.PathData
 import io.rrmobile.android.internal.Reflection
 import java.util.WeakHashMap
@@ -24,7 +28,7 @@ import java.util.WeakHashMap
  * cannot be read is left out, and the image stays an empty box. Main thread only.
  */
 internal class VectorReader(
-    private val styles: StyleReader,
+    private val brushes: BrushReader,
     private val reflection: Reflection,
 ) {
     /** The path data last written for each path, and the commands it was written from. */
@@ -67,7 +71,7 @@ internal class VectorReader(
         if (filter is BlendModeColorFilter &&
             filter.blendMode == BlendMode.SrcIn
         ) {
-            styles.hex(filter.color, 1f, keepTransparent = true)?.let { drawing["tint"] = it }
+            hex(filter.color, 1f, keepTransparent = true)?.let { drawing["tint"] = it }
         }
         drawing["children"] = children
         return drawing
@@ -168,8 +172,8 @@ internal class VectorReader(
     ): String? =
         when (brush) {
             null -> null
-            is SolidColor -> styles.hex(brush.value, alpha)
-            else -> styles.firstColor(brush, alpha)
+            is SolidColor -> hex(brush.value, alpha)
+            else -> brushes.firstColor(brush, alpha)
         }
 
     private fun number(
@@ -356,10 +360,6 @@ internal class VectorReader(
             out: StringBuilder,
             value: Float,
         ) = PathData.number(out, value)
-
-        private fun round2(value: Float): Float = Math.round(value * 100f) / 100f
-
-        private fun round3(value: Float): Float = Math.round(value * 1000f) / 1000f
 
         private fun round4(value: Float): Float = Math.round(value * 10000f) / 10000f
     }

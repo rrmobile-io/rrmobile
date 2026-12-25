@@ -1,4 +1,4 @@
-package io.rrmobile.android.compose.internal
+package io.rrmobile.android.compose.internal.drawing
 
 import androidx.compose.ui.draw.BuildDrawCacheParams
 import androidx.compose.ui.draw.CacheDrawScope

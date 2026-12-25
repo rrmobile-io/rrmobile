@@ -85,7 +85,15 @@ The meta event's `toolkit` says what the reading beside it recorded: `views` whe
 
 Not recorded for Views: the drawing code of Android's own views is not run, so the dividers of a `LinearLayout` are left out; a `CheckedTextView` is the text it is; the gap an outlined `TextInputLayout` leaves in its border for the label is not cut out; and a progress bar or a seek bar in a right-to-left layout, or one with tick marks, holds nothing.
 
-How the code is laid out, in `record/src/main/java/io/rrmobile/android/internal/`: `TreeWalker.kt` is the walk of views. What a view of some class shows of its own is read by a `Widget` (`Widget.kt`, `Widgets.kt`, `ControlWidget.kt`, `MaterialLayoutWidget.kt`), and a new class is recorded in its own way by adding a widget to `TreeWalker.widgets`. Everything that reads Compose is behind `ComposeDoor.kt`, in the module `record-compose`: `ComposeWalker.kt` and the readers beside it, in `record-compose/src/main/java/io/rrmobile/android/compose/internal/`, which `Reader.kt` there hands to the recorder. `DrawableReader.kt` and `RecordingCanvas.kt` read drawables, `ViewDrawingReader.kt` a view's own drawing code, `ViewTextReader.kt` texts, and `ViewMarks.kt` markers and identifiers.
+How the code is laid out, in `record/src/main/java/io/rrmobile/android/internal/`: `TreeWalker.kt` is the walk of views. What a view of some class shows of its own is read by a `Widget` (`Widget.kt`, `Widgets.kt`, `ControlWidget.kt`, `MaterialLayoutWidget.kt`), and a new class is recorded in its own way by adding a widget to `TreeWalker.widgets`. Everything that reads Compose is behind `ComposeDoor.kt`, in the module `record-compose`. `DrawableReader.kt` and `RecordingCanvas.kt` read drawables, `ViewDrawingReader.kt` a view's own drawing code, `ViewTextReader.kt` texts, and `ViewMarks.kt` markers and identifiers.
+
+In `record-compose/src/main/java/io/rrmobile/android/compose/internal/`, `Reader.kt` hands `ComposeWalker.kt` to the recorder, and `NodeReader.kt` is the walk of layout nodes: what a node is, which of its boxes stands for it, and what is inside it. It asks the readers in the folders beside it:
+
+- `boxes/`: the boxes of a node that draw something, and where each is.
+- `style/`: backgrounds, borders, corners, gradients and graphics layers.
+- `text/`: texts, their spans, and inputs with what was typed in them.
+- `drawing/`: drawings made in code, vector drawings and pictures.
+- `controls/`: a control from what its node shows, and the still frame of a progress indicator.
 
 ## Build and test
 
@@ -181,6 +189,6 @@ A view's `onDraw` is a protected method of Android's public API. The recorder ca
 
 Compose's public API reaches only the views that have semantics. The reader reads every layout node through Compose's internal `LayoutNode`, from one file: `record-compose/src/main/java/io/rrmobile/android/compose/internal/ComposeInternals.java`. It is compiled against Compose UI 1.10.0, the release `record-compose` depends on, and the instrumented tests run it with Compose UI 1.13.1.
 
-Style is not in any public API either. `background`, `border`, `graphicsLayer` and `shadow` keep their values in private fields of internal classes, which `StyleReader.kt` reads by class name and field name. The scrolling box, a painter, a drawing modifier, a text field's keyboard type, the graphics layer a layout modifier places its content in, and the list of a view's modifier nodes, where a progress indicator's own drawing node is found, are read the same way. `record-compose/consumer-rules.pro` keeps those names when an app is shrunk with R8.
+Style is not in any public API either. `background`, `border`, `graphicsLayer` and `shadow` keep their values in private fields of internal classes, which the readers in `style/` read by class name and field name. The scrolling box, a painter, a drawing modifier, a text field's keyboard type, the graphics layer a layout modifier places its content in, and the list of a view's modifier nodes, where a progress indicator's own drawing node is found, are read the same way. `record-compose/consumer-rules.pro` keeps those names when an app is shrunk with R8.
 
 Before the reader was an artifact of its own, the tests passed with Compose 1.10, 1.12 and 1.13, each compiled against the release it ran with. The reader does not compile against Compose 1.9 or older.

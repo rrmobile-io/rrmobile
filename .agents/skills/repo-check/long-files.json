@@ -1,7 +1,4 @@
 {
-  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/ComposeWalker.kt": 960,
-  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/StyleReader.kt": 580,
-  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/TextReader.kt": 577,
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/ControlWidget.kt": 413,
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/DrawableReader.kt": 801,
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/Pipeline.kt": 561,

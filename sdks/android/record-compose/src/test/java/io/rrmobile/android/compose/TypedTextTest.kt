@@ -1,6 +1,6 @@
 package io.rrmobile.android.compose
 
-import io.rrmobile.android.compose.internal.TypedText
+import io.rrmobile.android.compose.internal.text.TypedText
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
