@@ -59,6 +59,8 @@ jobs:
     env:
       # The Xcode the iOS SDK is tested and released with.
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      # Where Kotlin/Native keeps Compose and the other libraries, compiled for the simulator.
+      COMPILED_LIBRARIES: ~/.konan/kotlin-native-prebuilt-*/klib/cache/*-user*
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,6 +72,15 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_21_arm64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_21_arm64/bin" >> "$GITHUB_PATH"
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      # Compiling the libraries is most of the time the app's build takes, and setup-gradle does not
+      # keep them. They change with a version in one of the two catalogs, or with Xcode, which is
+      # named in this file.
+      - name: Restore the compiled libraries
+        id: libraries
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.COMPILED_LIBRARIES }}
+          key: kmp-ios-libraries-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/workflows/kmp-ios.yml', 'apps/kmp/gradle/libs.versions.toml', 'sdks/kmp/gradle/libs.versions.toml') }}
       - id: ready
         run: xcodebuild -version
       # These tests link no iOS SDK: they cover what crosses to it, and an app that has none.
@@ -84,9 +95,18 @@ jobs:
         run: ./gradlew checkKotlinAbi
       # For a simulator on Apple silicon, unsigned: Xcode builds the shared code through Gradle itself.
       - name: The iOS build of the example app
+        id: app
         if: ${{ !cancelled() && steps.ready.outcome == 'success' && !inputs.skip-app }}
         working-directory: apps/kmp
         run: >-
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp
           -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=NO
           CODE_SIGNING_ALLOWED=NO build
+      # Only from main, whose caches every pull request can read, and only when the app was built: a
+      # cache is never replaced, so one that misses libraries would stay.
+      - name: Save the compiled libraries
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.app.outcome == 'success' && steps.libraries.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.COMPILED_LIBRARIES }}
+          key: ${{ steps.libraries.outputs.cache-primary-key }}
