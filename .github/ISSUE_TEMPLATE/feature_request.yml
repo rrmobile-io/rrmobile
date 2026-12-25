@@ -1,0 +1,35 @@
+name: Feature request
+description: Something rrmobile should record, replay or make easier
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - Android
+        - iOS
+        - React Native
+        - Flutter
+        - Kotlin Multiplatform
+        - Converter or replay
+        - All of them
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The problem in your app, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: An idea for the API or the replay, if you have one. If rrweb has it for the web, a link to it helps, since the SDKs follow rrweb's API.
+  - type: textarea
+    id: today
+    attributes:
+      label: What do you do in the meantime?

@@ -1,6 +1,6 @@
 # Contributing to rrmobile
 
-Report a bug or suggest an idea in the [issues](https://github.com/rrmobile-io/rrmobile/issues). For a bug, name the platform, the SDK's version and what the replay shows in place of what the app showed.
+Report a bug or suggest an idea in the [issues](https://github.com/rrmobile-io/rrmobile/issues). The form for a bug asks for the platform, the SDK's version and what the replay shows in place of what the app showed. Issues are public: leave out real users' data.
 
 ## Where things are
 

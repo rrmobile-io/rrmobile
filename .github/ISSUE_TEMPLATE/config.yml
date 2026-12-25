@@ -1,0 +1,9 @@
+# A question fits neither form, so an issue can still be opened without one.
+blank_issues_enabled: true
+contact_links:
+  - name: Read the docs
+    url: https://www.rrmobile.io/docs/guide/
+    about: How to install each SDK, start recording, keep private data out and play a recording.
+  - name: Try the live demo
+    url: https://www.rrmobile.io/#demo
+    about: Use an example app in your browser and watch your session replay.
