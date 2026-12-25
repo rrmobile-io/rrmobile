@@ -571,6 +571,9 @@ SwiftUI's text inputs are UIKit views on the screen. The prototype saw a `UIText
 5. A text field that draws a border or a background of its own, or that holds a view beside its text, is a `view` that holds what it draws and the `input`. The input's box is where the field puts its text, so the value is replayed where it was. The identifier is on the input.
 6. Which views are `select` inputs is not decided: a `Picker` shows a menu button, a wheel or a list of rows, by its style.
 7. A `UISearchTextField` can hold tokens, which UIKit shows before the text. The background and the picture of each token are read as any other view, and its text is a `text` inside the field. That text is a part of what was typed, and is masked as the field's value is: by the same options, through `maskInputFn` where the app gave one, and by the markers and selectors around the field. A field that holds tokens shows no placeholder, and none is recorded.
+8. Nothing that is recorded says how wide a typed text is.
+   - The caret, a selection's highlight and its handles are not recorded, in an input and in any other view. The SDK knows them by UIKit's public protocols `UITextCursorView`, `UITextSelectionHighlightView` and `UITextSelectionHandleView`, and the glow and the signs UIKit puts beside the caret by the names of their classes.
+   - UIKit draws a text field's text in a view that is as wide as the text and scrolls with it. That view, its scroll position and its content size are not recorded. Only the tokens of a search field (rule 7) are read in it, and not once it has scrolled, because their places would say how far.
 
 ### Controls
 
@@ -765,7 +768,7 @@ Built for the [Kotlin Multiplatform SDK](/platforms/kmp), with the [entry for a 
 ### Private structure and the App Store
 
 1. The SDK MUST NOT call a private function or a private selector, and MUST NOT link a private framework.
-2. It reads the stored properties of SwiftUI's own objects by name ([How a screen is read](#how-a-screen-is-read)), knows a few of UIKit's own views by the name of their class ([Blur](#blur), rule 10, [Controls](#controls), rules 5, 6, 14 and 17, [Inputs](#inputs), rule 7, and [Scrolling](#scrolling), rule 5), reads the display list of a hosting view of UIKit's ([How a screen is read](#how-a-screen-is-read), rule 4), reads one stored field of the Sign in with Apple button by name, knows the content view of a table cell by the name of its class ([UIKit screens](#layers-an-app-adds), rule 1), and reads what a drawing of SwiftUI's renderer says about itself in its `debugDescription` ([Text](#text), rule 10). Those names, and the form of that description, can change with any release of iOS. The SDK is tested on each release before it says it supports it.
+2. It reads the stored properties of SwiftUI's own objects by name ([How a screen is read](#how-a-screen-is-read)), knows a few of UIKit's own views by the name of their class ([Blur](#blur), rule 10, [Controls](#controls), rules 5, 6, 14 and 17, [Inputs](#inputs), rules 7 and 8, and [Scrolling](#scrolling), rule 5), reads the display list of a hosting view of UIKit's ([How a screen is read](#how-a-screen-is-read), rule 4), reads one stored field of the Sign in with Apple button by name, knows the content view of a table cell by the name of its class ([UIKit screens](#layers-an-app-adds), rule 1), and reads what a drawing of SwiftUI's renderer says about itself in its `debugDescription` ([Text](#text), rule 10). Those names, and the form of that description, can change with any release of iOS. The SDK is tested on each release before it says it supports it.
 3. The package carries a privacy manifest that says what the SDK reads and that it tracks no one.
 
 ## Name and package

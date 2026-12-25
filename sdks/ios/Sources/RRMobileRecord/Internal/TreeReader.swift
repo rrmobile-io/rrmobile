@@ -140,6 +140,9 @@ final class TreeReader {
     // A view that is blended into what is under it in a way of its own, such as one that cuts a hole,
     // shows nothing of its own.
     guard view.layer.compositingFilter == nil else { return nil }
+    // The caret and a selection are not recorded: they end where the text does, and so say how wide a
+    // masked text is (specs/platforms/ios.md#inputs, rule 8).
+    guard !TreeReader.isCaretOrSelection(view) else { return nil }
     // A view with one side that is turned away shows nothing.
     guard !ReactNative.isTurnedAway(view) else { return nil }
     let size = view.bounds.size
@@ -248,6 +251,11 @@ final class TreeReader {
       node.type = .placeholder
       node.label = label
       return node
+    }
+
+    if context.insideInput, TreeReader.holdsTypedText(view) {
+      node.children = try tokens(in: view, context: context)
+      return node.children.isEmpty ? nil : node
     }
 
     layerStyle(of: view, into: node)
@@ -1665,12 +1673,6 @@ final class TreeReader {
     return nil
   }
 
-  /// True for the label that shows the text of a search token.
-  static func isTokenLabel(_ view: UIView) -> Bool {
-    guard let holder = view.superview else { return false }
-    return UIKitNames.inherits(holder, from: UIKitNames.searchToken)
-  }
-
   /// The size of the button's title, as a part of the button's height. The SDK's own number, compared with the screen.
   static let appleButtonTitleSize: CGFloat = 0.36
 
@@ -1766,10 +1768,6 @@ final class TreeReader {
       fit: TextReader.Fit(truncation: .byTruncatingTail), cache: texts
     )
     input.children.append(text)
-  }
-
-  static func isPassword(secure: Bool, content: UITextContentType?) -> Bool {
-    secure || content == .password || content == .newPassword
   }
 
   /// The first row that fits, from the top (specs/platforms/ios.md#inputs).

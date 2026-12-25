@@ -2,6 +2,12 @@
 
 What changes for an app that uses the iOS SDK: `RRMobileRecord` and `RRMobileUpload`, which share one version.
 
+## Unreleased
+
+### Fixed
+
+- The caret, a text selection and how far a text field has scrolled are no longer recorded. They ended where the typed text ended, so they showed how wide a masked text is.
+
 ## 0.2.0
 
 ### Breaking
