@@ -19,23 +19,35 @@ public enum class Inherited { None, Mask, Unmask }
  * a reader says what it found on a view, and this says what is recorded.
  */
 @RRMobileInternalApi
-public class Privacy(private val options: RecordOptions) {
+public class Privacy(
+    private val options: RecordOptions,
+) {
     /** Reports a function of the app's that threw. The value is then masked with the built-in mask. */
     public var onError: (Throwable) -> Unit = {}
 
-    public fun isBlocked(markers: Set<Marker>, identifier: String?): Boolean =
-        Marker.Block in markers || matches(options.blockSelector, identifier)
+    public fun isBlocked(
+        markers: Set<Marker>,
+        identifier: String?,
+    ): Boolean = Marker.Block in markers || matches(options.blockSelector, identifier)
 
-    public fun isIgnored(markers: Set<Marker>, identifier: String?): Boolean =
-        Marker.Ignore in markers || matches(options.ignoreSelector, identifier)
+    public fun isIgnored(
+        markers: Set<Marker>,
+        identifier: String?,
+    ): Boolean = Marker.Ignore in markers || matches(options.ignoreSelector, identifier)
 
     /** What a view hands on to the views inside it. */
-    public fun inherit(parent: Inherited, markers: Set<Marker>, identifier: String?, sensitive: Boolean): Inherited = when {
-        Marker.Unmask in markers -> Inherited.Unmask
-        Marker.Mask in markers -> Inherited.Mask
-        sensitive || matches(options.maskTextSelector, identifier) -> Inherited.Mask
-        else -> parent
-    }
+    public fun inherit(
+        parent: Inherited,
+        markers: Set<Marker>,
+        identifier: String?,
+        sensitive: Boolean,
+    ): Inherited =
+        when {
+            Marker.Unmask in markers -> Inherited.Unmask
+            Marker.Mask in markers -> Inherited.Mask
+            sensitive || matches(options.maskTextSelector, identifier) -> Inherited.Mask
+            else -> parent
+        }
 
     /**
      * A text outside an input: the text to record, and whether it was masked. [whole] is the text
@@ -49,11 +61,12 @@ public class Privacy(private val options: RecordOptions) {
         around: Inherited,
         whole: String = text,
     ): Pair<String, Boolean> {
-        val mask = when (inherit(around, markers, identifier, sensitive)) {
-            Inherited.Mask -> true
-            Inherited.Unmask -> false
-            Inherited.None -> keywordMatches(identifier) || patternMatches(whole)
-        }
+        val mask =
+            when (inherit(around, markers, identifier, sensitive)) {
+                Inherited.Mask -> true
+                Inherited.Unmask -> false
+                Inherited.None -> keywordMatches(identifier) || patternMatches(whole)
+            }
         if (!mask) return text to false
         val info = ViewInfo(ViewKind.Text, null, false, identifier)
         val custom = options.maskTextFn
@@ -77,15 +90,21 @@ public class Privacy(private val options: RecordOptions) {
         sensitive: Boolean,
         around: Inherited,
     ): Pair<String, Boolean> {
-        val mask = when {
-            // Only an unmask marker on the password input itself unmasks it.
-            isPassword -> Marker.Unmask !in markers
-            else -> when (inherit(around, markers, identifier, sensitive)) {
-                Inherited.Mask -> true
-                Inherited.Unmask -> false
-                Inherited.None -> options.maskAllInputs || options.maskInputOptions[kind] == true
+        val mask =
+            when {
+                // Only an unmask marker on the password input itself unmasks it.
+                isPassword -> {
+                    Marker.Unmask !in markers
+                }
+
+                else -> {
+                    when (inherit(around, markers, identifier, sensitive)) {
+                        Inherited.Mask -> true
+                        Inherited.Unmask -> false
+                        Inherited.None -> options.maskAllInputs || options.maskInputOptions[kind] == true
+                    }
+                }
             }
-        }
         if (!mask) return value to false
         val info = ViewInfo(ViewKind.Input, if (isPassword) null else kind, isPassword, identifier)
         val custom = options.maskInputFn
@@ -105,18 +124,25 @@ public class Privacy(private val options: RecordOptions) {
      * address back, threw, or returned what is no `http` or `https` address: the image is then a
      * placeholder (specs/api/privacy.md, "Image URLs").
      */
-    public fun imageUrl(url: String, identifier: String?): String? {
+    public fun imageUrl(
+        url: String,
+        identifier: String?,
+    ): String? {
         val transform = options.transformImageUrlFn ?: return url
-        val result = try {
-            transform(url, ViewInfo(ViewKind.Image, null, false, identifier))
-        } catch (error: Throwable) {
-            onError(error)
-            null
-        }
+        val result =
+            try {
+                transform(url, ViewInfo(ViewKind.Image, null, false, identifier))
+            } catch (error: Throwable) {
+                onError(error)
+                null
+            }
         return result?.takeIf { isNetworkAddress(it) }
     }
 
-    private fun matches(selector: List<Any>, identifier: String?): Boolean {
+    private fun matches(
+        selector: List<Any>,
+        identifier: String?,
+    ): Boolean {
         if (identifier == null) return false
         for (matcher in selector) {
             when (matcher) {
@@ -133,25 +159,27 @@ public class Privacy(private val options: RecordOptions) {
         return words(identifier).any { it in keywords }
     }
 
-    private fun patternMatches(text: String): Boolean = options.maskTextPatterns.any {
-        try {
-            it.containsMatchIn(text)
-        } catch (error: Throwable) {
-            // An expression that fails on a text cannot say the text is safe: the text is masked.
-            onError(error)
-            true
+    private fun patternMatches(text: String): Boolean =
+        options.maskTextPatterns.any {
+            try {
+                it.containsMatchIn(text)
+            } catch (error: Throwable) {
+                // An expression that fails on a text cannot say the text is safe: the text is masked.
+                onError(error)
+                true
+            }
         }
-    }
 
     @RRMobileInternalApi
     public companion object {
         /** True for an address that starts with `http://` or `https://` and has a host: the only kind an image is recorded with. */
         public fun isNetworkAddress(url: String): Boolean {
-            val rest = when {
-                url.startsWith("https://", ignoreCase = true) -> url.substring(8)
-                url.startsWith("http://", ignoreCase = true) -> url.substring(7)
-                else -> return false
-            }
+            val rest =
+                when {
+                    url.startsWith("https://", ignoreCase = true) -> url.substring(8)
+                    url.startsWith("http://", ignoreCase = true) -> url.substring(7)
+                    else -> return false
+                }
             return rest.isNotEmpty() && rest[0] != '/' && rest[0] != '?' && rest[0] != '#' && !rest[0].isWhitespace()
         }
 
@@ -170,6 +198,7 @@ public class Privacy(private val options: RecordOptions) {
             val words = ArrayList<String>()
             val word = StringBuilder()
             var previous = ' '
+
             fun end() {
                 if (word.isNotEmpty()) words.add(word.toString().lowercase())
                 word.clear()
@@ -180,11 +209,15 @@ public class Privacy(private val options: RecordOptions) {
                         if (previous.isDigit() || (char.isUpperCase() && previous.isLowerCase())) end()
                         word.append(char)
                     }
+
                     char.isDigit() -> {
                         if (previous.isLetter()) end()
                         word.append(char)
                     }
-                    else -> end()
+
+                    else -> {
+                        end()
+                    }
                 }
                 previous = char
             }

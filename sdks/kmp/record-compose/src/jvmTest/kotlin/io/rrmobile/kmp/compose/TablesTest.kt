@@ -14,10 +14,11 @@ import kotlin.test.assertTrue
  * what it holds: Kotlin's own hash set, on the web, throws when it does.
  */
 class TablesTest {
-    private fun composition() = object : CompositionData {
-        override val compositionGroups: Iterable<CompositionGroup> = emptyList()
-        override val isEmpty: Boolean = true
-    }
+    private fun composition() =
+        object : CompositionData {
+            override val compositionGroups: Iterable<CompositionGroup> = emptyList()
+            override val isEmpty: Boolean = true
+        }
 
     @Test
     fun theHashCodeDoesNotChangeWithWhatTheSetHolds() {

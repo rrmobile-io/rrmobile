@@ -1,11 +1,11 @@
 package io.rrmobile.kmp.upload
 
+import io.ktor.http.Url
 import io.rrmobile.kmp.Annotation
 import io.rrmobile.kmp.Event
 import io.rrmobile.kmp.RecordOptions
 import io.rrmobile.kmp.internal.RecordingSession
 import io.rrmobile.kmp.upload.internal.Addresses
-import io.ktor.http.Url
 import io.rrmobile.kmp.upload.internal.Answer
 import io.rrmobile.kmp.upload.internal.KtorNetwork
 import io.rrmobile.kmp.upload.internal.Network
@@ -55,7 +55,11 @@ class UploaderTest {
         }
     }
 
-    private class Posted(val address: String, val key: String, val body: String) {
+    private class Posted(
+        val address: String,
+        val key: String,
+        val body: String,
+    ) {
         val lines: List<String> get() = body.split("\n")
     }
 
@@ -67,7 +71,11 @@ class UploaderTest {
         val sockets = ArrayList<FakeSocket>()
         val posts = ArrayList<Posted>()
 
-        override suspend fun post(address: String, publicApiKey: String, body: String): Answer {
+        override suspend fun post(
+            address: String,
+            publicApiKey: String,
+            body: String,
+        ): Answer {
             posts += Posted(address, publicApiKey, body)
             if (hangs) awaitCancellation()
             return Answer(status, "said")
@@ -88,7 +96,10 @@ class UploaderTest {
         var snapshots = 0
         val customs = ArrayList<String>()
 
-        fun record(options: RecordOptions, emit: (Event, Boolean) -> Unit): () -> Unit {
+        fun record(
+            options: RecordOptions,
+            emit: (Event, Boolean) -> Unit,
+        ): () -> Unit {
             starts++
             this.emit = emit
             return {
@@ -97,7 +108,10 @@ class UploaderTest {
             }
         }
 
-        override fun addCustomEvent(tag: String, payload: Any?) {
+        override fun addCustomEvent(
+            tag: String,
+            payload: Any?,
+        ) {
             customs += tag
         }
 
@@ -108,7 +122,9 @@ class UploaderTest {
         }
     }
 
-    private class Bench(scope: TestScope) {
+    private class Bench(
+        scope: TestScope,
+    ) {
         val network = FakeNetwork()
         val recorder = Recorder()
         val errors = ArrayList<String>()
@@ -116,22 +132,30 @@ class UploaderTest {
         val ids = ArrayList<String>()
         var personalReads = 0
         private val test = scope
-        val uploader = Uploader(
-            scope.backgroundScope,
-            { network },
-            recorder,
-            Timing(reconnectFirst = 1_000),
-            now = { scope.testScheduler.currentTime },
-            newId = { "id-${ids.size + 1}".also { ids += it } },
-            log = { log += it },
-        )
-        val platform = Platform(
-            language = { "en-US" },
-            personal = {
-                personalReads++
-                linkedMapOf("visitor" to "v-1", "timezone" to "Europe/Berlin", "screenWidth" to 1440, "screenHeight" to 900, "devicePixelRatio" to 2.0)
-            },
-        )
+        val uploader =
+            Uploader(
+                scope.backgroundScope,
+                { network },
+                recorder,
+                Timing(reconnectFirst = 1_000),
+                now = { scope.testScheduler.currentTime },
+                newId = { "id-${ids.size + 1}".also { ids += it } },
+                log = { log += it },
+            )
+        val platform =
+            Platform(
+                language = { "en-US" },
+                personal = {
+                    personalReads++
+                    linkedMapOf(
+                        "visitor" to "v-1",
+                        "timezone" to "Europe/Berlin",
+                        "screenWidth" to 1440,
+                        "screenHeight" to 900,
+                        "devicePixelRatio" to 2.0,
+                    )
+                },
+            )
 
         fun options(
             serverUrl: String = "https://replay.example.com/recordings/{recordingId}/events/ws",
@@ -156,7 +180,11 @@ class UploaderTest {
             test.runCurrent()
         }
 
-        fun emit(type: Int, data: Map<String, Any?> = emptyMap(), isCheckout: Boolean = false) {
+        fun emit(
+            type: Int,
+            data: Map<String, Any?> = emptyMap(),
+            isCheckout: Boolean = false,
+        ) {
             recorder.emit!!.invoke(Event(type, data, test.testScheduler.currentTime), isCheckout)
             test.runCurrent()
         }
@@ -175,387 +203,453 @@ class UploaderTest {
     private fun bench(block: suspend TestScope.(Bench) -> Unit) = runTest { block(Bench(this)) }
 
     @Test
-    fun nothingIsSentBeforeTheRecorderEmits() = bench { b ->
-        b.start()
-        advanceTimeBy(60_000)
-        assertEquals(1, b.recorder.starts)
-        assertTrue(b.network.opened.isEmpty())
-        assertTrue(b.network.posts.isEmpty())
-    }
+    fun nothingIsSentBeforeTheRecorderEmits() =
+        bench { b ->
+            b.start()
+            advanceTimeBy(60_000)
+            assertEquals(1, b.recorder.starts)
+            assertTrue(b.network.opened.isEmpty())
+            assertTrue(b.network.posts.isEmpty())
+        }
 
     @Test
-    fun theMetadataComesFirstAndTheEventsAreNumbered() = bench { b ->
-        b.start()
-        b.begin()
-        assertEquals(listOf("wss://replay.example.com/recordings/id-1/events/ws?token=public_key_1"), b.network.opened)
-        val sent = b.socket.sent
-        assertEquals(3, sent.size)
-        // Without includePii nothing about the user or the machine is read, and the ID is in the address.
-        assertEquals(
-            """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":false,"language":"en-US","plan":"pro","recordVersion":"${RecordingSession.SDK_VERSION}","eventFormat":"wireframe"}},"timestamp":0}""",
-            sent[0],
-        )
-        assertEquals(0, b.personalReads)
-        assertTrue(sent[1].endsWith(""","sequenceId":0}"""))
-        assertTrue(sent[2].endsWith(""","sequenceId":1}"""))
-        assertTrue(b.network.posts.isEmpty())
-    }
+    fun theMetadataComesFirstAndTheEventsAreNumbered() =
+        bench { b ->
+            b.start()
+            b.begin()
+            assertEquals(listOf("wss://replay.example.com/recordings/id-1/events/ws?token=public_key_1"), b.network.opened)
+            val sent = b.socket.sent
+            assertEquals(3, sent.size)
+            // Without includePii nothing about the user or the machine is read, and the ID is in the address.
+            assertEquals(
+                """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":false,"language":"en-US","plan":"pro","recordVersion":"${RecordingSession.SDK_VERSION}","eventFormat":"wireframe"}},"timestamp":0}""",
+                sent[0],
+            )
+            assertEquals(0, b.personalReads)
+            assertTrue(sent[1].endsWith(""","sequenceId":0}"""))
+            assertTrue(sent[2].endsWith(""","sequenceId":1}"""))
+            assertTrue(b.network.posts.isEmpty())
+        }
 
     @Test
-    fun includePiiAddsTheVisitorAndTheScreen() = bench { b ->
-        b.start(b.options(serverUrl = "https://replay.example.com/events", includePii = true))
-        b.begin()
-        assertEquals(listOf("wss://replay.example.com/events?recordingId=id-1&token=public_key_1"), b.network.opened)
-        assertEquals(
-            """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":true,"recordingId":"id-1",""" +
-                """"visitor":"v-1","timezone":"Europe/Berlin","language":"en-US","screenWidth":1440,"screenHeight":900,"devicePixelRatio":2,""" +
-                """"plan":"pro","recordVersion":"${RecordingSession.SDK_VERSION}","eventFormat":"wireframe"}},"timestamp":0}""",
-            b.socket.sent[0],
-        )
-    }
+    fun includePiiAddsTheVisitorAndTheScreen() =
+        bench { b ->
+            b.start(b.options(serverUrl = "https://replay.example.com/events", includePii = true))
+            b.begin()
+            assertEquals(listOf("wss://replay.example.com/events?recordingId=id-1&token=public_key_1"), b.network.opened)
+            assertEquals(
+                """{"type":5,"data":{"tag":"recording-meta","payload":{""" +
+                    """"domain":"com.example.desktop","includePii":true,"recordingId":"id-1",""" +
+                    """"visitor":"v-1","timezone":"Europe/Berlin","language":"en-US",""" +
+                    """"screenWidth":1440,"screenHeight":900,"devicePixelRatio":2,""" +
+                    """"plan":"pro","recordVersion":"${RecordingSession.SDK_VERSION}","eventFormat":"wireframe"}},"timestamp":0}""",
+                b.socket.sent[0],
+            )
+        }
 
     @Test
-    fun theVersionAndTheEventFormatAreTheUploadersToSay() = bench { b ->
-        // specs/api/uploader.md, "Recording metadata", rule 3: the meta option does not replace them.
-        val meta = mapOf("recordVersion" to "9.9.9", "plan" to "pro", "eventFormat" to "rrweb")
-        b.start(b.options(meta = meta))
-        b.begin()
-        assertEquals(
-            """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":false,"language":"en-US","plan":"pro","recordVersion":"${RecordingSession.SDK_VERSION}","eventFormat":"wireframe"}},"timestamp":0}""",
-            b.socket.sent[0],
-        )
-    }
+    fun theVersionAndTheEventFormatAreTheUploadersToSay() =
+        bench { b ->
+            // specs/api/uploader.md, "Recording metadata", rule 3: the meta option does not replace them.
+            val meta = mapOf("recordVersion" to "9.9.9", "plan" to "pro", "eventFormat" to "rrweb")
+            b.start(b.options(meta = meta))
+            b.begin()
+            assertEquals(
+                """{"type":5,"data":{"tag":"recording-meta","payload":{"domain":"com.example.desktop","includePii":false,"language":"en-US","plan":"pro","recordVersion":"${RecordingSession.SDK_VERSION}","eventFormat":"wireframe"}},"timestamp":0}""",
+                b.socket.sent[0],
+            )
+        }
 
     @Test
-    fun aWrongAddressStartsNothing() = bench { b ->
-        b.start(b.options(serverUrl = "replay.example.com"))
-        assertEquals(0, b.recorder.starts)
-        assertEquals(listOf("serverUrl is not an http, https, ws or wss URL: replay.example.com"), b.errors)
-    }
+    fun aWrongAddressStartsNothing() =
+        bench { b ->
+            b.start(b.options(serverUrl = "replay.example.com"))
+            assertEquals(0, b.recorder.starts)
+            assertEquals(listOf("serverUrl is not an http, https, ws or wss URL: replay.example.com"), b.errors)
+        }
 
     @Test
-    fun callsBeforeTheFirstSnapshotAreKeptWithTheirTime() = bench { b ->
-        val seen = ArrayList<Pair<Int, Long?>>()
-        b.uploader.addCustomEvent("early", mapOf("n" to 1))
-        advanceTimeBy(100)
-        b.start(b.options(emit = { event, _, sequenceId -> seen += event.type to sequenceId }))
-        b.uploader.addAnnotation(Annotation.TimelineMarker("Checkout started"))
-        b.uploader.addAnnotation(Annotation.TimelineMarker(""))
-        b.uploader.addMeta("plan" to "team")
-        advanceTimeBy(100)
-        b.begin()
-        val sent = b.socket.sent
-        assertEquals(6, sent.size)
-        assertEquals("""{"type":5,"data":{"tag":"early","payload":{"n":1}},"timestamp":0,"sequenceId":2}""", sent[3])
-        assertEquals("""{"type":8,"data":{"type":"timelineMarker","text":"Checkout started"},"timestamp":100,"sequenceId":3}""", sent[4])
-        // Metadata the app adds has no number, like the uploader's own.
-        assertEquals("""{"type":5,"data":{"tag":"recording-meta","payload":{"plan":"team"}},"timestamp":100}""", sent[5])
-        assertEquals(listOf(META to 0L, SNAPSHOT to 1L, CUSTOM to 2L, ANNOTATION to 3L, CUSTOM to null), seen)
-        // From here on a call is the recorder's own.
-        b.uploader.addCustomEvent("late", null)
-        runCurrent()
-        assertEquals(listOf("late"), b.recorder.customs)
-    }
+    fun callsBeforeTheFirstSnapshotAreKeptWithTheirTime() =
+        bench { b ->
+            val seen = ArrayList<Pair<Int, Long?>>()
+            b.uploader.addCustomEvent("early", mapOf("n" to 1))
+            advanceTimeBy(100)
+            b.start(b.options(emit = { event, _, sequenceId -> seen += event.type to sequenceId }))
+            b.uploader.addAnnotation(Annotation.TimelineMarker("Checkout started"))
+            b.uploader.addAnnotation(Annotation.TimelineMarker(""))
+            b.uploader.addMeta("plan" to "team")
+            advanceTimeBy(100)
+            b.begin()
+            val sent = b.socket.sent
+            assertEquals(6, sent.size)
+            assertEquals("""{"type":5,"data":{"tag":"early","payload":{"n":1}},"timestamp":0,"sequenceId":2}""", sent[3])
+            assertEquals(
+                """{"type":8,"data":{"type":"timelineMarker","text":"Checkout started"},"timestamp":100,"sequenceId":3}""",
+                sent[4],
+            )
+            // Metadata the app adds has no number, like the uploader's own.
+            assertEquals("""{"type":5,"data":{"tag":"recording-meta","payload":{"plan":"team"}},"timestamp":100}""", sent[5])
+            assertEquals(listOf(META to 0L, SNAPSHOT to 1L, CUSTOM to 2L, ANNOTATION to 3L, CUSTOM to null), seen)
+            // From here on a call is the recorder's own.
+            b.uploader.addCustomEvent("late", null)
+            runCurrent()
+            assertEquals(listOf("late"), b.recorder.customs)
+        }
 
     @Test
-    fun onlyTheLastThousandCallsAreKept() = bench { b ->
-        repeat(1_003) { b.uploader.addCustomEvent("e$it", null) }
-        b.start()
-        b.begin()
-        val sent = b.socket.sent
-        assertEquals(3 + 1_000, sent.size)
-        assertTrue(sent[3].contains(""""tag":"e3""""))
-    }
+    fun onlyTheLastThousandCallsAreKept() =
+        bench { b ->
+            repeat(1_003) { b.uploader.addCustomEvent("e$it", null) }
+            b.start()
+            b.begin()
+            val sent = b.socket.sent
+            assertEquals(3 + 1_000, sent.size)
+            assertTrue(sent[3].contains(""""tag":"e3""""))
+        }
 
     @Test
-    fun aCallAfterStopIsNotKept() = bench { b ->
-        b.start()
-        b.uploader.stop(false)
-        b.uploader.addCustomEvent("while stopped", null)
-        b.start()
-        b.begin()
-        assertEquals(3, b.socket.sent.size)
-    }
+    fun aCallAfterStopIsNotKept() =
+        bench { b ->
+            b.start()
+            b.uploader.stop(false)
+            b.uploader.addCustomEvent("while stopped", null)
+            b.start()
+            b.begin()
+            assertEquals(3, b.socket.sent.size)
+        }
 
     @Test
-    fun stopClosesTheRecordingAndStartCarriesOn() = bench { b ->
-        b.start()
-        b.begin()
-        b.uploader.stop(false)
-        runCurrent()
-        assertEquals(1, b.recorder.stops)
-        val first = b.socket
-        assertEquals("""{"type":5,"data":{"tag":"close-temporary","payload":{}},"timestamp":0,"sequenceId":2}""", first.sent.last())
-        assertTrue(first.closed)
-        assertEquals("id-1", b.uploader.getRecordingId())
+    fun stopClosesTheRecordingAndStartCarriesOn() =
+        bench { b ->
+            b.start()
+            b.begin()
+            b.uploader.stop(false)
+            runCurrent()
+            assertEquals(1, b.recorder.stops)
+            val first = b.socket
+            assertEquals("""{"type":5,"data":{"tag":"close-temporary","payload":{}},"timestamp":0,"sequenceId":2}""", first.sent.last())
+            assertTrue(first.closed)
+            assertEquals("id-1", b.uploader.getRecordingId())
 
-        b.start()
-        b.begin()
-        // The same recording, and the numbering carries on. The metadata is sent again.
-        assertEquals("wss://replay.example.com/recordings/id-1/events/ws?token=public_key_1", b.network.opened.last())
-        assertTrue(b.socket.sent[0].contains("recording-meta"))
-        assertTrue(b.socket.sent[1].endsWith(""","sequenceId":3}"""))
+            b.start()
+            b.begin()
+            // The same recording, and the numbering carries on. The metadata is sent again.
+            assertEquals("wss://replay.example.com/recordings/id-1/events/ws?token=public_key_1", b.network.opened.last())
+            assertTrue(b.socket.sent[0].contains("recording-meta"))
+            assertTrue(b.socket.sent[1].endsWith(""","sequenceId":3}"""))
 
-        b.uploader.stop(true)
-        runCurrent()
-        assertTrue(b.socket.sent.last().contains(""""tag":"close-permanent""""))
-        assertTrue(b.socket.sent.last().endsWith(""","sequenceId":5}"""))
-        // A new recording, numbered from 0.
-        assertEquals("id-2", b.uploader.getRecordingId())
-        b.start()
-        b.begin()
-        assertEquals("wss://replay.example.com/recordings/id-2/events/ws?token=public_key_1", b.network.opened.last())
-        assertTrue(b.socket.sent[1].endsWith(""","sequenceId":0}"""))
-    }
-
-    @Test
-    fun noCloseEventWhenTheRecorderNeverEmitted() = bench { b ->
-        b.start()
-        b.uploader.stop(true)
-        advanceTimeBy(60_000)
-        assertTrue(b.network.opened.isEmpty())
-        assertTrue(b.network.posts.isEmpty())
-        // stop(true) without a start still forgets the ID.
-        val id = b.uploader.getRecordingId()
-        b.uploader.stop(true)
-        assertNotEquals(id, b.uploader.getRecordingId())
-    }
+            b.uploader.stop(true)
+            runCurrent()
+            assertTrue(
+                b.socket.sent
+                    .last()
+                    .contains(""""tag":"close-permanent""""),
+            )
+            assertTrue(
+                b.socket.sent
+                    .last()
+                    .endsWith(""","sequenceId":5}"""),
+            )
+            // A new recording, numbered from 0.
+            assertEquals("id-2", b.uploader.getRecordingId())
+            b.start()
+            b.begin()
+            assertEquals("wss://replay.example.com/recordings/id-2/events/ws?token=public_key_1", b.network.opened.last())
+            assertTrue(b.socket.sent[1].endsWith(""","sequenceId":0}"""))
+        }
 
     @Test
-    fun startWhileStartedStopsFirst() = bench { b ->
-        b.start()
-        b.begin()
-        val first = b.socket
-        b.start()
-        assertEquals(2, b.recorder.starts)
-        assertEquals(1, b.recorder.stops)
-        assertTrue(first.sent.last().contains("close-temporary"))
-    }
+    fun noCloseEventWhenTheRecorderNeverEmitted() =
+        bench { b ->
+            b.start()
+            b.uploader.stop(true)
+            advanceTimeBy(60_000)
+            assertTrue(b.network.opened.isEmpty())
+            assertTrue(b.network.posts.isEmpty())
+            // stop(true) without a start still forgets the ID.
+            val id = b.uploader.getRecordingId()
+            b.uploader.stop(true)
+            assertNotEquals(id, b.uploader.getRecordingId())
+        }
 
     @Test
-    fun withoutASocketTheQueueGoesByPost() = bench { b ->
-        b.network.opens = false
-        b.start()
-        b.begin()
-        advanceTimeBy(4_999)
-        assertTrue(b.network.posts.isEmpty())
-        advanceTimeBy(2)
-        val post = b.network.posts.single()
-        assertEquals("https://replay.example.com/recordings/id-1/events", post.address)
-        assertEquals("public_key_1", post.key)
-        assertEquals(3, post.lines.size)
-        assertTrue(post.lines[0].contains("recording-meta"))
-        assertTrue(post.lines[2].endsWith(""","sequenceId":1}"""))
-        // The socket is tried again after a wait that doubles: 1, 2, 4 seconds.
-        advanceTimeBy(3_000)
-        assertEquals(4, b.network.opened.size)
-        // One line for the row of failures, and the key is not in it.
-        val line = b.log.single { it.startsWith("Could not open the WebSocket") }
-        assertTrue(line.contains("events/ws?token=<key>,"))
-        assertFalse(b.log.any { it.contains("public_key_1") })
-    }
+    fun startWhileStartedStopsFirst() =
+        bench { b ->
+            b.start()
+            b.begin()
+            val first = b.socket
+            b.start()
+            assertEquals(2, b.recorder.starts)
+            assertEquals(1, b.recorder.stops)
+            assertTrue(first.sent.last().contains("close-temporary"))
+        }
 
     @Test
-    fun aRequestCarriesAtMost65000Bytes() = bench { b ->
-        b.network.opens = false
-        b.start()
-        b.begin()
-        repeat(3) { b.emit(INCREMENTAL, mapOf("text" to "x".repeat(30_000))) }
-        advanceTimeBy(5_001)
-        assertEquals(2, b.network.posts.size)
-        assertEquals(5, b.network.posts[0].lines.size)
-        assertEquals(1, b.network.posts[1].lines.size)
-        assertTrue(b.network.posts.all { it.body.length <= 65_000 })
-    }
+    fun withoutASocketTheQueueGoesByPost() =
+        bench { b ->
+            b.network.opens = false
+            b.start()
+            b.begin()
+            advanceTimeBy(4_999)
+            assertTrue(b.network.posts.isEmpty())
+            advanceTimeBy(2)
+            val post = b.network.posts.single()
+            assertEquals("https://replay.example.com/recordings/id-1/events", post.address)
+            assertEquals("public_key_1", post.key)
+            assertEquals(3, post.lines.size)
+            assertTrue(post.lines[0].contains("recording-meta"))
+            assertTrue(post.lines[2].endsWith(""","sequenceId":1}"""))
+            // The socket is tried again after a wait that doubles: 1, 2, 4 seconds.
+            advanceTimeBy(3_000)
+            assertEquals(4, b.network.opened.size)
+            // One line for the row of failures, and the key is not in it.
+            val line = b.log.single { it.startsWith("Could not open the WebSocket") }
+            assertTrue(line.contains("events/ws?token=<key>,"))
+            assertFalse(b.log.any { it.contains("public_key_1") })
+        }
 
     @Test
-    fun aRequestThatFailsIsSentAgainAfterAWaitThatDoubles() = bench { b ->
-        b.network.opens = false
-        b.network.status = 503
-        b.start()
-        b.begin()
-        advanceTimeBy(5_001)
-        assertEquals(1, b.network.posts.size)
-        advanceTimeBy(9_999)
-        assertEquals(1, b.network.posts.size)
-        advanceTimeBy(2)
-        assertEquals(2, b.network.posts.size)
-        // The same events, in the same order.
-        assertEquals(b.network.posts[0].body, b.network.posts[1].body)
-        assertTrue(b.log.any { it.startsWith("Could not POST events; they will be sent again: 503 said") })
-        advanceTimeBy(20_001)
-        assertEquals(3, b.network.posts.size)
-        advanceTimeBy(40_001)
-        advanceTimeBy(60_001)
-        advanceTimeBy(60_001)
-        // 5, 10, 20, 40, 60, 60 seconds: the wait stops growing at a minute.
-        assertEquals(6, b.network.posts.size)
-        b.network.status = 204
-        advanceTimeBy(60_001)
-        assertEquals(7, b.network.posts.size)
-        // A request that succeeds sets the wait back to 5 seconds.
-        b.emit(INCREMENTAL)
-        advanceTimeBy(5_001)
-        assertEquals(8, b.network.posts.size)
-        assertTrue(b.errors.isEmpty())
-    }
+    fun aRequestCarriesAtMost65000Bytes() =
+        bench { b ->
+            b.network.opens = false
+            b.start()
+            b.begin()
+            repeat(3) { b.emit(INCREMENTAL, mapOf("text" to "x".repeat(30_000))) }
+            advanceTimeBy(5_001)
+            assertEquals(2, b.network.posts.size)
+            assertEquals(
+                5,
+                b.network.posts[0]
+                    .lines.size,
+            )
+            assertEquals(
+                1,
+                b.network.posts[1]
+                    .lines.size,
+            )
+            assertTrue(b.network.posts.all { it.body.length <= 65_000 })
+        }
 
     @Test
-    fun aRequestWithNoAnswerIn30SecondsHasFailed() = bench { b ->
-        b.network.opens = false
-        b.network.hangs = true
-        b.start()
-        b.begin()
-        advanceTimeBy(5_001)
-        assertEquals(1, b.network.posts.size)
-        advanceTimeBy(30_000)
-        assertTrue(b.log.any { it.contains("no answer in 30000 ms") })
-        advanceTimeBy(10_001)
-        assertEquals(2, b.network.posts.size)
-    }
+    fun aRequestThatFailsIsSentAgainAfterAWaitThatDoubles() =
+        bench { b ->
+            b.network.opens = false
+            b.network.status = 503
+            b.start()
+            b.begin()
+            advanceTimeBy(5_001)
+            assertEquals(1, b.network.posts.size)
+            advanceTimeBy(9_999)
+            assertEquals(1, b.network.posts.size)
+            advanceTimeBy(2)
+            assertEquals(2, b.network.posts.size)
+            // The same events, in the same order.
+            assertEquals(b.network.posts[0].body, b.network.posts[1].body)
+            assertTrue(b.log.any { it.startsWith("Could not POST events; they will be sent again: 503 said") })
+            advanceTimeBy(20_001)
+            assertEquals(3, b.network.posts.size)
+            advanceTimeBy(40_001)
+            advanceTimeBy(60_001)
+            advanceTimeBy(60_001)
+            // 5, 10, 20, 40, 60, 60 seconds: the wait stops growing at a minute.
+            assertEquals(6, b.network.posts.size)
+            b.network.status = 204
+            advanceTimeBy(60_001)
+            assertEquals(7, b.network.posts.size)
+            // A request that succeeds sets the wait back to 5 seconds.
+            b.emit(INCREMENTAL)
+            advanceTimeBy(5_001)
+            assertEquals(8, b.network.posts.size)
+            assertTrue(b.errors.isEmpty())
+        }
 
     @Test
-    fun aBackendThatRefusesTheSocketGetsPosts() = bench { b ->
-        b.start()
-        b.begin()
-        b.socket.incoming.send("""{"type":"upstream-result","ok":true}""")
-        b.socket.incoming.send("""{"hello":{"type":"error"}}""")
-        b.socket.incoming.send("not json")
-        runCurrent()
-        b.emit(INCREMENTAL)
-        assertEquals(4, b.socket.sent.size)
-        b.socket.incoming.send("""{"ok": false, "type": "upstream-result", "detail": "public_key_1 is not known\nnext line"}""")
-        runCurrent()
-        b.emit(INCREMENTAL)
-        assertEquals(4, b.socket.sent.size)
-        advanceTimeBy(5_001)
-        assertEquals(1, b.network.posts.single().lines.size)
-        // The log has one line for it, and the key is not in it.
-        val line = b.log.single { it.startsWith("The backend refused the WebSocket") }
-        assertFalse(line.contains("public_key_1"))
-        assertFalse(line.contains("\n"))
-    }
+    fun aRequestWithNoAnswerIn30SecondsHasFailed() =
+        bench { b ->
+            b.network.opens = false
+            b.network.hangs = true
+            b.start()
+            b.begin()
+            advanceTimeBy(5_001)
+            assertEquals(1, b.network.posts.size)
+            advanceTimeBy(30_000)
+            assertTrue(b.log.any { it.contains("no answer in 30000 ms") })
+            advanceTimeBy(10_001)
+            assertEquals(2, b.network.posts.size)
+        }
 
     @Test
-    fun aSocketThatBreaksIsOpenedAgainAndNothingIsLostFromTheQueue() = bench { b ->
-        b.start()
-        b.begin()
-        val first = b.socket
-        first.broken = true
-        b.emit(INCREMENTAL)
-        // The event could not be handed to the socket: it waits, and goes out when the next socket opens.
-        advanceTimeBy(1_001)
-        assertEquals(2, b.network.sockets.size)
-        assertEquals(1, b.socket.sent.size)
-        assertTrue(b.socket.sent[0].endsWith(""","sequenceId":2}"""))
-        assertTrue(b.network.posts.isEmpty())
-    }
+    fun aBackendThatRefusesTheSocketGetsPosts() =
+        bench { b ->
+            b.start()
+            b.begin()
+            b.socket.incoming.send("""{"type":"upstream-result","ok":true}""")
+            b.socket.incoming.send("""{"hello":{"type":"error"}}""")
+            b.socket.incoming.send("not json")
+            runCurrent()
+            b.emit(INCREMENTAL)
+            assertEquals(4, b.socket.sent.size)
+            b.socket.incoming.send("""{"ok": false, "type": "upstream-result", "detail": "public_key_1 is not known\nnext line"}""")
+            runCurrent()
+            b.emit(INCREMENTAL)
+            assertEquals(4, b.socket.sent.size)
+            advanceTimeBy(5_001)
+            assertEquals(
+                1,
+                b.network.posts
+                    .single()
+                    .lines.size,
+            )
+            // The log has one line for it, and the key is not in it.
+            val line = b.log.single { it.startsWith("The backend refused the WebSocket") }
+            assertFalse(line.contains("public_key_1"))
+            assertFalse(line.contains("\n"))
+        }
 
     @Test
-    fun aFullQueueDropsEventsUntilItHasBeenSent() = bench { b ->
-        b.network.opens = false
-        b.start(b.options(maxQueueBytes = 1_000))
-        b.begin()
-        // Sized to fill the queue with the metadata and the first two events, and not to go over it.
-        b.emit(INCREMENTAL, mapOf("text" to "x".repeat(620)))
-        b.emit(INCREMENTAL, mapOf("text" to "dropped"))
-        b.emit(INCREMENTAL, mapOf("text" to "dropped too"))
-        b.emit(CUSTOM, mapOf("tag" to "recording-meta", "payload" to mapOf("plan" to "team")))
-        assertEquals(listOf("The upload queue holds 1000 bytes. Events are dropped until it has been sent."), b.errors)
-        assertEquals(0, b.recorder.snapshots)
-        advanceTimeBy(5_001)
-        val post = b.network.posts.single()
-        // Metadata is never dropped; the two events are.
-        assertEquals(5, post.lines.size)
-        assertTrue(post.lines[4].contains(""""plan":"team""""))
-        assertFalse(post.body.contains("dropped"))
-        assertEquals(1, b.recorder.snapshots)
-        // An event before the checkout cannot be replayed, and is dropped as well.
-        b.emit(INCREMENTAL, mapOf("text" to "still dropped"))
-        b.emit(META, isCheckout = true)
-        b.emit(SNAPSHOT, isCheckout = true)
-        advanceTimeBy(5_001)
-        val next = b.network.posts.last()
-        assertEquals(2, next.lines.size)
-        // Dropped events keep their numbers, so the backend can see the gap: 0 to 2 were sent, 3 to 5 dropped.
-        assertTrue(next.lines[0].endsWith(""","sequenceId":6}"""))
-    }
+    fun aSocketThatBreaksIsOpenedAgainAndNothingIsLostFromTheQueue() =
+        bench { b ->
+            b.start()
+            b.begin()
+            val first = b.socket
+            first.broken = true
+            b.emit(INCREMENTAL)
+            // The event could not be handed to the socket: it waits, and goes out when the next socket opens.
+            advanceTimeBy(1_001)
+            assertEquals(2, b.network.sockets.size)
+            assertEquals(1, b.socket.sent.size)
+            assertTrue(b.socket.sent[0].endsWith(""","sequenceId":2}"""))
+            assertTrue(b.network.posts.isEmpty())
+        }
 
     @Test
-    fun anEventOfOverAMillionCharactersGoesInARequestOfItsOwn() = bench { b ->
-        b.start()
-        b.begin()
-        b.emit(INCREMENTAL, mapOf("text" to "x".repeat(1_000_001)))
-        assertEquals(3, b.socket.sent.size)
-        assertEquals(1, b.network.posts.single().lines.size)
-    }
+    fun aFullQueueDropsEventsUntilItHasBeenSent() =
+        bench { b ->
+            b.network.opens = false
+            b.start(b.options(maxQueueBytes = 1_000))
+            b.begin()
+            // Sized to fill the queue with the metadata and the first two events, and not to go over it.
+            b.emit(INCREMENTAL, mapOf("text" to "x".repeat(620)))
+            b.emit(INCREMENTAL, mapOf("text" to "dropped"))
+            b.emit(INCREMENTAL, mapOf("text" to "dropped too"))
+            b.emit(CUSTOM, mapOf("tag" to "recording-meta", "payload" to mapOf("plan" to "team")))
+            assertEquals(listOf("The upload queue holds 1000 bytes. Events are dropped until it has been sent."), b.errors)
+            assertEquals(0, b.recorder.snapshots)
+            advanceTimeBy(5_001)
+            val post = b.network.posts.single()
+            // Metadata is never dropped; the two events are.
+            assertEquals(5, post.lines.size)
+            assertTrue(post.lines[4].contains(""""plan":"team""""))
+            assertFalse(post.body.contains("dropped"))
+            assertEquals(1, b.recorder.snapshots)
+            // An event before the checkout cannot be replayed, and is dropped as well.
+            b.emit(INCREMENTAL, mapOf("text" to "still dropped"))
+            b.emit(META, isCheckout = true)
+            b.emit(SNAPSHOT, isCheckout = true)
+            advanceTimeBy(5_001)
+            val next = b.network.posts.last()
+            assertEquals(2, next.lines.size)
+            // Dropped events keep their numbers, so the backend can see the gap: 0 to 2 were sent, 3 to 5 dropped.
+            assertTrue(next.lines[0].endsWith(""","sequenceId":6}"""))
+        }
 
     @Test
-    fun inTheBackgroundTheQueueIsSentAndTheSocketClosed() = bench { b ->
-        b.start()
-        b.begin()
-        val first = b.socket
-        b.lifecycle("background")
-        assertTrue(first.sent.last().contains("rrmobile/lifecycle@1"))
-        assertTrue(first.closed)
-        advanceTimeBy(60_000)
-        // No socket is held, and none is opened, while the app is in the background.
-        assertEquals(1, b.network.sockets.size)
-        b.lifecycle("foreground")
-        assertEquals(2, b.network.sockets.size)
-        assertTrue(b.socket.sent.single().endsWith(""","sequenceId":3}"""))
-    }
+    fun anEventOfOverAMillionCharactersGoesInARequestOfItsOwn() =
+        bench { b ->
+            b.start()
+            b.begin()
+            b.emit(INCREMENTAL, mapOf("text" to "x".repeat(1_000_001)))
+            assertEquals(3, b.socket.sent.size)
+            assertEquals(
+                1,
+                b.network.posts
+                    .single()
+                    .lines.size,
+            )
+        }
 
     @Test
-    fun aLongTimeInTheBackgroundStartsANewRecording() = bench { b ->
-        b.start(b.options(sessionTimeout = 60_000))
-        b.begin()
-        val first = b.socket
-        advanceTimeBy(1_000)
-        b.lifecycle("background")
-        advanceTimeBy(60_001)
-        b.lifecycle("foreground")
-        // The old recording is closed with the time the app left, by POST: no socket was held.
-        val close = b.network.posts.single()
-        assertEquals("https://replay.example.com/recordings/id-1/events", close.address)
-        assertEquals("""{"type":5,"data":{"tag":"close-permanent","payload":{}},"timestamp":1000,"sequenceId":3}""", close.body)
-        assertEquals(3 + 1, first.sent.size)
-        // The new one starts with its metadata, and the return is its first event.
-        assertEquals("id-2", b.uploader.getRecordingId())
-        assertEquals("wss://replay.example.com/recordings/id-2/events/ws?token=public_key_1", b.network.opened.last())
-        assertTrue(b.socket.sent[0].contains("recording-meta"))
-        assertTrue(b.socket.sent[1].contains(""""state":"foreground""""))
-        assertTrue(b.socket.sent[1].endsWith(""","sequenceId":0}"""))
-    }
+    fun inTheBackgroundTheQueueIsSentAndTheSocketClosed() =
+        bench { b ->
+            b.start()
+            b.begin()
+            val first = b.socket
+            b.lifecycle("background")
+            assertTrue(first.sent.last().contains("rrmobile/lifecycle@1"))
+            assertTrue(first.closed)
+            advanceTimeBy(60_000)
+            // No socket is held, and none is opened, while the app is in the background.
+            assertEquals(1, b.network.sockets.size)
+            b.lifecycle("foreground")
+            assertEquals(2, b.network.sockets.size)
+            assertTrue(
+                b.socket.sent
+                    .single()
+                    .endsWith(""","sequenceId":3}"""),
+            )
+        }
 
     @Test
-    fun aShortTimeInTheBackgroundKeepsTheRecording() = bench { b ->
-        b.start(b.options(sessionTimeout = 60_000))
-        b.begin()
-        b.lifecycle("background")
-        advanceTimeBy(60_000)
-        b.lifecycle("foreground")
-        assertEquals("id-1", b.uploader.getRecordingId())
-        assertTrue(b.network.posts.isEmpty())
-    }
+    fun aLongTimeInTheBackgroundStartsANewRecording() =
+        bench { b ->
+            b.start(b.options(sessionTimeout = 60_000))
+            b.begin()
+            val first = b.socket
+            advanceTimeBy(1_000)
+            b.lifecycle("background")
+            advanceTimeBy(60_001)
+            b.lifecycle("foreground")
+            // The old recording is closed with the time the app left, by POST: no socket was held.
+            val close = b.network.posts.single()
+            assertEquals("https://replay.example.com/recordings/id-1/events", close.address)
+            assertEquals("""{"type":5,"data":{"tag":"close-permanent","payload":{}},"timestamp":1000,"sequenceId":3}""", close.body)
+            assertEquals(3 + 1, first.sent.size)
+            // The new one starts with its metadata, and the return is its first event.
+            assertEquals("id-2", b.uploader.getRecordingId())
+            assertEquals("wss://replay.example.com/recordings/id-2/events/ws?token=public_key_1", b.network.opened.last())
+            assertTrue(b.socket.sent[0].contains("recording-meta"))
+            assertTrue(b.socket.sent[1].contains(""""state":"foreground""""))
+            assertTrue(b.socket.sent[1].endsWith(""","sequenceId":0}"""))
+        }
 
     @Test
-    fun afterStopTheQueueIsSentOnce() = bench { b ->
-        b.network.opens = false
-        b.network.status = 500
-        b.start()
-        b.begin()
-        b.uploader.stop(false)
-        runCurrent()
-        assertEquals(4, b.network.posts.single().lines.size)
-        advanceTimeBy(600_000)
-        assertEquals(1, b.network.posts.size)
-        assertTrue(b.log.any { it.startsWith("Could not send the last events") })
-    }
+    fun aShortTimeInTheBackgroundKeepsTheRecording() =
+        bench { b ->
+            b.start(b.options(sessionTimeout = 60_000))
+            b.begin()
+            b.lifecycle("background")
+            advanceTimeBy(60_000)
+            b.lifecycle("foreground")
+            assertEquals("id-1", b.uploader.getRecordingId())
+            assertTrue(b.network.posts.isEmpty())
+        }
+
+    @Test
+    fun afterStopTheQueueIsSentOnce() =
+        bench { b ->
+            b.network.opens = false
+            b.network.status = 500
+            b.start()
+            b.begin()
+            b.uploader.stop(false)
+            runCurrent()
+            assertEquals(
+                4,
+                b.network.posts
+                    .single()
+                    .lines.size,
+            )
+            advanceTimeBy(600_000)
+            assertEquals(1, b.network.posts.size)
+            assertTrue(b.log.any { it.startsWith("Could not send the last events") })
+        }
 
     @Test
     fun whichRedirectsAreFollowed() {
-        fun follows(to: String, redirects: AllowedRedirects) = KtorNetwork.follows(Url("https://host/in"), Url(to), redirects)
+        fun follows(
+            to: String,
+            redirects: AllowedRedirects,
+        ) = KtorNetwork.follows(Url("https://host/in"), Url(to), redirects)
         assertTrue(follows("https://host/other", AllowedRedirects.ANY))
         assertTrue(follows("https://elsewhere/in", AllowedRedirects.ANY))
         assertTrue(follows("https://host/other", AllowedRedirects.SAME_HOST))
@@ -575,7 +669,10 @@ class UploaderTest {
         assertEquals("wss://host/recordings/abc/events/ws?token=key", of("https://host/recordings/{recordingId}/events/ws")!!.socket)
         assertEquals("https://host/recordings/abc/events", of("https://host/recordings/{recordingId}/events/ws")!!.post)
         assertTrue(of("https://host/recordings/{recordingId}/events/ws")!!.idInAddress)
-        assertEquals("ws://localhost:4100/recordings/abc/events/ws?token=key", of("ws://localhost:4100/recordings/{recordingId}/events/ws")!!.socket)
+        assertEquals(
+            "ws://localhost:4100/recordings/abc/events/ws?token=key",
+            of("ws://localhost:4100/recordings/{recordingId}/events/ws")!!.socket,
+        )
         assertEquals("http://localhost:4100/recordings/abc/events", of("http://localhost:4100/recordings/{recordingId}/events/ws")!!.post)
         // No place for the ID: it travels as a parameter. A token in the address is not sent with a POST.
         assertEquals("https://host/in?a=1&recordingId=abc", of("https://host/in/ws?a=1&token=old")!!.post)

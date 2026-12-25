@@ -41,14 +41,20 @@ internal object CoilAddresses : ImageAddressSource {
     /** Coil names both of its modifiers `content`. `paint` is Compose's, with a painter of Coil's. */
     override val modifierNames: Set<String> = setOf("content", "paint")
 
-    override fun addressOf(modifierName: String, values: Map<String, Any?>): String? {
-        val request = values["request"] as? ImageRequest
-            ?: (values["painter"] as? AsyncImagePainter)?.input?.value?.request
-            ?: return null
+    override fun addressOf(
+        modifierName: String,
+        values: Map<String, Any?>,
+    ): String? {
+        val request =
+            values["request"] as? ImageRequest
+                ?: (values["painter"] as? AsyncImagePainter)?.input?.value?.request
+                ?: return null
         return when (val data = request.data) {
             is String -> data
+
             // Coil's own address type. Any other model has no address the SDK may record (rule 60).
             is Uri -> data.toString()
+
             else -> null
         }
     }

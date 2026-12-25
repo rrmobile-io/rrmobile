@@ -50,11 +50,15 @@ public sealed class SlimDOMOptions {
     public data object Common : SlimDOMOptions()
 
     /** rrweb's own keys, such as `"script"` and `"comment"`. */
-    public class Custom(public val options: Map<String, Boolean>) : SlimDOMOptions()
+    public class Custom(
+        public val options: Map<String, Boolean>,
+    ) : SlimDOMOptions()
 }
 
 /** rrweb's `recordAfter`: the event of the page after which rrweb starts. */
-public enum class RecordAfter(internal val key: String) {
+public enum class RecordAfter(
+    internal val key: String,
+) {
     DOMContentLoaded("DOMContentLoaded"),
     Load("load"),
 }

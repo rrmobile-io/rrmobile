@@ -29,19 +29,24 @@ public class DesktopOptions(
  * Watches the app's windows and says when the app goes to the background and returns. It
  * listens to the window events of AWT and touches no window. Used on the event dispatch thread.
  */
-internal class DesktopLifecycle(private val mode: DesktopBackground, private val onChange: (background: Boolean) -> Unit) {
+internal class DesktopLifecycle(
+    private val mode: DesktopBackground,
+    private val onChange: (background: Boolean) -> Unit,
+) {
     private var first: Frame? = null
     private var background = false
 
     // A window that hands the focus to another window of the app has no focus for a moment:
     // the state is looked at once the events have settled.
     private val settle = Timer(SETTLE_MS) { evaluate() }.apply { isRepeats = false }
-    private val listener = AWTEventListener { event ->
-        // A window that is hidden or shown while another app is in front tells so only as a component.
-        val window = event is WindowEvent ||
-            (event.source is Window && (event.id == ComponentEvent.COMPONENT_HIDDEN || event.id == ComponentEvent.COMPONENT_SHOWN))
-        if (window) settle.restart()
-    }
+    private val listener =
+        AWTEventListener { event ->
+            // A window that is hidden or shown while another app is in front tells so only as a component.
+            val window =
+                event is WindowEvent ||
+                    (event.source is Window && (event.id == ComponentEvent.COMPONENT_HIDDEN || event.id == ComponentEvent.COMPONENT_SHOWN))
+            if (window) settle.restart()
+        }
 
     fun start() {
         try {
@@ -69,8 +74,9 @@ internal class DesktopLifecycle(private val mode: DesktopBackground, private val
         if (first?.isDisplayable != true) first = Frame.getFrames().firstOrNull { it.isShowing } ?: first
         val window = first ?: return
         val hidden = !window.isShowing || (window.extendedState and Frame.ICONIFIED) != 0
-        val unfocused = mode == DesktopBackground.UNFOCUSED &&
-            KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow == null
+        val unfocused =
+            mode == DesktopBackground.UNFOCUSED &&
+                KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow == null
         val now = hidden || unfocused
         if (now == background) return
         background = now

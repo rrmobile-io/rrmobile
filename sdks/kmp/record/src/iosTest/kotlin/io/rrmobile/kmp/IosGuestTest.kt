@@ -24,7 +24,10 @@ class IosGuestTest {
         val natives = ArrayList<List<Map<String, Any?>>>()
         var toolkit: String? = null
 
-        override fun tree(node: Map<String, Any?>?, toolkit: String) {
+        override fun tree(
+            node: Map<String, Any?>?,
+            toolkit: String,
+        ) {
             trees.add(node)
             this.toolkit = toolkit
         }
@@ -39,7 +42,10 @@ class IosGuestTest {
     }
 
     /** A view with one text inside it, and with [extra] after the text. */
-    private fun screen(text: String, vararg extra: Wireframe): Wireframe {
+    private fun screen(
+        text: String,
+        vararg extra: Wireframe,
+    ): Wireframe {
         val root = Wireframe(10, "view")
         root.width = 390.0
         root.height = 800.0
@@ -111,7 +117,11 @@ class IosGuestTest {
     }
 
     /** A view with a text field and a slider inside it. */
-    private fun form(text: String, focused: Boolean, slider: Double): Wireframe {
+    private fun form(
+        text: String,
+        focused: Boolean,
+        slider: Double,
+    ): Wireframe {
         val root = Wireframe(10, "view")
         root.children.add(
             Wireframe(11, "input").apply {
@@ -189,20 +199,27 @@ class IosGuestTest {
     fun theOptionsOfARecordingThatSwiftStartedAreReadWithKotlinsFunctions() {
         val errors = ArrayList<String?>()
         val mask: (String, ViewInfo) -> String = { _, _ -> "x" }
-        val options = GuestOptions.from(
-            mapOf(
-                "maskAllInputs" to 0,
-                "maskInputOptions" to mapOf("email" to 1, "text" to 0, "unknown" to 1),
-                "maskTextKeywords" to listOf("secret"),
-                "maskTextPatterns" to listOf("[0-9]{4}", "(unclosed", "iban"),
-                "maskTextPatternFlags" to listOf("", "", "i"),
-                "blockSelector" to listOf("card", mapOf("pattern" to "^ad-", "flags" to "i")),
-                "includePii" to true,
-                "inlineIconSize" to 24,
-                "sampling" to mapOf("touchMove" to null, "scroll" to 250, "input" to "last", "touchInteractions" to mapOf("7" to false, "99" to true)),
-            ),
-            AttachOptions(maskTextFn = mask, errorHandler = { errors += it.message }),
-        )
+        val options =
+            GuestOptions.from(
+                mapOf(
+                    "maskAllInputs" to 0,
+                    "maskInputOptions" to mapOf("email" to 1, "text" to 0, "unknown" to 1),
+                    "maskTextKeywords" to listOf("secret"),
+                    "maskTextPatterns" to listOf("[0-9]{4}", "(unclosed", "iban"),
+                    "maskTextPatternFlags" to listOf("", "", "i"),
+                    "blockSelector" to listOf("card", mapOf("pattern" to "^ad-", "flags" to "i")),
+                    "includePii" to true,
+                    "inlineIconSize" to 24,
+                    "sampling" to
+                        mapOf(
+                            "touchMove" to null,
+                            "scroll" to 250,
+                            "input" to "last",
+                            "touchInteractions" to mapOf("7" to false, "99" to true),
+                        ),
+                ),
+                AttachOptions(maskTextFn = mask, errorHandler = { errors += it.message }),
+            )
         assertEquals(false, options.maskAllInputs)
         assertEquals(mapOf(InputKind.Email to true, InputKind.Text to false), options.maskInputOptions)
         assertEquals(listOf("secret"), options.maskTextKeywords)
@@ -226,7 +243,12 @@ class IosGuestTest {
         assertEquals(1, errors.size)
         assertTrue("maskTextPatterns[1]" in errors[0]!! && "masks every text" in errors[0]!! && "unclosed" !in errors[0]!!)
         // A selector that Kotlin does not take takes every identifier.
-        val closed = GuestOptions.from(mapOf("blockSelector" to listOf(mapOf("pattern" to "[", "flags" to ""))), AttachOptions(errorHandler = { errors += it.message }))
+        val closed =
+            GuestOptions
+                .from(
+                    mapOf("blockSelector" to listOf(mapOf("pattern" to "[", "flags" to ""))),
+                    AttachOptions(errorHandler = { errors += it.message }),
+                )
         assertTrue((closed.blockSelector.single() as Regex).containsMatchIn("checkout-total"))
         assertEquals(2, errors.size)
 
@@ -238,20 +260,22 @@ class IosGuestTest {
     @Test
     fun kotlinsOwnOptionsAreUsedOnlyWhileTheRecordingSaysTheSame() {
         // Feature spec 014, rule 54: a recording that Swift started after Kotlin's is read with its own options.
-        val own = RecordOptions(
-            maskTextKeywords = listOf("secret"),
-            maskTextPatterns = listOf(Regex("iban", RegexOption.IGNORE_CASE)),
-            blockSelector = listOf("card", Regex("^ad-")),
-        )
-        val same = mapOf(
-            "maskAllInputs" to own.maskAllInputs,
-            "maskInputOptions" to own.maskInputOptions.entries.associate { (kind, masked) -> kind.key to masked },
-            "maskTextKeywords" to listOf("secret"),
-            "maskTextPatterns" to listOf("iban"),
-            "maskTextPatternFlags" to listOf("i"),
-            "blockSelector" to listOf("card", mapOf("pattern" to "^ad-", "flags" to "")),
-            "includePii" to own.includePii,
-        )
+        val own =
+            RecordOptions(
+                maskTextKeywords = listOf("secret"),
+                maskTextPatterns = listOf(Regex("iban", RegexOption.IGNORE_CASE)),
+                blockSelector = listOf("card", Regex("^ad-")),
+            )
+        val same =
+            mapOf(
+                "maskAllInputs" to own.maskAllInputs,
+                "maskInputOptions" to own.maskInputOptions.entries.associate { (kind, masked) -> kind.key to masked },
+                "maskTextKeywords" to listOf("secret"),
+                "maskTextPatterns" to listOf("iban"),
+                "maskTextPatternFlags" to listOf("i"),
+                "blockSelector" to listOf("card", mapOf("pattern" to "^ad-", "flags" to "")),
+                "includePii" to own.includePii,
+            )
         assertSame(own, GuestOptions.reading(same, AttachOptions(), own))
         for (other in listOf(
             same + ("maskAllInputs" to !own.maskAllInputs),
@@ -286,7 +310,12 @@ class IosGuestTest {
         val own = RecordOptions(maskTextFn = { _, _ -> "x" })
         val ended = IosAttach.started(own)
         assertSame(own, IosAttach.attachment.value?.own)
-        assertSame(own.maskTextFn, IosAttach.attachment.value?.functions?.maskTextFn)
+        assertSame(
+            own.maskTextFn,
+            IosAttach.attachment.value
+                ?.functions
+                ?.maskTextFn,
+        )
         ended()
         ended()
         assertSame(second, IosAttach.attachment.value?.functions)

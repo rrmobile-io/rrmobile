@@ -52,7 +52,10 @@ class WebViewWrapperTest {
 
         override fun find(current: Any?): Any? = webView
 
-        override fun record(webView: Any, options: WebViewOptions): WebViewHandle {
+        override fun record(
+            webView: Any,
+            options: WebViewOptions,
+        ): WebViewHandle {
             if (failRecord) throw IllegalStateException("refused")
             val origins = options.allowedOrigins.joinToString(",")
             log += "record $webView $origins"
@@ -67,172 +70,190 @@ class WebViewWrapperTest {
     private val help = WebViewOptions(allowedOrigins = setOf("https://help.example.com"))
 
     @Test
-    fun theWebViewThatIsThereIsHandedOverOnceAndTheAppIsToldItIsReady() = runComposeUiTest {
-        val finder = Finder().apply { webView = "web-1" }
-        var ready = 0
-        var again by mutableStateOf(0)
-        setContent {
-            // Options made anew in each recomposition, as an app writes them, are the same options.
-            RRWebView(finder, WebViewOptions(allowedOrigins = setOf("https://help.example.com")), Modifier, true, { ready++ }) { Box(Modifier.size((10 + again).dp)) }
-        }
-        waitForIdle()
-        assertEquals(listOf("record web-1 https://help.example.com"), finder.log)
-        assertEquals(1, ready)
-
-        again = 1
-        waitForIdle()
-        finder.layout()
-        mainClock.advanceTimeBy(3_000)
-        assertEquals(listOf("record web-1 https://help.example.com"), finder.log)
-        assertEquals(1, ready)
-        assertEquals(emptyList(), finder.errors)
-    }
-
-    @Test
-    fun aWebViewThatALibraryMakesLaterIsFoundWithinTwoSeconds() = runComposeUiTest {
-        val finder = Finder()
-        var ready = 0
-        setContent { RRWebView(finder, help, Modifier, true, { ready++ }) {} }
-        waitForIdle()
-        mainClock.advanceTimeBy(700)
-        assertEquals(0, ready)
-        finder.webView = "web-1"
-        mainClock.advanceTimeBy(200)
-        waitForIdle()
-        assertEquals(listOf("record web-1 https://help.example.com"), finder.log)
-        assertEquals(1, ready)
-        mainClock.advanceTimeBy(3_000)
-        assertEquals(emptyList(), finder.errors)
-    }
-
-    @Test
-    fun noWebViewWithinTwoSecondsIsReportedOnceAndTheAppNeedNotWait() = runComposeUiTest {
-        val finder = Finder()
-        var ready = 0
-        setContent { RRWebView(finder, help, Modifier, true, { ready++ }) {} }
-        waitForIdle()
-        mainClock.advanceTimeBy(1_500)
-        assertEquals(0, ready)
-        assertEquals(emptyList(), finder.errors)
-        mainClock.advanceTimeBy(800)
-        waitForIdle()
-        assertEquals(1, ready)
-        assertEquals(1, finder.errors.size)
-        assertTrue(finder.errors[0].contains("two seconds"))
-
-        // One that shows up after that is still handed over, when the screen is laid out again.
-        finder.webView = "late"
-        finder.layout()
-        assertEquals(listOf("record late https://help.example.com"), finder.log)
-        assertEquals(1, ready)
-        assertEquals(1, finder.errors.size)
-    }
-
-    @Test
-    fun leavingStopsAndOtherOptionsStopAndStartAgain() = runComposeUiTest {
-        val finder = Finder().apply { webView = "web-1" }
-        var options by mutableStateOf(help)
-        var shown by mutableStateOf(true)
-        var ready = 0
-        setContent {
-            if (shown) RRWebView(finder, options, Modifier, true, { ready++ }) {}
-        }
-        waitForIdle()
-        options = WebViewOptions(allowedOrigins = setOf("https://docs.example.com"))
-        waitForIdle()
-        assertEquals(
-            listOf("record web-1 https://help.example.com", "stop web-1 https://help.example.com", "record web-1 https://docs.example.com"),
-            finder.log,
-        )
-        shown = false
-        waitForIdle()
-        assertEquals("stop web-1 https://docs.example.com", finder.log.last())
-        assertTrue(!finder.watched)
-        // Ready is said once each time the wrapper enters the composition.
-        assertEquals(1, ready)
-        shown = true
-        waitForIdle()
-        assertEquals(2, ready)
-    }
-
-    @Test
-    fun aWebViewThatIsReplacedIsStoppedAndTheNewOneHandedOver() = runComposeUiTest {
-        val finder = Finder().apply { webView = "web-1" }
-        setContent { RRWebView(finder, help, Modifier, true, {}) {} }
-        waitForIdle()
-        finder.webView = "web-2"
-        finder.layout()
-        finder.webView = null
-        finder.layout()
-        assertEquals(
-            listOf(
-                "record web-1 https://help.example.com",
-                "stop web-1 https://help.example.com",
-                "record web-2 https://help.example.com",
-                "stop web-2 https://help.example.com",
-            ),
-            finder.log,
-        )
-    }
-
-    @Test
-    fun notEnabledHandsNothingOverAndIsReadyAtOnce() = runComposeUiTest {
-        val finder = Finder().apply { webView = "web-1" }
-        var enabled by mutableStateOf(false)
-        var ready = 0
-        setContent { RRWebView(finder, help, Modifier, enabled, { ready++ }) {} }
-        waitForIdle()
-        mainClock.advanceTimeBy(3_000)
-        assertEquals(emptyList(), finder.log)
-        assertEquals(emptyList(), finder.errors)
-        assertEquals(1, ready)
-
-        enabled = true
-        waitForIdle()
-        assertEquals(listOf("record web-1 https://help.example.com"), finder.log)
-        enabled = false
-        waitForIdle()
-        assertEquals("stop web-1 https://help.example.com", finder.log.last())
-        assertEquals(1, ready)
-    }
-
-    @Test
-    fun aHandOverThatFailsIsReportedAndTheAppIsStillTold() = runComposeUiTest {
-        val finder = Finder().apply {
-            webView = "web-1"
-            failRecord = true
-        }
-        var ready = 0
-        setContent { RRWebView(finder, help, Modifier, true, { ready++ }) {} }
-        waitForIdle()
-        assertEquals(listOf("refused"), finder.errors)
-        assertEquals(1, ready)
-    }
-
-    @Test
-    fun onTheDesktopItShowsItsContentAndIsReadyAtOnce() = runComposeUiTest {
-        var ready = 0
-        setContent {
-            RRWebView(help, onReady = { ready++ }) { Box(Modifier.size(30.dp).testTag("inside")) }
-        }
-        waitForIdle()
-        assertEquals(1, ready)
-        onNodeWithTag("inside").assertExists()
-    }
-
-    @Test
-    fun itIsAsLargeAsItsContentAndTakesAModifier() = runComposeUiTest {
-        setContent {
-            Column(Modifier.width(200.dp)) {
-                RRWebView(help, Modifier.testTag("plain")) { Box(Modifier.size(40.dp, 20.dp)) }
-                RRWebView(help, Modifier.fillMaxWidth().height(50.dp).testTag("sized")) { Box(Modifier.fillMaxWidth().height(50.dp).testTag("filled")) }
+    fun theWebViewThatIsThereIsHandedOverOnceAndTheAppIsToldItIsReady() =
+        runComposeUiTest {
+            val finder = Finder().apply { webView = "web-1" }
+            var ready = 0
+            var again by mutableStateOf(0)
+            setContent {
+                // Options made anew in each recomposition, as an app writes them, are the same options.
+                RRWebView(finder, WebViewOptions(allowedOrigins = setOf("https://help.example.com")), Modifier, true, {
+                    ready++
+                }) { Box(Modifier.size((10 + again).dp)) }
             }
+            waitForIdle()
+            assertEquals(listOf("record web-1 https://help.example.com"), finder.log)
+            assertEquals(1, ready)
+
+            again = 1
+            waitForIdle()
+            finder.layout()
+            mainClock.advanceTimeBy(3_000)
+            assertEquals(listOf("record web-1 https://help.example.com"), finder.log)
+            assertEquals(1, ready)
+            assertEquals(emptyList(), finder.errors)
         }
-        val plain = onNodeWithTag("plain").getUnclippedBoundsInRoot()
-        assertEquals(40.dp, plain.right - plain.left)
-        assertEquals(20.dp, plain.bottom - plain.top)
-        val filled = onNodeWithTag("filled").getUnclippedBoundsInRoot()
-        assertEquals(200.dp, filled.right - filled.left)
-        assertEquals(20.dp, filled.top)
-    }
+
+    @Test
+    fun aWebViewThatALibraryMakesLaterIsFoundWithinTwoSeconds() =
+        runComposeUiTest {
+            val finder = Finder()
+            var ready = 0
+            setContent { RRWebView(finder, help, Modifier, true, { ready++ }) {} }
+            waitForIdle()
+            mainClock.advanceTimeBy(700)
+            assertEquals(0, ready)
+            finder.webView = "web-1"
+            mainClock.advanceTimeBy(200)
+            waitForIdle()
+            assertEquals(listOf("record web-1 https://help.example.com"), finder.log)
+            assertEquals(1, ready)
+            mainClock.advanceTimeBy(3_000)
+            assertEquals(emptyList(), finder.errors)
+        }
+
+    @Test
+    fun noWebViewWithinTwoSecondsIsReportedOnceAndTheAppNeedNotWait() =
+        runComposeUiTest {
+            val finder = Finder()
+            var ready = 0
+            setContent { RRWebView(finder, help, Modifier, true, { ready++ }) {} }
+            waitForIdle()
+            mainClock.advanceTimeBy(1_500)
+            assertEquals(0, ready)
+            assertEquals(emptyList(), finder.errors)
+            mainClock.advanceTimeBy(800)
+            waitForIdle()
+            assertEquals(1, ready)
+            assertEquals(1, finder.errors.size)
+            assertTrue(finder.errors[0].contains("two seconds"))
+
+            // One that shows up after that is still handed over, when the screen is laid out again.
+            finder.webView = "late"
+            finder.layout()
+            assertEquals(listOf("record late https://help.example.com"), finder.log)
+            assertEquals(1, ready)
+            assertEquals(1, finder.errors.size)
+        }
+
+    @Test
+    fun leavingStopsAndOtherOptionsStopAndStartAgain() =
+        runComposeUiTest {
+            val finder = Finder().apply { webView = "web-1" }
+            var options by mutableStateOf(help)
+            var shown by mutableStateOf(true)
+            var ready = 0
+            setContent {
+                if (shown) RRWebView(finder, options, Modifier, true, { ready++ }) {}
+            }
+            waitForIdle()
+            options = WebViewOptions(allowedOrigins = setOf("https://docs.example.com"))
+            waitForIdle()
+            assertEquals(
+                listOf(
+                    "record web-1 https://help.example.com",
+                    "stop web-1 https://help.example.com",
+                    "record web-1 https://docs.example.com",
+                ),
+                finder.log,
+            )
+            shown = false
+            waitForIdle()
+            assertEquals("stop web-1 https://docs.example.com", finder.log.last())
+            assertTrue(!finder.watched)
+            // Ready is said once each time the wrapper enters the composition.
+            assertEquals(1, ready)
+            shown = true
+            waitForIdle()
+            assertEquals(2, ready)
+        }
+
+    @Test
+    fun aWebViewThatIsReplacedIsStoppedAndTheNewOneHandedOver() =
+        runComposeUiTest {
+            val finder = Finder().apply { webView = "web-1" }
+            setContent { RRWebView(finder, help, Modifier, true, {}) {} }
+            waitForIdle()
+            finder.webView = "web-2"
+            finder.layout()
+            finder.webView = null
+            finder.layout()
+            assertEquals(
+                listOf(
+                    "record web-1 https://help.example.com",
+                    "stop web-1 https://help.example.com",
+                    "record web-2 https://help.example.com",
+                    "stop web-2 https://help.example.com",
+                ),
+                finder.log,
+            )
+        }
+
+    @Test
+    fun notEnabledHandsNothingOverAndIsReadyAtOnce() =
+        runComposeUiTest {
+            val finder = Finder().apply { webView = "web-1" }
+            var enabled by mutableStateOf(false)
+            var ready = 0
+            setContent { RRWebView(finder, help, Modifier, enabled, { ready++ }) {} }
+            waitForIdle()
+            mainClock.advanceTimeBy(3_000)
+            assertEquals(emptyList(), finder.log)
+            assertEquals(emptyList(), finder.errors)
+            assertEquals(1, ready)
+
+            enabled = true
+            waitForIdle()
+            assertEquals(listOf("record web-1 https://help.example.com"), finder.log)
+            enabled = false
+            waitForIdle()
+            assertEquals("stop web-1 https://help.example.com", finder.log.last())
+            assertEquals(1, ready)
+        }
+
+    @Test
+    fun aHandOverThatFailsIsReportedAndTheAppIsStillTold() =
+        runComposeUiTest {
+            val finder =
+                Finder().apply {
+                    webView = "web-1"
+                    failRecord = true
+                }
+            var ready = 0
+            setContent { RRWebView(finder, help, Modifier, true, { ready++ }) {} }
+            waitForIdle()
+            assertEquals(listOf("refused"), finder.errors)
+            assertEquals(1, ready)
+        }
+
+    @Test
+    fun onTheDesktopItShowsItsContentAndIsReadyAtOnce() =
+        runComposeUiTest {
+            var ready = 0
+            setContent {
+                RRWebView(help, onReady = { ready++ }) { Box(Modifier.size(30.dp).testTag("inside")) }
+            }
+            waitForIdle()
+            assertEquals(1, ready)
+            onNodeWithTag("inside").assertExists()
+        }
+
+    @Test
+    fun itIsAsLargeAsItsContentAndTakesAModifier() =
+        runComposeUiTest {
+            setContent {
+                Column(Modifier.width(200.dp)) {
+                    RRWebView(help, Modifier.testTag("plain")) { Box(Modifier.size(40.dp, 20.dp)) }
+                    RRWebView(help, Modifier.fillMaxWidth().height(50.dp).testTag("sized")) {
+                        Box(Modifier.fillMaxWidth().height(50.dp).testTag("filled"))
+                    }
+                }
+            }
+            val plain = onNodeWithTag("plain").getUnclippedBoundsInRoot()
+            assertEquals(40.dp, plain.right - plain.left)
+            assertEquals(20.dp, plain.bottom - plain.top)
+            val filled = onNodeWithTag("filled").getUnclippedBoundsInRoot()
+            assertEquals(200.dp, filled.right - filled.left)
+            assertEquals(20.dp, filled.top)
+        }
 }

@@ -38,9 +38,10 @@ kotlin {
     android {
         namespace = "io.rrmobile.kmp.compose"
         compileSdk {
-            version = release(37) {
-                minorApiLevel = 1
-            }
+            version =
+                release(37) {
+                    minorApiLevel = 1
+                }
         }
         minSdk = 24
         compilerOptions {

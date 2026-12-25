@@ -18,8 +18,14 @@ import io.rrmobile.kmp.TouchInteraction
  * It is used by one thread at a time.
  */
 @RRMobileInternalApi
-public class Sampler(private val sampling: Sampling) {
-    private class Waiting(val data: Map<String, Any?>, val since: Long, val slider: Boolean)
+public class Sampler(
+    private val sampling: Sampling,
+) {
+    private class Waiting(
+        val data: Map<String, Any?>,
+        val since: Long,
+        val slider: Boolean,
+    )
 
     private val inputs = LinkedHashMap<Int, Waiting>()
     private val scrolls = LinkedHashMap<Int, Map<String, Any?>>()
@@ -30,7 +36,10 @@ public class Sampler(private val sampling: Sampling) {
      * scrolls, the input values, each blur with the value that waited for it before it, and the
      * focuses.
      */
-    public fun take(changes: Changes, timestamp: Long): List<Map<String, Any?>> {
+    public fun take(
+        changes: Changes,
+        timestamp: Long,
+    ): List<Map<String, Any?>> {
         val out = ArrayList<Map<String, Any?>>()
         for (scroll in changes.scrolls) {
             val id = scroll["id"] as? Int ?: continue
@@ -68,7 +77,10 @@ public class Sampler(private val sampling: Sampling) {
      * The `data` of the events that were held back and are due at [timestamp]. [known] says
      * whether a wireframe is still on the screen: what waited for one that left is dropped.
      */
-    public fun due(timestamp: Long, known: (Int) -> Boolean): List<Map<String, Any?>> {
+    public fun due(
+        timestamp: Long,
+        known: (Int) -> Boolean,
+    ): List<Map<String, Any?>> {
         val out = ArrayList<Map<String, Any?>>()
         val waitingScrolls = scrolls.entries.iterator()
         while (waitingScrolls.hasNext()) {
@@ -116,15 +128,21 @@ public class Sampler(private val sampling: Sampling) {
         scrolls.clear()
     }
 
-    private fun scroll(id: Int, scroll: Map<String, Any?>, timestamp: Long): Map<String, Any?> {
+    private fun scroll(
+        id: Int,
+        scroll: Map<String, Any?>,
+        timestamp: Long,
+    ): Map<String, Any?> {
         scrolledAt[id] = timestamp
         return linkedMapOf<String, Any?>("source" to SOURCE_SCROLL) + scroll
     }
 
     private fun input(input: Map<String, Any?>): Map<String, Any?> = linkedMapOf<String, Any?>("source" to SOURCE_INPUT) + input
 
-    private fun interaction(kind: TouchInteraction, id: Int): Map<String, Any?> =
-        linkedMapOf("source" to SOURCE_INTERACTION, "type" to kind.number, "id" to id)
+    private fun interaction(
+        kind: TouchInteraction,
+        id: Int,
+    ): Map<String, Any?> = linkedMapOf("source" to SOURCE_INTERACTION, "type" to kind.number, "id" to id)
 
     private fun allowed(kind: TouchInteraction): Boolean = sampling.touchInteraction && sampling.touchInteractions[kind] != false
 

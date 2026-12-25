@@ -16,9 +16,13 @@ public object Plugins {
     public fun named(plugins: List<RecordPlugin>): List<RecordPlugin> = plugins.filter { !it.name.startsWith(RESERVED) }
 
     /** The plugins that run. Each one left out is reported. */
-    public fun allowed(plugins: List<RecordPlugin>, report: (Throwable) -> Unit): List<RecordPlugin> = plugins.filter { plugin ->
-        val reserved = plugin.name.startsWith(RESERVED)
-        if (reserved) report(IllegalArgumentException("Plugin names that start with rrmobile/ are reserved: ${plugin.name}"))
-        !reserved
-    }
+    public fun allowed(
+        plugins: List<RecordPlugin>,
+        report: (Throwable) -> Unit,
+    ): List<RecordPlugin> =
+        plugins.filter { plugin ->
+            val reserved = plugin.name.startsWith(RESERVED)
+            if (reserved) report(IllegalArgumentException("Plugin names that start with rrmobile/ are reserved: ${plugin.name}"))
+            !reserved
+        }
 }

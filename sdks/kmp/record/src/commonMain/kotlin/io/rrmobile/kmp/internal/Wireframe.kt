@@ -11,7 +11,10 @@ import kotlin.math.round
  * A reader does not change a reading after it has handed it over.
  */
 @RRMobileInternalApi
-public class Wireframe(public val id: Int, public val type: String) {
+public class Wireframe(
+    public val id: Int,
+    public val type: String,
+) {
     public var x: Double = 0.0
     public var y: Double = 0.0
     public var width: Double = 0.0

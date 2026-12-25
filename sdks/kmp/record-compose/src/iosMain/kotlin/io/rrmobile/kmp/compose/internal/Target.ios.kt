@@ -76,17 +76,23 @@ internal actual fun platformView(): Any? = LocalUIView.current
  * Joins the iOS SDK's recorder as a guest while the app is attached (rules 18 to 20), and gives a
  * host for each recording that runs while it is.
  */
-internal actual fun readerHosts(state: RootState): Flow<ReaderHost?> = channelFlow {
-    IosAttach.attachment.collectLatest { attachment ->
-        send(null)
-        if (attachment != null) join(state, attachment.own, attachment.functions)
-    }
-}.conflate()
+internal actual fun readerHosts(state: RootState): Flow<ReaderHost?> =
+    channelFlow {
+        IosAttach.attachment.collectLatest { attachment ->
+            send(null)
+            if (attachment != null) join(state, attachment.own, attachment.functions)
+        }
+    }.conflate()
 
 @OptIn(ExperimentalForeignApi::class)
-private suspend fun ProducerScope<ReaderHost?>.join(state: RootState, own: RecordOptions?, functions: io.rrmobile.kmp.AttachOptions) {
+private suspend fun ProducerScope<ReaderHost?>.join(
+    state: RootState,
+    own: RecordOptions?,
+    functions: io.rrmobile.kmp.AttachOptions,
+) {
     var current: ComposeGuest? = null
     var joined: IosGuest? = null
+
     fun recording(options: Map<String, Any?>?) {
         val guest = joined ?: return
         Dialogs.forget(state)
@@ -96,10 +102,11 @@ private suspend fun ProducerScope<ReaderHost?>.join(state: RootState, own: Recor
         current = options?.let { ComposeGuest(state, guest, GuestOptions.reading(it, functions, own)) }
         trySend(current)
     }
-    val guest = IosSdk.join(
-        recordingChanged = { options -> recording(options) },
-        treeWanted = { IosAttach.onMain { current?.resend() } },
-    ) ?: return
+    val guest =
+        IosSdk.join(
+            recordingChanged = { options -> recording(options) },
+            treeWanted = { IosAttach.onMain { current?.resend() } },
+        ) ?: return
     joined = guest
     Dialogs.enter(state)
     try {
@@ -140,7 +147,9 @@ private class ComposeGuest(
         val bounds = view?.bounds?.useContents { size.width to size.height }
         root.width = bounds?.first ?: reading.root.width
         root.height = bounds?.second ?: reading.root.height
-        reading.root.children.firstOrNull()?.let { root.children.add(it) }
+        reading.root.children
+            .firstOrNull()
+            ?.let { root.children.add(it) }
         val natives = reading.natives.filter { it.window == 0 }
         // Compose shows a native view through a hole in its own drawing: what is behind a clear
         // native view on the screen is what lies behind the Compose view (rule 37).
@@ -183,7 +192,11 @@ private fun named(native: NativeRead): NativeView = NativeView(native.wireframe.
  */
 @OptIn(ExperimentalForeignApi::class)
 private object Dialogs {
-    private class Part(val windows: List<Wireframe>, val scrims: Set<Int>, val natives: List<NativeRead>)
+    private class Part(
+        val windows: List<Wireframe>,
+        val scrims: Set<Int>,
+        val natives: List<NativeRead>,
+    )
 
     /** The Compose screens that are attached now. */
     private val roots = HashSet<RootState>()
@@ -217,7 +230,14 @@ private object Dialogs {
      * The ones named in [scrims] are the scrim behind a dialog, which Compose draws over the whole
      * of the view that shows the dialogs (feature spec 014, rule 56).
      */
-    fun show(state: RootState, from: UIView?, windows: List<Wireframe>, scrims: Set<Int>, natives: List<NativeRead>, sampling: Sampling) {
+    fun show(
+        state: RootState,
+        from: UIView?,
+        windows: List<Wireframe>,
+        scrims: Set<Int>,
+        natives: List<NativeRead>,
+        sampling: Sampling,
+    ) {
         if (windows.isEmpty()) return forget(state)
         this.sampling = sampling
         val shown = find(from)
@@ -247,14 +267,16 @@ private object Dialogs {
             guest?.setView(null)
             return
         }
-        val joined = guest ?: IosSdk.join(
-            // Each recording begins with the whole subtree.
-            recordingChanged = { session = null },
-            treeWanted = { IosAttach.onMain { session?.resend() } },
-        )?.also {
-            guest = it
-            container = ids.take()
-        } ?: return
+        val joined =
+            guest ?: IosSdk
+                .join(
+                    // Each recording begins with the whole subtree.
+                    recordingChanged = { session = null },
+                    treeWanted = { IosAttach.onMain { session?.resend() } },
+                )?.also {
+                    guest = it
+                    container = ids.take()
+                } ?: return
         view = shown
         joined.setView(shown)
         if (joined.recording == null) return
@@ -282,6 +304,7 @@ private object Dialogs {
     private fun find(from: UIView?): UIView? {
         view?.let { known -> if (known.window != null && holdsWindows(known)) return known }
         val kind = NSClassFromString(CONTAINER) ?: return null
+
         fun search(inside: UIView): UIView? {
             // Compose's own views are not searched: a window is a view of the one that shows them all.
             if (inside.isKindOfClass(kind)) return inside.takeIf(::holdsWindows)
@@ -298,12 +321,13 @@ private object Dialogs {
     }
 
     /** True for the view that holds the windows: each is a view of a class Compose marks `internal`. */
-    private fun holdsWindows(view: UIView): Boolean = try {
-        view.subviews.any { it is ComposeSceneLayerView }
-    } catch (_: Throwable) {
-        // A Compose release that has no such class: its dialogs are not recorded.
-        false
-    }
+    private fun holdsWindows(view: UIView): Boolean =
+        try {
+            view.subviews.any { it is ComposeSceneLayerView }
+        } catch (_: Throwable) {
+            // A Compose release that has no such class: its dialogs are not recorded.
+            false
+        }
 }
 
 /** The class Compose Multiplatform's own Objective-C code gives the view that holds a Compose screen. */
@@ -350,14 +374,16 @@ private fun colorBehind(view: UIView): String? {
 
 /** A color as the format writes it, or null for one that shows nothing. */
 @OptIn(ExperimentalForeignApi::class)
-private fun hex(color: UIColor): String? = memScoped {
-    val red = alloc<CGFloatVar>()
-    val green = alloc<CGFloatVar>()
-    val blue = alloc<CGFloatVar>()
-    val alpha = alloc<CGFloatVar>()
-    if (!color.getRed(red.ptr, green.ptr, blue.ptr, alpha.ptr)) return null
-    fun part(value: Double): String = (value.coerceIn(0.0, 1.0) * 255).roundToInt().toString(16).padStart(2, '0')
-    if (alpha.value < 0.01) return null
-    val rgb = "#" + part(red.value) + part(green.value) + part(blue.value)
-    if (alpha.value >= 0.995) rgb else rgb + part(alpha.value)
-}
+private fun hex(color: UIColor): String? =
+    memScoped {
+        val red = alloc<CGFloatVar>()
+        val green = alloc<CGFloatVar>()
+        val blue = alloc<CGFloatVar>()
+        val alpha = alloc<CGFloatVar>()
+        if (!color.getRed(red.ptr, green.ptr, blue.ptr, alpha.ptr)) return null
+
+        fun part(value: Double): String = (value.coerceIn(0.0, 1.0) * 255).roundToInt().toString(16).padStart(2, '0')
+        if (alpha.value < 0.01) return null
+        val rgb = "#" + part(red.value) + part(green.value) + part(blue.value)
+        if (alpha.value >= 0.995) rgb else rgb + part(alpha.value)
+    }

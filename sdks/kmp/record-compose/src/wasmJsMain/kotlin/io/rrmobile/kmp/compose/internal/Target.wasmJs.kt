@@ -11,13 +11,13 @@ import androidx.compose.ui.window.LocalComposeWindow
 import io.rrmobile.kmp.internal.ReaderHost
 import io.rrmobile.kmp.internal.WebCanvas
 import io.rrmobile.kmp.internal.WebRecording
-import kotlin.js.ExperimentalWasmJsInterop
-import kotlin.js.JsAny
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.first
+import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.JsAny
 
 // On the web rrweb records the page, and each Compose canvas is a guest of its recording (feature
 // spec 015). This file is that guest's side for one root composable: it finds the canvas the
@@ -32,7 +32,9 @@ internal actual val SIZE_STARTS_A_SNAPSHOT: Boolean = true
 internal actual fun idSource(): IdSource = IdSource()
 
 /** The canvas element that a root composable draws on. */
-internal class CanvasOf(val element: JsAny)
+internal class CanvasOf(
+    val element: JsAny,
+)
 
 /**
  * The canvas of the `ComposeViewport` this composable is in. A page may hold more than one, and
@@ -49,34 +51,37 @@ internal actual fun platformView(): Any? {
     return remember(window) { canvasOf(window) }
 }
 
-private fun windowLocal(): ProvidableCompositionLocal<ComposeWindow?>? = try {
-    LocalComposeWindow
-} catch (_: Throwable) {
-    null
-}
+private fun windowLocal(): ProvidableCompositionLocal<ComposeWindow?>? =
+    try {
+        LocalComposeWindow
+    } catch (_: Throwable) {
+        null
+    }
 
-private fun canvasOf(window: ComposeWindow?): CanvasOf? = try {
-    window?.htmlCanvas?.let { CanvasOf(it) }
-} catch (_: Throwable) {
-    null
-}
+private fun canvasOf(window: ComposeWindow?): CanvasOf? =
+    try {
+        window?.htmlCanvas?.let { CanvasOf(it) }
+    } catch (_: Throwable) {
+        null
+    }
 
 /**
  * Joins rrweb's recording with this root composable's canvas while the app is attached, and gives
  * the recording that takes its readings while an rrweb runs that can show them.
  */
-internal actual fun readerHosts(state: RootState): Flow<ReaderHost?> = channelFlow {
-    WebRecording.attachment.collectLatest { attachment ->
-        send(null)
-        if (attachment == null) return@collectLatest
-        val element = (state.platformView as? CanvasOf)?.element
-        var joined: WebCanvas? = null
-        try {
-            // One canvas is one guest. A second root composable on the same canvas waits until the first one left.
-            attachment.released.first { attachment.canvas(element)?.also { joined = it } != null }
-            joined?.host?.collect { send(it) }
-        } finally {
-            joined?.leave()
+internal actual fun readerHosts(state: RootState): Flow<ReaderHost?> =
+    channelFlow {
+        WebRecording.attachment.collectLatest { attachment ->
+            send(null)
+            if (attachment == null) return@collectLatest
+            val element = (state.platformView as? CanvasOf)?.element
+            var joined: WebCanvas? = null
+            try {
+                // One canvas is one guest. A second root composable on the same canvas waits until the first one left.
+                attachment.released.first { attachment.canvas(element)?.also { joined = it } != null }
+                joined?.host?.collect { send(it) }
+            } finally {
+                joined?.leave()
+            }
         }
-    }
-}.conflate()
+    }.conflate()

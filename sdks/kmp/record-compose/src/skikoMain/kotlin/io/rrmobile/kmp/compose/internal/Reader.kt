@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
@@ -30,7 +31,6 @@ import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -67,7 +67,10 @@ import kotlin.math.round
  * Reads the Compose trees on screen into wireframes (feature spec 013). It runs on the thread
  * that runs Compose, changes nothing, and makes and reads no pixel.
  */
-internal class Reader(private val roots: Roots, private val source: IdSource = IdSource()) {
+internal class Reader(
+    private val roots: Roots,
+    private val source: IdSource = IdSource(),
+) {
     /** Wireframe IDs by node and by box of that node. A node keeps its ID for as long as Compose keeps the node. */
     private val ids = HashMap<Long, Int>()
     private var live = HashSet<Long>()
@@ -109,7 +112,10 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
     )
 
     /** One box of a node: the place of one layout step of its modifiers. */
-    private class Box(val coordinates: LayoutCoordinates, val index: Int) {
+    private class Box(
+        val coordinates: LayoutCoordinates,
+        val index: Int,
+    ) {
         val style = LinkedHashMap<String, Any?>()
         var moveX = 0f
         var moveY = 0f
@@ -130,7 +136,13 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
      * One reading, or `null` while no tree is on screen. [main] is the top node of the tree the
      * root composable is in, where it is known, and [density] is how many pixels a point is there.
      */
-    fun read(main: LayoutInfo?, density: Float, tree: Tree, privacy: Privacy, screenName: String): Reading? {
+    fun read(
+        main: LayoutInfo?,
+        density: Float,
+        tree: Tree,
+        privacy: Privacy,
+        screenName: String,
+    ): Reading? {
         this.tree = tree
         this.privacy = privacy
         live = HashSet()
@@ -177,17 +189,28 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         // A progress indicator that left the screen is read again when it comes back.
         held.values.retainAll { it.seen == walks }
         return Reading(
-            root, scale.toDouble(), first.layoutDirection == LayoutDirection.Rtl, screenName, tree.limited, ComposeInternals.BUILT_WITH, natives, scrims,
+            root,
+            scale.toDouble(),
+            first.layoutDirection == LayoutDirection.Rtl,
+            screenName,
+            tree.limited,
+            ComposeInternals.BUILT_WITH,
+            natives,
+            scrims,
         )
     }
 
-    private fun screenPosition(info: LayoutInfo): Offset? = try {
-        info.coordinates.positionOnScreen().takeIf { it.isSpecified }
-    } catch (_: Throwable) {
-        null
-    }
+    private fun screenPosition(info: LayoutInfo): Offset? =
+        try {
+            info.coordinates.positionOnScreen().takeIf { it.isSpecified }
+        } catch (_: Throwable) {
+            null
+        }
 
-    private fun id(info: LayoutInfo, part: Int): Int {
+    private fun id(
+        info: LayoutInfo,
+        part: Int,
+    ): Int {
         val key = (info.semanticsId.toLong() shl 12) or part.toLong()
         live.add(key)
         capture?.add(key)
@@ -195,7 +218,12 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
     }
 
     /** The wireframe of a node with everything inside it, or `null` when the node is left out. */
-    private fun node(info: LayoutInfo, parent: LayoutCoordinates?, context: Context, keep: Boolean = false): Wireframe? {
+    private fun node(
+        info: LayoutInfo,
+        parent: LayoutCoordinates?,
+        context: Context,
+        keep: Boolean = false,
+    ): Wireframe? {
         if (!info.isAttached || !info.isPlaced) return null
         val modifiers = info.getModifierInfo()
         val semantics = tree.semantics(info)
@@ -205,6 +233,7 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         for (modifier in modifiers) {
             when (val element = modifier.modifier) {
                 is MarkerElement -> markers.add(element.marker)
+
                 // Only an http or https address is recorded. With any other the node is read as if it had no marker.
                 is ImageUrlElement -> if (Privacy.isNetworkAddress(element.url)) address = element.url
             }
@@ -218,11 +247,12 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
             // this SDK's markers around it go with it (feature spec 014, rules 36 and 38).
             val view = tree.nativeView(info) ?: return placeholder(info, outer, parent, "native")
             val wireframe = placeholder(info, outer, parent, null)
-            val mask = when (privacy.inherit(context.masking, markers, identifier, false)) {
-                Inherited.Mask -> true
-                Inherited.Unmask -> false
-                Inherited.None -> null
-            }
+            val mask =
+                when (privacy.inherit(context.masking, markers, identifier, false)) {
+                    Inherited.Mask -> true
+                    Inherited.Unmask -> false
+                    Inherited.None -> null
+                }
             natives.add(NativeRead(wireframe, view, mask, context.ignored || privacy.isIgnored(markers, identifier), windowIndex))
             return wireframe
         }
@@ -266,13 +296,14 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
 
         val inner = kept.last()
         val scroll = scrollOf(semantics, boxes)
-        val inside = Context(
-            privacy.inherit(context.masking, markers, identifier, sensitive),
-            context.insideControl || control != null,
-            context.ignored || privacy.isIgnored(markers, identifier),
-            context.insideInput || editable != null,
-            progress,
-        )
+        val inside =
+            Context(
+                privacy.inherit(context.masking, markers, identifier, sensitive),
+                context.insideControl || control != null,
+                context.ignored || privacy.isIgnored(markers, identifier),
+                context.insideInput || editable != null,
+                progress,
+            )
         val children = ArrayList<Wireframe>()
         for (child in childNodes) {
             val wireframe = node(child, inner.coordinates, inside) ?: continue
@@ -301,20 +332,22 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
                 val hidden = shown != typed && shown.length == typed.length && shown.isNotEmpty() && shown.all { it == shown[0] }
                 val keyboard = keyboardOf(modifiers, nodes)
                 // A password keyboard makes a password input, whatever else the field says (specs/platforms/android.md, "Inputs", rule 2).
-                val password = hidden || semantics.contains(SemanticsProperties.Password) ||
-                    keyboard == KeyboardType.Password || keyboard == KeyboardType.NumberPassword
+                val password =
+                    hidden || semantics.contains(SemanticsProperties.Password) ||
+                        keyboard == KeyboardType.Password || keyboard == KeyboardType.NumberPassword
                 val layout = layoutOf(semantics)
                 // The first row that fits, from the top of the table of specs/platforms/android.md, "Inputs".
-                val kind = when {
-                    semantics.getOrNull(SemanticsProperties.Role) == Role.DropdownList -> InputKind.Select
-                    keyboard == KeyboardType.Email -> InputKind.Email
-                    keyboard == KeyboardType.Number || keyboard == KeyboardType.Decimal -> InputKind.Number
-                    keyboard == KeyboardType.Phone -> InputKind.Tel
-                    keyboard == KeyboardType.Uri -> InputKind.Url
-                    semantics.getOrNull(SemanticsProperties.ImeAction) == ImeAction.Search -> InputKind.Search
-                    typed.contains('\n') || (layout != null && layout.lineCount > 1) -> InputKind.Textarea
-                    else -> InputKind.Text
-                }
+                val kind =
+                    when {
+                        semantics.getOrNull(SemanticsProperties.Role) == Role.DropdownList -> InputKind.Select
+                        keyboard == KeyboardType.Email -> InputKind.Email
+                        keyboard == KeyboardType.Number || keyboard == KeyboardType.Decimal -> InputKind.Number
+                        keyboard == KeyboardType.Phone -> InputKind.Tel
+                        keyboard == KeyboardType.Uri -> InputKind.Url
+                        semantics.getOrNull(SemanticsProperties.ImeAction) == ImeAction.Search -> InputKind.Search
+                        typed.contains('\n') || (layout != null && layout.lineCount > 1) -> InputKind.Textarea
+                        else -> InputKind.Text
+                    }
                 val (value, masked) = privacy.input(typed, kind, password, markers, identifier, sensitive, context.masking)
                 props["inputType"] = if (password) "password" else kind.key
                 props["value"] = value
@@ -324,6 +357,7 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
                 focused = semantics.getOrNull(SemanticsProperties.Focused) == true
                 if (layout != null) textStyle(layout, info, textStyle)
             }
+
             texts != null -> {
                 type = "text"
                 val layout = semantics?.let { layoutOf(it) }
@@ -341,15 +375,21 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
                     if (read.spans.isNotEmpty()) props["spans"] = read.spans
                     // Each inline box stands on a U+FFFC character, which the built-in mask leaves in place.
                     val slots = read.slots
-                    if (slots.isNotEmpty() && slots.all { text.getOrNull(it.offset) == InlineText.OBJECT }) props["inline"] = inline(slots, children)
+                    if (slots.isNotEmpty() &&
+                        slots.all { text.getOrNull(it.offset) == InlineText.OBJECT }
+                    ) {
+                        props["inline"] = inline(slots, children)
+                    }
                 }
                 // Only a view and an input hold other wireframes. What Compose placed among the
                 // letters is in the inline boxes, and belongs to the text.
                 children.clear()
             }
+
             isImage && children.isEmpty() && inner.under.isEmpty() && inner.over.isEmpty() -> {
                 type = imageInto(picture, address, identifier, info, props)
             }
+
             plain && leaf && !isImage -> {
                 // A node with no children that draws in code in one box is that drawing. One that
                 // drew only what cannot be recorded, such as a text or a bitmap, is a placeholder
@@ -375,7 +415,10 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         }
 
         // The boxes as wireframes, from the outside in. The node's own ID is the innermost one's.
-        fun build(position: Int, around: Box?): Wireframe {
+        fun build(
+            position: Int,
+            around: Box?,
+        ): Wireframe {
             val box = kept[position]
             val isInner = position == kept.lastIndex
             val wireframe = Wireframe(id(info, if (isInner) 0 else 1 + position), if (isInner) type else "view")
@@ -413,7 +456,9 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         var placedBy = kept[0].coordinates
         var movedX = kept[0].moveX
         var movedY = kept[0].moveY
-        if (control != null && result.type == control.type && result.children.isEmpty() && !paints(result) && kept.size == 1 && placedBy !== info.coordinates) {
+        if (control != null && result.type == control.type && result.children.isEmpty() && !paints(result) && kept.size == 1 &&
+            placedBy !== info.coordinates
+        ) {
             // A control that shows nothing the reader can read: the replay draws its own, in the
             // box the control is drawn in, inside any padding around it.
             placedBy = info.coordinates
@@ -449,13 +494,21 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         return result
     }
 
-    private fun Box.props(props: MutableMap<String, Any?>, kept: List<Box>): MutableMap<String, Any?> {
+    private fun Box.props(
+        props: MutableMap<String, Any?>,
+        kept: List<Box>,
+    ): MutableMap<String, Any?> {
         if (this === kept.last()) return props
         return extra ?: LinkedHashMap<String, Any?>().also { extra = it }
     }
 
     /** A placeholder with [label], or with none a view with nothing inside it, at the box of the node. */
-    private fun placeholder(info: LayoutInfo, box: LayoutCoordinates, parent: LayoutCoordinates?, label: String?): Wireframe {
+    private fun placeholder(
+        info: LayoutInfo,
+        box: LayoutCoordinates,
+        parent: LayoutCoordinates?,
+        label: String?,
+    ): Wireframe {
         val wireframe = Wireframe(id(info, 0), if (label == null) "view" else "placeholder")
         val at = if (parent == null) Offset.Zero else tree.offset(box, parent)
         wireframe.x = (at.x / scale).toDouble()
@@ -466,7 +519,11 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         return wireframe
     }
 
-    private fun place(wireframe: Wireframe, box: Box, within: LayoutCoordinates?) {
+    private fun place(
+        wireframe: Wireframe,
+        box: Box,
+        within: LayoutCoordinates?,
+    ) {
         val at = if (within == null) Offset.Zero else tree.offset(box.coordinates, within)
         wireframe.x = ((at.x + box.moveX) / scale).toDouble()
         wireframe.y = ((at.y + box.moveY) / scale).toDouble()
@@ -476,14 +533,22 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
 
     // ---- The boxes of one node ----
 
-    private class Picture(val painter: Painter?, val scale: ContentScale?, val filter: ColorFilter?)
+    private class Picture(
+        val painter: Painter?,
+        val scale: ContentScale?,
+        val filter: ColorFilter?,
+    )
 
     /** The paths of the pictures on screen, kept for as long as their painters are drawn: an icon is read once. */
     private val vectors = HashMap<Painter, List<Map<String, Any?>>?>()
     private var drawnPainters = HashSet<Painter>()
 
     /** What an image wireframe says of its picture: how it fits, and its paths when it is drawn from paths. */
-    private fun pictureInto(picture: Picture, info: LayoutInfo, props: MutableMap<String, Any?>) {
+    private fun pictureInto(
+        picture: Picture,
+        info: LayoutInfo,
+        props: MutableMap<String, Any?>,
+    ) {
         fitOf(picture.scale)?.let { props["fit"] = it }
         val painter = picture.painter ?: return
         if (tree.limited) return
@@ -496,11 +561,12 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         // The modifier's tint wins over the picture's own. Only a tint is recorded, no other color filter.
         val tint = (picture.filter ?: vector.tint) as? BlendModeColorFilter
         if (tint != null && tint.blendMode == BlendMode.SrcIn) map["tint"] = hex(tint.color)
-        map["children"] = if (vector.autoMirror && info.layoutDirection == LayoutDirection.Rtl) {
-            listOf(linkedMapOf("type" to "group", "transform" to listOf(-1, 0, 0, 1, number(vector.width), 0), "children" to paths))
-        } else {
-            paths
-        }
+        map["children"] =
+            if (vector.autoMirror && info.layoutDirection == LayoutDirection.Rtl) {
+                listOf(linkedMapOf("type" to "group", "transform" to listOf(-1, 0, 0, 1, number(vector.width), 0), "children" to paths))
+            } else {
+                paths
+            }
         props["vector"] = map
     }
 
@@ -509,7 +575,13 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
      * `transformImageUrlFn` kept its address back (specs/api/privacy.md, "Image URLs"). An image
      * with an address is recorded by it, and not by its paths.
      */
-    private fun imageInto(picture: Picture?, address: String?, identifier: String?, info: LayoutInfo, props: MutableMap<String, Any?>): String {
+    private fun imageInto(
+        picture: Picture?,
+        address: String?,
+        identifier: String?,
+        info: LayoutInfo,
+        props: MutableMap<String, Any?>,
+    ): String {
         if (address == null) {
             if (picture != null) pictureInto(picture, info, props)
             return "image"
@@ -557,8 +629,9 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         for ((index, entry) in modifiers.withIndex()) {
             val modifier = entry.modifier
             if (modifier is MarkerElement || modifier is ImageUrlElement) continue
-            val box = boxes.lastOrNull()?.takeIf { it.coordinates === entry.coordinates }
-                ?: Box(entry.coordinates, boxes.size).also { boxes.add(it) }
+            val box =
+                boxes.lastOrNull()?.takeIf { it.coordinates === entry.coordinates }
+                    ?: Box(entry.coordinates, boxes.size).also { boxes.add(it) }
             val size = entry.coordinates.size.toSize()
             val described = modifier as? InspectableValue
             val name = described?.nameFallback
@@ -567,7 +640,9 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
                 "graphicsLayer" -> {
                     val values = valuesOf(described)
                     layer(
-                        box, size, info,
+                        box,
+                        size,
+                        info,
                         alpha = values["alpha"] as? Float ?: 1f,
                         scaleX = values["scaleX"] as? Float ?: 1f,
                         scaleY = values["scaleY"] as? Float ?: 1f,
@@ -581,6 +656,7 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
                     )
                     continue
                 }
+
                 "shadow" -> {
                     val values = valuesOf(described)
                     val elevation = (values["elevation"] as? Dp)?.value ?: 0f
@@ -590,26 +666,47 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
                     if (values["clip"] == true) box.style["clip"] = true
                     continue
                 }
+
                 "paint" -> {
                     val values = valuesOf(described)
-                    picture = Picture(values["painter"] as? Painter, values["contentScale"] as? ContentScale, values["colorFilter"] as? ColorFilter)
+                    picture =
+                        Picture(
+                            values["painter"] as? Painter,
+                            values["contentScale"] as? ContentScale,
+                            values["colorFilter"] as? ColorFilter,
+                        )
                     val alpha = values["alpha"] as? Float ?: 1f
                     if (alpha < 1f) box.style["opacity"] = number(alpha)
                     continue
                 }
+
                 // A border says its width, its color and its shape, whatever its shape is.
-                "border" -> if (border(box, valuesOf(described), size, info)) continue
+                "border" -> {
+                    if (border(box, valuesOf(described), size, info)) continue
+                }
             }
             if (node == null) continue
-            val layer = try {
-                ComposeInternals.layerBlock(node, size, info.density)
-            } catch (_: Throwable) {
-                null
-            }
+            val layer =
+                try {
+                    ComposeInternals.layerBlock(node, size, info.density)
+                } catch (_: Throwable) {
+                    null
+                }
             if (layer != null) {
                 layer(
-                    box, size, info, layer.alpha, layer.scaleX, layer.scaleY, layer.rotationZ, layer.translationX,
-                    layer.translationY, layer.shadowElevation, layer.shape, layer.clip, layer.transformOrigin,
+                    box,
+                    size,
+                    info,
+                    layer.alpha,
+                    layer.scaleX,
+                    layer.scaleY,
+                    layer.rotationZ,
+                    layer.translationX,
+                    layer.translationY,
+                    layer.shadowElevation,
+                    layer.shape,
+                    layer.clip,
+                    layer.transformOrigin,
                 )
                 continue
             }
@@ -638,7 +735,9 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
             for (drawNode in drawNodes) {
                 // A background of a shape that is no rounded rectangle is recorded as a rectangle
                 // (specs/platforms/android.md, "What Compose does not give").
-                val shapes = DrawRecorder.shapes(drawNode, size, info.density, info.layoutDirection, anyShapeIsItsBox = name in BACKGROUNDS) ?: continue
+                val shapes =
+                    DrawRecorder.shapes(drawNode, size, info.density, info.layoutDirection, anyShapeIsItsBox = name in BACKGROUNDS)
+                        ?: continue
                 for (shape in shapes) {
                     if (parts - EXTRA_PART >= MAX_SHAPES) break
                     if (drawn(box, shape, size, info, parts)) parts++
@@ -651,7 +750,12 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
     }
 
     /** An image that holds one drawing made in code, in the box it was drawn in. */
-    private fun drawingImage(info: LayoutInfo, part: Int, size: Size, drawing: Map<String, Any?>): Wireframe {
+    private fun drawingImage(
+        info: LayoutInfo,
+        part: Int,
+        size: Size,
+        drawing: Map<String, Any?>,
+    ): Wireframe {
         val image = Wireframe(id(info, part), "image")
         image.width = (size.width / scale).toDouble()
         image.height = (size.height / scale).toDouble()
@@ -683,7 +787,12 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
      * A border, from what the modifier says about itself: its width, its color and its shape.
      * False when it does not say, and the border is then read from what its node draws.
      */
-    private fun border(box: Box, values: Map<String, Any?>, size: Size, info: LayoutInfo): Boolean {
+    private fun border(
+        box: Box,
+        values: Map<String, Any?>,
+        size: Size,
+        info: LayoutInfo,
+    ): Boolean {
         val width = values["width"] as? Dp ?: return false
         val brush = values["brush"] as? Brush ?: (values["color"] as? Color)?.let { SolidColor(it) } ?: return false
         val color = colorOf(brush, 1f) ?: return false
@@ -697,7 +806,10 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         return true
     }
 
-    private class Sourced(val address: String, val scale: ContentScale?)
+    private class Sourced(
+        val address: String,
+        val scale: ContentScale?,
+    )
 
     /**
      * The address that a module of the SDK's finds in what one of the node's modifiers says about
@@ -710,21 +822,23 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         if (sources.isEmpty()) return null
         for (entry in modifiers) {
             val described = entry.modifier as? InspectableValue ?: continue
-            val name = try {
-                described.nameFallback
-            } catch (_: Throwable) {
-                null
-            } ?: continue
+            val name =
+                try {
+                    described.nameFallback
+                } catch (_: Throwable) {
+                    null
+                } ?: continue
             var values: Map<String, Any?>? = null
             for (source in sources) {
                 if (name !in source.modifierNames) continue
                 val read = values ?: valuesOf(described).also { values = it }
-                val found = try {
-                    source.addressOf(name, read)
-                } catch (_: Throwable) {
-                    // A library's release that says something else gives no address (rule 65).
-                    null
-                }
+                val found =
+                    try {
+                        source.addressOf(name, read)
+                    } catch (_: Throwable) {
+                        // A library's release that says something else gives no address (rule 65).
+                        null
+                    }
                 if (found != null && Privacy.isNetworkAddress(found)) return Sourced(found, read["contentScale"] as? ContentScale)
             }
         }
@@ -742,8 +856,19 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
     }
 
     private fun layer(
-        box: Box, size: Size, info: LayoutInfo, alpha: Float, scaleX: Float, scaleY: Float, rotation: Float,
-        moveX: Float, moveY: Float, elevation: Float, shape: Shape?, clip: Boolean, origin: TransformOrigin?,
+        box: Box,
+        size: Size,
+        info: LayoutInfo,
+        alpha: Float,
+        scaleX: Float,
+        scaleY: Float,
+        rotation: Float,
+        moveX: Float,
+        moveY: Float,
+        elevation: Float,
+        shape: Shape?,
+        clip: Boolean,
+        origin: TransformOrigin?,
     ) {
         if (alpha < 1f) {
             box.style["opacity"] = number(alpha * ((box.style["opacity"] as? Double)?.toFloat() ?: 1f))
@@ -774,43 +899,72 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         box.moveY += moveY
     }
 
-    private fun radius(box: Box, shape: Shape, size: Size, info: LayoutInfo) {
+    private fun radius(
+        box: Box,
+        shape: Shape,
+        size: Size,
+        info: LayoutInfo,
+    ) {
         if ("borderRadius" in box.style) return
-        val outline = try {
-            shape.createOutline(size, info.layoutDirection, info.density)
-        } catch (_: Throwable) {
-            return
-        }
+        val outline =
+            try {
+                shape.createOutline(size, info.layoutDirection, info.density)
+            } catch (_: Throwable) {
+                return
+            }
         // An outline that is a path counts as a rounded rectangle when the path is one that
         // fills the box. Any other shape is a rectangle (specs/platforms/android.md, "Boxes of
         // one view", rule 13).
-        val corners = when (outline) {
-            is Outline.Rounded -> {
-                val rect = outline.roundRect
-                listOf(rect.topLeftCornerRadius.x, rect.topRightCornerRadius.x, rect.bottomRightCornerRadius.x, rect.bottomLeftCornerRadius.x)
+        val corners =
+            when (outline) {
+                is Outline.Rounded -> {
+                    val rect = outline.roundRect
+                    listOf(
+                        rect.topLeftCornerRadius.x,
+                        rect.topRightCornerRadius.x,
+                        rect.bottomRightCornerRadius.x,
+                        rect.bottomLeftCornerRadius.x,
+                    )
+                }
+
+                is Outline.Generic -> {
+                    val rounded =
+                        try {
+                            DrawRecorder.roundedRect(outline.path)
+                        } catch (_: Throwable) {
+                            null
+                        } ?: return
+                    val bounds = rounded.first
+                    if (abs(bounds.left) > NEAR || abs(bounds.top) > NEAR || abs(bounds.right - size.width) > NEAR ||
+                        abs(bounds.bottom - size.height) > NEAR
+                    ) {
+                        return
+                    }
+                    rounded.second.toList()
+                }
+
+                else -> {
+                    return
+                }
             }
-            is Outline.Generic -> {
-                val rounded = try {
-                    DrawRecorder.roundedRect(outline.path)
-                } catch (_: Throwable) {
-                    null
-                } ?: return
-                val bounds = rounded.first
-                if (abs(bounds.left) > NEAR || abs(bounds.top) > NEAR || abs(bounds.right - size.width) > NEAR || abs(bounds.bottom - size.height) > NEAR) return
-                rounded.second.toList()
-            }
-            else -> return
-        }
         if (corners.all { it <= 0f }) return
         box.style["borderRadius"] = if (corners.all { it == corners[0] }) number(corners[0] / scale) else corners.map { number(it / scale) }
     }
 
     /** Puts one drawn shape on its box. True when it became a wireframe of its own. */
-    private fun drawn(box: Box, shape: FilledShape, size: Size, info: LayoutInfo, part: Int): Boolean {
+    private fun drawn(
+        box: Box,
+        shape: FilledShape,
+        size: Size,
+        info: LayoutInfo,
+        part: Int,
+    ): Boolean {
         val half = (shape.stroke ?: 0f) / 2
         val bounds = Rect(shape.bounds.left - half, shape.bounds.top - half, shape.bounds.right + half, shape.bounds.bottom + half)
         if (bounds.width <= 0f || bounds.height <= 0f) return false
-        val whole = abs(bounds.left) < NEAR && abs(bounds.top) < NEAR && abs(bounds.right - size.width) < NEAR && abs(bounds.bottom - size.height) < NEAR
+        val whole =
+            abs(bounds.left) < NEAR && abs(bounds.top) < NEAR && abs(bounds.right - size.width) < NEAR &&
+                abs(bounds.bottom - size.height) < NEAR
         val radius = shape.radius?.let { if (it > 0f) it + half else 0f }
         val style: MutableMap<String, Any?>
         var made = false
@@ -861,7 +1015,11 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
      * The boxes that become wireframes. Boxes that lie on each other are one where that looks
      * the same; a box that shows nothing is left out, but for the one the content is in.
      */
-    private fun keptBoxes(boxes: List<Box>, typed: Boolean, keepLeftOut: Boolean): List<Box> {
+    private fun keptBoxes(
+        boxes: List<Box>,
+        typed: Boolean,
+        keepLeftOut: Boolean,
+    ): List<Box> {
         val merged = ArrayList<Box>()
         for (box in boxes) {
             val before = merged.lastOrNull()
@@ -883,7 +1041,10 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         return kept.ifEmpty { listOf(merged.first()) }
     }
 
-    private fun sameBox(outer: Box, inner: Box): Boolean {
+    private fun sameBox(
+        outer: Box,
+        inner: Box,
+    ): Boolean {
         if (outer.coordinates.size != inner.coordinates.size) return false
         if (inner.moveX != 0f || inner.moveY != 0f) return false
         // An opacity or a turn holds for what is inside it only: not for a background around it.
@@ -900,7 +1061,16 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
 
     // ---- What a node says for accessibility ----
 
-    private class Scroll(val x: Double, val y: Double, val contentWidth: Double?, val contentHeight: Double?, val lazy: Boolean, val step: Int, val horizontal: Boolean, val vertical: Boolean) {
+    private class Scroll(
+        val x: Double,
+        val y: Double,
+        val contentWidth: Double?,
+        val contentHeight: Double?,
+        val lazy: Boolean,
+        val step: Int,
+        val horizontal: Boolean,
+        val vertical: Boolean,
+    ) {
         fun into(props: MutableMap<String, Any?>) {
             if (horizontal) props["scrollX"] = Wireframe.point(x)
             if (vertical) props["scrollY"] = Wireframe.point(y)
@@ -909,7 +1079,10 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         }
     }
 
-    private fun scrollOf(semantics: SemanticsConfiguration?, boxes: List<Box>): Scroll? {
+    private fun scrollOf(
+        semantics: SemanticsConfiguration?,
+        boxes: List<Box>,
+    ): Scroll? {
         if (semantics == null) return null
         val vertical = semantics.getOrNull(SemanticsProperties.VerticalScrollAxisRange)
         val horizontal = semantics.getOrNull(SemanticsProperties.HorizontalScrollAxisRange)
@@ -934,16 +1107,26 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         }
         val viewport = boxes[(step - 1).coerceIn(0, boxes.lastIndex)].coordinates.size
         return Scroll(
-            (x / scale).toDouble(), (y / scale).toDouble(),
+            (x / scale).toDouble(),
+            (y / scale).toDouble(),
             if (horizontal != null && reachX.isFinite()) ((viewport.width + reachX) / scale).toDouble() else null,
             if (vertical != null && reachY.isFinite()) ((viewport.height + reachY) / scale).toDouble() else null,
-            lazy, step, horizontal != null, vertical != null,
+            lazy,
+            step,
+            horizontal != null,
+            vertical != null,
         )
     }
 
-    private class Control(val type: String, val props: Map<String, Any?>)
+    private class Control(
+        val type: String,
+        val props: Map<String, Any?>,
+    )
 
-    private fun controlOf(semantics: SemanticsConfiguration?, info: LayoutInfo): Control? {
+    private fun controlOf(
+        semantics: SemanticsConfiguration?,
+        info: LayoutInfo,
+    ): Control? {
         if (semantics == null) return null
         val range = semantics.getOrNull(SemanticsProperties.ProgressBarRangeInfo)
         if (range != null) {
@@ -953,7 +1136,11 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
                 return Control("slider", linkedMapOf("value" to number(range.current), "min" to number(start), "max" to number(end)))
             }
             val props = LinkedHashMap<String, Any?>()
-            if (range != ProgressBarRangeInfo.Indeterminate && end > start) props["value"] = number(((range.current - start) / (end - start)).coerceIn(0f, 1f))
+            if (range != ProgressBarRangeInfo.Indeterminate &&
+                end > start
+            ) {
+                props["value"] = number(((range.current - start) / (end - start)).coerceIn(0f, 1f))
+            }
             val wide = maxOf(info.width, info.height).toFloat()
             val narrow = minOf(info.width, info.height).toFloat()
             props["shape"] = if (narrow > 0f && wide / narrow < 1.5f) "circular" else "linear"
@@ -976,7 +1163,11 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
      * no text and shows more than a picture becomes the control: the last such part for a switch,
      * the first for anything else. When no part does, the whole row is the control.
      */
-    private fun asControl(look: Wireframe, control: Control, info: LayoutInfo): Wireframe {
+    private fun asControl(
+        look: Wireframe,
+        control: Control,
+        info: LayoutInfo,
+    ): Wireframe {
         if (holdsText(look)) {
             val picked = pick(look, control.type)
             if (picked != null) {
@@ -989,11 +1180,19 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
     }
 
     /** The part of a labelled control that is the control itself, with the wireframe that holds it. `null` when there is none. */
-    private fun pick(row: Wireframe, type: String): Pair<Wireframe, Wireframe>? {
+    private fun pick(
+        row: Wireframe,
+        type: String,
+    ): Pair<Wireframe, Wireframe>? {
         val parts = ArrayList<Pair<Wireframe, Wireframe>>()
+
         fun collect(wireframe: Wireframe) {
             for (child in wireframe.children) {
-                if (holdsText(child)) collect(child) else if (child.width > 0.0 && child.height > 0.0 && showsMore(child)) parts.add(child to wireframe)
+                if (holdsText(child)) {
+                    collect(child)
+                } else if (child.width > 0.0 && child.height > 0.0 && showsMore(child)) {
+                    parts.add(child to wireframe)
+                }
             }
         }
         collect(row)
@@ -1005,12 +1204,13 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         wireframe.type == "text" || wireframe.type == "input" || wireframe.children.any { holdsText(it) }
 
     /** True when [wireframe] shows more than a picture: a drawing made in code, a painted box, a placeholder or a control. */
-    private fun showsMore(wireframe: Wireframe): Boolean = when (wireframe.type) {
-        "image" -> wireframe in drawnImages
-        "view" -> paints(wireframe) || wireframe.children.any { showsMore(it) }
-        "text", "input" -> false
-        else -> true
-    }
+    private fun showsMore(wireframe: Wireframe): Boolean =
+        when (wireframe.type) {
+            "image" -> wireframe in drawnImages
+            "view" -> paints(wireframe) || wireframe.children.any { showsMore(it) }
+            "text", "input" -> false
+            else -> true
+        }
 
     private fun paints(wireframe: Wireframe): Boolean = PAINT_KEYS.any { it in wireframe.style }
 
@@ -1020,7 +1220,11 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
      * nothing. A control that shows something always holds it as children, because the replay
      * draws its own control for one with no children. [info] is the node that says it is the control.
      */
-    private fun becomeControl(look: Wireframe, control: Control, info: LayoutInfo): Wireframe {
+    private fun becomeControl(
+        look: Wireframe,
+        control: Control,
+        info: LayoutInfo,
+    ): Wireframe {
         val result = Wireframe(look.id, control.type)
         result.x = look.x
         result.y = look.y
@@ -1042,10 +1246,12 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
                 if (look in drawnImages) drawnImages.add(held)
                 result.children.add(held)
             }
+
             "placeholder" -> {
                 look.props["identifier"]?.let { result.props["identifier"] = it }
                 look.props["disabled"]?.let { result.props["disabled"] = it }
             }
+
             else -> {
                 result.props.putAll(look.props)
                 if (look.children.isEmpty() && paints(look)) {
@@ -1073,7 +1279,11 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
      * [still] whether this reading keeps the frame: the indicator is then [result], what the last
      * reading of it made, placed again by [box].
      */
-    private class Held(val value: Any?, val size: IntSize, val since: Long) {
+    private class Held(
+        val value: Any?,
+        val size: IntSize,
+        val since: Long,
+    ) {
         var seen = 0
         var renewed = false
         var still = false
@@ -1100,7 +1310,10 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
      * later, and whenever its value or size changes, and keeps its frame in between. The second
      * reading keeps an animation from being held at its first frame, which can be nearly empty.
      */
-    private fun frameOf(info: LayoutInfo, control: Control): Held {
+    private fun frameOf(
+        info: LayoutInfo,
+        control: Control,
+    ): Held {
         val now = ReaderClock.now()
         val value = control.props["value"]
         val size = info.coordinates.size
@@ -1118,7 +1331,10 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
     }
 
     /** The indicator as it was last read, where it is now. `null` when it has to be read again. */
-    private fun stillFrame(frame: Held, parent: LayoutCoordinates?): Wireframe? {
+    private fun stillFrame(
+        frame: Held,
+        parent: LayoutCoordinates?,
+    ): Wireframe? {
         val last = frame.result ?: return null
         val box = frame.box?.takeIf { it.isAttached } ?: return null
         // A reading is not changed once it was handed over: the indicator is a new wireframe that holds the same.
@@ -1142,7 +1358,10 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
     private var keyboardReadable = true
 
     /** The keyboard a text field asks for, or `null` where it asks for none or does not say. */
-    private fun keyboardOf(modifiers: List<androidx.compose.ui.layout.ModifierInfo>, nodes: List<Modifier.Node>?): KeyboardType? {
+    private fun keyboardOf(
+        modifiers: List<androidx.compose.ui.layout.ModifierInfo>,
+        nodes: List<Modifier.Node>?,
+    ): KeyboardType? {
         if (!keyboardReadable || tree.limited) return null
         return try {
             var keyboard: KeyboardType? = null
@@ -1156,11 +1375,12 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         }
     }
 
-    private fun fitOf(scale: ContentScale?): String? = when (scale) {
-        ContentScale.Crop, ContentScale.FillWidth, ContentScale.FillHeight -> "cover"
-        ContentScale.FillBounds -> "fill"
-        else -> null
-    }
+    private fun fitOf(scale: ContentScale?): String? =
+        when (scale) {
+            ContentScale.Crop, ContentScale.FillWidth, ContentScale.FillHeight -> "cover"
+            ContentScale.FillBounds -> "fill"
+            else -> null
+        }
 
     // ---- Text ----
 
@@ -1175,24 +1395,36 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
     }
 
     /** What a text's layout says of the text as the screen showed it. Offsets are into [text]. */
-    private class TextRead(val text: String, val breaks: List<Int>, val spans: List<Map<String, Any?>>, val slots: List<InlineSlot>)
+    private class TextRead(
+        val text: String,
+        val breaks: List<Int>,
+        val spans: List<Map<String, Any?>>,
+        val slots: List<InlineSlot>,
+    )
 
     /**
      * Reads a text's style into [style], and the text as the screen showed it: cut short where
      * the device cut it, with its line breaks, its spans and the places it left for inline views
      * (specs/platforms/android.md, "Boxes of one view", rules 4, 7 and 12).
      */
-    private fun readText(layout: TextLayoutResult, whole: String, info: LayoutInfo, style: MutableMap<String, Any?>): TextRead {
+    private fun readText(
+        layout: TextLayoutResult,
+        whole: String,
+        info: LayoutInfo,
+        style: MutableMap<String, Any?>,
+    ): TextRead {
         val input = layout.layoutInput
         val fontSize = textStyle(layout, info, style)
         val overflow = input.overflow
         if (layout.hasVisualOverflow && overflow == TextOverflow.Clip) style["clip"] = true
-        val ellipsis = overflow == TextOverflow.Ellipsis || overflow == TextOverflow.StartEllipsis || overflow == TextOverflow.MiddleEllipsis
-        val cut = try {
-            shownText(layout, whole, ellipsis)
-        } catch (_: Throwable) {
-            null
-        }?.let { TextCut.between(whole, it) }
+        val ellipsis =
+            overflow == TextOverflow.Ellipsis || overflow == TextOverflow.StartEllipsis || overflow == TextOverflow.MiddleEllipsis
+        val cut =
+            try {
+                shownText(layout, whole, ellipsis)
+            } catch (_: Throwable) {
+                null
+            }?.let { TextCut.between(whole, it) }
         // A text that does not wrap and ends in an ellipsis is one line on the screen. The layout
         // Compose hands out for it wrapped: where the screen cut it cannot be read, so the text
         // is recorded in full and cut at the edge of its box.
@@ -1213,8 +1445,12 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
             ranges.add(start to end)
             places.add(
                 InlineSlot(
-                    start, (rect.left / scale).toDouble(), (rect.top / scale).toDouble(), (rect.width / scale).toDouble(),
-                    (rect.height / scale).toDouble(), verticalAlign(placeholder.item.placeholderVerticalAlign),
+                    start,
+                    (rect.left / scale).toDouble(),
+                    (rect.top / scale).toDouble(),
+                    (rect.width / scale).toDouble(),
+                    (rect.height / scale).toDouble(),
+                    verticalAlign(placeholder.item.placeholderVerticalAlign),
                 ),
             )
         }
@@ -1222,20 +1458,25 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         var slots: List<InlineSlot> = places
         if (objects != null) {
             text = objects.text(text)
-            slots = places.mapIndexed { index, slot -> InlineSlot(objects.start(ranges[index].first), slot.x, slot.y, slot.width, slot.height, slot.verticalAlign) }
+            slots =
+                places.mapIndexed { index, slot ->
+                    InlineSlot(objects.start(ranges[index].first), slot.x, slot.y, slot.width, slot.height, slot.verticalAlign)
+                }
         }
 
-        var breaks: List<Int> = if (input.softWrap) {
-            (1 until layout.lineCount).map { layout.getLineStart(it) }
-        } else {
-            // A text that does not wrap has a new line only after a newline character. The layout
-            // Compose hands out for a plain one is made again at the width of the box, and wraps there.
-            newlineBreaks(whole, if (ellipsis) 1 else input.maxLines)
-        }
+        var breaks: List<Int> =
+            if (input.softWrap) {
+                (1 until layout.lineCount).map { layout.getLineStart(it) }
+            } else {
+                // A text that does not wrap has a new line only after a newline character. The layout
+                // Compose hands out for a plain one is made again at the width of the box, and wraps there.
+                newlineBreaks(whole, if (ellipsis) 1 else input.maxLines)
+            }
         if (cut != null) breaks = breaks.filter { it <= cut.from }
         if (objects != null) breaks = breaks.map { objects.start(it) }.distinct()
 
         fun start(offset: Int): Int = (cut?.start(offset) ?: offset).let { objects?.start(it) ?: it }
+
         fun end(offset: Int): Int = (cut?.end(offset) ?: offset).let { objects?.end(it) ?: it }
         val annotated = input.text
         val spans = ArrayList<MutableMap<String, Any?>>()
@@ -1246,7 +1487,11 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
                 // A span that lies in what was left out is dropped.
                 if (to <= from) continue
                 val span = linkedMapOf<String, Any?>("start" to from, "end" to to)
-                range.item.styles?.style?.let { spanStyle(it, input.density, fontSize) }?.takeIf { it.isNotEmpty() }?.let { span["style"] = it }
+                range.item.styles
+                    ?.style
+                    ?.let { spanStyle(it, input.density, fontSize) }
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { span["style"] = it }
                 span["link"] = true
                 spans.add(span)
             }
@@ -1279,7 +1524,11 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
      * draws with Skia the ellipsis is at the end, also when the app asked for one at the start
      * or in the middle. A text that may have only so many lines stops at the end of its last line.
      */
-    private fun shownText(layout: TextLayoutResult, whole: String, ellipsis: Boolean): String? {
+    private fun shownText(
+        layout: TextLayoutResult,
+        whole: String,
+        ellipsis: Boolean,
+    ): String? {
         val input = layout.layoutInput
         if (!input.softWrap) {
             if (!ellipsis) {
@@ -1303,7 +1552,10 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
     }
 
     /** Where each line after the first begins in a text that breaks only at newline characters. */
-    private fun newlineBreaks(text: String, maxLines: Int): List<Int> {
+    private fun newlineBreaks(
+        text: String,
+        maxLines: Int,
+    ): List<Int> {
         val breaks = ArrayList<Int>()
         var from = text.indexOf('\n')
         while (from >= 0 && from + 1 < text.length && breaks.size + 1 < maxLines) {
@@ -1313,35 +1565,51 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
         return breaks
     }
 
-    private fun verticalAlign(align: PlaceholderVerticalAlign): String? = when (align) {
-        PlaceholderVerticalAlign.Top -> "top"
-        PlaceholderVerticalAlign.Bottom -> "bottom"
-        PlaceholderVerticalAlign.Center -> "center"
-        PlaceholderVerticalAlign.TextTop -> "textTop"
-        PlaceholderVerticalAlign.TextBottom -> "textBottom"
-        PlaceholderVerticalAlign.TextCenter -> "textCenter"
-        // `AboveBaseline` is the format's `baseline`, which is left out.
-        else -> null
-    }
+    private fun verticalAlign(align: PlaceholderVerticalAlign): String? =
+        when (align) {
+            PlaceholderVerticalAlign.Top -> "top"
+
+            PlaceholderVerticalAlign.Bottom -> "bottom"
+
+            PlaceholderVerticalAlign.Center -> "center"
+
+            PlaceholderVerticalAlign.TextTop -> "textTop"
+
+            PlaceholderVerticalAlign.TextBottom -> "textBottom"
+
+            PlaceholderVerticalAlign.TextCenter -> "textCenter"
+
+            // `AboveBaseline` is the format's `baseline`, which is left out.
+            else -> null
+        }
 
     /**
      * The inline boxes of a text: each of its [slots], with the views Compose placed in it. The
      * views are laid out over the text, in the place the text left for them, and are positioned
      * in their box (specs/format/wireframes.md, "Inline content").
      */
-    private fun inline(slots: List<InlineSlot>, children: List<Wireframe>): List<Map<String, Any?>> {
+    private fun inline(
+        slots: List<InlineSlot>,
+        children: List<Wireframe>,
+    ): List<Map<String, Any?>> {
         val held = List(slots.size) { ArrayList<Wireframe>(1) }
         for (child in children) {
             val x = child.x + child.width / 2
             val y = child.y + child.height / 2
-            val index = slots.indexOfFirst { x >= it.x - 0.5 && x <= it.x + it.width + 0.5 && y >= it.y - 0.5 && y <= it.y + it.height + 0.5 }
+            val index =
+                slots.indexOfFirst { x >= it.x - 0.5 && x <= it.x + it.width + 0.5 && y >= it.y - 0.5 && y <= it.y + it.height + 0.5 }
             if (index < 0) continue
             child.x -= slots[index].x
             child.y -= slots[index].y
             held[index].add(child)
         }
         return slots.mapIndexed { index, slot ->
-            val box = linkedMapOf<String, Any?>("offset" to slot.offset, "width" to Wireframe.point(slot.width), "height" to Wireframe.point(slot.height))
+            val box =
+                linkedMapOf<String, Any?>(
+                    "offset" to slot.offset,
+                    "width" to Wireframe.point(slot.width),
+                    "height" to Wireframe.point(slot.height),
+                )
             slot.verticalAlign?.let { box["verticalAlign"] = it }
             if (held[index].isNotEmpty()) box["children"] = held[index].map { it.toMap() }
             box
@@ -1349,7 +1617,11 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
     }
 
     /** What a span says that the format records. A span says what differs, so each value it has is written. */
-    private fun spanStyle(span: SpanStyle, density: Density, baseFontSize: Float): Map<String, Any?> {
+    private fun spanStyle(
+        span: SpanStyle,
+        density: Density,
+        baseFontSize: Float,
+    ): Map<String, Any?> {
         val map = LinkedHashMap<String, Any?>()
         if (span.color.isSpecified) {
             map["color"] = hex(span.color)
@@ -1410,7 +1682,11 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
     }
 
     /** Writes the style of a text, and returns its font size in points. */
-    private fun textStyle(layout: TextLayoutResult, info: LayoutInfo, style: MutableMap<String, Any?>): Float {
+    private fun textStyle(
+        layout: TextLayoutResult,
+        info: LayoutInfo,
+        style: MutableMap<String, Any?>,
+    ): Float {
         val input = layout.layoutInput
         val text = input.style
         val density = input.density
@@ -1449,20 +1725,32 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
     }
 
     /** A text size in points: `sp` times the user's font scale, `em` times the font size. */
-    private fun points(unit: TextUnit, density: Density, fontSize: Float): Float? = when (unit.type) {
-        TextUnitType.Sp -> unit.value * density.fontScale
-        TextUnitType.Em -> unit.value * fontSize
-        else -> null
-    }
+    private fun points(
+        unit: TextUnit,
+        density: Density,
+        fontSize: Float,
+    ): Float? =
+        when (unit.type) {
+            TextUnitType.Sp -> unit.value * density.fontScale
+            TextUnitType.Em -> unit.value * fontSize
+            else -> null
+        }
 
     // ---- Colors and numbers ----
 
-    private fun colorOf(brush: Brush, alpha: Float): String? {
+    private fun colorOf(
+        brush: Brush,
+        alpha: Float,
+    ): String? {
         val color = (brush as? SolidColor)?.value ?: ComposeInternals.firstColor(brush) ?: return null
         return hex(color.copy(alpha = color.alpha * alpha))
     }
 
-    private fun gradientOf(gradient: ComposeInternals.Gradient, size: Size, alpha: Float): Map<String, Any?>? {
+    private fun gradientOf(
+        gradient: ComposeInternals.Gradient,
+        size: Size,
+        alpha: Float,
+    ): Map<String, Any?>? {
         val colors = gradient.colors
         if (colors.size < 2 || size.width <= 0f || size.height <= 0f) return null
         val stops = ArrayList<Map<String, Any?>>()
@@ -1470,8 +1758,12 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
             val offset = gradient.stops?.getOrNull(index) ?: (index.toFloat() / (colors.size - 1))
             stops.add(linkedMapOf("offset" to number(offset), "color" to hex(color.copy(alpha = color.alpha * alpha))))
         }
-        fun fraction(value: Float, extent: Float, whenEndless: Float): Double =
-            if (value.isInfinite() || value.isNaN()) whenEndless.toDouble() else number(value / extent)
+
+        fun fraction(
+            value: Float,
+            extent: Float,
+            whenEndless: Float,
+        ): Double = if (value.isInfinite() || value.isNaN()) whenEndless.toDouble() else number(value / extent)
         val map = LinkedHashMap<String, Any?>()
         if (gradient.linear) {
             map["type"] = "linear"
@@ -1482,20 +1774,35 @@ internal class Reader(private val roots: Roots, private val source: IdSource = I
             map["type"] = "radial"
             map["stops"] = stops
             val centered = gradient.from.isSpecified
-            map["center"] = listOf(
-                if (centered) fraction(gradient.from.x, size.width, 0.5f) else 0.5,
-                if (centered) fraction(gradient.from.y, size.height, 0.5f) else 0.5,
-            )
-            val radius = if (gradient.radius.isInfinite() || gradient.radius.isNaN()) minOf(size.width, size.height) / 2 else gradient.radius
+            map["center"] =
+                listOf(
+                    if (centered) fraction(gradient.from.x, size.width, 0.5f) else 0.5,
+                    if (centered) fraction(gradient.from.y, size.height, 0.5f) else 0.5,
+                )
+            val radius =
+                if (gradient.radius.isInfinite() ||
+                    gradient.radius.isNaN()
+                ) {
+                    minOf(size.width, size.height) / 2
+                } else {
+                    gradient.radius
+                }
             map["radius"] = number(radius / scale)
         }
         return map
     }
 
-    private fun over(top: Color, under: Color): Color {
+    private fun over(
+        top: Color,
+        under: Color,
+    ): Color {
         val alpha = top.alpha + under.alpha * (1 - top.alpha)
         if (alpha <= 0f) return Color.Transparent
-        fun mix(a: Float, b: Float) = (a * top.alpha + b * under.alpha * (1 - top.alpha)) / alpha
+
+        fun mix(
+            a: Float,
+            b: Float,
+        ) = (a * top.alpha + b * under.alpha * (1 - top.alpha)) / alpha
         return Color(mix(top.red, under.red), mix(top.green, under.green), mix(top.blue, under.blue), alpha)
     }
 

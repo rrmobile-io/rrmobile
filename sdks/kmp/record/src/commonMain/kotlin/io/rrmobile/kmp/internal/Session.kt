@@ -41,19 +41,67 @@ public class RecordingSession(
     /** How long the recording waits for a root composable before it says that there is none. */
     private val rootWaitMs: Long = ROOT_WAIT_MS,
 ) : ReaderHost {
-    private sealed class Message(val timestamp: Long) {
-        class Read(val reading: Reading, timestamp: Long) : Message(timestamp)
-        class ScreenName(val name: String, timestamp: Long) : Message(timestamp)
-        class Custom(val tag: String, val payload: Any?, timestamp: Long) : Message(timestamp)
-        class Note(val annotation: Annotation, timestamp: Long) : Message(timestamp)
-        class Plugin(val name: String, val payload: Any?, timestamp: Long) : Message(timestamp)
-        class Snapshot(val isCheckout: Boolean, timestamp: Long) : Message(timestamp)
-        class Lifecycle(val background: Boolean, timestamp: Long) : Message(timestamp)
-        class Pointer(val sample: PointerSample, timestamp: Long) : Message(timestamp)
-        class Moves(timestamp: Long) : Message(timestamp)
-        class Due(timestamp: Long) : Message(timestamp)
-        class NoRoot(timestamp: Long) : Message(timestamp)
-        class Failed(val error: Throwable, timestamp: Long) : Message(timestamp)
+    private sealed class Message(
+        val timestamp: Long,
+    ) {
+        class Read(
+            val reading: Reading,
+            timestamp: Long,
+        ) : Message(timestamp)
+
+        class ScreenName(
+            val name: String,
+            timestamp: Long,
+        ) : Message(timestamp)
+
+        class Custom(
+            val tag: String,
+            val payload: Any?,
+            timestamp: Long,
+        ) : Message(timestamp)
+
+        class Note(
+            val annotation: Annotation,
+            timestamp: Long,
+        ) : Message(timestamp)
+
+        class Plugin(
+            val name: String,
+            val payload: Any?,
+            timestamp: Long,
+        ) : Message(timestamp)
+
+        class Snapshot(
+            val isCheckout: Boolean,
+            timestamp: Long,
+        ) : Message(timestamp)
+
+        class Lifecycle(
+            val background: Boolean,
+            timestamp: Long,
+        ) : Message(timestamp)
+
+        class Pointer(
+            val sample: PointerSample,
+            timestamp: Long,
+        ) : Message(timestamp)
+
+        class Moves(
+            timestamp: Long,
+        ) : Message(timestamp)
+
+        class Due(
+            timestamp: Long,
+        ) : Message(timestamp)
+
+        class NoRoot(
+            timestamp: Long,
+        ) : Message(timestamp)
+
+        class Failed(
+            val error: Throwable,
+            timestamp: Long,
+        ) : Message(timestamp)
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
@@ -78,10 +126,23 @@ public class RecordingSession(
     private var checkoutNext = false
 
     /** A pointer that is down. */
-    private class Held(val pointerId: Int, val device: Int, var x: Double, var y: Double, var id: Int)
+    private class Held(
+        val pointerId: Int,
+        val device: Int,
+        var x: Double,
+        var y: Double,
+        var id: Int,
+    )
 
     /** One recorded place of a pointer. */
-    private class Position(val x: Double, val y: Double, val id: Int, val at: Long, val pointerId: Int, val mouse: Boolean)
+    private class Position(
+        val x: Double,
+        val y: Double,
+        val id: Int,
+        val at: Long,
+        val pointerId: Int,
+        val mouse: Boolean,
+    )
 
     private val held = LinkedHashMap<Long, Held>()
 
@@ -160,7 +221,10 @@ public class RecordingSession(
         inbox.trySend(Message.ScreenName(name, now()))
     }
 
-    public fun addCustomEvent(tag: String, payload: Any?) {
+    public fun addCustomEvent(
+        tag: String,
+        payload: Any?,
+    ) {
         inbox.trySend(Message.Custom(tag, payload, now()))
     }
 
@@ -187,16 +251,24 @@ public class RecordingSession(
 
     private fun handle(message: Message) {
         when (message) {
-            is Message.Read -> if (!inBackground) read(message.reading, message.timestamp)
-            is Message.Pointer -> pointer(message.sample, message.timestamp)
+            is Message.Read -> {
+                if (!inBackground) read(message.reading, message.timestamp)
+            }
+
+            is Message.Pointer -> {
+                pointer(message.sample, message.timestamp)
+            }
+
             is Message.Moves -> {
                 movesDue = false
                 flushMoves(message.timestamp)
             }
+
             is Message.Due -> {
                 dueAsked = false
                 if (started && !inBackground) held(message.timestamp)
             }
+
             is Message.Lifecycle -> {
                 if (message.background == inBackground) return
                 // A pointer that is down when the app leaves is taken away by the system.
@@ -205,23 +277,36 @@ public class RecordingSession(
                 if (!started) return
                 send(
                     EVENT_PLUGIN,
-                    linkedMapOf("plugin" to LIFECYCLE_PLUGIN, "payload" to linkedMapOf("state" to if (message.background) "background" else "foreground")),
+                    linkedMapOf(
+                        "plugin" to LIFECYCLE_PLUGIN,
+                        "payload" to linkedMapOf("state" to if (message.background) "background" else "foreground"),
+                    ),
                     message.timestamp,
                 )
                 // What changed in the background is recorded in the checkout that follows the return.
                 if (!message.background) checkoutNext = true
             }
-            is Message.NoRoot -> if (!started) noRoot(message.timestamp)
-            is Message.Failed -> failed(message.error)
+
+            is Message.NoRoot -> {
+                if (!started) noRoot(message.timestamp)
+            }
+
+            is Message.Failed -> {
+                failed(message.error)
+            }
+
             is Message.ScreenName -> {
                 if (message.name == screenName) return
                 screenName = message.name
                 // A name set before the first reading is the name the recording starts with.
                 if (started) screenChanged(message.timestamp)
             }
+
             // The first two events of a recording are the meta event and the full snapshot
             // (specs/api/recorder.md): what the app adds before them waits for them.
-            else -> if (started) add(message) else waiting.add(message)
+            else -> {
+                if (started) add(message) else waiting.add(message)
+            }
         }
     }
 
@@ -235,7 +320,10 @@ public class RecordingSession(
         }
     }
 
-    private fun read(reading: Reading, timestamp: Long) {
+    private fun read(
+        reading: Reading,
+        timestamp: Long,
+    ) {
         failures = 0
         val before = last
         last = reading
@@ -299,6 +387,7 @@ public class RecordingSession(
         if (next <= timestamp) {
             val reading = last ?: return
             val ids = HashSet<Int>()
+
             fun collect(node: Wireframe) {
                 ids.add(node.id)
                 for (child in node.children) collect(child)
@@ -318,7 +407,10 @@ public class RecordingSession(
     // -------------------------------------------------------------- pointers ---
 
     /** A press, a release or a move of a pointer (feature spec 013, "Pointers on the desktop"). */
-    private fun pointer(sample: PointerSample, timestamp: Long) {
+    private fun pointer(
+        sample: PointerSample,
+        timestamp: Long,
+    ) {
         val reading = last ?: return
         if (!started || inBackground) return
         // The wireframe under a pointer is looked up in the last reading.
@@ -336,6 +428,7 @@ public class RecordingSession(
                 held[sample.key] = Held(pointerId, sample.device, x, y, target)
                 interaction(TouchInteraction.TouchStart, target, x, y, sample.device, pointerId, timestamp)
             }
+
             PointerAction.Release, PointerAction.Cancel -> {
                 val was = held.remove(sample.key) ?: return
                 val kind = if (sample.action == PointerAction.Release) TouchInteraction.TouchEnd else TouchInteraction.TouchCancel
@@ -343,6 +436,7 @@ public class RecordingSession(
                 // The system gives a finger a new key each time it comes down.
                 takenAt.remove(sample.key)
             }
+
             PointerAction.Move -> {
                 val interval = options.sampling.touchMove ?: return
                 val was = held[sample.key]
@@ -375,7 +469,15 @@ public class RecordingSession(
         }
     }
 
-    private fun interaction(kind: TouchInteraction, id: Int, x: Double, y: Double, device: Int, pointerId: Int, timestamp: Long) {
+    private fun interaction(
+        kind: TouchInteraction,
+        id: Int,
+        x: Double,
+        y: Double,
+        device: Int,
+        pointerId: Int,
+        timestamp: Long,
+    ) {
         // The way to a press or a release comes before it.
         flushMoves(timestamp)
         val sampling = options.sampling
@@ -408,18 +510,24 @@ public class RecordingSession(
         if (trail.isEmpty()) return
         trail.sortBy { it.at }
         for (mouse in listOf(true, false)) {
-            val positions = trail.filter { it.mouse == mouse }.map { position ->
-                val map = linkedMapOf<String, Any?>(
-                    "x" to Wireframe.point(position.x),
-                    "y" to Wireframe.point(position.y),
-                    "id" to position.id,
-                    "timeOffset" to minOf(position.at - timestamp, 0L),
-                )
-                if (!mouse && position.pointerId != 0) map["pointerId"] = position.pointerId
-                map
-            }
+            val positions =
+                trail.filter { it.mouse == mouse }.map { position ->
+                    val map =
+                        linkedMapOf<String, Any?>(
+                            "x" to Wireframe.point(position.x),
+                            "y" to Wireframe.point(position.y),
+                            "id" to position.id,
+                            "timeOffset" to minOf(position.at - timestamp, 0L),
+                        )
+                    if (!mouse && position.pointerId != 0) map["pointerId"] = position.pointerId
+                    map
+                }
             if (positions.isEmpty()) continue
-            send(EVENT_INCREMENTAL, linkedMapOf("source" to if (mouse) SOURCE_MOUSE_MOVE else SOURCE_TOUCH_MOVE, "positions" to positions), timestamp)
+            send(
+                EVENT_INCREMENTAL,
+                linkedMapOf("source" to if (mouse) SOURCE_MOUSE_MOVE else SOURCE_TOUCH_MOVE, "positions" to positions),
+                timestamp,
+            )
         }
         trail.clear()
     }
@@ -429,20 +537,40 @@ public class RecordingSession(
             held.clear()
             return
         }
-        for (was in held.values.toList()) interaction(TouchInteraction.TouchCancel, was.id, was.x, was.y, was.device, was.pointerId, timestamp)
+        for (was in held.values.toList()) {
+            interaction(
+                TouchInteraction.TouchCancel,
+                was.id,
+                was.x,
+                was.y,
+                was.device,
+                was.pointerId,
+                timestamp,
+            )
+        }
         held.clear()
         flushMoves(timestamp)
         takenAt.clear()
     }
 
     /** A recording that has no text says so of itself, once (feature spec 013, rule 7). */
-    private fun sayLimited(reading: Reading, timestamp: Long) {
+    private fun sayLimited(
+        reading: Reading,
+        timestamp: Long,
+    ) {
         if (!reading.limited || limitedSaid) return
         limitedSaid = true
-        send(EVENT_CUSTOM, linkedMapOf("tag" to "rrmobile-reader-limited", "payload" to linkedMapOf("builtWith" to reading.builtWith)), timestamp)
+        send(
+            EVENT_CUSTOM,
+            linkedMapOf("tag" to "rrmobile-reader-limited", "payload" to linkedMapOf("builtWith" to reading.builtWith)),
+            timestamp,
+        )
     }
 
-    private fun begin(reading: Reading, timestamp: Long) {
+    private fun begin(
+        reading: Reading,
+        timestamp: Long,
+    ) {
         snapshot(reading, timestamp, isCheckout = started)
         started = true
         sayLimited(reading, timestamp)
@@ -481,7 +609,10 @@ public class RecordingSession(
         }
     }
 
-    private fun checkoutIfDue(reading: Reading, timestamp: Long) {
+    private fun checkoutIfDue(
+        reading: Reading,
+        timestamp: Long,
+    ) {
         val nth = options.checkoutEveryNth
         val ms = options.checkoutEveryNms
         val due = (nth != null && nth > 0 && sinceCheckout >= nth) || (ms != null && ms > 0 && timestamp - lastCheckoutAt >= ms)
@@ -489,7 +620,11 @@ public class RecordingSession(
     }
 
     /** A meta event and then a full snapshot. */
-    private fun snapshot(reading: Reading, timestamp: Long, isCheckout: Boolean) {
+    private fun snapshot(
+        reading: Reading,
+        timestamp: Long,
+        isCheckout: Boolean,
+    ) {
         currentName = screenName ?: reading.defaultScreenName
         val rrmobile = LinkedHashMap<String, Any?>()
         rrmobile["version"] = FORMAT_VERSION
@@ -503,12 +638,13 @@ public class RecordingSession(
         rrmobile["layoutDirection"] = if (reading.rightToLeft) "rtl" else "ltr"
         rrmobile["os"] = platform.os
         platform.locale?.let { rrmobile["locale"] = it }
-        val meta = linkedMapOf<String, Any?>(
-            "href" to currentName,
-            "width" to Wireframe.point(reading.root.width),
-            "height" to Wireframe.point(reading.root.height),
-            "rrmobile" to rrmobile,
-        )
+        val meta =
+            linkedMapOf<String, Any?>(
+                "href" to currentName,
+                "width" to Wireframe.point(reading.root.width),
+                "height" to Wireframe.point(reading.root.height),
+                "rrmobile" to rrmobile,
+            )
         send(EVENT_META, meta, timestamp, isCheckout, counts = false)
         send(
             EVENT_FULL_SNAPSHOT,
@@ -523,7 +659,13 @@ public class RecordingSession(
         sampler.reset()
     }
 
-    private fun send(type: Int, data: Map<String, Any?>, timestamp: Long, isCheckout: Boolean = false, counts: Boolean = true) {
+    private fun send(
+        type: Int,
+        data: Map<String, Any?>,
+        timestamp: Long,
+        isCheckout: Boolean = false,
+        counts: Boolean = true,
+    ) {
         // An event's timestamp is never lower than the one before it (specs/format/events.md).
         val at = if (timestamp < lastTimestamp) lastTimestamp else timestamp
         lastTimestamp = at
@@ -586,7 +728,10 @@ public object Events {
     public const val CUSTOM: Int = 5
     public const val ANNOTATION: Int = 8
 
-    public fun custom(tag: String, payload: Any?): Map<String, Any?> = linkedMapOf("tag" to tag, "payload" to payload)
+    public fun custom(
+        tag: String,
+        payload: Any?,
+    ): Map<String, Any?> = linkedMapOf("tag" to tag, "payload" to payload)
 
     /** Null for a timeline marker with no text, which is ignored (specs/api/recorder.md). */
     public fun annotation(annotation: Annotation): Map<String, Any?>? {
@@ -596,6 +741,7 @@ public object Events {
                 data["type"] = "caption"
                 annotation.text?.let { data["text"] = it }
             }
+
             is Annotation.TimelineMarker -> {
                 if (annotation.text.isEmpty()) return null
                 data["type"] = "timelineMarker"

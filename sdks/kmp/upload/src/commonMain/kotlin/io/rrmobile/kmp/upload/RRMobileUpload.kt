@@ -25,7 +25,10 @@ public expect object RRMobileUpload {
      * Adds a custom event. Before the recording has started, the event is kept with the time
      * of this call and sent once it has.
      */
-    public fun addCustomEvent(tag: String, payload: Any? = null)
+    public fun addCustomEvent(
+        tag: String,
+        payload: Any? = null,
+    )
 
     /** Adds a caption or a timeline marker. Kept like a custom event before the recording has started. */
     public fun addAnnotation(annotation: Annotation)

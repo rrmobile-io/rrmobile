@@ -26,20 +26,24 @@ class ImageUrlTest {
 
     @Test
     fun withNoFunctionTheAddressIsRecordedInFull() {
-        assertEquals("https://cdn.example.com/a.png?token=1", Privacy(RecordOptions()).imageUrl("https://cdn.example.com/a.png?token=1", null))
+        assertEquals(
+            "https://cdn.example.com/a.png?token=1",
+            Privacy(RecordOptions()).imageUrl("https://cdn.example.com/a.png?token=1", null),
+        )
     }
 
     @Test
     fun theFunctionIsToldOfAnImageAndWhatItReturnsIsRecorded() {
         val seen = ArrayList<ViewInfo>()
-        val privacy = Privacy(
-            RecordOptions(
-                transformImageUrlFn = { url, view ->
-                    seen.add(view)
-                    url.substringBefore('?')
-                },
-            ),
-        )
+        val privacy =
+            Privacy(
+                RecordOptions(
+                    transformImageUrlFn = { url, view ->
+                        seen.add(view)
+                        url.substringBefore('?')
+                    },
+                ),
+            )
         assertEquals("https://cdn.example.com/a.png", privacy.imageUrl("https://cdn.example.com/a.png?token=1", "photo"))
         assertEquals(ViewKind.Image, seen.single().kind)
         assertEquals("photo", seen.single().identifier)
@@ -49,7 +53,16 @@ class ImageUrlTest {
     fun anAddressKeptBackThrownOverOrNoNetworkAddressIsNone() {
         val errors = ArrayList<Throwable>()
         assertNull(Privacy(RecordOptions(transformImageUrlFn = { _, _ -> null })).imageUrl("https://example.com/a.png", null))
-        assertNull(Privacy(RecordOptions(transformImageUrlFn = { _, _ -> "data:image/png;base64,AAAA" })).imageUrl("https://example.com/a.png", null))
+        assertNull(
+            Privacy(
+                RecordOptions(transformImageUrlFn = {
+                    _,
+                    _,
+                    ->
+                    "data:image/png;base64,AAAA"
+                }),
+            ).imageUrl("https://example.com/a.png", null),
+        )
         val throwing = Privacy(RecordOptions(transformImageUrlFn = { _, _ -> error("no") }))
         throwing.onError = { errors.add(it) }
         assertNull(throwing.imageUrl("https://example.com/a.png", null))
@@ -67,15 +80,23 @@ class ImageUrlTest {
 
     @Test
     fun anInlineBoxThatChangedSendsTheWholeInlineAgain() {
-        fun text(color: String): Wireframe = Wireframe(2, "text").apply {
-            width = 10.0
-            height = 10.0
-            props["text"] = "a ￼ b"
-            props["spans"] = listOf(mapOf("start" to 0, "end" to 1, "style" to mapOf("fontWeight" to 700)))
-            props["inline"] = listOf(
-                mapOf("offset" to 2, "width" to 4.0, "height" to 4.0, "children" to listOf(mapOf("id" to 3, "type" to "view", "style" to mapOf("backgroundColor" to color)))),
-            )
-        }
+        fun text(color: String): Wireframe =
+            Wireframe(2, "text").apply {
+                width = 10.0
+                height = 10.0
+                props["text"] = "a ￼ b"
+                props["spans"] = listOf(mapOf("start" to 0, "end" to 1, "style" to mapOf("fontWeight" to 700)))
+                props["inline"] =
+                    listOf(
+                        mapOf(
+                            "offset" to 2,
+                            "width" to 4.0,
+                            "height" to 4.0,
+                            "children" to listOf(mapOf("id" to 3, "type" to "view", "style" to mapOf("backgroundColor" to color))),
+                        ),
+                    )
+            }
+
         fun root(color: String): Wireframe = Wireframe(1, "root").apply { children.add(text(color)) }
         assertFalse(Differ.diff(root("#ff0000"), root("#ff0000")).hasUiChange)
         val changes = Differ.diff(root("#ff0000"), root("#00ff00"))

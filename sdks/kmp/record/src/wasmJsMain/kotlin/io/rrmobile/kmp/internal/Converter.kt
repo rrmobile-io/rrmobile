@@ -17,6 +17,7 @@ internal external fun composePlugin(options: JsAny): JsAny
 /** The guest's side: it takes wireframe-format events and hands rrweb events to the plugin. */
 internal external interface ComposeGuest : JsAny {
     fun push(event: JsAny?)
+
     fun leave()
 }
 

@@ -12,7 +12,10 @@ import kotlin.test.assertEquals
 class DesktopLifecycleTest {
     private fun onEdt(block: () -> Unit) = EventQueue.invokeAndWait(block)
 
-    private fun await(seen: List<Boolean>, size: Int) {
+    private fun await(
+        seen: List<Boolean>,
+        size: Int,
+    ) {
         val deadline = System.currentTimeMillis() + 5_000
         while (seen.size < size && System.currentTimeMillis() < deadline) Thread.sleep(20)
         // Nothing more follows.
@@ -30,21 +33,23 @@ class DesktopLifecycleTest {
         lateinit var second: JFrame
         lateinit var lifecycle: DesktopLifecycle
         onEdt {
-            frame = JFrame("first").apply {
-                setSize(200, 100)
-                isVisible = true
-                addWindowStateListener { states += it.newState }
-            }
+            frame =
+                JFrame("first").apply {
+                    setSize(200, 100)
+                    isVisible = true
+                    addWindowStateListener { states += it.newState }
+                }
             lifecycle = DesktopLifecycle(DesktopBackground.HIDDEN) { seen += it }
             lifecycle.start()
         }
         try {
             // Another window of the app opens and closes: the app stays in front.
             onEdt {
-                second = JFrame("second").apply {
-                    setSize(200, 100)
-                    isVisible = true
-                }
+                second =
+                    JFrame("second").apply {
+                        setSize(200, 100)
+                        isVisible = true
+                    }
             }
             Thread.sleep(600)
             onEdt { second.dispose() }

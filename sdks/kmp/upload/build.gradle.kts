@@ -36,9 +36,10 @@ kotlin {
     android {
         namespace = "io.rrmobile.kmp.upload"
         compileSdk {
-            version = release(37) {
-                minorApiLevel = 1
-            }
+            version =
+                release(37) {
+                    minorApiLevel = 1
+                }
         }
         minSdk = 24
         compilerOptions {
@@ -51,7 +52,10 @@ kotlin {
     // On iOS the iOS SDK records and sends. Kotlin is compiled against a description of that SDK's
     // Objective-C face and links nothing of it (feature spec 014, rule 15).
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
-        target.compilations.getByName("main").cinterops.create("RRMobileUploadFace")
+        target.compilations
+            .getByName("main")
+            .cinterops
+            .create("RRMobileUploadFace")
     }
 
     jvm {

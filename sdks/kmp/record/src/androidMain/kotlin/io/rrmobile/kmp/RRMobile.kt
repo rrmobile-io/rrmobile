@@ -28,11 +28,12 @@ public actual object RRMobile {
         options: RecordOptions = RecordOptions(),
         emit: (event: Event, isCheckout: Boolean) -> Unit,
     ): StopHandle {
-        val handle = Native.starting(options) {
-            NativeRRMobile.record(application, Native.options(options)) { event, isCheckout ->
-                emit(Native.event(event), isCheckout)
+        val handle =
+            Native.starting(options) {
+                NativeRRMobile.record(application, Native.options(options)) { event, isCheckout ->
+                    emit(Native.event(event), isCheckout)
+                }
             }
-        }
         return StopHandle { handle() }
     }
 
@@ -41,29 +42,35 @@ public actual object RRMobile {
      * collector stops it. No event is dropped because the collector is slow. It fails when a
      * recording is already active, as the Android SDK's flow does.
      */
-    public fun recordAsFlow(application: Application, options: RecordOptions = RecordOptions()): Flow<RecordedEvent> = callbackFlow {
-        // The Android SDK's own flow starts its recording where this SDK cannot say who starts
-        // it, so the flow is made here, over the Android SDK's `record`.
-        var refused: Throwable? = null
-        var starting = true
-        val errors: (Throwable) -> Unit = { error ->
-            // `record` reports a recording that is already active, and starts nothing. The flow fails with it.
-            if (starting && refused == null && error is IllegalStateException && error.message == ALREADY_ACTIVE) {
-                refused = error
-            } else {
-                options.errorHandler?.invoke(error)
-            }
-        }
-        val handle = withContext(Dispatchers.Main.immediate) {
-            Native.starting(options) {
-                NativeRRMobile.record(application, Native.options(options, errors)) { event, isCheckout ->
-                    trySend(RecordedEvent(Native.event(event), isCheckout))
+    public fun recordAsFlow(
+        application: Application,
+        options: RecordOptions = RecordOptions(),
+    ): Flow<RecordedEvent> =
+        callbackFlow {
+            // The Android SDK's own flow starts its recording where this SDK cannot say who starts
+            // it, so the flow is made here, over the Android SDK's `record`.
+            var refused: Throwable? = null
+            var starting = true
+            val errors: (Throwable) -> Unit = { error ->
+                // `record` reports a recording that is already active, and starts nothing. The flow fails with it.
+                if (starting && refused == null && error is IllegalStateException && error.message == ALREADY_ACTIVE) {
+                    refused = error
+                } else {
+                    options.errorHandler?.invoke(error)
                 }
-            }.also { starting = false }
-        }
-        refused?.let { close(it) }
-        awaitClose { handle() }
-    }.buffer(Channel.UNLIMITED)
+            }
+            val handle =
+                withContext(Dispatchers.Main.immediate) {
+                    Native
+                        .starting(options) {
+                            NativeRRMobile.record(application, Native.options(options, errors)) { event, isCheckout ->
+                                trySend(RecordedEvent(Native.event(event), isCheckout))
+                            }
+                        }.also { starting = false }
+                }
+            refused?.let { close(it) }
+            awaitClose { handle() }
+        }.buffer(Channel.UNLIMITED)
 
     /** What the Android SDK's `record` reports when a recording is already active. */
     private const val ALREADY_ACTIVE = "A recording is already active"
@@ -72,7 +79,10 @@ public actual object RRMobile {
      * Records the pages of a web view. Call it before the web view loads the page to record
      * (specs/platforms/kmp.md, "Web views").
      */
-    public fun recordWebView(webView: WebView, options: WebViewOptions): WebViewHandle {
+    public fun recordWebView(
+        webView: WebView,
+        options: WebViewOptions,
+    ): WebViewHandle {
         val handle = NativeRRMobile.recordWebView(webView, Native.webView(options))
         return WebViewHandle { handle.stop() }
     }
@@ -88,7 +98,10 @@ public actual object RRMobile {
         NativeRRMobile.setScreenName(name)
     }
 
-    public actual fun addCustomEvent(tag: String, payload: Any?) {
+    public actual fun addCustomEvent(
+        tag: String,
+        payload: Any?,
+    ) {
         NativeRRMobile.addCustomEvent(tag, payload)
     }
 

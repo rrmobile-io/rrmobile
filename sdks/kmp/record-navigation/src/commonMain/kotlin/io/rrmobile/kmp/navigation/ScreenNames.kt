@@ -46,17 +46,19 @@ public fun RRScreenNames(
  * Navigation asks for its listeners.
  */
 public fun NavController.recordScreenNames(name: (NavBackStackEntry) -> String? = ::routeOf): StopHandle {
-    val listener = NavController.OnDestinationChangedListener { controller, _, _ ->
-        // The entry and not the destination alone, so that `name` can tell a dialog from a screen.
-        val entry = controller.currentBackStackEntry ?: return@OnDestinationChangedListener
-        val chosen = try {
-            name(entry)
-        } catch (_: Throwable) {
-            // A `name` that fails keeps the current name, and never breaks a navigation.
-            null
+    val listener =
+        NavController.OnDestinationChangedListener { controller, _, _ ->
+            // The entry and not the destination alone, so that `name` can tell a dialog from a screen.
+            val entry = controller.currentBackStackEntry ?: return@OnDestinationChangedListener
+            val chosen =
+                try {
+                    name(entry)
+                } catch (_: Throwable) {
+                    // A `name` that fails keeps the current name, and never breaks a navigation.
+                    null
+                }
+            if (chosen != null) ScreenNames.set(chosen)
         }
-        if (chosen != null) ScreenNames.set(chosen)
-    }
     return try {
         addOnDestinationChangedListener(listener)
         StopHandle {

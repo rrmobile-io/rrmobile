@@ -18,7 +18,10 @@ public actual object RRMobileUpload {
      * thread, in the `Application`. `domain` is not handed over: on Android it is the app's ID.
      * The recording says `platform: kmp` and `os: android` (feature spec 014, rules 40 and 46).
      */
-    public fun start(application: Application, options: UploadOptions) {
+    public fun start(
+        application: Application,
+        options: UploadOptions,
+    ) {
         Native.starting(options.record) { NativeUploader.start(application, native(options)) }
     }
 
@@ -28,7 +31,10 @@ public actual object RRMobileUpload {
 
     public actual fun getRecordingId(): String = NativeUploader.getRecordingId()
 
-    public actual fun addCustomEvent(tag: String, payload: Any?) {
+    public actual fun addCustomEvent(
+        tag: String,
+        payload: Any?,
+    ) {
         NativeUploader.addCustomEvent(tag, payload)
     }
 
@@ -44,14 +50,15 @@ public actual object RRMobileUpload {
         NativeUploader.addPageviewMeta(payload)
     }
 
-    internal fun native(options: UploadOptions): NativeUploadOptions = NativeUploadOptions(
-        serverUrl = options.serverUrl,
-        publicApiKey = options.publicApiKey,
-        meta = options.meta,
-        sessionTimeout = options.sessionTimeout,
-        maxQueueBytes = options.maxQueueBytes,
-        record = Native.options(options.record),
-        emit = options.emit?.let { emit -> { event, isCheckout, sequenceId -> emit(Native.event(event), isCheckout, sequenceId) } },
-        allowedRedirects = NativeAllowedRedirects.valueOf(options.allowedRedirects.name),
-    )
+    internal fun native(options: UploadOptions): NativeUploadOptions =
+        NativeUploadOptions(
+            serverUrl = options.serverUrl,
+            publicApiKey = options.publicApiKey,
+            meta = options.meta,
+            sessionTimeout = options.sessionTimeout,
+            maxQueueBytes = options.maxQueueBytes,
+            record = Native.options(options.record),
+            emit = options.emit?.let { emit -> { event, isCheckout, sequenceId -> emit(Native.event(event), isCheckout, sequenceId) } },
+            allowedRedirects = NativeAllowedRedirects.valueOf(options.allowedRedirects.name),
+        )
 }

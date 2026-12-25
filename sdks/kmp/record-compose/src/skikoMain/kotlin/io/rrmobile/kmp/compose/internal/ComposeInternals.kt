@@ -8,12 +8,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlockGraphicsLayerModifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.LinearGradient
 import androidx.compose.ui.graphics.RadialGradient
 import androidx.compose.ui.graphics.ReusableGraphicsLayerScope
 import androidx.compose.ui.graphics.SweepGradient
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
@@ -30,9 +30,9 @@ import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.platform.SkikoParagraphIntrinsics
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 
 /**
  * Every use of a declaration that Compose marks `internal`, and nothing else (feature spec 013,
@@ -75,7 +75,10 @@ internal object ComposeInternals {
     }
 
     /** The parts of a modifier node that draw: the node itself, or the nodes it hands its work to. */
-    fun drawNodes(node: Modifier.Node, into: MutableList<DrawModifierNode>) {
+    fun drawNodes(
+        node: Modifier.Node,
+        into: MutableList<DrawModifierNode>,
+    ) {
         if (node is DrawModifierNode) into.add(node)
         if (node is DelegatingNode) node.forEachImmediateDelegate { drawNodes(it, into) }
     }
@@ -90,7 +93,11 @@ internal object ComposeInternals {
     fun layoutInfo(coordinates: LayoutCoordinates): LayoutInfo? = (coordinates as? NodeCoordinator)?.layoutNode
 
     /** The values a `graphicsLayer { }` block sets, or `null` when the node is no such layer. */
-    fun layerBlock(node: Modifier.Node, size: Size, density: Density): GraphicsLayerScope? {
+    fun layerBlock(
+        node: Modifier.Node,
+        size: Size,
+        density: Density,
+    ): GraphicsLayerScope? {
         if (node !is BlockGraphicsLayerModifier) return null
         val scope = ReusableGraphicsLayerScope()
         scope.size = size
@@ -100,7 +107,13 @@ internal object ComposeInternals {
     }
 
     /** A picture drawn from paths: its own space, and what the reader needs to draw it into a canvas of its own. */
-    class Vector(internal val root: VNode, val width: Float, val height: Float, val autoMirror: Boolean, val tint: ColorFilter?)
+    class Vector(
+        internal val root: VNode,
+        val width: Float,
+        val height: Float,
+        val autoMirror: Boolean,
+        val tint: ColorFilter?,
+    )
 
     /** The paths of a picture, or `null` for a painter that draws no vector picture. */
     fun vector(painter: Painter): Vector? {
@@ -110,24 +123,29 @@ internal object ComposeInternals {
     }
 
     /** Draws the picture's paths, in the picture's own space, into [scope]. */
-    fun drawVector(vector: Vector, scope: DrawScope) {
+    fun drawVector(
+        vector: Vector,
+        scope: DrawScope,
+    ) {
         with(vector.root) { scope.draw() }
     }
 
     /** A gradient's colors, stops and points. `null` for a brush that is no linear or radial gradient. */
-    fun gradient(brush: Brush): Gradient? = when (brush) {
-        is LinearGradient -> Gradient(true, brush.colors, brush.stops, brush.start, brush.end, 0f)
-        is RadialGradient -> Gradient(false, brush.colors, brush.stops, brush.center, Offset.Unspecified, brush.radius)
-        else -> null
-    }
+    fun gradient(brush: Brush): Gradient? =
+        when (brush) {
+            is LinearGradient -> Gradient(true, brush.colors, brush.stops, brush.start, brush.end, 0f)
+            is RadialGradient -> Gradient(false, brush.colors, brush.stops, brush.center, Offset.Unspecified, brush.radius)
+            else -> null
+        }
 
     /** The first color of a gradient of any kind, for where the format records one color. */
-    fun firstColor(brush: Brush): Color? = when (brush) {
-        is LinearGradient -> brush.colors.firstOrNull()
-        is RadialGradient -> brush.colors.firstOrNull()
-        is SweepGradient -> brush.colors.firstOrNull()
-        else -> null
-    }
+    fun firstColor(brush: Brush): Color? =
+        when (brush) {
+            is LinearGradient -> brush.colors.firstOrNull()
+            is RadialGradient -> brush.colors.firstOrNull()
+            is SweepGradient -> brush.colors.firstOrNull()
+            else -> null
+        }
 
     /**
      * The keyboard a text field asks for, which says what kind of input it is. [modifier] is one
@@ -138,11 +156,15 @@ internal object ComposeInternals {
      * its keyboard in a modifier, the one made from a `TextFieldState` in a node. [check] does not
      * use this: a release without them loses the kind of an input, not the reading.
      */
-    fun keyboard(modifier: Modifier, node: Modifier.Node?): KeyboardType? = when {
-        modifier is CoreTextFieldSemanticsModifier -> modifier.imeOptions.keyboardType
-        node is TextFieldDecoratorModifierNode -> node.keyboardOptions.keyboardType
-        else -> null
-    }
+    fun keyboard(
+        modifier: Modifier,
+        node: Modifier.Node?,
+    ): KeyboardType? =
+        when {
+            modifier is CoreTextFieldSemanticsModifier -> modifier.imeOptions.keyboardType
+            node is TextFieldDecoratorModifierNode -> node.keyboardOptions.keyboardType
+            else -> null
+        }
 
     /**
      * The font size a text was laid out with, where it is not the size in its style: a text that
@@ -151,7 +173,10 @@ internal object ComposeInternals {
      * paragraph. [check] does not use this: a release without it loses the fitted size only.
      */
     fun laidOutFontSize(layout: TextLayoutResult): TextUnit? {
-        val paragraph = layout.multiParagraph.intrinsics.infoList.singleOrNull()?.intrinsics as? SkikoParagraphIntrinsics ?: return null
+        val paragraph =
+            layout.multiParagraph.intrinsics.infoList
+                .singleOrNull()
+                ?.intrinsics as? SkikoParagraphIntrinsics ?: return null
         return paragraph.layouter().textStyle.fontSize
     }
 

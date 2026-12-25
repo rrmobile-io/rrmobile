@@ -33,10 +33,18 @@ public object HitTest {
      * The topmost recorded wireframe at [x], [y] of the root, or `null` when the point is outside
      * everything that was recorded. A rotation or a scale of a view is not followed.
      */
-    public fun at(root: Wireframe, x: Double, y: Double): Int? = find(root, x, y)
+    public fun at(
+        root: Wireframe,
+        x: Double,
+        y: Double,
+    ): Int? = find(root, x, y)
 
     /** [x] and [y] are measured from the top left corner of [wireframe]. */
-    private fun find(wireframe: Wireframe, x: Double, y: Double): Int? {
+    private fun find(
+        wireframe: Wireframe,
+        x: Double,
+        y: Double,
+    ): Int? {
         val inside = x >= 0 && y >= 0 && x <= wireframe.width && y <= wireframe.height
         val scrollX = (wireframe.props["scrollX"] as? Number)?.toDouble()
         val scrollY = (wireframe.props["scrollY"] as? Number)?.toDouble()

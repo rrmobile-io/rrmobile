@@ -50,25 +50,62 @@ public class RecordOptions(
         inlineIconSize: Int = this.inlineIconSize,
         appVersion: String? = this.appVersion,
         appBuild: String? = this.appBuild,
-    ): RecordOptions = RecordOptions(
-        plugins, errorHandler, checkoutEveryNth, checkoutEveryNms, maskAllInputs, maskInputOptions, maskInputFn, maskTextFn,
-        maskTextKeywords, maskTextPatterns, blockSelector, ignoreSelector, maskTextSelector, transformImageUrlFn, includePii,
-        sampling, inlineIconSize, appVersion, appBuild,
-    )
+    ): RecordOptions =
+        RecordOptions(
+            plugins,
+            errorHandler,
+            checkoutEveryNth,
+            checkoutEveryNms,
+            maskAllInputs,
+            maskInputOptions,
+            maskInputFn,
+            maskTextFn,
+            maskTextKeywords,
+            maskTextPatterns,
+            blockSelector,
+            ignoreSelector,
+            maskTextSelector,
+            transformImageUrlFn,
+            includePii,
+            sampling,
+            inlineIconSize,
+            appVersion,
+            appBuild,
+        )
 
     public companion object {
         /** The built-in keywords (specs/api/privacy.md, "Keywords and patterns"). */
-        public val DefaultMaskTextKeywords: List<String> = listOf(
-            "password", "passwd", "pwd", "passcode", "pin", "secret", "token", "otp", "cvv", "cvc",
-            "card", "iban", "ssn", "email", "phone", "address", "birth", "dob", "account", "balance",
-        )
+        public val DefaultMaskTextKeywords: List<String> =
+            listOf(
+                "password",
+                "passwd",
+                "pwd",
+                "passcode",
+                "pin",
+                "secret",
+                "token",
+                "otp",
+                "cvv",
+                "cvc",
+                "card",
+                "iban",
+                "ssn",
+                "email",
+                "phone",
+                "address",
+                "birth",
+                "dob",
+                "account",
+                "balance",
+            )
 
         /** The built-in patterns: an email address, a card number and a phone number. */
-        public val DefaultMaskTextPatterns: List<Regex> = listOf(
-            Regex("""[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+"""),
-            Regex("""\b\d(?:[ -]?\d){12,18}\b"""),
-            Regex("""\+?\(?\d(?:[ ()-]{0,2}\d){6,14}(?!\d)"""),
-        )
+        public val DefaultMaskTextPatterns: List<Regex> =
+            listOf(
+                Regex("""[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+"""),
+                Regex("""\b\d(?:[ -]?\d){12,18}\b"""),
+                Regex("""\+?\(?\d(?:[ ()-]{0,2}\d){6,14}(?!\d)"""),
+            )
     }
 }
 
@@ -86,7 +123,9 @@ public class Sampling(
 
 public enum class InputSampling { All, Last }
 
-public enum class TouchInteraction(public val number: Int) {
+public enum class TouchInteraction(
+    public val number: Int,
+) {
     Focus(5),
     Blur(6),
     TouchStart(7),
@@ -112,15 +151,17 @@ public enum class InputKind(
 public enum class ViewKind { Text, Input, Image }
 
 /** What `maskInputFn`, `maskTextFn` and `transformImageUrlFn` are told about a view. It gives no access to the view. */
-public class ViewInfo @RRMobileInternalApi constructor(
-    public val kind: ViewKind,
-    /** For an input that is not a password input, its kind. */
-    public val inputKind: InputKind?,
-    /** True for a password input. */
-    public val isPassword: Boolean,
-    /** The node's test tag, when it has one. */
-    public val identifier: String?,
-)
+public class ViewInfo
+    @RRMobileInternalApi
+    constructor(
+        public val kind: ViewKind,
+        /** For an input that is not a password input, its kind. */
+        public val inputKind: InputKind?,
+        /** True for a password input. */
+        public val isPassword: Boolean,
+        /** The node's test tag, when it has one. */
+        public val identifier: String?,
+    )
 
 /**
  * A record plugin (specs/api/plugins.md). `context` is the `Application` on Android and `null`

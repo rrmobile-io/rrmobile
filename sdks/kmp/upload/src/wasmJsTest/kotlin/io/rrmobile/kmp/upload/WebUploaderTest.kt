@@ -18,16 +18,28 @@ import kotlin.test.assertTrue
 
 private fun parse(text: String): JsAny = js("JSON.parse(text)")
 
-private fun text(options: JsAny, key: String): String = js("String(options[key])")
+private fun text(
+    options: JsAny,
+    key: String,
+): String = js("String(options[key])")
 
-private fun json(options: JsAny, key: String): String = js("JSON.stringify(options[key])")
+private fun json(
+    options: JsAny,
+    key: String,
+): String = js("JSON.stringify(options[key])")
 
-private fun has(options: JsAny, key: String): Boolean = js("key in options")
+private fun has(
+    options: JsAny,
+    key: String,
+): Boolean = js("key in options")
 
 private fun pluginName(options: JsAny): String = js("options.plugins[0].name")
 
 /** rrweb's browser client calls its `emit` option with each event, and with nothing else. */
-private fun callEmit(options: JsAny, event: JsAny?): Unit = js("{ options.emit(event); }")
+private fun callEmit(
+    options: JsAny,
+    event: JsAny?,
+): Unit = js("{ options.emit(event); }")
 
 /**
  * What the uploader hands rrweb's browser client on the web (feature spec 015, rules 43 to 47).
@@ -37,7 +49,10 @@ class WebUploaderTest {
     private val errors = ArrayList<String>()
     private val report: (Throwable) -> Unit = { errors.add(it.message.orEmpty()) }
 
-    private fun options(emit: ((io.rrmobile.kmp.Event, Boolean, Long?) -> Unit)? = null, meta: Map<String, Any> = emptyMap()) = UploadOptions(
+    private fun options(
+        emit: ((io.rrmobile.kmp.Event, Boolean, Long?) -> Unit)? = null,
+        meta: Map<String, Any> = emptyMap(),
+    ) = UploadOptions(
         serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
         publicApiKey = "public_key_made_up",
         meta = meta,
@@ -47,7 +62,13 @@ class WebUploaderTest {
 
     @Test
     fun theClientGetsItsOwnOptionsAndRrwebsWithThePlugin() {
-        val client = clientOptions(options(meta = mapOf("plan" to "pro", "eventFormat" to "wireframe")), WebOptions(blockClass = "private"), null, report)
+        val client =
+            clientOptions(
+                options(meta = mapOf("plan" to "pro", "eventFormat" to "wireframe")),
+                WebOptions(blockClass = "private"),
+                null,
+                report,
+            )
         assertEquals("https://replay.example.com/recordings/{recordingId}/events/ws", text(client, "serverUrl"))
         assertEquals("public_key_made_up", text(client, "publicApiKey"))
         assertEquals("true", text(client, "includePii"))
@@ -105,7 +126,11 @@ class WebUploaderTest {
         }
         val reported = ArrayList<String>()
         RRMobileUpload.start(
-            UploadOptions(serverUrl = "", publicApiKey = "public_key_made_up", record = RecordOptions(errorHandler = { reported.add(it.message.orEmpty()) })),
+            UploadOptions(
+                serverUrl = "",
+                publicApiKey = "public_key_made_up",
+                record = RecordOptions(errorHandler = { reported.add(it.message.orEmpty()) }),
+            ),
         )
         assertEquals(1, reported.size)
         assertTrue(reported[0].contains("serverUrl"))

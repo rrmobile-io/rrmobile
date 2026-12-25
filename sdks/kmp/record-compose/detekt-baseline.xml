@@ -1,0 +1,126 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:DrawRecorder.kt:DrawRecorder.SinkCanvas$v[0] == 1f &amp;&amp; v[1] == 0f &amp;&amp; v[4] == 0f &amp;&amp; v[5] == 1f &amp;&amp; v[12] == 0f &amp;&amp; v[13] == 0f</ID>
+    <ID>ComplexCondition:Reader.kt:Reader$!keep &amp;&amp; !context.insideControl &amp;&amp; control == null &amp;&amp; result.type == "view" &amp;&amp; kept.size == 1 &amp;&amp; identifier == null</ID>
+    <ID>ComplexCondition:Reader.kt:Reader$abs(bounds.left) &gt; NEAR || abs(bounds.top) &gt; NEAR || abs(bounds.right - size.width) &gt; NEAR || abs(bounds.bottom - size.height) &gt; NEAR</ID>
+    <ID>ComplexCondition:Reader.kt:Reader$control != null &amp;&amp; result.type == control.type &amp;&amp; result.children.isEmpty() &amp;&amp; !paints(result) &amp;&amp; kept.size == 1 &amp;&amp; placedBy !== info.coordinates</ID>
+    <ID>ComplexCondition:Reader.kt:Reader$cut == null &amp;&amp; !input.softWrap &amp;&amp; ellipsis &amp;&amp; layout.lineCount &gt; 1</ID>
+    <ID>ComplexCondition:Reader.kt:Reader$end &lt;= start || end &gt; text.length || (ranges.isNotEmpty() &amp;&amp; start &lt; ranges.last().second)</ID>
+    <ID>ComplexCondition:Reader.kt:Reader$scroll != null &amp;&amp; around != null &amp;&amp; around.last &lt; scroll.step &amp;&amp; box.index &gt;= scroll.step</ID>
+    <ID>ComplexCondition:Reader.kt:Reader$shadow == null || shadow == Shadow.None || !shadow.color.isSpecified || shadow.color.alpha &lt;= 0f</ID>
+    <ID>CyclomaticComplexMethod:DrawRecorder.kt:DrawRecorder$fun roundedRect: Pair&lt;Rect, FloatArray&gt;?</ID>
+    <ID>CyclomaticComplexMethod:DrawRecorder.kt:DrawRecorder.DrawingCanvas$private fun emit</ID>
+    <ID>CyclomaticComplexMethod:DrawRecorder.kt:DrawRecorder.PathScope$private fun keep</ID>
+    <ID>CyclomaticComplexMethod:Pointers.jvm.kt:PointerWatcher$override fun eventDispatched</ID>
+    <ID>CyclomaticComplexMethod:Reader.kt:Reader$private fun boxes: List&lt;Box&gt;</ID>
+    <ID>CyclomaticComplexMethod:Reader.kt:Reader$private fun drawn: Boolean</ID>
+    <ID>CyclomaticComplexMethod:Reader.kt:Reader$private fun layer</ID>
+    <ID>CyclomaticComplexMethod:Reader.kt:Reader$private fun node: Wireframe?</ID>
+    <ID>CyclomaticComplexMethod:Reader.kt:Reader$private fun readText: TextRead</ID>
+    <ID>CyclomaticComplexMethod:Reader.kt:Reader$private fun sameBox: Boolean</ID>
+    <ID>CyclomaticComplexMethod:Reader.kt:Reader$private fun scrollOf: Scroll?</ID>
+    <ID>CyclomaticComplexMethod:Reader.kt:Reader$private fun sourcedAddress: Sourced?</ID>
+    <ID>CyclomaticComplexMethod:Reader.kt:Reader$private fun textStyle: Float</ID>
+    <ID>CyclomaticComplexMethod:Target.ios.kt:Dialogs$private fun find: UIView?</ID>
+    <ID>EmptyFunctionBlock:DrawRecorder.kt:DrawRecorder.DrawingCanvas${}</ID>
+    <ID>EmptyFunctionBlock:DrawRecorder.kt:DrawRecorder.SinkCanvas${}</ID>
+    <ID>EmptyFunctionBlock:Markers.skiko.kt:ImageUrlElement${}</ID>
+    <ID>EmptyFunctionBlock:Markers.skiko.kt:MarkerElement${}</ID>
+    <ID>EmptyFunctionBlock:RootState.kt:RootState.Element${}</ID>
+    <ID>LargeClass:Reader.kt:Reader</ID>
+    <ID>LargeClass:ReaderDetailsTest.kt:ReaderDetailsTest</ID>
+    <ID>LongMethod:DesktopPointerTest.kt:DesktopPointerTest$@Test fun theMouseOfTheRecordedWindowIsHandedOverAndNoOtherWindows</ID>
+    <ID>LongMethod:Reader.kt:Reader$private fun boxes: List&lt;Box&gt;</ID>
+    <ID>LongMethod:Reader.kt:Reader$private fun node: Wireframe?</ID>
+    <ID>LongMethod:Reader.kt:Reader$private fun readText: TextRead</ID>
+    <ID>LongMethod:ReaderDetailsTest.kt:ReaderDetailsTest$@Test fun aProgressIndicatorHoldsWhatItDrawsAndKeepsItWhileOnlyItsAnimationMoves</ID>
+    <ID>LoopWithTooManyJumpStatements:Reader.kt:Reader$for</ID>
+    <ID>LoopWithTooManyJumpStatements:RootState.kt:RootState$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Tree.kt:Roots$while</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder$0xff</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder$100</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder$10000</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder$16</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder$3</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder$4</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder$5</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder$6</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder$7</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.DrawingCanvas$12</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.DrawingCanvas$13</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.DrawingCanvas$24</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.DrawingCanvas$360f</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.DrawingCanvas$4</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.DrawingCanvas$4f</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.DrawingCanvas$5</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.PathScope$3</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.PathScope$4</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.PathScope$4f</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.PathScope$5</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.PathWriter$3</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.PathWriter$4</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.PathWriter$5</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.PathWriter$6</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.PathWriter$7</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.SinkCanvas$12</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.SinkCanvas$13</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.SinkCanvas$4</ID>
+    <ID>MagicNumber:DrawRecorder.kt:DrawRecorder.SinkCanvas$5</ID>
+    <ID>MagicNumber:Reader.kt:Reader$0.5</ID>
+    <ID>MagicNumber:Reader.kt:Reader$0.5f</ID>
+    <ID>MagicNumber:Reader.kt:Reader$1.5f</ID>
+    <ID>MagicNumber:Reader.kt:Reader$14f</ID>
+    <ID>MagicNumber:Reader.kt:Reader.Companion$0xff</ID>
+    <ID>MagicNumber:Reader.kt:Reader.Companion$100</ID>
+    <ID>MagicNumber:Reader.kt:Reader.Companion$16</ID>
+    <ID>MagicNumber:Target.ios.kt:0.01</ID>
+    <ID>MagicNumber:Target.ios.kt:0.995</ID>
+    <ID>MagicNumber:Target.ios.kt:16</ID>
+    <ID>MagicNumber:Target.ios.kt:255</ID>
+    <ID>MagicNumber:Tree.kt:FullTree$10_000</ID>
+    <ID>NestedBlockDepth:DrawRecorder.kt:DrawRecorder$fun roundedRect: Pair&lt;Rect, FloatArray&gt;?</ID>
+    <ID>ReturnCount:DrawRecorder.kt:DrawRecorder$fun roundedRect: Pair&lt;Rect, FloatArray&gt;?</ID>
+    <ID>ReturnCount:DrawRecorder.kt:DrawRecorder.DrawingCanvas$private fun emit</ID>
+    <ID>ReturnCount:DrawRecorder.kt:DrawRecorder.PathScope$private fun keep</ID>
+    <ID>ReturnCount:DrawRecorder.kt:DrawRecorder.Scope$private fun path</ID>
+    <ID>ReturnCount:Pointers.jvm.kt:PointerWatcher$override fun eventDispatched</ID>
+    <ID>ReturnCount:Pointers.jvm.kt:PointerWatcher$private fun shown: Boolean</ID>
+    <ID>ReturnCount:Pointers.jvm.kt:internal actual fun watchPointers: () -&gt; Unit</ID>
+    <ID>ReturnCount:RRWebView.kt:WebViewWatch$fun look</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun border: Boolean</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun controlOf: Control?</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun drawn: Boolean</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun imageInto: String</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun leafDrawing: Map&lt;String, Any?&gt;?</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun node: Wireframe?</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun pictureInto</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun radius</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun sameBox: Boolean</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun scrollOf: Scroll?</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun shownText: String?</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun sourcedAddress: Sourced?</ID>
+    <ID>ReturnCount:Reader.kt:Reader$private fun stillFrame: Wireframe?</ID>
+    <ID>ReturnCount:Target.ios.kt:@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class) private fun containerOf: UIView?</ID>
+    <ID>ReturnCount:Target.ios.kt:Dialogs$fun search: UIView?</ID>
+    <ID>ReturnCount:Target.ios.kt:Dialogs$private fun find: UIView?</ID>
+    <ID>ReturnCount:Target.ios.kt:Dialogs$private fun hand</ID>
+    <ID>ReturnCount:Tree.kt:Roots$@OptIn(InternalComposeUiApi::class) private fun layer: ComposeSceneLayer?</ID>
+    <ID>ReturnCount:Tree.kt:Roots$private fun find: LayoutInfo?</ID>
+    <ID>ReturnCount:WebViewFinder.android.kt:AndroidWebViewFinder$override fun find: Any?</ID>
+    <ID>ReturnCount:WebViewFinder.android.kt:AndroidWebViewFinder$private fun first: WebView?</ID>
+    <ID>ReturnCount:WebViewFinder.ios.kt:IosWebViewFinder$private fun first: WKWebView?</ID>
+    <ID>ReturnCount:WebViewFinder.ios.kt:IosWebViewFinder$private fun webViewIn: WKWebView?</ID>
+    <ID>TooGenericExceptionCaught:Pointers.jvm.kt:PointerWatcher$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Pointers.jvm.kt:error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:RRWebView.kt:WebViewWatch$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:RootState.kt:RootState$error: Throwable</ID>
+    <ID>TooManyFunctions:ComposeInternals.kt:ComposeInternals</ID>
+    <ID>TooManyFunctions:DrawRecorder.kt:DrawRecorder$DrawingCanvas : Canvas</ID>
+    <ID>TooManyFunctions:DrawRecorder.kt:DrawRecorder$DrawingScope : ContentDrawScopeDrawScope</ID>
+    <ID>TooManyFunctions:DrawRecorder.kt:DrawRecorder$Scope : ContentDrawScopeDrawScope</ID>
+    <ID>TooManyFunctions:DrawRecorder.kt:DrawRecorder$SinkCanvas : Canvas</ID>
+    <ID>TooManyFunctions:Reader.kt:Reader</ID>
+  </CurrentIssues>
+</SmellBaseline>

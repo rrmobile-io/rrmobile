@@ -8,13 +8,13 @@ import io.rrmobile.kmp.internal.jsCall
 import io.rrmobile.kmp.internal.jsIsFunction
 import io.rrmobile.kmp.internal.jsSetEmit
 import io.rrmobile.kmp.internal.record
-import kotlin.js.ExperimentalWasmJsInterop
-import kotlin.js.JsAny
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
+import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.JsAny
 
 /**
  * The recorder on the web (specs/platforms/kmp.md, "Web", and feature spec 015).
@@ -86,14 +86,18 @@ public actual object RRMobile {
      * The events as a cold flow: collecting it starts the recording, and cancelling the
      * collector stops it. No event is dropped because the collector is slow.
      */
-    public fun recordAsFlow(options: RecordOptions = RecordOptions(), web: WebOptions = WebOptions()): Flow<RecordedRRWebEvent> = callbackFlow {
-        if (WebRecording.attachment.value != null) {
-            close(IllegalStateException("A recording is active already."))
-            return@callbackFlow
-        }
-        val stop = record(options, web) { event, isCheckout -> trySend(RecordedRRWebEvent(event, isCheckout)) }
-        awaitClose { stop() }
-    }.buffer(Channel.UNLIMITED)
+    public fun recordAsFlow(
+        options: RecordOptions = RecordOptions(),
+        web: WebOptions = WebOptions(),
+    ): Flow<RecordedRRWebEvent> =
+        callbackFlow {
+            if (WebRecording.attachment.value != null) {
+                close(IllegalStateException("A recording is active already."))
+                return@callbackFlow
+            }
+            val stop = record(options, web) { event, isCheckout -> trySend(RecordedRRWebEvent(event, isCheckout)) }
+            awaitClose { stop() }
+        }.buffer(Channel.UNLIMITED)
 
     /**
      * Joins each canvas to a recording that the page started in JavaScript, with the converter's
@@ -137,7 +141,10 @@ public actual object RRMobile {
         WebRecording.attachment.value?.setScreenName(name)
     }
 
-    public actual fun addCustomEvent(tag: String, payload: Any?) {
+    public actual fun addCustomEvent(
+        tag: String,
+        payload: Any?,
+    ) {
         WebRecording.attachment.value?.addCustomEvent(tag, payload)
     }
 
@@ -145,7 +152,10 @@ public actual object RRMobile {
         WebRecording.attachment.value?.addAnnotation(annotation)
     }
 
-    private fun report(options: RecordOptions, error: Throwable) {
+    private fun report(
+        options: RecordOptions,
+        error: Throwable,
+    ) {
         try {
             options.errorHandler?.invoke(error)
         } catch (_: Throwable) {
@@ -155,4 +165,7 @@ public actual object RRMobile {
 
 private fun startRrweb(options: JsAny): JsAny? = callRecord(record, options)
 
-private fun callRecord(callee: JsAny, options: JsAny): JsAny? = js("callee(options)")
+private fun callRecord(
+    callee: JsAny,
+    options: JsAny,
+): JsAny? = js("callee(options)")

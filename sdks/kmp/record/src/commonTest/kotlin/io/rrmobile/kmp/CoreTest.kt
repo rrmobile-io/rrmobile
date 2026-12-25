@@ -12,7 +12,12 @@ import kotlin.test.assertTrue
 
 @OptIn(RRMobileInternalApi::class)
 class CoreTest {
-    private fun node(id: Int, type: String = "view", vararg children: Wireframe, build: Wireframe.() -> Unit = {}): Wireframe =
+    private fun node(
+        id: Int,
+        type: String = "view",
+        vararg children: Wireframe,
+        build: Wireframe.() -> Unit = {},
+    ): Wireframe =
         Wireframe(id, type).apply {
             width = 10.0
             height = 10.0
@@ -22,7 +27,8 @@ class CoreTest {
 
     @Test
     fun anEventIsOneJsonObject() {
-        val event = Event(5, linkedMapOf("tag" to "a\"b", "payload" to linkedMapOf("n" to 3, "half" to 0.5, "list" to listOf(true, null))), 12L)
+        val event =
+            Event(5, linkedMapOf("tag" to "a\"b", "payload" to linkedMapOf("n" to 3, "half" to 0.5, "list" to listOf(true, null))), 12L)
         assertEquals("""{"type":5,"data":{"tag":"a\"b","payload":{"n":3,"half":0.5,"list":[true,null]}},"timestamp":12}""", event.toJson())
     }
 
@@ -74,20 +80,36 @@ class CoreTest {
 
     @Test
     fun aChangedTextIsATextChange() {
-        val changes = Differ.diff(
-            node(1, "root", node(2, "text") { props["text"] = "Total: 1" }),
-            node(1, "root", node(2, "text") { props["text"] = "Total: 2" }),
-        )
+        val changes =
+            Differ.diff(
+                node(1, "root", node(2, "text") { props["text"] = "Total: 1" }),
+                node(1, "root", node(2, "text") { props["text"] = "Total: 2" }),
+            )
         assertEquals<List<Map<String, Any?>>>(listOf(mapOf("id" to 2, "value" to "Total: 2")), changes.texts)
         assertTrue(changes.attributes.isEmpty())
     }
 
     @Test
     fun aStyleKeyThatWentIsSetToNull() {
-        val changes = Differ.diff(
-            node(1, "root", node(2) { style["opacity"] = 0.5; style["backgroundColor"] = "#ff0000" }),
-            node(1, "root", node(2) { style["backgroundColor"] = "#ff0000"; y = 4.0 }),
-        )
+        val changes =
+            Differ.diff(
+                node(
+                    1,
+                    "root",
+                    node(2) {
+                        style["opacity"] = 0.5
+                        style["backgroundColor"] = "#ff0000"
+                    },
+                ),
+                node(
+                    1,
+                    "root",
+                    node(2) {
+                        style["backgroundColor"] = "#ff0000"
+                        y = 4.0
+                    },
+                ),
+            )
         val attributes = changes.attributes.single()["attributes"] as Map<*, *>
         assertEquals(4.0, attributes["y"])
         assertEquals(mapOf("opacity" to null), attributes["style"])
@@ -95,12 +117,28 @@ class CoreTest {
 
     @Test
     fun aValueIsAnInputEventAndAScrollPositionAScrollEvent() {
-        val changes = Differ.diff(
-            node(1, "root", node(2, "input") { props["value"] = "*" }, node(3, "switch") { props["checked"] = false }, node(4) { props["scrollY"] = 0.0 }),
-            node(1, "root", node(2, "input") { props["value"] = "**" }, node(3, "switch") { props["checked"] = true }, node(4) { props["scrollY"] = 40.0 }),
-        )
+        val changes =
+            Differ.diff(
+                node(
+                    1,
+                    "root",
+                    node(2, "input") { props["value"] = "*" },
+                    node(3, "switch") { props["checked"] = false },
+                    node(4) { props["scrollY"] = 0.0 },
+                ),
+                node(
+                    1,
+                    "root",
+                    node(2, "input") { props["value"] = "**" },
+                    node(3, "switch") { props["checked"] = true },
+                    node(4) { props["scrollY"] = 40.0 },
+                ),
+            )
         assertFalse(changes.hasUiChange)
-        assertEquals<List<Map<String, Any?>>>(listOf(mapOf("id" to 2, "text" to "**", "isChecked" to false), mapOf("id" to 3, "text" to "", "isChecked" to true)), changes.inputs)
+        assertEquals<List<Map<String, Any?>>>(
+            listOf(mapOf("id" to 2, "text" to "**", "isChecked" to false), mapOf("id" to 3, "text" to "", "isChecked" to true)),
+            changes.inputs,
+        )
         assertEquals<List<Map<String, Any?>>>(listOf(mapOf("id" to 4, "x" to 0, "y" to 40.0)), changes.scrolls)
     }
 

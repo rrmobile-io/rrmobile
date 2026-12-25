@@ -6,8 +6,8 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSJSONSerialization
 import platform.Foundation.NSString
 import platform.Foundation.NSUTF8StringEncoding
-import platform.Foundation.dataUsingEncoding
 import platform.Foundation.create
+import platform.Foundation.dataUsingEncoding
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -22,22 +22,28 @@ import kotlin.test.assertTrue
 class IosSdkTest {
     @Test
     fun theOptionsThatAreDataCrossByTheirNames() {
-        val map = IosSdk.options(
-            RecordOptions(
-                checkoutEveryNth = 200,
-                maskAllInputs = false,
-                maskInputOptions = mapOf(InputKind.Email to true),
-                maskTextKeywords = listOf("iban"),
-                maskTextPatterns = listOf(Regex("[a-z]+", RegexOption.IGNORE_CASE)),
-                blockSelector = listOf("ad", Regex("^promo-", setOf(RegexOption.MULTILINE, RegexOption.IGNORE_CASE)), 7),
-                includePii = true,
-                inlineIconSize = 0,
-                sampling = Sampling(touchMove = null, input = InputSampling.Last, touchInteractions = mapOf(TouchInteraction.Focus to false)),
-                maskTextFn = { text, _ -> text },
-                plugins = listOf(RecordPlugin("mine")),
-                appVersion = "9",
-            ),
-        )
+        val map =
+            IosSdk.options(
+                RecordOptions(
+                    checkoutEveryNth = 200,
+                    maskAllInputs = false,
+                    maskInputOptions = mapOf(InputKind.Email to true),
+                    maskTextKeywords = listOf("iban"),
+                    maskTextPatterns = listOf(Regex("[a-z]+", RegexOption.IGNORE_CASE)),
+                    blockSelector = listOf("ad", Regex("^promo-", setOf(RegexOption.MULTILINE, RegexOption.IGNORE_CASE)), 7),
+                    includePii = true,
+                    inlineIconSize = 0,
+                    sampling =
+                        Sampling(
+                            touchMove = null,
+                            input = InputSampling.Last,
+                            touchInteractions = mapOf(TouchInteraction.Focus to false),
+                        ),
+                    maskTextFn = { text, _ -> text },
+                    plugins = listOf(RecordPlugin("mine")),
+                    appVersion = "9",
+                ),
+            )
         assertEquals(200, map["checkoutEveryNth"])
         assertTrue("checkoutEveryNms" !in map, "an option that is not set is not handed over")
         assertEquals(false, map["maskAllInputs"])
@@ -55,8 +61,17 @@ class IosSdkTest {
         // What is Kotlin code, and what the iOS SDK cannot be told yet, stays here.
         assertEquals(
             setOf(
-                "checkoutEveryNth", "maskAllInputs", "maskInputOptions", "maskTextKeywords", "maskTextPatterns", "blockSelector",
-                "ignoreSelector", "maskTextSelector", "includePii", "inlineIconSize", "sampling",
+                "checkoutEveryNth",
+                "maskAllInputs",
+                "maskInputOptions",
+                "maskTextKeywords",
+                "maskTextPatterns",
+                "blockSelector",
+                "ignoreSelector",
+                "maskTextSelector",
+                "includePii",
+                "inlineIconSize",
+                "sampling",
             ),
             map.keys,
         )
@@ -70,9 +85,13 @@ class IosSdkTest {
 
     @Test
     fun anEventOfTheIosSdkBecomesKotlinsOwn() {
-        val json = """{"type":3,"timestamp":1700000000123,"data":{"on":true,"off":false,"n":1,"half":0.5,"none":null,"list":["a",{"deep":null}]}}"""
+        val json =
+            """{"type":3,"timestamp":1700000000123,""" +
+                """"data":{"on":true,"off":false,"n":1,"half":0.5,"none":null,"list":["a",{"deep":null}]}}"""
+
         @Suppress("CAST_NEVER_SUCCEEDS")
         val bytes = (json as NSString).dataUsingEncoding(NSUTF8StringEncoding)!!
+
         @Suppress("UNCHECKED_CAST")
         val parsed = NSJSONSerialization.JSONObjectWithData(bytes, 0u, null) as Map<Any?, *>
         val event = IosSdk.event(parsed)
@@ -84,27 +103,49 @@ class IosSdkTest {
         assertNull(event.data["none"])
         assertEquals(listOf("a", mapOf("deep" to null)), event.data["list"])
         assertEquals(
-            """{"type":3,"data":{"on":true,"off":false,"n":1,"half":0.5,"none":null,"list":["a",{"deep":null}]},"timestamp":1700000000123}""".length,
+            """{"type":3,"data":{"on":true,"off":false,"n":1,"half":0.5,"none":null,"list":["a",{"deep":null}]},"timestamp":1700000000123}"""
+                .length,
             event.toJson().length,
         )
-        assertTrue(""""on":true""" in event.toJson() && """"n":1,""" in event.toJson() && """"half":0.5""" in event.toJson(), event.toJson())
+        assertTrue(
+            """"on":true""" in event.toJson() && """"n":1,""" in event.toJson() && """"half":0.5""" in event.toJson(),
+            event.toJson(),
+        )
     }
 
     @Test
     fun theEventProcessorsOfKotlinsPluginsAreOneFunctionForTheFace() {
         assertNull(IosSdk.processor(RecordOptions(plugins = listOf(RecordPlugin("observes", observer = { _, _, _ -> {} })))))
         val errors = mutableListOf<String?>()
-        val process = IosSdk.processor(
-            RecordOptions(
-                plugins = listOf(
-                    // The plugins' processors run in the order the plugins were given.
-                    RecordPlugin("first", eventProcessor = { event -> if (event.type == 5) Event(event.type, event.data + ("first" to 1), event.timestamp) else event }),
-                    RecordPlugin("fails", eventProcessor = { event -> if (event.type == 6) error("failed") else event }),
-                    RecordPlugin("second", eventProcessor = { event -> if (event.type == 5) Event(event.type, event.data + ("second" to event.data["first"]), event.timestamp) else event }),
+        val process =
+            IosSdk.processor(
+                RecordOptions(
+                    plugins =
+                        listOf(
+                            // The plugins' processors run in the order the plugins were given.
+                            RecordPlugin(
+                                "first",
+                                eventProcessor = { event ->
+                                    if (event.type == 5) Event(event.type, event.data + ("first" to 1), event.timestamp) else event
+                                },
+                            ),
+                            RecordPlugin("fails", eventProcessor = { event -> if (event.type == 6) error("failed") else event }),
+                            RecordPlugin(
+                                "second",
+                                eventProcessor = { event ->
+                                    if (event.type ==
+                                        5
+                                    ) {
+                                        Event(event.type, event.data + ("second" to event.data["first"]), event.timestamp)
+                                    } else {
+                                        event
+                                    }
+                                },
+                            ),
+                        ),
+                    errorHandler = { errors += it.message },
                 ),
-                errorHandler = { errors += it.message },
-            ),
-        )!!
+            )!!
         // An event that a processor changed crosses back as a map.
         val changed = process(mapOf("type" to 5, "data" to mapOf("tag" to "t"), "timestamp" to 1_700_000_000_123L))!!
         assertEquals(5, changed["type"])

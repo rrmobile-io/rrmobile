@@ -12,9 +12,9 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MeasurePolicy
 import io.rrmobile.kmp.WebViewHandle
 import io.rrmobile.kmp.WebViewOptions
+import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
-import kotlinx.coroutines.delay
 
 /**
  * Records the pages of the web view that [content] shows, of any library, from common code:
@@ -98,14 +98,15 @@ private const val WAIT_MS = 2_000
 private const val LOOK_MS = 100
 
 /** As large as what it holds, which it measures with what it was given itself. */
-private val Hold = MeasurePolicy { measurables, constraints ->
-    val placeables = measurables.map { it.measure(constraints) }
-    val width = placeables.maxOfOrNull { it.width } ?: constraints.minWidth
-    val height = placeables.maxOfOrNull { it.height } ?: constraints.minHeight
-    layout(width, height) {
-        for (placeable in placeables) placeable.place(0, 0)
+private val Hold =
+    MeasurePolicy { measurables, constraints ->
+        val placeables = measurables.map { it.measure(constraints) }
+        val width = placeables.maxOfOrNull { it.width } ?: constraints.minWidth
+        val height = placeables.maxOfOrNull { it.height } ?: constraints.minHeight
+        layout(width, height) {
+            for (placeable in placeables) placeable.place(0, 0)
+        }
     }
-}
 
 /** How a target finds the web view inside a wrapper and hands it over. */
 internal interface WebViewFinder {
@@ -118,7 +119,10 @@ internal interface WebViewFinder {
     /** The first web view inside the wrapper, or `null`. [current] is the one that was handed over, if any. */
     fun find(current: Any?): Any?
 
-    fun record(webView: Any, options: WebViewOptions): WebViewHandle
+    fun record(
+        webView: Any,
+        options: WebViewOptions,
+    ): WebViewHandle
 
     fun report(error: Throwable)
 }
@@ -131,11 +135,15 @@ internal expect fun rememberWebViewFinder(): WebViewFinder?
  * What one wrapper has handed over. Everything runs on the thread that runs Compose.
  * (Feature spec 014, rules 58 to 63 and 66.)
  */
-internal class WebViewWatch(private val finder: WebViewFinder, private val onReady: () -> Unit) {
+internal class WebViewWatch(
+    private val finder: WebViewFinder,
+    private val onReady: () -> Unit,
+) {
     /** The options to record with. `null` while the wrapper is not enabled. */
     private var options: WebViewOptions? = null
     private var webView: Any? = null
     private var handle: WebViewHandle? = null
+
     /** False until the wrapper has said its options once: not enabled is then something to act on too. */
     private var told = false
     private var readySaid = false
@@ -157,12 +165,13 @@ internal class WebViewWatch(private val finder: WebViewFinder, private val onRea
     fun look() {
         if (left) return
         val with = options ?: return
-        val now = try {
-            finder.find(webView)
-        } catch (_: Throwable) {
-            // A release of Compose that keeps its native views another way: nothing is found.
-            null
-        }
+        val now =
+            try {
+                finder.find(webView)
+            } catch (_: Throwable) {
+                // A release of Compose that keeps its native views another way: nothing is found.
+                null
+            }
         if (now == webView) return
         stop()
         if (now == null) return
@@ -210,7 +219,10 @@ internal class WebViewWatch(private val finder: WebViewFinder, private val onRea
         }
     }
 
-    private fun same(first: WebViewOptions?, second: WebViewOptions?): Boolean {
+    private fun same(
+        first: WebViewOptions?,
+        second: WebViewOptions?,
+    ): Boolean {
         if (first == null || second == null) return first == null && second == null
         return first.allowedOrigins == second.allowedOrigins && first.scriptUrl == second.scriptUrl &&
             first.scriptIntegrity == second.scriptIntegrity && first.keepDataUrls == second.keepDataUrls

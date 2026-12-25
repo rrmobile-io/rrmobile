@@ -6,12 +6,33 @@ plugins {
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.maven.publish) apply false
+    alias(libs.plugins.ktlint) apply false
+    alias(libs.plugins.detekt) apply false
 }
 
 // The group and the version are in gradle.properties, where the plugin that publishes reads them.
 allprojects {
     group = providers.gradleProperty("GROUP").get()
     version = providers.gradleProperty("VERSION_NAME").get()
+}
+
+// How the code is laid out, and what is known to go wrong in Kotlin code: ktlint and detekt, both with
+// their defaults (README.md, "Lint and format").
+allprojects {
+    apply(plugin = "org.jlleitschuh.gradle.ktlint")
+    extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> { version.set(rootProject.libs.versions.ktlint) }
+    // Always reads every file. When it reads only what changed, it goes on failing for a file that was
+    // deleted or renamed.
+    tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().configureEach { outputs.upToDateWhen { false } }
+    plugins.withId("org.jetbrains.kotlin.multiplatform") {
+        apply(plugin = "dev.detekt")
+        extensions.configure<dev.detekt.gradle.extensions.DetektExtension> {
+            buildUponDefaultConfig.set(true)
+            config.setFrom(rootProject.file("detekt.yml"))
+            // The Kotlin code of every target, and the tests.
+            source.setFrom("src")
+        }
+    }
 }
 
 // The web target's tests run in Node, with the npm packages the target names: `wasmJsNodeTest`.
