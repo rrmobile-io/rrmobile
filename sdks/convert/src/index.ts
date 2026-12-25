@@ -6,10 +6,10 @@ export {
   ConvertError,
   SUPPORTED_FORMAT_VERSIONS,
   convertEvents,
-  rrwebIdOf,
 } from "./converter.ts";
 export type { ConvertOptions } from "./converter.ts";
-export { styleSheet, styleSheetFor } from "./stylesheet.ts";
+export { rrwebIdOf } from "./ids.ts";
+export { styleSheet, styleSheetFor } from "./render/stylesheet.ts";
 export {
   GUEST_CLASS,
   GUEST_HIDDEN_CLASS,
@@ -18,17 +18,10 @@ export {
   guestStyleSheet,
 } from "./guest.ts";
 export type { GuestConvertOptions, GuestPlace } from "./guest.ts";
-export {
-  COMPOSE_PLUGIN_NAME,
-  composeGuest,
-  composePlugin,
-} from "./compose-plugin.ts";
-export type {
-  ComposeGuest,
-  ComposeGuestOptions,
-  ComposePlugin,
-  ComposePluginOptions,
-} from "./compose-plugin.ts";
+export { composeGuest } from "./compose/guest.ts";
+export type { ComposeGuest, ComposeGuestOptions } from "./compose/guest.ts";
+export { COMPOSE_PLUGIN_NAME, composePlugin } from "./compose/plugin.ts";
+export type { ComposePlugin, ComposePluginOptions } from "./compose/plugin.ts";
 export {
   EventType,
   IncrementalSource,

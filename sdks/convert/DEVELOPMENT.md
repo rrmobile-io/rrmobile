@@ -4,6 +4,15 @@ How the converter in this folder is built, tested and released. [`README.md`](RE
 
 The converter lives beside the SDKs and is not one of them: no SDK imports it, and it imports none. Specs: [rrweb mapping](../../specs/format/rrweb-mapping.md), [decision 0003](../../specs/architecture/decisions/0003-wireframe-format-and-converter.md), [decision 0013](../../specs/architecture/decisions/0013-converter-typescript-library.md), and for the package and its name [decision 0028](../../specs/architecture/decisions/0028-converter-on-npm.md) and [decision 0039](../../specs/architecture/decisions/0039-packages-named-record-upload-and-convert.md).
 
+## The source
+
+`src/index.ts` is what the package exports, and the only file an app can import. `converter.ts` turns the events of a recording into rrweb events, and `guest.ts` does it for a recording that joins another page's. The rest is in four folders:
+
+- `recording/`: the converter's copy of the screen, and what each kind of event does to it.
+- `render/`: a wireframe as an HTML element, with what is inside it, and the style sheet of the page.
+- `style/`: the style of a wireframe as CSS.
+- `compose/`: the rrweb plugin for a Compose Multiplatform canvas, and its guests.
+
 ## Build and test
 
 From the repo root, after `pnpm install`:
@@ -28,7 +37,7 @@ pnpm --filter @rrmobile/convert format
 pnpm --filter @rrmobile/convert lint
 ```
 
-`format` lays the code out, and `lint` checks it and changes nothing. The rules are in `eslint.config.js`. One is not a default: a file of the source has at most 400 lines, and the ones that are longer are listed there with their length and may not grow. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. typescript-eslint cannot read TypeScript 7 yet, which the converter is built with, so ESLint uses the TypeScript 6 in the root `package.json`.
+`format` lays the code out, and `lint` checks it and changes nothing. The rules are in `eslint.config.js`. One is not a default: a file of the source has at most 400 lines. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. typescript-eslint cannot read TypeScript 7 yet, which the converter is built with, so ESLint uses the TypeScript 6 in the root `package.json`.
 
 ## Releases
 

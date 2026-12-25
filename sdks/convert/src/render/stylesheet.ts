@@ -21,8 +21,8 @@
 // adds nothing to how far an element scrolls, so it is 1 pixel at least. An
 // inline box does not take a paragraph's `text-indent` to what it holds.
 
-import { familyCss } from "./style.ts";
-import type { FontTable } from "./style.ts";
+import { familyCss } from "../style/fonts.ts";
+import type { FontTable } from "../style/fonts.ts";
 
 /** The style sheet of a recording that names no fonts. */
 export const styleSheet = `

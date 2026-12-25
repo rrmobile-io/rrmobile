@@ -1,12 +1,12 @@
 // A vector drawing -> an inline SVG, as specs/format/rrweb-mapping.md#drawings says.
 
-import { color, isNumber, num } from "./style.ts";
+import { color, isNumber, num } from "../style/css.ts";
 import type {
   Attributes,
   Drawing,
   DrawingGroup,
   DrawingPath,
-} from "./types.ts";
+} from "../types.ts";
 
 /** An SVG element inside an image's element. The same shape as an inner element of `render`, marked as SVG. */
 export interface SvgSpec {
