@@ -55,7 +55,7 @@ const COMPONENTS = {
   },
   ios: {
     tag: '',
-    places: [at('sdks/ios/Sources/RRMobileRecord/RRMobile.swift', '^    public static let version = "')],
+    places: [at('sdks/ios/Sources/RRMobileRecord/RRMobile.swift', '^ +public static let version = "')],
     changelogs: ['sdks/ios/CHANGELOG.md'],
     docs: [
       at('specs/guide/ios/install.md', '\\.upToNextMinor\\(from: "'),
