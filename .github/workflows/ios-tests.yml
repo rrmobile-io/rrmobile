@@ -1,5 +1,6 @@
-# Builds the iOS SDK and runs its unit tests on an iPhone simulator, then builds its XCFrameworks as a
-# release does, for every pull request and every push to main that changes the SDK (decision 0026).
+# Checks how the code of the iOS SDK is laid out, builds the SDK and runs its unit tests on an iPhone
+# simulator, then builds its XCFrameworks as a release does, for every pull request and every push to main
+# that changes the SDK (decision 0026).
 # A plain version tag is a release as soon as it is pushed, so this is where a mistake is caught.
 # A change to nothing but Markdown files in sdks/ios, such as its README, builds nothing and is skipped.
 name: ios-tests
@@ -37,5 +38,9 @@ jobs:
         with:
           persist-credentials: false
       - run: xcodebuild -version
+      # How the code is laid out (sdks/ios/README.md, "Lint and format"). The tests run all the same.
+      - name: The layout of the code
+        run: xcrun swift-format lint --strict --recursive --parallel Package.swift sdks/ios
       - run: sdks/ios/scripts/test.sh
+        if: ${{ !cancelled() }}
       - run: sdks/ios/scripts/build-xcframeworks.sh

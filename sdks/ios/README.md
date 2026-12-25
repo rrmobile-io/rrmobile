@@ -146,6 +146,17 @@ On GitHub Actions the web view tests that show a page are skipped, flagged with 
 
 The tests run in a simulator, because the recorder's read real UIKit views and SwiftUI screens, and watch one change. They pass on simulators with iOS 17.5, 18.5 and 26.5. Use the name of any simulator that is installed. The uploader's tests put a made-up recorder, network and clock behind it, and need no server.
 
+## Lint and format
+
+[swift-format](https://github.com/swiftlang/swift-format), Apple's own tool, says how the Swift code is laid out, with its defaults: two spaces, and lines of up to 100 characters. It comes with Xcode, so there is nothing to install. From the repo root, the first command lays the code out, and the second checks it, as the `ios-tests` workflow does:
+
+```sh
+xcrun swift-format format --in-place --recursive --parallel Package.swift sdks/ios
+xcrun swift-format lint --strict --recursive --parallel Package.swift sdks/ios
+```
+
+It also reports a few things it does not fix itself, such as `forEach` where a `for` loop would do. The workflow uses Xcode 26.6. An older Xcode can put an import that begins with `@_spi` in another place.
+
 ## Release
 
 A release is a plain version tag on `main`, such as `0.1.0` ([decision 0026](../../specs/architecture/decisions/0026-ios-names-and-releases.md)). Swift Package Manager reads the tag as soon as it is pushed, and nothing can take it back, so a release goes in this order:
