@@ -1,6 +1,6 @@
 # Kotlin Multiplatform SDK
 
-**Status: all four targets are built: Android, iOS, the desktop and the web. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself; on the web rrweb records the page and the SDK adds the Compose canvas to rrweb's recording. On iOS it starts and stops the iOS SDK, which records and sends, and each Compose view joins that recording as its guest. Nothing is published.**
+**Status: all four targets are built: Android, iOS, the desktop and the web. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself; on the web rrweb records the page and the SDK adds the Compose canvas to rrweb's recording. On iOS it starts and stops the iOS SDK, which records and sends, and each Compose view joins that recording as its guest. Version 0.2.0 is on Maven Central.**
 
 Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature specs 013, 014 and 015. They are drafts. The example app is [`apps/kmp`](../../apps/kmp/README.md), which uses this SDK by local path.
 
@@ -177,6 +177,36 @@ To see what a release holds, publish into a folder of your own, unsigned:
 ```
 
 Each artifact is published as one module for common code and one for each target, such as `record-android`, `record-jvm`, `record-iosarm64`, `record-iossimulatorarm64` and `record-wasm-js`. Gradle picks the one an app's target needs.
+
+## Add it to an app
+
+```kotlin
+// build.gradle.kts of the shared module
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            // An app that shares only logic adds io.rrmobile.kmp:record in place of record-compose.
+            implementation("io.rrmobile.kmp:record-compose:0.2.0")
+            implementation("io.rrmobile.kmp:upload:0.2.0")
+        }
+    }
+}
+```
+
+- **Versions:** an iOS or web app needs Kotlin 2.4.21 or newer. Gradle raises a Compose Multiplatform older than 1.13.0 to that.
+- **Android:** the app compiles against Android 37.1:
+
+  ```kotlin
+  compileSdk {
+      version = release(37) {
+          minorApiLevel = 1
+      }
+  }
+  ```
+
+- **iOS:** the app targets iOS 17 or later. In Xcode, add the Swift package `https://github.com/rrmobile-io/rrmobile` at 0.2.0, with its products `RRMobileRecord` and `RRMobileUpload`. Without it the app runs, and the SDK reports that it found no iOS SDK and records nothing.
+- **The desktop and the web** need nothing more.
+- Put `RRMobileRoot` around the app's content, as the example for the web below does. On Android it does nothing.
 
 ## Using the SDK in an Android app
 

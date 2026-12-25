@@ -9,7 +9,7 @@ platforms: [kmp]
 
 On the web, a Compose Multiplatform app draws on a canvas in a page. rrweb records pages, and it records that canvas as an empty box. With the Kotlin Multiplatform SDK the same rrweb recording also holds what the canvas shows. Its rules are in its spec, `specs/feature-specs/015-compose-multiplatform-on-the-web.md`.
 
-**This feature is built and not published yet.** It was checked with the example app in a Chromium browser.
+**This feature is released, from version 0.2.0 of the Kotlin Multiplatform SDK.** It was checked with the example app in a Chromium browser.
 
 ## How it works
 

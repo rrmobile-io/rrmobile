@@ -120,7 +120,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'A Swing component in a desktop window. It is a labelled placeholder.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'Not on Maven Central yet. The artifacts, io.rrmobile.kmp:record, record-compose and upload, are built and tried in the repo\'s example app, on all four targets. Its specs are still drafts, and its API can still change before 1.0.',
+    note: 'On Maven Central, as io.rrmobile.kmp:record, record-compose and upload. An Android app compiles against Android 37.1, and an iOS app targets iOS 17 and adds the rrmobile Swift package. It was not tried on a real device yet. Its specs are still drafts, and its API can still change before 1.0.',
   },
 }
 
