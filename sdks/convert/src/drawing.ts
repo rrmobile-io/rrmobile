@@ -1,6 +1,6 @@
 // A vector drawing -> an inline SVG, as specs/format/rrweb-mapping.md#drawings says.
 
-import { color, isNumber, num } from "./style.ts";
+import { color, isNumber, num } from "./css.ts";
 import type {
   Attributes,
   Drawing,
