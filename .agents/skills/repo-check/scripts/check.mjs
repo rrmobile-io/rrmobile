@@ -15,6 +15,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { changelogsToCheck, versionProblems } from '../../release-version/scripts/version.mjs'
+import { longFileProblems, readFrozen, sourceLengths } from './long-files.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
 
@@ -483,7 +484,15 @@ for (const file of committable) {
   }
 }
 
-// ------------------------------------------- 11. one commit (--commit) -----
+// ------------------------------------------- 11. length of source files ----
+
+try {
+  for (const { level, file, message } of longFileProblems(sourceLengths(), readFrozen())) (level === 'error' ? error : warn)(file, message)
+} catch (cause) {
+  error('.agents/skills/repo-check/long-files.json', `The length of the source files could not be checked: ${cause.message}`)
+}
+
+// ------------------------------------------- 12. one commit (--commit) -----
 // Looks at what a single commit changed and flags the changes that most often
 // break the shared context. These are warnings: a person or an agent has to
 // read the change to know whether anything is actually wrong.
