@@ -52,6 +52,21 @@ dependencies {
 - An app shrunk with R8 needs no keep rules of its own: the artifacts carry them.
 - Recording web pages uses `androidx.webkit`, which the SDK brings with it.
 
+### One version for all of them
+
+The next version of the SDK comes with a BOM, `io.rrmobile.android:bom`. An app names the version there, and leaves it out of the other lines:
+
+```kotlin
+dependencies {
+    implementation(platform("io.rrmobile.android:bom:<version>"))
+    implementation("io.rrmobile.android:record")
+    implementation("io.rrmobile.android:record-compose") // for an app with Compose screens
+    implementation("io.rrmobile.android:upload")
+}
+```
+
+The BOM only says which version each artifact has. It adds nothing to the app, and an app can go on without it.
+
 ## From a copy of the repo
 
 The SDK can be used from the repo as a Gradle composite build, as the example app in `apps/android` does, for example to try a change before it is released. In the app's `settings.gradle.kts`, with the path to `sdks/android` in a copy of the repo:

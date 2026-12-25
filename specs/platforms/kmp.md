@@ -499,7 +499,8 @@ Two more artifacts are optional: `io.rrmobile.kmp:record-navigation`, which name
 6. On the web `record` depends on rrweb's recorder, the npm package `@rrweb/record`, and on the converter's package, and `upload` on `@rrweb/browser-client`. Each is named as a range of versions, the lowest one the release was tested with, and not as one exact version: the app's own lock file, which Kotlin's Gradle plugin writes, holds the exact versions.
 7. The web target is the one place where an SDK imports the converter. The converter imports no SDK.
 8. While the SDK is built in this repo, it uses the native SDKs and the converter from their sources: Gradle includes `sdks/android` as a build, the example app's Xcode project adds the Swift package from the repo's root, and the web build takes the converter from `sdks/convert`, packed as it would be published. The example app uses the SDK by local path.
-9. The reader in `record-compose` learns of a recording that `record` started through the composable around the app's content ([How a screen is read](#how-a-screen-is-read), rule 5). Nothing registers itself when the app starts.
+9. `io.rrmobile.kmp:bom` is a BOM: it names the five artifacts in its own version, and the Android SDK's three in the version the release pins. It holds no code and is released with the artifacts, first with the version after 0.2.0. An app MAY use it to write the version once.
+10. The reader in `record-compose` learns of a recording that `record` started through the composable around the app's content ([How a screen is read](#how-a-screen-is-read), rule 5). Nothing registers itself when the app starts.
 
 ## Versions
 

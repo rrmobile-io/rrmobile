@@ -68,6 +68,8 @@ jobs:
         run: xvfb-run --auto-servernum ./gradlew :record:jvmTest :record-compose:jvmTest :upload:jvmTest :record-navigation:jvmTest :record-coil:jvmTest
       - name: The tests of the Android target
         run: ./gradlew :record:testAndroidHostTest :upload:testAndroidHostTest :record-compose:compileAndroidMain :record-navigation:compileAndroidMain :record-coil:compileAndroidMain
+      - name: The BOM
+        run: ./gradlew :bom:generatePomFileForMavenPublication
       # The web target takes the converter from this repo, as it would be published.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:

@@ -579,6 +579,7 @@ The project's name is `rrmobile` ([decision 0020](/architecture/decisions/0020-n
 1. The SDK is published to Maven Central. Its first version, `0.1.0`, was released with the tag `android-v0.1.0` on 2026-12-19.
 2. The three are separate artifacts with one version number, released together. `record-compose` is new in 0.2.0: in 0.1.0 its part was inside the recorder.
 3. The example app uses the SDK by local path, never a published version.
+4. `io.rrmobile.android:bom` is a BOM: it names the three artifacts in its own version and holds no code. It is released with them, first with the version after 0.2.1. An app MAY use it to write the version once ([decision 0041](/architecture/decisions/0041-a-bom-for-android-and-kotlin-multiplatform)).
 
 ## To be decided
 

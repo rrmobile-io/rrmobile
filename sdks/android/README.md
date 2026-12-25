@@ -6,13 +6,14 @@ The artifacts are `io.rrmobile.android:record`, `io.rrmobile.android:record-comp
 
 ## Modules
 
-| Module              | What it is                                                                                                                                                                                                |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `record`            | The recorder: reads the UI and hands events to the app's callback. It reads Android Views itself, and nothing in it reads Compose.                                                                        |
-| `record-compose`    | The recorder's part for Jetpack Compose: the reader of a Compose tree, the Compose markers and `RecordedWebView`. It depends on `record` and on Compose UI 1.10, and an app with Compose screens adds it. |
-| `upload`            | The uploader: wraps the recorder and sends its events to a backend with the rrweb Cloud protocol. Spec: [`specs/api/uploader.md`](../../specs/api/uploader.md).                                           |
-| `views-only`        | Not released. Instrumented tests that run the recorder and the uploader in an APK with no Compose, no AppCompat and no Material Components.                                                               |
-| `compose-no-reader` | Not released. An instrumented test that runs the recorder in an APK that has Compose and not `record-compose`: a Compose screen is a placeholder there.                                                   |
+| Module              | What it is                                                                                                                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `record`            | The recorder: reads the UI and hands events to the app's callback. It reads Android Views itself, and nothing in it reads Compose.                                                                                          |
+| `record-compose`    | The recorder's part for Jetpack Compose: the reader of a Compose tree, the Compose markers and `RecordedWebView`. It depends on `record` and on Compose UI 1.10, and an app with Compose screens adds it.                   |
+| `upload`            | The uploader: wraps the recorder and sends its events to a backend with the rrweb Cloud protocol. Spec: [`specs/api/uploader.md`](../../specs/api/uploader.md).                                                             |
+| `bom`               | No code. The BOM `io.rrmobile.android:bom`: one version for the three above ([decision 0041](../../specs/architecture/decisions/0041-a-bom-for-android-and-kotlin-multiplatform.md)). A new released module is added to it. |
+| `views-only`        | Not released. Instrumented tests that run the recorder and the uploader in an APK with no Compose, no AppCompat and no Material Components.                                                                                 |
+| `compose-no-reader` | Not released. An instrumented test that runs the recorder in an APK that has Compose and not `record-compose`: a Compose screen is a placeholder there.                                                                     |
 
 ## What works so far
 

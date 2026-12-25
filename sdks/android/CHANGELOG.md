@@ -1,6 +1,12 @@
 # Changelog
 
-What changes for an app that uses the Android SDK: `record`, `record-compose` and `upload`, which share one version.
+What changes for an app that uses the Android SDK: `record`, `record-compose`, `upload` and `bom`, which share one version.
+
+## Unreleased
+
+### Added
+
+- A BOM, `io.rrmobile.android:bom`: an app names one version there and leaves it out of the SDK's other artifacts.
 
 ## 0.2.1
 
