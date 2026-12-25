@@ -26,10 +26,12 @@ class RRMobileRecordPort implements RecorderPort {
   }
 
   @override
-  void addCustomEvent(String tag, Object? payload) => RRMobile.addCustomEvent(tag, payload);
+  void addCustomEvent(String tag, Object? payload) =>
+      RRMobile.addCustomEvent(tag, payload);
 
   @override
-  void addAnnotation(RRAnnotation annotation) => RRMobile.addAnnotation(annotation);
+  void addAnnotation(RRAnnotation annotation) =>
+      RRMobile.addAnnotation(annotation);
 
   @override
   void takeFullSnapshot() => RRMobile.takeFullSnapshot(isCheckout: true);

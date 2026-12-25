@@ -61,26 +61,33 @@ abstract final class RRMobileUpload {
   ///
   /// On Android and iOS the native SDK makes the ID: this is the one it last told, and the empty
   /// string until it has told one, a moment after [start].
-  static String getRecordingId() => _host?.getRecordingId() ?? _uploader.getRecordingId();
+  static String getRecordingId() =>
+      _host?.getRecordingId() ?? _uploader.getRecordingId();
 
   /// Adds a custom event. Before the recording has started, the event is kept with the time of
   /// this call and sent once it has.
   static void addCustomEvent(String tag, [Object? payload]) => _guard(() {
     final HostUploader? host = _host;
-    host != null ? host.addCustomEvent(tag, payload) : _uploader.addCustomEvent(tag, payload);
+    host != null
+        ? host.addCustomEvent(tag, payload)
+        : _uploader.addCustomEvent(tag, payload);
   });
 
   /// Adds a caption or a timeline marker. Kept like a custom event before the recording has
   /// started.
   static void addAnnotation(RRAnnotation annotation) => _guard(() {
     final HostUploader? host = _host;
-    host != null ? host.addAnnotation(annotation) : _uploader.addAnnotation(annotation);
+    host != null
+        ? host.addAnnotation(annotation)
+        : _uploader.addAnnotation(annotation);
   });
 
   /// Adds to the recording's metadata. Values are strings, numbers and booleans.
   static void addMeta(Map<String, Object> payload) => _guard(() {
     final HostUploader? host = _host;
-    host != null ? host.addMeta(payload) : _uploader.addCustomEvent('recording-meta', payload);
+    host != null
+        ? host.addMeta(payload)
+        : _uploader.addCustomEvent('recording-meta', payload);
   });
 
   /// Adds metadata for the current screen. Values are strings, numbers and booleans.
@@ -110,6 +117,7 @@ abstract final class RRMobileUpload {
   }
 
   /// Specs/platforms/flutter.md, Uploader, rule 8.
-  static void _log(String message, Object? error) =>
-      debugPrint(error == null ? 'rrmobile: $message' : 'rrmobile: $message: $error');
+  static void _log(String message, Object? error) => debugPrint(
+    error == null ? 'rrmobile: $message' : 'rrmobile: $message: $error',
+  );
 }

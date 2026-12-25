@@ -22,8 +22,13 @@ void main() {
     expect(FlutterEnvironment(tester.platformDispatcher).screen(), isNotNull);
   });
 
-  testWidgets('the language is the first locale as a tag', (WidgetTester tester) async {
-    tester.platformDispatcher.localesTestValue = const <Locale>[Locale('de', 'CH'), Locale('en')];
+  testWidgets('the language is the first locale as a tag', (
+    WidgetTester tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const <Locale>[
+      Locale('de', 'CH'),
+      Locale('en'),
+    ];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     expect(FlutterEnvironment(tester.platformDispatcher).language(), 'de-CH');
   });
@@ -43,7 +48,9 @@ void main() {
     final RegExp form = RegExp(
       r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
     );
-    final Set<String> made = <String>{for (int i = 0; i < 100; i++) randomUuid()};
+    final Set<String> made = <String>{
+      for (int i = 0; i < 100; i++) randomUuid(),
+    };
     expect(made, hasLength(100));
     expect(made, everyElement(matches(form)));
     expect(randomUuid(Random(1)), randomUuid(Random(1)));

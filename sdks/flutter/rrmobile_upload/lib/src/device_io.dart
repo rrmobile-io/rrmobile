@@ -15,7 +15,9 @@ const bool platformFollowsRedirects = false;
 String? platformTimeZone() {
   try {
     final String? tz = Platform.environment['TZ'];
-    if (tz != null && _isZoneName(tz)) return tz.startsWith(':') ? tz.substring(1) : tz;
+    if (tz != null && _isZoneName(tz)) {
+      return tz.startsWith(':') ? tz.substring(1) : tz;
+    }
   } catch (_) {
     // No environment to read.
   }
@@ -37,7 +39,8 @@ String? platformTimeZone() {
 }
 
 bool _isZoneName(String name) =>
-    RegExp(r'^:?[A-Za-z_]+(/[A-Za-z0-9_+\-]+)+$').hasMatch(name) || name == 'UTC';
+    RegExp(r'^:?[A-Za-z_]+(/[A-Za-z0-9_+\-]+)+$').hasMatch(name) ||
+    name == 'UTC';
 
 /// Off the web the visitor is kept for the life of the process only (Uploader, rule 6).
 String? readStoredVisitor() => null;

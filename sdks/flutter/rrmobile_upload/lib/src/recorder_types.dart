@@ -4,4 +4,10 @@
 library;
 
 export 'package:rrmobile_record/rrmobile_record.dart'
-    show RREvent, RRAnnotation, RecordOptions, RecordEmit, RecordErrorHandler, RRMobileError;
+    show
+        RREvent,
+        RRAnnotation,
+        RecordOptions,
+        RecordEmit,
+        RecordErrorHandler,
+        RRMobileError;

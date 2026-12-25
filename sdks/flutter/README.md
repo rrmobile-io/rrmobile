@@ -79,6 +79,17 @@ Each package commits its `pubspec.lock`, which holds only the versions of what i
 
 The example app, [`apps/flutter`](../../apps/flutter/README.md), uses both packages by local path and sends its recordings to the [collector service](../../apps/collector-service/README.md).
 
+## Lint and format
+
+`dart format` lays the Dart code out, with its defaults, and `flutter analyze` finds what is likely wrong in it, with the rules of [`flutter_lints`](https://pub.dev/packages/flutter_lints), the standard set for Flutter. CI runs both. In each package's folder, after `fvm flutter pub get`:
+
+```sh
+fvm dart format lib test
+fvm flutter analyze
+```
+
+`fvm dart format --output=none --set-exit-if-changed lib test` only checks the layout, as CI does. What a package adds to the rules is in its `analysis_options.yaml`: stricter types. The recorder's script for the web, and the Kotlin and Swift code, are not checked yet.
+
 ## Release
 
 A release is a tag `flutter-v<version>` on `main`, for both packages at once. pub.dev takes each version once, has no staging and never takes a version back, so a mistake is fixed by the next version.

@@ -22,7 +22,11 @@ Uri? followRedirect({
   required String? location,
   required AllowedRedirects allowed,
 }) {
-  if (location == null || location.isEmpty || allowed == AllowedRedirects.none) return null;
+  if (location == null ||
+      location.isEmpty ||
+      allowed == AllowedRedirects.none) {
+    return null;
+  }
   final Uri target;
   try {
     target = from.resolve(location);
@@ -30,14 +34,19 @@ Uri? followRedirect({
     return null;
   }
   final String scheme = target.scheme.toLowerCase();
-  if ((scheme != 'http' && scheme != 'https') || target.host.isEmpty) return null;
-  if (allowed == AllowedRedirects.sameHost && !sameOrigin(from, target)) return null;
+  if ((scheme != 'http' && scheme != 'https') || target.host.isEmpty) {
+    return null;
+  }
+  if (allowed == AllowedRedirects.sameHost && !sameOrigin(from, target)) {
+    return null;
+  }
   return target;
 }
 
 /// Whether a request to [target] carries the key. Only to the scheme, host and port of [asked],
 /// the address the uploader asked (specs/api/uploader.md, Redirects and cookies, rule 4).
-bool carriesKey({required Uri asked, required Uri target}) => sameOrigin(asked, target);
+bool carriesKey({required Uri asked, required Uri target}) =>
+    sameOrigin(asked, target);
 
 /// The method of the request that follows a redirect with [status], as a browser's `fetch`
 /// does: 303, and 301 or 302 after a POST, become a GET without a body.

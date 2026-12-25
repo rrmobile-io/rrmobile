@@ -41,8 +41,12 @@ class LocalBackend {
   /// Where the opening of a WebSocket to any other path than `/moved/ws` is sent on.
   String? redirectSocketsTo;
 
-  late final StreamIterator<Received> _posts = StreamIterator<Received>(posts.stream);
-  late final StreamIterator<String> _messages = StreamIterator<String>(messages.stream);
+  late final StreamIterator<Received> _posts = StreamIterator<Received>(
+    posts.stream,
+  );
+  late final StreamIterator<String> _messages = StreamIterator<String>(
+    messages.stream,
+  );
 
   String get origin => 'http://127.0.0.1:${server.port}';
 
@@ -90,13 +94,17 @@ class LocalBackend {
   }
 
   Future<Received> nextPost() async {
-    final bool has = await _posts.moveNext().timeout(const Duration(seconds: 5));
+    final bool has = await _posts.moveNext().timeout(
+      const Duration(seconds: 5),
+    );
     if (!has) throw StateError('No POST arrived');
     return _posts.current;
   }
 
   Future<Map<String, Object?>> nextMessage() async {
-    final bool has = await _messages.moveNext().timeout(const Duration(seconds: 5));
+    final bool has = await _messages.moveNext().timeout(
+      const Duration(seconds: 5),
+    );
     if (!has) throw StateError('No WebSocket message arrived');
     return jsonDecode(_messages.current) as Map<String, Object?>;
   }
@@ -122,51 +130,67 @@ void main() {
     recorder: recorder,
     network: IoNetwork.new,
     environment: FakeEnvironment(),
-    timing: Timing(postEvery: 50, postEveryMax: 200, postTimeout: 2000, reconnectFirst: 50),
+    timing: Timing(
+      postEvery: 50,
+      postEveryMax: 200,
+      postTimeout: 2000,
+      reconnectFirst: 50,
+    ),
   );
 
-  UploadOptions options({AllowedRedirects allowedRedirects = AllowedRedirects.any}) =>
-      UploadOptions(
-        serverUrl: '${backend.origin}/recordings/{recordingId}/events/ws',
-        publicApiKey: 'key_1',
-        allowedRedirects: allowedRedirects,
-        record: RecordOptions(errorHandler: errors.add),
-      );
+  UploadOptions options({
+    AllowedRedirects allowedRedirects = AllowedRedirects.any,
+  }) => UploadOptions(
+    serverUrl: '${backend.origin}/recordings/{recordingId}/events/ws',
+    publicApiKey: 'key_1',
+    allowedRedirects: allowedRedirects,
+    record: RecordOptions(errorHandler: errors.add),
+  );
 
   List<Map<String, Object?>> lines(Received post) => <Map<String, Object?>>[
-    for (final String line in post.body.split('\n')) jsonDecode(line) as Map<String, Object?>,
+    for (final String line in post.body.split('\n'))
+      jsonDecode(line) as Map<String, Object?>,
   ];
 
-  test('events arrive by POST as ndjson with the key, and no cookie is sent back', () async {
-    final Uploader up = uploader();
-    up.start(options());
-    final String id = up.getRecordingId();
-    recorder.send(metaEvent(1000));
-    recorder.send(snapshotEvent(1001));
+  test(
+    'events arrive by POST as ndjson with the key, and no cookie is sent back',
+    () async {
+      final Uploader up = uploader();
+      up.start(options());
+      final String id = up.getRecordingId();
+      recorder.send(metaEvent(1000));
+      recorder.send(snapshotEvent(1001));
 
-    final Received first = await backend.nextPost();
-    expect(first.request.method, 'POST');
-    expect(first.path, '/recordings/$id/events');
-    expect(first.request.uri.queryParameters, isEmpty);
-    expect(first.header(HttpHeaders.authorizationHeader), 'Bearer key_1');
-    expect(first.header(HttpHeaders.contentTypeHeader), 'application/x-ndjson');
-    expect(first.request.cookies, isEmpty);
-    expect(lines(first).map(sequenceIdOf), <int?>[null, 0, 1]);
-    expect(tagOf(lines(first).first), 'recording-meta');
+      final Received first = await backend.nextPost();
+      expect(first.request.method, 'POST');
+      expect(first.path, '/recordings/$id/events');
+      expect(first.request.uri.queryParameters, isEmpty);
+      expect(first.header(HttpHeaders.authorizationHeader), 'Bearer key_1');
+      expect(
+        first.header(HttpHeaders.contentTypeHeader),
+        'application/x-ndjson',
+      );
+      expect(first.request.cookies, isEmpty);
+      expect(lines(first).map(sequenceIdOf), <int?>[null, 0, 1]);
+      expect(tagOf(lines(first).first), 'recording-meta');
 
-    // The backend's answer set a cookie. The request after it does not carry it.
-    recorder.send(changeEvent(1100));
-    final Received second = await backend.nextPost();
-    expect(second.request.cookies, isEmpty);
-    expect(second.header(HttpHeaders.cookieHeader), isNull);
-    expect(lines(second).map(sequenceIdOf), <int>[2]);
+      // The backend's answer set a cookie. The request after it does not carry it.
+      recorder.send(changeEvent(1100));
+      final Received second = await backend.nextPost();
+      expect(second.request.cookies, isEmpty);
+      expect(second.header(HttpHeaders.cookieHeader), isNull);
+      expect(lines(second).map(sequenceIdOf), <int>[2]);
 
-    // The socket was tried first, with the key as its token.
-    expect(backend.upgrades.first.toString(), '/recordings/$id/events/ws?token=key_1');
-    up.stop(resetRecordingId: true);
-    expect(tagOf(lines(await backend.nextPost()).single), 'close-permanent');
-    expect(errors, isEmpty);
-  });
+      // The socket was tried first, with the key as its token.
+      expect(
+        backend.upgrades.first.toString(),
+        '/recordings/$id/events/ws?token=key_1',
+      );
+      up.stop(resetRecordingId: true);
+      expect(tagOf(lines(await backend.nextPost()).single), 'close-permanent');
+      expect(errors, isEmpty);
+    },
+  );
 
   test('events stream over the WebSocket', () async {
     backend.acceptSocket = true;
@@ -183,26 +207,35 @@ void main() {
     expect(tagOf(await backend.nextMessage()), 'close-temporary');
   });
 
-  test('the opening of the socket follows a redirect to the same host only', () async {
-    backend
-      ..acceptSocket = true
-      ..redirectSocketsTo = '/moved/ws';
-    final Uploader up = uploader();
-    up.start(options(allowedRedirects: AllowedRedirects.sameHost));
-    recorder.send(metaEvent(1000));
-    expect(tagOf(await backend.nextMessage()), 'recording-meta');
-    expect(backend.upgrades.map((Uri uri) => uri.path), contains('/moved/ws'));
-    up.stop(resetRecordingId: true);
-    await backend.nextMessage();
+  test(
+    'the opening of the socket follows a redirect to the same host only',
+    () async {
+      backend
+        ..acceptSocket = true
+        ..redirectSocketsTo = '/moved/ws';
+      final Uploader up = uploader();
+      up.start(options(allowedRedirects: AllowedRedirects.sameHost));
+      recorder.send(metaEvent(1000));
+      expect(tagOf(await backend.nextMessage()), 'recording-meta');
+      expect(
+        backend.upgrades.map((Uri uri) => uri.path),
+        contains('/moved/ws'),
+      );
+      up.stop(resetRecordingId: true);
+      await backend.nextMessage();
 
-    // No redirect is followed: the socket does not open, and the events go by POST.
-    backend.upgrades.clear();
-    up.start(options(allowedRedirects: AllowedRedirects.none));
-    recorder.send(metaEvent(2000));
-    expect(tagOf(lines(await backend.nextPost()).first), 'recording-meta');
-    expect(backend.upgrades.where((Uri uri) => uri.path.startsWith('/moved')), isEmpty);
-    up.stop(resetRecordingId: true);
-  });
+      // No redirect is followed: the socket does not open, and the events go by POST.
+      backend.upgrades.clear();
+      up.start(options(allowedRedirects: AllowedRedirects.none));
+      recorder.send(metaEvent(2000));
+      expect(tagOf(lines(await backend.nextPost()).first), 'recording-meta');
+      expect(
+        backend.upgrades.where((Uri uri) => uri.path.startsWith('/moved')),
+        isEmpty,
+      );
+      up.stop(resetRecordingId: true);
+    },
+  );
 
   group('IoNetwork redirects of a POST', () {
     late LocalBackend other;
@@ -231,16 +264,19 @@ void main() {
       expect(received.header(HttpHeaders.authorizationHeader), isNull);
     });
 
-    test('sameHost follows to the same host with the key, and not to another', () async {
-      backend.redirectPostsTo = '${other.origin}/elsewhere';
-      expect(await post(AllowedRedirects.sameHost), 307);
+    test(
+      'sameHost follows to the same host with the key, and not to another',
+      () async {
+        backend.redirectPostsTo = '${other.origin}/elsewhere';
+        expect(await post(AllowedRedirects.sameHost), 307);
 
-      backend.redirectPostsTo = '/moved';
-      expect(await post(AllowedRedirects.sameHost), 200);
-      final Received moved = await backend.nextPost();
-      expect(moved.path, '/moved');
-      expect(moved.header(HttpHeaders.authorizationHeader), 'Bearer key_1');
-    });
+        backend.redirectPostsTo = '/moved';
+        expect(await post(AllowedRedirects.sameHost), 200);
+        final Received moved = await backend.nextPost();
+        expect(moved.path, '/moved');
+        expect(moved.header(HttpHeaders.authorizationHeader), 'Bearer key_1');
+      },
+    );
 
     test('none follows no redirect', () async {
       backend.redirectPostsTo = '/moved';
@@ -248,30 +284,33 @@ void main() {
     });
   });
 
-  test('a socket the backend does not upgrade is lost, and a closed one tells nothing', () async {
-    final Completer<void> lost = Completer<void>();
-    final _Listener listener = _Listener(whenLost: lost.complete);
-    IoNetwork().connect(
-      Uri.parse('ws://127.0.0.1:${backend.server.port}/ws'),
-      redirects: AllowedRedirects.any,
-      listener: listener,
-    );
-    await lost.future.timeout(const Duration(seconds: 5));
-    expect(listener.opened, isFalse);
+  test(
+    'a socket the backend does not upgrade is lost, and a closed one tells nothing',
+    () async {
+      final Completer<void> lost = Completer<void>();
+      final _Listener listener = _Listener(whenLost: lost.complete);
+      IoNetwork().connect(
+        Uri.parse('ws://127.0.0.1:${backend.server.port}/ws'),
+        redirects: AllowedRedirects.any,
+        listener: listener,
+      );
+      await lost.future.timeout(const Duration(seconds: 5));
+      expect(listener.opened, isFalse);
 
-    backend.acceptSocket = true;
-    final _Listener quiet = _Listener();
-    IoNetwork()
-        .connect(
-          Uri.parse('ws://127.0.0.1:${backend.server.port}/ws'),
-          redirects: AllowedRedirects.any,
-          listener: quiet,
-        )
-        .close();
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    expect(quiet.opened, isFalse);
-    expect(quiet.lost, isFalse);
-  });
+      backend.acceptSocket = true;
+      final _Listener quiet = _Listener();
+      IoNetwork()
+          .connect(
+            Uri.parse('ws://127.0.0.1:${backend.server.port}/ws'),
+            redirects: AllowedRedirects.any,
+            listener: quiet,
+          )
+          .close();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(quiet.opened, isFalse);
+      expect(quiet.lost, isFalse);
+    },
+  );
 }
 
 class _Listener implements SocketListener {

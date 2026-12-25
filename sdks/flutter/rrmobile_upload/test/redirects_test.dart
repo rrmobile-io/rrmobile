@@ -12,7 +12,11 @@ void main() {
   group('any', () {
     test('follows every redirect, relative or not', () {
       expect(
-        followRedirect(from: asked, location: '/moved', allowed: AllowedRedirects.any),
+        followRedirect(
+          from: asked,
+          location: '/moved',
+          allowed: AllowedRedirects.any,
+        ),
         Uri.parse('https://api.example.com/moved'),
       );
       expect(
@@ -25,20 +29,45 @@ void main() {
       );
     });
 
-    test('never to a scheme that is not http or https, nor without a location', () {
-      expect(
-        followRedirect(from: asked, location: 'ftp://x.example/', allowed: AllowedRedirects.any),
-        isNull,
-      );
-      expect(followRedirect(from: asked, location: null, allowed: AllowedRedirects.any), isNull);
-      expect(followRedirect(from: asked, location: '', allowed: AllowedRedirects.any), isNull);
-    });
+    test(
+      'never to a scheme that is not http or https, nor without a location',
+      () {
+        expect(
+          followRedirect(
+            from: asked,
+            location: 'ftp://x.example/',
+            allowed: AllowedRedirects.any,
+          ),
+          isNull,
+        );
+        expect(
+          followRedirect(
+            from: asked,
+            location: null,
+            allowed: AllowedRedirects.any,
+          ),
+          isNull,
+        );
+        expect(
+          followRedirect(
+            from: asked,
+            location: '',
+            allowed: AllowedRedirects.any,
+          ),
+          isNull,
+        );
+      },
+    );
   });
 
   group('sameHost', () {
     test('follows a redirect to the same scheme, host and port', () {
       expect(
-        followRedirect(from: asked, location: '/moved', allowed: AllowedRedirects.sameHost),
+        followRedirect(
+          from: asked,
+          location: '/moved',
+          allowed: AllowedRedirects.sameHost,
+        ),
         Uri.parse('https://api.example.com/moved'),
       );
       expect(
@@ -58,7 +87,11 @@ void main() {
         'https://api.example.com:8443/moved',
       ]) {
         expect(
-          followRedirect(from: asked, location: location, allowed: AllowedRedirects.sameHost),
+          followRedirect(
+            from: asked,
+            location: location,
+            allowed: AllowedRedirects.sameHost,
+          ),
           isNull,
           reason: location,
         );
@@ -67,13 +100,32 @@ void main() {
   });
 
   test('none follows no redirect', () {
-    expect(followRedirect(from: asked, location: '/moved', allowed: AllowedRedirects.none), isNull);
+    expect(
+      followRedirect(
+        from: asked,
+        location: '/moved',
+        allowed: AllowedRedirects.none,
+      ),
+      isNull,
+    );
   });
 
   test('the key goes only to the scheme, host and port that were asked', () {
-    expect(carriesKey(asked: asked, target: Uri.parse('https://api.example.com/other')), isTrue);
-    expect(carriesKey(asked: asked, target: Uri.parse('https://cdn.example.com/in')), isFalse);
-    expect(carriesKey(asked: asked, target: Uri.parse('http://api.example.com/in')), isFalse);
+    expect(
+      carriesKey(
+        asked: asked,
+        target: Uri.parse('https://api.example.com/other'),
+      ),
+      isTrue,
+    );
+    expect(
+      carriesKey(asked: asked, target: Uri.parse('https://cdn.example.com/in')),
+      isFalse,
+    );
+    expect(
+      carriesKey(asked: asked, target: Uri.parse('http://api.example.com/in')),
+      isFalse,
+    );
   });
 
   test('the method after a redirect is the one fetch uses', () {
@@ -91,18 +143,34 @@ void main() {
 
     test('known digests', () {
       expect(hex(sha1(<int>[])), 'da39a3ee5e6b4b0d3255bfef95601890afd80709');
-      expect(hex(sha1(ascii.encode('abc'))), 'a9993e364706816aba3e25717850c26c9cd0d89d');
       expect(
-        hex(sha1(ascii.encode('abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq'))),
+        hex(sha1(ascii.encode('abc'))),
+        'a9993e364706816aba3e25717850c26c9cd0d89d',
+      );
+      expect(
+        hex(
+          sha1(
+            ascii.encode(
+              'abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq',
+            ),
+          ),
+        ),
         '84983e441c3bd26ebaae4aa1f95129e5e54670f1',
       );
-      expect(hex(sha1(List<int>.filled(1000, 0x61))), '291e9a6c66994949b57ba5e650361e98fc36b1ba');
+      expect(
+        hex(sha1(List<int>.filled(1000, 0x61))),
+        '291e9a6c66994949b57ba5e650361e98fc36b1ba',
+      );
     });
 
     test('the example of RFC 6455', () {
       expect(
         base64Encode(
-          sha1(ascii.encode('dGhlIHNhbXBsZSBub25jZQ==258EAFA5-E914-47DA-95CA-C5AB0DC85B11')),
+          sha1(
+            ascii.encode(
+              'dGhlIHNhbXBsZSBub25jZQ==258EAFA5-E914-47DA-95CA-C5AB0DC85B11',
+            ),
+          ),
         ),
         's3pPLMBiTxaQ9kYGzzhZRbK+xOo=',
       );

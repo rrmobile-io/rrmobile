@@ -1,7 +1,7 @@
-# Checks the two packages of the Flutter SDK: the analyzer and the tests of each, and the
-# uploader's tests once more in a browser, where it uses another network, and the tests of the
-# recorder's script for the web, which use the converter. A change to nothing but Markdown files in
-# the SDK is skipped.
+# Checks the two packages of the Flutter SDK: the analyzer, the tests and the layout of the Dart code
+# of each, and the uploader's tests once more in a browser, where it uses another network, and the
+# tests of the recorder's script for the web, which use the converter. A change to nothing but
+# Markdown files in the SDK is skipped.
 name: flutter-sdk
 
 on:
@@ -70,3 +70,9 @@ jobs:
           flutter analyze
           flutter test
           flutter test --platform chrome
+      # Last, because the formatter reads the Dart version of each package from what `pub get` wrote.
+      # It also runs when a step before it failed, so that one run reports everything.
+      - name: The layout of the code
+        if: ${{ !cancelled() }}
+        working-directory: sdks/flutter
+        run: dart format --output=none --set-exit-if-changed rrmobile_*/lib rrmobile_*/test

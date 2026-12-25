@@ -25,7 +25,8 @@ void main() {
   Map<String, Object?>? recording;
 
   /// The calls that are not the ones that only ask for the recording's ID.
-  Iterable<String> made() => order.where((String call) => call != 'uploader.getRecordingId');
+  Iterable<String> made() =>
+      order.where((String call) => call != 'uploader.getRecordingId');
 
   UploadOptions options({UploaderEmit? emit}) => UploadOptions(
     serverUrl: 'https://replay.example.com/recordings/{recordingId}/events/ws',
@@ -47,8 +48,11 @@ void main() {
     logged = <String>[];
     missing = false;
     recording = null;
-    host = HostUploader((String message, Object? error) => logged.add('$message $error'));
-    final TestDefaultBinaryMessenger messenger = tester.binding.defaultBinaryMessenger;
+    host = HostUploader(
+      (String message, Object? error) => logged.add('$message $error'),
+    );
+    final TestDefaultBinaryMessenger messenger =
+        tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(recorder, (MethodCall call) async {
       order.add('recorder.${call.method}');
       return call.method == 'join'
@@ -83,12 +87,15 @@ void main() {
       expect(host.getRecordingId(), 'recording-1');
 
       final Map<Object?, Object?> sent =
-          calls.singleWhere((MethodCall call) => call.method == 'start').arguments
+          calls
+                  .singleWhere((MethodCall call) => call.method == 'start')
+                  .arguments
               as Map<Object?, Object?>;
       expect(sent['serverUrl'], contains('{recordingId}'));
       expect(sent['publicApiKey'], 'public_key_test');
       expect(sent['meta'], <String, Object>{'plan': 'pro'});
-      final Map<Object?, Object?> record = sent['record']! as Map<Object?, Object?>;
+      final Map<Object?, Object?> record =
+          sent['record']! as Map<Object?, Object?>;
       expect(record['appVersion'], '3.2.1');
       expect(record['maskTextPatterns'], <Object?>[
         <String, Object?>{
@@ -108,47 +115,61 @@ void main() {
     },
   );
 
-  testWidgets('an emit is not called there, which is reported once', (WidgetTester tester) async {
+  testWidgets('an emit is not called there, which is reported once', (
+    WidgetTester tester,
+  ) async {
     native(tester);
     int emitted = 0;
-    host.start(options(emit: (RREvent event, bool isCheckout, int? sequenceId) => emitted++));
+    host.start(
+      options(
+        emit: (RREvent event, bool isCheckout, int? sequenceId) => emitted++,
+      ),
+    );
     await tester.pump();
     host.stop(resetRecordingId: false);
-    host.start(options(emit: (RREvent event, bool isCheckout, int? sequenceId) => emitted++));
+    host.start(
+      options(
+        emit: (RREvent event, bool isCheckout, int? sequenceId) => emitted++,
+      ),
+    );
     await tester.pump();
     expect(errors, hasLength(1));
     expect('${errors.single}', contains('emit'));
     expect(emitted, 0);
   });
 
-  testWidgets('the other calls are the native uploader\'s, in the order they were made', (
-    WidgetTester tester,
-  ) async {
-    native(tester);
-    host.start(options());
-    host.addCustomEvent('cart', <String, Object?>{'items': 2});
-    host.addAnnotation(const RRAnnotation.timelineMarker('Checkout'));
-    host.addMeta(<String, Object>{'plan': 'team'});
-    host.addPageviewMeta(<String, Object>{'tab': 'home'});
-    host.stop(resetRecordingId: true);
-    await tester.pump();
-    expect(calls.map((MethodCall call) => call.method), <String>[
-      'start',
-      'addCustomEvent',
-      'addAnnotation',
-      'addMeta',
-      'addPageviewMeta',
-      'stop',
-    ]);
-    expect(calls[1].arguments, <Object?>[
-      'cart',
-      <String, Object?>{'items': 2},
-    ]);
-    expect(calls[2].arguments, <String, Object?>{'type': 'timelineMarker', 'text': 'Checkout'});
-    expect(calls.last.arguments, true);
-    // The guest leaves with the recording Dart started.
-    expect(order.last, 'recorder.leave');
-  });
+  testWidgets(
+    'the other calls are the native uploader\'s, in the order they were made',
+    (WidgetTester tester) async {
+      native(tester);
+      host.start(options());
+      host.addCustomEvent('cart', <String, Object?>{'items': 2});
+      host.addAnnotation(const RRAnnotation.timelineMarker('Checkout'));
+      host.addMeta(<String, Object>{'plan': 'team'});
+      host.addPageviewMeta(<String, Object>{'tab': 'home'});
+      host.stop(resetRecordingId: true);
+      await tester.pump();
+      expect(calls.map((MethodCall call) => call.method), <String>[
+        'start',
+        'addCustomEvent',
+        'addAnnotation',
+        'addMeta',
+        'addPageviewMeta',
+        'stop',
+      ]);
+      expect(calls[1].arguments, <Object?>[
+        'cart',
+        <String, Object?>{'items': 2},
+      ]);
+      expect(calls[2].arguments, <String, Object?>{
+        'type': 'timelineMarker',
+        'text': 'Checkout',
+      });
+      expect(calls.last.arguments, true);
+      // The guest leaves with the recording Dart started.
+      expect(order.last, 'recorder.leave');
+    },
+  );
 
   testWidgets('an error of the native SDK reaches the Dart errorHandler', (
     WidgetTester tester,
@@ -158,25 +179,31 @@ void main() {
     await tester.pump();
     await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
       uploader.name,
-      const StandardMethodCodec().encodeMethodCall(const MethodCall('error', 'no network')),
+      const StandardMethodCodec().encodeMethodCall(
+        const MethodCall('error', 'no network'),
+      ),
       (ByteData? reply) {},
     );
     expect(errors, hasLength(1));
     expect('${errors.single}', contains('no network'));
   });
 
-  testWidgets('a build without the native uploader reports it and starts nothing', (
-    WidgetTester tester,
-  ) async {
-    native(tester);
-    missing = true;
-    host.start(options());
-    await tester.pump();
-    expect(errors, hasLength(1));
-    expect('${errors.single}', contains('native uploader'));
-    expect(host.getRecordingId(), '');
-    expect(order, containsAllInOrder(<String>['recorder.join', 'recorder.leave']));
-  });
+  testWidgets(
+    'a build without the native uploader reports it and starts nothing',
+    (WidgetTester tester) async {
+      native(tester);
+      missing = true;
+      host.start(options());
+      await tester.pump();
+      expect(errors, hasLength(1));
+      expect('${errors.single}', contains('native uploader'));
+      expect(host.getRecordingId(), '');
+      expect(
+        order,
+        containsAllInOrder(<String>['recorder.join', 'recorder.leave']),
+      );
+    },
+  );
 
   testWidgets('with no ID yet, asking for it also asks the native side', (
     WidgetTester tester,
@@ -187,36 +214,51 @@ void main() {
     expect(host.getRecordingId(), '');
     expect(host.getRecordingId(), '');
     await tester.pump();
-    expect(order.where((String call) => call == 'uploader.getRecordingId'), hasLength(1));
+    expect(
+      order.where((String call) => call == 'uploader.getRecordingId'),
+      hasLength(1),
+    );
     expect(host.getRecordingId(), 'recording-1');
     expect(made(), isEmpty);
   });
 
-  testWidgets('the ID is asked for when the Flutter screen joins a recording native code started', (
-    WidgetTester tester,
-  ) async {
-    native(tester);
-    await tester.pump();
-    order.clear();
-    recording = <String, Object?>{};
-    RRMobile.attach();
-    await tester.pump();
-    expect(order, containsAllInOrder(<String>['recorder.join', 'uploader.getRecordingId']));
-    expect(host.getRecordingId(), 'recording-1');
-    // On the web there is no native recorder to attach to.
-  }, skip: kIsWeb);
+  testWidgets(
+    'the ID is asked for when the Flutter screen joins a recording native code started',
+    (WidgetTester tester) async {
+      native(tester);
+      await tester.pump();
+      order.clear();
+      recording = <String, Object?>{};
+      RRMobile.attach();
+      await tester.pump();
+      expect(
+        order,
+        containsAllInOrder(<String>[
+          'recorder.join',
+          'uploader.getRecordingId',
+        ]),
+      );
+      expect(host.getRecordingId(), 'recording-1');
+      // On the web there is no native recorder to attach to.
+    },
+    skip: kIsWeb,
+  );
 
-  testWidgets('the ID is asked for again when the app comes back to the front', (
-    WidgetTester tester,
-  ) async {
-    native(tester);
-    host.start(options());
-    await tester.pump();
-    calls.clear();
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pump(const Duration(seconds: 2));
-    expect(calls.map((MethodCall call) => call.method), contains('getRecordingId'));
-    host.stop(resetRecordingId: false);
-    await tester.pump();
-  });
+  testWidgets(
+    'the ID is asked for again when the app comes back to the front',
+    (WidgetTester tester) async {
+      native(tester);
+      host.start(options());
+      await tester.pump();
+      calls.clear();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(seconds: 2));
+      expect(
+        calls.map((MethodCall call) => call.method),
+        contains('getRecordingId'),
+      );
+      host.stop(resetRecordingId: false);
+      await tester.pump();
+    },
+  );
 }

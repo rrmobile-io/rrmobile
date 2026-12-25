@@ -18,7 +18,8 @@ class Timing {
     this.batchBytes = 65000,
     this.socketLimit = 1000000,
     Random? random,
-  }) : reconnectFirst = reconnectFirst ?? 500 + (random ?? Random()).nextInt(1001);
+  }) : reconnectFirst =
+           reconnectFirst ?? 500 + (random ?? Random()).nextInt(1001);
 
   /// Milliseconds an event waits in the queue before the queue is looked at (POST, rule 1).
   final int postEvery;
@@ -163,7 +164,9 @@ class Transport {
     }
     if (_socket == null && !_background) _connect();
     if (_usable() && _drainToSocket() && _socket!.send(item.json)) return;
-    if (_queue.isNotEmpty && !item.isRecordingMeta && _queuedBytes + item.bytes > maxQueueBytes) {
+    if (_queue.isNotEmpty &&
+        !item.isRecordingMeta &&
+        _queuedBytes + item.bytes > maxQueueBytes) {
       // Queue limit, rules 1 and 2: this event and every one after it is dropped, once
       // reported. What the queue holds is kept.
       _dropping = true;
@@ -210,7 +213,9 @@ class Transport {
     if (closing == null) {
       _queue.clear();
       _queuedBytes = 0;
-    } else if (!(_usable() && _drainToSocket() && _socket!.send(closing.json))) {
+    } else if (!(_usable() &&
+        _drainToSocket() &&
+        _socket!.send(closing.json))) {
       _add(closing);
     }
     _dropSocket();
@@ -254,7 +259,11 @@ class Transport {
 
   void _connect() {
     try {
-      _socket = _network.connect(addresses.socket, redirects: redirects, listener: _listener);
+      _socket = _network.connect(
+        addresses.socket,
+        redirects: redirects,
+        listener: _listener,
+      );
     } catch (error) {
       _socket = null;
       log('Could not open the WebSocket', error);
@@ -280,14 +289,19 @@ class Transport {
     while (_queue.isNotEmpty) {
       final Outgoing item = _queue.first;
       final int separator = batch.isEmpty ? 0 : 1;
-      if (batch.isNotEmpty && size + separator + item.bytes > timing.batchBytes) break;
+      if (batch.isNotEmpty &&
+          size + separator + item.bytes > timing.batchBytes) {
+        break;
+      }
       batch.add(_queue.removeFirst());
       _queuedBytes -= item.bytes;
       size += separator + item.bytes;
     }
     if (batch.isEmpty) return;
     _posting = true;
-    _post(batch.map((Outgoing item) => item.json).join('\n')).then((String? failure) {
+    _post(batch.map((Outgoing item) => item.json).join('\n')).then((
+      String? failure,
+    ) {
       if (failure == null) {
         _posted();
       } else {
@@ -309,7 +323,9 @@ class Transport {
   void _failed(List<Outgoing> batch, String failure) {
     _posting = false;
     log(
-      _closed ? 'Could not send the last events' : 'Could not POST events; they will be sent again',
+      _closed
+          ? 'Could not send the last events'
+          : 'Could not POST events; they will be sent again',
       failure,
     );
     // After stop there is one attempt only.
@@ -353,7 +369,11 @@ class Transport {
       (int status) {
         timeout.cancel();
         if (done.isCompleted) return;
-        done.complete(status >= 200 && status < 300 ? null : 'Bad response from POST: $status');
+        done.complete(
+          status >= 200 && status < 300
+              ? null
+              : 'Bad response from POST: $status',
+        );
       },
       onError: (Object error) {
         timeout.cancel();
@@ -379,10 +399,16 @@ class Transport {
     }
     if (message is! Map) return;
     final Object? type = message['type'];
-    if (type == 'error' || (type == 'upstream-result' && message['ok'] != true)) {
+    if (type == 'error' ||
+        (type == 'upstream-result' && message['ok'] != true)) {
       // Only the start of what the backend said goes to the log.
-      final String said = text.length > 200 ? '${text.substring(0, 200)}…' : text;
-      log('The backend refused the WebSocket; sending by POST instead: $said', null);
+      final String said = text.length > 200
+          ? '${text.substring(0, 200)}…'
+          : text;
+      log(
+        'The backend refused the WebSocket; sending by POST instead: $said',
+        null,
+      );
       if (identical(socket, _socket)) _rejected = true;
     }
   }
@@ -394,7 +420,8 @@ class Transport {
     _socket = null;
     _open = false;
     if (_closed || _background) return;
-    final int wait = timing.reconnectFirst << min(_failures, timing.reconnectDoublings);
+    final int wait =
+        timing.reconnectFirst << min(_failures, timing.reconnectDoublings);
     _failures++;
     _reconnect = Timer(Duration(milliseconds: wait), () {
       _reconnect = null;
@@ -414,7 +441,8 @@ class _Listener implements SocketListener {
   void onOpen(SocketHandle socket) => _transport._opened(socket);
 
   @override
-  void onMessage(SocketHandle socket, String message) => _transport._message(socket, message);
+  void onMessage(SocketHandle socket, String message) =>
+      _transport._message(socket, message);
 
   @override
   void onLost(SocketHandle socket) => _transport._lost(socket);

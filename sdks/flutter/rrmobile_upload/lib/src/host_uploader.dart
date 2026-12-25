@@ -23,7 +23,9 @@ class HostUploader with WidgetsBindingObserver {
     _call('getRecordingId');
   }
 
-  static const MethodChannel _channel = MethodChannel('io.rrmobile.uploader/control');
+  static const MethodChannel _channel = MethodChannel(
+    'io.rrmobile.uploader/control',
+  );
 
   final void Function(String message, Object? error) _log;
 
@@ -93,12 +95,15 @@ class HostUploader with WidgetsBindingObserver {
   void addCustomEvent(String tag, Object? payload) =>
       _call('addCustomEvent', <Object?>[tag, payload]);
 
-  void addAnnotation(RRAnnotation annotation) =>
-      _call('addAnnotation', <String, Object?>{'type': annotation.type, 'text': annotation.text});
+  void addAnnotation(RRAnnotation annotation) => _call(
+    'addAnnotation',
+    <String, Object?>{'type': annotation.type, 'text': annotation.text},
+  );
 
   void addMeta(Map<String, Object> payload) => _call('addMeta', payload);
 
-  void addPageviewMeta(Map<String, Object> payload) => _call('addPageviewMeta', payload);
+  void addPageviewMeta(Map<String, Object> payload) =>
+      _call('addPageviewMeta', payload);
 
   /// The native uploader begins a new recording when the app comes back after the session
   /// timeout: its ID is asked for again then.
@@ -135,7 +140,9 @@ class HostUploader with WidgetsBindingObserver {
                 if (missing) {
                   // The app's build left the native SDK out (feature spec 012, Errors).
                   RRMobileGuest.leave();
-                  _report(RRMobileError('the native uploader did not start', error));
+                  _report(
+                    RRMobileError('the native uploader did not start', error),
+                  );
                 }
               },
             ),
@@ -148,7 +155,8 @@ class HostUploader with WidgetsBindingObserver {
   /// The options that are data (rule 29). The ones that are Dart functions stay in Dart.
   static Map<String, Object?> _encode(UploadOptions options) {
     final RecordOptions record = options.record;
-    Object? matcher(Object value) => value is RegExp ? _expression(value) : '$value';
+    Object? matcher(Object value) =>
+        value is RegExp ? _expression(value) : '$value';
     final Sampling sampling = record.sampling;
     return <String, Object?>{
       'serverUrl': options.serverUrl,
@@ -162,7 +170,8 @@ class HostUploader with WidgetsBindingObserver {
         'checkoutEveryNms': record.checkoutEveryNms,
         'maskAllInputs': record.maskAllInputs,
         'maskInputOptions': <String, bool>{
-          for (final MapEntry<InputKind, bool> entry in record.maskInputOptions.entries)
+          for (final MapEntry<InputKind, bool> entry
+              in record.maskInputOptions.entries)
             entry.key.key: entry.value,
         },
         'maskTextKeywords': record.maskTextKeywords,
@@ -176,7 +185,8 @@ class HostUploader with WidgetsBindingObserver {
           'touchMoveCallback': sampling.touchMoveCallback,
           'touchInteraction': sampling.touchInteraction,
           'touchInteractions': <int, bool>{
-            for (final MapEntry<TouchInteraction, bool> entry in sampling.touchInteractions.entries)
+            for (final MapEntry<TouchInteraction, bool> entry
+                in sampling.touchInteractions.entries)
               entry.key.number: entry.value,
           },
           'scroll': sampling.scroll,
@@ -190,10 +200,11 @@ class HostUploader with WidgetsBindingObserver {
     };
   }
 
-  static Map<String, Object?> _expression(RegExp expression) => <String, Object?>{
-    'pattern': expression.pattern,
-    'caseSensitive': expression.isCaseSensitive,
-    'multiLine': expression.isMultiLine,
-    'dotAll': expression.isDotAll,
-  };
+  static Map<String, Object?> _expression(RegExp expression) =>
+      <String, Object?>{
+        'pattern': expression.pattern,
+        'caseSensitive': expression.isCaseSensitive,
+        'multiLine': expression.isMultiLine,
+        'dotAll': expression.isDotAll,
+      };
 }

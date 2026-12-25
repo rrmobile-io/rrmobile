@@ -6,7 +6,8 @@ import 'recorder_types.dart';
 /// Also receives every event of the recorder, after the uploader has numbered it.
 /// [sequenceId] is the event's place in the recording, and null for a `recording-meta` event
 /// (specs/platforms/flutter.md, Uploader, rule 2).
-typedef UploaderEmit = void Function(RREvent event, bool isCheckout, int? sequenceId);
+typedef UploaderEmit =
+    void Function(RREvent event, bool isCheckout, int? sequenceId);
 
 /// The options of `RRMobileUpload.start`, as specs/api/uploader.md, Options, defines them.
 ///

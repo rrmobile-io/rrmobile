@@ -2,7 +2,8 @@
 /// rrweb Cloud protocol.
 library;
 
-export 'src/recorder_types.dart' show RREvent, RRAnnotation, RecordOptions, RRMobileError;
+export 'src/recorder_types.dart'
+    show RREvent, RRAnnotation, RecordOptions, RRMobileError;
 
 export 'src/allowed_redirects.dart';
 export 'src/rrmobile_upload.dart';
