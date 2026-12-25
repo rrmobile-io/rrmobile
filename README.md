@@ -1,5 +1,12 @@
 # rrmobile
 
+[![Android version](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Frepo1.maven.org%2Fmaven2%2Fio%2Frrmobile%2Fandroid%2Frecord%2Fmaven-metadata.xml&label=Android&logo=android&logoColor=white&color=0f766e)](https://central.sonatype.com/artifact/io.rrmobile.android/record)
+[![iOS version](https://img.shields.io/github/v/tag/rrmobile-io/rrmobile?filter=!*-*&label=iOS&logo=apple&logoColor=white&color=0f766e)](https://github.com/rrmobile-io/rrmobile/releases)
+[![React Native version](https://img.shields.io/npm/v/%40rrmobile%2Freact-native-record?label=React%20Native&logo=react&logoColor=white&color=0f766e)](https://www.npmjs.com/package/@rrmobile/react-native-record)
+[![Flutter version](https://img.shields.io/pub/v/rrmobile_record?label=Flutter&logo=flutter&logoColor=white&color=0f766e)](https://pub.dev/packages/rrmobile_record)
+[![Kotlin Multiplatform version](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Frepo1.maven.org%2Fmaven2%2Fio%2Frrmobile%2Fkmp%2Frecord%2Fmaven-metadata.xml&label=Kotlin%20Multiplatform&logo=kotlin&logoColor=white&color=0f766e)](https://central.sonatype.com/artifact/io.rrmobile.kmp/record)
+[![License: MIT](https://img.shields.io/github/license/rrmobile-io/rrmobile?label=License&color=0f766e)](LICENSE)
+
 **Open-source session replay for mobile apps. It records the UI as structure, never as screenshots, and replays it in [rrweb](https://www.rrweb.io/)'s player.**
 
 For Android, iOS, React Native, Flutter and Kotlin Multiplatform, with SwiftUI and Jetpack Compose included.
