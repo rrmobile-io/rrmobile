@@ -1,7 +1,7 @@
 # Runs the repo check and the Markdown format check on every push to main and
 # on every pull request. The same checks run locally from the hooks in .githooks/.
-# Errors fail the run; warnings do not. It also runs the tests of the script of
-# ci-notices.yml, which no pull request runs otherwise.
+# Errors fail the run; warnings do not. It also runs the tests of the check of file
+# lengths and of the script of ci-notices.yml, which no pull request runs otherwise.
 name: repo-check
 
 on:
@@ -33,6 +33,7 @@ jobs:
           node-version: 24
       # Plain Node, no install needed. CI is set, so the local hooks check is skipped.
       - run: node .agents/skills/repo-check/scripts/check.mjs --commit HEAD
+      - run: node --test .agents/skills/repo-check/scripts/long-files.test.mjs
       - run: node --test .github/scripts/notices.test.mjs
 
   format:

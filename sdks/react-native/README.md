@@ -58,7 +58,7 @@ pnpm --filter "./sdks/react-native/*" format
 pnpm --filter "./sdks/react-native/*" lint
 ```
 
-`format` lays the code out, and `lint` checks it and changes nothing. The rules of both packages are in `eslint.config.js`. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. The Kotlin, Swift and Objective-C++ code is not checked yet.
+`format` lays the code out, and `lint` checks it and changes nothing. The rules of both packages are in `eslint.config.js`. One is not a default: a file of the source has at most 400 lines. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. The Kotlin, Swift and Objective-C++ code is not checked yet.
 
 ## Release
 

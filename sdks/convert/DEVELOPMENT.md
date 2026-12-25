@@ -28,7 +28,7 @@ pnpm --filter @rrmobile/convert format
 pnpm --filter @rrmobile/convert lint
 ```
 
-`format` lays the code out, and `lint` checks it and changes nothing. The rules are in `eslint.config.js`. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. typescript-eslint cannot read TypeScript 7 yet, which the converter is built with, so ESLint uses the TypeScript 6 in the root `package.json`.
+`format` lays the code out, and `lint` checks it and changes nothing. The rules are in `eslint.config.js`. One is not a default: a file of the source has at most 400 lines, and the ones that are longer are listed there with their length and may not grow. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. typescript-eslint cannot read TypeScript 7 yet, which the converter is built with, so ESLint uses the TypeScript 6 in the root `package.json`.
 
 ## Releases
 
