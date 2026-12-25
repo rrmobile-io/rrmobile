@@ -444,7 +444,7 @@ export const platforms: Platform[] = [
     tabName: 'KMP',
     summary: 'Records Compose Multiplatform screens in Kotlin, with the Android and iOS SDKs on phones and rrweb on the web.',
     status: 'recording',
-    statusLabel: 'Not on Maven Central yet',
+    statusLabel: 'On Maven Central',
   },
 ]
 
