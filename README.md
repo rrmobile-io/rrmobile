@@ -13,7 +13,7 @@ For Android, iOS, React Native, Flutter and Kotlin Multiplatform, with SwiftUI a
 
 [**Try the live demo**](https://www.rrmobile.io/#demo) · [Docs](https://www.rrmobile.io/docs/guide/) · [Install](#add-it-to-your-app)
 
-[![A shopping app used on an Android phone, its live replay in a browser beside it, and the recorded events the replay is drawn from: screens, taps, scrolls and changes](apps/website/public/replay.gif)](https://www.rrmobile.io/#demo)
+[![A SwiftUI shopping app used on an iPhone, its live replay in a browser beside it, and the recorded events the replay is drawn from: screens, taps, scrolls and changes, and asterisks for the email and the password typed at login](apps/website/public/replay-ios.gif)](https://www.rrmobile.io/#demo)
 
 In the demo you use an example app in your browser, and your own session replays beside it as you go. There is nothing to install and no account to make.
 
@@ -24,14 +24,6 @@ In the demo you use an example app in your browser, and your own session replays
 - **Your data, your backend.** The events go to a function in your app, or to the server you name. rrmobile runs no service of its own.
 - **One player for every platform.** Every SDK emits the same format. A converter turns it into rrweb events, so rrweb's unmodified player replays them all.
 - **Web views too.** A page inside a web view you choose is recorded with rrweb, and replays in its place in the app.
-
-## What users type stays masked
-
-Here an email and a password are typed at login on an iPhone. The replay shows asterisks in their place, because the text is masked before it leaves the recorder.
-
-![A SwiftUI shopping app on an iPhone, its live replay in a browser beside it, and the recorded events: the email and the password typed at login are asterisks in the replay and in the events](apps/website/public/replay-ios.gif)
-
-Every text field is masked by default. To hide more, or to show a field that is safe to show, mark the view: [Android](https://www.rrmobile.io/docs/guide/android/record#privacy), [iOS](https://www.rrmobile.io/docs/guide/ios/record#privacy), [React Native](https://www.rrmobile.io/docs/guide/react-native/record#privacy), [Flutter](https://www.rrmobile.io/docs/guide/flutter/record#privacy) and [Kotlin Multiplatform](https://www.rrmobile.io/docs/guide/kmp/record#privacy).
 
 ## Add it to your app
 
