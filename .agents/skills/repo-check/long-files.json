@@ -42,12 +42,5 @@
   "sdks/ios/Sources/RRMobileRecord/Internal/WebPageScript.swift": 499,
   "sdks/ios/Sources/RRMobileRecord/Internal/WebViewRegistry.swift": 570,
   "sdks/ios/Sources/RRMobileRecord/Internal/Wireframe.swift": 442,
-  "sdks/ios/Sources/RRMobileUpload/Internal/Transport.swift": 413,
-  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/DrawRecorder.kt": 1698,
-  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/Reader.kt": 1893,
-  "sdks/kmp/record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Session.kt": 768,
-  "sdks/kmp/record/src/iosMain/kotlin/io/rrmobile/kmp/internal/IosGuests.kt": 615,
-  "sdks/kmp/record/src/wasmJsMain/kotlin/io/rrmobile/kmp/internal/WebRecording.kt": 559,
-  "sdks/kmp/upload/src/ktorMain/kotlin/io/rrmobile/kmp/upload/internal/Transport.kt": 489,
-  "sdks/kmp/upload/src/ktorMain/kotlin/io/rrmobile/kmp/upload/internal/Uploader.kt": 493
+  "sdks/ios/Sources/RRMobileUpload/Internal/Transport.swift": 413
 }
