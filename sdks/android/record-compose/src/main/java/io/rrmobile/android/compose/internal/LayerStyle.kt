@@ -51,7 +51,11 @@ internal class LayerStyle {
     fun canMerge(inner: LayerStyle): Boolean {
         // What is inside a scrolling box moves with its content.
         if (scroll) return false
-        if ((backgroundColor != null || backgroundGradient != null) && (inner.backgroundColor != null || inner.backgroundGradient != null)) return false
+        if ((backgroundColor != null || backgroundGradient != null) &&
+            (inner.backgroundColor != null || inner.backgroundGradient != null)
+        ) {
+            return false
+        }
         if (borderWidth != null && inner.borderWidth != null) return false
         if (elevation != null && inner.elevation != null) return false
         if (transform != null && inner.transform != null) return false

@@ -47,16 +47,30 @@ class DrawingTest : RecorderTest() {
 
     @Test
     fun shapesBecomePaths() {
-        val all = snapshot("shapes") {
-            Canvas(Modifier.testTag("canvas").size(40.dp)) {
-                drawRect(Color.Red, size = Size(20.dp.toPx(), 10.dp.toPx()))
-                drawCircle(Color.Blue, radius = 10.dp.toPx(), center = Offset(30.dp.toPx(), 30.dp.toPx()), style = Stroke(width = 2.dp.toPx()))
-                drawRoundRect(Color.Green.copy(alpha = 0.5f), Offset(0f, 20.dp.toPx()), Size(10.dp.toPx(), 10.dp.toPx()))
-                drawCircle(Color.Transparent)
-                drawPath(Path().apply { moveTo(0f, 0f); lineTo(10f, 0f); lineTo(0f, 10f); close() }, Brush.linearGradient(listOf(Color.Yellow, Color.Black)))
+        val all =
+            snapshot("shapes") {
+                Canvas(Modifier.testTag("canvas").size(40.dp)) {
+                    drawRect(Color.Red, size = Size(20.dp.toPx(), 10.dp.toPx()))
+                    drawCircle(
+                        Color.Blue,
+                        radius = 10.dp.toPx(),
+                        center = Offset(30.dp.toPx(), 30.dp.toPx()),
+                        style = Stroke(width = 2.dp.toPx()),
+                    )
+                    drawRoundRect(Color.Green.copy(alpha = 0.5f), Offset(0f, 20.dp.toPx()), Size(10.dp.toPx(), 10.dp.toPx()))
+                    drawCircle(Color.Transparent)
+                    drawPath(
+                        Path().apply {
+                            moveTo(0f, 0f)
+                            lineTo(10f, 0f)
+                            lineTo(0f, 10f)
+                            close()
+                        },
+                        Brush.linearGradient(listOf(Color.Yellow, Color.Black)),
+                    )
+                }
+                HorizontalDivider(Modifier.testTag("divider").width(100.dp), color = Color.Gray)
             }
-            HorizontalDivider(Modifier.testTag("divider").width(100.dp), color = Color.Gray)
-        }
         val canvas = all.tagged("canvas")
         assertEquals("image", canvas["type"])
         val vector = canvas["vector"] as Map<*, *>
@@ -86,13 +100,14 @@ class DrawingTest : RecorderTest() {
 
     @Test
     fun movesTurnsAndClips() {
-        val all = snapshot("transforms") {
-            Canvas(Modifier.testTag("canvas").size(40.dp)) {
-                translate(left = 10.dp.toPx(), top = 5.dp.toPx()) { drawRect(Color.Red, size = Size(4.dp.toPx(), 4.dp.toPx())) }
-                rotate(90f, pivot = Offset.Zero) { drawRect(Color.Blue, size = Size(4.dp.toPx(), 4.dp.toPx())) }
-                clipRect(right = 20.dp.toPx(), bottom = 20.dp.toPx()) { drawCircle(Color.Green) }
+        val all =
+            snapshot("transforms") {
+                Canvas(Modifier.testTag("canvas").size(40.dp)) {
+                    translate(left = 10.dp.toPx(), top = 5.dp.toPx()) { drawRect(Color.Red, size = Size(4.dp.toPx(), 4.dp.toPx())) }
+                    rotate(90f, pivot = Offset.Zero) { drawRect(Color.Blue, size = Size(4.dp.toPx(), 4.dp.toPx())) }
+                    clipRect(right = 20.dp.toPx(), bottom = 20.dp.toPx()) { drawCircle(Color.Green) }
+                }
             }
-        }
         val canvas = all.tagged("canvas")
         val groups = groups(canvas)
         val moved = groups.first { it["transform"] != null }
@@ -108,11 +123,26 @@ class DrawingTest : RecorderTest() {
 
     @Test
     fun behindAndOverChildren() {
-        val all = snapshot("layers") {
-            Box(Modifier.testTag("behind").size(40.dp).drawBehind { drawRect(Color.Red) }) { Text("A") }
-            Box(Modifier.testTag("over").size(40.dp).drawWithContent { drawContent(); drawLine(Color.Blue, Offset.Zero, Offset(size.width, size.height)) }) { Text("B") }
-            Box(Modifier.testTag("cached").size(40.dp).drawWithCache { val path = Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f) }; onDrawBehind { drawPath(path, Color.Green, style = Stroke(4f)) } }) { Text("C") }
-        }
+        val all =
+            snapshot("layers") {
+                Box(Modifier.testTag("behind").size(40.dp).drawBehind { drawRect(Color.Red) }) { Text("A") }
+                Box(
+                    Modifier.testTag("over").size(40.dp).drawWithContent {
+                        drawContent()
+                        drawLine(Color.Blue, Offset.Zero, Offset(size.width, size.height))
+                    },
+                ) { Text("B") }
+                Box(
+                    Modifier.testTag("cached").size(40.dp).drawWithCache {
+                        val path =
+                            Path().apply {
+                                moveTo(0f, 0f)
+                                lineTo(size.width, 0f)
+                            }
+                        onDrawBehind { drawPath(path, Color.Green, style = Stroke(4f)) }
+                    },
+                ) { Text("C") }
+            }
         val behind = all.tagged("behind")
         assertEquals("view", behind["type"])
         assertEquals(listOf("image", "text"), children(behind).map { it["type"] })
@@ -130,22 +160,30 @@ class DrawingTest : RecorderTest() {
 
     @Test
     fun whatCannotBeRecorded() {
-        val all = snapshot("unrecordable") {
-            val measurer = rememberTextMeasurer()
-            Canvas(Modifier.testTag("pixels").size(40.dp)) {
-                drawImage(pixels)
-                drawText(measurer, "Hi")
+        val all =
+            snapshot("unrecordable") {
+                val measurer = rememberTextMeasurer()
+                Canvas(Modifier.testTag("pixels").size(40.dp)) {
+                    drawImage(pixels)
+                    drawText(measurer, "Hi")
+                }
+                // Path data longer than a drawing may hold.
+                Canvas(Modifier.testTag("large").fillMaxWidth().size(40.dp)) {
+                    for (i in 0 until 800) drawRect(Color.Red, Offset(i.toFloat(), i.toFloat()), Size(1.5f, 1.5f))
+                }
+                // A view with children keeps them and leaves the drawing out.
+                Box(Modifier.testTag("text_over").size(40.dp).drawBehind { drawImage(pixels) }) { Text("D") }
+                Box(Modifier.testTag("blocked").size(40.dp).rrBlock()) {
+                    Canvas(Modifier.testTag("inside").size(20.dp)) { drawRect(Color.Red) }
+                }
+                // Asking for a graphics layer works on the screen and fails off it.
+                Box(
+                    Modifier.testTag("fails").size(20.dp).drawWithCache {
+                        obtainGraphicsLayer()
+                        onDrawBehind { drawRect(Color.Red) }
+                    },
+                )
             }
-            // Path data longer than a drawing may hold.
-            Canvas(Modifier.testTag("large").fillMaxWidth().size(40.dp)) {
-                for (i in 0 until 800) drawRect(Color.Red, Offset(i.toFloat(), i.toFloat()), Size(1.5f, 1.5f))
-            }
-            // A view with children keeps them and leaves the drawing out.
-            Box(Modifier.testTag("text_over").size(40.dp).drawBehind { drawImage(pixels) }) { Text("D") }
-            Box(Modifier.testTag("blocked").size(40.dp).rrBlock()) { Canvas(Modifier.testTag("inside").size(20.dp)) { drawRect(Color.Red) } }
-            // Asking for a graphics layer works on the screen and fails off it.
-            Box(Modifier.testTag("fails").size(20.dp).drawWithCache { obtainGraphicsLayer(); onDrawBehind { drawRect(Color.Red) } })
-        }
         val pixels = all.tagged("pixels")
         assertEquals("placeholder", pixels["type"])
         assertEquals("drawing", pixels["label"])
@@ -177,11 +215,12 @@ class DrawingTest : RecorderTest() {
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     @Test
     fun libraryDrawingInsideProgressIndicators() {
-        val all = snapshot("library_progress") {
-            LinearWavyProgressIndicator({ 0.4f }, Modifier.testTag("wavy").width(200.dp))
-            CircularWavyProgressIndicator({ 0.4f }, Modifier.testTag("round_wavy"))
-            LoadingIndicator(Modifier.testTag("loading"))
-        }
+        val all =
+            snapshot("library_progress") {
+                LinearWavyProgressIndicator({ 0.4f }, Modifier.testTag("wavy").width(200.dp))
+                CircularWavyProgressIndicator({ 0.4f }, Modifier.testTag("round_wavy"))
+                LoadingIndicator(Modifier.testTag("loading"))
+            }
         // Material draws its wavy indicators with a drawing node of its own, which is run as drawing code.
         for (tag in listOf("wavy", "round_wavy", "loading")) {
             val indicator = all.tagged(tag)
@@ -192,5 +231,4 @@ class DrawingTest : RecorderTest() {
         assertEquals("circular", all.tagged("round_wavy")["shape"])
         assertNull(all.tagged("loading")["value"])
     }
-
 }

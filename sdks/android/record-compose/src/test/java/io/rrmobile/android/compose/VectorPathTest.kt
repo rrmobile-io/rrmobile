@@ -11,26 +11,43 @@ import org.junit.Test
 class VectorPathTest {
     @Test
     fun everyCommandIsWrittenAsSvgPathData() {
-        val d = VectorReader.pathData(
-            listOf(
-                PathNode.MoveTo(1f, 2f), PathNode.RelativeMoveTo(-1f, 0.5f),
-                PathNode.LineTo(3f, 4f), PathNode.RelativeLineTo(1f, 1f),
-                PathNode.HorizontalTo(5f), PathNode.RelativeHorizontalTo(-2f),
-                PathNode.VerticalTo(6f), PathNode.RelativeVerticalTo(0.25f),
-                PathNode.CurveTo(1f, 2f, 3f, 4f, 5f, 6f), PathNode.RelativeCurveTo(1f, 1f, 2f, 2f, 3f, 3f),
-                PathNode.ReflectiveCurveTo(1f, 2f, 3f, 4f), PathNode.RelativeReflectiveCurveTo(1f, 2f, 3f, 4f),
-                PathNode.QuadTo(1f, 2f, 3f, 4f), PathNode.RelativeQuadTo(1f, 2f, 3f, 4f),
-                PathNode.ReflectiveQuadTo(1f, 2f), PathNode.RelativeReflectiveQuadTo(1f, 2f),
-                PathNode.ArcTo(4f, 5f, 30f, true, false, 6f, 7f), PathNode.RelativeArcTo(4f, 5f, 0f, false, true, -6f, 7f),
-                PathNode.Close,
-            ),
+        val d =
+            VectorReader.pathData(
+                listOf(
+                    PathNode.MoveTo(1f, 2f),
+                    PathNode.RelativeMoveTo(-1f, 0.5f),
+                    PathNode.LineTo(3f, 4f),
+                    PathNode.RelativeLineTo(1f, 1f),
+                    PathNode.HorizontalTo(5f),
+                    PathNode.RelativeHorizontalTo(-2f),
+                    PathNode.VerticalTo(6f),
+                    PathNode.RelativeVerticalTo(0.25f),
+                    PathNode.CurveTo(1f, 2f, 3f, 4f, 5f, 6f),
+                    PathNode.RelativeCurveTo(1f, 1f, 2f, 2f, 3f, 3f),
+                    PathNode.ReflectiveCurveTo(1f, 2f, 3f, 4f),
+                    PathNode.RelativeReflectiveCurveTo(1f, 2f, 3f, 4f),
+                    PathNode.QuadTo(1f, 2f, 3f, 4f),
+                    PathNode.RelativeQuadTo(1f, 2f, 3f, 4f),
+                    PathNode.ReflectiveQuadTo(1f, 2f),
+                    PathNode.RelativeReflectiveQuadTo(1f, 2f),
+                    PathNode.ArcTo(4f, 5f, 30f, true, false, 6f, 7f),
+                    PathNode.RelativeArcTo(4f, 5f, 0f, false, true, -6f, 7f),
+                    PathNode.Close,
+                ),
+            )
+        assertEquals(
+            "M1 2m-1 0.5L3 4l1 1H5h-2V6v0.25C1 2 3 4 5 6c1 1 2 2 3 3S1 2 3 4s1 2 3 4Q1 2 3 4q1 2 3 4T1 2t1 2A4 5 30 1 0 6 7a4 5 0 0 1 -6 7Z",
+            d,
         )
-        assertEquals("M1 2m-1 0.5L3 4l1 1H5h-2V6v0.25C1 2 3 4 5 6c1 1 2 2 3 3S1 2 3 4s1 2 3 4Q1 2 3 4q1 2 3 4T1 2t1 2A4 5 30 1 0 6 7a4 5 0 0 1 -6 7Z", d)
     }
 
     @Test
     fun numbersAreRoundedToTwoDecimalPlaces() {
-        assertEquals("M12.35 -0.1L0 3.5L100 0.01", VectorReader.pathData(listOf(PathNode.MoveTo(12.3456f, -0.104f), PathNode.LineTo(-0.004f, 3.5f), PathNode.LineTo(99.999f, 0.006f))))
+        assertEquals(
+            "M12.35 -0.1L0 3.5L100 0.01",
+            VectorReader
+                .pathData(listOf(PathNode.MoveTo(12.3456f, -0.104f), PathNode.LineTo(-0.004f, 3.5f), PathNode.LineTo(99.999f, 0.006f))),
+        )
     }
 
     @Test

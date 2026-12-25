@@ -9,7 +9,13 @@ import java.nio.ByteBuffer
 
 /** The family name is read from a font file's `name` table. These fonts hold nothing but that table. */
 class FontNameTest {
-    private class Name(val platform: Int, val encoding: Int, val language: Int, val id: Int, val text: String)
+    private class Name(
+        val platform: Int,
+        val encoding: Int,
+        val language: Int,
+        val id: Int,
+        val text: String,
+    )
 
     private fun nameTable(names: List<Name>): ByteArray {
         val strings = ByteArrayOutputStream()
@@ -32,15 +38,26 @@ class FontNameTest {
     }
 
     /** One font: the header, a table that is not the name table, and the name table. */
-    private fun font(names: List<Name>, at: Int = 0): ByteArray {
+    private fun font(
+        names: List<Name>,
+        at: Int = 0,
+    ): ByteArray {
         val table = nameTable(names)
         val bytes = ByteArrayOutputStream()
         DataOutputStream(bytes).apply {
             writeInt(0x00010000)
             writeShort(2)
-            writeShort(0); writeShort(0); writeShort(0)
-            writeInt(0x68656164); writeInt(0); writeInt(0); writeInt(0) // 'head', not read
-            writeInt(0x6e616d65); writeInt(0); writeInt(at + 12 + 32); writeInt(table.size) // 'name'
+            writeShort(0)
+            writeShort(0)
+            writeShort(0)
+            writeInt(0x68656164)
+            writeInt(0)
+            writeInt(0)
+            writeInt(0) // 'head', not read
+            writeInt(0x6e616d65)
+            writeInt(0)
+            writeInt(at + 12 + 32)
+            writeInt(table.size) // 'name'
         }
         bytes.write(table)
         return bytes.toByteArray()
@@ -48,13 +65,14 @@ class FontNameTest {
 
     @Test
     fun readsTheEnglishFamilyName() {
-        val bytes = font(
-            listOf(
-                Name(3, 1, 0x407, 1, "Roboto Deutsch"),
-                Name(3, 1, 0x409, 4, "Roboto Regular"),
-                Name(3, 1, 0x409, 1, "Roboto"),
-            ),
-        )
+        val bytes =
+            font(
+                listOf(
+                    Name(3, 1, 0x407, 1, "Roboto Deutsch"),
+                    Name(3, 1, 0x409, 4, "Roboto Regular"),
+                    Name(3, 1, 0x409, 1, "Roboto"),
+                ),
+            )
         assertEquals("Roboto", FontName.read(ByteBuffer.wrap(bytes), 0))
     }
 

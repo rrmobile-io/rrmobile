@@ -122,6 +122,22 @@ adb reverse tcp:4100 tcp:4100
 ./gradlew :record:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.measure=true -Pandroid.testInstrumentationRunnerArguments.class=io.rrmobile.android.ViewsMeasureTest
 ```
 
+## Lint and format
+
+Two tools check the code of every module, both with their defaults, and CI runs them:
+
+- [ktlint](https://ktlint.github.io) says how the code and the build scripts are laid out. `./gradlew ktlintFormat` lays it out, and prints the few places it cannot fix itself.
+- [detekt](https://detekt.dev) finds what is known to go wrong in Kotlin code, such as a function that is too complex. It reads the Kotlin code only, not the build scripts.
+
+```sh
+./gradlew ktlintFormat
+./gradlew ktlintCheck detekt
+```
+
+What is not a default is in `.editorconfig` and `detekt.yml`: a composable function may have a name like a class, and only ktlint checks the length of a line.
+
+What detekt found in the code when it was added is listed in each module's `detekt-baseline.xml`, and does not fail. Do not add to those lists: fix what a change brings, or suppress it in the code with `@Suppress("RuleName")` and a reason. After fixing something that is listed, take it out with `./gradlew detektBaseline`, and check that the list only got shorter.
+
 ## The public API
 
 The three artifacts are compiled in Kotlin's explicit API mode: a declaration says `public`, `internal` or `private`, and one that is public says its type.

@@ -21,7 +21,10 @@ import java.util.WeakHashMap
  *
  * [limit] is the option `inlineIconSize`, in points. 0 turns this off.
  */
-internal class OneColorPictures(private val density: Float, limit: Int) {
+internal class OneColorPictures(
+    private val density: Float,
+    limit: Int,
+) {
     private val limit = minOf(limit, LARGEST)
 
     /** The most pixels the PNG has on a side (rule 14). */
@@ -66,7 +69,12 @@ internal class OneColorPictures(private val density: Float, limit: Int) {
      * view makes a new PNG. Null when the drawable is not a vector drawable, is larger than the
      * limit, is not one color, or cannot be drawn.
      */
-    fun dataUrl(drawable: Drawable, width: Float, height: Float, tint: Any?): String? {
+    fun dataUrl(
+        drawable: Drawable,
+        width: Float,
+        height: Float,
+        tint: Any?,
+    ): String? {
         if (!on || !isVector(drawable.javaClass) || !OneColor.fits(width, height, limit, density)) return null
         return try {
             val (across, down) = OneColor.size(width, height, most)
@@ -76,7 +84,18 @@ internal class OneColorPictures(private val density: Float, limit: Int) {
             // anything that says so: it is drawn at every reading, and its PNG made only when
             // what it shows has changed. While it runs, it is drawn once (rule 18).
             if (animated && !running) return render(drawable, across, down)
-            val look = Look(across, down, drawable.state.copyOf(), drawable.level, drawable.alpha, drawable.layoutDirection, drawable.colorFilter, tint, running)
+            val look =
+                Look(
+                    across,
+                    down,
+                    drawable.state.copyOf(),
+                    drawable.level,
+                    drawable.alpha,
+                    drawable.layoutDirection,
+                    drawable.colorFilter,
+                    tint,
+                    running,
+                )
             val list = made.getOrPut(drawable) { ArrayList(2) }
             for (entry in list) if (entry.look == look) return entry.url
             val url = render(drawable, across, down)
@@ -91,7 +110,11 @@ internal class OneColorPictures(private val density: Float, limit: Int) {
     }
 
     /** Draws a copy of [drawable] into a bitmap of the recorder's own and gives its PNG when it is one color. */
-    private fun render(drawable: Drawable, width: Int, height: Int): String? {
+    private fun render(
+        drawable: Drawable,
+        width: Int,
+        height: Int,
+    ): String? {
         // The app's drawable is never drawn, sized or tinted here (rule 15). Without a copy, nothing is drawn.
         val state = drawable.constantState ?: return null
         val copy = state.newDrawable().mutate()
@@ -121,7 +144,15 @@ internal class OneColorPictures(private val density: Float, limit: Int) {
             bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
             val bytes = ByteArrayOutputStream()
             encodes++
-            val url = if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, bytes)) null else (PREFIX + Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)).takeIf { it.length <= LONGEST }
+            val url =
+                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, bytes)) {
+                    null
+                } else {
+                    (
+                        PREFIX +
+                            Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
+                    ).takeIf { it.length <= LONGEST }
+                }
             // A longer one is left out (rule 14). What is kept is bounded: past that, it starts again.
             if (kept + alphas.size > MOST_KEPT) {
                 pngs.clear()
@@ -136,7 +167,12 @@ internal class OneColorPictures(private val density: Float, limit: Int) {
     }
 
     /** A PNG that was made, with what it shows: its width, its one color and the transparency of each pixel. */
-    private class Png(val width: Int, val color: Int, val alphas: ByteArray, val url: String?)
+    private class Png(
+        val width: Int,
+        val color: Int,
+        val alphas: ByteArray,
+        val url: String?,
+    )
 
     /** What decides how a drawable looks, beside the picture it shares with its copies. */
     private class Look(
@@ -151,14 +187,18 @@ internal class OneColorPictures(private val density: Float, limit: Int) {
         /** An animated vector drawable that runs is drawn once, not on every frame (rule 18). */
         val running: Boolean,
     ) {
-        override fun equals(other: Any?): Boolean = other is Look && width == other.width && height == other.height &&
-            level == other.level && alpha == other.alpha && direction == other.direction && running == other.running &&
-            filter === other.filter && tint == other.tint && state.contentEquals(other.state)
+        override fun equals(other: Any?): Boolean =
+            other is Look && width == other.width && height == other.height &&
+                level == other.level && alpha == other.alpha && direction == other.direction && running == other.running &&
+                filter === other.filter && tint == other.tint && state.contentEquals(other.state)
 
         override fun hashCode(): Int = (width * 31 + height) * 31 + state.contentHashCode()
     }
 
-    private class Made(val look: Look, val url: String?)
+    private class Made(
+        val look: Look,
+        val url: String?,
+    )
 
     companion object {
         /** The largest `inlineIconSize` that is used, in points. */
@@ -182,12 +222,13 @@ internal class OneColorPictures(private val density: Float, limit: Int) {
          * picture, a bitmap above all, is never drawn, and so is a class that extends one of
          * these: its drawing code is the app's, and could draw anything.
          */
-        private val VECTORS = setOf(
-            "android.graphics.drawable.VectorDrawable",
-            "android.graphics.drawable.AnimatedVectorDrawable",
-            "androidx.vectordrawable.graphics.drawable.VectorDrawableCompat",
-            "androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat",
-        )
+        private val VECTORS =
+            setOf(
+                "android.graphics.drawable.VectorDrawable",
+                "android.graphics.drawable.AnimatedVectorDrawable",
+                "androidx.vectordrawable.graphics.drawable.VectorDrawableCompat",
+                "androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat",
+            )
 
         /** True for a drawable of one of the vector drawable classes itself. */
         fun isVector(type: Class<*>): Boolean = type.name in VECTORS
@@ -210,14 +251,23 @@ internal object OneColor {
      * Whether a picture drawn [width] by [height] pixels is no larger than [limit] points on
      * either side. A pixel more is allowed for the rounding of the view's bounds to whole pixels.
      */
-    fun fits(width: Float, height: Float, limit: Int, density: Float): Boolean {
+    fun fits(
+        width: Float,
+        height: Float,
+        limit: Int,
+        density: Float,
+    ): Boolean {
         if (limit <= 0 || width <= 0f || height <= 0f) return false
         val most = limit * density + 1f
         return width <= most && height <= most
     }
 
     /** The PNG's size for a picture drawn [width] by [height] pixels: as drawn, scaled down to [most] pixels on its longer side, never up. */
-    fun size(width: Float, height: Float, most: Int): Pair<Int, Int> {
+    fun size(
+        width: Float,
+        height: Float,
+        most: Int,
+    ): Pair<Int, Int> {
         val scale = minOf(1f, most / maxOf(width, height))
         return Pair(maxOf(1, Math.round(width * scale)).coerceAtMost(most), maxOf(1, Math.round(height * scale)).coerceAtMost(most))
     }
@@ -257,7 +307,10 @@ internal object OneColor {
     fun alphas(pixels: IntArray): ByteArray = ByteArray(pixels.size) { (pixels[it] ushr 24).toByte() }
 
     /** Gives every pixel that is not fully transparent [color], keeping its transparency. */
-    fun paint(pixels: IntArray, color: Int) {
+    fun paint(
+        pixels: IntArray,
+        color: Int,
+    ) {
         val rgb = color and 0xFFFFFF
         for (index in pixels.indices) {
             val alpha = pixels[index] ushr 24

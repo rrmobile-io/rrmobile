@@ -17,7 +17,12 @@ class GuestTest {
     /** The ID of the wireframe of the Flutter view, which is the host's. */
     private val flutterView: Any = 3
 
-    private fun node(id: Long, type: String = "view", vararg props: Pair<String, Any?>, children: List<Map<String, Any?>> = emptyList()): Map<String, Any?> {
+    private fun node(
+        id: Long,
+        type: String = "view",
+        vararg props: Pair<String, Any?>,
+        children: List<Map<String, Any?>> = emptyList(),
+    ): Map<String, Any?> {
         val map = linkedMapOf<String, Any?>("id" to id, "type" to type)
         map.putAll(props)
         if (children.isNotEmpty()) map["children"] = children
@@ -31,15 +36,27 @@ class GuestTest {
         attributes: List<Map<String, Any?>> = emptyList(),
     ): Map<String, Any?> = linkedMapOf("source" to 0, "removes" to removes, "adds" to adds, "texts" to texts, "attributes" to attributes)
 
-    private fun screen() = node(
-        base + 1, "view", "x" to 0, "y" to 0, "width" to 400, "height" to 800,
-        children = listOf(
-            node(base + 2, "text", "text" to "Hello", "style" to mapOf("color" to "#000000", "fontSize" to 14)),
-            node(base + 3, "view", "scrollY" to 0, children = listOf(node(base + 4, "input", "value" to "", "inputType" to "text"))),
-            node(base + 5, "slider", "value" to 0.5),
-            node(base + 6, "switch", "checked" to false),
-        ),
-    )
+    private fun screen() =
+        node(
+            base + 1,
+            "view",
+            "x" to 0,
+            "y" to 0,
+            "width" to 400,
+            "height" to 800,
+            children =
+                listOf(
+                    node(base + 2, "text", "text" to "Hello", "style" to mapOf("color" to "#000000", "fontSize" to 14)),
+                    node(
+                        base + 3,
+                        "view",
+                        "scrollY" to 0,
+                        children = listOf(node(base + 4, "input", "value" to "", "inputType" to "text")),
+                    ),
+                    node(base + 5, "slider", "value" to 0.5),
+                    node(base + 6, "switch", "checked" to false),
+                ),
+        )
 
     @Suppress("UNCHECKED_CAST")
     private fun children(map: Map<String, Any?>?): List<Map<String, Any?>> = map?.get("children") as? List<Map<String, Any?>> ?: emptyList()
@@ -65,16 +82,25 @@ class GuestTest {
         tree.apply(
             mutation(
                 removes = listOf(mapOf("parentId" to base + 1, "id" to base + 5)),
-                adds = listOf(
-                    // Added before the scrolling view, and one at the end.
-                    mapOf("parentId" to base + 1, "nextId" to base + 3, "node" to node(base + 7, "text", "text" to "New")),
-                    mapOf("parentId" to base + 1, "nextId" to null, "node" to node(base + 8, "view", children = listOf(node(base + 9, "text", "text" to "Inside")))),
-                ),
+                adds =
+                    listOf(
+                        // Added before the scrolling view, and one at the end.
+                        mapOf("parentId" to base + 1, "nextId" to base + 3, "node" to node(base + 7, "text", "text" to "New")),
+                        mapOf(
+                            "parentId" to base + 1,
+                            "nextId" to null,
+                            "node" to node(base + 8, "view", children = listOf(node(base + 9, "text", "text" to "Inside"))),
+                        ),
+                    ),
                 texts = listOf(mapOf("id" to base + 2, "value" to "Goodbye")),
-                attributes = listOf(
-                    mapOf("id" to base + 2, "attributes" to mapOf("style" to mapOf("color" to "#ff0000", "fontSize" to null), "lineBreaks" to listOf(3))),
-                    mapOf("id" to base + 4, "attributes" to mapOf("inputType" to null, "x" to 12)),
-                ),
+                attributes =
+                    listOf(
+                        mapOf(
+                            "id" to base + 2,
+                            "attributes" to mapOf("style" to mapOf("color" to "#ff0000", "fontSize" to null), "lineBreaks" to listOf(3)),
+                        ),
+                        mapOf("id" to base + 4, "attributes" to mapOf("inputType" to null, "x" to 12)),
+                    ),
             ),
         )
         assertFalse(tree.broken)
@@ -146,15 +172,25 @@ class GuestTest {
     private class Recording {
         val events = ArrayList<Event>()
         val wanted = ArrayList<Any>()
-        val pipeline = Pipeline(RecordOptions(), emptyList(), { event, _ -> events.add(event) }, { throw AssertionError(it) }).also {
-            it.onTreeWanted = { guest -> wanted.add(guest) }
-        }
+        val pipeline =
+            Pipeline(RecordOptions(), emptyList(), { event, _ -> events.add(event) }, { throw AssertionError(it) }).also {
+                it.onTreeWanted = { guest -> wanted.add(guest) }
+            }
 
         fun meta(toolkit: String = "views"): Map<String, Any?> =
-            linkedMapOf("href" to "Main", "width" to 400f, "height" to 800f, "rrmobile" to linkedMapOf("platform" to "android", "toolkit" to toolkit))
+            linkedMapOf(
+                "href" to "Main",
+                "width" to 400f,
+                "height" to 800f,
+                "rrmobile" to linkedMapOf("platform" to "android", "toolkit" to toolkit),
+            )
 
         /** A window with the view of [guest] in it, as the tree walk reads it. */
-        fun root(guest: Any?, extra: Wireframe? = null, natives: List<NativeWireframe>? = null): Wireframe {
+        fun root(
+            guest: Any?,
+            extra: Wireframe? = null,
+            natives: List<NativeWireframe>? = null,
+        ): Wireframe {
             val root = Wireframe(1, Wireframe.TYPE_ROOT, 0f, 0f, 400f, 800f)
             val window = Wireframe(2, Wireframe.TYPE_VIEW, 0f, 0f, 400f, 800f)
             val flutter = Wireframe(3, if (guest != null) Wireframe.TYPE_VIEW else Wireframe.TYPE_PLACEHOLDER, 0f, 0f, 400f, 800f)
@@ -319,17 +355,28 @@ class GuestTest {
     // Native views inside what a guest shows (rules 31 to 36).
 
     /** A screen of the guest's with a wireframe for a native view, which is empty: the host fills it. */
-    private fun screenWithNative() = node(
-        base + 1, "view", "x" to 0, "y" to 0, "width" to 400, "height" to 800,
-        children = listOf(
-            node(base + 2, "text", "text" to "Above"),
-            node(base + 3, "view", "x" to 0, "y" to 100, "width" to 400, "height" to 200),
-            node(base + 4, "text", "text" to "Over the native view"),
-        ),
-    )
+    private fun screenWithNative() =
+        node(
+            base + 1,
+            "view",
+            "x" to 0,
+            "y" to 0,
+            "width" to 400,
+            "height" to 800,
+            children =
+                listOf(
+                    node(base + 2, "text", "text" to "Above"),
+                    node(base + 3, "view", "x" to 0, "y" to 100, "width" to 400, "height" to 200),
+                    node(base + 4, "text", "text" to "Over the native view"),
+                ),
+        )
 
     /** A native view as the host read it: a view with one text. */
-    private fun native(label: String, id: Int = 10, scrollY: Float? = null): NativeWireframe {
+    private fun native(
+        label: String,
+        id: Int = 10,
+        scrollY: Float? = null,
+    ): NativeWireframe {
         val view = Wireframe(id, Wireframe.TYPE_VIEW, 0f, 0f, 400f, 200f)
         if (scrollY != null) view.put("scrollY", scrollY)
         val text = Wireframe(id + 1, Wireframe.TYPE_TEXT, 8f, 8f, 100f, 20f)
@@ -406,7 +453,17 @@ class GuestTest {
         recording.pipeline.update(recording.root(guest, natives = listOf(native("Native"))), 35, "views")
         assertEquals(3, recording.events.size)
         // The guest puts it back, empty: the host adds the native view again.
-        val back = mutation(adds = listOf(mapOf("parentId" to base + 1, "nextId" to base + 4, "node" to node(base + 3, "view", "width" to 400, "height" to 200))))
+        val back =
+            mutation(
+                adds =
+                    listOf(
+                        mapOf(
+                            "parentId" to base + 1,
+                            "nextId" to base + 4,
+                            "node" to node(base + 3, "view", "width" to 400, "height" to 200),
+                        ),
+                    ),
+            )
         recording.pipeline.guestChange(guest, back, 40)
         assertEquals(5, recording.events.size)
         assertEquals(back, recording.events[3].data)
@@ -440,7 +497,12 @@ class GuestTest {
         val guest = Any()
         recording.pipeline.guestTree(guest, node(base + 20, "view"), "material", 10)
         recording.pipeline.snapshot(recording.root(guest, natives = listOf(native("Native"))), recording.meta(), 20, false)
-        assertFalse(recording.events[1].data.toString().contains("Native"))
+        assertFalse(
+            recording.events[1]
+                .data
+                .toString()
+                .contains("Native"),
+        )
         recording.pipeline.update(recording.root(guest, natives = listOf(native("Other"))), 30, "views")
         assertEquals(2, recording.events.size)
         assertTrue(recording.wanted.isEmpty())

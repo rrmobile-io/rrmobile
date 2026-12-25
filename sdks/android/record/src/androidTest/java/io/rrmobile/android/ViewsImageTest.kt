@@ -25,7 +25,9 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ViewsImageTest : ViewsRecorderTest() {
     /** A drawable that draws a small disc in its middle, [size] pixels wide and high. */
-    private class Disc(private val size: Int) : Drawable() {
+    private class Disc(
+        private val size: Int,
+    ) : Drawable() {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).also { it.color = Color.RED }
 
         override fun draw(canvas: Canvas) = canvas.drawCircle(bounds.exactCenterX(), bounds.exactCenterY(), bounds.width() / 4f, paint)
@@ -43,9 +45,17 @@ class ViewsImageTest : ViewsRecorderTest() {
     }
 
     /** A picture the app made: twice as wide as it is high. Its pixels are the app's, and are never read. */
-    private fun photo(context: Context): Drawable = BitmapDrawable(context.resources, Bitmap.createBitmap(px(200f), px(100f), Bitmap.Config.ARGB_8888))
+    private fun photo(context: Context): Drawable =
+        BitmapDrawable(context.resources, Bitmap.createBitmap(px(200f), px(100f), Bitmap.Config.ARGB_8888))
 
-    private fun image(context: Context, name: String, drawable: Drawable?, scale: ImageView.ScaleType, width: Float = 100f, height: Float = 100f): ImageView {
+    private fun image(
+        context: Context,
+        name: String,
+        drawable: Drawable?,
+        scale: ImageView.ScaleType,
+        width: Float = 100f,
+        height: Float = 100f,
+    ): ImageView {
         val view = ImageView(context)
         view.scaleType = scale
         view.setImageDrawable(drawable)
@@ -61,10 +71,14 @@ class ViewsImageTest : ViewsRecorderTest() {
             column(
                 context,
                 // The acceptance check: center crop, and the address the marker gives.
-                image(context, "crop", photo(context), ImageView.ScaleType.CENTER_CROP, 80f, 60f).also { it.rrImageUrl("https://example.com/a.png") },
+                image(context, "crop", photo(context), ImageView.ScaleType.CENTER_CROP, 80f, 60f).also {
+                    it.rrImageUrl("https://example.com/a.png")
+                },
                 // The whole picture, as large as fits: a box in the middle of the view.
                 image(context, "fit", photo(context), ImageView.ScaleType.FIT_CENTER),
-                image(context, "stretch", photo(context), ImageView.ScaleType.FIT_XY).also { it.setPadding(px(10f), px(5f), px(10f), px(5f)) },
+                image(context, "stretch", photo(context), ImageView.ScaleType.FIT_XY).also {
+                    it.setPadding(px(10f), px(5f), px(10f), px(5f))
+                },
                 // Its own size, in the middle. The view is smaller, so it shows part of it.
                 image(context, "center", photo(context), ImageView.ScaleType.CENTER, 60f, 120f),
                 image(context, "start", photo(context), ImageView.ScaleType.FIT_START).also { it.rrImageUrl("https://example.com/b.png") },
@@ -83,7 +97,10 @@ class ViewsImageTest : ViewsRecorderTest() {
         assertNull(fit["src"])
         assertNull(fit["vector"])
         assertEquals("fill", fit["fit"])
-        assertEquals(listOf(0f, 25f, 100f, 50f), fit.box().mapIndexed { index, value -> if (index == 1) value - Math.round(crop.float("height")) else value })
+        assertEquals(
+            listOf(0f, 25f, 100f, 50f),
+            fit.box().mapIndexed { index, value -> if (index == 1) value - Math.round(crop.float("height")) else value },
+        )
 
         val stretch = all.tagged("stretch")
         assertEquals("fill", stretch["fit"])
@@ -103,28 +120,38 @@ class ViewsImageTest : ViewsRecorderTest() {
     @Test
     fun whatAnImageViewShows() {
         var pending: ImageView? = null
-        val screen = showView { context ->
-            column(
-                context,
-                // The acceptance check: a vector drawable is a picture. Android gives no path of it.
-                image(context, "vector", context.getDrawable(R.drawable.test_tinted), ImageView.ScaleType.FIT_CENTER, 48f, 48f),
-                // A drawable that draws shapes is a drawing, as large as the view draws it.
-                image(context, "disc", Disc(px(24f)), ImageView.ScaleType.FIT_CENTER, 48f, 48f),
-                // A plain shape is a view with its style.
-                image(context, "shape", GradientDrawable().also {
-                    it.setColor(Color.BLUE)
-                    it.cornerRadius = px(6f).toFloat()
-                }, ImageView.ScaleType.FIT_XY, 48f, 24f),
-                // An image view with a background shows two things: a view that holds both.
-                image(context, "framed", photo(context), ImageView.ScaleType.FIT_CENTER, 60f, 60f).also { it.background = ColorDrawable(Color.BLACK) },
-                // The marker before the picture has arrived: the image is known by its address.
-                image(context, "pending", null, ImageView.ScaleType.CENTER_CROP, 40f, 40f).also {
-                    it.rrImageUrl("https://example.com/later.png")
-                    pending = it
-                },
-                image(context, "nothing", null, ImageView.ScaleType.FIT_CENTER, 40f, 40f),
-            )
-        }
+        val screen =
+            showView { context ->
+                column(
+                    context,
+                    // The acceptance check: a vector drawable is a picture. Android gives no path of it.
+                    image(context, "vector", context.getDrawable(R.drawable.test_tinted), ImageView.ScaleType.FIT_CENTER, 48f, 48f),
+                    // A drawable that draws shapes is a drawing, as large as the view draws it.
+                    image(context, "disc", Disc(px(24f)), ImageView.ScaleType.FIT_CENTER, 48f, 48f),
+                    // A plain shape is a view with its style.
+                    image(
+                        context,
+                        "shape",
+                        GradientDrawable().also {
+                            it.setColor(Color.BLUE)
+                            it.cornerRadius = px(6f).toFloat()
+                        },
+                        ImageView.ScaleType.FIT_XY,
+                        48f,
+                        24f,
+                    ),
+                    // An image view with a background shows two things: a view that holds both.
+                    image(context, "framed", photo(context), ImageView.ScaleType.FIT_CENTER, 60f, 60f).also {
+                        it.background = ColorDrawable(Color.BLACK)
+                    },
+                    // The marker before the picture has arrived: the image is known by its address.
+                    image(context, "pending", null, ImageView.ScaleType.CENTER_CROP, 40f, 40f).also {
+                        it.rrImageUrl("https://example.com/later.png")
+                        pending = it
+                    },
+                    image(context, "nothing", null, ImageView.ScaleType.FIT_CENTER, 40f, 40f),
+                )
+            }
         val all = recorded("views-image-content")
         val vector = all.tagged("vector")
         assertEquals("image", vector["type"])

@@ -1,12 +1,6 @@
 package io.rrmobile.android.upload.internal
 
 import io.rrmobile.android.upload.AllowedRedirects
-import java.io.IOException
-import java.util.ArrayDeque
-import java.util.concurrent.ScheduledExecutorService
-import java.util.concurrent.ScheduledFuture
-import java.util.concurrent.TimeUnit
-import kotlin.random.Random
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.HttpUrl
@@ -19,6 +13,12 @@ import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import org.json.JSONObject
+import java.io.IOException
+import java.util.ArrayDeque
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
+import kotlin.random.Random
 
 /**
  * Lets OkHttp follow a redirect only to the scheme, host and port that were asked. For any other it
@@ -33,8 +33,10 @@ internal object SameHostRedirects : Interceptor {
         return if (same(request.url, target)) response else response.newBuilder().removeHeader("Location").build()
     }
 
-    fun same(asked: HttpUrl, target: HttpUrl?): Boolean =
-        target != null && target.scheme == asked.scheme && target.host == asked.host && target.port == asked.port
+    fun same(
+        asked: HttpUrl,
+        target: HttpUrl?,
+    ): Boolean = target != null && target.scheme == asked.scheme && target.host == asked.host && target.port == asked.port
 }
 
 /**
@@ -94,13 +96,22 @@ internal class Outgoing(
             while (i < text.length) {
                 val c = text[i]
                 when {
-                    c.code < 0x80 -> count += 1
-                    c.code < 0x800 -> count += 2
+                    c.code < 0x80 -> {
+                        count += 1
+                    }
+
+                    c.code < 0x800 -> {
+                        count += 2
+                    }
+
                     Character.isHighSurrogate(c) && i + 1 < text.length -> {
                         count += 4
                         i++
                     }
-                    else -> count += 3
+
+                    else -> {
+                        count += 3
+                    }
                 }
                 i++
             }
@@ -129,19 +140,40 @@ internal class Transport(
     /** The queue has been sent after a loss. Called on the timer's thread. */
     private val onRoom: () -> Unit,
 ) {
-    private val socketClient = when (redirects) {
-        AllowedRedirects.ANY -> client
-        AllowedRedirects.NONE -> client.newBuilder().followRedirects(false).followSslRedirects(false).build()
-        AllowedRedirects.SAME_HOST ->
-            client.newBuilder().followRedirects(false).followSslRedirects(false).addInterceptor(SameHostSocketRedirects).build()
-    }
-    private val postClient = client.newBuilder().callTimeout(timing.postTimeout, TimeUnit.MILLISECONDS).apply {
+    private val socketClient =
         when (redirects) {
-            AllowedRedirects.ANY -> Unit
-            AllowedRedirects.NONE -> followRedirects(false).followSslRedirects(false)
-            AllowedRedirects.SAME_HOST -> addNetworkInterceptor(SameHostRedirects)
+            AllowedRedirects.ANY -> {
+                client
+            }
+
+            AllowedRedirects.NONE -> {
+                client
+                    .newBuilder()
+                    .followRedirects(false)
+                    .followSslRedirects(false)
+                    .build()
+            }
+
+            AllowedRedirects.SAME_HOST -> {
+                client
+                    .newBuilder()
+                    .followRedirects(false)
+                    .followSslRedirects(false)
+                    .addInterceptor(SameHostSocketRedirects)
+                    .build()
+            }
         }
-    }.build()
+    private val postClient =
+        client
+            .newBuilder()
+            .callTimeout(timing.postTimeout, TimeUnit.MILLISECONDS)
+            .apply {
+                when (redirects) {
+                    AllowedRedirects.ANY -> Unit
+                    AllowedRedirects.NONE -> followRedirects(false).followSslRedirects(false)
+                    AllowedRedirects.SAME_HOST -> addNetworkInterceptor(SameHostRedirects)
+                }
+            }.build()
 
     private val lock = Any()
     private val queue = ArrayDeque<Outgoing>()
@@ -149,6 +181,7 @@ internal class Transport(
 
     private var socket: WebSocket? = null
     private var open = false
+
     /** The backend answered with an error. Nothing more goes over the socket until the app returns from the background. */
     private var rejected = false
     private var failures = 0
@@ -161,6 +194,7 @@ internal class Transport(
     private var background = false
     private var closed = false
     private var dropping = false
+
     /** [onRoom] was called for the current loss. */
     private var askedForRoom = false
 
@@ -168,7 +202,11 @@ internal class Transport(
         synchronized(lock) {
             if (closed) return
             if (dropping) {
-                if (item.isMeta) dropping = false else if (!item.isRecordingMeta) return
+                if (item.isMeta) {
+                    dropping = false
+                } else if (!item.isRecordingMeta) {
+                    return
+                }
             }
             if (item.json.length > timing.socketLimit) {
                 postAlone(item)
@@ -299,14 +337,23 @@ internal class Transport(
         }
         if (batch.isEmpty()) return
         posting = true
-        post(batch.joinToString("\n") { it.json }).enqueue(object : Callback {
-            override fun onResponse(call: Call, response: Response) {
-                val failure = response.use { if (it.isSuccessful) null else IOException("Bad response from POST: ${it.code} ${it.message}") }
-                if (failure == null) posted() else failed(batch, failure)
-            }
+        post(batch.joinToString("\n") { it.json }).enqueue(
+            object : Callback {
+                override fun onResponse(
+                    call: Call,
+                    response: Response,
+                ) {
+                    val failure =
+                        response.use { if (it.isSuccessful) null else IOException("Bad response from POST: ${it.code} ${it.message}") }
+                    if (failure == null) posted() else failed(batch, failure)
+                }
 
-            override fun onFailure(call: Call, e: IOException) = failed(batch, e)
-        })
+                override fun onFailure(
+                    call: Call,
+                    e: IOException,
+                ) = failed(batch, e)
+            },
+        )
     }
 
     private fun posted() {
@@ -320,7 +367,10 @@ internal class Transport(
         }
     }
 
-    private fun failed(batch: List<Outgoing>, error: IOException) {
+    private fun failed(
+        batch: List<Outgoing>,
+        error: IOException,
+    ) {
         synchronized(lock) {
             posting = false
             log(if (closed) "Could not send the last events" else "Could not POST events; they will be sent again", error)
@@ -337,57 +387,87 @@ internal class Transport(
 
     /** An event too large for the socket: one request, one attempt. */
     private fun postAlone(item: Outgoing) {
-        post(item.json).enqueue(object : Callback {
-            override fun onResponse(call: Call, response: Response) {
-                response.use { if (!it.isSuccessful) log("Could not POST an oversized event: ${it.code} ${it.message}", null) }
-            }
+        post(item.json).enqueue(
+            object : Callback {
+                override fun onResponse(
+                    call: Call,
+                    response: Response,
+                ) {
+                    response.use { if (!it.isSuccessful) log("Could not POST an oversized event: ${it.code} ${it.message}", null) }
+                }
 
-            override fun onFailure(call: Call, e: IOException) = log("Could not POST an oversized event", e)
-        })
+                override fun onFailure(
+                    call: Call,
+                    e: IOException,
+                ) = log("Could not POST an oversized event", e)
+            },
+        )
     }
 
-    private fun post(body: String): Call = postClient.newCall(
-        Request.Builder()
-            .url(addresses.post)
-            .header("Authorization", "Bearer $publicApiKey")
-            .post(body.toRequestBody(NDJSON))
-            .build(),
-    )
+    private fun post(body: String): Call =
+        postClient.newCall(
+            Request
+                .Builder()
+                .url(addresses.post)
+                .header("Authorization", "Bearer $publicApiKey")
+                .post(body.toRequestBody(NDJSON))
+                .build(),
+        )
 
-    private val listener = object : WebSocketListener() {
-        override fun onOpen(webSocket: WebSocket, response: Response) {
-            synchronized(lock) {
-                if (webSocket !== socket) return
-                open = true
-                failures = 0
-                if (!rejected) drainToSocket()
+    private val listener =
+        object : WebSocketListener() {
+            override fun onOpen(
+                webSocket: WebSocket,
+                response: Response,
+            ) {
+                synchronized(lock) {
+                    if (webSocket !== socket) return
+                    open = true
+                    failures = 0
+                    if (!rejected) drainToSocket()
+                }
+            }
+
+            override fun onMessage(
+                webSocket: WebSocket,
+                text: String,
+            ) {
+                val message =
+                    try {
+                        JSONObject(text)
+                    } catch (_: Exception) {
+                        return
+                    }
+                val type = message.opt("type")
+                if (type == "error" || (type == "upstream-result" && message.opt("ok") != true)) {
+                    log("The backend refused the WebSocket; sending by POST instead: $text", null)
+                    synchronized(lock) { if (webSocket === socket) rejected = true }
+                }
+            }
+
+            override fun onClosing(
+                webSocket: WebSocket,
+                code: Int,
+                reason: String,
+            ) {
+                webSocket.close(NORMAL_CLOSURE, null)
+            }
+
+            override fun onClosed(
+                webSocket: WebSocket,
+                code: Int,
+                reason: String,
+            ) = lost(webSocket)
+
+            override fun onFailure(
+                webSocket: WebSocket,
+                t: Throwable,
+                response: Response?,
+            ) {
+                response?.close()
+                lost(webSocket)
             }
         }
-
-        override fun onMessage(webSocket: WebSocket, text: String) {
-            val message = try {
-                JSONObject(text)
-            } catch (_: Exception) {
-                return
-            }
-            val type = message.opt("type")
-            if (type == "error" || (type == "upstream-result" && message.opt("ok") != true)) {
-                log("The backend refused the WebSocket; sending by POST instead: $text", null)
-                synchronized(lock) { if (webSocket === socket) rejected = true }
-            }
-        }
-
-        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-            webSocket.close(NORMAL_CLOSURE, null)
-        }
-
-        override fun onClosed(webSocket: WebSocket, code: Int, reason: String) = lost(webSocket)
-
-        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-            response?.close()
-            lost(webSocket)
-        }
-    }
 
     /** The socket failed or the backend closed it. Opens it again after a wait that doubles. */
     private fun lost(webSocket: WebSocket) {
@@ -398,12 +478,13 @@ internal class Transport(
             if (closed || background) return
             val wait = timing.reconnectFirst shl minOf(failures, timing.reconnectDoublings)
             failures++
-            reconnect = timer.schedule({
-                synchronized(lock) {
-                    reconnect = null
-                    if (!closed && !background && socket == null) connect()
-                }
-            }, wait, TimeUnit.MILLISECONDS)
+            reconnect =
+                timer.schedule({
+                    synchronized(lock) {
+                        reconnect = null
+                        if (!closed && !background && socket == null) connect()
+                    }
+                }, wait, TimeUnit.MILLISECONDS)
             // What was waiting for the socket goes by POST in the meantime.
             if (queue.isNotEmpty() && look == null && !posting) lookIn(postWait)
         }

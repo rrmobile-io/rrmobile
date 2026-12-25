@@ -50,7 +50,8 @@ internal class TreeWalker(
 
     /** The PNGs of small one-color vector drawables (feature spec 005, rules 11 to 20). */
     val pictures = OneColorPictures(density, inlineIconSize)
-    private val reading = ViewReading(ids, density, rules, marks, drawableReader(), ViewTextReader(density), drawings, traits, webViews, react)
+    private val reading =
+        ViewReading(ids, density, rules, marks, drawableReader(), ViewTextReader(density), drawings, traits, webViews, react)
 
     /** Reads drawables, and the icons that Material's chips draw inside theirs (rule 10). */
     private fun drawableReader(): DrawableReader {
@@ -99,12 +100,13 @@ internal class TreeWalker(
      * Null in an app without the artifact `record-compose`, and when the app's Compose is one its
      * reader cannot read.
      */
-    private val compose: ComposeDoor? = try {
-        Toolkits.composeReader?.door(ids, density, rules, this, webViews)
-    } catch (error: Throwable) {
-        Toolkits.warnUnreadable(error)
-        null
-    }
+    private val compose: ComposeDoor? =
+        try {
+            Toolkits.composeReader?.door(ids, density, rules, this, webViews)
+        } catch (error: Throwable) {
+            Toolkits.warnUnreadable(error)
+            null
+        }
 
     private val controls = ControlWidget()
 
@@ -112,7 +114,18 @@ internal class TreeWalker(
      * The widgets, in the order they are asked. The first that knows a view reads it, so the
      * widget of a class stands before the widget of a class it extends: an editor is a text view.
      */
-    val widgets: Array<Widget> = arrayOf(UnstructuredWidget, SpinnerWidget, EditorWidget(), controls, TextWidget, ReactTextWidget, ReactImageWidget, ImageWidget, MaterialLayoutWidget())
+    val widgets: Array<Widget> =
+        arrayOf(
+            UnstructuredWidget,
+            SpinnerWidget,
+            EditorWidget(),
+            controls,
+            TextWidget,
+            ReactTextWidget,
+            ReactImageWidget,
+            ImageWidget,
+            MaterialLayoutWidget(),
+        )
 
     private val location = IntArray(2)
     private val outline = Outline()
@@ -126,7 +139,10 @@ internal class TreeWalker(
     private val scrolled = WeakHashMap<View, Int>()
 
     /** [main] is the window whose size is the size of the root wireframe. */
-    fun walk(windows: List<View>, main: View): Wireframe {
+    fun walk(
+        windows: List<View>,
+        main: View,
+    ): Wireframe {
         webViews.clear()
         composed = false
         viewContent = false
@@ -147,18 +163,39 @@ internal class TreeWalker(
             val x = (location[0] - originX).toFloat()
             val y = (location[1] - originY).toFloat()
             // A window is always recorded (rule 6), also one that shows nothing.
-            val wireframe = view(window, x, y, Wireframe.MASK_DEFAULT, null, true)
-                ?: Wireframe(ids.of(window), Wireframe.TYPE_VIEW, points(x), points(y), points(window.width.toFloat()), points(window.height.toFloat())).also { it.box = window }
+            val wireframe =
+                view(window, x, y, Wireframe.MASK_DEFAULT, null, true)
+                    ?: Wireframe(
+                        ids.of(window),
+                        Wireframe.TYPE_VIEW,
+                        points(x),
+                        points(y),
+                        points(window.width.toFloat()),
+                        points(window.height.toFloat()),
+                    ).also { it.box = window }
             root.add(wireframe)
         }
         compose?.end()
         controls.forget(reading.walk)
-        toolkit = if (!composed) TOOLKIT_VIEWS else if (viewContent) TOOLKIT_BOTH else TOOLKIT_COMPOSE
+        toolkit =
+            if (!composed) {
+                TOOLKIT_VIEWS
+            } else if (viewContent) {
+                TOOLKIT_BOTH
+            } else {
+                TOOLKIT_COMPOSE
+            }
         guestsOnly = guests && !composed && !viewContent
         return root
     }
 
-    override fun view(view: View, x: Float, y: Float, inherited: Int, identifier: String?): Wireframe? = view(view, x, y, inherited, identifier, false)
+    override fun view(
+        view: View,
+        x: Float,
+        y: Float,
+        inherited: Int,
+        identifier: String?,
+    ): Wireframe? = view(view, x, y, inherited, identifier, false)
 
     /**
      * Records one view and everything inside it. [x] and [y] are where it is drawn in the box of
@@ -166,7 +203,14 @@ internal class TreeWalker(
      * says about masking. [given] is the identifier of the composable that shows this view, for a
      * view with none of its own. [window] is true for the root view of a window.
      */
-    private fun view(view: View, x: Float, y: Float, inherited: Int, given: String?, window: Boolean): Wireframe? {
+    private fun view(
+        view: View,
+        x: Float,
+        y: Float,
+        inherited: Int,
+        given: String?,
+        window: Boolean,
+    ): Wireframe? {
         // A view that is not visible, is fully transparent or takes no space is left out with
         // everything inside it (rule 5).
         if (view.visibility != View.VISIBLE) return null
@@ -188,7 +232,8 @@ internal class TreeWalker(
         // With no reader, a Compose tree is a placeholder of its size, and the log says why (rule 40).
         if (door == null && trait and ViewTraits.COMPOSE != 0) {
             Toolkits.warnNoReader()
-            val unread = Wireframe(ids.of(view), Wireframe.TYPE_PLACEHOLDER, points(x), points(y), points(width.toFloat()), points(height.toFloat()))
+            val unread =
+                Wireframe(ids.of(view), Wireframe.TYPE_PLACEHOLDER, points(x), points(y), points(width.toFloat()), points(height.toFloat()))
             unread.box = view
             unread.put("label", "compose")
             viewContent = true
@@ -204,7 +249,8 @@ internal class TreeWalker(
         val flags = rules.flags(identifier) or marks.otherFlags(view, identifier, rules)
         // Block wins over everything: a placeholder of the same size, and nothing else about the view.
         if (markers and ViewMarks.BLOCK != 0 || flags and PrivacyRules.BLOCK != 0) {
-            val blocked = Wireframe(ids.of(view), Wireframe.TYPE_PLACEHOLDER, points(x), points(y), points(width.toFloat()), points(height.toFloat()))
+            val blocked =
+                Wireframe(ids.of(view), Wireframe.TYPE_PLACEHOLDER, points(x), points(y), points(width.toFloat()), points(height.toFloat()))
             blocked.box = view
             blocked.put("label", "blocked")
             viewContent = true
@@ -216,12 +262,13 @@ internal class TreeWalker(
         // that over, and with no guest it is a placeholder (feature spec 012, rules 10 and 20).
         val guest = Guests.of(view)
         // What this view says about masking, and what holds for it and for the views inside it.
-        val own = when {
-            markers and ViewMarks.MASK != 0 -> Wireframe.MASK_ALWAYS
-            markers and ViewMarks.UNMASK != 0 -> Wireframe.MASK_NEVER
-            flags and PrivacyRules.MASK != 0 || marks.sensitive(view) -> Wireframe.MASK_ALWAYS
-            else -> Wireframe.MASK_DEFAULT
-        }
+        val own =
+            when {
+                markers and ViewMarks.MASK != 0 -> Wireframe.MASK_ALWAYS
+                markers and ViewMarks.UNMASK != 0 -> Wireframe.MASK_NEVER
+                flags and PrivacyRules.MASK != 0 || marks.sensitive(view) -> Wireframe.MASK_ALWAYS
+                else -> Wireframe.MASK_DEFAULT
+            }
         val scope = if (own != Wireframe.MASK_DEFAULT) own else inherited
         if (guest != null || Guests.isFlutter(view)) {
             // A mask or an ignore of this SDK's does not reach what the guest reads. Until it
@@ -232,15 +279,17 @@ internal class TreeWalker(
             return flutter(view, if (hidden) null else guest, x, y, identifier, hidden)
         }
 
-        val wireframe = Wireframe(ids.of(view), Wireframe.TYPE_VIEW, points(x), points(y), points(width.toFloat()), points(height.toFloat()))
+        val wireframe =
+            Wireframe(ids.of(view), Wireframe.TYPE_VIEW, points(x), points(y), points(width.toFloat()), points(height.toFloat()))
         wireframe.box = view
         wireframe.source = view
         wireframe.identifier = identifier
 
         // The reading is shared with every view, so it is filled in here and not looked at
         // again once the views inside have been read.
-        val ignores = (ignoreInside || markers and ViewMarks.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0) && Inputs.takesInput(view, trait) ||
-            trait and ViewTraits.TEXT_FIELD != 0 && Inputs.fieldIgnored(view, marks, rules)
+        val ignores =
+            ((ignoreInside || markers and ViewMarks.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0) && Inputs.takesInput(view, trait)) ||
+                (trait and ViewTraits.TEXT_FIELD != 0 && Inputs.fieldIgnored(view, marks, rules))
         reading.scope = scope
         reading.markers = markers
         reading.flags = flags
@@ -254,7 +303,14 @@ internal class TreeWalker(
         return recorded
     }
 
-    private fun flutter(view: View, guest: Guest?, x: Float, y: Float, identifier: String?, hidden: Boolean): Wireframe {
+    private fun flutter(
+        view: View,
+        guest: Guest?,
+        x: Float,
+        y: Float,
+        identifier: String?,
+        hidden: Boolean,
+    ): Wireframe {
         val type = if (guest != null) Wireframe.TYPE_VIEW else Wireframe.TYPE_PLACEHOLDER
         val wireframe = Wireframe(ids.of(view), type, points(x), points(y), points(view.width.toFloat()), points(view.height.toFloat()))
         wireframe.box = view
@@ -288,27 +344,37 @@ internal class TreeWalker(
             if (native.web != null) continue
             val view = native.view
             if (!view.isAttachedToWindow) continue
-            val inherited = when (native.mask) {
-                true -> Wireframe.MASK_ALWAYS
-                false -> Wireframe.MASK_NEVER
-                null -> Wireframe.MASK_DEFAULT
-            }
+            val inherited =
+                when (native.mask) {
+                    true -> Wireframe.MASK_ALWAYS
+                    false -> Wireframe.MASK_NEVER
+                    null -> Wireframe.MASK_DEFAULT
+                }
             ignoreInside = native.ignore
             compose?.ignoreInside = native.ignore
-            val read = try {
-                // At the start of the guest's wireframe, which has the native view's box.
-                view(view, 0f, 0f, inherited, null, false)
-            } finally {
-                ignoreInside = false
-                compose?.ignoreInside = false
-            }
+            val read =
+                try {
+                    // At the start of the guest's wireframe, which has the native view's box.
+                    view(view, 0f, 0f, inherited, null, false)
+                } finally {
+                    ignoreInside = false
+                    compose?.ignoreInside = false
+                }
             if (read != null) (list ?: ArrayList<NativeWireframe>().also { list = it }).add(NativeWireframe(native.id, read))
         }
         return list
     }
 
     /** What [view] shows, and the views inside it: the rest of [view], for a view that is recorded. */
-    private fun content(view: View, wireframe: Wireframe, trait: Int, scope: Int, identifier: String?, alpha: Float, window: Boolean): Wireframe? {
+    private fun content(
+        view: View,
+        wireframe: Wireframe,
+        trait: Int,
+        scope: Int,
+        identifier: String?,
+        alpha: Float,
+        window: Boolean,
+    ): Wireframe? {
         val width = view.width
         val height = view.height
         var parts: ViewParts? = null
@@ -331,7 +397,23 @@ internal class TreeWalker(
         val shown = ArrayList<Wireframe>()
         var leftOut = parts?.leftOut == true
         val background = view.background
-        if (background != null && reading.drawable(view, background, false, ViewSlots.BACKGROUND, ViewSlots.MOST_LAYERS, 0f, 0f, 1f, 1f, shown, view.backgroundTintList)) leftOut = true
+        if (background != null &&
+            reading.drawable(
+                view,
+                background,
+                false,
+                ViewSlots.BACKGROUND,
+                ViewSlots.MOST_LAYERS,
+                0f,
+                0f,
+                1f,
+                1f,
+                shown,
+                view.backgroundTintList,
+            )
+        ) {
+            leftOut = true
+        }
         // A React Native view group whose overflow is hidden clips its children (feature spec 010,
         // rule 17). A release of React Native may also say so as its clip bounds, which then are
         // not bounds the view draws itself in: its background and border are not cut off.
@@ -339,7 +421,9 @@ internal class TreeWalker(
         // A plain box that fills the view is the view's own style, unless the view cuts itself off.
         val cut = if (reactClips) null else view.clipBounds
         val first = shown.firstOrNull()
-        if (cut == null && first != null && first.type == Wireframe.TYPE_VIEW && wireframe.type == Wireframe.TYPE_VIEW && fills(first.box, 0f, 0f, width.toFloat(), height.toFloat())) {
+        if (cut == null && first != null && first.type == Wireframe.TYPE_VIEW && wireframe.type == Wireframe.TYPE_VIEW &&
+            fills(first.box, 0f, 0f, width.toFloat(), height.toFloat())
+        ) {
             first.style?.let { style(wireframe).putAll(it) }
             shown.removeAt(0)
         }
@@ -370,12 +454,38 @@ internal class TreeWalker(
         val after = shown.size
         parts?.over?.let(shown::addAll)
         val foreground = view.foreground
-        if (foreground != null && reading.drawable(view, foreground, false, ViewSlots.FOREGROUND, ViewSlots.MOST_LAYERS, 0f, 0f, 1f, 1f, shown, view.foregroundTintList)) leftOut = true
+        if (foreground != null &&
+            reading.drawable(
+                view,
+                foreground,
+                false,
+                ViewSlots.FOREGROUND,
+                ViewSlots.MOST_LAYERS,
+                0f,
+                0f,
+                1f,
+                1f,
+                shown,
+                view.foregroundTintList,
+            )
+        ) {
+            leftOut = true
+        }
 
         if (trait and ViewTraits.SHAPED != 0) shape(view, shown, before, after)
         // A view with clip bounds draws nothing of itself outside them (rule 9).
         if (cut != null && shown.isNotEmpty()) {
-            val holder = reading.part(view, ViewSlots.CLIP_BOUNDS, Wireframe.TYPE_VIEW, cut.left.toFloat(), cut.top.toFloat(), cut.right.toFloat(), cut.bottom.toFloat())
+            val holder =
+                reading
+                    .part(
+                        view,
+                        ViewSlots.CLIP_BOUNDS,
+                        Wireframe.TYPE_VIEW,
+                        cut.left.toFloat(),
+                        cut.top.toFloat(),
+                        cut.right.toFloat(),
+                        cut.bottom.toFloat(),
+                    )
             holder.ownerIdentifier = null
             style(holder)["clip"] = true
             for (child in shown) {
@@ -399,12 +509,17 @@ internal class TreeWalker(
         // nothing but letters has the view's ID and identifier, and so has a drawing that is
         // all a view shows and fills it.
         val only = if (shown.size == 1 && !window) shown[0] else null
-        val one = when {
-            only == null -> null
-            only === main -> only
-            only.type == Wireframe.TYPE_IMAGE && (only.box as? ViewPart)?.view === view && fills(only.box, 0f, 0f, width.toFloat(), height.toFloat()) -> only
-            else -> null
-        }
+        val one =
+            when {
+                only == null -> null
+
+                only === main -> only
+
+                only.type == Wireframe.TYPE_IMAGE && (only.box as? ViewPart)?.view === view &&
+                    fills(only.box, 0f, 0f, width.toFloat(), height.toFloat()) -> only
+
+                else -> null
+            }
         if (one != null && wireframe.type == Wireframe.TYPE_VIEW && wireframe.props == null) {
             val style = wireframe.style
             val opacity = style?.get("opacity")
@@ -441,13 +556,21 @@ internal class TreeWalker(
     }
 
     /** True when one of [list] from [from] to [to] is more than a box: something a view shows. */
-    private fun shows(list: List<Wireframe>, from: Int, to: Int): Boolean {
+    private fun shows(
+        list: List<Wireframe>,
+        from: Int,
+        to: Int,
+    ): Boolean {
         for (index in from until to) if (list[index].type != Wireframe.TYPE_VIEW) return true
         return false
     }
 
     /** How the view is faded and turned (rule 8). A move is in its position already. */
-    private fun look(view: View, alpha: Float, wireframe: Wireframe) {
+    private fun look(
+        view: View,
+        alpha: Float,
+        wireframe: Wireframe,
+    ) {
         if (alpha < 1f) style(wireframe)["opacity"] = Math.round(alpha * 100f) / 100f
         val rotation = view.rotation
         val scaleX = view.scaleX
@@ -470,7 +593,11 @@ internal class TreeWalker(
      * its outline casts a shadow, and a view that clips to its outline has `clip`, with the
      * outline's corner radius. [layers] are the wireframes of its background.
      */
-    private fun outline(view: View, wireframe: Wireframe, layers: List<Wireframe>) {
+    private fun outline(
+        view: View,
+        wireframe: Wireframe,
+        layers: List<Wireframe>,
+    ) {
         val raised = view.elevation + view.translationZ
         val clips = view.clipToOutline
         if (raised <= 0f && !clips) return
@@ -488,17 +615,32 @@ internal class TreeWalker(
             val style = style(wireframe)
             style["clip"] = true
             val radius = outline.radius
-            if (rect && radius > 0f && !style.containsKey("borderRadius")) style["borderRadius"] = points(minOf(radius, minOf(outlineRect.width(), outlineRect.height()) / 2f))
+            if (rect && radius > 0f &&
+                !style.containsKey("borderRadius")
+            ) {
+                style["borderRadius"] = points(minOf(radius, minOf(outlineRect.width(), outlineRect.height()) / 2f))
+            }
         }
         // A view whose shadow colors are both transparent, as Material's search bar has them, casts no shadow.
-        val casts = Build.VERSION.SDK_INT < 28 || Color.alpha(view.outlineAmbientShadowColor) != 0 || Color.alpha(view.outlineSpotShadowColor) != 0
+        val casts =
+            Build.VERSION.SDK_INT < 28 || Color.alpha(view.outlineAmbientShadowColor) != 0 || Color.alpha(view.outlineSpotShadowColor) != 0
         if (raised > 0f && outline.alpha > 0f && casts) {
             // The shadow follows the outline. When that is the box of a layer of the background,
             // such as a button's shape inside its inset, the layer is what is raised.
             var target = wireframe
-            if (rect && !(outlineRect.left == 0 && outlineRect.top == 0 && outlineRect.right == view.width && outlineRect.bottom == view.height)) {
+            if (rect &&
+                !(outlineRect.left == 0 && outlineRect.top == 0 && outlineRect.right == view.width && outlineRect.bottom == view.height)
+            ) {
                 for (layer in layers) {
-                    if (layer.type == Wireframe.TYPE_VIEW && fills(layer.box, outlineRect.left.toFloat(), outlineRect.top.toFloat(), outlineRect.right.toFloat(), outlineRect.bottom.toFloat())) {
+                    if (layer.type == Wireframe.TYPE_VIEW &&
+                        fills(
+                            layer.box,
+                            outlineRect.left.toFloat(),
+                            outlineRect.top.toFloat(),
+                            outlineRect.right.toFloat(),
+                            outlineRect.bottom.toFloat(),
+                        )
+                    ) {
                         target = layer
                         break
                     }
@@ -514,7 +656,14 @@ internal class TreeWalker(
      * cuts off what it holds at its own box, as a React Native view group with its overflow
      * hidden does (feature spec 010, rule 17).
      */
-    private fun children(group: ViewGroup, wireframe: Wireframe, shown: MutableList<Wireframe>, scope: Int, parts: ViewParts?, clips: Boolean) {
+    private fun children(
+        group: ViewGroup,
+        wireframe: Wireframe,
+        shown: MutableList<Wireframe>,
+        scope: Int,
+        parts: ViewParts?,
+        clips: Boolean,
+    ) {
         // The reading has moved on to the views inside by the time this is needed again.
         val trait = traits.of(group)
         val beforeChild = parts?.beforeChild
@@ -538,12 +687,13 @@ internal class TreeWalker(
             // What the view draws under this child and over the ones before it, also when the
             // child shows nothing itself. Android draws it only with a child that is visible.
             if (between != null && child === beforeChild && child.visibility == View.VISIBLE) shown.addAll(between)
-            val recorded = try {
-                view(child, x, y, scope, null, false)
-            } catch (_: Throwable) {
-                // A view that cannot be read is left out, and the reading goes on.
-                null
-            } ?: continue
+            val recorded =
+                try {
+                    view(child, x, y, scope, null, false)
+                } catch (_: Throwable) {
+                    // A view that cannot be read is left out, and the reading goes on.
+                    null
+                } ?: continue
             shown.add(recorded)
             // Where the child is drawn in the view, to see what it reaches into.
             if (child.matrix.isIdentity) {
@@ -554,8 +704,16 @@ internal class TreeWalker(
                 reach.offset(child.left.toFloat(), child.top.toFloat())
             }
             reach.offset(-scrollX.toFloat(), -scrollY.toFloat())
-            if (reach.left < -EDGE || reach.top < -EDGE || reach.right > group.width + EDGE || reach.bottom > group.height + EDGE) outside = true
-            if (reach.left < padLeft - EDGE || reach.top < padTop - EDGE || reach.right > innerRight + EDGE || reach.bottom > innerBottom + EDGE) inPadding = true
+            if (reach.left < -EDGE || reach.top < -EDGE || reach.right > group.width + EDGE ||
+                reach.bottom > group.height + EDGE
+            ) {
+                outside = true
+            }
+            if (reach.left < padLeft - EDGE || reach.top < padTop - EDGE || reach.right > innerRight + EDGE ||
+                reach.bottom > innerBottom + EDGE
+            ) {
+                inPadding = true
+            }
         }
 
         // A view that moves its content by its scroll position is a scrolling wireframe (rule 31).
@@ -575,7 +733,16 @@ internal class TreeWalker(
         var holder = wireframe
         val padded = padLeft != 0 || padTop != 0 || innerRight != group.width || innerBottom != group.height
         if (padded && group.clipToPadding && innerRight > padLeft && innerBottom > padTop && (axes != 0 || lazy || inPadding)) {
-            holder = reading.part(group, ViewSlots.PADDING_BOX, Wireframe.TYPE_VIEW, padLeft.toFloat(), padTop.toFloat(), innerRight.toFloat(), innerBottom.toFloat())
+            holder =
+                reading.part(
+                    group,
+                    ViewSlots.PADDING_BOX,
+                    Wireframe.TYPE_VIEW,
+                    padLeft.toFloat(),
+                    padTop.toFloat(),
+                    innerRight.toFloat(),
+                    innerBottom.toFloat(),
+                )
             holder.ownerIdentifier = null
             if (axes == 0) style(holder)["clip"] = true
             while (shown.size > start) {
@@ -602,7 +769,11 @@ internal class TreeWalker(
         // radius, which its background gave its style (feature spec 010, rule 17): with rounded
         // corners even a child that stays inside the box is cut off at them.
         // With no background color the background draws no box, and says its corners as its outline.
-        if (clips && wireframe.style?.containsKey("borderRadius") != true) backgroundRadius(group)?.let { style(wireframe)["borderRadius"] = it }
+        if (clips &&
+            wireframe.style?.containsKey("borderRadius") != true
+        ) {
+            backgroundRadius(group)?.let { style(wireframe)["borderRadius"] = it }
+        }
         if (clips && (outside || wireframe.style?.containsKey("borderRadius") == true)) style(wireframe)["clip"] = true
     }
 
@@ -635,7 +806,13 @@ internal class TreeWalker(
      * end of the content takes up the rest. [content] is what [holder] holds: the views inside it,
      * and [boxed] says that [holder] is the box of the padding.
      */
-    private fun end(group: ViewGroup, trait: Int, holder: Wireframe, content: MutableList<Wireframe>?, boxed: Boolean) {
+    private fun end(
+        group: ViewGroup,
+        trait: Int,
+        holder: Wireframe,
+        content: MutableList<Wireframe>?,
+        boxed: Boolean,
+    ) {
         if (group.childCount != 1) return
         val child = group.getChildAt(0) ?: return
         if (child.visibility == View.GONE) return
@@ -661,11 +838,12 @@ internal class TreeWalker(
         var reach = 0f
         content?.forEach { reach = maxOf(reach, if (down) it.y + it.height else it.x + it.width) }
         if (far <= reach + END_EDGE) return
-        val spacer = if (down) {
-            Wireframe(ids.part(group, ViewSlots.SCROLL_END), Wireframe.TYPE_VIEW, 0f, reach, holder.width, round1(far - reach))
-        } else {
-            Wireframe(ids.part(group, ViewSlots.SCROLL_END), Wireframe.TYPE_VIEW, reach, 0f, round1(far - reach), holder.height)
-        }
+        val spacer =
+            if (down) {
+                Wireframe(ids.part(group, ViewSlots.SCROLL_END), Wireframe.TYPE_VIEW, 0f, reach, holder.width, round1(far - reach))
+            } else {
+                Wireframe(ids.part(group, ViewSlots.SCROLL_END), Wireframe.TYPE_VIEW, reach, 0f, round1(far - reach), holder.height)
+            }
         if (content == null) holder.add(spacer) else content.add(spacer)
     }
 
@@ -677,7 +855,12 @@ internal class TreeWalker(
      * rather than rounded is recorded rounded. The outline a `ShapeableImageView` draws along its
      * shape is a `view` over it, as wide as the outline and centered on the shape's edge.
      */
-    private fun shape(view: View, shown: MutableList<Wireframe>, from: Int, to: Int) {
+    private fun shape(
+        view: View,
+        shown: MutableList<Wireframe>,
+        from: Int,
+        to: Int,
+    ) {
         val box = RectF()
         val image = view is ImageView
         var first = from
@@ -685,7 +868,13 @@ internal class TreeWalker(
         val corners: FloatArray
         try {
             if (image) {
-                box.set(view.paddingLeft.toFloat(), view.paddingTop.toFloat(), (view.width - view.paddingRight).toFloat(), (view.height - view.paddingBottom).toFloat())
+                box
+                    .set(
+                        view.paddingLeft.toFloat(),
+                        view.paddingTop.toFloat(),
+                        (view.width - view.paddingRight).toFloat(),
+                        (view.height - view.paddingBottom).toFloat(),
+                    )
                 first = 0
                 last = shown.size
             } else if (!MaterialShapes.mask(view, box)) {
@@ -712,15 +901,26 @@ internal class TreeWalker(
         }
         shown.add(first, holder)
         if (!image) return
-        val width = try {
-            MaterialShapes.strokeWidth(view)
-        } catch (_: Throwable) {
-            0f
-        }
+        val width =
+            try {
+                MaterialShapes.strokeWidth(view)
+            } catch (_: Throwable) {
+                0f
+            }
         val color = if (width > 0f) MaterialShapes.strokeColor(view) else 0
         if (width <= 0f || Color.alpha(color) == 0) return
         val half = width / 2f
-        val stroke = reading.part(view, ViewSlots.SHAPE_STROKE, Wireframe.TYPE_VIEW, box.left - half, box.top - half, box.right + half, box.bottom + half)
+        val stroke =
+            reading
+                .part(
+                    view,
+                    ViewSlots.SHAPE_STROKE,
+                    Wireframe.TYPE_VIEW,
+                    box.left - half,
+                    box.top - half,
+                    box.right + half,
+                    box.bottom + half,
+                )
         stroke.ownerIdentifier = null
         val look = style(stroke)
         look["borderWidth"] = points(width)
@@ -741,16 +941,23 @@ internal class TreeWalker(
      * it holds them in: a drawing order of the view's own, and a child that is raised above the
      * ones after it. Null when the two orders are the same.
      */
-    private fun ordered(group: ViewGroup, count: Int): ArrayList<View>? = try {
-        drawingOrder(group, count)
-    } catch (_: Throwable) {
-        // A view may answer for a drawing order of its own only while it has one turned on, which
-        // only the view itself can tell: AndroidX's ViewPager fails without a page transformer.
-        // Android then draws the children in the order the view holds them.
-        null
-    }
+    private fun ordered(
+        group: ViewGroup,
+        count: Int,
+    ): ArrayList<View>? =
+        try {
+            drawingOrder(group, count)
+        } catch (_: Throwable) {
+            // A view may answer for a drawing order of its own only while it has one turned on, which
+            // only the view itself can tell: AndroidX's ViewPager fails without a page transformer.
+            // Android then draws the children in the order the view holds them.
+            null
+        }
 
-    private fun drawingOrder(group: ViewGroup, count: Int): ArrayList<View>? {
+    private fun drawingOrder(
+        group: ViewGroup,
+        count: Int,
+    ): ArrayList<View>? {
         // Android says which child it draws at each place from Android 10 on.
         val asks = Build.VERSION.SDK_INT >= 29
         var differs = false
@@ -793,15 +1000,36 @@ internal class TreeWalker(
      * Whether the point ([x], [y]), in pixels of the window, lies in [box], the [Wireframe.box]
      * of a wireframe of the last reading. False for a view that has left the screen since.
      */
-    fun contains(box: Any?, x: Float, y: Float): Boolean = when (box) {
-        null -> false
-        is View -> local(box, x, y) && point[0] >= 0f && point[1] >= 0f && point[0] < box.width && point[1] < box.height
-        is ViewPart -> local(box.view, x, y) && point[0] >= box.left && point[1] >= box.top && point[0] < box.right && point[1] < box.bottom
-        else -> compose?.contains(box, x, y) == true
-    }
+    fun contains(
+        box: Any?,
+        x: Float,
+        y: Float,
+    ): Boolean =
+        when (box) {
+            null -> {
+                false
+            }
+
+            is View -> {
+                local(box, x, y) && point[0] >= 0f && point[1] >= 0f && point[0] < box.width && point[1] < box.height
+            }
+
+            is ViewPart -> {
+                local(box.view, x, y) && point[0] >= box.left && point[1] >= box.top && point[0] < box.right &&
+                    point[1] < box.bottom
+            }
+
+            else -> {
+                compose?.contains(box, x, y) == true
+            }
+        }
 
     /** Puts the point of the window into [point], measured in [view]'s own box. False when it cannot be. */
-    private fun local(view: View, x: Float, y: Float): Boolean {
+    private fun local(
+        view: View,
+        x: Float,
+        y: Float,
+    ): Boolean {
         if (!view.isAttachedToWindow) return false
         // From the view out to the window: each view's own transform, then its place in the view around it.
         matrix.reset()
@@ -821,12 +1049,20 @@ internal class TreeWalker(
     }
 
     /** True when [box], the box of a part, is the rectangle given, in the view's pixels. */
-    private fun fills(box: Any?, left: Float, top: Float, right: Float, bottom: Float): Boolean {
+    private fun fills(
+        box: Any?,
+        left: Float,
+        top: Float,
+        right: Float,
+        bottom: Float,
+    ): Boolean {
         val part = box as? ViewPart ?: return false
-        return Math.abs(part.left - left) <= EDGE && Math.abs(part.top - top) <= EDGE && Math.abs(part.right - right) <= EDGE && Math.abs(part.bottom - bottom) <= EDGE
+        return Math.abs(part.left - left) <= EDGE && Math.abs(part.top - top) <= EDGE && Math.abs(part.right - right) <= EDGE &&
+            Math.abs(part.bottom - bottom) <= EDGE
     }
 
-    private fun style(wireframe: Wireframe): MutableMap<String, Any?> = wireframe.style ?: LinkedHashMap<String, Any?>().also { wireframe.style = it }
+    private fun style(wireframe: Wireframe): MutableMap<String, Any?> =
+        wireframe.style ?: LinkedHashMap<String, Any?>().also { wireframe.style = it }
 
     /** Pixels to points, rounded to one decimal place. */
     private fun points(pixels: Float): Float = Math.round(pixels / density * 10f) / 10f

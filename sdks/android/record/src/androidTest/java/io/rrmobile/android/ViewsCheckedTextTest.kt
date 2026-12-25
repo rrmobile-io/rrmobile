@@ -38,7 +38,10 @@ class ViewsCheckedTextTest : ViewsRecorderTest() {
     }
 
     /** The text and the mark of a checked text, which is a `view` that holds the two, in the order they are drawn. */
-    private fun partsOf(all: List<Map<*, *>>, name: String): Pair<Map<*, *>, Map<*, *>> {
+    private fun partsOf(
+        all: List<Map<*, *>>,
+        name: String,
+    ): Pair<Map<*, *>, Map<*, *>> {
         val view = all.tagged(name)
         assertEquals(name, "view", view["type"])
         val parts = children(view)

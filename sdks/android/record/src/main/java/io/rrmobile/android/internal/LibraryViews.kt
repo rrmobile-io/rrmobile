@@ -70,7 +70,10 @@ internal object MaterialChips {
      * check mark of a checked chip, and the close icon, each where `ChipDrawable.draw` puts it.
      * The drawable gives each icon the size it draws it at when it draws.
      */
-    fun icons(drawable: Drawable, out: MutableList<Inside>) {
+    fun icons(
+        drawable: Drawable,
+        out: MutableList<Inside>,
+    ) {
         val chip = drawable as? ChipDrawable ?: return
         val bounds = chip.bounds
         val rtl = chip.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -78,6 +81,7 @@ internal object MaterialChips {
         // The icon and the check mark share one place at the start, after the chip's padding.
         val start = chip.chipStartPadding + chip.iconStartPadding
         val checked = chip.isCheckable && chip.state.contains(android.R.attr.state_checked)
+
         fun atStart(icon: Drawable) {
             val size = icon.bounds
             val left = if (rtl) bounds.right - start - size.width() else bounds.left + start
@@ -99,7 +103,10 @@ internal object MaterialChips {
 /** Material's views that cut what they show to a shape: `ShapeableImageView` and the carousel's `MaskableFrameLayout`. */
 internal object MaterialShapes {
     /** The radius of each corner of [view]'s shape over [box], in pixels: top left, top right, bottom right, bottom left. */
-    fun corners(view: View, box: RectF): FloatArray {
+    fun corners(
+        view: View,
+        box: RectF,
+    ): FloatArray {
         val model = (view as Shapeable).shapeAppearanceModel
         return floatArrayOf(
             model.topLeftCornerSize.getCornerSize(box),
@@ -110,7 +117,10 @@ internal object MaterialShapes {
     }
 
     /** Puts the mask a carousel's item cuts its children to into [out], in the item's own box. False for any other view. */
-    fun mask(view: View, out: RectF): Boolean {
+    fun mask(
+        view: View,
+        out: RectF,
+    ): Boolean {
         if (view !is MaskableFrameLayout) return false
         out.set(view.maskRectF)
         return true
@@ -129,7 +139,10 @@ internal object MaterialShapes {
 /** Material's `Slider`, the one with one thumb. */
 internal object MaterialSliders {
     /** Writes the value and the two ends of its range into [out]. */
-    fun read(view: View, out: FloatArray) {
+    fun read(
+        view: View,
+        out: FloatArray,
+    ) {
         val slider = view as Slider
         out[0] = slider.value
         out[1] = slider.valueFrom
@@ -164,7 +177,10 @@ internal object MaterialCollapsing {
  */
 internal object MaterialTexts {
     @SuppressLint("RestrictedApi")
-    fun draw(helper: Any, canvas: Canvas) = (helper as CollapsingTextHelper).draw(canvas)
+    fun draw(
+        helper: Any,
+        canvas: Canvas,
+    ) = (helper as CollapsingTextHelper).draw(canvas)
 
     @SuppressLint("RestrictedApi")
     fun isHelper(helper: Any?): Boolean = helper is CollapsingTextHelper

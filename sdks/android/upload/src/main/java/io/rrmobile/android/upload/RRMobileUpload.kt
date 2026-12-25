@@ -11,11 +11,11 @@ import io.rrmobile.android.RecordOptions
 import io.rrmobile.android.upload.internal.Platform
 import io.rrmobile.android.upload.internal.RecorderPort
 import io.rrmobile.android.upload.internal.Uploader
+import okhttp3.OkHttpClient
 import java.util.TimeZone
 import java.util.UUID
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
-import okhttp3.OkHttpClient
 
 /**
  * The uploader's entry point. It wraps [RRMobile]: it starts the recorder, gives the recording
@@ -27,19 +27,28 @@ import okhttp3.OkHttpClient
 public object RRMobileUpload {
     private const val TAG = "rrmobile"
 
-    private val recorder = object : RecorderPort {
-        @Volatile
-        var application: Application? = null
+    private val recorder =
+        object : RecorderPort {
+            @Volatile
+            var application: Application? = null
 
-        override fun record(options: RecordOptions, emit: (event: Event, isCheckout: Boolean) -> Unit): () -> Unit {
-            val handle = RRMobile.record(application!!, options, emit)
-            return { handle() }
+            override fun record(
+                options: RecordOptions,
+                emit: (event: Event, isCheckout: Boolean) -> Unit,
+            ): () -> Unit {
+                val handle = RRMobile.record(application!!, options, emit)
+                return { handle() }
+            }
+
+            override fun addCustomEvent(
+                tag: String,
+                payload: Any?,
+            ) = RRMobile.addCustomEvent(tag, payload)
+
+            override fun addAnnotation(annotation: Annotation) = RRMobile.addAnnotation(annotation)
+
+            override fun takeFullSnapshot() = RRMobile.takeFullSnapshot(isCheckout = true)
         }
-
-        override fun addCustomEvent(tag: String, payload: Any?) = RRMobile.addCustomEvent(tag, payload)
-        override fun addAnnotation(annotation: Annotation) = RRMobile.addAnnotation(annotation)
-        override fun takeFullSnapshot() = RRMobile.takeFullSnapshot(isCheckout = true)
-    }
 
     // Made when first used, so an app that never starts the uploader pays for neither.
     private val client by lazy { OkHttpClient() }
@@ -56,7 +65,10 @@ public object RRMobileUpload {
      * When the uploader is already started, it is stopped first as `stop(false)` does.
      */
     @JvmStatic
-    public fun start(application: Application, options: UploadOptions) {
+    public fun start(
+        application: Application,
+        options: UploadOptions,
+    ) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             val error = IllegalStateException("RRMobileUpload.start must be called on the main thread")
             try {
@@ -67,7 +79,10 @@ public object RRMobileUpload {
         }
         guard(options) {
             recorder.application = application
-            val language = { application.resources.configuration.locales[0].toLanguageTag() }
+            val language = {
+                application.resources.configuration.locales[0]
+                    .toLanguageTag()
+            }
             uploader.start(options, Platform(application.packageName, language) { personal(application) })
         }
     }
@@ -89,7 +104,10 @@ public object RRMobileUpload {
      */
     @JvmStatic
     @JvmOverloads
-    public fun addCustomEvent(tag: String, payload: Any? = null): Unit = guard { uploader.addCustomEvent(tag, payload) }
+    public fun addCustomEvent(
+        tag: String,
+        payload: Any? = null,
+    ): Unit = guard { uploader.addCustomEvent(tag, payload) }
 
     /** Adds a caption or a timeline marker. Kept like a custom event before the recording has started. */
     @JvmStatic
@@ -104,7 +122,10 @@ public object RRMobileUpload {
     public fun addPageviewMeta(payload: Map<String, Any>): Unit = guard { uploader.addCustomEvent("pageview-meta", payload) }
 
     /** The uploader never throws into the app. What goes wrong is reported, or written to the log. */
-    private inline fun guard(options: UploadOptions? = null, call: () -> Unit) {
+    private inline fun guard(
+        options: UploadOptions? = null,
+        call: () -> Unit,
+    ) {
         try {
             call()
         } catch (error: Throwable) {
@@ -118,8 +139,9 @@ public object RRMobileUpload {
     /** What `includePii` adds to the recording's metadata. */
     private fun personal(application: Application): Map<String, Any> {
         val preferences = application.getSharedPreferences("rrmobile-uploader", Context.MODE_PRIVATE)
-        val visitor = preferences.getString("visitor", null)
-            ?: UUID.randomUUID().toString().also { preferences.edit().putString("visitor", it).apply() }
+        val visitor =
+            preferences.getString("visitor", null)
+                ?: UUID.randomUUID().toString().also { preferences.edit().putString("visitor", it).apply() }
         val resources = application.resources
         val metrics = resources.displayMetrics
         return linkedMapOf(

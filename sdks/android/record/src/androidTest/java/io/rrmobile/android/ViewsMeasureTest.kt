@@ -51,13 +51,17 @@ class ViewsMeasureTest : ViewsRecorderTest() {
     private fun say(line: String) = Log.i("rrmobile-measure", "views: $line")
 
     private fun median(values: List<Double>) = values.sorted()[values.size / 2]
+
     private fun high(values: List<Double>) = values.sorted()[values.size * 95 / 100]
 
     private fun count(wireframe: Wireframe): Int = 1 + (wireframe.children?.sumOf { count(it) } ?: 0)
 
     private fun views(view: View): Int = 1 + if (view is ViewGroup) (0 until view.childCount).sumOf { views(view.getChildAt(it)) } else 0
 
-    private fun rounded(color: Int, radius: Float): GradientDrawable {
+    private fun rounded(
+        color: Int,
+        radius: Float,
+    ): GradientDrawable {
         val shape = GradientDrawable()
         shape.setColor(color)
         shape.cornerRadius = px(radius).toFloat()
@@ -70,7 +74,8 @@ class ViewsMeasureTest : ViewsRecorderTest() {
         row.background = rounded(0xFFEFEFEF.toInt(), 12f)
         row.setPadding(px(8f), px(4f), px(8f), px(4f))
         row.gravity = Gravity.CENTER_VERTICAL
-        row.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(48f)).also { it.setMargins(px(8f), px(2f), px(8f), px(2f)) }
+        row.layoutParams =
+            RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(48f)).also { it.setMargins(px(8f), px(2f), px(8f), px(2f)) }
         val picture = ImageView(context)
         picture.setImageDrawable(rounded(Color.GRAY, 8f))
         row.addView(picture, LinearLayout.LayoutParams(px(36f), px(36f)))
@@ -83,12 +88,20 @@ class ViewsMeasureTest : ViewsRecorderTest() {
         return row
     }
 
-    private class Cards(private val make: (Context) -> LinearLayout) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+    private class Cards(
+        private val make: (Context) -> LinearLayout,
+    ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount() = 2000
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder = object : RecyclerView.ViewHolder(make(parent.context)) {}
+        override fun onCreateViewHolder(
+            parent: ViewGroup,
+            viewType: Int,
+        ): RecyclerView.ViewHolder = object : RecyclerView.ViewHolder(make(parent.context)) {}
 
-        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        override fun onBindViewHolder(
+            holder: RecyclerView.ViewHolder,
+            position: Int,
+        ) {
             val row = holder.itemView as LinearLayout
             val lines = row.getChildAt(1) as LinearLayout
             (lines.getChildAt(0) as TextView).text = "Card number $position"
@@ -100,41 +113,68 @@ class ViewsMeasureTest : ViewsRecorderTest() {
     @Test
     fun aScreenOfViews() {
         var list: RecyclerView? = null
-        val screen = showView { context ->
-            val column = LinearLayout(context)
-            column.orientation = LinearLayout.VERTICAL
-            column.setBackgroundColor(Color.WHITE)
-            // A header: a title, a picture and an indicator, on a color.
-            val header = LinearLayout(context)
-            header.setBackgroundColor(0xFF6750A4.toInt())
-            header.setPadding(px(12f), px(8f), px(12f), px(8f))
-            header.addView(TextView(context).also { it.text = "A busy screen of views" }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            header.addView(ImageView(context).also { it.setImageDrawable(ColorDrawable(Color.YELLOW)) }, LinearLayout.LayoutParams(px(24f), px(24f)))
-            header.addView(ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).also { it.progress = 40 }, LinearLayout.LayoutParams(px(60f), px(24f)))
-            column.addView(header)
-            // A grid of small tiles: a box with a rounded background, a border and a number.
-            repeat(8) { line ->
-                val row = LinearLayout(context)
-                repeat(10) { cell ->
-                    val tile = FrameLayout(context)
-                    tile.background = rounded(if ((line + cell) % 2 == 0) 0xFFE8DEF8.toInt() else 0xFFFFD8E4.toInt(), 6f).also { it.setStroke(px(1f), Color.DKGRAY) }
-                    tile.addView(TextView(context).also {
-                        it.text = "${line * 10 + cell}"
-                        it.textSize = 10f
-                    }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-                    row.addView(tile, LinearLayout.LayoutParams(0, px(24f), 1f).also { it.setMargins(px(1f), px(1f), px(1f), px(1f)) })
+        val screen =
+            showView { context ->
+                val column = LinearLayout(context)
+                column.orientation = LinearLayout.VERTICAL
+                column.setBackgroundColor(Color.WHITE)
+                // A header: a title, a picture and an indicator, on a color.
+                val header = LinearLayout(context)
+                header.setBackgroundColor(0xFF6750A4.toInt())
+                header.setPadding(px(12f), px(8f), px(12f), px(8f))
+                header
+                    .addView(
+                        TextView(context).also { it.text = "A busy screen of views" },
+                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+                    )
+                header
+                    .addView(
+                        ImageView(context).also { it.setImageDrawable(ColorDrawable(Color.YELLOW)) },
+                        LinearLayout.LayoutParams(px(24f), px(24f)),
+                    )
+                header
+                    .addView(
+                        ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).also { it.progress = 40 },
+                        LinearLayout.LayoutParams(px(60f), px(24f)),
+                    )
+                column.addView(header)
+                // A grid of small tiles: a box with a rounded background, a border and a number.
+                repeat(8) { line ->
+                    val row = LinearLayout(context)
+                    repeat(10) { cell ->
+                        val tile = FrameLayout(context)
+                        tile.background =
+                            rounded(
+                                if ((line + cell) % 2 ==
+                                    0
+                                ) {
+                                    0xFFE8DEF8.toInt()
+                                } else {
+                                    0xFFFFD8E4.toInt()
+                                },
+                                6f,
+                            ).also { it.setStroke(px(1f), Color.DKGRAY) }
+                        tile.addView(
+                            TextView(context).also {
+                                it.text = "${line * 10 + cell}"
+                                it.textSize = 10f
+                            },
+                            FrameLayout
+                                .LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER),
+                        )
+                        row.addView(tile, LinearLayout.LayoutParams(0, px(24f), 1f).also { it.setMargins(px(1f), px(1f), px(1f), px(1f)) })
+                    }
+                    column.addView(row)
                 }
-                column.addView(row)
+                // A list that makes its cards as they come.
+                val cards = RecyclerView(context)
+                cards.layoutManager = LinearLayoutManager(context)
+                cards.adapter = Cards(::card)
+                cards.itemAnimator = null
+                list = cards
+                column.addView(cards, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+                column
             }
-            // A list that makes its cards as they come.
-            val cards = RecyclerView(context)
-            cards.layoutManager = LinearLayoutManager(context)
-            cards.adapter = Cards(::card)
-            cards.itemAnimator = null
-            list = cards
-            column.addView(cards, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-            column
-        }
         val cards = list!!
         val options = RecordOptions()
         val walker = TreeWalker(IdRegistry(), density, PrivacyRules(options) { throw it })

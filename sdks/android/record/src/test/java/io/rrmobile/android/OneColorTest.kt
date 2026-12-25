@@ -10,7 +10,12 @@ import org.junit.Test
 
 /** The rules of a small one-color picture that need no device (feature spec 005, rules 11, 13 and 14). */
 class OneColorTest {
-    private fun argb(alpha: Int, red: Int, green: Int, blue: Int): Int = (alpha shl 24) or (red shl 16) or (green shl 8) or blue
+    private fun argb(
+        alpha: Int,
+        red: Int,
+        green: Int,
+        blue: Int,
+    ): Int = (alpha shl 24) or (red shl 16) or (green shl 8) or blue
 
     @Test
     fun onePictureInOneColor() {

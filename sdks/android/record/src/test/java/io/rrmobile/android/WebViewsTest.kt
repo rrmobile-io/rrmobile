@@ -112,7 +112,10 @@ class WebViewsTest {
     @Test
     fun regexFlagsBecomeJavaScriptFlags() {
         assertEquals(mapOf("source" to "card", "flags" to "i"), WebPageOptions.regex(Regex("(?i)card")))
-        assertEquals(mapOf("source" to "a.b", "flags" to "is"), WebPageOptions.regex(Regex("a.b", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))))
+        assertEquals(
+            mapOf("source" to "a.b", "flags" to "is"),
+            WebPageOptions.regex(Regex("a.b", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))),
+        )
         assertEquals(mapOf("source" to "x", "flags" to "im"), WebPageOptions.regex(Regex("(?im)x", RegexOption.IGNORE_CASE)))
         // Flags further in stay in the source, which JavaScript cannot compile: the page reports it
         // and masks everything. (The JVM also reports them as options; Android does not.)
@@ -121,15 +124,16 @@ class WebViewsTest {
 
     @Test
     fun startCarriesTheRecordingsOptions() {
-        val options = RecordOptions(
-            checkoutEveryNth = 50,
-            maskAllInputs = false,
-            maskInputOptions = mapOf(InputKind.Email to true, InputKind.Tel to false),
-            maskTextKeywords = listOf("IBAN"),
-            maskTextPatterns = listOf(Regex("\\d{4}")),
-            blockSelector = listOf("ad", Regex("^promo")),
-            sampling = Sampling(scroll = 250, input = InputSampling.Last),
-        )
+        val options =
+            RecordOptions(
+                checkoutEveryNth = 50,
+                maskAllInputs = false,
+                maskInputOptions = mapOf(InputKind.Email to true, InputKind.Tel to false),
+                maskTextKeywords = listOf("IBAN"),
+                maskTextPatterns = listOf(Regex("\\d{4}")),
+                blockSelector = listOf("ad", Regex("^promo")),
+                sampling = Sampling(scroll = 250, input = InputSampling.Last),
+            )
         val start = Json.read(WebPageOptions.start(options)) as Map<*, *>
         assertEquals("start", start["t"])
         val o = start["o"] as Map<*, *>
@@ -164,7 +168,10 @@ class WebViewsTest {
     fun anEventIsPassedOnWithItsWebView() {
         val payload = pages(null).event(7, """{"t":"event","e":{"type":3,"data":{"source":3,"id":4,"x":0,"y":12},"timestamp":9}}""")
         assertEquals(
-            mapOf("id" to 7, "event" to mapOf("type" to 3L, "data" to mapOf("source" to 3L, "id" to 4L, "x" to 0L, "y" to 12L), "timestamp" to 9L)),
+            mapOf(
+                "id" to 7,
+                "event" to mapOf("type" to 3L, "data" to mapOf("source" to 3L, "id" to 4L, "x" to 0L, "y" to 12L), "timestamp" to 9L),
+            ),
             payload,
         )
         assertNull(pages(null).event(7, """{"t":"hello"}"""))
@@ -174,11 +181,12 @@ class WebViewsTest {
     @Test
     fun imageAddressesGoThroughTheAppsFunction() {
         val seen = ArrayList<String?>()
-        val payload = pages { url, view ->
-            seen += view.identifier
-            assertEquals(ViewKind.Image, view.kind)
-            url.substringBefore('?')
-        }.event(1, snapshot)
+        val payload =
+            pages { url, view ->
+                seen += view.identifier
+                assertEquals(ViewKind.Image, view.kind)
+                url.substringBefore('?')
+            }.event(1, snapshot)
         val attributes = elements(payload)
         assertEquals("https://cdn.example.com/a.png", attributes[0]["src"])
         assertEquals("https://cdn.example.com/s.png 1x, https://cdn.example.com/l.png 2x", attributes[1]["srcset"])
@@ -199,18 +207,20 @@ class WebViewsTest {
     @Suppress("UNCHECKED_CAST")
     fun aLaterChangeKnowsItsElement() {
         val seen = ArrayList<String?>()
-        val pages = pages { url, view ->
-            seen += view.identifier
-            "changed:$url"
-        }
+        val pages =
+            pages { url, view ->
+                seen += view.identifier
+                "changed:$url"
+            }
         pages.event(1, snapshot)
         seen.clear()
-        val payload = pages.event(
-            1,
-            """{"t":"event","e":{"type":3,"data":{"source":0,"texts":[],"removes":[],"adds":[
+        val payload =
+            pages.event(
+                1,
+                """{"t":"event","e":{"type":3,"data":{"source":0,"texts":[],"removes":[],"adds":[
                 {"parentId":1,"nextId":null,"node":{"type":2,"id":9,"tagName":"source","attributes":{"src":"v.mp4"},"childNodes":[]}}],
                 "attributes":[{"id":2,"attributes":{"src":"b.png","data-testid":"banner"}},{"id":4,"attributes":{"src":"c"}}]},"timestamp":6}}""",
-        )
+            )
         val data = (payload!!["event"] as Map<String, Any?>)["data"] as Map<String, Any?>
         val added = ((data["adds"] as List<Map<String, Any?>>)[0]["node"] as Map<String, Any?>)["attributes"] as Map<String, Any?>
         val changes = data["attributes"] as List<Map<String, Any?>>

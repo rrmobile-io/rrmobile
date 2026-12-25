@@ -30,11 +30,12 @@ internal object DeviceFonts {
         val table = LinkedHashMap<String, String>()
         val listed by lazy(LazyThreadSafetyMode.NONE) { SystemFontList.read(FAMILIES) }
         for (family in FAMILIES) {
-            val name = try {
-                if (Build.VERSION.SDK_INT >= 31) drawn(family) else listed[family]?.let(::nameIn)
-            } catch (_: Throwable) {
-                null
-            }
+            val name =
+                try {
+                    if (Build.VERSION.SDK_INT >= 31) drawn(family) else listed[family]?.let(::nameIn)
+                } catch (_: Throwable) {
+                    null
+                }
             if (!name.isNullOrBlank()) table[family] = name
         }
         found = table
@@ -46,10 +47,11 @@ internal object DeviceFonts {
     private fun drawn(family: String): String? {
         // The default family is what a text with no family of its own is drawn with.
         val typeface = if (family == "sans-serif") Typeface.DEFAULT else Typeface.create(family, Typeface.NORMAL)
-        val paint = Paint().apply {
-            this.typeface = typeface
-            textSize = 16f
-        }
+        val paint =
+            Paint().apply {
+                this.typeface = typeface
+                textSize = 16f
+            }
         val glyphs = TextRunShaper.shapeTextRun("a", 0, 1, 0, 1, 0f, 0f, false, paint)
         if (glyphs.glyphCount() == 0) return null
         val font = glyphs.getFont(0)
@@ -68,23 +70,30 @@ internal object DeviceFonts {
  * anything unexpected in it means no answer.
  */
 internal object SystemFontList {
-    class Entry(val file: String, val index: Int)
+    class Entry(
+        val file: String,
+        val index: Int,
+    )
 
     const val FONTS = "/system/fonts"
     private const val LIST = "/system/etc/fonts.xml"
 
     /** The regular font of each of [families] that the list names. */
-    fun read(families: List<String>): Map<String, Entry> = try {
-        File(LIST).inputStream().use { stream ->
-            val parser = Xml.newPullParser()
-            parser.setInput(stream, null)
-            parse(parser, families)
+    fun read(families: List<String>): Map<String, Entry> =
+        try {
+            File(LIST).inputStream().use { stream ->
+                val parser = Xml.newPullParser()
+                parser.setInput(stream, null)
+                parse(parser, families)
+            }
+        } catch (_: Throwable) {
+            emptyMap()
         }
-    } catch (_: Throwable) {
-        emptyMap()
-    }
 
-    fun parse(parser: XmlPullParser, families: List<String>): Map<String, Entry> {
+    fun parse(
+        parser: XmlPullParser,
+        families: List<String>,
+    ): Map<String, Entry> {
         val result = LinkedHashMap<String, Entry>()
         var family: String? = null
         var best: Entry? = null
@@ -97,38 +106,54 @@ internal object SystemFontList {
         var event = parser.eventType
         while (event != XmlPullParser.END_DOCUMENT) {
             when (event) {
-                XmlPullParser.START_TAG -> when {
-                    text != null -> depthInFont++
-                    parser.name == "family" -> {
-                        family = parser.getAttributeValue(null, "name")?.takeIf { it in families && it !in result }
-                        best = null
-                        bestIsRegular = false
-                    }
-                    parser.name == "font" && family != null -> {
-                        weight = parser.getAttributeValue(null, "weight")?.toIntOrNull() ?: 400
-                        upright = parser.getAttributeValue(null, "style") != "italic"
-                        index = parser.getAttributeValue(null, "index")?.toIntOrNull() ?: 0
-                        text = StringBuilder()
+                XmlPullParser.START_TAG -> {
+                    when {
+                        text != null -> {
+                            depthInFont++
+                        }
+
+                        parser.name == "family" -> {
+                            family = parser.getAttributeValue(null, "name")?.takeIf { it in families && it !in result }
+                            best = null
+                            bestIsRegular = false
+                        }
+
+                        parser.name == "font" && family != null -> {
+                            weight = parser.getAttributeValue(null, "weight")?.toIntOrNull() ?: 400
+                            upright = parser.getAttributeValue(null, "style") != "italic"
+                            index = parser.getAttributeValue(null, "index")?.toIntOrNull() ?: 0
+                            text = StringBuilder()
+                        }
                     }
                 }
+
                 // The file's name is the text directly inside <font>; a variable font has <axis> children.
-                XmlPullParser.TEXT -> if (depthInFont == 0) text?.append(parser.text)
-                XmlPullParser.END_TAG -> when {
-                    text != null && depthInFont > 0 -> depthInFont--
-                    text != null -> {
-                        val file = text.toString().trim()
-                        val regular = weight == 400 && upright
-                        if (file.isNotEmpty() && !file.contains('/') && (best == null || (regular && !bestIsRegular))) {
-                            best = Entry(file, index)
-                            bestIsRegular = regular
+                XmlPullParser.TEXT -> {
+                    if (depthInFont == 0) text?.append(parser.text)
+                }
+
+                XmlPullParser.END_TAG -> {
+                    when {
+                        text != null && depthInFont > 0 -> {
+                            depthInFont--
                         }
-                        text = null
-                    }
-                    parser.name == "family" -> {
-                        val name = family
-                        val entry = best
-                        if (name != null && entry != null) result[name] = entry
-                        family = null
+
+                        text != null -> {
+                            val file = text.toString().trim()
+                            val regular = weight == 400 && upright
+                            if (file.isNotEmpty() && !file.contains('/') && (best == null || (regular && !bestIsRegular))) {
+                                best = Entry(file, index)
+                                bestIsRegular = regular
+                            }
+                            text = null
+                        }
+
+                        parser.name == "family" -> {
+                            val name = family
+                            val entry = best
+                            if (name != null && entry != null) result[name] = entry
+                            family = null
+                        }
                     }
                 }
             }
@@ -145,28 +170,35 @@ internal object FontName {
     private const val FAMILY = 1
     private const val TYPOGRAPHIC_FAMILY = 16
 
-    fun read(source: ByteBuffer, collectionIndex: Int): String? = try {
-        val font = source.duplicate().order(ByteOrder.BIG_ENDIAN)
-        var base = 0
-        if (font.getInt(0) == COLLECTION) {
-            val count = font.getInt(8)
-            base = if (collectionIndex in 0 until count) font.getInt(12 + 4 * collectionIndex) else font.getInt(12)
-        }
-        val tables = font.u16(base + 4)
-        var name: String? = null
-        for (i in 0 until tables) {
-            val record = base + 12 + 16 * i
-            if (font.getInt(record) == NAME_TABLE) {
-                name = familyName(font, font.getInt(record + 8))
-                break
+    fun read(
+        source: ByteBuffer,
+        collectionIndex: Int,
+    ): String? =
+        try {
+            val font = source.duplicate().order(ByteOrder.BIG_ENDIAN)
+            var base = 0
+            if (font.getInt(0) == COLLECTION) {
+                val count = font.getInt(8)
+                base = if (collectionIndex in 0 until count) font.getInt(12 + 4 * collectionIndex) else font.getInt(12)
             }
+            val tables = font.u16(base + 4)
+            var name: String? = null
+            for (i in 0 until tables) {
+                val record = base + 12 + 16 * i
+                if (font.getInt(record) == NAME_TABLE) {
+                    name = familyName(font, font.getInt(record + 8))
+                    break
+                }
+            }
+            name
+        } catch (_: RuntimeException) {
+            null
         }
-        name
-    } catch (_: RuntimeException) {
-        null
-    }
 
-    private fun familyName(font: ByteBuffer, table: Int): String? {
+    private fun familyName(
+        font: ByteBuffer,
+        table: Int,
+    ): String? {
         val count = font.u16(table + 2)
         val strings = table + font.u16(table + 4)
         var best: String? = null
@@ -178,12 +210,13 @@ internal object FontName {
             val language = font.u16(record + 4)
             val id = font.u16(record + 6)
             if (id != FAMILY && id != TYPOGRAPHIC_FAMILY) continue
-            val charset = when {
-                platform == 3 && (encoding == 1 || encoding == 10) -> Charsets.UTF_16BE
-                platform == 0 -> Charsets.UTF_16BE
-                platform == 1 && encoding == 0 -> Charsets.ISO_8859_1
-                else -> continue
-            }
+            val charset =
+                when {
+                    platform == 3 && (encoding == 1 || encoding == 10) -> Charsets.UTF_16BE
+                    platform == 0 -> Charsets.UTF_16BE
+                    platform == 1 && encoding == 0 -> Charsets.ISO_8859_1
+                    else -> continue
+                }
             val english = (platform == 3 && language == 0x409) || (platform == 1 && language == 0) || platform == 0
             // English before another language; the family all weights share before the family of one weight.
             val rank = (if (english) 2 else 0) + (if (id == TYPOGRAPHIC_FAMILY) 2 else 1)

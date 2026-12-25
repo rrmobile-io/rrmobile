@@ -55,28 +55,38 @@ public object RRMobile {
      */
     @JvmStatic
     @JvmOverloads
-    public fun recordAsFlow(application: Application, options: RecordOptions = RecordOptions()): Flow<RecordedEvent> = callbackFlow {
-        val handle = withContext(Dispatchers.Main.immediate) {
-            start(application, options) { event, isCheckout -> trySend(RecordedEvent(event, isCheckout)) }
-        }
-        if (handle == null) {
-            close(IllegalStateException("A recording is already active"))
-        }
-        awaitClose { handle?.invoke() }
-    }.buffer(Channel.UNLIMITED)
+    public fun recordAsFlow(
+        application: Application,
+        options: RecordOptions = RecordOptions(),
+    ): Flow<RecordedEvent> =
+        callbackFlow {
+            val handle =
+                withContext(Dispatchers.Main.immediate) {
+                    start(application, options) { event, isCheckout -> trySend(RecordedEvent(event, isCheckout)) }
+                }
+            if (handle == null) {
+                close(IllegalStateException("A recording is already active"))
+            }
+            awaitClose { handle?.invoke() }
+        }.buffer(Channel.UNLIMITED)
 
     /** Main thread. Null when a recording is already active. */
-    private fun start(application: Application, options: RecordOptions, emit: (Event, Boolean) -> Unit): StopHandle? {
-        val recorder = synchronized(lock) {
-            if (active != null) {
-                null
-            } else {
-                Recorder(application, options, emit, screenName, ::release).also {
-                    active = it
-                    screenName = null
+    private fun start(
+        application: Application,
+        options: RecordOptions,
+        emit: (Event, Boolean) -> Unit,
+    ): StopHandle? {
+        val recorder =
+            synchronized(lock) {
+                if (active != null) {
+                    null
+                } else {
+                    Recorder(application, options, emit, screenName, ::release).also {
+                        active = it
+                        screenName = null
+                    }
                 }
-            }
-        } ?: return null
+            } ?: return null
         recorder.start()
         WebViewRegistry.recordingStarted(recorder)
         Guests.recordingStarted(recorder)
@@ -98,7 +108,10 @@ public object RRMobile {
      * Errors go to the `errorHandler` of the active recording, or of the next one.
      */
     @JvmStatic
-    public fun recordWebView(webView: WebView, options: WebViewOptions): WebViewHandle = WebViewRegistry.record(webView, options)
+    public fun recordWebView(
+        webView: WebView,
+        options: WebViewOptions,
+    ): WebViewHandle = WebViewRegistry.record(webView, options)
 
     /**
      * Emits a meta event and a full snapshot now. Does nothing when no
@@ -116,10 +129,11 @@ public object RRMobile {
      */
     @JvmStatic
     public fun setScreenName(name: String) {
-        val recorder = synchronized(lock) {
-            if (active == null) screenName = name
-            active
-        }
+        val recorder =
+            synchronized(lock) {
+                if (active == null) screenName = name
+                active
+            }
         recorder?.setScreenName(name)
     }
 
@@ -129,7 +143,10 @@ public object RRMobile {
      */
     @JvmStatic
     @JvmOverloads
-    public fun addCustomEvent(tag: String, payload: Any? = null) {
+    public fun addCustomEvent(
+        tag: String,
+        payload: Any? = null,
+    ) {
         synchronized(lock) { active }?.addCustomEvent(tag, payload)
     }
 
@@ -139,7 +156,10 @@ public object RRMobile {
         synchronized(lock) { active }?.addAnnotation(annotation)
     }
 
-    private fun report(options: RecordOptions, error: Throwable) {
+    private fun report(
+        options: RecordOptions,
+        error: Throwable,
+    ) {
         try {
             options.errorHandler?.invoke(error)
         } catch (_: Throwable) {

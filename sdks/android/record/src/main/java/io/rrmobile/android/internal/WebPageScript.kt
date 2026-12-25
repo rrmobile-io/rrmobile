@@ -22,11 +22,16 @@ internal object WebPageScript {
     /** The name of the bridge object in the page. */
     const val BRIDGE = "rrmobileBridge"
 
-    fun source(scriptUrl: String, scriptIntegrity: String, keepDataUrls: Boolean): String = TEMPLATE
-        .replace("__RRM_BRIDGE__", Json.write(BRIDGE))
-        .replace("__RRM_SCRIPT_URL__", Json.write(scriptUrl))
-        .replace("__RRM_SCRIPT_INTEGRITY__", Json.write(scriptIntegrity))
-        .replace("__RRM_KEEP_DATA_URLS__", keepDataUrls.toString())
+    fun source(
+        scriptUrl: String,
+        scriptIntegrity: String,
+        keepDataUrls: Boolean,
+    ): String =
+        TEMPLATE
+            .replace("__RRM_BRIDGE__", Json.write(BRIDGE))
+            .replace("__RRM_SCRIPT_URL__", Json.write(scriptUrl))
+            .replace("__RRM_SCRIPT_INTEGRITY__", Json.write(scriptIntegrity))
+            .replace("__RRM_KEEP_DATA_URLS__", keepDataUrls.toString())
 
     private val TEMPLATE = """
 (function () {

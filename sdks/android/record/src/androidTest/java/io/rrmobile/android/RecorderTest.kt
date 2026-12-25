@@ -2,18 +2,18 @@ package io.rrmobile.android
 
 import android.app.Application
 import android.util.Log
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
-import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** What the instrumented tests share: a screen, a recording of it, and ways to read the events. */
 abstract class RecorderTest {
@@ -41,18 +41,27 @@ abstract class RecorderTest {
     /** Starts a recording and waits for its first full snapshot. */
     protected fun record(options: RecordOptions = RecordOptions()) {
         val handler = options.errorHandler
-        val withErrors = options.copy(errorHandler = { errors += it; handler?.invoke(it) })
+        val withErrors =
+            options.copy(errorHandler = {
+                errors += it
+                handler?.invoke(it)
+            })
         rule.runOnUiThread {
-            stop = RRMobile.record(application, withErrors) { event, isCheckout ->
-                events += event
-                checkouts += isCheckout
-            }
+            stop =
+                RRMobile.record(application, withErrors) { event, isCheckout ->
+                    events += event
+                    checkouts += isCheckout
+                }
         }
         waitFor("the first snapshot") { events.size >= 2 }
     }
 
     /** Shows [content], records it and returns every wireframe of the first full snapshot. */
-    protected fun snapshot(name: String, options: RecordOptions = RecordOptions(), content: @Composable () -> Unit): List<Map<*, *>> {
+    protected fun snapshot(
+        name: String,
+        options: RecordOptions = RecordOptions(),
+        content: @Composable () -> Unit,
+    ): List<Map<*, *>> {
         show(content)
         record(options)
         assertEquals(emptyList<Throwable>(), errors.toList())
@@ -60,14 +69,25 @@ abstract class RecorderTest {
         return flatten(events[1].data["node"] as Map<*, *>)
     }
 
-    protected fun log(name: String, event: Event) {
+    protected fun log(
+        name: String,
+        event: Event,
+    ) {
         event.toJson().chunked(3000).forEachIndexed { index, part -> Log.i("rrmobile-test", "$name[$index] $part") }
     }
 
-    protected fun waitFor(what: String, timeoutMs: Long = 5000, condition: () -> Boolean) {
+    protected fun waitFor(
+        what: String,
+        timeoutMs: Long = 5000,
+        condition: () -> Boolean,
+    ) {
         val end = System.currentTimeMillis() + timeoutMs
         while (!condition()) {
-            if (System.currentTimeMillis() > end) throw AssertionError("Timed out waiting for $what. Errors: $errors. Events: ${events.takeLast(6)}")
+            if (System.currentTimeMillis() >
+                end
+            ) {
+                throw AssertionError("Timed out waiting for $what. Errors: $errors. Events: ${events.takeLast(6)}")
+            }
             Thread.sleep(20)
         }
     }
@@ -106,7 +126,10 @@ abstract class RecorderTest {
      * be the same tree. [unrecorded] are the IDs of ignored inputs, whose changes are not events:
      * each is taken from the new snapshot, with everything inside it.
      */
-    protected fun assertReplayMatches(name: String, unrecorded: Set<Any?> = emptySet()) {
+    protected fun assertReplayMatches(
+        name: String,
+        unrecorded: Set<Any?> = emptySet(),
+    ) {
         settle()
         val all = events.toList()
         val from = all.indexOfLast { it.type == 2 }
@@ -124,27 +147,47 @@ abstract class RecorderTest {
         if (want != got) {
             for (event in now.subList(from, now.size)) log(name, event)
             val at = want.zip(got).indexOfFirst { it.first != it.second }.coerceAtLeast(0)
-            throw AssertionError("$name: replay differs at $at\nwant ...${want.drop(maxOf(0, at - 200)).take(500)}\n got ...${got.drop(maxOf(0, at - 200)).take(500)}")
+            throw AssertionError(
+                "$name: replay differs at $at\nwant ...${want.drop(maxOf(0, at - 200)).take(500)}\n" +
+                    " got ...${got.drop(maxOf(0, at - 200)).take(500)}",
+            )
         }
         assertInOrder()
         assertEquals(emptyList<Throwable>(), errors.toList())
     }
 
     /** One spelling for a tree: sorted keys, every number as a rounded decimal. */
-    private fun canonical(value: Any?): String = when (value) {
-        is Map<*, *> -> value.entries.filter { it.key != "children" || (it.value as List<*>).isNotEmpty() }
-            .sortedBy { it.key.toString() }.joinToString(",", "{", "}") { "${it.key}:${canonical(it.value)}" }
-        is List<*> -> value.joinToString(",", "[", "]") { canonical(it) }
-        is Number -> (Math.round(value.toDouble() * 100) / 100.0).toString()
-        else -> value.toString()
-    }
+    private fun canonical(value: Any?): String =
+        when (value) {
+            is Map<*, *> -> {
+                value.entries
+                    .filter { it.key != "children" || (it.value as List<*>).isNotEmpty() }
+                    .sortedBy { it.key.toString() }
+                    .joinToString(",", "{", "}") { "${it.key}:${canonical(it.value)}" }
+            }
+
+            is List<*> -> {
+                value.joinToString(",", "[", "]") { canonical(it) }
+            }
+
+            is Number -> {
+                (Math.round(value.toDouble() * 100) / 100.0).toString()
+            }
+
+            else -> {
+                value.toString()
+            }
+        }
 
     /** A small player: keeps a tree and applies incremental events to it as specs/format/events.md says. */
-    protected inner class Replay(snapshot: Map<*, *>) {
+    protected inner class Replay(
+        snapshot: Map<*, *>,
+    ) {
         private val byId = HashMap<Any?, MutableMap<String, Any?>>()
         val root = copy(snapshot)
 
-        fun wireframe(id: Any?): MutableMap<String, Any?> = byId[id] ?: throw AssertionError("An event names wireframe $id, which is not in the tree")
+        fun wireframe(id: Any?): MutableMap<String, Any?> =
+            byId[id] ?: throw AssertionError("An event names wireframe $id, which is not in the tree")
 
         @Suppress("UNCHECKED_CAST")
         private fun kids(wireframe: MutableMap<String, Any?>): MutableList<MutableMap<String, Any?>> =
@@ -152,7 +195,13 @@ abstract class RecorderTest {
 
         private fun copy(source: Map<*, *>): MutableMap<String, Any?> {
             val map = LinkedHashMap<String, Any?>()
-            for ((key, value) in source) if (key != "children") map[key.toString()] = if (value is Map<*, *>) LinkedHashMap(value) else value
+            for ((key, value) in source) {
+                if (key !=
+                    "children"
+                ) {
+                    map[key.toString()] = if (value is Map<*, *>) LinkedHashMap(value) else value
+                }
+            }
             map["children"] = children(source).map { copy(it) }.toMutableList()
             if (byId.put(map["id"], map) != null) throw AssertionError("Wireframe ${map["id"]} is in the tree twice")
             return map
@@ -163,7 +212,13 @@ abstract class RecorderTest {
             val target = wireframe(source["id"])
             kids(target).forEach { forget(it) }
             target.clear()
-            for ((key, value) in source) if (key != "children") target[key.toString()] = if (value is Map<*, *>) LinkedHashMap(value) else value
+            for ((key, value) in source) {
+                if (key !=
+                    "children"
+                ) {
+                    target[key.toString()] = if (value is Map<*, *>) LinkedHashMap(value) else value
+                }
+            }
             target["children"] = children(source).map { copy(it) }.toMutableList()
         }
 
@@ -212,10 +267,12 @@ abstract class RecorderTest {
                         }
                     }
                 }
+
                 3 -> {
                     val target = wireframe(data["id"])
                     if (target.containsKey("scrollX")) target["scrollX"] = data["x"] else target["scrollY"] = data["y"]
                 }
+
                 5 -> {
                     val target = wireframe(data["id"])
                     when (target["type"]) {
@@ -239,16 +296,13 @@ abstract class RecorderTest {
     protected fun Map<*, *>.style(): Map<*, *> = this["style"] as? Map<*, *> ?: emptyMap<Any, Any>()
 
     @Suppress("UNCHECKED_CAST")
-    protected fun children(wireframe: Map<*, *>): List<Map<*, *>> =
-        (wireframe["children"] as? List<Map<*, *>>).orEmpty()
+    protected fun children(wireframe: Map<*, *>): List<Map<*, *>> = (wireframe["children"] as? List<Map<*, *>>).orEmpty()
 
-    protected fun flatten(wireframe: Map<*, *>): List<Map<*, *>> =
-        listOf(wireframe) + children(wireframe).flatMap { flatten(it) }
+    protected fun flatten(wireframe: Map<*, *>): List<Map<*, *>> = listOf(wireframe) + children(wireframe).flatMap { flatten(it) }
 
     /** The paths of an image's drawing, groups opened. */
     protected fun paths(image: Map<*, *>): List<Map<*, *>> {
-        fun open(node: Map<*, *>): List<Map<*, *>> =
-            if (node["type"] == "path") listOf(node) else children(node).flatMap { open(it) }
+        fun open(node: Map<*, *>): List<Map<*, *>> = if (node["type"] == "path") listOf(node) else children(node).flatMap { open(it) }
         val vector = image["vector"] as? Map<*, *> ?: return emptyList()
         return children(vector).flatMap { open(it) }
     }

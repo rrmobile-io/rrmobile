@@ -21,21 +21,44 @@ internal object PlatformPaths : PathSegments {
     private var approximate: Method? = null
     private var looked = false
 
-    override fun write(path: Path, writer: PathWriter): Boolean =
-        if (Build.VERSION.SDK_INT >= 34) exact(path, writer) else approximated(path, writer)
+    override fun write(
+        path: Path,
+        writer: PathWriter,
+    ): Boolean = if (Build.VERSION.SDK_INT >= 34) exact(path, writer) else approximated(path, writer)
 
     @RequiresApi(34)
-    private fun exact(path: Path, writer: PathWriter): Boolean {
+    private fun exact(
+        path: Path,
+        writer: PathWriter,
+    ): Boolean {
         val iterator = path.pathIterator
         val p = points
         while (iterator.hasNext()) {
             when (iterator.next(p, 0)) {
-                PathIterator.VERB_MOVE -> writer.move(p[0], p[1])
-                PathIterator.VERB_LINE -> writer.line(p[2], p[3])
-                PathIterator.VERB_QUAD -> writer.quad(p[2], p[3], p[4], p[5])
-                PathIterator.VERB_CONIC -> conic(p[0], p[1], p[2], p[3], p[4], p[5], p[6], writer)
-                PathIterator.VERB_CUBIC -> writer.cubic(p[2], p[3], p[4], p[5], p[6], p[7])
-                PathIterator.VERB_CLOSE -> writer.close()
+                PathIterator.VERB_MOVE -> {
+                    writer.move(p[0], p[1])
+                }
+
+                PathIterator.VERB_LINE -> {
+                    writer.line(p[2], p[3])
+                }
+
+                PathIterator.VERB_QUAD -> {
+                    writer.quad(p[2], p[3], p[4], p[5])
+                }
+
+                PathIterator.VERB_CONIC -> {
+                    conic(p[0], p[1], p[2], p[3], p[4], p[5], p[6], writer)
+                }
+
+                PathIterator.VERB_CUBIC -> {
+                    writer.cubic(p[2], p[3], p[4], p[5], p[6], p[7])
+                }
+
+                PathIterator.VERB_CLOSE -> {
+                    writer.close()
+                }
+
                 PathIterator.VERB_DONE -> {}
             }
         }
@@ -47,7 +70,16 @@ internal object PlatformPaths : PathSegments {
      * in half until each half is within a quarter of a pixel of a quadratic curve, at most four
      * times, the way Android's own drawing code does it.
      */
-    private fun conic(x0: Float, y0: Float, x1: Float, y1: Float, x2: Float, y2: Float, weight: Float, writer: PathWriter) {
+    private fun conic(
+        x0: Float,
+        y0: Float,
+        x1: Float,
+        y1: Float,
+        x2: Float,
+        y2: Float,
+        weight: Float,
+        writer: PathWriter,
+    ) {
         val a = weight - 1f
         val k = a / (4f * (2f + a))
         val ex = k * (x0 - 2f * x1 + x2)
@@ -61,7 +93,17 @@ internal object PlatformPaths : PathSegments {
         halve(x0, y0, x1, y1, x2, y2, weight, halvings, writer)
     }
 
-    private fun halve(x0: Float, y0: Float, x1: Float, y1: Float, x2: Float, y2: Float, weight: Float, times: Int, writer: PathWriter) {
+    private fun halve(
+        x0: Float,
+        y0: Float,
+        x1: Float,
+        y1: Float,
+        x2: Float,
+        y2: Float,
+        weight: Float,
+        times: Int,
+        writer: PathWriter,
+    ) {
         if (times == 0 || !weight.isFinite() || weight <= 0f) {
             writer.quad(x1, y1, x2, y2)
             return
@@ -79,12 +121,16 @@ internal object PlatformPaths : PathSegments {
     }
 
     /** The path as straight lines. Used below Android 14, and by a test on every version. */
-    fun approximated(path: Path, writer: PathWriter): Boolean {
-        val lines = try {
-            if (Build.VERSION.SDK_INT >= 26) path.approximate(LINE_TOLERANCE) else approximateByName(path)
-        } catch (_: Throwable) {
-            null
-        } ?: return false
+    fun approximated(
+        path: Path,
+        writer: PathWriter,
+    ): Boolean {
+        val lines =
+            try {
+                if (Build.VERSION.SDK_INT >= 26) path.approximate(LINE_TOLERANCE) else approximateByName(path)
+            } catch (_: Throwable) {
+                null
+            } ?: return false
         // Three numbers for each point: how far along the path it is, as a fraction, then x and y.
         // A point as far along as the one before it starts a new outline.
         var startX = 0f
@@ -114,11 +160,12 @@ internal object PlatformPaths : PathSegments {
     private fun approximateByName(path: Path): FloatArray? {
         if (!looked) {
             looked = true
-            approximate = try {
-                Path::class.java.getMethod("approximate", Float::class.javaPrimitiveType)
-            } catch (_: Throwable) {
-                null
-            }
+            approximate =
+                try {
+                    Path::class.java.getMethod("approximate", Float::class.javaPrimitiveType)
+                } catch (_: Throwable) {
+                    null
+                }
         }
         return approximate?.invoke(path, LINE_TOLERANCE) as? FloatArray
     }

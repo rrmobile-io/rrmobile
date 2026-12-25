@@ -42,6 +42,7 @@ class MeasureTest : RecorderTest() {
     private fun say(line: String) = Log.i("rrmobile-measure", line)
 
     private fun median(values: List<Double>) = values.sorted()[values.size / 2]
+
     private fun high(values: List<Double>) = values.sorted()[values.size * 95 / 100]
 
     private fun count(wireframe: Wireframe): Int = 1 + (wireframe.children?.sumOf { count(it) } ?: 0)
@@ -60,7 +61,14 @@ class MeasureTest : RecorderTest() {
         show {
             LazyColumn(Modifier.testTag("feed"), state) {
                 items(2000) { index ->
-                    Row(Modifier.fillMaxWidth().padding(8.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFEFEFEF)).padding(8.dp)) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFFEFEFEF))
+                            .padding(8.dp),
+                    ) {
                         Image(ColorPainter(Color.Gray), "Picture $index", Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)))
                         Column(Modifier.padding(start = 8.dp).weight(1f)) {
                             Text("Card number $index", Modifier.testTag("title_$index"))

@@ -44,46 +44,66 @@ import org.junit.runner.RunWith
 /** Feature 001: vector drawings, and views placed among the letters of a text. */
 @RunWith(AndroidJUnit4::class)
 class VectorTest : RecorderTest() {
-    private fun icon(autoMirror: Boolean = false) = ImageVector.Builder("triangle", 24.dp, 24.dp, 24f, 24f, autoMirror = autoMirror).apply {
-        path(fill = SolidColor(Color.Black)) {
-            moveTo(2f, 2f)
-            lineTo(22f, 2f)
-            lineTo(12f, 22f)
-            close()
-        }
-    }.build()
+    private fun icon(autoMirror: Boolean = false) =
+        ImageVector
+            .Builder("triangle", 24.dp, 24.dp, 24f, 24f, autoMirror = autoMirror)
+            .apply {
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(2f, 2f)
+                    lineTo(22f, 2f)
+                    lineTo(12f, 22f)
+                    close()
+                }
+            }.build()
 
-    private val colors = ImageVector.Builder("colors", 24.dp, 24.dp, 24f, 24f).apply {
-        path(fill = SolidColor(Color.Red), pathFillType = PathFillType.EvenOdd) {
-            moveTo(0f, 0f)
-            horizontalLineTo(24f)
-            verticalLineTo(12f)
-            close()
-        }
-        group(rotate = 90f, pivotX = 12f, pivotY = 12f, clipPathData = PathData { moveTo(0f, 0f); horizontalLineTo(12f); verticalLineTo(12f); close() }) {
-            addPath(
-                PathData {
-                    moveTo(4f, 4f)
-                    arcTo(4f, 4f, 0f, isMoreThanHalf = true, isPositiveArc = false, x1 = 8.125f, y1 = 4f)
-                },
-                stroke = SolidColor(Color.Blue),
-                strokeAlpha = 0.5f,
-                strokeLineWidth = 2f,
-                strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Bevel,
-                trimPathEnd = 0.5f,
-            )
-        }
-    }.build()
+    private val colors =
+        ImageVector
+            .Builder("colors", 24.dp, 24.dp, 24f, 24f)
+            .apply {
+                path(fill = SolidColor(Color.Red), pathFillType = PathFillType.EvenOdd) {
+                    moveTo(0f, 0f)
+                    horizontalLineTo(24f)
+                    verticalLineTo(12f)
+                    close()
+                }
+                group(
+                    rotate = 90f,
+                    pivotX = 12f,
+                    pivotY = 12f,
+                    clipPathData =
+                        PathData {
+                            moveTo(0f, 0f)
+                            horizontalLineTo(12f)
+                            verticalLineTo(12f)
+                            close()
+                        },
+                ) {
+                    addPath(
+                        PathData {
+                            moveTo(4f, 4f)
+                            arcTo(4f, 4f, 0f, isMoreThanHalf = true, isPositiveArc = false, x1 = 8.125f, y1 = 4f)
+                        },
+                        stroke = SolidColor(Color.Blue),
+                        strokeAlpha = 0.5f,
+                        strokeLineWidth = 2f,
+                        strokeLineCap = StrokeCap.Round,
+                        strokeLineJoin = StrokeJoin.Bevel,
+                        trimPathEnd = 0.5f,
+                    )
+                }
+            }.build()
 
     /** A drawing whose path data is longer than the format allows. */
-    private val large = ImageVector.Builder("large", 24.dp, 24.dp, 24f, 24f).apply {
-        path(fill = SolidColor(Color.Black)) {
-            moveTo(0f, 0f)
-            for (step in 0 until 1500) lineTo(step % 24 + 0.25f, step % 23 + 0.75f)
-            close()
-        }
-    }.build()
+    private val large =
+        ImageVector
+            .Builder("large", 24.dp, 24.dp, 24f, 24f)
+            .apply {
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(0f, 0f)
+                    for (step in 0 until 1500) lineTo(step % 24 + 0.25f, step % 23 + 0.75f)
+                    close()
+                }
+            }.build()
 
     @Suppress("UNCHECKED_CAST")
     private fun Map<*, *>.drawing(): Map<String, Any?>? = this["vector"] as? Map<String, Any?>
@@ -93,25 +113,31 @@ class VectorTest : RecorderTest() {
 
     @Test
     fun vectorDrawingsAreRecordedAsTheirPaths() {
-        val all = snapshot("vectors") {
-            Icon(icon(), null, Modifier.testTag("tinted"), tint = Color.Red)
-            Icon(icon(), null, Modifier.testTag("untinted"), tint = Color.Unspecified)
-            Image(colors, null, Modifier.testTag("colors"))
-            Image(painterResource(R.drawable.test_tinted), null, Modifier.testTag("own-tint"))
-            Icon(painterResource(R.drawable.test_tinted), null, Modifier.testTag("icon-tint"), tint = Color.Blue)
-            Image(ImageBitmap(4, 4), null, Modifier.testTag("bitmap"))
-            Image(large, null, Modifier.testTag("large"))
-            Box(Modifier.testTag("blocked").rrBlock()) { Icon(icon(), null, Modifier.testTag("hidden")) }
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Icon(icon(autoMirror = true), null, Modifier.testTag("mirrored"))
-                Icon(icon(), null, Modifier.testTag("not-mirrored"))
+        val all =
+            snapshot("vectors") {
+                Icon(icon(), null, Modifier.testTag("tinted"), tint = Color.Red)
+                Icon(icon(), null, Modifier.testTag("untinted"), tint = Color.Unspecified)
+                Image(colors, null, Modifier.testTag("colors"))
+                Image(painterResource(R.drawable.test_tinted), null, Modifier.testTag("own-tint"))
+                Icon(painterResource(R.drawable.test_tinted), null, Modifier.testTag("icon-tint"), tint = Color.Blue)
+                Image(ImageBitmap(4, 4), null, Modifier.testTag("bitmap"))
+                Image(large, null, Modifier.testTag("large"))
+                Box(Modifier.testTag("blocked").rrBlock()) { Icon(icon(), null, Modifier.testTag("hidden")) }
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Icon(icon(autoMirror = true), null, Modifier.testTag("mirrored"))
+                    Icon(icon(), null, Modifier.testTag("not-mirrored"))
+                }
             }
-        }
 
         val tinted = all.tagged("tinted")
         assertEquals("image", tinted["type"])
         assertEquals(
-            mapOf("width" to 24f, "height" to 24f, "tint" to "#ff0000", "children" to listOf(mapOf("type" to "path", "d" to "M2 2L22 2L12 22Z", "fill" to "#000000"))),
+            mapOf(
+                "width" to 24f,
+                "height" to 24f,
+                "tint" to "#ff0000",
+                "children" to listOf(mapOf("type" to "path", "d" to "M2 2L22 2L12 22Z", "fill" to "#000000")),
+            ),
             tinted.drawing(),
         )
         assertNull(all.tagged("untinted").drawing()!!["tint"])
@@ -140,7 +166,14 @@ class VectorTest : RecorderTest() {
         // The drawing's own tint, and Icon's tint in its place.
         assertEquals("#00ff00", all.tagged("own-tint").drawing()!!["tint"])
         assertEquals("#0000ff", all.tagged("icon-tint").drawing()!!["tint"])
-        assertEquals("M4 4h16v16h-16Z", all.tagged("own-tint").drawing()!!.nodes().single()["d"])
+        assertEquals(
+            "M4 4h16v16h-16Z",
+            all
+                .tagged("own-tint")
+                .drawing()!!
+                .nodes()
+                .single()["d"],
+        )
 
         assertNull(all.tagged("bitmap").drawing())
         assertNull(all.tagged("large").drawing())
@@ -148,30 +181,46 @@ class VectorTest : RecorderTest() {
         assertTrue(all.any { it["type"] == "placeholder" && it["label"] == "blocked" })
         assertTrue(all.none { it["identifier"] == "hidden" })
 
-        val mirror = all.tagged("mirrored").drawing()!!.nodes().single()
+        val mirror =
+            all
+                .tagged("mirrored")
+                .drawing()!!
+                .nodes()
+                .single()
         assertEquals(listOf(-1f, 0f, 0f, 1f, 24f, 0f), mirror["transform"])
-        assertEquals("path", all.tagged("not-mirrored").drawing()!!.nodes().single()["type"])
+        assertEquals(
+            "path",
+            all
+                .tagged("not-mirrored")
+                .drawing()!!
+                .nodes()
+                .single()["type"],
+        )
     }
 
     @Test
     fun anIconAmongTheLettersOfAText() {
         var fontScale = 1f
-        val inline = mapOf(
-            "icon" to InlineTextContent(Placeholder(20.sp, 20.sp, PlaceholderVerticalAlign.Center)) {
-                Icon(icon(), null, Modifier.testTag("inline-icon"), tint = Color.Red)
-            },
-        )
-        val sentence = buildAnnotatedString {
-            append("Adjust ")
-            appendInlineContent("icon", "[icon]")
-            append(" ")
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("now") }
-        }
-        val all = snapshot("inline") {
-            fontScale = LocalDensity.current.fontScale
-            Text(sentence, Modifier.testTag("sentence"), inlineContent = inline)
-            Text(sentence, Modifier.testTag("masked").rrMask(), inlineContent = inline)
-        }
+        val inline =
+            mapOf(
+                "icon" to
+                    InlineTextContent(Placeholder(20.sp, 20.sp, PlaceholderVerticalAlign.Center)) {
+                        Icon(icon(), null, Modifier.testTag("inline-icon"), tint = Color.Red)
+                    },
+            )
+        val sentence =
+            buildAnnotatedString {
+                append("Adjust ")
+                appendInlineContent("icon", "[icon]")
+                append(" ")
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("now") }
+            }
+        val all =
+            snapshot("inline") {
+                fontScale = LocalDensity.current.fontScale
+                Text(sentence, Modifier.testTag("sentence"), inlineContent = inline)
+                Text(sentence, Modifier.testTag("masked").rrMask(), inlineContent = inline)
+            }
 
         val text = all.tagged("sentence")
         assertEquals("Adjust \uFFFC now", text["text"])

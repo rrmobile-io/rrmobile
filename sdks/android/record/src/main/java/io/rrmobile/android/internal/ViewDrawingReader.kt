@@ -18,7 +18,9 @@ import java.util.WeakHashMap
  * run. It draws drawables, which may be pictures, and it starts animations and asks for the next
  * frame, which would change the app: what such a view shows is read from its drawables instead.
  */
-internal class ViewDrawingReader(private val density: Float) {
+internal class ViewDrawingReader(
+    private val density: Float,
+) {
     private val canvas = RecordingCanvas(PlatformPaths)
 
     /** What is kept about the few views whose drawing code turned out not to be safe to run every time. */
@@ -152,10 +154,11 @@ internal class ViewDrawingReader(private val density: Float) {
          * `View.onDraw`, a protected method of the public API. Called on a view it runs the
          * view's own override. Null where it cannot be reached: then no drawing code is run.
          */
-        private val onDraw: Method? = try {
-            View::class.java.getDeclaredMethod("onDraw", Canvas::class.java).apply { isAccessible = true }
-        } catch (_: Throwable) {
-            null
-        }
+        private val onDraw: Method? =
+            try {
+                View::class.java.getDeclaredMethod("onDraw", Canvas::class.java).apply { isAccessible = true }
+            } catch (_: Throwable) {
+                null
+            }
     }
 }

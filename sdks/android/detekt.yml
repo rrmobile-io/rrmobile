@@ -1,0 +1,9 @@
+# detekt has its defaults, but for these two rules.
+style:
+  # ktlint checks the length of a line, with its own default of 140.
+  MaxLineLength:
+    active: false
+naming:
+  # A composable function has a name like a class.
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']

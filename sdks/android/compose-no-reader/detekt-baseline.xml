@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>StringShouldBeRawString:ComposeNoReaderTest.kt:ComposeNoReaderTest$"\"text\":\"A view\""</ID>
+    <ID>StringShouldBeRawString:ComposeNoReaderTest.kt:ComposeNoReaderTest$"\"toolkit\":\"views\""</ID>
+    <ID>StringShouldBeRawString:ComposeNoReaderTest.kt:ComposeNoReaderTest$"\"type\":\"placeholder\""</ID>
+    <ID>StringShouldBeRawString:ComposeNoReaderTest.kt:ComposeNoReaderTest$"\"type\":\"placeholder\",[^{}]*\"label\":\"compose\""</ID>
+  </CurrentIssues>
+</SmellBaseline>

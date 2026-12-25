@@ -1,7 +1,9 @@
 package io.rrmobile.android
 
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
@@ -10,12 +12,10 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.text.style.ReplacementSpan
-import android.text.style.LineHeightSpan
 import android.text.style.ForegroundColorSpan
+import android.text.style.LineHeightSpan
 import android.text.style.MetricAffectingSpan
+import android.text.style.ReplacementSpan
 import android.text.style.StyleSpan
 import android.view.View
 import android.widget.FrameLayout
@@ -65,7 +65,12 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
     private fun paint(): TextPaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).also { it.textSize = 16f * density }
 
     /** A `<Text>` of React Native 0.89: a `PreparedLayoutTextView` with a prepared layout, [offset] pixels below its padding. */
-    private fun prepared(context: Context, name: String, text: CharSequence, offset: Float = 0f): PreparedLayoutTextView {
+    private fun prepared(
+        context: Context,
+        name: String,
+        text: CharSequence,
+        offset: Float = 0f,
+    ): PreparedLayoutTextView {
         val width = px(240f)
         val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint(), width).build()
         val view = PreparedLayoutTextView(context)
@@ -76,7 +81,11 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
     }
 
     /** A `<Text>` of React Native 0.88: a `ReactTextView`. */
-    private fun reactText(context: Context, name: String?, text: CharSequence): ReactTextView {
+    private fun reactText(
+        context: Context,
+        name: String?,
+        text: CharSequence,
+    ): ReactTextView {
         val view = ReactTextView(context)
         view.setTextColor(Color.BLACK)
         view.paint.textSize = 16f * density
@@ -85,7 +94,10 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
     }
 
     /** Sets the two identifiers as React Native's `BaseViewManager` does (feature spec 010, rules 13 and 14). */
-    private fun View.react(testId: String? = null, nativeId: String? = null): View {
+    private fun View.react(
+        testId: String? = null,
+        nativeId: String? = null,
+    ): View {
         if (testId != null) {
             setTag(R.id.react_test_id, testId)
             tag = testId
@@ -94,7 +106,14 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
         return this
     }
 
-    private fun group(context: Context, name: String?, overflow: String, width: Float, height: Float, vararg children: View): ReactViewGroup {
+    private fun group(
+        context: Context,
+        name: String?,
+        overflow: String,
+        width: Float,
+        height: Float,
+        vararg children: View,
+    ): ReactViewGroup {
         val view = ReactViewGroup(context)
         view.overflow = overflow
         view.setBackgroundColor(Color.LTGRAY)
@@ -140,7 +159,12 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
         val spans = all.tagged("rn_lines")["spans"] as List<*>
         assertEquals(
             listOf(
-                mapOf("start" to 6, "end" to 11, "style" to mapOf("textDecoration" to "underline", "textDecorationStyle" to "dotted", "textDecorationColor" to "#ff4b1f")),
+                mapOf(
+                    "start" to 6,
+                    "end" to 11,
+                    "style" to
+                        mapOf("textDecoration" to "underline", "textDecorationStyle" to "dotted", "textDecorationColor" to "#ff4b1f"),
+                ),
                 mapOf("start" to 12, "end" to 18, "style" to mapOf("textDecoration" to "line-through")),
                 // A text with `onPress` is no link, and small capitals are the font's.
                 mapOf("start" to 23, "end" to 28, "style" to mapOf("fontVariant" to "small-caps")),
@@ -165,18 +189,27 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
     @Test
     fun lettersTallerThanTheirViewAreCutWhereTheViewCuts() {
         // Feature spec 010, rule 7: a large text on a small line height, in a view as high as the line.
-        fun tall(context: Context, name: String, overflow: String?): View {
+        fun tall(
+            context: Context,
+            name: String,
+            overflow: String?,
+        ): View {
             val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).also { it.textSize = 40f * density }
             // The line is 20 points high, as React Native's own line height span makes it.
             val text = SpannableString("Sized")
-            val line = LineHeightSpan { _, _, _, _, _, metrics ->
-                metrics.ascent = -px(16f)
-                metrics.top = metrics.ascent
-                metrics.descent = px(4f)
-                metrics.bottom = metrics.descent
-            }
+            val line =
+                LineHeightSpan { _, _, _, _, _, metrics ->
+                    metrics.ascent = -px(16f)
+                    metrics.top = metrics.ascent
+                    metrics.descent = px(4f)
+                    metrics.bottom = metrics.descent
+                }
             text.setSpan(line, 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
-            val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, px(240f)).setIncludePad(false).build()
+            val layout =
+                StaticLayout.Builder
+                    .obtain(text, 0, text.length, paint, px(240f))
+                    .setIncludePad(false)
+                    .build()
             val view = PreparedLayoutTextView(context)
             view.overflow = overflow
             view.preparedLayout = PreparedLayout(layout, 0, 0f, IntArray(0), 0, 0, text)
@@ -196,7 +229,11 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
         showView { context ->
             val text = SpannableString("Also \uFFFC here")
             text.setSpan(Room(px(45f)), 5, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint(), px(240f)).setIncludePad(false).build()
+            val layout =
+                StaticLayout.Builder
+                    .obtain(text, 0, text.length, paint(), px(240f))
+                    .setIncludePad(false)
+                    .build()
             val view = PreparedLayoutTextView(context)
             view.overflow = "hidden"
             view.preparedLayout = PreparedLayout(layout, 0, 0f, IntArray(0), 0, 0, text)
@@ -209,8 +246,16 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
     }
 
     /** As React Native's `TextInlineViewPlaceholderSpan`: room for a view, as high as the view above the baseline. */
-    private class Room(private val size: Int) : ReplacementSpan() {
-        override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, metrics: Paint.FontMetricsInt?): Int {
+    private class Room(
+        private val size: Int,
+    ) : ReplacementSpan() {
+        override fun getSize(
+            paint: Paint,
+            text: CharSequence?,
+            start: Int,
+            end: Int,
+            metrics: Paint.FontMetricsInt?,
+        ): Int {
             if (metrics != null) {
                 metrics.ascent = -size
                 metrics.descent = 0
@@ -220,17 +265,32 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
             return size
         }
 
-        override fun draw(canvas: Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) = Unit
+        override fun draw(
+            canvas: Canvas,
+            text: CharSequence?,
+            start: Int,
+            end: Int,
+            x: Float,
+            top: Int,
+            y: Int,
+            bottom: Int,
+            paint: Paint,
+        ) = Unit
     }
 
     @Test
     fun aBlurredBoxShadowIsABoxWithAShadow() {
         // Feature spec 010, rule 25: the shadow is read from React Native's drawable, not drawn.
-        fun card(context: Context, name: String, shadow: OutsetBoxShadowDrawable): View {
-            val fill = GradientDrawable().also {
-                it.setColor(Color.WHITE)
-                it.cornerRadius = px(10f).toFloat()
-            }
+        fun card(
+            context: Context,
+            name: String,
+            shadow: OutsetBoxShadowDrawable,
+        ): View {
+            val fill =
+                GradientDrawable().also {
+                    it.setColor(Color.WHITE)
+                    it.cornerRadius = px(10f).toFloat()
+                }
             val view = ReactViewGroup(context)
             view.background = LayerDrawable(arrayOf(shadow, fill))
             view.layoutParams = LinearLayout.LayoutParams(px(100f), px(50f)).also { it.setMargins(px(20f), px(20f), px(20f), px(20f)) }
@@ -284,7 +344,13 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
     @Test
     fun aKeywordInTheTestIdMasksTheText() {
         // Feature spec 010, rules 11 to 13: <Text testID="account_number">.
-        showView { context -> column(context, reactText(context, null, "Savings").react(testId = "account_number"), prepared(context, "second", "Visa").react(nativeId = "card_form")) }
+        showView { context ->
+            column(
+                context,
+                reactText(context, null, "Savings").react(testId = "account_number"),
+                prepared(context, "second", "Visa").react(nativeId = "card_form"),
+            )
+        }
         val all = recorded("react-native-test-id")
         val text = all.tagged("account_number")
         assertEquals("*******", text["text"])
@@ -306,7 +372,9 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
     @Test
     fun aSelectorMatchesTheNativeId() {
         // Feature spec 010, rule 12: <View nativeID="card"> with blockSelector: ['card'].
-        showView { context -> column(context, group(context, null, "visible", 100f, 40f, reactText(context, null, "Hidden")).react(nativeId = "card")) }
+        showView { context ->
+            column(context, group(context, null, "visible", 100f, 40f, reactText(context, null, "Hidden")).react(nativeId = "card"))
+        }
         val all = recorded("react-native-native-id", RecordOptions(blockSelector = listOf("card")))
         val blocked = all.single { it["label"] == "blocked" }
         assertEquals("placeholder", blocked["type"])
@@ -316,7 +384,13 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
     @Test
     fun aNativeIdOfDigitsOnlyIsNoIdentifier() {
         // Feature spec 010, rule 12: Reanimated's nativeID "0" is not read; "shelf7" is.
-        showView { context -> column(context, reactText(context, null, "Zero").react(nativeId = "0"), reactText(context, null, "Shelf").react(nativeId = "shelf7")) }
+        showView { context ->
+            column(
+                context,
+                reactText(context, null, "Zero").react(nativeId = "0"),
+                reactText(context, null, "Shelf").react(nativeId = "shelf7"),
+            )
+        }
         val all = recorded("react-native-native-id-digits")
         assertTrue(all.none { it["identifier"] == "0" })
         assertEquals("Shelf", all.tagged("shelf7")["text"])
@@ -325,26 +399,41 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
     @Test
     fun aTestIdIsNoMarker() {
         // Feature spec 010, rule 14: <View testID="rr-mask"> does not mask its text.
-        showView { context -> column(context, group(context, null, "visible", 100f, 40f, reactText(context, "shown", "Shown")).react(testId = "rr-mask")) }
+        showView { context ->
+            column(context, group(context, null, "visible", 100f, 40f, reactText(context, "shown", "Shown")).react(testId = "rr-mask"))
+        }
         val all = recorded("react-native-test-id-marker")
         assertEquals("Shown", all.tagged("shown")["text"])
         assertNull(all.tagged("shown")["masked"])
         // A plain tag that is not the testID is still read for markers.
-        showView { context -> column(context, group(context, null, "visible", 100f, 40f, reactText(context, "hidden", "Hidden")).also { it.tag = "rr-mask" }) }
+        showView { context ->
+            column(context, group(context, null, "visible", 100f, 40f, reactText(context, "hidden", "Hidden")).also { it.tag = "rr-mask" })
+        }
         assertEquals(true, again("react-native-tag-marker").tagged("hidden")["masked"])
     }
 
     @Test
     fun overflowHiddenClipsTheChildren() {
         // Feature spec 010, rule 17: <View style={{ overflow: 'hidden' }}> with a child that reaches outside it.
-        fun wide(context: Context): View = View(context).also {
-            it.setBackgroundColor(Color.RED)
-            it.layoutParams = FrameLayout.LayoutParams(px(150f), px(20f))
-        }
+        fun wide(context: Context): View =
+            View(context).also {
+                it.setBackgroundColor(Color.RED)
+                it.layoutParams = FrameLayout.LayoutParams(px(150f), px(20f))
+            }
         showView { context ->
             val outer = group(context, "outer", "visible", 300f, 200f)
-            outer.addView(group(context, "hidden", "hidden", 100f, 40f, wide(context)).also { it.layoutParams = FrameLayout.LayoutParams(px(100f), px(40f)) })
-            outer.addView(group(context, "visible", "visible", 100f, 40f, wide(context)).also { it.layoutParams = FrameLayout.LayoutParams(px(100f), px(40f)).apply { topMargin = px(60f) } })
+            outer
+                .addView(
+                    group(context, "hidden", "hidden", 100f, 40f, wide(context)).also {
+                        it.layoutParams = FrameLayout.LayoutParams(px(100f), px(40f))
+                    },
+                )
+            outer
+                .addView(
+                    group(context, "visible", "visible", 100f, 40f, wide(context)).also {
+                        it.layoutParams = FrameLayout.LayoutParams(px(100f), px(40f)).apply { topMargin = px(60f) }
+                    },
+                )
             column(context, outer)
         }
         val all = recorded("react-native-overflow")
@@ -396,7 +485,11 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
     @Test
     fun anImageOfExpoImageIsRecordedByItsAddress() {
         // Feature spec 010, rule 27: the first source of the view around it that is an http or https address.
-        fun picture(context: android.content.Context, name: String, vararg uris: String?): ExpoImageViewWrapper {
+        fun picture(
+            context: android.content.Context,
+            name: String,
+            vararg uris: String?,
+        ): ExpoImageViewWrapper {
             val wrapper = ExpoImageViewWrapper(context)
             wrapper.sources = uris.map { SourceMap(it) }
             wrapper.firstView.named(name)
@@ -444,11 +537,12 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
     fun aViewWithAnotherTagIsANewView() {
         // Feature spec 010, rules 21 and 22: a view React Native hands out again gets a new ID.
         lateinit var row: ReactViewGroup
-        val screen = showView { context ->
-            row = group(context, "row", "visible", 100f, 40f)
-            row.id = 5
-            column(context, row)
-        }
+        val screen =
+            showView { context ->
+                row = group(context, "row", "visible", 100f, 40f)
+                row.id = 5
+                column(context, row)
+            }
         val first = recorded("react-native-tag-first").tagged("row")["id"]
         assertEquals(first, again("react-native-tag-same").tagged("row")["id"])
         onUi(screen) { row.id = 7 }

@@ -6,8 +6,8 @@ import android.graphics.Color
 import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.view.View
-import android.widget.FrameLayout
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.appcompat.widget.Toolbar
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -33,7 +33,13 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class ViewsMaterialTest : ViewsRecorderTest() {
-    private fun field(context: Context, name: String, label: String?, value: String = "", style: Int = com.google.android.material.R.attr.textInputFilledStyle): TextInputLayout {
+    private fun field(
+        context: Context,
+        name: String,
+        label: String?,
+        value: String = "",
+        style: Int = com.google.android.material.R.attr.textInputFilledStyle,
+    ): TextInputLayout {
         val field = TextInputLayout(context, null, style)
         field.hint = label
         val editor = TextInputEditText(field.context)
@@ -74,7 +80,9 @@ class ViewsMaterialTest : ViewsRecorderTest() {
             )
         }
         val all = recorded("views-material-shapes")
+
         fun Map<*, *>.styled(key: String) = (style()[key] as Number).toFloat()
+
         // Each length as the views have it, in whole pixels, in points.
         fun pt(dp: Float) = px(dp) / density
         val rounded = all.tagged("rounded")
@@ -104,15 +112,16 @@ class ViewsMaterialTest : ViewsRecorderTest() {
 
     @Test
     fun theLabelOfATextField() {
-        val made = showView { context ->
-            column(
-                context,
-                field(context, "empty", "Email"),
-                field(context, "filled", "Name", "Ada"),
-                field(context, "outlined", "City", "Paris", com.google.android.material.R.attr.textInputOutlinedStyle),
-                field(context, "plain", null, "No label"),
-            )
-        }
+        val made =
+            showView { context ->
+                column(
+                    context,
+                    field(context, "empty", "Email"),
+                    field(context, "filled", "Name", "Ada"),
+                    field(context, "outlined", "City", "Paris", com.google.android.material.R.attr.textInputOutlinedStyle),
+                    field(context, "plain", null, "No label"),
+                )
+            }
         val all = recorded("views-material-field", RecordOptions(maskAllInputs = false))
         val json = events[1].toJson()
 
@@ -190,16 +199,19 @@ class ViewsMaterialTest : ViewsRecorderTest() {
 
     @Test
     fun theLineUnderAFilledTextField() {
-        val made = showView { context ->
-            column(
-                context,
-                field(context, "filled", "Name", "Ada"),
-                field(context, "outlined", "City", "Paris", com.google.android.material.R.attr.textInputOutlinedStyle),
-            )
-        }
+        val made =
+            showView { context ->
+                column(
+                    context,
+                    field(context, "filled", "Name", "Ada"),
+                    field(context, "outlined", "City", "Paris", com.google.android.material.R.attr.textInputOutlinedStyle),
+                )
+            }
         val all = recorded("views-material-line", RecordOptions(maskAllInputs = false))
         val field = all.tagged("filled")
-        fun lines(wireframe: Map<*, *>): List<Map<*, *>> = children(wireframe).filter { it["type"] == "view" && it.style()["backgroundColor"] != null && it.float("height") <= 3f }
+
+        fun lines(wireframe: Map<*, *>): List<Map<*, *>> =
+            children(wireframe).filter { it["type"] == "view" && it.style()["backgroundColor"] != null && it.float("height") <= 3f }
         // One thin line along the lower edge, as wide as the field.
         val line = lines(field).single()
         assertEquals(field.float("width"), line.float("width"), 0.5f)
@@ -221,7 +233,12 @@ class ViewsMaterialTest : ViewsRecorderTest() {
     }
 
     /** An app bar that collapses, with a picture area, a pinned toolbar and a title of the layout's own. */
-    private fun appBar(context: Context, title: String, scrim: Int, toolbar: (Context) -> View): CoordinatorLayout {
+    private fun appBar(
+        context: Context,
+        title: String,
+        scrim: Int,
+        toolbar: (Context) -> View,
+    ): CoordinatorLayout {
         val screen = CoordinatorLayout(context)
         val bar = AppBarLayout(context).named("bar")
         val collapsing = CollapsingToolbarLayout(context).named("collapsing")
@@ -230,7 +247,11 @@ class ViewsMaterialTest : ViewsRecorderTest() {
         collapsing.scrimAnimationDuration = 50
         val picture = View(context).named("picture")
         picture.setBackgroundColor(Color.GREEN)
-        collapsing.addView(picture, CollapsingToolbarLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        collapsing
+            .addView(
+                picture,
+                CollapsingToolbarLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+            )
         val pinned = toolbar(context)
         val params = CollapsingToolbarLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(56f))
         params.collapseMode = CollapsingToolbarLayout.LayoutParams.COLLAPSE_MODE_PIN
@@ -244,7 +265,12 @@ class ViewsMaterialTest : ViewsRecorderTest() {
 
     @Test
     fun theTitleAndTheScrimOfACollapsingToolbar() {
-        val screen = showView { context -> appBar(context, "Wide open", Color.BLUE) { Toolbar(it).named("toolbar").also { bar -> bar.addView(text(it, "action", "Edit")) } } }
+        val screen =
+            showView { context ->
+                appBar(context, "Wide open", Color.BLUE) {
+                    Toolbar(it).named("toolbar").also { bar -> bar.addView(text(it, "action", "Edit")) }
+                }
+            }
         val bar = screen.getChildAt(0) as AppBarLayout
         val all = recorded("views-material-collapsing")
         val layout = all.tagged("collapsing")
@@ -284,10 +310,19 @@ class ViewsMaterialTest : ViewsRecorderTest() {
 
     @Test
     fun aCollapsingToolbarWithAPlatformToolbarAndNoTitle() {
-        val screen = showView { context ->
-            appBar(context, "Hidden title", Color.BLUE) { android.widget.Toolbar(it).named("toolbar").also { bar -> bar.addView(text(it, "action", "Edit")) } }
-                .also { (it.getChildAt(0) as ViewGroup).getChildAt(0).let { layout -> (layout as CollapsingToolbarLayout).isTitleEnabled = false } }
-        }
+        val screen =
+            showView { context ->
+                appBar(context, "Hidden title", Color.BLUE) {
+                    android.widget
+                        .Toolbar(it)
+                        .named("toolbar")
+                        .also { bar -> bar.addView(text(it, "action", "Edit")) }
+                }.also {
+                    (it.getChildAt(0) as ViewGroup).getChildAt(0).let { layout ->
+                        (layout as CollapsingToolbarLayout).isTitleEnabled = false
+                    }
+                }
+            }
         val bar = screen.getChildAt(0) as AppBarLayout
         onUi(screen) { bar.setExpanded(false, false) }
         Thread.sleep(700)

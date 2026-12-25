@@ -11,7 +11,12 @@ package io.rrmobile.android.internal
  * touches it.
  */
 internal class GuestTree {
-    private class Entry(val id: Long, val idValue: Any?, val type: Any?, var props: LinkedHashMap<String, Any?>) {
+    private class Entry(
+        val id: Long,
+        val idValue: Any?,
+        val type: Any?,
+        var props: LinkedHashMap<String, Any?>,
+    ) {
         var parent: Entry? = null
         val children = ArrayList<Entry>()
     }
@@ -58,7 +63,10 @@ internal class GuestTree {
     fun apply(data: Map<*, *>) {
         if (broken) return
         when ((data["source"] as? Number)?.toInt()) {
-            Pipeline.SOURCE_MUTATION -> mutation(data)
+            Pipeline.SOURCE_MUTATION -> {
+                mutation(data)
+            }
+
             Pipeline.SOURCE_SCROLL -> {
                 val entry = entry(data["id"]) ?: return fail()
                 val x = data["x"]
@@ -69,18 +77,28 @@ internal class GuestTree {
                 if (props.containsKey("scrollY") || !zero(y)) props["scrollY"] = y
                 entry.props = props
             }
+
             Pipeline.SOURCE_INPUT -> {
                 val entry = entry(data["id"]) ?: return fail()
                 val props = LinkedHashMap(entry.props)
                 when (entry.type) {
-                    Wireframe.TYPE_INPUT -> props["value"] = data["text"]
-                    // The number written as text (specs/format/events.md, Input).
-                    Wireframe.TYPE_SLIDER -> props["value"] = try {
-                        Json.read(data["text"].toString())
-                    } catch (_: IllegalArgumentException) {
-                        props["value"]
+                    Wireframe.TYPE_INPUT -> {
+                        props["value"] = data["text"]
                     }
-                    else -> props["checked"] = data["isChecked"] == true
+
+                    // The number written as text (specs/format/events.md, Input).
+                    Wireframe.TYPE_SLIDER -> {
+                        props["value"] =
+                            try {
+                                Json.read(data["text"].toString())
+                            } catch (_: IllegalArgumentException) {
+                                props["value"]
+                            }
+                    }
+
+                    else -> {
+                        props["checked"] = data["isChecked"] == true
+                    }
                 }
                 entry.props = props
             }
@@ -135,16 +153,25 @@ internal class GuestTree {
                         for ((k, v) in value) if (v == null) style.remove(k.toString()) else style[k.toString()] = v
                         if (style.isEmpty()) props.remove("style") else props["style"] = style
                     }
+
                     // A property set to null is removed from the wireframe.
-                    value == null -> props.remove(name)
-                    else -> props[name] = value
+                    value == null -> {
+                        props.remove(name)
+                    }
+
+                    else -> {
+                        props[name] = value
+                    }
                 }
             }
             entry.props = props
         }
     }
 
-    private fun build(node: Map<*, *>, parent: Entry?): Entry? {
+    private fun build(
+        node: Map<*, *>,
+        parent: Entry?,
+    ): Entry? {
         val idValue = node["id"]
         val id = (idValue as? Number)?.toLong() ?: return null
         val props = LinkedHashMap<String, Any?>()
@@ -152,8 +179,14 @@ internal class GuestTree {
         for ((key, value) in node) {
             when (val name = key.toString()) {
                 "id", "type" -> {}
-                "children" -> children = value as? List<*>
-                else -> props[name] = value
+
+                "children" -> {
+                    children = value as? List<*>
+                }
+
+                else -> {
+                    props[name] = value
+                }
             }
         }
         val entry = Entry(id, idValue, node["type"], props)

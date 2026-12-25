@@ -7,6 +7,24 @@ plugins {
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.maven.publish) apply false
     alias(libs.plugins.binary.compatibility.validator) apply false
+    alias(libs.plugins.ktlint) apply false
+    alias(libs.plugins.detekt) apply false
+}
+
+// How the code is laid out, and what is known to go wrong in Kotlin code: ktlint and detekt, both with
+// their defaults (README.md, "Lint and format").
+allprojects {
+    apply(plugin = "org.jlleitschuh.gradle.ktlint")
+    extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> { version.set(rootProject.libs.versions.ktlint) }
+    plugins.withId("com.android.library") {
+        apply(plugin = "dev.detekt")
+        extensions.configure<dev.detekt.gradle.extensions.DetektExtension> {
+            buildUponDefaultConfig.set(true)
+            config.setFrom(rootProject.file("detekt.yml"))
+            // The Kotlin code of every source set, the instrumented tests included.
+            source.setFrom("src")
+        }
+    }
 }
 
 // The public API of each released artifact is written in its api/ folder. `checkKotlinAbi` fails when
@@ -17,44 +35,50 @@ plugins {
 // 2.4.10, 2.4.21 and 2.5.0. So JetBrains' older validator is given the classes here. Its own plugin does
 // not know such a library either (github.com/Kotlin/binary-compatibility-validator/issues/312), so only
 // its two task types are used. When Kotlin's own works, this block goes and the task names stay.
-val validatorClasspath = configurations.detachedConfiguration(
-    dependencies.create(libs.asm.asProvider().get()),
-    dependencies.create(libs.asm.tree.get()),
-    dependencies.create(libs.kotlin.metadata.jvm.get()),
-)
+val validatorLibraries = listOf(libs.asm.asProvider(), libs.asm.tree, libs.kotlin.metadata.jvm)
 subprojects {
     val released = this
     plugins.withId("com.vanniktech.maven.publish") {
         plugins.withId("com.android.library") {
-            val written = layout.projectDirectory.file("api/${released.name}.api")
-            val dump = tasks.register<kotlinx.validation.KotlinApiBuildTask>("dumpKotlinAbi") {
-                // What an app gets: the release build, Kotlin and Java.
-                inputClassesDirs.from(
-                    tasks.named("compileReleaseKotlin"),
-                    tasks.named<JavaCompile>("compileReleaseJavaWithJavac").flatMap { it.destinationDirectory },
+            val validatorClasspath =
+                configurations.detachedConfiguration(
+                    *validatorLibraries.map { dependencies.create(it.get()) }.toTypedArray(),
                 )
-                outputApiFile.set(layout.buildDirectory.file("abi/${released.name}.api"))
-                runtimeClasspath.from(validatorClasspath)
-                // What only the SDK's own artifacts use, always in one version, is not the API.
-                nonPublicMarkers.add("io.rrmobile.android.internal.RRMobileInternalApi")
-                // The Android Gradle plugin makes it.
-                ignoredClasses.add("io.rrmobile.android.BuildConfig")
-                doLast {
-                    if (outputApiFile.get().asFile.length() == 0L) throw GradleException("No public API was found in ${released.path}: its classes were not read.")
+            val written = layout.projectDirectory.file("api/${released.name}.api")
+            val dump =
+                tasks.register<kotlinx.validation.KotlinApiBuildTask>("dumpKotlinAbi") {
+                    // What an app gets: the release build, Kotlin and Java.
+                    inputClassesDirs.from(
+                        tasks.named("compileReleaseKotlin"),
+                        tasks.named<JavaCompile>("compileReleaseJavaWithJavac").flatMap { it.destinationDirectory },
+                    )
+                    outputApiFile.set(layout.buildDirectory.file("abi/${released.name}.api"))
+                    runtimeClasspath.from(validatorClasspath)
+                    // What only the SDK's own artifacts use, always in one version, is not the API.
+                    nonPublicMarkers.add("io.rrmobile.android.internal.RRMobileInternalApi")
+                    // The Android Gradle plugin makes it.
+                    ignoredClasses.add("io.rrmobile.android.BuildConfig")
+                    doLast {
+                        val found = outputApiFile.get().asFile.length() > 0
+                        if (!found) {
+                            throw GradleException("No public API was found in ${released.path}: its classes were not read.")
+                        }
+                    }
                 }
-            }
-            val check = tasks.register<kotlinx.validation.KotlinApiCompareTask>("checkKotlinAbi") {
-                group = "verification"
-                description = "Compares the public API with the one written in api/."
-                projectApiFile.set(written)
-                generatedApiFile.set(dump.flatMap { it.outputApiFile })
-            }
-            val update = tasks.register<Copy>("updateKotlinAbi") {
-                group = "other"
-                description = "Writes the public API to api/."
-                from(dump.flatMap { it.outputApiFile })
-                into(written.asFile.parentFile)
-            }
+            val check =
+                tasks.register<kotlinx.validation.KotlinApiCompareTask>("checkKotlinAbi") {
+                    group = "verification"
+                    description = "Compares the public API with the one written in api/."
+                    projectApiFile.set(written)
+                    generatedApiFile.set(dump.flatMap { it.outputApiFile })
+                }
+            val update =
+                tasks.register<Copy>("updateKotlinAbi") {
+                    group = "other"
+                    description = "Writes the public API to api/."
+                    from(dump.flatMap { it.outputApiFile })
+                    into(written.asFile.parentFile)
+                }
             check.configure { mustRunAfter(update) }
             tasks.matching { it.name == "check" }.configureEach { dependsOn(check) }
         }

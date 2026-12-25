@@ -39,9 +39,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.rrmobile.android.compose.rrBlock
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -53,6 +50,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Batch 7: touches, focus, screens, checkouts, the app's own events and the other ways to receive events. */
 @RunWith(AndroidJUnit4::class)
@@ -66,27 +66,53 @@ class InteractionTest : RecorderTest() {
     }
 
     /** Sends a real touch through the system, so it reaches the window the way a finger's does. */
-    private fun send(downTime: Long, action: Int, points: List<Offset>, index: Int = 0, ids: List<Int> = points.indices.toList()) {
-        val properties = Array(points.size) {
-            MotionEvent.PointerProperties().apply {
-                id = ids[it]
-                toolType = MotionEvent.TOOL_TYPE_FINGER
+    private fun send(
+        downTime: Long,
+        action: Int,
+        points: List<Offset>,
+        index: Int = 0,
+        ids: List<Int> = points.indices.toList(),
+    ) {
+        val properties =
+            Array(points.size) {
+                MotionEvent.PointerProperties().apply {
+                    id = ids[it]
+                    toolType = MotionEvent.TOOL_TYPE_FINGER
+                }
             }
-        }
-        val coords = Array(points.size) {
-            MotionEvent.PointerCoords().apply {
-                x = points[it].x
-                y = points[it].y
-                pressure = 1f
-                size = 1f
+        val coords =
+            Array(points.size) {
+                MotionEvent.PointerCoords().apply {
+                    x = points[it].x
+                    y = points[it].y
+                    pressure = 1f
+                    size = 1f
+                }
             }
-        }
-        val full = if (action == MotionEvent.ACTION_POINTER_DOWN || action == MotionEvent.ACTION_POINTER_UP) {
-            action or (index shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
-        } else {
-            action
-        }
-        val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), full, points.size, properties, coords, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+        val full =
+            if (action == MotionEvent.ACTION_POINTER_DOWN || action == MotionEvent.ACTION_POINTER_UP) {
+                action or (index shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
+            } else {
+                action
+            }
+        val event =
+            MotionEvent
+                .obtain(
+                    downTime,
+                    SystemClock.uptimeMillis(),
+                    full,
+                    points.size,
+                    properties,
+                    coords,
+                    0,
+                    0,
+                    1f,
+                    1f,
+                    0,
+                    0,
+                    InputDevice.SOURCE_TOUCHSCREEN,
+                    0,
+                )
         InstrumentationRegistry.getInstrumentation().sendPointerSync(event)
         event.recycle()
     }
@@ -123,7 +149,8 @@ class InteractionTest : RecorderTest() {
     /** Where a screen position is in the recording: points from the corner of the app's window. */
     private fun recorded(at: Offset): Pair<Float, Float> {
         val origin = IntArray(2)
-        rule.activity.window.decorView.getLocationOnScreen(origin)
+        rule.activity.window.decorView
+            .getLocationOnScreen(origin)
         return (at.x - origin[0]) / density to (at.y - origin[1]) / density
     }
 
@@ -171,7 +198,11 @@ class InteractionTest : RecorderTest() {
         assertTrue(moves.isNotEmpty() && moves.all { it.data["source"] == 6 })
         val positions = moves.flatMap { move -> move.data.list("positions").map { move.timestamp to it } }
         assertTrue("positions: ${positions.size}", positions.size in 3..8)
-        assertTrue(positions.all { (_, position) -> (position["timeOffset"] as Long) <= 0 && position["id"] == target && !position.containsKey("pointerId") })
+        assertTrue(
+            positions.all { (_, position) ->
+                (position["timeOffset"] as Long) <= 0 && position["id"] == target && !position.containsKey("pointerId")
+            },
+        )
         val times = positions.map { (timestamp, position) -> timestamp + position["timeOffset"] as Long }
         assertEquals(times.sorted(), times)
         times.zipWithNext { before, after -> assertTrue("sampled every 50 ms", after - before >= 50) }
@@ -296,25 +327,39 @@ class InteractionTest : RecorderTest() {
         val stopped = AtomicInteger()
         val given = CopyOnWriteArrayList<Any?>()
         var push: ((Any?) -> Unit)? = null
-        val plugin = RecordPlugin(
-            name = "test/counter@1",
-            options = mapOf("every" to 2),
-            observer = { callback, context, options ->
-                given += options
-                given += context
-                push = callback
-                val stopObserver: () -> Unit = { stopped.incrementAndGet() }
-                stopObserver
-            },
-            eventProcessor = { event -> if (event.type == 5) Event(event.type, event.data + ("seen" to true), event.timestamp) else event },
-        )
-        val failing = RecordPlugin(name = "test/failing@1", eventProcessor = { event -> if (event.type == 8) throw IllegalStateException("boom") else event })
-        val reserved = RecordPlugin(name = "rrmobile/mine@1", observer = { _, _, _ -> throw AssertionError("a reserved plugin must not run") })
+        val plugin =
+            RecordPlugin(
+                name = "test/counter@1",
+                options = mapOf("every" to 2),
+                observer = { callback, context, options ->
+                    given += options
+                    given += context
+                    push = callback
+                    val stopObserver: () -> Unit = { stopped.incrementAndGet() }
+                    stopObserver
+                },
+                eventProcessor = { event ->
+                    if (event.type == 5) Event(event.type, event.data + ("seen" to true), event.timestamp) else event
+                },
+            )
+        val failing =
+            RecordPlugin(
+                name = "test/failing@1",
+                eventProcessor = { event -> if (event.type == 8) throw IllegalStateException("boom") else event },
+            )
+        val reserved =
+            RecordPlugin(name = "rrmobile/mine@1", observer = { _, _, _ -> throw AssertionError("a reserved plugin must not run") })
         rule.runOnUiThread {
-            stop = RRMobile.record(application, RecordOptions(plugins = listOf(plugin, failing, reserved), errorHandler = { errors += it })) { event, isCheckout ->
-                events += event
-                checkouts += isCheckout
-            }
+            stop =
+                RRMobile.record(
+                    application,
+                    RecordOptions(plugins = listOf(plugin, failing, reserved), errorHandler = {
+                        errors += it
+                    }),
+                ) { event, isCheckout ->
+                    events += event
+                    checkouts += isCheckout
+                }
             // Added before the first snapshot exists: it follows the snapshot.
             RRMobile.addCustomEvent("early")
         }
@@ -337,7 +382,10 @@ class InteractionTest : RecorderTest() {
         settle()
         val added = since(mark)
         assertEquals(listOf(5, 8, 8, 8, 6), added.map { it.type })
-        assertEquals(mapOf("tag" to "checkout", "payload" to mapOf("step" to 2, "items" to listOf("a", "b")), "seen" to true), added[0].data)
+        assertEquals(
+            mapOf("tag" to "checkout", "payload" to mapOf("step" to 2, "items" to listOf("a", "b")), "seen" to true),
+            added[0].data,
+        )
         assertEquals(mapOf("type" to "caption", "text" to "Paying"), added[1].data)
         assertEquals(mapOf("type" to "caption"), added[2].data)
         // The marker with no text was ignored.
@@ -371,17 +419,30 @@ class InteractionTest : RecorderTest() {
 
         // An app names its screen again as soon as its activity is resumed. The activity that is
         // closing still has its window then, and the name has to hold all the same.
-        val renames = object : Application.ActivityLifecycleCallbacks {
-            override fun onActivityResumed(activity: Activity) {
-                if (activity === rule.activity) RRMobile.setScreenName("Cart")
+        val renames =
+            object : Application.ActivityLifecycleCallbacks {
+                override fun onActivityResumed(activity: Activity) {
+                    if (activity === rule.activity) RRMobile.setScreenName("Cart")
+                }
+
+                override fun onActivityCreated(
+                    activity: Activity,
+                    savedInstanceState: Bundle?,
+                ) {}
+
+                override fun onActivityStarted(activity: Activity) {}
+
+                override fun onActivityPaused(activity: Activity) {}
+
+                override fun onActivityStopped(activity: Activity) {}
+
+                override fun onActivitySaveInstanceState(
+                    activity: Activity,
+                    outState: Bundle,
+                ) {}
+
+                override fun onActivityDestroyed(activity: Activity) {}
             }
-            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
-            override fun onActivityStarted(activity: Activity) {}
-            override fun onActivityPaused(activity: Activity) {}
-            override fun onActivityStopped(activity: Activity) {}
-            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
-            override fun onActivityDestroyed(activity: Activity) {}
-        }
         application.registerActivityLifecycleCallbacks(renames)
         try {
             rule.runOnUiThread { OtherActivity.current?.finish() }
@@ -536,7 +597,9 @@ class InteractionTest : RecorderTest() {
             val manager = rule.activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             manager.hideSoftInputFromWindow(rule.activity.window.decorView.windowToken, 0)
         }
-        waitFor("the keyboard to close") { since(before).any { it.type == 6 && (it.data["payload"] as? Map<*, *>)?.get("visible") == false } }
+        waitFor("the keyboard to close") {
+            since(before).any { it.type == 6 && (it.data["payload"] as? Map<*, *>)?.get("visible") == false }
+        }
         val closed = since(before).last { it.type == 6 && it.data["plugin"] == "rrmobile/keyboard@1" }.data["payload"] as Map<*, *>
         assertEquals(mapOf("visible" to false, "height" to 0f), closed)
         // The keyboard is never part of the tree.
@@ -581,10 +644,11 @@ class InteractionTest : RecorderTest() {
         val threads = CopyOnWriteArrayList<String>()
         val executor = Executors.newSingleThreadExecutor { task -> Thread(task, "app-emit") }
         rule.runOnUiThread {
-            stop = RRMobile.record(application, RecordOptions(emitExecutor = executor, errorHandler = { errors += it })) { event, _ ->
-                threads += Thread.currentThread().name
-                events += event
-            }
+            stop =
+                RRMobile.record(application, RecordOptions(emitExecutor = executor, errorHandler = { errors += it })) { event, _ ->
+                    threads += Thread.currentThread().name
+                    events += event
+                }
         }
         waitFor("the first snapshot") { events.size >= 2 }
         rule.runOnUiThread { count = 1 }

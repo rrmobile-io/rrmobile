@@ -72,15 +72,40 @@ class ContentTest : RecorderTest() {
     @Suppress("DEPRECATION") // Text fields made from a value and a callback are deprecated, and still in every app.
     @Test
     fun inputs() {
-        val all = snapshot("inputs", unmasked) {
-            TextField("abc", {}, Modifier.testTag("email"), label = { Text("Label") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
-            OutlinedTextField("hunter2", {}, Modifier.testTag("password"), visualTransformation = PasswordVisualTransformation())
-            BasicTextField("one\ntwo", {}, Modifier.testTag("area"))
-            BasicTextField("q", {}, Modifier.testTag("search"), singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search))
-            BasicTextField("12", {}, Modifier.testTag("number"), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-            BasicTextField("x", {}, Modifier.testTag("plain"), singleLine = true, enabled = false)
-            BasicTextField(rememberTextFieldState("555"), Modifier.testTag("state"), lineLimits = TextFieldLineLimits.SingleLine, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
-        }
+        val all =
+            snapshot("inputs", unmasked) {
+                TextField(
+                    "abc",
+                    {},
+                    Modifier.testTag("email"),
+                    label = { Text("Label") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                )
+                OutlinedTextField("hunter2", {}, Modifier.testTag("password"), visualTransformation = PasswordVisualTransformation())
+                BasicTextField("one\ntwo", {}, Modifier.testTag("area"))
+                BasicTextField(
+                    "q",
+                    {},
+                    Modifier.testTag("search"),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                )
+                BasicTextField(
+                    "12",
+                    {},
+                    Modifier.testTag("number"),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+                BasicTextField("x", {}, Modifier.testTag("plain"), singleLine = true, enabled = false)
+                BasicTextField(
+                    rememberTextFieldState("555"),
+                    Modifier.testTag("state"),
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                )
+            }
         val email = all.tagged("email")
         assertEquals("input", email["type"])
         assertEquals("email", email["inputType"])
@@ -111,34 +136,43 @@ class ContentTest : RecorderTest() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Test
     fun controls() {
-        val all = snapshot("controls") {
-            Checkbox(true, {}, Modifier.testTag("checkbox"))
-            TriStateCheckbox(ToggleableState.Indeterminate, {}, Modifier.testTag("tristate"))
-            Switch(false, {}, Modifier.testTag("switch"), enabled = false)
-            Switch(true, {}, Modifier.testTag("thumb_icon"), thumbContent = { Icon(ColorPainter(Color.Red), null) })
-            RadioButton(true, {}, Modifier.testTag("radio"))
-            Slider(4f, {}, Modifier.testTag("slider"), valueRange = 0f..10f, steps = 4)
-            RangeSlider(2f..8f, {}, Modifier.testTag("range"), valueRange = 0f..10f)
-            VerticalSlider(rememberSliderState(0.3f), {}, Modifier.testTag("vertical").height(200.dp))
-            LinearProgressIndicator({ 0.4f }, Modifier.testTag("linear"))
-            CircularProgressIndicator(Modifier.testTag("circular"))
-            Row(Modifier.testTag("row").toggleable(true, role = Role.Checkbox) {}) {
-                Checkbox(true, null)
-                Text("Remember me")
+        val all =
+            snapshot("controls") {
+                Checkbox(true, {}, Modifier.testTag("checkbox"))
+                TriStateCheckbox(ToggleableState.Indeterminate, {}, Modifier.testTag("tristate"))
+                Switch(false, {}, Modifier.testTag("switch"), enabled = false)
+                Switch(true, {}, Modifier.testTag("thumb_icon"), thumbContent = { Icon(ColorPainter(Color.Red), null) })
+                RadioButton(true, {}, Modifier.testTag("radio"))
+                Slider(4f, {}, Modifier.testTag("slider"), valueRange = 0f..10f, steps = 4)
+                RangeSlider(2f..8f, {}, Modifier.testTag("range"), valueRange = 0f..10f)
+                VerticalSlider(rememberSliderState(0.3f), {}, Modifier.testTag("vertical").height(200.dp))
+                LinearProgressIndicator({ 0.4f }, Modifier.testTag("linear"))
+                CircularProgressIndicator(Modifier.testTag("circular"))
+                Row(Modifier.testTag("row").toggleable(true, role = Role.Checkbox) {}) {
+                    Checkbox(true, null)
+                    Text("Remember me")
+                }
+                Row(Modifier.testTag("switch_row").toggleable(true, role = Role.Switch) {}) {
+                    Icon(ColorPainter(Color.Red), null)
+                    Text("Wi-Fi")
+                    Switch(true, null)
+                }
+                Row(Modifier.testTag("toggle").toggleable(false, role = Role.Checkbox) {}) {
+                    Icon(ColorPainter(Color.Red), null)
+                    Spacer(Modifier.size(8.dp))
+                    Text("Bold")
+                }
+                Box(
+                    Modifier
+                        .testTag("swatch")
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Color.Red)
+                        .border(2.dp, Color.Blue, CircleShape)
+                        .selectable(true, role = Role.RadioButton) {},
+                )
+                Checkbox(true, null, Modifier.testTag("readonly"))
             }
-            Row(Modifier.testTag("switch_row").toggleable(true, role = Role.Switch) {}) {
-                Icon(ColorPainter(Color.Red), null)
-                Text("Wi-Fi")
-                Switch(true, null)
-            }
-            Row(Modifier.testTag("toggle").toggleable(false, role = Role.Checkbox) {}) {
-                Icon(ColorPainter(Color.Red), null)
-                Spacer(Modifier.size(8.dp))
-                Text("Bold")
-            }
-            Box(Modifier.testTag("swatch").size(32.dp).clip(CircleShape).background(Color.Red).border(2.dp, Color.Blue, CircleShape).selectable(true, role = Role.RadioButton) {})
-            Checkbox(true, null, Modifier.testTag("readonly"))
-        }
         // A control keeps its type and value and holds what it shows (feature 002).
         val checkbox = all.tagged("checkbox")
         assertEquals("checkbox", checkbox["type"])
@@ -241,15 +275,31 @@ class ContentTest : RecorderTest() {
 
     @Test
     fun imagesAndPlaceholders() {
-        val all = snapshot("images") {
-            Image(ColorPainter(Color.Red), null, Modifier.testTag("avatar").size(30.dp).clip(CircleShape).rrImageUrl("https://example.com/a.png"), contentScale = ContentScale.Crop)
-            Image(ColorPainter(Color.Red), "A picture", Modifier.testTag("local").size(30.dp))
-            Icon(ColorPainter(Color.Red), null, Modifier.testTag("icon"))
-            Box(Modifier.testTag("banner").size(40.dp).paint(ColorPainter(Color.Blue), contentScale = ContentScale.FillBounds).rrImageUrl("https://example.com/b.png")) { Text("Sale") }
-            Canvas(Modifier.testTag("canvas").padding(4.dp).size(20.dp)) { drawCircle(Color.Red) }
-            AndroidView({ TextView(it).apply { text = "native" } }, Modifier.testTag("native"))
-            AndroidView({ WebView(it) }, Modifier.testTag("web").size(50.dp))
-        }
+        val all =
+            snapshot("images") {
+                Image(
+                    ColorPainter(Color.Red),
+                    null,
+                    Modifier
+                        .testTag("avatar")
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .rrImageUrl("https://example.com/a.png"),
+                    contentScale = ContentScale.Crop,
+                )
+                Image(ColorPainter(Color.Red), "A picture", Modifier.testTag("local").size(30.dp))
+                Icon(ColorPainter(Color.Red), null, Modifier.testTag("icon"))
+                Box(
+                    Modifier
+                        .testTag("banner")
+                        .size(40.dp)
+                        .paint(ColorPainter(Color.Blue), contentScale = ContentScale.FillBounds)
+                        .rrImageUrl("https://example.com/b.png"),
+                ) { Text("Sale") }
+                Canvas(Modifier.testTag("canvas").padding(4.dp).size(20.dp)) { drawCircle(Color.Red) }
+                AndroidView({ TextView(it).apply { text = "native" } }, Modifier.testTag("native"))
+                AndroidView({ WebView(it) }, Modifier.testTag("web").size(50.dp))
+            }
         val avatar = all.tagged("avatar")
         assertEquals("image", avatar["type"])
         assertEquals("https://example.com/a.png", avatar["src"])
@@ -292,15 +342,23 @@ class ContentTest : RecorderTest() {
 
     @Test
     fun scrolling() {
-        val all = snapshot("scrolling") {
-            Column(Modifier.testTag("column").height(40.dp).width(80.dp).background(Color.Yellow).verticalScroll(rememberScrollState(30))) {
-                repeat(10) { Text("row $it", Modifier.testTag("row$it").height(20.dp)) }
+        val all =
+            snapshot("scrolling") {
+                Column(
+                    Modifier
+                        .testTag("column")
+                        .height(40.dp)
+                        .width(80.dp)
+                        .background(Color.Yellow)
+                        .verticalScroll(rememberScrollState(30)),
+                ) {
+                    repeat(10) { Text("row $it", Modifier.testTag("row$it").height(20.dp)) }
+                }
+                Row(Modifier.testTag("strip").width(60.dp).horizontalScroll(rememberScrollState())) {
+                    repeat(5) { Text("col $it", Modifier.width(40.dp)) }
+                }
+                LazyColumn(Modifier.testTag("lazy").height(30.dp)) { items(50) { Text("item $it", Modifier.height(20.dp)) } }
             }
-            Row(Modifier.testTag("strip").width(60.dp).horizontalScroll(rememberScrollState())) {
-                repeat(5) { Text("col $it", Modifier.width(40.dp)) }
-            }
-            LazyColumn(Modifier.testTag("lazy").height(30.dp)) { items(50) { Text("item $it", Modifier.height(20.dp)) } }
-        }
         // A scrolling view says how far its content has moved, and its children sit in the content.
         val column = all.tagged("column")
         val density = events[0].data["rrmobile"].let { (it as Map<*, *>)["density"] as Float }

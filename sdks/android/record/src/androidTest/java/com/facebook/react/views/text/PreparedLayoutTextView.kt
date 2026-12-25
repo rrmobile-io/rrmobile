@@ -8,7 +8,9 @@ import android.view.ViewGroup
  * A stand-in for React Native's text view of 0.89: a view group, not a `TextView`, that draws
  * the layout of its prepared layout at its padding, moved down by the layout's vertical offset.
  */
-class PreparedLayoutTextView(context: Context) : ViewGroup(context) {
+class PreparedLayoutTextView(
+    context: Context,
+) : ViewGroup(context) {
     var preparedLayout: PreparedLayout? = null
         set(value) {
             field = value
@@ -26,7 +28,13 @@ class PreparedLayoutTextView(context: Context) : ViewGroup(context) {
         setWillNotDraw(false)
     }
 
-    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {}
+    override fun onLayout(
+        changed: Boolean,
+        l: Int,
+        t: Int,
+        r: Int,
+        b: Int,
+    ) {}
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)

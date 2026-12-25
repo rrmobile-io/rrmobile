@@ -37,12 +37,16 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ViewsParagraphTest : ViewsRecorderTest() {
     private val accent = Color.rgb(0xd0, 0x60, 0x10)
-    private val paragraphs = "Full-grain leather\nStitched cupsole\nA quoted paragraph with a bar at its start.\n" +
-        "An indented paragraph: its first line starts further in than the lines that follow it.\n" +
-        "A centered paragraph.\nA paragraph with a taller line height, long enough to wrap to a second line."
+    private val paragraphs =
+        "Full-grain leather\nStitched cupsole\nA quoted paragraph with a bar at its start.\n" +
+            "An indented paragraph: its first line starts further in than the lines that follow it.\n" +
+            "A centered paragraph.\nA paragraph with a taller line height, long enough to wrap to a second line."
 
     /** Puts [span] on the whole of paragraph number [index] of [text], counted from 0, as an app does. */
-    private fun SpannableString.onParagraph(index: Int, span: Any): SpannableString {
+    private fun SpannableString.onParagraph(
+        index: Int,
+        span: Any,
+    ): SpannableString {
         var start = 0
         repeat(index) { start = indexOf('\n', start) + 1 }
         val next = indexOf('\n', start)
@@ -54,32 +58,46 @@ class ViewsParagraphTest : ViewsRecorderTest() {
 
     private fun quote(): QuoteSpan = if (Build.VERSION.SDK_INT >= 28) QuoteSpan(accent, px(3f), px(12f)) else QuoteSpan(accent)
 
-    private fun lineHeight(height: Int): LineHeightSpan = if (Build.VERSION.SDK_INT >= 29) {
-        LineHeightSpan.Standard(height)
-    } else {
-        LineHeightSpan { _, _, _, _, _, metrics -> metrics.descent += height - (metrics.descent - metrics.ascent) }
-    }
+    private fun lineHeight(height: Int): LineHeightSpan =
+        if (Build.VERSION.SDK_INT >= 29) {
+            LineHeightSpan.Standard(height)
+        } else {
+            LineHeightSpan { _, _, _, _, _, metrics -> metrics.descent += height - (metrics.descent - metrics.ascent) }
+        }
 
-    private fun sp(value: Float): Int = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, application.resources.displayMetrics))
+    private fun sp(value: Float): Int =
+        Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, application.resources.displayMetrics))
 
     /** The text of TXT-04 in the app's catalog: two bullets, a quote, an indent, a centered paragraph and a tall one. */
-    private fun allInOne(): SpannableString = SpannableString(paragraphs)
-        .onParagraph(0, bullet())
-        .onParagraph(1, bullet())
-        .onParagraph(2, quote())
-        .onParagraph(3, LeadingMarginSpan.Standard(px(28f), 0))
-        .onParagraph(4, AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER))
-        .onParagraph(5, lineHeight(sp(34f)))
-        .also { it.setSpan(StyleSpan(Typeface.BOLD), 5, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+    private fun allInOne(): SpannableString =
+        SpannableString(paragraphs)
+            .onParagraph(0, bullet())
+            .onParagraph(1, bullet())
+            .onParagraph(2, quote())
+            .onParagraph(3, LeadingMarginSpan.Standard(px(28f), 0))
+            .onParagraph(4, AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER))
+            .onParagraph(5, lineHeight(sp(34f)))
+            .also { it.setSpan(StyleSpan(Typeface.BOLD), 5, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
 
-    private fun block(context: Context, name: String, text: CharSequence, width: Float = 300f): TextView = text(context, name, text).also {
-        it.setTextColor(Color.BLACK)
-        it.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        it.layoutParams = ViewGroup.LayoutParams(px(width), ViewGroup.LayoutParams.WRAP_CONTENT)
-    }
+    private fun block(
+        context: Context,
+        name: String,
+        text: CharSequence,
+        width: Float = 300f,
+    ): TextView =
+        text(context, name, text).also {
+            it.setTextColor(Color.BLACK)
+            it.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            it.layoutParams = ViewGroup.LayoutParams(px(width), ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
 
     /** A box in the layout's pixels, in points. */
-    private class Box(val x: Float, val y: Float, val width: Float, val height: Float)
+    private class Box(
+        val x: Float,
+        val y: Float,
+        val width: Float,
+        val height: Float,
+    )
 
     /**
      * Where the lines of [view] are, read from its `Layout` the way the replay should show them:
@@ -92,20 +110,32 @@ class ViewsParagraphTest : ViewsRecorderTest() {
         var first = 0
         for (line in 0 until layout.lineCount) {
             val next = line + 1
-            val ends = next == layout.lineCount ||
-                text[layout.getLineStart(next) - 1] == '\n' ||
-                layout.getParagraphLeft(next) != layout.getParagraphLeft(line) ||
-                layout.getParagraphRight(next) != layout.getParagraphRight(line)
+            val ends =
+                next == layout.lineCount ||
+                    text[layout.getLineStart(next) - 1] == '\n' ||
+                    layout.getParagraphLeft(next) != layout.getParagraphLeft(line) ||
+                    layout.getParagraphRight(next) != layout.getParagraphRight(line)
             if (!ends) continue
             val left = layout.getParagraphLeft(first)
             val top = layout.getLineTop(first)
-            boxes.add(Box(left / density, top / density, (layout.getParagraphRight(first) - left) / density, (layout.getLineBottom(line) - top) / density))
+            boxes
+                .add(
+                    Box(
+                        left / density,
+                        top / density,
+                        (layout.getParagraphRight(first) - left) / density,
+                        (layout.getLineBottom(line) - top) / density,
+                    ),
+                )
             first = next
         }
         return boxes
     }
 
-    private fun assertPlaced(expected: Box, wireframe: Map<*, *>) {
+    private fun assertPlaced(
+        expected: Box,
+        wireframe: Map<*, *>,
+    ) {
         val what = "${wireframe["text"] ?: wireframe["type"]}"
         assertEquals("x of $what", expected.x, wireframe.float("x"), 0.5f)
         assertEquals("y of $what", expected.y, wireframe.float("y"), 0.5f)
@@ -154,7 +184,13 @@ class ViewsParagraphTest : ViewsRecorderTest() {
         assertEquals("center", texts[5].style()["textAlign"])
         assertEquals(34f * application.resources.configuration.fontScale, texts[6].style().float("lineHeight"), 0.6f)
         // 14 points is the format's default, which is left out.
-        for (text in texts) assertEquals(14f * application.resources.configuration.fontScale, (text.style()["fontSize"] as? Number)?.toFloat() ?: 14f, 0.2f)
+        for (text in texts) {
+            assertEquals(
+                14f * application.resources.configuration.fontScale,
+                (text.style()["fontSize"] as? Number)?.toFloat() ?: 14f,
+                0.2f,
+            )
+        }
         // A character span stays in the paragraph it falls in, counted from the paragraph's start.
         assertEquals(listOf(mapOf("start" to 5, "end" to 10, "style" to mapOf("fontWeight" to 700))), texts[0]["spans"])
         assertNull(texts[1]["spans"])
@@ -173,26 +209,65 @@ class ViewsParagraphTest : ViewsRecorderTest() {
         val quoted = layout.getLineForOffset(paragraphs.indexOf(lines[2]))
         val quotedEnd = layout.getLineForOffset(paragraphs.indexOf(lines[3]) - 1)
         val stripe = if (Build.VERSION.SDK_INT >= 28) px(3f) else 2
-        assertPlaced(Box(0f, layout.getLineTop(quoted) / density, stripe / density, (layout.getLineBottom(quotedEnd) - layout.getLineTop(quoted)) / density), marks[2])
+        assertPlaced(
+            Box(
+                0f,
+                layout.getLineTop(quoted) / density,
+                stripe / density,
+                (layout.getLineBottom(quotedEnd) - layout.getLineTop(quoted)) / density,
+            ),
+            marks[2],
+        )
         assertNull(marks[2].style()["borderRadius"])
         // Every part has an ID of its own.
         assertEquals(all.size, all.map { it["id"] }.toSet().size)
     }
 
     /** A margin span that draws a box of its own: its room is recorded, its drawing is not. */
-    private class Boxed(private val margin: Int) : LeadingMarginSpan {
+    private class Boxed(
+        private val margin: Int,
+    ) : LeadingMarginSpan {
         override fun getLeadingMargin(first: Boolean): Int = margin
 
-        override fun drawLeadingMargin(canvas: Canvas, paint: Paint, x: Int, dir: Int, top: Int, baseline: Int, bottom: Int, text: CharSequence, start: Int, end: Int, first: Boolean, layout: Layout?) {
+        override fun drawLeadingMargin(
+            canvas: Canvas,
+            paint: Paint,
+            x: Int,
+            dir: Int,
+            top: Int,
+            baseline: Int,
+            bottom: Int,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            first: Boolean,
+            layout: Layout?,
+        ) {
             canvas.drawRect(x.toFloat(), top.toFloat(), (x + dir * margin / 2).toFloat(), bottom.toFloat(), paint)
         }
     }
 
     /** The first [lines] lines of a paragraph start [first] pixels in, the others at the start. */
-    private class FirstLines(private val first: Int, private val lines: Int) : LeadingMarginSpan.LeadingMarginSpan2 {
+    private class FirstLines(
+        private val first: Int,
+        private val lines: Int,
+    ) : LeadingMarginSpan.LeadingMarginSpan2 {
         override fun getLeadingMargin(first: Boolean): Int = if (first) this.first else 0
 
-        override fun drawLeadingMargin(canvas: Canvas, paint: Paint, x: Int, dir: Int, top: Int, baseline: Int, bottom: Int, text: CharSequence, start: Int, end: Int, first: Boolean, layout: Layout?) {}
+        override fun drawLeadingMargin(
+            canvas: Canvas,
+            paint: Paint,
+            x: Int,
+            dir: Int,
+            top: Int,
+            baseline: Int,
+            bottom: Int,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            first: Boolean,
+            layout: Layout?,
+        ) {}
 
         override fun getLeadingMarginLineCount(): Int = lines
     }
@@ -204,17 +279,26 @@ class ViewsParagraphTest : ViewsRecorderTest() {
         val defaultBullets = BulletSpan()
         val plainQuote = QuoteSpan()
         showView { context ->
-            fun add(name: String, text: CharSequence, width: Float = 200f) = block(context, name, text, width).also { views[name] = it }
+            fun add(
+                name: String,
+                text: CharSequence,
+                width: Float = 200f,
+            ) = block(context, name, text, width).also { views[name] = it }
             column(
                 context,
                 add("bullets", SpannableString("First\nSecond").onParagraph(0, defaultBullets).onParagraph(1, BulletSpan())),
                 add("quote", SpannableString("Quoted words").onParagraph(0, plainQuote)),
                 add("margin", SpannableString(long).onParagraph(0, LeadingMarginSpan.Standard(px(32f), px(12f)))),
                 add("first_lines", SpannableString(long).onParagraph(0, FirstLines(px(40f), 2))),
-                add("opposite", SpannableString("To the other side").onParagraph(0, AlignmentSpan.Standard(Layout.Alignment.ALIGN_OPPOSITE))),
+                add(
+                    "opposite",
+                    SpannableString("To the other side").onParagraph(0, AlignmentSpan.Standard(Layout.Alignment.ALIGN_OPPOSITE)),
+                ),
                 add("tall", SpannableString(long).onParagraph(0, lineHeight(sp(30f)))),
                 add("own_drawing", SpannableString("Drawn beside\nPlain").onParagraph(0, Boxed(px(20f)))),
-                add("background", SpannableString("One\nTwo").onParagraph(0, BulletSpan(px(8f), Color.RED))).also { it.setBackgroundColor(Color.YELLOW) },
+                add("background", SpannableString("One\nTwo").onParagraph(0, BulletSpan(px(8f), Color.RED))).also {
+                    it.setBackgroundColor(Color.YELLOW)
+                },
             )
         }
         val all = recorded("views-paragraph-each")
@@ -296,7 +380,10 @@ class ViewsParagraphTest : ViewsRecorderTest() {
         val holder = all.tagged("scripts")
         assertEquals("view", holder["type"])
         val texts = children(holder)
-        assertEquals(listOf("Free returns within 30 days.", "משלוח חינם בהזמנות מעל 80.", "New drops every Friday."), texts.map { it["text"] })
+        assertEquals(
+            listOf("Free returns within 30 days.", "משלוח חינם בהזמנות מעל 80.", "New drops every Friday."),
+            texts.map { it["text"] },
+        )
         assertEquals(listOf(null, "right", null), texts.map { it.style()["textAlign"] })
         // Paragraphs that all sit on one side stay one text.
         assertEquals("text", all.tagged("one_side")["type"])
@@ -370,9 +457,17 @@ class ViewsParagraphTest : ViewsRecorderTest() {
     fun aChangedParagraphIsOneChange() {
         var shown: TextView? = null
         val before = "First item\nSecond item\nThird item"
-        val screen = showView { context ->
-            column(context, block(context, "list", SpannableString(before).onParagraph(0, bullet()).onParagraph(1, bullet()).onParagraph(2, bullet())).also { shown = it })
-        }
+        val screen =
+            showView { context ->
+                column(
+                    context,
+                    block(
+                        context,
+                        "list",
+                        SpannableString(before).onParagraph(0, bullet()).onParagraph(1, bullet()).onParagraph(2, bullet()),
+                    ).also { shown = it },
+                )
+            }
         val all = recorded("views-paragraph-change")
         val parts = children(all.tagged("list"))
         val ids = parts.map { it["id"] }
@@ -412,7 +507,12 @@ class ViewsParagraphTest : ViewsRecorderTest() {
     @Test
     fun bulletsAndQuotesFromHtml() {
         showView { context ->
-            val html = Html.fromHtml("Before<blockquote>A quoted paragraph.</blockquote><ul><li>First item</li><li>Second item</li></ul>", Html.FROM_HTML_MODE_COMPACT)
+            val html =
+                Html
+                    .fromHtml(
+                        "Before<blockquote>A quoted paragraph.</blockquote><ul><li>First item</li><li>Second item</li></ul>",
+                        Html.FROM_HTML_MODE_COMPACT,
+                    )
             column(context, block(context, "html", html))
         }
         val all = recorded("views-paragraph-html")

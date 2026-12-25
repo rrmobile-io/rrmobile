@@ -8,5 +8,10 @@ import android.text.Layout
  * after its letters. The recorder knows it by its name (feature spec 010, rule 24).
  */
 abstract class CanvasEffectSpan {
-    open fun onDraw(start: Int, end: Int, canvas: Canvas, layout: Layout) = Unit
+    open fun onDraw(
+        start: Int,
+        end: Int,
+        canvas: Canvas,
+        layout: Layout,
+    ) = Unit
 }

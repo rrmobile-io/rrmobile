@@ -48,7 +48,11 @@ class ViewsGradientTest : ViewsRecorderTest() {
     /** The shaders to give each text once it is laid out, by the text's name. */
     private val shaders = LinkedHashMap<TextView, (TextView) -> Shader>()
 
-    private fun lettered(context: Context, name: String, shader: (TextView) -> Shader): TextView =
+    private fun lettered(
+        context: Context,
+        name: String,
+        shader: (TextView) -> Shader,
+    ): TextView =
         text(context, name, "Gradient letters").also {
             it.setTextColor(INK)
             it.setTextSize(TypedValue.COMPLEX_UNIT_PX, 20f * density)
@@ -57,12 +61,13 @@ class ViewsGradientTest : ViewsRecorderTest() {
         }
 
     /** The view's paint draws the letters: a shader on it fills them. */
-    private fun shade(screen: View) = onUi(screen) {
-        for ((view, shader) in shaders) {
-            view.paint.shader = shader(view)
-            view.invalidate()
+    private fun shade(screen: View) =
+        onUi(screen) {
+            for ((view, shader) in shaders) {
+                view.paint.shader = shader(view)
+                view.invalidate()
+            }
         }
-    }
 
     private fun stops(gradient: Map<*, *>): List<Pair<Float, Any?>> =
         (gradient["stops"] as List<*>).map { stop -> (stop as Map<*, *>).let { (it["offset"] as Number).toFloat() to it["color"] } }
@@ -71,33 +76,54 @@ class ViewsGradientTest : ViewsRecorderTest() {
 
     @Test
     fun aLinearAndARadialGradientOnAText() {
-        val screen = showView { context ->
-            column(
-                context,
-                lettered(context, "linear") { view ->
-                    LinearGradient(0f, 0f, view.paint.measureText(view.text.toString()), 0f, intArrayOf(Color.RED, Color.GREEN, Color.BLUE), floatArrayOf(0f, 0.25f, 1f), Shader.TileMode.CLAMP)
-                },
-                lettered(context, "two_colors") { view ->
-                    // From the top to the bottom of the letters' box.
-                    LinearGradient(0f, 0f, 0f, view.layout.height.toFloat(), Color.RED, Color.BLUE, Shader.TileMode.CLAMP)
-                },
-                lettered(context, "radial") { view ->
-                    RadialGradient(view.layout.width / 2f, view.layout.height / 2f, 40f * density, Color.YELLOW, Color.BLUE, Shader.TileMode.CLAMP)
-                },
-                lettered(context, "moved") {
-                    // A matrix of the shader's own moves it.
-                    LinearGradient(0f, 0f, 100f, 0f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP).also { shader ->
-                        shader.setLocalMatrix(Matrix().also { m -> m.setTranslate(50f, 0f) })
-                    }
-                },
-                // A span that fills its letters with a gradient of its own has its first color.
-                text(context, "span", SpannableString("Plain and shaded").also {
-                    it.setSpan(ShadedSpan(), 10, 16, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }).also { it.setTextColor(INK) },
-            )
-        }
+        val screen =
+            showView { context ->
+                column(
+                    context,
+                    lettered(context, "linear") { view ->
+                        LinearGradient(
+                            0f,
+                            0f,
+                            view.paint.measureText(view.text.toString()),
+                            0f,
+                            intArrayOf(Color.RED, Color.GREEN, Color.BLUE),
+                            floatArrayOf(0f, 0.25f, 1f),
+                            Shader.TileMode.CLAMP,
+                        )
+                    },
+                    lettered(context, "two_colors") { view ->
+                        // From the top to the bottom of the letters' box.
+                        LinearGradient(0f, 0f, 0f, view.layout.height.toFloat(), Color.RED, Color.BLUE, Shader.TileMode.CLAMP)
+                    },
+                    lettered(context, "radial") { view ->
+                        RadialGradient(
+                            view.layout.width / 2f,
+                            view.layout.height / 2f,
+                            40f * density,
+                            Color.YELLOW,
+                            Color.BLUE,
+                            Shader.TileMode.CLAMP,
+                        )
+                    },
+                    lettered(context, "moved") {
+                        // A matrix of the shader's own moves it.
+                        LinearGradient(0f, 0f, 100f, 0f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP).also { shader ->
+                            shader.setLocalMatrix(Matrix().also { m -> m.setTranslate(50f, 0f) })
+                        }
+                    },
+                    // A span that fills its letters with a gradient of its own has its first color.
+                    text(
+                        context,
+                        "span",
+                        SpannableString("Plain and shaded").also {
+                            it.setSpan(ShadedSpan(), 10, 16, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        },
+                    ).also { it.setTextColor(INK) },
+                )
+            }
         shade(screen)
         val all = recorded("views-gradient-text")
+
         fun style(name: String) = all.tagged(name).style()
         if (!readable) {
             // Android keeps the colors to itself: each text is in its own color, as with no gradient.
@@ -140,17 +166,22 @@ class ViewsGradientTest : ViewsRecorderTest() {
     @Test
     fun aShaderThatCannotBeReadFallsBackQuietly() {
         val bitmap = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
-        val screen = showView { context ->
-            column(
-                context,
-                lettered(context, "bitmap") { BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT) },
-                lettered(context, "composed") {
-                    ComposeShader(LinearGradient(0f, 0f, 10f, 0f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP), LinearGradient(0f, 0f, 0f, 10f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP), PorterDuff.Mode.MULTIPLY)
-                },
-                // A gradient that sweeps around a point has no place in the format, and is not read.
-                lettered(context, "sweep") { SweepGradient(10f, 10f, Color.RED, Color.BLUE) },
-            )
-        }
+        val screen =
+            showView { context ->
+                column(
+                    context,
+                    lettered(context, "bitmap") { BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT) },
+                    lettered(context, "composed") {
+                        ComposeShader(
+                            LinearGradient(0f, 0f, 10f, 0f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP),
+                            LinearGradient(0f, 0f, 0f, 10f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP),
+                            PorterDuff.Mode.MULTIPLY,
+                        )
+                    },
+                    // A gradient that sweeps around a point has no place in the format, and is not read.
+                    lettered(context, "sweep") { SweepGradient(10f, 10f, Color.RED, Color.BLUE) },
+                )
+            }
         shade(screen)
         // recorded() checks that nothing was reported.
         val all = recorded("views-gradient-unread")
@@ -167,7 +198,10 @@ class ViewsGradientTest : ViewsRecorderTest() {
             val gradient = PaintGradients.of(LinearGradient(0f, 0f, 10f, 0f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP))
             if (readable) assertNotNull(gradient) else assertNull(gradient)
             // Asked again, the answer is the same: the fields are looked up once.
-            assertEquals(gradient == null, PaintGradients.of(RadialGradient(5f, 5f, 5f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP)) == null)
+            assertEquals(
+                gradient == null,
+                PaintGradients.of(RadialGradient(5f, 5f, 5f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP)) == null,
+            )
         }
     }
 
@@ -179,7 +213,10 @@ class ViewsGradientTest : ViewsRecorderTest() {
                 Chart(context).named("chart").also { it.layoutParams = ViewGroup.LayoutParams(px(100f), px(60f)) },
                 View(context).named("shape").also {
                     // A shape drawable that is not a GradientDrawable says nothing of its shader.
-                    it.background = ShapeDrawable(RectShape()).also { shape -> shape.paint.shader = LinearGradient(0f, 0f, px(80f).toFloat(), 0f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP) }
+                    it.background =
+                        ShapeDrawable(RectShape()).also { shape ->
+                            shape.paint.shader = LinearGradient(0f, 0f, px(80f).toFloat(), 0f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP)
+                        }
                     it.layoutParams = ViewGroup.LayoutParams(px(80f), px(40f))
                 },
             )
@@ -203,7 +240,9 @@ class ViewsGradientTest : ViewsRecorderTest() {
     }
 
     /** A view that draws a bar in a gradient, a dot in a plain color and a circle in a radial gradient. */
-    private class Chart(context: Context) : View(context) {
+    private class Chart(
+        context: Context,
+    ) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
         override fun onDraw(canvas: Canvas) {

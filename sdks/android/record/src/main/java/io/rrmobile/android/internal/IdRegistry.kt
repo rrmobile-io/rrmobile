@@ -45,13 +45,19 @@ public class IdRegistry {
      * One Compose view can be recorded as several nested wireframes, one per box it draws in.
      * This is the ID of the [index]th extra one; it stays the same for as long as the view exists.
      */
-    public fun layer(view: Any, index: Int): Int = nth(layerIds, view, index)
+    public fun layer(
+        view: Any,
+        index: Int,
+    ): Int = nth(layerIds, view, index)
 
     /** The ID of the image wireframe added to a view that paints a picture behind its children. */
     public fun image(view: Any): Int = imageIds.getOrPut(view) { next++ }
 
     /** The ID of the [index]th image wireframe that holds what [view] draws in code behind or over its children. */
-    public fun drawing(view: Any, index: Int): Int = nth(drawingIds, view, index)
+    public fun drawing(
+        view: Any,
+        index: Int,
+    ): Int = nth(drawingIds, view, index)
 
     /**
      * The ID of what a control shows, when the view that is the control is itself a picture or a
@@ -64,7 +70,10 @@ public class IdRegistry {
      * text beside them, a drawable at each side of the text. This is the ID of the part in [slot],
      * one of the numbers in [ViewSlots]; it stays the same for as long as the view exists.
      */
-    public fun part(view: Any, slot: Int): Int {
+    public fun part(
+        view: Any,
+        slot: Int,
+    ): Int {
         var list = partIds[view]
         if (list == null || list.size <= slot) {
             list = list?.copyOf(slot + 1) ?: IntArray(slot + 1)
@@ -78,12 +87,22 @@ public class IdRegistry {
      * The ID of the [index]th paragraph of a text view whose text is recorded paragraph by
      * paragraph, counted from the top; it stays the same for as long as the view exists.
      */
-    public fun paragraph(view: Any, index: Int): Int = nth(paragraphIds, view, index)
+    public fun paragraph(
+        view: Any,
+        index: Int,
+    ): Int = nth(paragraphIds, view, index)
 
     /** The ID of the [index]th bullet or quote stripe of such a text, counted from the top. */
-    public fun mark(view: Any, index: Int): Int = nth(markIds, view, index)
+    public fun mark(
+        view: Any,
+        index: Int,
+    ): Int = nth(markIds, view, index)
 
-    private fun nth(map: WeakHashMap<Any, ArrayList<Int>>, view: Any, index: Int): Int {
+    private fun nth(
+        map: WeakHashMap<Any, ArrayList<Int>>,
+        view: Any,
+        index: Int,
+    ): Int {
         val list = map.getOrPut(view) { ArrayList() }
         while (list.size <= index) list.add(next++)
         return list[index]

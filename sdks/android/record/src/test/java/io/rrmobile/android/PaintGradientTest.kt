@@ -16,7 +16,12 @@ import org.junit.Test
 class PaintGradientTest {
     // The fields of LinearGradient and RadialGradient from Android 7 to 9.
     @Suppress("unused")
-    private class OldLinear(colors: IntArray?, positions: FloatArray?, color0: Int = 0, color1: Int = 0) {
+    private class OldLinear(
+        colors: IntArray?,
+        positions: FloatArray?,
+        color0: Int = 0,
+        color1: Int = 0,
+    ) {
         private val mX0 = 1f
         private val mY0 = 2f
         private val mX1 = 3f
@@ -28,7 +33,11 @@ class PaintGradientTest {
     }
 
     @Suppress("unused")
-    private class OldRadial(colors: IntArray?, center: Int = 0, edge: Int = 0) {
+    private class OldRadial(
+        colors: IntArray?,
+        center: Int = 0,
+        edge: Int = 0,
+    ) {
         private val mX = 5f
         private val mY = 6f
         private val mRadius = 7f
@@ -40,7 +49,9 @@ class PaintGradientTest {
 
     // From Android 10 on the colors are longs. Android 12 adds where a radial gradient starts.
     @Suppress("unused")
-    private class NewLinear(colors: LongArray) {
+    private class NewLinear(
+        colors: LongArray,
+    ) {
         private val mX0 = 1f
         private val mY0 = 2f
         private val mX1 = 3f
@@ -53,7 +64,10 @@ class PaintGradientTest {
     }
 
     @Suppress("unused")
-    private class NewRadial(focalX: Float, focalRadius: Float) {
+    private class NewRadial(
+        focalX: Float,
+        focalRadius: Float,
+    ) {
         private val mX = 5f
         private val mY = 6f
         private val mRadius = 7f
@@ -71,8 +85,11 @@ class PaintGradientTest {
         private val mColor0 = 0
     }
 
-    private fun read(target: Any, longs: Boolean, focal: Boolean = false): PaintGradient? =
-        PaintGradients.Layout.of(target.javaClass, longs, focal)?.read(target) { (it ushr 32).toInt() }
+    private fun read(
+        target: Any,
+        longs: Boolean,
+        focal: Boolean = false,
+    ): PaintGradient? = PaintGradients.Layout.of(target.javaClass, longs, focal)?.read(target) { (it ushr 32).toInt() }
 
     @Test
     fun theIntColorsOfAndroid7To9() {

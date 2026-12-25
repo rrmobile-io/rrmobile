@@ -65,10 +65,11 @@ class WindowsTest : RecorderTest() {
         // The activity under a dialog is not stopped.
         var dialog: Dialog? = null
         rule.runOnUiThread {
-            dialog = Dialog(rule.activity).also {
-                it.setContentView(TextView(rule.activity).apply { text = "Dialog" })
-                it.show()
-            }
+            dialog =
+                Dialog(rule.activity).also {
+                    it.setContentView(TextView(rule.activity).apply { text = "Dialog" })
+                    it.show()
+                }
         }
         waitFor("the dialog") { latestTexts().contains("Dialog") || textsNow("windows-dialog").contains("Dialog") }
         assertEquals(listOf<Any?>("First", "Dialog"), textsNow("windows-dialog"))

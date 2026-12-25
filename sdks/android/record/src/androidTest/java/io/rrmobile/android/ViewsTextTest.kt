@@ -11,10 +11,10 @@ import android.text.TextUtils
 import android.text.style.BackgroundColorSpan
 import android.text.style.ClickableSpan
 import android.text.style.DynamicDrawableSpan
-import android.text.style.ImageSpan
-import android.text.style.ReplacementSpan
 import android.text.style.ForegroundColorSpan
+import android.text.style.ImageSpan
 import android.text.style.RelativeSizeSpan
+import android.text.style.ReplacementSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
@@ -44,7 +44,10 @@ class ViewsTextTest : ViewsRecorderTest() {
     @Test
     fun theTextAsShown() {
         showView { context ->
-            fun narrow(name: String, value: String) = text(context, name, value).also { it.layoutParams = ViewGroup.LayoutParams(px(120f), ViewGroup.LayoutParams.WRAP_CONTENT) }
+            fun narrow(
+                name: String,
+                value: String,
+            ) = text(context, name, value).also { it.layoutParams = ViewGroup.LayoutParams(px(120f), ViewGroup.LayoutParams.WRAP_CONTENT) }
             column(
                 context,
                 text(context, "padded", "Inside padding").also {
@@ -119,7 +122,10 @@ class ViewsTextTest : ViewsRecorderTest() {
     @Test
     fun onlyLettersThatReachOutOfTheirRoomAreCutOff() {
         showView { context ->
-            fun sized(view: TextView, width: Float) = view.also { it.layoutParams = ViewGroup.LayoutParams(px(width), ViewGroup.LayoutParams.WRAP_CONTENT) }
+            fun sized(
+                view: TextView,
+                width: Float,
+            ) = view.also { it.layoutParams = ViewGroup.LayoutParams(px(width), ViewGroup.LayoutParams.WRAP_CONTENT) }
             column(
                 context,
                 // A text on one line is laid out in a box far wider than the view, and its letters fit.
@@ -137,6 +143,7 @@ class ViewsTextTest : ViewsRecorderTest() {
             )
         }
         val all = recorded("views-text-clip")
+
         fun letters(name: String) = flatten(all.tagged(name)).first { it["type"] == "text" }
         for (name in listOf("chip", "one_line", "centered")) assertNull(name, letters(name).style()["clip"])
         assertEquals("center", letters("centered").style()["textAlign"])
@@ -213,15 +220,22 @@ class ViewsTextTest : ViewsRecorderTest() {
         val source = "Plain bold red link mark under strike big mono"
         showView { context ->
             val spanned = SpannableString(source)
-            fun span(what: Any, word: String) {
+
+            fun span(
+                what: Any,
+                word: String,
+            ) {
                 val at = source.indexOf(word)
                 spanned.setSpan(what, at, at + word.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
             span(StyleSpan(Typeface.BOLD), "bold")
             span(ForegroundColorSpan(Color.RED), "red")
-            span(object : ClickableSpan() {
-                override fun onClick(widget: View) {}
-            }, "link")
+            span(
+                object : ClickableSpan() {
+                    override fun onClick(widget: View) {}
+                },
+                "link",
+            )
             span(BackgroundColorSpan(Color.YELLOW), "mark")
             span(UnderlineSpan(), "under")
             span(StrikethroughSpan(), "strike")
@@ -242,7 +256,9 @@ class ViewsTextTest : ViewsRecorderTest() {
         val text = all.tagged("spanned")
         assertEquals(source, text["text"])
         val spans = (text["spans"] as List<*>).map { it as Map<*, *> }
-        fun of(word: String): Map<*, *> = spans.single { it["start"] == source.indexOf(word) && it["end"] == source.indexOf(word) + word.length }
+
+        fun of(word: String): Map<*, *> =
+            spans.single { it["start"] == source.indexOf(word) && it["end"] == source.indexOf(word) + word.length }
         assertEquals(8, spans.size)
         assertEquals(mapOf("fontWeight" to 700), of("bold")["style"])
         assertEquals(mapOf("color" to "#ff0000", "fontStyle" to "italic"), of("red")["style"])
@@ -258,10 +274,28 @@ class ViewsTextTest : ViewsRecorderTest() {
     }
 
     /** A span that draws a box in place of its letters, [width] pixels wide. */
-    private class Gap(private val width: Int) : ReplacementSpan() {
-        override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int = width
+    private class Gap(
+        private val width: Int,
+    ) : ReplacementSpan() {
+        override fun getSize(
+            paint: Paint,
+            text: CharSequence?,
+            start: Int,
+            end: Int,
+            fm: Paint.FontMetricsInt?,
+        ): Int = width
 
-        override fun draw(canvas: Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) {}
+        override fun draw(
+            canvas: Canvas,
+            text: CharSequence?,
+            start: Int,
+            end: Int,
+            x: Float,
+            top: Int,
+            y: Int,
+            bottom: Int,
+            paint: Paint,
+        ) {}
     }
 
     @Test
@@ -271,10 +305,11 @@ class ViewsTextTest : ViewsRecorderTest() {
         val source = "Rate * now, [gap] and # bold"
         showView { context ->
             val spanned = SpannableString(source)
-            val dot = GradientDrawable().also {
-                it.setColor(Color.GREEN)
-                it.setBounds(0, 0, px(12f), px(10f))
-            }
+            val dot =
+                GradientDrawable().also {
+                    it.setColor(Color.GREEN)
+                    it.setBounds(0, 0, px(12f), px(10f))
+                }
             val picture = context.getDrawable(R.drawable.test_tinted)!!.also { it.setBounds(0, 0, px(14f), px(14f)) }
             spanned.setSpan(ImageSpan(dot, DynamicDrawableSpan.ALIGN_BOTTOM), 5, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             spanned.setSpan(Gap(px(30f)), 12, 17, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -317,10 +352,28 @@ class ViewsTextTest : ViewsRecorderTest() {
     }
 
     /** A span that draws a rounded tag in place of its letters, and the letters on it. */
-    private class Tag(private val color: Int) : ReplacementSpan() {
-        override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int = Math.round(paint.measureText(text, start, end)) + 20
+    private class Tag(
+        private val color: Int,
+    ) : ReplacementSpan() {
+        override fun getSize(
+            paint: Paint,
+            text: CharSequence?,
+            start: Int,
+            end: Int,
+            fm: Paint.FontMetricsInt?,
+        ): Int = Math.round(paint.measureText(text, start, end)) + 20
 
-        override fun draw(canvas: Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) {
+        override fun draw(
+            canvas: Canvas,
+            text: CharSequence?,
+            start: Int,
+            end: Int,
+            x: Float,
+            top: Int,
+            y: Int,
+            bottom: Int,
+            paint: Paint,
+        ) {
             val width = paint.measureText(text, start, end) + 20
             val fill = Paint(paint).also { it.color = color }
             canvas.drawRoundRect(x, top.toFloat(), x + width, bottom.toFloat(), 8f, 8f, fill)
@@ -350,10 +403,11 @@ class ViewsTextTest : ViewsRecorderTest() {
     @Test
     fun drawablesBesideTheTextAndTheHint() {
         showView { context ->
-            val dot = GradientDrawable().also {
-                it.setColor(Color.GREEN)
-                it.setBounds(0, 0, px(16f), px(16f))
-            }
+            val dot =
+                GradientDrawable().also {
+                    it.setColor(Color.GREEN)
+                    it.setBounds(0, 0, px(16f), px(16f))
+                }
             val picture = context.getDrawable(R.drawable.test_tinted)!!.also { it.setBounds(0, 0, px(12f), px(12f)) }
             column(
                 context,
@@ -404,7 +458,11 @@ class ViewsTextTest : ViewsRecorderTest() {
             val file = File(context.cacheDir, "rr-test-icons.ttf")
             file.writeBytes(Base64.decode(ICON_FONT, Base64.DEFAULT))
             val icons = Typeface.createFromFile(file)
-            fun icon(name: String, letters: CharSequence) = text(context, name, letters).also {
+
+            fun icon(
+                name: String,
+                letters: CharSequence,
+            ) = text(context, name, letters).also {
                 it.typeface = icons
                 it.setTextColor(Color.rgb(0x12, 0x34, 0x56))
                 it.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24f * density)
@@ -457,14 +515,14 @@ class ViewsTextTest : ViewsRecorderTest() {
         /** A font with one letter, U+E900: a triangle from (100, 0) to (900, 0) to (500, 800) of 1000 units. */
         const val ICON_FONT =
             "AAEAAAAKAIAAAwAgT1MvMkZTVx0AAACsAAAAYGNtYXAADOlTAAABDAAAADRnbHlmRR/Y8QAAAUAAAAAeaGVhZCZ1pgUAAAFgAAAANmhoZWEGpg" +
-            "MjAAABmAAAACRobXR4B9AAZAAAAbwAAAAIbG9jYQAPAAAAAAHEAAAABm1heHAABAAEAAABzAAAACBuYW1lE0MqTAAAAewAAAEOcG9zdP+4ADIA" +
-            "AAL8AAAAIAADA+gBkAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAABSUk1CAEDpAOkAAyD/OAAAAy" +
-            "AAyAAAAAEAAAAAAAADIAAAACAAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAADpAP//AADpAP//FwEAAQAAAAAAAQBkAAADhAMg" +
-            "AAIAAAEBAQBkAyD+cAAAAAADIAAAAAABAAAAAQAA/qS/wV8PPPUACwPoAAAAAOG3sQAAAAAA4bexAABkAAADhAMgAAAACAACAAAAAAAAAAEAAA" +
-            "Mg/zgAAAPoAAAAAAOEAAEAAAAAAAAAAAAAAAAAAAACA+gAAAPoAGQAAAAAAA8AAAABAAAAAgADAAEAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAA" +
-            "BgBOAAMAAQQJAAEAJgAAAAMAAQQJAAIADgAmAAMAAQQJAAMALgA0AAMAAQQJAAQAJgBiAAMAAQQJAAUAFgCIAAMAAQQJAAYAIgCeAFIAUgBNAG" +
-            "8AYgBpAGwAZQAgAFQAZQBzAHQAIABJAGMAbwBuAHMAUgBlAGcAdQBsAGEAcgBSAFIATQBvAGIAaQBsAGUAIABUAGUAcwB0ACAASQBjAG8AbgBz" +
-            "ACAAMQAuADAAUgBSAE0AbwBiAGkAbABlACAAVABlAHMAdAAgAEkAYwBvAG4AcwBWAGUAcgBzAGkAbwBuACAAMQAuADAAUgBSAE0AbwBiAGkAbA" +
-            "BlAFQAZQBzAHQASQBjAG8AbgBzAAAAAwAAAAAAAP+1ADIAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+                "MjAAABmAAAACRobXR4B9AAZAAAAbwAAAAIbG9jYQAPAAAAAAHEAAAABm1heHAABAAEAAABzAAAACBuYW1lE0MqTAAAAewAAAEOcG9zdP+4ADIA" +
+                "AAL8AAAAIAADA+gBkAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAABSUk1CAEDpAOkAAyD/OAAAAy" +
+                "AAyAAAAAEAAAAAAAADIAAAACAAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAADpAP//AADpAP//FwEAAQAAAAAAAQBkAAADhAMg" +
+                "AAIAAAEBAQBkAyD+cAAAAAADIAAAAAABAAAAAQAA/qS/wV8PPPUACwPoAAAAAOG3sQAAAAAA4bexAABkAAADhAMgAAAACAACAAAAAAAAAAEAAA" +
+                "Mg/zgAAAPoAAAAAAOEAAEAAAAAAAAAAAAAAAAAAAACA+gAAAPoAGQAAAAAAA8AAAABAAAAAgADAAEAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAA" +
+                "BgBOAAMAAQQJAAEAJgAAAAMAAQQJAAIADgAmAAMAAQQJAAMALgA0AAMAAQQJAAQAJgBiAAMAAQQJAAUAFgCIAAMAAQQJAAYAIgCeAFIAUgBNAG" +
+                "8AYgBpAGwAZQAgAFQAZQBzAHQAIABJAGMAbwBuAHMAUgBlAGcAdQBsAGEAcgBSAFIATQBvAGIAaQBsAGUAIABUAGUAcwB0ACAASQBjAG8AbgBz" +
+                "ACAAMQAuADAAUgBSAE0AbwBiAGkAbABlACAAVABlAHMAdAAgAEkAYwBvAG4AcwBWAGUAcgBzAGkAbwBuACAAMQAuADAAUgBSAE0AbwBiAGkAbA" +
+                "BlAFQAZQBzAHQASQBjAG8AbgBzAAAAAwAAAAAAAP+1ADIAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
     }
 }

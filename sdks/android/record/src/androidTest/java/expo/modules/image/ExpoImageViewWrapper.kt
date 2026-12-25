@@ -8,7 +8,9 @@ import expo.modules.image.records.SourceMap
  * A stand-in for the view expo-image shows an image in. It keeps the sources the app gave the
  * image, and its two image views in a layout of its own (feature spec 010, rule 27).
  */
-class ExpoImageViewWrapper(context: Context) : FrameLayout(context) {
+class ExpoImageViewWrapper(
+    context: Context,
+) : FrameLayout(context) {
     internal var sources: List<SourceMap> = emptyList()
 
     val firstView = ExpoImageView(context)

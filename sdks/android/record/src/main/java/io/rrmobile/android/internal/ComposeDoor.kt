@@ -27,7 +27,12 @@ public interface ComposeDoor {
      * around it: [x] and [y] are that place in pixels. [inherited] is what the views around it
      * say about masking (feature spec 007, rule 3).
      */
-    public fun root(root: View, x: Float, y: Float, inherited: Int): Wireframe?
+    public fun root(
+        root: View,
+        x: Float,
+        y: Float,
+        inherited: Int,
+    ): Wireframe?
 
     /** Notes every recorded web view inside the Compose tree of [root], which is blocked, as blocked. */
     public fun blockWebViews(root: View)
@@ -36,7 +41,11 @@ public interface ComposeDoor {
      * Whether the point ([x], [y]), in pixels of the window, lies in [box], the [Wireframe.box] of
      * a wireframe that the Compose walk made.
      */
-    public fun contains(box: Any, x: Float, y: Float): Boolean
+    public fun contains(
+        box: Any,
+        x: Float,
+        y: Float,
+    ): Boolean
 
     /** A reading of the whole UI begins. */
     public fun begin()
@@ -54,7 +63,13 @@ public interface ViewWalk {
      * the wireframe around it, in pixels. [inherited] is what the composables around it say about
      * masking (rule 3), and [identifier] the composable's own, for a view that has none.
      */
-    public fun view(view: View, x: Float, y: Float, inherited: Int, identifier: String?): Wireframe?
+    public fun view(
+        view: View,
+        x: Float,
+        y: Float,
+        inherited: Int,
+        identifier: String?,
+    ): Wireframe?
 
     /** Notes every recorded web view inside [view], which is blocked, as blocked. */
     public fun blockWebViews(view: View)
@@ -77,7 +92,13 @@ public interface ComposeReader {
      * is the way back to the walk of views, and [webViews] is where the recorded web views of a
      * reading are noted, with whether each one is blocked.
      */
-    public fun door(ids: IdRegistry, density: Float, rules: PrivacyRules, views: ViewWalk, webViews: MutableMap<WebView, Boolean>): ComposeDoor
+    public fun door(
+        ids: IdRegistry,
+        density: Float,
+        rules: PrivacyRules,
+        views: ViewWalk,
+        webViews: MutableMap<WebView, Boolean>,
+    ): ComposeDoor
 
     @RRMobileInternalApi
     public companion object {
@@ -115,12 +136,15 @@ internal object Toolkits {
      * it in another version than the recorder's. The class is looked up by name.
      */
     val composeReader: ComposeReader? by lazy {
-        val reader = try {
-            Class.forName(ComposeReader.CLASS_NAME, true, Toolkits::class.java.classLoader)
-                .getDeclaredConstructor().newInstance() as ComposeReader
-        } catch (_: Throwable) {
-            null
-        }
+        val reader =
+            try {
+                Class
+                    .forName(ComposeReader.CLASS_NAME, true, Toolkits::class.java.classLoader)
+                    .getDeclaredConstructor()
+                    .newInstance() as ComposeReader
+            } catch (_: Throwable) {
+                null
+            }
         if (reader != null && reader.version != Recorder.SDK_VERSION) {
             otherVersion = reader.version
             null
@@ -143,13 +167,21 @@ internal object Toolkits {
         warned = true
         val reader = composeReader
         val other = otherVersion
-        val why = when {
-            other != null ->
-                "io.rrmobile.android:record-compose is version $other and io.rrmobile.android:record is " +
-                    "${Recorder.SDK_VERSION}. Use the same version of both"
-            reader != null -> return // The reader is there and could not start, which warnUnreadable said.
-            else -> "Add io.rrmobile.android:record-compose to the app, in version ${Recorder.SDK_VERSION},"
-        }
+        val why =
+            when {
+                other != null -> {
+                    "io.rrmobile.android:record-compose is version $other and io.rrmobile.android:record is " +
+                        "${Recorder.SDK_VERSION}. Use the same version of both"
+                }
+
+                reader != null -> {
+                    return // The reader is there and could not start, which warnUnreadable said.
+                }
+
+                else -> {
+                    "Add io.rrmobile.android:record-compose to the app, in version ${Recorder.SDK_VERSION},"
+                }
+            }
         Log.w("rrmobile", "A Compose screen is recorded as a placeholder. $why to record what it shows.")
     }
 
@@ -159,6 +191,11 @@ internal object Toolkits {
     fun warnUnreadable(error: Throwable) {
         if (warnedUnreadable) return
         warnedUnreadable = true
-        Log.w("rrmobile", "Compose screens are recorded as placeholders: the reader of io.rrmobile.android:record-compose could not start.", error)
+        Log
+            .w(
+                "rrmobile",
+                "Compose screens are recorded as placeholders: the reader of io.rrmobile.android:record-compose could not start.",
+                error,
+            )
     }
 }

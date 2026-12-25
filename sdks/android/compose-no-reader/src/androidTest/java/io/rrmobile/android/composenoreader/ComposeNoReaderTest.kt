@@ -15,9 +15,6 @@ import io.rrmobile.android.RRMobile
 import io.rrmobile.android.RecordOptions
 import io.rrmobile.android.StopHandle
 import io.rrmobile.android.rrIdentifier
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,6 +22,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * The recorder in an app that has Compose and does not have the artifact `record-compose`
@@ -63,11 +63,12 @@ class ComposeNoReaderTest {
                 val column = LinearLayout(activity)
                 column.orientation = LinearLayout.VERTICAL
                 column.setPadding(40, 200, 40, 40)
-                title = TextView(activity).also {
-                    it.text = "A view"
-                    it.rrIdentifier("title")
-                    column.addView(it)
-                }
+                title =
+                    TextView(activity).also {
+                        it.text = "A view"
+                        it.rrIdentifier("title")
+                        column.addView(it)
+                    }
                 val compose = ComposeView(activity)
                 compose.setContent { BasicText("Shown by Compose") }
                 column.addView(compose, LinearLayout.LayoutParams(400, 120))
@@ -93,16 +94,28 @@ class ComposeNoReaderTest {
     }
 
     /** Waits until two more frames have been drawn. */
-    private fun drawn(scenario: ActivityScenario<ComponentActivity>, view: View) {
+    private fun drawn(
+        scenario: ActivityScenario<ComponentActivity>,
+        view: View,
+    ) {
         val latch = CountDownLatch(1)
         scenario.onActivity { view.postOnAnimation { view.postOnAnimation { latch.countDown() } } }
         latch.await(5, TimeUnit.SECONDS)
     }
 
-    private fun waitFor(what: String, condition: () -> Boolean) {
+    private fun waitFor(
+        what: String,
+        condition: () -> Boolean,
+    ) {
         val end = System.currentTimeMillis() + 10000
         while (!condition()) {
-            if (System.currentTimeMillis() > end) throw AssertionError("Timed out waiting for $what. Errors: $errors. Events: ${events.takeLast(4).map { it.toJson().take(600) }}")
+            if (System.currentTimeMillis() >
+                end
+            ) {
+                throw AssertionError(
+                    "Timed out waiting for $what. Errors: $errors. Events: ${events.takeLast(4).map { it.toJson().take(600) }}",
+                )
+            }
             Thread.sleep(20)
         }
     }

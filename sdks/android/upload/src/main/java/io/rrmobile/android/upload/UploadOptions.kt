@@ -21,27 +21,29 @@ public enum class AllowedRedirects {
  * `includePii` is the recorder's option: set it in [record]. It also decides what the uploader
  * puts in the recording's metadata.
  */
-public class UploadOptions @JvmOverloads constructor(
-    /**
-     * Where events are sent, for example `https://host/recordings/{recordingId}/events/ws`.
-     * `{recordingId}` is replaced by the recording ID.
-     */
-    public val serverUrl: String,
-    /** The backend's public, write-only key. Sent with every request. */
-    public val publicApiKey: String,
-    /** Added to the recording's metadata when the recording starts. Values are strings, numbers and booleans. */
-    public val meta: Map<String, Any> = emptyMap(),
-    /** Milliseconds in the background after which the app's return starts a new recording. */
-    public val sessionTimeout: Long = 30 * 60 * 1000L,
-    /** The most the queue of unsent events may hold, in bytes of JSON. */
-    public val maxQueueBytes: Long = 10_000_000L,
-    /** The recorder's options. Its `errorHandler` also receives the uploader's errors. */
-    public val record: RecordOptions = RecordOptions(),
-    /**
-     * Also receives every event of the recorder, after the uploader has numbered it.
-     * `sequenceId` is the event's place in the recording; a `recording-meta` event has none.
-     */
-    public val emit: ((event: Event, isCheckout: Boolean, sequenceId: Long?) -> Unit)? = null,
-    /** Which redirects are followed. */
-    public val allowedRedirects: AllowedRedirects = AllowedRedirects.ANY,
-)
+public class UploadOptions
+    @JvmOverloads
+    constructor(
+        /**
+         * Where events are sent, for example `https://host/recordings/{recordingId}/events/ws`.
+         * `{recordingId}` is replaced by the recording ID.
+         */
+        public val serverUrl: String,
+        /** The backend's public, write-only key. Sent with every request. */
+        public val publicApiKey: String,
+        /** Added to the recording's metadata when the recording starts. Values are strings, numbers and booleans. */
+        public val meta: Map<String, Any> = emptyMap(),
+        /** Milliseconds in the background after which the app's return starts a new recording. */
+        public val sessionTimeout: Long = 30 * 60 * 1000L,
+        /** The most the queue of unsent events may hold, in bytes of JSON. */
+        public val maxQueueBytes: Long = 10_000_000L,
+        /** The recorder's options. Its `errorHandler` also receives the uploader's errors. */
+        public val record: RecordOptions = RecordOptions(),
+        /**
+         * Also receives every event of the recorder, after the uploader has numbered it.
+         * `sequenceId` is the event's place in the recording; a `recording-meta` event has none.
+         */
+        public val emit: ((event: Event, isCheckout: Boolean, sequenceId: Long?) -> Unit)? = null,
+        /** Which redirects are followed. */
+        public val allowedRedirects: AllowedRedirects = AllowedRedirects.ANY,
+    )

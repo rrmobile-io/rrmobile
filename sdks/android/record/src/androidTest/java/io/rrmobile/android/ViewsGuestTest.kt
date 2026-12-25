@@ -21,9 +21,6 @@ import io.rrmobile.android.guest.GuestHost
 import io.rrmobile.android.guest.GuestListener
 import io.rrmobile.android.guest.GuestNativeView
 import io.rrmobile.android.guest.RRMobileGuestApi
-import java.io.ByteArrayInputStream
-import java.security.MessageDigest
-import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,6 +29,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.ByteArrayInputStream
+import java.security.MessageDigest
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * The view of a guest among Android Views (feature spec 012; specs/platforms/android.md, "A
@@ -53,33 +53,49 @@ class ViewsGuestTest : ViewsRecorderTest() {
     private fun join(view: View): Guest {
         var joined: Guest? = null
         rule.runOnUiThread {
-            val made = GuestHost.join(object : GuestListener {
-                override fun onRecording(options: Map<String, Any?>?) {
-                    val guest = joined ?: return
-                    if (options != null) guest.tree(subtree(guest.idBase), "material")
-                }
+            val made =
+                GuestHost.join(
+                    object : GuestListener {
+                        override fun onRecording(options: Map<String, Any?>?) {
+                            val guest = joined ?: return
+                            if (options != null) guest.tree(subtree(guest.idBase), "material")
+                        }
 
-                override fun onTreeWanted() = Unit
-            })
+                        override fun onTreeWanted() = Unit
+                    },
+                )
             made.setView(view)
             joined = made
         }
         return joined!!.also { guest = it }
     }
 
-    private fun subtree(base: Long): Map<String, Any?> = linkedMapOf(
-        "id" to base + 1,
-        "type" to "view",
-        "x" to 0,
-        "y" to 0,
-        "width" to 120,
-        "height" to 80,
-        "children" to listOf(
-            linkedMapOf("id" to base + 2, "type" to "text", "x" to 8, "y" to 8, "width" to 100, "height" to 20, "text" to "Drawn by the guest"),
-        ),
-    )
+    private fun subtree(base: Long): Map<String, Any?> =
+        linkedMapOf(
+            "id" to base + 1,
+            "type" to "view",
+            "x" to 0,
+            "y" to 0,
+            "width" to 120,
+            "height" to 80,
+            "children" to
+                listOf(
+                    linkedMapOf(
+                        "id" to base + 2,
+                        "type" to "text",
+                        "x" to 8,
+                        "y" to 8,
+                        "width" to 100,
+                        "height" to 20,
+                        "text" to "Drawn by the guest",
+                    ),
+                ),
+        )
 
-    private fun screen(context: Context, mark: (View) -> Unit = {}): LinearLayout {
+    private fun screen(
+        context: Context,
+        mark: (View) -> Unit = {},
+    ): LinearLayout {
         val column = column(context, text(context, "title", "Native title"))
         val wrap = LinearLayout(context).named("wrap")
         wrap.addView(box(context, "stage", Color.WHITE, 120f, 80f))
@@ -172,28 +188,55 @@ class ViewsGuestTest : ViewsRecorderTest() {
     }
 
     /** A guest whose subtree has a wireframe for a native view, empty: the host fills it. */
-    private fun joinWithNative(view: View, native: String = "view"): Guest {
+    private fun joinWithNative(
+        view: View,
+        native: String = "view",
+    ): Guest {
         var joined: Guest? = null
         rule.runOnUiThread {
-            val made = GuestHost.join(object : GuestListener {
-                override fun onRecording(options: Map<String, Any?>?) {
-                    val guest = joined ?: return
-                    if (options == null) return
-                    val base = guest.idBase
-                    guest.tree(
-                        linkedMapOf(
-                            "id" to base + 1, "type" to "view", "x" to 0, "y" to 0, "width" to 160, "height" to 80,
-                            "children" to listOf(
-                                linkedMapOf("id" to base + 2, "type" to native, "x" to 0, "y" to 0, "width" to 160, "height" to 40),
-                                linkedMapOf("id" to base + 3, "type" to "text", "x" to 8, "y" to 48, "width" to 100, "height" to 20, "text" to "Drawn by the guest"),
-                            ),
-                        ),
-                        "material",
-                    )
-                }
+            val made =
+                GuestHost.join(
+                    object : GuestListener {
+                        override fun onRecording(options: Map<String, Any?>?) {
+                            val guest = joined ?: return
+                            if (options == null) return
+                            val base = guest.idBase
+                            guest.tree(
+                                linkedMapOf(
+                                    "id" to base + 1,
+                                    "type" to "view",
+                                    "x" to 0,
+                                    "y" to 0,
+                                    "width" to 160,
+                                    "height" to 80,
+                                    "children" to
+                                        listOf(
+                                            linkedMapOf(
+                                                "id" to base + 2,
+                                                "type" to native,
+                                                "x" to 0,
+                                                "y" to 0,
+                                                "width" to 160,
+                                                "height" to 40,
+                                            ),
+                                            linkedMapOf(
+                                                "id" to base + 3,
+                                                "type" to "text",
+                                                "x" to 8,
+                                                "y" to 48,
+                                                "width" to 100,
+                                                "height" to 20,
+                                                "text" to "Drawn by the guest",
+                                            ),
+                                        ),
+                                ),
+                                "material",
+                            )
+                        }
 
-                override fun onTreeWanted() = Unit
-            })
+                        override fun onTreeWanted() = Unit
+                    },
+                )
             made.setView(view)
             joined = made
         }
@@ -251,12 +294,13 @@ class ViewsGuestTest : ViewsRecorderTest() {
     // A web view the guest has recorded before it names it (rule 52).
 
     /** Stands in for rrweb: when it is started it sends one event, which names its page. */
-    private val library = """
+    private val library =
+        """
         window.rrwebRecord = { record: function (o) {
           o.emit({ type: 4, data: { href: location.href, width: 300, height: 200 }, timestamp: 1 });
           return function () {};
         } };
-    """.trimIndent()
+        """.trimIndent()
 
     private fun webPayloads(): List<Map<*, *>> =
         events.filter { it.type == 6 && it.data["plugin"] == "rrmobile/web@1" }.mapNotNull { it.data["payload"] as? Map<*, *> }
@@ -271,27 +315,38 @@ class ViewsGuestTest : ViewsRecorderTest() {
         var web: WebView? = null
         rule.runOnUiThread {
             stage.removeAllViews()
-            web = WebView(stage.context).apply {
-                settings.javaScriptEnabled = true
-                webViewClient = object : WebViewClient() {
-                    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
-                        asked += request.url.toString()
-                        val script = request.url.toString() == "https://cdn.example.com/rrweb.js"
-                        return WebResourceResponse(
-                            if (script) "text/javascript" else "text/plain", "utf-8", 200, "OK", mapOf("Access-Control-Allow-Origin" to "*"),
-                            ByteArrayInputStream((if (script) library else "").toByteArray()),
-                        )
-                    }
+            web =
+                WebView(stage.context).apply {
+                    settings.javaScriptEnabled = true
+                    webViewClient =
+                        object : WebViewClient() {
+                            override fun shouldInterceptRequest(
+                                view: WebView,
+                                request: WebResourceRequest,
+                            ): WebResourceResponse {
+                                asked += request.url.toString()
+                                val script = request.url.toString() == "https://cdn.example.com/rrweb.js"
+                                return WebResourceResponse(
+                                    if (script) "text/javascript" else "text/plain",
+                                    "utf-8",
+                                    200,
+                                    "OK",
+                                    mapOf("Access-Control-Allow-Origin" to "*"),
+                                    ByteArrayInputStream((if (script) library else "").toByteArray()),
+                                )
+                            }
+                        }
+                    layoutParams = FrameLayout.LayoutParams(px(160f), px(40f))
                 }
-                layoutParams = FrameLayout.LayoutParams(px(160f), px(40f))
-            }
             stage.addView(web)
         }
-        val options = WebViewOptions(
-            allowedOrigins = setOf("https://shop.example.com"),
-            scriptUrl = "https://cdn.example.com/rrweb.js",
-            scriptIntegrity = "sha384-" + Base64.encodeToString(MessageDigest.getInstance("SHA-384").digest(library.toByteArray()), Base64.NO_WRAP),
-        )
+        val options =
+            WebViewOptions(
+                allowedOrigins = setOf("https://shop.example.com"),
+                scriptUrl = "https://cdn.example.com/rrweb.js",
+                scriptIntegrity =
+                    "sha384-" + Base64.encodeToString(MessageDigest.getInstance("SHA-384").digest(library.toByteArray()), Base64.NO_WRAP),
+            )
         val guest = joinWithNative(stage, native = "web")
         val base = guest.idBase
         // No recording yet, and the guest has not named the web view: its pages are recorded from now on.
@@ -328,25 +383,36 @@ class ViewsGuestTest : ViewsRecorderTest() {
         var web: WebView? = null
         rule.runOnUiThread {
             stage.removeAllViews()
-            web = WebView(stage.context).apply {
-                settings.javaScriptEnabled = true
-                webViewClient = object : WebViewClient() {
-                    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
-                        val script = request.url.toString() == "https://cdn.example.com/rrweb.js"
-                        return WebResourceResponse(
-                            if (script) "text/javascript" else "text/plain", "utf-8", 200, "OK", mapOf("Access-Control-Allow-Origin" to "*"),
-                            ByteArrayInputStream((if (script) library else "").toByteArray()),
-                        )
-                    }
+            web =
+                WebView(stage.context).apply {
+                    settings.javaScriptEnabled = true
+                    webViewClient =
+                        object : WebViewClient() {
+                            override fun shouldInterceptRequest(
+                                view: WebView,
+                                request: WebResourceRequest,
+                            ): WebResourceResponse {
+                                val script = request.url.toString() == "https://cdn.example.com/rrweb.js"
+                                return WebResourceResponse(
+                                    if (script) "text/javascript" else "text/plain",
+                                    "utf-8",
+                                    200,
+                                    "OK",
+                                    mapOf("Access-Control-Allow-Origin" to "*"),
+                                    ByteArrayInputStream((if (script) library else "").toByteArray()),
+                                )
+                            }
+                        }
                 }
-            }
             stage.addView(web)
         }
-        val options = WebViewOptions(
-            allowedOrigins = setOf("https://shop.example.com"),
-            scriptUrl = "https://cdn.example.com/rrweb.js",
-            scriptIntegrity = "sha384-" + Base64.encodeToString(MessageDigest.getInstance("SHA-384").digest(library.toByteArray()), Base64.NO_WRAP),
-        )
+        val options =
+            WebViewOptions(
+                allowedOrigins = setOf("https://shop.example.com"),
+                scriptUrl = "https://cdn.example.com/rrweb.js",
+                scriptIntegrity =
+                    "sha384-" + Base64.encodeToString(MessageDigest.getInstance("SHA-384").digest(library.toByteArray()), Base64.NO_WRAP),
+            )
         val guest = joinWithNative(stage)
         rule.runOnUiThread { assertTrue(guest.prepareWebView(web!!, options)) }
         recorded("views-guest-web-unnamed")

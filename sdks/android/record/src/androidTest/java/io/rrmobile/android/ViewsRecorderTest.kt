@@ -7,9 +7,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import org.junit.Assert.assertEquals
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import org.junit.Assert.assertEquals
 
 /**
  * What the tests of Android Views share (feature spec 007): a screen made of real views, shown
@@ -20,7 +20,8 @@ abstract class ViewsRecorderTest : RecorderTest() {
         get() = application.resources.displayMetrics.density
 
     /** The activity with a Material theme: what a Material or an AppCompat view needs to be made. */
-    protected fun themed(): Context = ContextThemeWrapper(rule.activity, com.google.android.material.R.style.Theme_Material3_Light_NoActionBar)
+    protected fun themed(): Context =
+        ContextThemeWrapper(rule.activity, com.google.android.material.R.style.Theme_Material3_Light_NoActionBar)
 
     /** Shows the view [build] makes as the activity's content, and waits until it has been drawn. */
     protected fun <T : View> showView(build: (Context) -> T): T {
@@ -39,7 +40,10 @@ abstract class ViewsRecorderTest : RecorderTest() {
     protected fun showLayout(layout: Int): View = showView { LayoutInflater.from(it).inflate(layout, null) }
 
     /** Runs [block] on the main thread and waits until the screen has been drawn again. */
-    protected fun onUi(view: View, block: () -> Unit) {
+    protected fun onUi(
+        view: View,
+        block: () -> Unit,
+    ) {
         rule.runOnUiThread(block)
         drawn(view)
     }
@@ -53,7 +57,10 @@ abstract class ViewsRecorderTest : RecorderTest() {
     }
 
     /** Records the screen and returns every wireframe of the first full snapshot. */
-    protected fun recorded(name: String, options: RecordOptions = RecordOptions()): List<Map<*, *>> {
+    protected fun recorded(
+        name: String,
+        options: RecordOptions = RecordOptions(),
+    ): List<Map<*, *>> {
         record(options)
         assertEquals(emptyList<Throwable>(), errors.toList())
         log(name, events[1])
@@ -76,7 +83,10 @@ abstract class ViewsRecorderTest : RecorderTest() {
     protected fun <T : View> T.named(name: String): T = apply { rrIdentifier(name) }
 
     /** A column that holds [views], tagged `screen`. */
-    protected fun column(context: Context, vararg views: View): LinearLayout {
+    protected fun column(
+        context: Context,
+        vararg views: View,
+    ): LinearLayout {
         val column = LinearLayout(context)
         column.orientation = LinearLayout.VERTICAL
         column.rrIdentifier("screen")
@@ -85,14 +95,24 @@ abstract class ViewsRecorderTest : RecorderTest() {
     }
 
     /** A plain view of one color, [width] by [height] dp. */
-    protected fun box(context: Context, name: String, color: Int, width: Float = 40f, height: Float = 40f): View {
+    protected fun box(
+        context: Context,
+        name: String,
+        color: Int,
+        width: Float = 40f,
+        height: Float = 40f,
+    ): View {
         val view = View(context)
         view.setBackgroundColor(color)
         view.layoutParams = ViewGroup.LayoutParams(px(width), px(height))
         return view.named(name)
     }
 
-    protected fun text(context: Context, name: String, text: CharSequence): TextView {
+    protected fun text(
+        context: Context,
+        name: String,
+        text: CharSequence,
+    ): TextView {
         val view = TextView(context)
         view.text = text
         return view.named(name)

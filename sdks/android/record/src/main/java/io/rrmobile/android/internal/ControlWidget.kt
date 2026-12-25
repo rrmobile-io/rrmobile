@@ -34,7 +34,13 @@ internal class ControlWidget : Widget {
      * whether it has been read again a second after that, and [still] whether this reading keeps
      * the frame: then the indicator holds [children], what it held when it was last read.
      */
-    private class Frame(val value: Float?, val width: Int, val height: Int, val since: Long, var seen: Int) {
+    private class Frame(
+        val value: Float?,
+        val width: Int,
+        val height: Int,
+        val since: Long,
+        var seen: Int,
+    ) {
         var renewed = false
         var still = false
         var children: MutableList<Wireframe>? = null
@@ -53,14 +59,48 @@ internal class ControlWidget : Widget {
     private val box = Rect()
     private val range = FloatArray(3)
 
-    override fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts? = when {
-        view is CompoundButton -> button(view, wireframe, reading)
-        // A bar the user can set is a slider, and a rating bar that only shows a rating is an indicator.
-        view is AbsSeekBar -> if (view is RatingBar && view.isIndicator) bar(view, amount(view), reading) else bar(view, Control(Wireframe.TYPE_SLIDER, value = view.progress.toFloat(), min = min(view).toFloat(), max = view.max.toFloat()), reading)
-        view is ProgressBar -> bar(view, amount(view), reading)
-        reading.trait and ViewTraits.SLIDER != 0 -> slider(view, reading)
-        else -> null
-    }
+    override fun read(
+        view: View,
+        wireframe: Wireframe,
+        reading: ViewReading,
+    ): ViewParts? =
+        when {
+            view is CompoundButton -> {
+                button(view, wireframe, reading)
+            }
+
+            // A bar the user can set is a slider, and a rating bar that only shows a rating is an indicator.
+            view is AbsSeekBar -> {
+                if (view is RatingBar &&
+                    view.isIndicator
+                ) {
+                    bar(view, amount(view), reading)
+                } else {
+                    bar(
+                        view,
+                        Control(
+                            Wireframe.TYPE_SLIDER,
+                            value = view.progress.toFloat(),
+                            min = min(view).toFloat(),
+                            max = view.max.toFloat(),
+                        ),
+                        reading,
+                    )
+                }
+            }
+
+            view is ProgressBar -> {
+                bar(view, amount(view), reading)
+            }
+
+            reading.trait and ViewTraits.SLIDER != 0 -> {
+                slider(view, reading)
+            }
+
+            else -> {
+                null
+            }
+        }
 
     /** Drops what is kept of the indicators that the reading numbered [walk] did not meet. */
     fun forget(walk: Int) {
@@ -70,15 +110,23 @@ internal class ControlWidget : Widget {
     }
 
     /** A `CompoundButton`: a switch, a radio button, or else a check box (rule 24). */
-    private fun button(view: CompoundButton, wireframe: Wireframe, reading: ViewReading): ViewParts? {
+    private fun button(
+        view: CompoundButton,
+        wireframe: Wireframe,
+        reading: ViewReading,
+    ): ViewParts? {
         val trait = reading.trait
-        val type = when {
-            view is Switch || trait and ViewTraits.SWITCH != 0 -> Wireframe.TYPE_SWITCH
-            view is RadioButton -> Wireframe.TYPE_RADIO
-            // A chip is a control only when it can be checked. Any other chip is the text it is.
-            trait and ViewTraits.CHIP != 0 && !checkable(view) -> return null
-            else -> Wireframe.TYPE_CHECKBOX
-        }
+        val type =
+            when {
+                view is Switch || trait and ViewTraits.SWITCH != 0 -> Wireframe.TYPE_SWITCH
+
+                view is RadioButton -> Wireframe.TYPE_RADIO
+
+                // A chip is a control only when it can be checked. Any other chip is the text it is.
+                trait and ViewTraits.CHIP != 0 && !checkable(view) -> return null
+
+                else -> Wireframe.TYPE_CHECKBOX
+            }
         val control = Control(type, checked = view.isChecked)
         // Its text, and the drawables beside the text, are a text view's.
         val parts = TextWidget.read(view, wireframe, reading) ?: ViewParts()
@@ -114,7 +162,18 @@ internal class ControlWidget : Widget {
                     looks.add(MaterialChecks.icon(view))
                     // Material draws a check box with no text in the middle of the view.
                     if (button != null && view.text.isNullOrEmpty() && MaterialChecks.centered(view)) {
-                        dx = ((view.width - button.intrinsicWidth) / 2 * (if (view.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1)).toFloat()
+                        dx =
+                            (
+                                (view.width - button.intrinsicWidth) / 2 * (
+                                    if (view.layoutDirection ==
+                                        View.LAYOUT_DIRECTION_RTL
+                                    ) {
+                                        -1
+                                    } else {
+                                        1
+                                    }
+                                )
+                            ).toFloat()
                     }
                 }
             }
@@ -144,7 +203,18 @@ internal class ControlWidget : Widget {
             var all = true
             for ((index, drawable) in looks.withIndex()) {
                 if (drawable == null) continue
-                if (!reading.look(view, drawable, ViewSlots.LOOK + index * ViewSlots.PER_LOOK, ViewSlots.PER_LOOK, dx, 0f, shown, tints.getOrNull(index))) {
+                if (!reading
+                        .look(
+                            view,
+                            drawable,
+                            ViewSlots.LOOK + index * ViewSlots.PER_LOOK,
+                            ViewSlots.PER_LOOK,
+                            dx,
+                            0f,
+                            shown,
+                            tints.getOrNull(index),
+                        )
+                ) {
                     all = false
                     break
                 }
@@ -157,17 +227,22 @@ internal class ControlWidget : Widget {
         return parts
     }
 
-    private fun checkable(view: View): Boolean = try {
-        MaterialChips.checkable(view)
-    } catch (_: Throwable) {
-        false
-    }
+    private fun checkable(view: View): Boolean =
+        try {
+            MaterialChips.checkable(view)
+        } catch (_: Throwable) {
+            false
+        }
 
     /**
      * A `ProgressBar`: an indicator, or the slider a `SeekBar` is. The control is the whole view,
      * and holds its track and its thumb.
      */
-    private fun bar(view: ProgressBar, control: Control, reading: ViewReading): ViewParts {
+    private fun bar(
+        view: ProgressBar,
+        control: Control,
+        reading: ViewReading,
+    ): ViewParts {
         val parts = ViewParts()
         // The control holds what the view draws, so the walk does not record that again.
         parts.ownsDrawing = true
@@ -185,7 +260,10 @@ internal class ControlWidget : Widget {
     }
 
     /** Material's `Slider`: it draws its track and its thumb in code. */
-    private fun slider(view: View, reading: ViewReading): ViewParts? {
+    private fun slider(
+        view: View,
+        reading: ViewReading,
+    ): ViewParts? {
         try {
             MaterialSliders.read(view, range)
         } catch (_: Throwable) {
@@ -194,14 +272,19 @@ internal class ControlWidget : Widget {
         }
         val parts = ViewParts()
         parts.ownsDrawing = true
-        val part = whole(view, Control(Wireframe.TYPE_SLIDER, value = round3(range[0]), min = round3(range[1]), max = round3(range[2])), reading)
+        val part =
+            whole(view, Control(Wireframe.TYPE_SLIDER, value = round3(range[0]), min = round3(range[1]), max = round3(range[2])), reading)
         drawing(view, part, reading)
         parts.main = part
         return parts
     }
 
     /** The control as a part that fills [view]. */
-    private fun whole(view: View, control: Control, reading: ViewReading): Wireframe {
+    private fun whole(
+        view: View,
+        control: Control,
+        reading: ViewReading,
+    ): Wireframe {
         val part = reading.part(view, ViewSlots.CONTROL, control.type, 0f, 0f, view.width.toFloat(), view.height.toFloat())
         control.writeTo(part)
         part.ignored = reading.ignored
@@ -210,7 +293,11 @@ internal class ControlWidget : Widget {
     }
 
     /** Gives [part] what a progress bar or a seek bar shows, when all of it can be read. */
-    private fun look(view: ProgressBar, part: Wireframe, reading: ViewReading) {
+    private fun look(
+        view: ProgressBar,
+        part: Wireframe,
+        reading: ViewReading,
+    ) {
         // Material's indicators draw themselves in code, and nothing else.
         val trait = reading.trait
         if (trait and ViewTraits.INDICATOR != 0) {
@@ -233,7 +320,21 @@ internal class ControlWidget : Widget {
             // The marks of a bar with steps are one drawable drawn many times: not read.
             if (view.tickMark != null) return
             val thumb = view.thumb
-            if (thumb != null && !reading.look(view, thumb, ViewSlots.LOOK + ViewSlots.PER_LOOK, ViewSlots.PER_LOOK, left - view.thumbOffset, top, shown, view.thumbTintList)) return
+            if (thumb != null &&
+                !reading
+                    .look(
+                        view,
+                        thumb,
+                        ViewSlots.LOOK + ViewSlots.PER_LOOK,
+                        ViewSlots.PER_LOOK,
+                        left - view.thumbOffset,
+                        top,
+                        shown,
+                        view.thumbTintList,
+                    )
+            ) {
+                return
+            }
         }
         hold(part, shown, reading)
     }
@@ -242,7 +343,11 @@ internal class ControlWidget : Widget {
      * Gives [part], which fills [view], what the view's own drawing code draws (rule 29), when
      * all of it is recorded.
      */
-    private fun drawing(view: View, part: Wireframe, reading: ViewReading) {
+    private fun drawing(
+        view: View,
+        part: Wireframe,
+        reading: ViewReading,
+    ) {
         val vector = reading.drawings.read(view) ?: return
         if (reading.drawings.incomplete) return
         val image = Wireframe(reading.ids.drawing(view, 0), Wireframe.TYPE_IMAGE, 0f, 0f, part.width, part.height)
@@ -254,7 +359,11 @@ internal class ControlWidget : Widget {
     }
 
     /** Makes [shown], which are placed in the view, the children of [part], placed in its box. */
-    private fun hold(part: Wireframe, shown: List<Wireframe>, reading: ViewReading) {
+    private fun hold(
+        part: Wireframe,
+        shown: List<Wireframe>,
+        reading: ViewReading,
+    ) {
         for (child in shown) {
             child.x = reading.round1(child.x - part.x)
             child.y = reading.round1(child.y - part.y)
@@ -279,7 +388,11 @@ internal class ControlWidget : Widget {
      * reading keeps an animation from being held at its first frame, which can be nearly empty.
      * One that was not on the screen at the last reading is read anew: its frame is gone.
      */
-    private fun frameOf(view: View, value: Float?, reading: ViewReading): Frame {
+    private fun frameOf(
+        view: View,
+        value: Float?,
+        reading: ViewReading,
+    ): Frame {
         val now = SystemClock.uptimeMillis()
         val last = frames[view]
         if (last == null || last.value != value || last.width != view.width || last.height != view.height) {
