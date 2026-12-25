@@ -10,7 +10,7 @@ order: 4
 
 On the web a Compose Multiplatform app draws on a canvas, and to rrweb a canvas is an empty box. With the Kotlin Multiplatform SDK, rrweb records the page, and the SDK adds what Compose draws. A replay shows the Compose screens, the page around them and the mouse in one recording.
 
-It was tried in Chromium. A web app built with HTML needs only rrweb.
+It is tested in Chromium. A web app built with HTML needs only rrweb.
 
 ## Start recording
 

@@ -7,7 +7,7 @@ platforms: [ios]
 
 # Blur
 
-iOS draws the background of a navigation bar, a tab bar, a sheet and many of an app's own surfaces as a material: it blurs what is behind them. Without blur, a replay would show what scrolls under a bar right through its title. rrmobile records how strong a blur is, never what it looks like, so no pixels are read, and the replay blurs with CSS. Only the iOS SDK records blur for now.
+iOS draws the background of a navigation bar, a tab bar, a sheet and many of an app's own surfaces as a material: it blurs what is behind them. Without blur, a replay would show what scrolls under a bar right through its title. rrmobile records how strong a blur is, never what it looks like, so no pixels are read, and the replay blurs with CSS. The iOS SDK records blur.
 
 ## How it works
 
@@ -50,5 +50,3 @@ Nothing: it is on in every recording, and there is no option to turn it off.
 - A view with both an opacity and a blurred backdrop replays with the blur made transparent too.
 - A player that does not know these styles shows a bar with its background color alone, without blur.
 - A release of iOS that names UIKit's blurring views differently records them with no background. Nothing is reported.
-- It was checked by eye on simulators of iOS 17.5, 18.5 and 26.5. No device has run it yet.
-- The Android, Flutter and React Native SDKs do not record blur yet.

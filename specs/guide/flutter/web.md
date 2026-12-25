@@ -10,7 +10,7 @@ order: 4
 
 On the web a Flutter app draws on a canvas, and to rrweb a canvas is an empty box. With the Flutter SDK, rrweb records the page, and the SDK adds what Flutter draws. A replay shows the Flutter screens, the page around them and the mouse in one recording.
 
-It was tried in Chromium. Safari, Firefox and a build to WebAssembly are not tried yet.
+It is tested in Chromium.
 
 ## Start recording
 

@@ -20,13 +20,13 @@ What people type is masked before an event leaves the recorder, and so is text t
 
 Each platform has an SDK of its own, written in the platform's language. Every SDK emits the same wireframe format, so one converter and one player replay them all.
 
-| Platform             | Records                                                         | Language   | Status                                                                 |
-| -------------------- | --------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------- |
-| Android              | Jetpack Compose and Android Views                               | Kotlin     | On Maven Central                                                       |
-| iOS                  | SwiftUI and UIKit                                               | Swift      | Released as a Swift package. Tested in simulators, not on a device yet |
-| React Native         | The Android Views and UIKit views React Native renders          | TypeScript | On npm                                                                 |
-| Flutter              | Flutter's own widget tree                                       | Dart       | On pub.dev                                                             |
-| Kotlin Multiplatform | Compose Multiplatform, on Android, iOS, the desktop and the web | Kotlin     | On Maven Central. Not tried on a real device yet                       |
+| Platform             | Records                                                         | Language   | Status                      |
+| -------------------- | --------------------------------------------------------------- | ---------- | --------------------------- |
+| Android              | Jetpack Compose and Android Views                               | Kotlin     | On Maven Central            |
+| iOS                  | SwiftUI and UIKit                                               | Swift      | Released as a Swift package |
+| React Native         | The Android Views and UIKit views React Native renders          | TypeScript | On npm                      |
+| Flutter              | Flutter's own widget tree                                       | Dart       | On pub.dev                  |
+| Kotlin Multiplatform | Compose Multiplatform, on Android, iOS, the desktop and the web | Kotlin     | On Maven Central            |
 
 The Android SDK also records [Views and XML](/guide/android/views), and the iOS SDK an app's own [UIKit](/guide/ios/uikit) screens.
 

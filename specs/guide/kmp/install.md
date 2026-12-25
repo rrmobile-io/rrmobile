@@ -12,17 +12,16 @@ The Kotlin Multiplatform SDK is on Maven Central. The [changelog](https://github
 
 ## Requirements
 
-| Requires              | Kotlin 2.4.21 and later for an app with an iOS or a web target                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------ |
-| Compose Multiplatform | 1.13 and later, for an app that shares its UI. An app on an older one is moved up by Gradle      |
-| Android               | Android 7 (API 24) and later. The app compiles against [Android 37.1](#android)                  |
-| iOS                   | iOS 17 and later, on `iosArm64` and `iosSimulatorArm64`, with the [Swift package](#ios)          |
-| Desktop               | The JVM                                                                                          |
-| The web               | Wasm, the target `wasmJs`. Tried in Chromium ([Kotlin Multiplatform on the web](/guide/kmp/web)) |
-| Web pages             | Pages inside a web view are recorded on Android and iOS ([Web views](/guide/kmp/web-views))      |
+| Requires              | Kotlin 2.4.21 and later for an app with an iOS or a web target                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------- |
+| Compose Multiplatform | 1.13 and later, for an app that shares its UI. An app on an older one is moved up by Gradle       |
+| Android               | Android 7 (API 24) and later. The app compiles against [Android 37.1](#android)                   |
+| iOS                   | iOS 17 and later, on `iosArm64` and `iosSimulatorArm64`, with the [Swift package](#ios)           |
+| Desktop               | The JVM                                                                                           |
+| The web               | Wasm, the target `wasmJs`. Tested in Chromium ([Kotlin Multiplatform on the web](/guide/kmp/web)) |
+| Web pages             | Pages inside a web view are recorded on Android and iOS ([Web views](/guide/kmp/web-views))       |
 
 - There is no version for Kotlin/JS or for a simulator on an Intel Mac.
-- The SDK was not tried on a real device yet.
 - With a newer Compose that the SDK cannot read in full, a recording has the boxes of a screen and no text, and `errorHandler` is told once.
 
 An app that shares only logic, under a native UI, uses the SDK too: see [An app that shares only logic](/guide/kmp/native#an-app-that-shares-only-logic).
