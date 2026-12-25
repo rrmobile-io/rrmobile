@@ -43,6 +43,13 @@ test('the code of the Android SDK does not need a Mac, and its build files do', 
   for (const name of ['android-sdk', 'kmp-sdk', 'kmp-app']) assert.equal(matches(code, pathsOf(workflow(name))), true, name)
 })
 
+test('the code of the iOS SDK runs the build of the Kotlin Multiplatform app on a Mac, and not the tests of that SDK', () => {
+  for (const file of ['sdks/ios/Sources/RRMobileRecord/Face.swift', 'sdks/ios/Sources/RRMobileRecord/RRMobile.swift', 'Package.swift']) {
+    assert.equal(matches(file, pathsOf(workflow('kmp-ios'))), true, file)
+    assert.equal(matches(file, pathsOf(workflow('kmp-sdk'))), false, file)
+  }
+})
+
 test('the Mac job of Kotlin Multiplatform runs for every other change that the SDK or the app runs for', () => {
   const ios = pathsOf(workflow('kmp-ios'))
   for (const name of ['kmp-sdk', 'kmp-app']) {
