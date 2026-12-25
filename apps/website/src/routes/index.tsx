@@ -24,6 +24,7 @@ import { kotlinSample, rrwebSample, wireframeSample } from '../lib/content.ts'
 import { demo, docs, platforms, site } from '../site.config.ts'
 
 export const Route = createFileRoute('/')({
+  head: () => ({ links: [{ rel: 'canonical', href: `${site.url}/` }] }),
   component: Home,
 })
 
@@ -48,14 +49,14 @@ function Hero() {
       <div className="section pt-16 pb-12 text-center sm:pt-24">
         <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/70 px-3.5 py-1.5 text-xs font-medium text-brand-800 dark:border-brand-800 dark:bg-brand-950/60 dark:text-brand-200">
           <span className="size-1.5 rounded-full bg-brand-500" aria-hidden />
-          Open source · MIT · Android first
+          Open source · MIT license · Built on rrweb
         </p>
         <h1 className="mx-auto mt-6 max-w-4xl text-4xl leading-[1.08] font-semibold tracking-tight text-balance text-slate-900 sm:text-6xl lg:text-7xl dark:text-white">
           Replay every tap in your <span className="text-brand-600 dark:text-brand-400">mobile app</span>.
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-slate-600 dark:text-slate-300">
-          {site.name} records what people see and do in your app as its structure, never as screenshots, and replays it in rrweb's player. Android in Kotlin, iOS in
-          Swift, React Native through both, Flutter in Dart, and Kotlin Multiplatform in Kotlin.
+          {site.name} records your app's screens, taps and scrolling as UI structure, not screenshots, and replays them in rrweb's player. Native SDKs for Android
+          and iOS, and SDKs for React Native, Flutter and Kotlin Multiplatform.
         </p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <a href="#demo" className="button-primary px-6 py-3 text-[0.95rem]">
@@ -94,9 +95,10 @@ function Platforms() {
           Each SDK records its own toolkit and emits the same wireframe format. A converter turns that format into rrweb events, so one player replays them
           all.
         </SectionHeading>
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
           {platforms.map((platform) => (
-            <li key={platform.slug}>
+            // Three to a row, and the two of the second row in its middle.
+            <li key={platform.slug} className="lg:col-span-2 lg:nth-4:col-start-2">
               <Link
                 to="/$platform"
                 params={{ platform: platform.slug }}
@@ -134,7 +136,7 @@ interface UseCase {
 
 const useCases: UseCase[] = [
   { icon: Bug, title: 'Bug reports', text: 'See the steps that led to a broken screen or a crash, instead of guessing from a stack trace.' },
-  { icon: Headset, title: 'Customer support', text: 'Watch what a customer did before they wrote in, with what they typed masked.' },
+  { icon: Headset, title: 'Customer support', text: 'Replay the session behind a support ticket, with typed text masked.' },
   { icon: ChartColumn, title: 'Product analytics', text: 'Put the sessions behind a funnel or a drop-off next to the numbers.' },
   { icon: FlaskConical, title: 'Testing', text: 'Replay a test run on a device or an emulator, screen by screen.' },
   {
@@ -214,7 +216,7 @@ function RecordAndReplay() {
                 Views, text, positions and styles, read from the UI tree. The screen is never captured or filmed.
               </Point>
               <Point icon={Lock} title="Private by default" href={docs.masking}>
-                What people type is masked unless you unmask it, and you can mask any text or view yourself.
+                What users type is masked unless you unmask it, and you can mask any text or view yourself.
               </Point>
               <Point icon={Shapes} title="Controls and drawings as they look" href={docs.controls}>
                 Icons are recorded as their vector paths, and switches, sliders and indicators as they are drawn.
@@ -264,7 +266,7 @@ function HowItWorks() {
           </Stage>
         </div>
         <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
-          The wireframe and the node are taken from the demo's sample recording. The Kotlin API is a draft.
+          The wireframe and the node are taken from the demo's sample recording.
         </p>
       </div>
     </section>
@@ -290,19 +292,19 @@ function ClosingCall() {
         <div className="relative overflow-hidden rounded-[2rem] bg-brand-950 px-6 py-14 text-center sm:px-12 sm:py-20">
           <div className="pointer-events-none absolute -top-32 left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-brand-500/25 blur-3xl" aria-hidden />
           <h2 className="relative mx-auto max-w-2xl text-3xl font-semibold tracking-tight text-balance text-white sm:text-5xl">
-            See it on a real Android app.
+            See your own taps replayed.
           </h2>
           <p className="relative mx-auto mt-5 max-w-xl text-pretty text-brand-100/80">
-            {demo.seconds} seconds in the example app, replayed as you go. Then read how it works, or follow the project as the other platforms arrive.
+            {demo.seconds} seconds in the example app, replayed as you go. Nothing to install, and no account to make.
           </p>
           <div className="relative mt-9 flex flex-wrap justify-center gap-3">
             <a href="#demo" className="button-primary px-6 py-3">
               <CirclePlay className="size-4" aria-hidden />
-              Try it on Android
+              Try the live demo
             </a>
             {site.repoUrl ? (
               <a href={site.repoUrl} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10">
-                Follow it on GitHub
+                Star it on GitHub
               </a>
             ) : (
               <a href={docs.home} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10">

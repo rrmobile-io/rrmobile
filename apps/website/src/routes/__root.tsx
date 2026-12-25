@@ -24,6 +24,11 @@ export const Route = createRootRoute({
       { property: 'og:description', content: description },
       { property: 'og:url', content: site.url },
       { property: 'og:type', content: 'website' },
+      { property: 'og:image', content: `${site.url}${site.card.path}` },
+      { property: 'og:image:width', content: String(site.card.width) },
+      { property: 'og:image:height', content: String(site.card.height) },
+      { property: 'og:image:alt', content: site.card.alt },
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },

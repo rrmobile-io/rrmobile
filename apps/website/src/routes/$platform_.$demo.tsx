@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 
 import { PlatformPage } from '../components/PlatformPage.tsx'
+import { platformMeta } from '../lib/pageMeta.ts'
 import { demoAddresses, demoTitle, platformBySlug, site } from '../site.config.ts'
 
 /**
@@ -17,10 +18,7 @@ export const Route = createFileRoute('/$platform_/$demo')({
     const platform = loaderData ? platformBySlug(loaderData.slug) : undefined
     return platform && loaderData
       ? {
-          meta: [
-            { title: `${demoTitle(platform.slug, loaderData.demo)} · ${site.name}` },
-            { name: 'description', content: `${site.name} for ${platform.name}: ${platform.summary} ${platform.statusLabel}.` },
-          ],
+          meta: platformMeta(platform, demoTitle(platform.slug, loaderData.demo), `/${platform.slug}/${loaderData.demo}`),
           // The same page as the platform's own, which is the one to index.
           links: [{ rel: 'canonical', href: `${site.url}/${platform.slug}` }],
         }

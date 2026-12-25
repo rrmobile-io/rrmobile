@@ -18,6 +18,7 @@ const hidden = hiddenPages(pages, isBuild)
 // DOCS_BASE sets that base, and DOCS_HOME_URL adds a link back to the website's home page.
 const base = process.env.DOCS_BASE ?? '/'
 const homeUrl = process.env.DOCS_HOME_URL
+const siteUrl = 'https://www.rrmobile.io'
 
 // Published within the website, the docs count visits as the website does: its /analytics.js asks
 // the visitor, and loads Google Analytics only when they accept.
@@ -34,6 +35,22 @@ export default defineConfig({
     ['link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' }],
     ...(countsVisits ? [['script', { defer: '', src: '/analytics.js', 'data-measurement-id': measurementId }] satisfies HeadConfig] : []),
   ],
+  // Published within the website, a link to a page shows the website's picture beside the page's own
+  // title. The picture is apps/website/public/social-card.png, as `site.card` in its site.config.ts.
+  transformHead: ({ pageData, title, description }) =>
+    homeUrl === undefined || pageData.isNotFound
+      ? []
+      : [
+          ['meta', { property: 'og:site_name', content: 'rrmobile' }],
+          ['meta', { property: 'og:type', content: 'website' }],
+          ['meta', { property: 'og:title', content: title }],
+          ['meta', { property: 'og:description', content: description }],
+          ['meta', { property: 'og:url', content: `${siteUrl}${base}${pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')}` }],
+          ['meta', { property: 'og:image', content: `${siteUrl}/social-card.png` }],
+          ['meta', { property: 'og:image:width', content: '1200' }],
+          ['meta', { property: 'og:image:height', content: '630' }],
+          ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+        ],
   srcExclude: hidden,
   // A link to a page left out shows as its text, so every link that remains must lead to a page.
   markdown: { config: (md) => md.use(unlinkHiddenPages(hidden)) },
