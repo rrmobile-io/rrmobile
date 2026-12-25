@@ -102,11 +102,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The JDK the SDK is tested with (kmp-sdk.yml).
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 21
+      # The Java 21 that GitHub's Mac image holds. setup-java downloads one on a Mac.
+      - name: Use the image's Java 21
+        run: |
+          "$JAVA_HOME_21_arm64/bin/java" -version
+          echo "JAVA_HOME=$JAVA_HOME_21_arm64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_arm64/bin" >> "$GITHUB_PATH"
       # Also checks that the Gradle wrapper is a release of Gradle's.
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:

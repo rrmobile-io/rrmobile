@@ -88,7 +88,7 @@ A picture that an image library loads needs `rrImageUrl` with its address. An ap
 RRMobileCoil.install()
 ```
 
-The address of each `AsyncImage`, `SubcomposeAsyncImage` and painter from `rememberAsyncImagePainter` is then recorded by itself on iOS, the desktop and the web, when it is an `http` or `https` address. It was tested with Coil 3.7.0. `rrImageUrl` stays, for other libraries, for Android, and to give another address than the one Coil loads: where a picture has both, the marker's is used. `transformImageUrlFn` still sees every address before it is recorded.
+The address of each `AsyncImage`, `SubcomposeAsyncImage` and painter from `rememberAsyncImagePainter` is then recorded by itself on iOS, the desktop and the web, when it is an `http` or `https` address. It was tested with Coil 3.6.0 and 3.7.0. `rrImageUrl` stays, for other libraries, for Android, and to give another address than the one Coil loads: where a picture has both, the marker's is used. `transformImageUrlFn` still sees every address before it is recorded.
 
 ## What a replay shows
 

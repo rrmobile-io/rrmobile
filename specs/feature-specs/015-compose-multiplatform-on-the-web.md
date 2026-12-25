@@ -160,7 +160,7 @@ The owner chose a processor for the web alone on 2026-12-23, and it is built.
 ## Out of scope
 
 - A web app built with HTML, which rrweb records alone.
-- Kotlin/JS, until [open question 12](/open-questions#kotlin-multiplatform) is answered.
+- Kotlin/JS, which is not in v1.
 - An uploader of rrmobile's own on the web: rrweb's browser client sends.
 - Recording the canvas as pictures ([principle 2](/principles)).
 

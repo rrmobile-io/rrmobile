@@ -14,7 +14,7 @@ Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature
 | `record-navigation` | `io.rrmobile.kmp:record-navigation` | Optional. Names screens from Navigation Compose. It brings the recorder and Navigation Compose                  |
 | `record-coil`       | `io.rrmobile.kmp:record-coil`       | Optional. Reads the address of an image Coil 3 shows. It brings `record-compose` and Coil's `coil-compose-core` |
 
-All five are built for Android, iOS (arm64 and the simulator on arm64), the desktop (JVM) and the web (Wasm). They are built with Kotlin 2.5.0 and Compose Multiplatform 1.13.0 only, and the two optional ones with Navigation Compose 2.10.0 and Coil 3.7.0. On the web `record` brings the npm packages `@rrweb/record` and `@rrmobile/convert`, and `upload` brings `@rrweb/browser-client`.
+All five are built for Android, iOS (arm64 and the simulator on arm64), the desktop (JVM) and the web (Wasm). They are built with Kotlin 2.4.21 and Compose Multiplatform 1.13.0, and the two optional ones with Navigation Compose 2.10.0 and Coil 3.6.0. That Kotlin is the lowest an iOS or web app can have, so raising it is a breaking change for apps ([Versions](../../specs/platforms/kmp.md#versions)). On the web `record` brings the npm packages `@rrweb/record` and `@rrmobile/convert`, and `upload` brings `@rrweb/browser-client`.
 
 ## What is built
 
@@ -131,8 +131,9 @@ All five are built for Android, iOS (arm64 and the simulator on arm64), the desk
   - `RRScreenName` sets a name and takes none back: a screen that stayed composed under a dialog, a sheet or another screen is not named again when the user returns to it;
   - on Android `RRWebView` knows its web view by its place, the first one whose middle lies inside the wrapper, so with web views that overlap it can take one the app did not wrap: such an app calls `recordWebView` itself;
   - the Coil module reads nothing on Android, where the Android SDK reads the screen: the marker gives the address there;
-  - not checked: `RRWebView` inside a node with `rrBlock`, with `enabled = false` and with options that change, in a running app (the desktop tests cover the wrapper with a stand-in for the web view); a web view of a library, such as a multiplatform web view composable, where the app's own was used; a Coil release other than 3.7.0; the Coil module on the desktop in a running app (its tests run the real reader there); `recordScreenNames` outside a composition and a route that is a class, in a running app; a processor with rrweb's browser client beyond the meta event.
-- **Not checked at all:** an app whose Compose is newer than 1.13.0 ([open question 11](../../specs/open-questions.md)); the catalog's rows compared with what the Android SDK records of them; a real device.
+  - not checked: `RRWebView` inside a node with `rrBlock`, with `enabled = false` and with options that change, in a running app (the desktop tests cover the wrapper with a stand-in for the web view); a web view of a library, such as a multiplatform web view composable, where the app's own was used; a Coil release other than 3.6.0 and 3.7.0; the Coil module on the desktop in a running app (its tests run the real reader there); `recordScreenNames` outside a composition and a route that is a class, in a running app; a processor with rrweb's browser client beyond the meta event.
+- **A newer Compose,** on 2026-12-25: the example app on Compose Multiplatform 1.14.0-alpha01, with the SDK built with 1.13.0, was recorded in full on iOS, in a simulator, and on the web, one or two screens on each. On the desktop 67 of the 68 tests of the readers passed: the container of a Material text field was not found as a drawing. With a declaration taken away, the app kept running on all three and the recording had no text.
+- **Not checked at all:** the catalog's rows compared with what the Android SDK records of them; a real device.
 
 - The four features above, on 2026-12-23, in the example app, with the recordings read in the collector service:
   - `RRWebView` around the catalog's website row and its full page, on an Android 10 emulator and in a simulator on iOS 26.5: each web view was a `web` wireframe, `https://example.com` was recorded from its first page, loaded in `onReady`, and leaving the full page gave a web page event with `left: true`;
@@ -176,8 +177,6 @@ To see what a release holds, publish into a folder of your own, unsigned:
 ```
 
 Each artifact is published as one module for common code and one for each target, such as `record-android`, `record-jvm`, `record-iosarm64`, `record-iossimulatorarm64` and `record-wasm-js`. Gradle picks the one an app's target needs.
-
-The two [open questions](../../specs/open-questions.md) on this SDK, what the reader does with a Compose it was not built with and the lowest Kotlin and Compose Multiplatform a release supports, are settled before the first tag is pushed. The workflow does not check them.
 
 ## Using the SDK in an Android app
 
