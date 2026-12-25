@@ -1,6 +1,4 @@
-package io.rrmobile.kmp.compose.internal
-
-import kotlin.time.TimeSource
+package io.rrmobile.kmp.compose.internal.text
 
 /**
  * What the device left out of a text: the letters from [from] to [to] of the whole text, with
@@ -97,14 +95,3 @@ internal class InlineSlot(
     val height: Double,
     val verticalAlign: String?,
 )
-
-/** The time the reader goes by, in milliseconds from a start of its own. A test sets it. */
-internal object ReaderClock {
-    private val start = TimeSource.Monotonic.markNow()
-
-    var now: () -> Long = { start.elapsedNow().inWholeMilliseconds }
-
-    fun reset() {
-        now = { start.elapsedNow().inWholeMilliseconds }
-    }
-}

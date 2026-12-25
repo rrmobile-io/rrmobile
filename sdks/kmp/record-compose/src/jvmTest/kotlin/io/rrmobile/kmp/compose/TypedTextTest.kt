@@ -1,6 +1,6 @@
 package io.rrmobile.kmp.compose
 
-import io.rrmobile.kmp.compose.internal.TypedText
+import io.rrmobile.kmp.compose.internal.text.TypedText
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

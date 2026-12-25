@@ -1,4 +1,4 @@
-package io.rrmobile.kmp.compose.internal
+package io.rrmobile.kmp.compose.internal.text
 
 /**
  * What was typed in the input that is being read, for finding the texts inside it that repeat it

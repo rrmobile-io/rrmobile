@@ -308,6 +308,13 @@ Text, the order nodes are drawn in, a gradient's colors, a vector picture's path
 
 Every such use is in one file, `record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/ComposeInternals.kt`. A Compose release that changes one of those declarations is found there. When you build with another Compose Multiplatform, change `BUILT_WITH` in that file with the version catalog.
 
-On the web the code that talks to JavaScript is in `record/src/wasmJsMain`: `internal/Rrweb.kt` and `internal/Converter.kt` name what is imported from the npm packages, and `internal/WebRecording.kt` is the guest. It makes no rrweb event itself: the converter does, in JavaScript.
+On the web the code that talks to JavaScript is in `record/src/wasmJsMain`: `internal/Rrweb.kt` and `internal/Converter.kt` name what is imported from the npm packages, and `internal/WebAttachment.kt` is the guest. It makes no rrweb event itself: the converter does, in JavaScript.
 
 The reader is in the source set `skikoMain`, which the iOS, desktop and web targets share. Android has none of it: the Android SDK reads the screen there, and the markers of `androidMain` are the Android SDK's.
+
+How the reader is laid out, in `record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/`: `Reader.kt` walks the tree and makes a wireframe of each node, and `ReadState.kt` is what its parts share during a reading. Each folder reads one thing:
+
+- `boxes/`: the boxes of a node's modifiers, their style, and pictures;
+- `controls/`: checkboxes, switches, sliders and progress indicators, and how far a view is scrolled;
+- `drawing/`: what drawing code draws, as shapes and paths;
+- `text/`: texts, their styles, and inputs with what was typed in them.

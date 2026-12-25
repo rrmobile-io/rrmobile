@@ -4,7 +4,6 @@ import io.rrmobile.kmp.Annotation
 import io.rrmobile.kmp.Event
 import io.rrmobile.kmp.RecordOptions
 import io.rrmobile.kmp.internal.Events
-import io.rrmobile.kmp.internal.RecordingSession
 import io.rrmobile.kmp.upload.AllowedRedirects
 import io.rrmobile.kmp.upload.UploadOptions
 import kotlinx.coroutines.CoroutineScope
@@ -18,26 +17,6 @@ import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-
-/** The recorder's calls of a running recording, as the uploader uses them. Tests put a made-up recorder behind it. */
-internal interface RecorderPort {
-    fun addCustomEvent(
-        tag: String,
-        payload: Any?,
-    )
-
-    fun addAnnotation(annotation: Annotation)
-
-    fun takeFullSnapshot()
-}
-
-/** What the uploader reads from the app and the machine. */
-internal class Platform(
-    /** The user's first language, such as `en-US`. */
-    val language: () -> String?,
-    /** `visitor`, `timezone`, `screenWidth`, `screenHeight` and `devicePixelRatio`. Read only with `includePii`. */
-    val personal: () -> Map<String, Any>,
-)
 
 /**
  * Wraps the recorder: owns the recording ID, numbers the events and hands them to a
@@ -372,36 +351,8 @@ internal class Uploader(
             }
     }
 
-    /** The recording's metadata, in the order of specs/api/uploader.md, "Recording metadata". */
-    private fun metadata(run: Run): Map<String, Any?> {
-        val options = run.options
-        val payload = LinkedHashMap<String, Any?>()
-        options.domain?.let { payload["domain"] = it }
-        payload["includePii"] = options.record.includePii
-        if (run.addresses?.idInAddress != true) payload["recordingId"] = run.recordingId
-        val personal =
-            if (options.record.includePii) {
-                try {
-                    run.platform.personal()
-                } catch (error: Throwable) {
-                    report(options, error)
-                    emptyMap()
-                }
-            } else {
-                emptyMap()
-            }
-        for (name in listOf("visitor", "timezone")) personal[name]?.let { payload[name] = it }
-        run.platform.language()?.let { payload["language"] = it }
-        for ((name, value) in personal) if (name !in payload) payload[name] = value
-        payload.putAll(options.meta)
-        // The last two are the uploader's to say, whatever the meta option holds, and keep their place.
-        payload.remove("recordVersion")
-        payload["recordVersion"] = RecordingSession.SDK_VERSION
-        // A backend converts by it: what this uploader sends is the wireframe format.
-        payload.remove("eventFormat")
-        payload["eventFormat"] = EVENT_FORMAT
-        return payload
-    }
+    private fun metadata(run: Run): Map<String, Any?> =
+        metadata(run.options, run.platform, run.addresses, run.recordingId) { report(run.options, it) }
 
     private fun number(): Long = nextSequenceId++
 
@@ -434,54 +385,6 @@ internal class Uploader(
 
         /** The most calls that are kept before the recording is ready. The oldest goes first. */
         const val MOST_WAITING = 1000
-        private const val EVENT_FULL_SNAPSHOT = 2
-        private const val EVENT_META = 4
-        private const val EVENT_PLUGIN = 6
-
-        private fun custom(
-            tag: String,
-            payload: Any?,
-            timestamp: Long,
-        ) = Event(Events.CUSTOM, Events.custom(tag, payload), timestamp)
-
-        private fun isRecordingMeta(event: Event) = event.type == Events.CUSTOM && event.data["tag"] == "recording-meta"
-
-        /** `background` or `foreground` for one of the recorder's lifecycle events. */
-        private fun lifecycle(event: Event): String? {
-            if (event.type != EVENT_PLUGIN || event.data["plugin"] != "rrmobile/lifecycle@1") return null
-            return (event.data["payload"] as? Map<*, *>)?.get("state") as? String
-        }
-
-        private fun copy(value: Any?): Any? =
-            when (value) {
-                is Map<*, *> -> LinkedHashMap<String, Any?>().also { map -> for ((key, item) in value) map[key.toString()] = copy(item) }
-                is Iterable<*> -> value.map { copy(it) }
-                else -> value
-            }
-
-        /** What is wrong with [options], or null. */
-        private fun problem(options: UploadOptions): String? =
-            when {
-                options.sessionTimeout < 0 -> {
-                    "sessionTimeout must be 0 or more, but is ${options.sessionTimeout}"
-                }
-
-                options.maxQueueBytes <= 0 -> {
-                    "maxQueueBytes must be more than 0, but is ${options.maxQueueBytes}"
-                }
-
-                options.meta.values.any { it !is String && it !is Number && it !is Boolean } -> {
-                    "meta values must be strings, numbers or booleans"
-                }
-
-                Addresses.of(options.serverUrl, "id", options.publicApiKey) == null -> {
-                    "serverUrl is not an http, https, ws or wss URL: ${options.serverUrl}"
-                }
-
-                else -> {
-                    null
-                }
-            }
     }
 }
 

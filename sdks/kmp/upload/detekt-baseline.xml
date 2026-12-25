@@ -3,7 +3,7 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>ComplexCondition:Network.kt:KtorNetwork$answer.status !in REDIRECTS || location == null || redirects == AllowedRedirects.NONE || followed++ &gt;= MOST_REDIRECTS</ID>
-    <ID>CyclomaticComplexMethod:Transport.kt:Transport.Companion$fun topLevel: Map&lt;String, String&gt;?</ID>
+    <ID>CyclomaticComplexMethod:SocketAnswer.kt:private fun topLevel: Map&lt;String, String&gt;?</ID>
     <ID>CyclomaticComplexMethod:Uploader.kt:Uploader$private fun emitted</ID>
     <ID>CyclomaticComplexMethod:Uploader.kt:Uploader$private fun handle</ID>
     <ID>LoopWithTooManyJumpStatements:Transport.kt:Transport$while</ID>
@@ -11,15 +11,15 @@
     <ID>MagicNumber:Addresses.kt:Addresses.Companion$6</ID>
     <ID>MagicNumber:Network.kt:KtorNetwork$307</ID>
     <ID>MagicNumber:Network.kt:KtorNetwork$308</ID>
+    <ID>MagicNumber:Outgoing.kt:Outgoing.Companion$0x80</ID>
+    <ID>MagicNumber:Outgoing.kt:Outgoing.Companion$0x800</ID>
+    <ID>MagicNumber:Outgoing.kt:Outgoing.Companion$3</ID>
+    <ID>MagicNumber:Outgoing.kt:Outgoing.Companion$4</ID>
+    <ID>MagicNumber:Outgoing.kt:Timing$1001</ID>
+    <ID>MagicNumber:Outgoing.kt:Timing$500</ID>
     <ID>MagicNumber:RRMobileUpload.kt:60</ID>
     <ID>MagicNumber:RRMobileUpload.kt:RRMobileUpload$100</ID>
     <ID>MagicNumber:RRMobileUpload.kt:RRMobileUpload$100.0</ID>
-    <ID>MagicNumber:Transport.kt:Outgoing.Companion$0x80</ID>
-    <ID>MagicNumber:Transport.kt:Outgoing.Companion$0x800</ID>
-    <ID>MagicNumber:Transport.kt:Outgoing.Companion$3</ID>
-    <ID>MagicNumber:Transport.kt:Outgoing.Companion$4</ID>
-    <ID>MagicNumber:Transport.kt:Timing$1001</ID>
-    <ID>MagicNumber:Transport.kt:Timing$500</ID>
     <ID>MagicNumber:Transport.kt:Transport$200</ID>
     <ID>MagicNumber:Transport.kt:Transport$299</ID>
     <ID>MagicNumber:UploadOptions.kt:UploadOptions$1000L</ID>
@@ -30,15 +30,16 @@
     <ID>MagicNumber:WebUploaderTest.kt:WebUploaderTest$7L</ID>
     <ID>ReturnCount:Addresses.kt:Addresses.Companion$fun of: Addresses?</ID>
     <ID>ReturnCount:Network.kt:KtorNetwork$override suspend fun post: Answer</ID>
+    <ID>ReturnCount:SocketAnswer.kt:internal fun refuses: Boolean</ID>
+    <ID>ReturnCount:SocketAnswer.kt:private fun topLevel: Map&lt;String, String&gt;?</ID>
     <ID>ReturnCount:Transport.kt:Transport$fun send</ID>
     <ID>ReturnCount:Transport.kt:Transport$private fun step</ID>
-    <ID>ReturnCount:Transport.kt:Transport.Companion$fun refuses: Boolean</ID>
-    <ID>ReturnCount:Transport.kt:Transport.Companion$fun topLevel: Map&lt;String, String&gt;?</ID>
     <ID>StringShouldBeRawString:NetworkTest.kt:NetworkTest$"{\"a\":1}\n{\"b\":\"ü\"}"</ID>
     <ID>StringShouldBeRawString:Transport.kt:Transport.Companion$"token=[^&amp;\\s\\]\\[,)\"']*"</ID>
     <ID>SwallowedException:Transport.kt:Transport$error: Throwable</ID>
     <ID>TooGenericExceptionCaught:RRMobileUpload.kt:RRMobileUpload$error: Throwable</ID>
     <ID>TooGenericExceptionCaught:RRMobileUpload.kt:error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:RecordingMetadata.kt:error: Throwable</ID>
     <ID>TooGenericExceptionCaught:Transport.kt:Transport$error: Throwable</ID>
     <ID>TooGenericExceptionCaught:Uploader.kt:Uploader$error: Throwable</ID>
     <ID>TooManyFunctions:Transport.kt:Transport</ID>

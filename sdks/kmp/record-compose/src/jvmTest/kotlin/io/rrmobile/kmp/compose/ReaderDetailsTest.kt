@@ -74,9 +74,9 @@ import io.rrmobile.kmp.Event
 import io.rrmobile.kmp.InputKind
 import io.rrmobile.kmp.RRMobileInternalApi
 import io.rrmobile.kmp.RecordOptions
-import io.rrmobile.kmp.compose.internal.InlineText
 import io.rrmobile.kmp.compose.internal.ReaderClock
-import io.rrmobile.kmp.compose.internal.TextCut
+import io.rrmobile.kmp.compose.internal.text.InlineText
+import io.rrmobile.kmp.compose.internal.text.TextCut
 import io.rrmobile.kmp.internal.Differ
 import io.rrmobile.kmp.internal.ReaderHost
 import io.rrmobile.kmp.internal.Reading
