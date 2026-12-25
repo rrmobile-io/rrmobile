@@ -19,19 +19,22 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.rrmobile.android.internal.PlatformPaths
 import io.rrmobile.android.internal.RecordingCanvas
-import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.atomic.AtomicInteger
 
 /** What a view draws in its own drawing code (feature spec 007, rules 29 and 34). */
 @RunWith(AndroidJUnit4::class)
 class ViewsDrawingTest : ViewsRecorderTest() {
     /** A view of the app's own that draws with [code], and counts who ran its drawing code. */
-    private open class Drawn(context: Context, private val code: Drawn.(Canvas) -> Unit) : View(context) {
+    private open class Drawn(
+        context: Context,
+        private val code: Drawn.(Canvas) -> Unit,
+    ) : View(context) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
         /** How often Android drew the view, and how often anything else ran its drawing code. */
@@ -53,7 +56,9 @@ class ViewsDrawingTest : ViewsRecorderTest() {
     }
 
     /** A layout of the app's own that draws behind the views inside it. */
-    private class DrawnLayout(context: Context) : FrameLayout(context) {
+    private class DrawnLayout(
+        context: Context,
+    ) : FrameLayout(context) {
         private val paint = Paint().apply { color = Color.GREEN }
 
         override fun onDraw(canvas: Canvas) {
@@ -62,9 +67,15 @@ class ViewsDrawingTest : ViewsRecorderTest() {
     }
 
     /** A subclass that leaves the drawing code to the class it extends. */
-    private class Inherits(context: Context, code: Drawn.(Canvas) -> Unit) : Drawn(context, code)
+    private class Inherits(
+        context: Context,
+        code: Drawn.(Canvas) -> Unit,
+    ) : Drawn(context, code)
 
-    private fun <T : View> T.sized(width: Float, height: Float): T = apply { layoutParams = LinearLayout.LayoutParams(px(width), px(height)) }
+    private fun <T : View> T.sized(
+        width: Float,
+        height: Float,
+    ): T = apply { layoutParams = LinearLayout.LayoutParams(px(width), px(height)) }
 
     @Test
     fun whatAViewDrawsInCodeIsADrawing() {
@@ -155,15 +166,16 @@ class ViewsDrawingTest : ViewsRecorderTest() {
     @Test
     fun aDrawingFollowsTheView() {
         var color = Color.RED
-        val view = showView { context ->
-            column(
-                context,
-                Drawn(context) { canvas ->
-                    paint.color = color
-                    canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
-                }.named("custom").sized(40f, 40f),
-            )
-        }.getChildAt(0)
+        val view =
+            showView { context ->
+                column(
+                    context,
+                    Drawn(context) { canvas ->
+                        paint.color = color
+                        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+                    }.named("custom").sized(40f, 40f),
+                )
+            }.getChildAt(0)
         val all = recorded("views-drawing-before")
         val id = all.tagged("custom")["id"]
         assertEquals("#ff0000", paths(all.tagged("custom")).single()["fill"])
@@ -179,15 +191,16 @@ class ViewsDrawingTest : ViewsRecorderTest() {
 
     @Test
     fun readingDoesNotChangeWhenTheViewIsDrawn() {
-        val view = showView { context ->
-            column(
-                context,
-                Drawn(context) { canvas ->
-                    paint.color = Color.RED
-                    canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
-                }.named("custom").sized(40f, 40f),
-            )
-        }.getChildAt(0) as Drawn
+        val view =
+            showView { context ->
+                column(
+                    context,
+                    Drawn(context) { canvas ->
+                        paint.color = Color.RED
+                        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+                    }.named("custom").sized(40f, 40f),
+                )
+            }.getChildAt(0) as Drawn
         val frames = view.frames.get()
         val invalidations = view.invalidations.get()
         recorded("views-drawing-quiet")
@@ -206,17 +219,18 @@ class ViewsDrawingTest : ViewsRecorderTest() {
     @Test
     fun aViewThatAsksForAFrameWhenItIsReadIsNotReadForEver() {
         var color = Color.RED
-        val view = showView { context ->
-            column(
-                context,
-                // Drawing code that asks for another frame whenever it is not Android that runs it.
-                Drawn(context) { canvas ->
-                    paint.color = color
-                    canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
-                    if (!canvas.isHardwareAccelerated) invalidate()
-                }.named("restless").sized(40f, 40f),
-            )
-        }.getChildAt(0) as Drawn
+        val view =
+            showView { context ->
+                column(
+                    context,
+                    // Drawing code that asks for another frame whenever it is not Android that runs it.
+                    Drawn(context) { canvas ->
+                        paint.color = color
+                        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+                        if (!canvas.isHardwareAccelerated) invalidate()
+                    }.named("restless").sized(40f, 40f),
+                )
+            }.getChildAt(0) as Drawn
         val all = recorded("views-drawing-restless")
         assertEquals("#ff0000", paths(all.tagged("restless")).single()["fill"])
         // Left alone, the screen comes to rest: the recorder does not keep the view drawing.
@@ -249,33 +263,34 @@ class ViewsDrawingTest : ViewsRecorderTest() {
     fun whatCannotBeReadIsLeftOut() {
         val picture = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
         var fail = false
-        val made = showView { context ->
-            column(
-                context,
-                // A text and a picture drawn in code are not recorded: the shape beside them is.
-                Drawn(context) { canvas ->
-                    paint.color = Color.RED
-                    canvas.drawRect(0f, 0f, 10f, 10f, paint)
-                    paint.textSize = 30f
-                    canvas.drawText("Drawn secret", 0f, 30f, paint)
-                    canvas.drawBitmap(picture, 0f, 0f, null)
-                }.named("mixed").sized(80f, 20f),
-                // Nothing left to record, and nothing else to show: a placeholder.
-                Drawn(context) { canvas ->
-                    paint.textSize = 30f
-                    canvas.drawText("Drawn secret", 0f, 30f, paint)
-                }.named("only_text").sized(80f, 20f),
-                // Drawing code that draws nothing is no drawing.
-                Drawn(context) { }.named("nothing").sized(80f, 20f),
-                // Drawing code that fails is skipped, and the view is recorded without it.
-                Drawn(context) { canvas ->
-                    paint.color = Color.BLUE
-                    canvas.drawRect(0f, 0f, 10f, 10f, paint)
-                    if (fail && !canvas.isHardwareAccelerated) throw IllegalStateException("drawing code that fails")
-                }.named("fails").sized(80f, 20f).also { it.setBackgroundColor(Color.YELLOW) },
-                text(context, "after", "After"),
-            )
-        }
+        val made =
+            showView { context ->
+                column(
+                    context,
+                    // A text and a picture drawn in code are not recorded: the shape beside them is.
+                    Drawn(context) { canvas ->
+                        paint.color = Color.RED
+                        canvas.drawRect(0f, 0f, 10f, 10f, paint)
+                        paint.textSize = 30f
+                        canvas.drawText("Drawn secret", 0f, 30f, paint)
+                        canvas.drawBitmap(picture, 0f, 0f, null)
+                    }.named("mixed").sized(80f, 20f),
+                    // Nothing left to record, and nothing else to show: a placeholder.
+                    Drawn(context) { canvas ->
+                        paint.textSize = 30f
+                        canvas.drawText("Drawn secret", 0f, 30f, paint)
+                    }.named("only_text").sized(80f, 20f),
+                    // Drawing code that draws nothing is no drawing.
+                    Drawn(context) { }.named("nothing").sized(80f, 20f),
+                    // Drawing code that fails is skipped, and the view is recorded without it.
+                    Drawn(context) { canvas ->
+                        paint.color = Color.BLUE
+                        canvas.drawRect(0f, 0f, 10f, 10f, paint)
+                        if (fail && !canvas.isHardwareAccelerated) throw IllegalStateException("drawing code that fails")
+                    }.named("fails").sized(80f, 20f).also { it.setBackgroundColor(Color.YELLOW) },
+                    text(context, "after", "After"),
+                )
+            }
         fail = true
         val all = recorded("views-drawing-left-out")
         assertEquals("#ff0000", paths(all.tagged("mixed")).single()["fill"])
@@ -299,7 +314,9 @@ class ViewsDrawingTest : ViewsRecorderTest() {
 
     @Test
     fun textViewsAndImageViewsAreReadByTheirContent() {
-        class Label(context: Context) : TextView(context) {
+        class Label(
+            context: Context,
+        ) : TextView(context) {
             var readings = 0
 
             override fun onDraw(canvas: Canvas) {
@@ -308,7 +325,9 @@ class ViewsDrawingTest : ViewsRecorderTest() {
             }
         }
 
-        class Picture(context: Context) : ImageView(context) {
+        class Picture(
+            context: Context,
+        ) : ImageView(context) {
             var readings = 0
 
             override fun onDraw(canvas: Canvas) {
@@ -316,16 +335,17 @@ class ViewsDrawingTest : ViewsRecorderTest() {
                 super.onDraw(canvas)
             }
         }
-        val made = showView { context ->
-            column(
-                context,
-                Label(context).named("label").also { it.text = "Label" },
-                Picture(context).named("picture").also {
-                    it.setImageDrawable(ColorDrawable(Color.RED))
-                    it.layoutParams = LinearLayout.LayoutParams(px(20f), px(20f))
-                },
-            )
-        }
+        val made =
+            showView { context ->
+                column(
+                    context,
+                    Label(context).named("label").also { it.text = "Label" },
+                    Picture(context).named("picture").also {
+                        it.setImageDrawable(ColorDrawable(Color.RED))
+                        it.layoutParams = LinearLayout.LayoutParams(px(20f), px(20f))
+                    },
+                )
+            }
         val all = recorded("views-drawing-content")
         assertEquals("Label", all.tagged("label")["text"])
         assertEquals(0, (made.getChildAt(0) as Label).readings)
@@ -337,13 +357,19 @@ class ViewsDrawingTest : ViewsRecorderTest() {
         class Rows : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             override fun getItemCount() = 3
 
-            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            override fun onCreateViewHolder(
+                parent: ViewGroup,
+                viewType: Int,
+            ): RecyclerView.ViewHolder {
                 val row = TextView(parent.context)
                 row.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(30f))
                 return object : RecyclerView.ViewHolder(row) {}
             }
 
-            override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            override fun onBindViewHolder(
+                holder: RecyclerView.ViewHolder,
+                position: Int,
+            ) {
                 (holder.itemView as TextView).text = "row $position"
             }
         }
@@ -373,7 +399,9 @@ class ViewsDrawingTest : ViewsRecorderTest() {
     }
 
     /** A red line of a height of its own, as a list's divider. */
-    private class Line(private val height: Int) : ColorDrawable(Color.RED) {
+    private class Line(
+        private val height: Int,
+    ) : ColorDrawable(Color.RED) {
         override fun getIntrinsicHeight(): Int = height
     }
 

@@ -16,9 +16,10 @@ public class Event(
     public val timestamp: Long,
 ) {
     /** The event as one JSON object. */
-    public fun toJson(): String = Json.write(
-        linkedMapOf("type" to type, "data" to data, "timestamp" to timestamp),
-    )
+    public fun toJson(): String =
+        Json.write(
+            linkedMapOf("type" to type, "data" to data, "timestamp" to timestamp),
+        )
 
     override fun toString(): String = toJson()
 }

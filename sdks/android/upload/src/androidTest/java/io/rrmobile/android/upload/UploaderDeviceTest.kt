@@ -18,9 +18,6 @@ import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import io.rrmobile.android.Annotation
 import io.rrmobile.android.RecordOptions
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.TimeUnit
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -39,6 +36,9 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 
 /**
  * The uploader with the real recorder, on a device. The backend is a server on the device
@@ -54,28 +54,50 @@ class UploaderDeviceTest {
     private val posted = LinkedBlockingQueue<Pair<String, JSONObject>>()
     private val messages = LinkedBlockingQueue<JSONObject>()
     private val errors = CopyOnWriteArrayList<Throwable>()
+
     @Volatile private var acceptSocket = false
 
     @Before
     fun startServer() {
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse {
-                if (request.method == "GET") {
-                    if (!acceptSocket) return MockResponse.Builder().code(404).build()
-                    return MockResponse.Builder().webSocketUpgrade(object : WebSocketListener() {
-                        override fun onMessage(webSocket: WebSocket, text: String) {
-                            messages += JSONObject(text)
-                        }
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    if (request.method == "GET") {
+                        if (!acceptSocket) return MockResponse.Builder().code(404).build()
+                        return MockResponse
+                            .Builder()
+                            .webSocketUpgrade(
+                                object : WebSocketListener() {
+                                    override fun onMessage(
+                                        webSocket: WebSocket,
+                                        text: String,
+                                    ) {
+                                        messages += JSONObject(text)
+                                    }
 
-                        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-                            webSocket.close(1000, null)
-                        }
-                    }).build()
+                                    override fun onClosing(
+                                        webSocket: WebSocket,
+                                        code: Int,
+                                        reason: String,
+                                    ) {
+                                        webSocket.close(1000, null)
+                                    }
+                                },
+                            ).build()
+                    }
+                    for (line in request.body
+                        ?.utf8()
+                        .orEmpty()
+                        .split("\n")) {
+                        posted += request.url.encodedPath to JSONObject(line)
+                    }
+                    return MockResponse
+                        .Builder()
+                        .code(200)
+                        .body("{\"ok\":true}")
+                        .build()
                 }
-                for (line in request.body?.utf8().orEmpty().split("\n")) posted += request.url.encodedPath to JSONObject(line)
-                return MockResponse.Builder().code(200).body("{\"ok\":true}").build()
             }
-        }
         server.start()
     }
 
@@ -98,20 +120,30 @@ class UploaderDeviceTest {
         rule.waitForIdle()
     }
 
-    private fun start(serverUrl: String = "http://localhost:${server.port}/recordings/{recordingId}/events/ws", includePii: Boolean = false, meta: Map<String, Any> = emptyMap()) {
-        val options = UploadOptions(
-            serverUrl = serverUrl,
-            publicApiKey = "public_key_test",
-            meta = meta,
-            record = RecordOptions(errorHandler = { errors += it }, includePii = includePii),
-        )
+    private fun start(
+        serverUrl: String = "http://localhost:${server.port}/recordings/{recordingId}/events/ws",
+        includePii: Boolean = false,
+        meta: Map<String, Any> = emptyMap(),
+    ) {
+        val options =
+            UploadOptions(
+                serverUrl = serverUrl,
+                publicApiKey = "public_key_test",
+                meta = meta,
+                record = RecordOptions(errorHandler = { errors += it }, includePii = includePii),
+            )
         rule.runOnUiThread { RRMobileUpload.start(application, options) }
     }
 
     private fun JSONObject.tag(): String? = optJSONObject("data")?.optString("tag", null)
 
     /** Reads events from [queue] until one matches. */
-    private fun <T> until(queue: LinkedBlockingQueue<T>, seen: MutableList<T>, what: String, matches: (T) -> Boolean) {
+    private fun <T> until(
+        queue: LinkedBlockingQueue<T>,
+        seen: MutableList<T>,
+        what: String,
+        matches: (T) -> Boolean,
+    ) {
         while (true) {
             val next = queue.poll(15, TimeUnit.SECONDS) ?: error("Waited for $what, but received only $seen")
             seen += next
@@ -183,15 +215,21 @@ class UploaderDeviceTest {
     @Test
     fun theVisitorIsTheSameInTheNextRecording() {
         show()
-        val visitors = List(2) {
-            start(includePii = true)
-            rule.waitForIdle()
-            val seen = ArrayList<Pair<String, JSONObject>>()
-            until(posted, seen, "the metadata") { it.second.tag() == "recording-meta" }
-            RRMobileUpload.stop(true)
-            until(posted, seen, "the close event") { it.second.tag() == "close-permanent" }
-            seen.first { it.second.tag() == "recording-meta" }.second.getJSONObject("data").getJSONObject("payload").getString("visitor")
-        }
+        val visitors =
+            List(2) {
+                start(includePii = true)
+                rule.waitForIdle()
+                val seen = ArrayList<Pair<String, JSONObject>>()
+                until(posted, seen, "the metadata") { it.second.tag() == "recording-meta" }
+                RRMobileUpload.stop(true)
+                until(posted, seen, "the close event") { it.second.tag() == "close-permanent" }
+                seen
+                    .first { it.second.tag() == "recording-meta" }
+                    .second
+                    .getJSONObject("data")
+                    .getJSONObject("payload")
+                    .getString("visitor")
+            }
         assertEquals(visitors[0], visitors[1])
     }
 
@@ -221,7 +259,10 @@ class UploaderDeviceTest {
         var stored: JSONObject? = null
         val deadline = System.currentTimeMillis() + 15_000
         while (System.currentTimeMillis() < deadline) {
-            val text = client.newCall(Request.Builder().url("$collector/api/recordings/$id").build()).execute().use { if (it.isSuccessful) it.body.string() else null }
+            val text =
+                client.newCall(Request.Builder().url("$collector/api/recordings/$id").build()).execute().use {
+                    if (it.isSuccessful) it.body.string() else null
+                }
             if (text != null) stored = JSONObject(text)
             if (stored?.optBoolean("closed", false) == true) break
             Thread.sleep(500)

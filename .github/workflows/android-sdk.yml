@@ -1,6 +1,7 @@
 # Runs the unit tests of the Android SDK, sdks/android: the recorder, the Compose reader and the
-# uploader, and compares their public API with the one written in api/. The instrumented tests need a
-# device or an emulator and are run by hand. A change to nothing but Markdown files is skipped.
+# uploader, compares their public API with the one written in api/, and checks the code with ktlint and
+# detekt. The instrumented tests need a device or an emulator and are run by hand. A change to nothing
+# but Markdown files is skipped.
 name: android-sdk
 
 on:
@@ -39,6 +40,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      # How the code is laid out, and what is known to go wrong (sdks/android/README.md, "Lint and format").
+      - run: ./gradlew ktlintCheck detekt --continue
       # The public API is the one written in api/ (sdks/android/README.md, "The public API").
       - run: ./gradlew checkKotlinAbi
       - run: ./gradlew :record:testDebugUnitTest :record-compose:testDebugUnitTest :upload:testDebugUnitTest

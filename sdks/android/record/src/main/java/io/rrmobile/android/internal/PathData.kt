@@ -12,7 +12,10 @@ public object PathData {
     private val DIGITS = "0123456789abcdef".toCharArray()
 
     /** A number rounded to two decimal places, without a trailing zero or a fraction it does not need. */
-    public fun number(out: StringBuilder, value: Float) {
+    public fun number(
+        out: StringBuilder,
+        value: Float,
+    ) {
         if (value.isNaN() || value.isInfinite()) {
             out.append('0')
             return
@@ -31,7 +34,10 @@ public object PathData {
     }
 
     /** `#rrggbb`, or `#rrggbbaa` when [alpha], from 0 to 255, is below 255. The alpha of [color] itself is not used. */
-    public fun hex(color: Int, alpha: Int): String {
+    public fun hex(
+        color: Int,
+        alpha: Int,
+    ): String {
         val out = CharArray(if (alpha == 255) 7 else 9)
         out[0] = '#'
         for (i in 0 until 6) out[1 + i] = DIGITS[(color shr (20 - 4 * i)) and 0xF]
@@ -47,5 +53,6 @@ public object PathData {
 
     // Adding zero turns −0 into 0.
     public fun round2(value: Float): Float = Math.round(value * 100f) / 100f + 0f
+
     public fun round4(value: Float): Float = Math.round(value * 10000f) / 10000f + 0f
 }

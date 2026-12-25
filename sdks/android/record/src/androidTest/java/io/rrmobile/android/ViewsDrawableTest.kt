@@ -61,42 +61,72 @@ class ViewsDrawableTest : ViewsRecorderTest() {
         override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
     }
 
-    private fun shape(color: Int, radius: Float = 0f): GradientDrawable = GradientDrawable().also {
-        it.setColor(color)
-        it.cornerRadius = radius
-    }
+    private fun shape(
+        color: Int,
+        radius: Float = 0f,
+    ): GradientDrawable =
+        GradientDrawable().also {
+            it.setColor(color)
+            it.cornerRadius = radius
+        }
 
     @Test
     fun plainBoxesAreStyle() {
         showView { context ->
-            fun view(name: String, background: Drawable, width: Float = 80f, height: Float = 40f): View =
-                box(context, name, 0, width, height).also { it.background = background }
+            fun view(
+                name: String,
+                background: Drawable,
+                width: Float = 80f,
+                height: Float = 40f,
+            ): View = box(context, name, 0, width, height).also { it.background = background }
             column(
                 context,
                 view("color", ColorDrawable(0x80FF0000.toInt())),
                 // The acceptance check: a shape with a solid color, a corner radius and a stroke.
-                view("shape", shape(Color.rgb(0x33, 0x66, 0xCC), px(8f).toFloat()).also { it.setStroke(px(2f), Color.rgb(0x11, 0x22, 0x44)) }),
-                view("oval", GradientDrawable().also {
-                    it.shape = GradientDrawable.OVAL
-                    it.setColor(Color.GREEN)
-                }, 40f, 40f),
-                view("corners", shape(Color.CYAN).also {
-                    val a = px(4f).toFloat()
-                    val b = px(8f).toFloat()
-                    val c = px(12f).toFloat()
-                    it.cornerRadii = floatArrayOf(a, a, b, b, c, c, 0f, 0f)
-                }),
-                view("outline", GradientDrawable().also {
-                    it.cornerRadius = px(6f).toFloat()
-                    it.setStroke(px(1f), Color.BLACK)
-                }),
-                view("linear", GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.RED, Color.BLUE)).also { it.cornerRadius = px(4f).toFloat() }),
+                view(
+                    "shape",
+                    shape(Color.rgb(0x33, 0x66, 0xCC), px(8f).toFloat()).also { it.setStroke(px(2f), Color.rgb(0x11, 0x22, 0x44)) },
+                ),
+                view(
+                    "oval",
+                    GradientDrawable().also {
+                        it.shape = GradientDrawable.OVAL
+                        it.setColor(Color.GREEN)
+                    },
+                    40f,
+                    40f,
+                ),
+                view(
+                    "corners",
+                    shape(Color.CYAN).also {
+                        val a = px(4f).toFloat()
+                        val b = px(8f).toFloat()
+                        val c = px(12f).toFloat()
+                        it.cornerRadii = floatArrayOf(a, a, b, b, c, c, 0f, 0f)
+                    },
+                ),
+                view(
+                    "outline",
+                    GradientDrawable().also {
+                        it.cornerRadius = px(6f).toFloat()
+                        it.setStroke(px(1f), Color.BLACK)
+                    },
+                ),
+                view(
+                    "linear",
+                    GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.RED, Color.BLUE)).also {
+                        it.cornerRadius = px(4f).toFloat()
+                    },
+                ),
                 view("diagonal", GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.RED, Color.GREEN, Color.BLUE))),
-                view("radial", GradientDrawable().also {
-                    it.colors = intArrayOf(Color.WHITE, Color.BLACK)
-                    it.gradientType = GradientDrawable.RADIAL_GRADIENT
-                    it.gradientRadius = px(20f).toFloat()
-                }),
+                view(
+                    "radial",
+                    GradientDrawable().also {
+                        it.colors = intArrayOf(Color.WHITE, Color.BLACK)
+                        it.gradientType = GradientDrawable.RADIAL_GRADIENT
+                        it.gradientRadius = px(20f).toFloat()
+                    },
+                ),
                 view("shape_drawable", ShapeDrawable(OvalShape()).also { it.paint.color = Color.MAGENTA }, 30f, 30f),
             )
         }
@@ -148,24 +178,36 @@ class ViewsDrawableTest : ViewsRecorderTest() {
     @Test
     fun drawablesMadeOfDrawablesAreReadPartByPart() {
         showView { context ->
-            fun view(name: String, background: Drawable): View = box(context, name, 0, 80f, 40f).also { it.background = background }
+            fun view(
+                name: String,
+                background: Drawable,
+            ): View = box(context, name, 0, 80f, 40f).also { it.background = background }
             column(
                 context,
                 // A layer list: the first layer fills the view, the second sits inside it.
-                view("layers", LayerDrawable(arrayOf(ColorDrawable(Color.YELLOW), shape(Color.RED, px(4f).toFloat()))).also {
-                    it.setLayerInset(1, px(4f), px(6f), px(8f), px(10f))
-                }),
+                view(
+                    "layers",
+                    LayerDrawable(arrayOf(ColorDrawable(Color.YELLOW), shape(Color.RED, px(4f).toFloat()))).also {
+                        it.setLayerInset(1, px(4f), px(6f), px(8f), px(10f))
+                    },
+                ),
                 view("inset", InsetDrawable(shape(Color.BLUE), px(6f))),
                 // A state list shows one of its drawables.
-                view("states", StateListDrawable().also {
-                    it.addState(intArrayOf(android.R.attr.state_pressed), ColorDrawable(Color.GREEN))
-                    it.addState(intArrayOf(), ColorDrawable(Color.GRAY))
-                }),
+                view(
+                    "states",
+                    StateListDrawable().also {
+                        it.addState(intArrayOf(android.R.attr.state_pressed), ColorDrawable(Color.GREEN))
+                        it.addState(intArrayOf(), ColorDrawable(Color.GRAY))
+                    },
+                ),
                 // A ripple shows its content at rest. Its mask only shapes the ripple.
                 view("ripple", RippleDrawable(ColorStateList.valueOf(Color.RED), ColorDrawable(Color.WHITE), ColorDrawable(Color.BLACK))),
                 // A picture is never read for its pixels: as a background it is left out.
                 view("picture", context.getDrawable(R.drawable.test_tinted)!!),
-                view("picture_in_layers", LayerDrawable(arrayOf(ColorDrawable(Color.LTGRAY), context.getDrawable(R.drawable.test_tinted)!!))),
+                view(
+                    "picture_in_layers",
+                    LayerDrawable(arrayOf(ColorDrawable(Color.LTGRAY), context.getDrawable(R.drawable.test_tinted)!!)),
+                ),
             )
         }
         val all = recorded("views-parts")
@@ -198,24 +240,26 @@ class ViewsDrawableTest : ViewsRecorderTest() {
     @Test
     fun otherDrawablesAreDrawings() {
         val sketch = Sketch()
-        val view = showView { context ->
-            column(
-                context,
-                box(context, "sketch", 0, 60f, 40f).also { it.background = sketch },
-                // The drawing is behind what the view holds, and a foreground is over it.
-                FrameLayout(context).named("stack").also {
-                    it.background = Sketch()
-                    it.foreground = ColorDrawable(0x40000000)
-                    it.addView(text(context, "on_sketch", "On a sketch"))
-                },
-                // A shape filled by a shader has nothing the recorder can read: a placeholder.
-                box(context, "shaded", 0, 60f, 20f).also {
-                    it.background = ShapeDrawable(RectShape()).also { shape ->
-                        shape.paint.shader = LinearGradient(0f, 0f, 100f, 0f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP)
-                    }
-                },
-            )
-        }
+        val view =
+            showView { context ->
+                column(
+                    context,
+                    box(context, "sketch", 0, 60f, 40f).also { it.background = sketch },
+                    // The drawing is behind what the view holds, and a foreground is over it.
+                    FrameLayout(context).named("stack").also {
+                        it.background = Sketch()
+                        it.foreground = ColorDrawable(0x40000000)
+                        it.addView(text(context, "on_sketch", "On a sketch"))
+                    },
+                    // A shape filled by a shader has nothing the recorder can read: a placeholder.
+                    box(context, "shaded", 0, 60f, 20f).also {
+                        it.background =
+                            ShapeDrawable(RectShape()).also { shape ->
+                                shape.paint.shader = LinearGradient(0f, 0f, 100f, 0f, Color.RED, Color.BLUE, Shader.TileMode.CLAMP)
+                            }
+                    },
+                )
+            }
         val all = recorded("views-drawings")
         // A view that shows only a drawing is that drawing, in the bounds of the drawable.
         val drawing = all.tagged("sketch")
@@ -263,10 +307,11 @@ class ViewsDrawableTest : ViewsRecorderTest() {
                 },
                 // A color filter on the paint, as AppCompat and Material tint.
                 box(context, "filtered", 0, 60f, 20f).also {
-                    it.background = ShapeDrawable(RectShape()).also { shape ->
-                        shape.paint.color = 0x80FFFFFF.toInt()
-                        shape.paint.colorFilter = PorterDuffColorFilter(Color.rgb(0xCC, 0x33, 0), PorterDuff.Mode.SRC_IN)
-                    }
+                    it.background =
+                        ShapeDrawable(RectShape()).also { shape ->
+                            shape.paint.color = 0x80FFFFFF.toInt()
+                            shape.paint.colorFilter = PorterDuffColorFilter(Color.rgb(0xCC, 0x33, 0), PorterDuff.Mode.SRC_IN)
+                        }
                 },
                 // A Material button draws its shape in the tint of its background, inside an inset.
                 MaterialButton(context).named("button").also {

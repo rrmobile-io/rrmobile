@@ -17,10 +17,10 @@ import android.widget.TextView
 import androidx.core.widget.NestedScrollView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.viewpager.widget.PagerAdapter
 import androidx.viewpager.widget.PagerTitleStrip
 import androidx.viewpager.widget.ViewPager
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -29,12 +29,18 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /** A view named as a map view is: by the last part of its class name (feature spec 007, rule 33). */
-class MapView(context: Context) : FrameLayout(context)
+class MapView(
+    context: Context,
+) : FrameLayout(context)
 
 /** Scrolling, lists and content with no structure (feature spec 007, rules 31 to 33). */
 @RunWith(AndroidJUnit4::class)
 class ViewsScrollTest : ViewsRecorderTest() {
-    private fun rows(context: Context, count: Int, across: Boolean = false): LinearLayout {
+    private fun rows(
+        context: Context,
+        count: Int,
+        across: Boolean = false,
+    ): LinearLayout {
         val list = LinearLayout(context)
         list.orientation = if (across) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         repeat(count) { index ->
@@ -46,13 +52,20 @@ class ViewsScrollTest : ViewsRecorderTest() {
     private class Rows : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount(): Int = 100
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        override fun onCreateViewHolder(
+            parent: ViewGroup,
+            viewType: Int,
+        ): RecyclerView.ViewHolder {
             val row = TextView(parent.context)
-            row.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (40 * parent.resources.displayMetrics.density).toInt())
+            row.layoutParams =
+                RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (40 * parent.resources.displayMetrics.density).toInt())
             return object : RecyclerView.ViewHolder(row) {}
         }
 
-        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        override fun onBindViewHolder(
+            holder: RecyclerView.ViewHolder,
+            position: Int,
+        ) {
             (holder.itemView as TextView).text = "item $position"
         }
     }
@@ -64,36 +77,52 @@ class ViewsScrollTest : ViewsRecorderTest() {
         var nested: NestedScrollView? = null
         var moved: FrameLayout? = null
         var padded: ScrollView? = null
-        val screen = showView { context ->
-            fun size(view: View, height: Float = 100f): View = view.also { it.layoutParams = LinearLayout.LayoutParams(px(120f), px(height)) }
-            column(
-                context,
-                size(ScrollView(context).named("down").also {
-                    it.addView(rows(context, 20))
-                    down = it
-                }),
-                size(HorizontalScrollView(context).named("across").also {
-                    it.addView(rows(context, 10, across = true))
-                    across = it
-                }, 40f),
-                size(NestedScrollView(context).named("nested").also {
-                    it.addView(rows(context, 20))
-                    nested = it
-                }),
-                // Any view that moves its content by its scroll position.
-                size(FrameLayout(context).named("moved").also {
-                    it.addView(text(context, "inside_moved", "Moved"))
-                    moved = it
-                }, 40f),
-                // A scrolling view that clips to its padding scrolls inside the box of the padding.
-                size(ScrollView(context).named("padded").also {
-                    it.setPadding(0, px(10f), 0, px(10f))
-                    it.addView(rows(context, 20))
-                    padded = it
-                }),
-                size(FrameLayout(context).named("still").also { it.addView(text(context, "inside_still", "Still")) }, 20f),
-            )
-        }
+        val screen =
+            showView { context ->
+                fun size(
+                    view: View,
+                    height: Float = 100f,
+                ): View = view.also { it.layoutParams = LinearLayout.LayoutParams(px(120f), px(height)) }
+                column(
+                    context,
+                    size(
+                        ScrollView(context).named("down").also {
+                            it.addView(rows(context, 20))
+                            down = it
+                        },
+                    ),
+                    size(
+                        HorizontalScrollView(context).named("across").also {
+                            it.addView(rows(context, 10, across = true))
+                            across = it
+                        },
+                        40f,
+                    ),
+                    size(
+                        NestedScrollView(context).named("nested").also {
+                            it.addView(rows(context, 20))
+                            nested = it
+                        },
+                    ),
+                    // Any view that moves its content by its scroll position.
+                    size(
+                        FrameLayout(context).named("moved").also {
+                            it.addView(text(context, "inside_moved", "Moved"))
+                            moved = it
+                        },
+                        40f,
+                    ),
+                    // A scrolling view that clips to its padding scrolls inside the box of the padding.
+                    size(
+                        ScrollView(context).named("padded").also {
+                            it.setPadding(0, px(10f), 0, px(10f))
+                            it.addView(rows(context, 20))
+                            padded = it
+                        },
+                    ),
+                    size(FrameLayout(context).named("still").also { it.addView(text(context, "inside_still", "Still")) }, 20f),
+                )
+            }
         val all = recorded("views-scrolling")
         // A scrolling view says how far its content has moved, also at the start, and its children sit in the content.
         val downBox = all.tagged("down")
@@ -129,6 +158,7 @@ class ViewsScrollTest : ViewsRecorderTest() {
         }
         settle()
         val scrolls = since(mark).incremental(3)
+
         fun last(id: Any?) = scrolls.last { it["id"] == id }
         assertEquals(60f, (last(downBox["id"])["y"] as Number).toFloat(), 0.5f)
         assertEquals(30f, (last(all.tagged("across")["id"])["x"] as Number).toFloat(), 0.5f)
@@ -153,44 +183,60 @@ class ViewsScrollTest : ViewsRecorderTest() {
     fun theReplayScrollsAsFarAsTheDevice() {
         var open: NestedScrollView? = null
         var plain: ScrollView? = null
-        val screen = showView { context ->
-            fun size(view: View, height: Float = 100f): View = view.also { it.layoutParams = LinearLayout.LayoutParams(px(120f), px(height)) }
-            column(
-                context,
-                // Content that shows in the padding: the padding at the end lies past the child.
-                size(NestedScrollView(context).named("open").also {
-                    it.clipToPadding = false
-                    it.setPadding(0, px(8f), 0, px(40f))
-                    it.addView(rows(context, 20))
-                    open = it
-                }),
-                size(ScrollView(context).named("plain_open").also {
-                    it.clipToPadding = false
-                    it.setPadding(0, 0, 0, px(40f))
-                    it.addView(rows(context, 20))
-                    plain = it
-                }),
-                size(HorizontalScrollView(context).named("across_open").also {
-                    it.clipToPadding = false
-                    it.setPadding(0, 0, px(30f), 0)
-                    it.addView(rows(context, 10, across = true))
-                }, 40f),
-                // AndroidX's scroll view scrolls on past its child's margins too.
-                size(NestedScrollView(context).named("margins").also {
-                    val params = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                    params.topMargin = px(8f)
-                    params.bottomMargin = px(24f)
-                    it.addView(rows(context, 20), params)
-                }),
-                // Content cut off at the padding scrolls inside the box of the padding, as far as the child reaches.
-                size(ScrollView(context).named("boxed").also {
-                    it.setPadding(0, px(10f), 0, px(10f))
-                    it.addView(rows(context, 20))
-                }),
-                size(ScrollView(context).named("plain").also { it.addView(rows(context, 20)) }),
-            )
-        }
+        val screen =
+            showView { context ->
+                fun size(
+                    view: View,
+                    height: Float = 100f,
+                ): View = view.also { it.layoutParams = LinearLayout.LayoutParams(px(120f), px(height)) }
+                column(
+                    context,
+                    // Content that shows in the padding: the padding at the end lies past the child.
+                    size(
+                        NestedScrollView(context).named("open").also {
+                            it.clipToPadding = false
+                            it.setPadding(0, px(8f), 0, px(40f))
+                            it.addView(rows(context, 20))
+                            open = it
+                        },
+                    ),
+                    size(
+                        ScrollView(context).named("plain_open").also {
+                            it.clipToPadding = false
+                            it.setPadding(0, 0, 0, px(40f))
+                            it.addView(rows(context, 20))
+                            plain = it
+                        },
+                    ),
+                    size(
+                        HorizontalScrollView(context).named("across_open").also {
+                            it.clipToPadding = false
+                            it.setPadding(0, 0, px(30f), 0)
+                            it.addView(rows(context, 10, across = true))
+                        },
+                        40f,
+                    ),
+                    // AndroidX's scroll view scrolls on past its child's margins too.
+                    size(
+                        NestedScrollView(context).named("margins").also {
+                            val params = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                            params.topMargin = px(8f)
+                            params.bottomMargin = px(24f)
+                            it.addView(rows(context, 20), params)
+                        },
+                    ),
+                    // Content cut off at the padding scrolls inside the box of the padding, as far as the child reaches.
+                    size(
+                        ScrollView(context).named("boxed").also {
+                            it.setPadding(0, px(10f), 0, px(10f))
+                            it.addView(rows(context, 20))
+                        },
+                    ),
+                    size(ScrollView(context).named("plain").also { it.addView(rows(context, 20)) }),
+                )
+            }
         val all = recorded("views-scroll-end")
+
         // An empty view takes the content from the end of the child to where the device stops scrolling.
         fun end(name: String): Map<*, *> {
             val box = all.tagged(name)
@@ -226,6 +272,7 @@ class ViewsScrollTest : ViewsRecorderTest() {
         }
         settle()
         val scrolls = since(mark).incremental(3)
+
         fun last(name: String) = (scrolls.last { it["id"] == all.tagged(name)["id"] }["y"] as Number).toFloat()
         assertEquals(openEnd.float("y") + openEnd.float("height") - 100f, last("open"), 0.5f)
         assertEquals(plainEnd.float("y") + plainEnd.float("height") - 100f, last("plain_open"), 0.5f)
@@ -238,9 +285,15 @@ class ViewsScrollTest : ViewsRecorderTest() {
 
         override fun getPageTitle(position: Int): CharSequence = "Title ${position + 1}"
 
-        override fun isViewFromObject(view: View, page: Any): Boolean = view === page
+        override fun isViewFromObject(
+            view: View,
+            page: Any,
+        ): Boolean = view === page
 
-        override fun instantiateItem(container: ViewGroup, position: Int): Any {
+        override fun instantiateItem(
+            container: ViewGroup,
+            position: Int,
+        ): Any {
             val page = TextView(container.context)
             page.text = "Page ${position + 1}"
             page.gravity = android.view.Gravity.CENTER
@@ -248,7 +301,11 @@ class ViewsScrollTest : ViewsRecorderTest() {
             return page
         }
 
-        override fun destroyItem(container: ViewGroup, position: Int, page: Any) = container.removeView(page as View)
+        override fun destroyItem(
+            container: ViewGroup,
+            position: Int,
+            page: Any,
+        ) = container.removeView(page as View)
     }
 
     @Test
@@ -261,7 +318,14 @@ class ViewsScrollTest : ViewsRecorderTest() {
                     view = it
                     it.layoutParams = ViewGroup.LayoutParams(px(300f), px(120f))
                     val strip = PagerTitleStrip(context)
-                    it.addView(strip, ViewPager.LayoutParams().also { params -> params.height = ViewGroup.LayoutParams.WRAP_CONTENT; params.gravity = android.view.Gravity.TOP })
+                    it
+                        .addView(
+                            strip,
+                            ViewPager.LayoutParams().also { params ->
+                                params.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                                params.gravity = android.view.Gravity.TOP
+                            },
+                        )
                     it.adapter = Pages()
                 },
             )
@@ -285,29 +349,31 @@ class ViewsScrollTest : ViewsRecorderTest() {
     @Test
     fun listsMakeTheirItemsAsTheyCome() {
         var recycler: RecyclerView? = null
-        val screen = showView { context ->
-            column(
-                context,
-                RecyclerView(context).named("recycler").also {
-                    it.layoutManager = LinearLayoutManager(context)
-                    it.adapter = Rows()
-                    it.itemAnimator = null
-                    it.layoutParams = LinearLayout.LayoutParams(px(160f), px(120f))
-                    recycler = it
-                },
-                ListView(context).named("list").also {
-                    it.adapter = ArrayAdapter(context, android.R.layout.simple_list_item_1, (0 until 50).map { index -> "entry $index" })
-                    it.layoutParams = LinearLayout.LayoutParams(px(160f), px(100f))
-                },
-                // A list with padding that its items scroll under holds them in the box of the padding.
-                RecyclerView(context).named("padded_list").also {
-                    it.layoutManager = LinearLayoutManager(context)
-                    it.adapter = Rows()
-                    it.setPadding(0, px(8f), 0, px(8f))
-                    it.layoutParams = LinearLayout.LayoutParams(px(160f), px(96f))
-                },
-            )
-        }
+        val screen =
+            showView { context ->
+                column(
+                    context,
+                    RecyclerView(context).named("recycler").also {
+                        it.layoutManager = LinearLayoutManager(context)
+                        it.adapter = Rows()
+                        it.itemAnimator = null
+                        it.layoutParams = LinearLayout.LayoutParams(px(160f), px(120f))
+                        recycler = it
+                    },
+                    ListView(context).named("list").also {
+                        it.adapter =
+                            ArrayAdapter(context, android.R.layout.simple_list_item_1, (0 until 50).map { index -> "entry $index" })
+                        it.layoutParams = LinearLayout.LayoutParams(px(160f), px(100f))
+                    },
+                    // A list with padding that its items scroll under holds them in the box of the padding.
+                    RecyclerView(context).named("padded_list").also {
+                        it.layoutManager = LinearLayoutManager(context)
+                        it.adapter = Rows()
+                        it.setPadding(0, px(8f), 0, px(8f))
+                        it.layoutParams = LinearLayout.LayoutParams(px(160f), px(96f))
+                    },
+                )
+            }
         val all = recorded("views-lists")
         // An ordinary view that cuts its items off, with no scroll position.
         val list = all.tagged("recycler")
@@ -355,18 +421,22 @@ class ViewsScrollTest : ViewsRecorderTest() {
                 size(SurfaceView(context).named("surface")),
                 size(TextureView(context).named("texture")),
                 size(WebView(context).named("web")),
-                size(MapView(context).named("map").also {
-                    it.setBackgroundColor(Color.GREEN)
-                    it.addView(text(context, "in_map", "Inside the map"))
-                }),
+                size(
+                    MapView(context).named("map").also {
+                        it.setBackgroundColor(Color.GREEN)
+                        it.addView(text(context, "in_map", "Inside the map"))
+                    },
+                ),
             )
         }
         val all = recorded("views-unstructured")
-        fun placeholder(name: String): Any? = all.tagged(name).also {
-            assertEquals("placeholder", it["type"])
-            assertNull(it["children"])
-            assertEquals(80f, it.float("width"), 0.3f)
-        }["label"]
+
+        fun placeholder(name: String): Any? =
+            all.tagged(name).also {
+                assertEquals("placeholder", it["type"])
+                assertNull(it["children"])
+                assertEquals(80f, it.float("width"), 0.3f)
+            }["label"]
         assertEquals("video", placeholder("surface"))
         assertEquals("video", placeholder("texture"))
         assertEquals("web", placeholder("web"))

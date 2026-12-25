@@ -13,9 +13,10 @@ android {
     // Android API 37.1, as the recorder: its instrumented tests run this artifact with Compose 1.13
     // (BOM 2026.12.00), which needs it to compile against.
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 1
-        }
+        version =
+            release(37) {
+                minorApiLevel = 1
+            }
     }
 
     defaultConfig {
@@ -53,7 +54,8 @@ mavenPublishing {
     coordinates(artifactId = "record-compose")
     pom {
         name.set("rrmobile Android recorder for Jetpack Compose")
-        description.set("Reads Jetpack Compose screens for the rrmobile Android recorder, and holds the Compose markers and RecordedWebView.")
+        description
+            .set("Reads Jetpack Compose screens for the rrmobile Android recorder, and holds the Compose markers and RecordedWebView.")
     }
 }
 

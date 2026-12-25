@@ -40,14 +40,15 @@ class PrivacyRulesTest {
 
     @Test
     fun selectorsMatchExactStringsAndRegexes() {
-        val rules = PrivacyRules(
-            RecordOptions(
-                blockSelector = listOf("map", Regex("^ad_")),
-                ignoreSelector = listOf("search"),
-                maskTextSelector = listOf(Regex("total$")),
-                maskTextKeywords = emptyList(),
-            ),
-        ) { errors += it }
+        val rules =
+            PrivacyRules(
+                RecordOptions(
+                    blockSelector = listOf("map", Regex("^ad_")),
+                    ignoreSelector = listOf("search"),
+                    maskTextSelector = listOf(Regex("total$")),
+                    maskTextKeywords = emptyList(),
+                ),
+            ) { errors += it }
         assertEquals(PrivacyRules.BLOCK, rules.flags("map"))
         assertEquals(0, rules.flags("map_view"))
         assertEquals(PrivacyRules.BLOCK, rules.flags("ad_banner"))
@@ -67,7 +68,10 @@ class PrivacyRulesTest {
     @Test
     fun inputsAreMaskedByDefaultAndByKind() {
         assertTrue(PrivacyRules(RecordOptions()) { errors += it }.masksInput(InputKind.Text))
-        val some = PrivacyRules(RecordOptions(maskAllInputs = false, maskInputOptions = mapOf(InputKind.Email to true, InputKind.Tel to false))) { errors += it }
+        val some =
+            PrivacyRules(RecordOptions(maskAllInputs = false, maskInputOptions = mapOf(InputKind.Email to true, InputKind.Tel to false))) {
+                errors += it
+            }
         assertTrue(some.masksInput(InputKind.Email))
         assertFalse(some.masksInput(InputKind.Tel))
         assertFalse(some.masksInput(InputKind.Text))
@@ -76,6 +80,7 @@ class PrivacyRulesTest {
     @Test
     fun builtInPatternsFindEmailsCardsAndPhones() {
         val masker = Masker(RecordOptions()) { errors += it }
+
         fun shown(text: String): Any? = masker.node(text(text)).props["text"]
         assertEquals("**** ** ** *************** *****", shown("Mail me at ada@example.com today"))
         assertEquals("**** **** **** ****", shown("4111 1111 1111 1111"))
@@ -89,10 +94,11 @@ class PrivacyRulesTest {
     @Test
     fun maskedTextKeepsItsShapeAndSaysItIsMasked() {
         val masker = Masker(RecordOptions()) { errors += it }
-        val wireframe = text("Ada Lovelace\nLondon").apply {
-            mask = Wireframe.MASK_ALWAYS
-            lineBreaks = listOf(13)
-        }
+        val wireframe =
+            text("Ada Lovelace\nLondon").apply {
+                mask = Wireframe.MASK_ALWAYS
+                lineBreaks = listOf(13)
+            }
         val node = masker.node(wireframe)
         assertEquals("*** ********\n******", node.props["text"])
         assertEquals(true, node.props["masked"])
@@ -105,37 +111,77 @@ class PrivacyRulesTest {
 
     @Test
     fun aTextOnOneLineSaysSoWithAnEmptyListOfLineBreaks() {
-        val masker = Masker(RecordOptions(maskTextFn = { text, _ -> if (text == "secret") "[6]" else "*".repeat(text.length) })) { errors += it }
+        val masker =
+            Masker(RecordOptions(maskTextFn = { text, _ -> if (text == "secret") "[6]" else "*".repeat(text.length) })) { errors += it }
         // The lines were read and there is one.
-        assertEquals(emptyList<Int>(), masker.node(text("One line.").apply { mask = Wireframe.MASK_NEVER; lineBreaks = emptyList() }).props["lineBreaks"])
-        assertEquals(emptyList<Int>(), masker.node(text("One line.").apply { mask = Wireframe.MASK_ALWAYS; lineBreaks = emptyList() }).props["lineBreaks"])
+        assertEquals(
+            emptyList<Int>(),
+            masker
+                .node(
+                    text("One line.").apply {
+                        mask = Wireframe.MASK_NEVER
+                        lineBreaks = emptyList()
+                    },
+                ).props["lineBreaks"],
+        )
+        assertEquals(
+            emptyList<Int>(),
+            masker
+                .node(
+                    text("One line.").apply {
+                        mask = Wireframe.MASK_ALWAYS
+                        lineBreaks = emptyList()
+                    },
+                ).props["lineBreaks"],
+        )
         // The lines were not read: nothing is written.
         assertFalse(masker.node(text("One line.").apply { mask = Wireframe.MASK_NEVER }).props.containsKey("lineBreaks"))
         // A mask that changes the length of the text leaves the list out.
-        assertFalse(masker.node(text("secret").apply { mask = Wireframe.MASK_ALWAYS; lineBreaks = emptyList() }).props.containsKey("lineBreaks"))
+        assertFalse(
+            masker
+                .node(
+                    text("secret").apply {
+                        mask = Wireframe.MASK_ALWAYS
+                        lineBreaks = emptyList()
+                    },
+                ).props
+                .containsKey("lineBreaks"),
+        )
     }
 
     @Test
     fun theAppsFunctionsMaskAndAFailingOneStillMasks() {
         val seen = ArrayList<ViewInfo>()
-        val masker = Masker(
-            RecordOptions(
-                maskTextFn = { text, view -> seen += view; "[${text.length}]" },
-                maskInputFn = { _, _ -> throw IllegalStateException("boom") },
-            ),
-        ) { errors += it }
-        val text = masker.node(text("secret").apply { mask = Wireframe.MASK_ALWAYS; identifier = "note"; lineBreaks = listOf(3) })
+        val masker =
+            Masker(
+                RecordOptions(
+                    maskTextFn = { text, view ->
+                        seen += view
+                        "[${text.length}]"
+                    },
+                    maskInputFn = { _, _ -> throw IllegalStateException("boom") },
+                ),
+            ) { errors += it }
+        val text =
+            masker.node(
+                text("secret").apply {
+                    mask = Wireframe.MASK_ALWAYS
+                    identifier = "note"
+                    lineBreaks = listOf(3)
+                },
+            )
         assertEquals("[6]", text.props["text"])
         // The offsets no longer fit the masked text.
         assertNull(text.props["lineBreaks"])
         assertEquals(ViewKind.Text, seen[0].kind)
         assertEquals("note", seen[0].identifier)
 
-        val input = Wireframe(3, Wireframe.TYPE_INPUT, 0f, 0f, 10f, 10f).apply {
-            value = "hunter2"
-            mask = Wireframe.MASK_ALWAYS
-            put("inputType", "text")
-        }
+        val input =
+            Wireframe(3, Wireframe.TYPE_INPUT, 0f, 0f, 10f, 10f).apply {
+                value = "hunter2"
+                mask = Wireframe.MASK_ALWAYS
+                put("inputType", "text")
+            }
         val node = masker.node(input)
         assertEquals("*******", node.props["value"])
         assertEquals(true, node.props["masked"])
@@ -144,10 +190,18 @@ class PrivacyRulesTest {
 
     @Test
     fun imageAddressesGoThroughTheAppsFunction() {
-        val masker = Masker(
-            RecordOptions(transformImageUrlFn = { url, _ -> if (url.contains("private")) null else url.substringBefore('?') }),
-        ) { errors += it }
-        fun image(url: String) = masker.node(Wireframe(4, Wireframe.TYPE_IMAGE, 0f, 0f, 10f, 10f).apply { src = url; put("fit", "cover") })
+        val masker =
+            Masker(
+                RecordOptions(transformImageUrlFn = { url, _ -> if (url.contains("private")) null else url.substringBefore('?') }),
+            ) { errors += it }
+
+        fun image(url: String) =
+            masker.node(
+                Wireframe(4, Wireframe.TYPE_IMAGE, 0f, 0f, 10f, 10f).apply {
+                    src = url
+                    put("fit", "cover")
+                },
+            )
         val open = image("https://example.com/a.png?token=1")
         assertEquals("image", open.type)
         assertEquals("https://example.com/a.png", open.props["src"])

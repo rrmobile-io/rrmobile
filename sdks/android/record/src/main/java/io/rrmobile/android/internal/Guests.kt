@@ -12,8 +12,8 @@ import android.webkit.WebView
 import io.rrmobile.android.WebViewHandle
 import io.rrmobile.android.WebViewOptions
 import io.rrmobile.android.guest.Guest
-import io.rrmobile.android.guest.GuestNativeView
 import io.rrmobile.android.guest.GuestListener
+import io.rrmobile.android.guest.GuestNativeView
 import io.rrmobile.android.guest.RRMobileGuestApi
 import java.lang.ref.WeakReference
 import java.util.WeakHashMap
@@ -24,7 +24,11 @@ import java.util.WeakHashMap
  */
 internal object Guests {
     /** What the code that starts a recording for a guest says about it. */
-    class Description(val platform: String, val appVersion: String?, val appBuild: String?)
+    class Description(
+        val platform: String,
+        val appVersion: String?,
+        val appBuild: String?,
+    )
 
     private const val ID_RANGE = 1_000_000_000L
     private const val WAIT_MS = 300L
@@ -70,7 +74,10 @@ internal object Guests {
         recorder?.guestLeft(guest)
     }
 
-    fun setView(guest: Guest, view: View?) {
+    fun setView(
+        guest: Guest,
+        view: View?,
+    ) {
         if (guest.left || guest.view === view) return
         guest.view = view
         recorder?.guestsChanged()
@@ -92,7 +99,10 @@ internal object Guests {
     }
 
     /** A web view inside what a guest shows, whose pages are recorded (feature spec 012, rule 42). */
-    class Web(val native: GuestNativeView, val since: Long) {
+    class Web(
+        val native: GuestNativeView,
+        val since: Long,
+    ) {
         var view: WeakReference<WebView>? = null
         var handle: WebViewHandle? = null
         var reported = false
@@ -102,13 +112,20 @@ internal object Guests {
      * A web view the guest had recorded before it named it (feature spec 012, rule 52): no
      * wireframe of the guest's stands for it yet.
      */
-    class Prepared(val options: WebViewOptions, val handle: WebViewHandle) {
+    class Prepared(
+        val options: WebViewOptions,
+        val handle: WebViewHandle,
+    ) {
         /** When a reading first saw it unnamed while the guest's subtree was here, or 0. */
         var since = 0L
     }
 
     /** Main thread. */
-    fun prepareWebView(guest: Guest, view: View, options: WebViewOptions): Boolean {
+    fun prepareWebView(
+        guest: Guest,
+        view: View,
+        options: WebViewOptions,
+    ): Boolean {
         if (guest.left) return false
         val web = firstWebView(view) ?: return false
         // Named already: its pages are recorded.
@@ -119,9 +136,15 @@ internal object Guests {
     }
 
     /** Main thread. */
-    fun forgetWebView(guest: Guest, view: View) {
+    fun forgetWebView(
+        guest: Guest,
+        view: View,
+    ) {
         val web = firstWebView(view) ?: return
-        guest.prepared.remove(web)?.handle?.stop()
+        guest.prepared
+            .remove(web)
+            ?.handle
+            ?.stop()
     }
 
     /**
@@ -140,7 +163,10 @@ internal object Guests {
     fun webId(view: WebView): Long? = if (webIds.isEmpty()) null else webIds[view]
 
     /** Main thread. */
-    fun setNativeViews(guest: Guest, views: List<GuestNativeView>) {
+    fun setNativeViews(
+        guest: Guest,
+        views: List<GuestNativeView>,
+    ) {
         if (guest.left) return
         guest.natives = views.toList()
         // The pages of a web view that is no longer named, or named with other options, are no longer recorded (rule 43).
@@ -165,7 +191,11 @@ internal object Guests {
      * web views it could not find before, and says which of them a block hides: [hidden] is true
      * while the guest's own view is hidden.
      */
-    fun readWebs(guest: Guest, hidden: Boolean, found: MutableMap<WebView, Boolean>) {
+    fun readWebs(
+        guest: Guest,
+        hidden: Boolean,
+        found: MutableMap<WebView, Boolean>,
+    ) {
         if (guest.webs.isEmpty() && guest.prepared.isEmpty()) return
         val now = SystemClock.uptimeMillis()
         for ((view, prepared) in guest.prepared) {
@@ -187,13 +217,19 @@ internal object Guests {
                 found[view] = hidden
             } else if (!web.reported && now - web.since >= WEB_WAIT_MS) {
                 web.reported = true
-                recorder?.reportError(IllegalStateException("RRWebView: no web view was found inside the native view, so its pages are not recorded"))
+                recorder
+                    ?.reportError(
+                        IllegalStateException("RRWebView: no web view was found inside the native view, so its pages are not recorded"),
+                    )
             }
         }
     }
 
     /** The first web view inside the native view, and the recording of its pages. */
-    private fun find(guest: Guest, web: Web) {
+    private fun find(
+        guest: Guest,
+        web: Web,
+    ) {
         val options = web.native.web ?: return
         val view = firstWebView(web.native.view) ?: return
         web.view = WeakReference(view)
@@ -217,9 +253,16 @@ internal object Guests {
         return null
     }
 
-    private fun same(one: WebViewOptions?, other: WebViewOptions?): Boolean =
-        one === other || one != null && other != null && one.allowedOrigins == other.allowedOrigins &&
-            one.scriptUrl == other.scriptUrl && one.scriptIntegrity == other.scriptIntegrity && one.keepDataUrls == other.keepDataUrls
+    private fun same(
+        one: WebViewOptions?,
+        other: WebViewOptions?,
+    ): Boolean =
+        one === other ||
+            (
+                one != null && other != null && one.allowedOrigins == other.allowedOrigins &&
+                    one.scriptUrl == other.scriptUrl && one.scriptIntegrity == other.scriptIntegrity &&
+                    one.keepDataUrls == other.keepDataUrls
+            )
 
     /** The guest that [view] shows. Main thread. */
     fun of(view: View): Guest? {
@@ -232,18 +275,19 @@ internal object Guests {
      * True for a view that shows Flutter. One with no guest is a placeholder (rule 10): nothing
      * inside it says what Flutter drew.
      */
-    fun isFlutter(view: View): Boolean = flutter.getOrPut(view.javaClass) {
-        var current: Class<*>? = view.javaClass
-        var found = false
-        while (current != null && current != View::class.java) {
-            if (current.name == FLUTTER_VIEW) {
-                found = true
-                break
+    fun isFlutter(view: View): Boolean =
+        flutter.getOrPut(view.javaClass) {
+            var current: Class<*>? = view.javaClass
+            var found = false
+            while (current != null && current != View::class.java) {
+                if (current.name == FLUTTER_VIEW) {
+                    found = true
+                    break
+                }
+                current = current.superclass
             }
-            current = current.superclass
+            found
         }
-        found
-    }
 
     /**
      * One warning, when a Flutter view has been recorded with no guest for five seconds
@@ -262,7 +306,11 @@ internal object Guests {
     fun warnHidden() {
         if (warnedHidden) return
         warnedHidden = true
-        Log.w("rrmobile", "A Flutter view under a mask or an ignore marker of the Android SDK is recorded as a placeholder: put the markers in Dart.")
+        Log
+            .w(
+                "rrmobile",
+                "A Flutter view under a mask or an ignore marker of the Android SDK is recorded as a placeholder: put the markers in Dart.",
+            )
     }
 
     /**
@@ -296,14 +344,15 @@ internal object Guests {
     fun recordingStopped(stopped: Recorder) {
         if (recorder !== stopped) return
         recorder = null
-        val told = Runnable {
-            if (recorder != null) return@Runnable
-            for (guest in joined.toList()) {
-                guest.hasTree = false
-                guest.waitSince = 0L
-                tell(guest, null)
+        val told =
+            Runnable {
+                if (recorder != null) return@Runnable
+                for (guest in joined.toList()) {
+                    guest.hasTree = false
+                    guest.waitSince = 0L
+                    tell(guest, null)
+                }
             }
-        }
         if (Looper.myLooper() == Looper.getMainLooper()) told.run() else main.post(told)
     }
 
@@ -316,7 +365,10 @@ internal object Guests {
         }
     }
 
-    private fun tell(guest: Guest, options: Map<String, Any?>?) {
+    private fun tell(
+        guest: Guest,
+        options: Map<String, Any?>?,
+    ) {
         try {
             guest.listener.onRecording(options)
         } catch (_: Throwable) {

@@ -12,7 +12,10 @@ import java.lang.reflect.Field
 public class Reflection {
     private val fields = HashMap<Class<*>, HashMap<String, Field?>>()
 
-    public fun get(target: Any, name: String): Any? {
+    public fun get(
+        target: Any,
+        name: String,
+    ): Any? {
         val known = fields.getOrPut(target.javaClass) { HashMap() }
         val field = if (known.containsKey(name)) known[name] else find(target.javaClass, name).also { known[name] = it }
         return try {
@@ -22,7 +25,10 @@ public class Reflection {
         }
     }
 
-    private fun find(type: Class<*>, name: String): Field? {
+    private fun find(
+        type: Class<*>,
+        name: String,
+    ): Field? {
         var current: Class<*>? = type
         while (current != null) {
             try {

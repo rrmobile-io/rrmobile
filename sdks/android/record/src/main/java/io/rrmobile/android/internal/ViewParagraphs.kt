@@ -21,12 +21,28 @@ import android.widget.TextView
  * beside them. Everything comes from the `Layout` and the spans, which are public API.
  * Main thread only.
  */
-internal class ViewParagraphs(private val density: Float) {
+internal class ViewParagraphs(
+    private val density: Float,
+) {
     /** A run of lines of one paragraph that start and end at the same places and sit on the same side. */
-    private class Run(val first: Int, var last: Int, val left: Int, val right: Int, val side: String?)
+    private class Run(
+        val first: Int,
+        var last: Int,
+        val left: Int,
+        val right: Int,
+        val side: String?,
+    )
 
     /** A bullet or a stripe, in the pixels of the layout, beside the lines of the run numbered [run]. */
-    private class Mark(val left: Float, val top: Float, val right: Float, var bottom: Float, val color: Int, val radius: Float, val run: Int)
+    private class Mark(
+        val left: Float,
+        val top: Float,
+        val right: Float,
+        var bottom: Float,
+        val color: Int,
+        val radius: Float,
+        val run: Int,
+    )
 
     private val runs = ArrayList<Run>()
     private val marks = ArrayList<Mark>()
@@ -41,7 +57,10 @@ internal class ViewParagraphs(private val density: Float) {
      * True when the first [end] letters of [text] have a paragraph style that places, aligns or
      * spaces their lines. A text with none is recorded as one text, and this is all it costs.
      */
-    fun styled(text: Spanned, end: Int): Boolean {
+    fun styled(
+        text: Spanned,
+        end: Int,
+    ): Boolean {
         val styles = text.getSpans(0, end, ParagraphStyle::class.java)
         for (style in styles) if (style is LeadingMarginSpan || style is AlignmentSpan || style is LineHeightSpan) return true
         return false
@@ -51,7 +70,12 @@ internal class ViewParagraphs(private val density: Float) {
      * True when two of the paragraphs in the first [lines] lines of [layout] sit on different
      * sides, as a paragraph in a script of the other direction does.
      */
-    fun sides(view: TextView, layout: Layout, text: CharSequence, lines: Int): Boolean {
+    fun sides(
+        view: TextView,
+        layout: Layout,
+        text: CharSequence,
+        lines: Int,
+    ): Boolean {
         if (lines < 2) return false
         var first: String? = null
         var seen = false
@@ -77,7 +101,16 @@ internal class ViewParagraphs(private val density: Float) {
      * [gradient] is the one the view fills its letters with, if it was read: each paragraph
      * holds its own part of it.
      */
-    fun split(view: TextView, layout: Layout, text: Spanned, lines: Int, start: (Int) -> Int, whole: Wireframe, reading: ViewReading, gradient: PaintGradient? = null) {
+    fun split(
+        view: TextView,
+        layout: Layout,
+        text: Spanned,
+        lines: Int,
+        start: (Int) -> Int,
+        whole: Wireframe,
+        reading: ViewReading,
+        gradient: PaintGradient? = null,
+    ) {
         val recorded = whole.text ?: return
         runs.clear()
         marks.clear()
@@ -118,7 +151,15 @@ internal class ViewParagraphs(private val density: Float) {
             // Android draws the margins of a line before its letters.
             while (next < marks.size && marks[next].run == index) {
                 val mark = marks[next]
-                val part = Wireframe(reading.ids.mark(view, next), Wireframe.TYPE_VIEW, points(mark.left), points(mark.top), points(mark.right - mark.left), points(mark.bottom - mark.top))
+                val part =
+                    Wireframe(
+                        reading.ids.mark(view, next),
+                        Wireframe.TYPE_VIEW,
+                        points(mark.left),
+                        points(mark.top),
+                        points(mark.right - mark.left),
+                        points(mark.bottom - mark.top),
+                    )
                 part.box = ViewPart(view, padLeft + mark.left, padTop + mark.top, padLeft + mark.right, padTop + mark.bottom)
                 part.ownerIdentifier = reading.identifier
                 val look = linkedMapOf<String, Any?>("backgroundColor" to PathData.hex(mark.color))
@@ -134,19 +175,40 @@ internal class ViewParagraphs(private val density: Float) {
             if (to <= from || to > recorded.length) continue
             val top = layout.getLineTop(run.first)
             val bottom = layout.getLineBottom(run.last)
-            val part = Wireframe(reading.ids.paragraph(view, index), Wireframe.TYPE_TEXT, points(run.left.toFloat()), points(top.toFloat()), points((run.right - run.left).toFloat()), points((bottom - top).toFloat()))
+            val part =
+                Wireframe(
+                    reading.ids.paragraph(view, index),
+                    Wireframe.TYPE_TEXT,
+                    points(run.left.toFloat()),
+                    points(top.toFloat()),
+                    points((run.right - run.left).toFloat()),
+                    points((bottom - top).toFloat()),
+                )
             part.box = ViewPart(view, padLeft + run.left, padTop + top, padLeft + run.right, padTop + bottom)
             part.ownerIdentifier = reading.identifier
             part.text = recorded.substring(from, to)
             // The privacy patterns are matched against the whole text, so a match masks every paragraph.
             part.wholeText = whole.wholeText ?: recorded
-            part.lineBreaks = if (run.first == run.last) emptyList() else ArrayList<Int>(run.last - run.first).also { for (line in run.first + 1..run.last) it.add(start(layout.getLineStart(line)) - from) }
+            part.lineBreaks =
+                if (run.first ==
+                    run.last
+                ) {
+                    emptyList()
+                } else {
+                    ArrayList<Int>(run.last - run.first).also {
+                        for (line in run.first + 1..run.last) it.add(start(layout.getLineStart(line)) - from)
+                    }
+                }
             part.spans = whole.spans?.let { spans(it, from, to) }
             part.inline = whole.inline?.let { inline(it, from, to) }
             val own = if (style == null) LinkedHashMap() else LinkedHashMap(style)
             restyle(view, layout, text, run, own)
             // The gradient is spread over the box of the whole text.
-            if (own.containsKey("colorGradient")) gradient?.format(run.left.toFloat(), top.toFloat(), (run.right - run.left).toFloat(), (bottom - top).toFloat(), density)?.let { own["colorGradient"] = it }
+            if (own.containsKey("colorGradient")) {
+                gradient
+                    ?.format(run.left.toFloat(), top.toFloat(), (run.right - run.left).toFloat(), (bottom - top).toFloat(), density)
+                    ?.let { own["colorGradient"] = it }
+            }
             if (own.isNotEmpty()) part.style = own
             children.add(part)
         }
@@ -167,7 +229,14 @@ internal class ViewParagraphs(private val density: Float) {
      * its margin. A bullet and a quote stripe are recorded as the shapes Android draws for them.
      * A margin span of any other class only moves the edge: its drawing is not recorded.
      */
-    private fun margins(view: TextView, layout: Layout, text: Spanned, line: Int, opens: Boolean, run: Int) {
+    private fun margins(
+        view: TextView,
+        layout: Layout,
+        text: Spanned,
+        line: Int,
+        opens: Boolean,
+        run: Int,
+    ) {
         val from = layout.getLineStart(line)
         val to = layout.getLineEnd(line)
         if (to <= from) return
@@ -187,8 +256,17 @@ internal class ViewParagraphs(private val density: Float) {
                     first = line < spanLine + span.leadingMarginLineCount
                 }
                 when (kind(span)) {
-                    BULLET -> if (text.getSpanStart(span) == from) bullet(view, layout, span as BulletSpan, line, edge, dir, top, bottom, run)
-                    QUOTE -> stripe(span as QuoteSpan, edge, dir, top, bottom, run)
+                    BULLET -> {
+                        if (text.getSpanStart(span) ==
+                            from
+                        ) {
+                            bullet(view, layout, span as BulletSpan, line, edge, dir, top, bottom, run)
+                        }
+                    }
+
+                    QUOTE -> {
+                        stripe(span as QuoteSpan, edge, dir, top, bottom, run)
+                    }
                 }
                 edge += dir * span.getLeadingMargin(first)
             } catch (_: Throwable) {
@@ -203,7 +281,17 @@ internal class ViewParagraphs(private val density: Float) {
      * color; before, it draws a dot of 3 pixels, a little larger with hardware drawing, in the
      * color of the text.
      */
-    private fun bullet(view: TextView, layout: Layout, span: BulletSpan, line: Int, edge: Int, dir: Int, top: Float, bottom: Float, run: Int) {
+    private fun bullet(
+        view: TextView,
+        layout: Layout,
+        span: BulletSpan,
+        line: Int,
+        edge: Int,
+        dir: Int,
+        top: Float,
+        bottom: Float,
+        run: Int,
+    ) {
         val radius: Float
         var color = 0
         var extra = 0
@@ -228,7 +316,11 @@ internal class ViewParagraphs(private val density: Float) {
      * `lineSpacingMultiplier`), which Android does not hand out: worked back from the line's
      * height. The last line has none.
      */
-    private fun extra(view: TextView, layout: Layout, line: Int): Int {
+    private fun extra(
+        view: TextView,
+        layout: Layout,
+        line: Int,
+    ): Int {
         if (line >= layout.lineCount - 1) return 0
         val multiplier = view.lineSpacingMultiplier
         val add = view.lineSpacingExtra
@@ -243,7 +335,14 @@ internal class ViewParagraphs(private val density: Float) {
      * bottom. The stripes of the lines one after another are one. Its width and color come from
      * the span; before Android 9 it is 2 pixels wide.
      */
-    private fun stripe(span: QuoteSpan, edge: Int, dir: Int, top: Float, bottom: Float, run: Int) {
+    private fun stripe(
+        span: QuoteSpan,
+        edge: Int,
+        dir: Int,
+        top: Float,
+        bottom: Float,
+        run: Int,
+    ) {
         val width = if (Build.VERSION.SDK_INT >= 28) span.stripeWidth else OLD_STRIPE_WIDTH
         if (width <= 0) return
         val left = minOf(edge, edge + dir * width).toFloat()
@@ -259,53 +358,76 @@ internal class ViewParagraphs(private val density: Float) {
     }
 
     /** Whether [span] draws what Android's bullet or quote stripe draws: its class is one of them, or one that does not draw in a way of its own. */
-    private fun kind(span: LeadingMarginSpan): Int = kinds.getOrPut(span.javaClass) {
-        when {
-            span is BulletSpan && declarer(span.javaClass) === BulletSpan::class.java -> BULLET
-            span is QuoteSpan && declarer(span.javaClass) === QuoteSpan::class.java -> QUOTE
-            else -> OTHER
+    private fun kind(span: LeadingMarginSpan): Int =
+        kinds.getOrPut(span.javaClass) {
+            when {
+                span is BulletSpan && declarer(span.javaClass) === BulletSpan::class.java -> BULLET
+                span is QuoteSpan && declarer(span.javaClass) === QuoteSpan::class.java -> QUOTE
+                else -> OTHER
+            }
         }
-    }
 
-    private fun declarer(type: Class<*>): Class<*>? = try {
-        type.getMethod(
-            "drawLeadingMargin",
-            Canvas::class.java,
-            Paint::class.java,
-            Int::class.java,
-            Int::class.java,
-            Int::class.java,
-            Int::class.java,
-            Int::class.java,
-            CharSequence::class.java,
-            Int::class.java,
-            Int::class.java,
-            Boolean::class.java,
-            Layout::class.java,
-        ).declaringClass
-    } catch (_: Throwable) {
-        null
-    }
+    private fun declarer(type: Class<*>): Class<*>? =
+        try {
+            type
+                .getMethod(
+                    "drawLeadingMargin",
+                    Canvas::class.java,
+                    Paint::class.java,
+                    Int::class.java,
+                    Int::class.java,
+                    Int::class.java,
+                    Int::class.java,
+                    Int::class.java,
+                    CharSequence::class.java,
+                    Int::class.java,
+                    Int::class.java,
+                    Boolean::class.java,
+                    Layout::class.java,
+                ).declaringClass
+        } catch (_: Throwable) {
+            null
+        }
 
     /**
      * Gives [style], a paragraph's copy of the text's style, the side of [run]'s lines and the
      * height of its lines as they were laid out: one line is as high as the screen shows it,
      * several are as far apart as the view lays them out, or as a line height span makes them.
      */
-    private fun restyle(view: TextView, layout: Layout, text: Spanned, run: Run, style: MutableMap<String, Any?>) {
+    private fun restyle(
+        view: TextView,
+        layout: Layout,
+        text: Spanned,
+        run: Run,
+        style: MutableMap<String, Any?>,
+    ) {
         style.remove("textAlign")
         style.remove("lineHeight")
         run.side?.let { style["textAlign"] = it }
-        val height = when {
-            run.first == run.last -> (layout.getLineBottom(run.first) - layout.getLineTop(run.first)).toFloat()
-            text.getSpans(layout.getLineStart(run.first), layout.getLineEnd(run.last), LineHeightSpan::class.java).isEmpty() -> view.lineHeight.toFloat()
-            else -> (layout.getLineBaseline(run.last) - layout.getLineBaseline(run.first)).toFloat() / (run.last - run.first)
-        }
+        val height =
+            when {
+                run.first == run.last -> {
+                    (layout.getLineBottom(run.first) - layout.getLineTop(run.first)).toFloat()
+                }
+
+                text.getSpans(layout.getLineStart(run.first), layout.getLineEnd(run.last), LineHeightSpan::class.java).isEmpty() -> {
+                    view.lineHeight
+                        .toFloat()
+                }
+
+                else -> {
+                    (layout.getLineBaseline(run.last) - layout.getLineBaseline(run.first)).toFloat() / (run.last - run.first)
+                }
+            }
         if (height > 0f) style["lineHeight"] = points(height)
     }
 
     /** The spans of the whole text that reach into [from] to [to], cut there and counted from [from]. */
-    private fun spans(spans: List<Map<String, Any?>>, from: Int, to: Int): List<Map<String, Any?>>? {
+    private fun spans(
+        spans: List<Map<String, Any?>>,
+        from: Int,
+        to: Int,
+    ): List<Map<String, Any?>>? {
         var out: ArrayList<Map<String, Any?>>? = null
         for (span in spans) {
             val start = maxOf(span["start"] as Int, from)
@@ -320,11 +442,16 @@ internal class ViewParagraphs(private val density: Float) {
     }
 
     /** The inline boxes of the whole text that stand from [from] to [to], counted from [from]. */
-    private fun inline(boxes: List<InlineBox>, from: Int, to: Int): List<InlineBox>? {
+    private fun inline(
+        boxes: List<InlineBox>,
+        from: Int,
+        to: Int,
+    ): List<InlineBox>? {
         var out: ArrayList<InlineBox>? = null
         for (box in boxes) {
             if (box.offset < from || box.offset >= to) continue
-            (out ?: ArrayList<InlineBox>().also { out = it }).add(InlineBox(box.offset - from, box.width, box.height, box.verticalAlign, box.children))
+            (out ?: ArrayList<InlineBox>().also { out = it })
+                .add(InlineBox(box.offset - from, box.width, box.height, box.verticalAlign, box.children))
         }
         return out
     }

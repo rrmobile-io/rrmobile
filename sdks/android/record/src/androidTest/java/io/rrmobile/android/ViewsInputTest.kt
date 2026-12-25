@@ -26,7 +26,12 @@ import org.junit.runner.RunWith
 /** Text editors and spinners as inputs (feature spec 007, rules 21 to 23). */
 @RunWith(AndroidJUnit4::class)
 class ViewsInputTest : ViewsRecorderTest() {
-    private fun editor(context: android.content.Context, name: String, type: Int, value: String = ""): EditText {
+    private fun editor(
+        context: android.content.Context,
+        name: String,
+        type: Int,
+        value: String = "",
+    ): EditText {
         val view = EditText(context)
         view.inputType = type
         view.setText(value)
@@ -52,7 +57,9 @@ class ViewsInputTest : ViewsRecorderTest() {
                 // An editor made with no input type takes several lines.
                 EditText(context).named("default"),
                 // The first row of the table that fits: an email field with the search action is an email field.
-                editor(context, "email_search", text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS).also { it.imeOptions = EditorInfo.IME_ACTION_SEARCH },
+                editor(context, "email_search", text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS).also {
+                    it.imeOptions = EditorInfo.IME_ACTION_SEARCH
+                },
                 SearchView(context).also { it.setIconifiedByDefault(false) },
                 // Material's exposed dropdown menu: a field nobody can type into.
                 MaterialAutoCompleteTextView(context).named("dropdown").also {
@@ -62,6 +69,7 @@ class ViewsInputTest : ViewsRecorderTest() {
             )
         }
         val all = recorded("views-input-kinds", RecordOptions(maskAllInputs = false))
+
         fun kind(name: String) = all.tagged(name).also { assertEquals("input", it["type"]) }["inputType"]
         assertEquals("select", kind("none"))
         assertEquals("email", kind("email"))
@@ -84,21 +92,31 @@ class ViewsInputTest : ViewsRecorderTest() {
     fun passwords() {
         val text = InputType.TYPE_CLASS_TEXT
         var shown: EditText? = null
-        val screen = showView { context ->
-            column(
-                context,
-                editor(context, "text_password", text or InputType.TYPE_TEXT_VARIATION_PASSWORD, "hunter2"),
-                editor(context, "web_password", text or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, "hunter3"),
-                editor(context, "visible_password", text or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD, "hunter4"),
-                editor(context, "pin", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD, "1234"),
-                editor(context, "transformed", text, "hunter5").also { it.transformationMethod = PasswordTransformationMethod.getInstance() },
-                editor(context, "toggled", text or InputType.TYPE_TEXT_VARIATION_PASSWORD, "hunter6").also { shown = it },
-                editor(context, "open", text, "visible"),
-            )
-        }
+        val screen =
+            showView { context ->
+                column(
+                    context,
+                    editor(context, "text_password", text or InputType.TYPE_TEXT_VARIATION_PASSWORD, "hunter2"),
+                    editor(context, "web_password", text or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, "hunter3"),
+                    editor(context, "visible_password", text or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD, "hunter4"),
+                    editor(context, "pin", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD, "1234"),
+                    editor(context, "transformed", text, "hunter5").also {
+                        it.transformationMethod = PasswordTransformationMethod.getInstance()
+                    },
+                    editor(context, "toggled", text or InputType.TYPE_TEXT_VARIATION_PASSWORD, "hunter6").also { shown = it },
+                    editor(context, "open", text, "visible"),
+                )
+            }
         // Every input is recorded as it is, except a password.
         val all = recorded("views-passwords", RecordOptions(maskAllInputs = false))
-        for ((name, length) in listOf("text_password" to 7, "web_password" to 7, "visible_password" to 7, "pin" to 4, "transformed" to 7, "toggled" to 7)) {
+        for ((name, length) in listOf(
+            "text_password" to 7,
+            "web_password" to 7,
+            "visible_password" to 7,
+            "pin" to 4,
+            "transformed" to 7,
+            "toggled" to 7,
+        )) {
             val input = all.tagged(name)
             assertEquals(name, "password", input["inputType"])
             assertEquals(name, "*".repeat(length), input["value"])
@@ -122,19 +140,21 @@ class ViewsInputTest : ViewsRecorderTest() {
     @Test
     fun anInputHoldsItsHintAndItsDrawables() {
         showView { context ->
-            val dot = GradientDrawable().also {
-                it.setColor(Color.RED)
-                it.setBounds(0, 0, px(16f), px(16f))
-            }
+            val dot =
+                GradientDrawable().also {
+                    it.setColor(Color.RED)
+                    it.setBounds(0, 0, px(16f), px(16f))
+                }
             column(
                 context,
                 // An editor with a background is a view that holds the background and the input.
                 editor(context, "boxed", InputType.TYPE_CLASS_TEXT, "typed").also {
-                    it.background = GradientDrawable().also { box ->
-                        box.setColor(Color.WHITE)
-                        box.cornerRadius = px(4f).toFloat()
-                        box.setStroke(px(1f), Color.GRAY)
-                    }
+                    it.background =
+                        GradientDrawable().also { box ->
+                            box.setColor(Color.WHITE)
+                            box.cornerRadius = px(4f).toFloat()
+                            box.setStroke(px(1f), Color.GRAY)
+                        }
                     it.setPadding(px(12f), px(8f), px(12f), px(8f))
                     it.setTextColor(Color.rgb(0x22, 0x33, 0x44))
                     it.layoutParams = ViewGroup.LayoutParams(px(200f), ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -187,13 +207,14 @@ class ViewsInputTest : ViewsRecorderTest() {
         // Feature spec 007, rule 20: in a right-to-left field Android lays a Latin hint out from
         // the left, and an Arabic one from the right.
         showView { context ->
-            val fields = listOf("latin" to "Search here", "arabic" to "\u0627\u0628\u062d\u062b").map { (name, hint) ->
-                editor(context, name, InputType.TYPE_CLASS_TEXT).also {
-                    it.hint = hint
-                    it.layoutDirection = View.LAYOUT_DIRECTION_RTL
-                    it.layoutParams = ViewGroup.LayoutParams(px(200f), ViewGroup.LayoutParams.WRAP_CONTENT)
+            val fields =
+                listOf("latin" to "Search here", "arabic" to "\u0627\u0628\u062d\u062b").map { (name, hint) ->
+                    editor(context, name, InputType.TYPE_CLASS_TEXT).also {
+                        it.hint = hint
+                        it.layoutDirection = View.LAYOUT_DIRECTION_RTL
+                        it.layoutParams = ViewGroup.LayoutParams(px(200f), ViewGroup.LayoutParams.WRAP_CONTENT)
+                    }
                 }
-            }
             column(context, *fields.toTypedArray())
         }
         val all = recorded("views-input-hint-side")
@@ -208,20 +229,21 @@ class ViewsInputTest : ViewsRecorderTest() {
         var email: EditText? = null
         var quiet: EditText? = null
         var marked: EditText? = null
-        val screen = showView { context ->
-            column(
-                context,
-                editor(context, "email", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS).also { email = it },
-                editor(context, "quiet", InputType.TYPE_CLASS_TEXT).also {
-                    it.rrIgnore()
-                    quiet = it
-                },
-                editor(context, "word", InputType.TYPE_CLASS_TEXT).also {
-                    it.tag = "rr-ignore"
-                    marked = it
-                },
-            )
-        }
+        val screen =
+            showView { context ->
+                column(
+                    context,
+                    editor(context, "email", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS).also { email = it },
+                    editor(context, "quiet", InputType.TYPE_CLASS_TEXT).also {
+                        it.rrIgnore()
+                        quiet = it
+                    },
+                    editor(context, "word", InputType.TYPE_CLASS_TEXT).also {
+                        it.tag = "rr-ignore"
+                        marked = it
+                    },
+                )
+            }
         val all = recorded("views-typing")
         val id = all.tagged("email")["id"]
         var mark = events.size
@@ -268,6 +290,7 @@ class ViewsInputTest : ViewsRecorderTest() {
             )
         }
         val all = recorded("views-input-align", RecordOptions(maskAllInputs = false))
+
         fun side(name: String) = flatten(all.tagged(name)).first { it["type"] == "input" }.style()["textAlign"]
         assertNull(side("start"))
         assertEquals("center", side("middle"))
@@ -278,22 +301,25 @@ class ViewsInputTest : ViewsRecorderTest() {
     @Test
     fun aSpinnerIsASelect() {
         var spinner: Spinner? = null
-        val screen = showView { context ->
-            column(
-                context,
-                Spinner(context).named("size").also {
-                    it.adapter = ArrayAdapter(context, android.R.layout.simple_spinner_item, listOf("Small", "Medium", "Large"))
-                    it.setSelection(1)
-                    spinner = it
-                },
-            )
-        }
+        val screen =
+            showView { context ->
+                column(
+                    context,
+                    Spinner(context).named("size").also {
+                        it.adapter = ArrayAdapter(context, android.R.layout.simple_spinner_item, listOf("Small", "Medium", "Large"))
+                        it.setSelection(1)
+                        spinner = it
+                    },
+                )
+            }
         val all = recorded("views-spinner", RecordOptions(maskAllInputs = false))
         // The arrow of its background is a small vector drawable in one color, recorded with its
         // pixels (feature spec 005, rule 16): the spinner is a view that holds it and the input.
         val spinnerView = all.tagged("size")
         assertEquals("view", spinnerView["type"])
-        assertTrue(children(spinnerView).any { it["type"] == "image" && (it["src"] as? String)?.startsWith("data:image/png;base64,") == true })
+        assertTrue(
+            children(spinnerView).any { it["type"] == "image" && (it["src"] as? String)?.startsWith("data:image/png;base64,") == true },
+        )
         val size = flatten(spinnerView).single { it["type"] == "input" }
         assertEquals("select", size["inputType"])
         assertEquals("Medium", size["value"])

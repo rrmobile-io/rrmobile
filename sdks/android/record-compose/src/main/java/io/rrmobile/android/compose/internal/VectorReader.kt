@@ -23,18 +23,28 @@ import java.util.WeakHashMap
  * They are read by field name, which the SDK's keep rules keep in a shrunk app. A drawing that
  * cannot be read is left out, and the image stays an empty box. Main thread only.
  */
-internal class VectorReader(private val styles: StyleReader, private val reflection: Reflection) {
+internal class VectorReader(
+    private val styles: StyleReader,
+    private val reflection: Reflection,
+) {
     /** The path data last written for each path, and the commands it was written from. */
     private val written = WeakHashMap<Any, Pair<List<PathNode>, String>>()
 
     /** The drawing that [paint], a `Modifier.paint` element, draws. Null when it is not a vector drawing. */
-    fun read(paint: Any, direction: LayoutDirection): Map<String, Any?>? = try {
-        drawing(paint, direction)
-    } catch (_: Throwable) {
-        null
-    }
+    fun read(
+        paint: Any,
+        direction: LayoutDirection,
+    ): Map<String, Any?>? =
+        try {
+            drawing(paint, direction)
+        } catch (_: Throwable) {
+            null
+        }
 
-    private fun drawing(paint: Any, direction: LayoutDirection): Map<String, Any?>? {
+    private fun drawing(
+        paint: Any,
+        direction: LayoutDirection,
+    ): Map<String, Any?>? {
         val painter = reflection.get(paint, "painter") as? VectorPainter ?: return null
         val component = reflection.get(painter, "vector") ?: return null
         val root = reflection.get(component, "root") ?: return null
@@ -45,13 +55,20 @@ internal class VectorReader(private val styles: StyleReader, private val reflect
         var children = group(root, budget) ?: return null
         // Compose mirrors a drawing that asks for it in a right-to-left layout.
         if (state(painter, "autoMirror") == true && direction == LayoutDirection.Rtl) {
-            children = listOf(linkedMapOf("type" to "group", "transform" to listOf(-1f, 0f, 0f, 1f, round2(size.width), 0f), "children" to children))
+            children =
+                listOf(
+                    linkedMapOf("type" to "group", "transform" to listOf(-1f, 0f, 0f, 1f, round2(size.width), 0f), "children" to children),
+                )
         }
         val drawing = linkedMapOf<String, Any?>("width" to round2(size.width), "height" to round2(size.height))
         // The paint modifier's color filter, which Material's Icon sets from its tint, takes the place
         // of the drawing's own.
         val filter = reflection.get(paint, "colorFilter") ?: state(component, "intrinsicColorFilter")
-        if (filter is BlendModeColorFilter && filter.blendMode == BlendMode.SrcIn) styles.hex(filter.color, 1f, keepTransparent = true)?.let { drawing["tint"] = it }
+        if (filter is BlendModeColorFilter &&
+            filter.blendMode == BlendMode.SrcIn
+        ) {
+            styles.hex(filter.color, 1f, keepTransparent = true)?.let { drawing["tint"] = it }
+        }
         drawing["children"] = children
         return drawing
     }
@@ -60,7 +77,10 @@ internal class VectorReader(private val styles: StyleReader, private val reflect
      * What a group holds, or the root group itself when it moves or cuts what it holds. Null when
      * the drawing is larger than [budget] allows.
      */
-    private fun group(group: Any, budget: IntArray): List<Map<String, Any?>>? {
+    private fun group(
+        group: Any,
+        budget: IntArray,
+    ): List<Map<String, Any?>>? {
         val nodes = reflection.get(group, "children") as? List<*> ?: return emptyList()
         val children = ArrayList<Map<String, Any?>>(nodes.size)
         for (node in nodes) {
@@ -73,15 +93,17 @@ internal class VectorReader(private val styles: StyleReader, private val reflect
             }
             if (budget[0] < 0) return null
         }
-        val transform = matrix(
-            number(group, "rotation", 0f),
-            number(group, "pivotX", 0f),
-            number(group, "pivotY", 0f),
-            number(group, "scaleX", 1f),
-            number(group, "scaleY", 1f),
-            number(group, "translationX", 0f),
-            number(group, "translationY", 0f),
-        )
+        val transform =
+            matrix(
+                number(group, "rotation", 0f),
+                number(group, "pivotX", 0f),
+                number(group, "pivotY", 0f),
+                number(group, "scaleX", 1f),
+                number(group, "scaleY", 1f),
+                number(group, "translationX", 0f),
+                number(group, "translationY", 0f),
+            )
+
         @Suppress("UNCHECKED_CAST")
         val clip = (reflection.get(group, "clipPathData") as? List<PathNode>)?.takeIf { it.isNotEmpty() }?.let { write(group, it, budget) }
         if (budget[0] < 0) return null
@@ -93,7 +115,10 @@ internal class VectorReader(private val styles: StyleReader, private val reflect
         return listOf(map)
     }
 
-    private fun path(path: Any, budget: IntArray): Map<String, Any?>? {
+    private fun path(
+        path: Any,
+        budget: IntArray,
+    ): Map<String, Any?>? {
         @Suppress("UNCHECKED_CAST")
         val commands = reflection.get(path, "pathData") as? List<PathNode> ?: return null
         if (commands.isEmpty()) return null
@@ -125,7 +150,11 @@ internal class VectorReader(private val styles: StyleReader, private val reflect
     }
 
     /** A path's commands as SVG path data, written again only when the commands change. */
-    private fun write(owner: Any, commands: List<PathNode>, budget: IntArray): String {
+    private fun write(
+        owner: Any,
+        commands: List<PathNode>,
+        budget: IntArray,
+    ): String {
         val known = written[owner]
         val d = if (known != null && known.first === commands) known.second else pathData(commands).also { written[owner] = commands to it }
         budget[0] -= d.length
@@ -133,16 +162,27 @@ internal class VectorReader(private val styles: StyleReader, private val reflect
     }
 
     /** A solid color, or the first color of a gradient, with [alpha] applied. */
-    private fun color(brush: Brush?, alpha: Float): String? = when (brush) {
-        null -> null
-        is SolidColor -> styles.hex(brush.value, alpha)
-        else -> styles.firstColor(brush, alpha)
-    }
+    private fun color(
+        brush: Brush?,
+        alpha: Float,
+    ): String? =
+        when (brush) {
+            null -> null
+            is SolidColor -> styles.hex(brush.value, alpha)
+            else -> styles.firstColor(brush, alpha)
+        }
 
-    private fun number(target: Any, name: String, default: Float): Float = (reflection.get(target, name) as? Float)?.takeUnless { it.isNaN() } ?: default
+    private fun number(
+        target: Any,
+        name: String,
+        default: Float,
+    ): Float = (reflection.get(target, name) as? Float)?.takeUnless { it.isNaN() } ?: default
 
     /** The value of a property that Compose keeps in a state object (`by mutableStateOf`). */
-    private fun state(target: Any, name: String): Any? = (reflection.get(target, "$name\$delegate") as? State<*>)?.value
+    private fun state(
+        target: Any,
+        name: String,
+    ): Any? = (reflection.get(target, "$name\$delegate") as? State<*>)?.value
 
     companion object {
         /** Path data longer than this in all, clips included, leaves the drawing out. */
@@ -158,7 +198,15 @@ internal class VectorReader(private val styles: StyleReader, private val reflect
          * A group's transform as `[a, b, c, d, e, f]`, or null when it changes nothing. Compose
          * builds it as T(translation + pivot) · R(rotation) · S(scale) · T(−pivot).
          */
-        fun matrix(rotation: Float, pivotX: Float, pivotY: Float, scaleX: Float, scaleY: Float, translationX: Float, translationY: Float): List<Float>? {
+        fun matrix(
+            rotation: Float,
+            pivotX: Float,
+            pivotY: Float,
+            scaleX: Float,
+            scaleY: Float,
+            translationX: Float,
+            translationY: Float,
+        ): List<Float>? {
             if (rotation == 0f && scaleX == 1f && scaleY == 1f && translationX == 0f && translationY == 0f) return null
             val radians = Math.toRadians(rotation.toDouble())
             val cos = Math.cos(radians).toFloat()
@@ -175,14 +223,28 @@ internal class VectorReader(private val styles: StyleReader, private val reflect
         /** Commands as SVG path data, with numbers rounded to two decimal places. */
         fun pathData(commands: List<PathNode>): String {
             val out = StringBuilder(commands.size * 12)
-            fun command(letter: Char, vararg numbers: Float) {
+
+            fun command(
+                letter: Char,
+                vararg numbers: Float,
+            ) {
                 out.append(letter)
                 numbers.forEachIndexed { index, value ->
                     if (index > 0) out.append(' ')
                     number(out, value)
                 }
             }
-            fun arc(letter: Char, rx: Float, ry: Float, theta: Float, large: Boolean, sweep: Boolean, x: Float, y: Float) {
+
+            fun arc(
+                letter: Char,
+                rx: Float,
+                ry: Float,
+                theta: Float,
+                large: Boolean,
+                sweep: Boolean,
+                x: Float,
+                y: Float,
+            ) {
                 command(letter, rx, ry, theta)
                 out.append(if (large) " 1" else " 0").append(if (sweep) " 1 " else " 0 ")
                 number(out, x)
@@ -191,35 +253,114 @@ internal class VectorReader(private val styles: StyleReader, private val reflect
             }
             for (node in commands) {
                 when (node) {
-                    is PathNode.Close -> out.append('Z')
-                    is PathNode.MoveTo -> command('M', node.x, node.y)
-                    is PathNode.RelativeMoveTo -> command('m', node.dx, node.dy)
-                    is PathNode.LineTo -> command('L', node.x, node.y)
-                    is PathNode.RelativeLineTo -> command('l', node.dx, node.dy)
-                    is PathNode.HorizontalTo -> command('H', node.x)
-                    is PathNode.RelativeHorizontalTo -> command('h', node.dx)
-                    is PathNode.VerticalTo -> command('V', node.y)
-                    is PathNode.RelativeVerticalTo -> command('v', node.dy)
-                    is PathNode.CurveTo -> command('C', node.x1, node.y1, node.x2, node.y2, node.x3, node.y3)
-                    is PathNode.RelativeCurveTo -> command('c', node.dx1, node.dy1, node.dx2, node.dy2, node.dx3, node.dy3)
-                    is PathNode.ReflectiveCurveTo -> command('S', node.x1, node.y1, node.x2, node.y2)
-                    is PathNode.RelativeReflectiveCurveTo -> command('s', node.dx1, node.dy1, node.dx2, node.dy2)
-                    is PathNode.QuadTo -> command('Q', node.x1, node.y1, node.x2, node.y2)
-                    is PathNode.RelativeQuadTo -> command('q', node.dx1, node.dy1, node.dx2, node.dy2)
-                    is PathNode.ReflectiveQuadTo -> command('T', node.x, node.y)
-                    is PathNode.RelativeReflectiveQuadTo -> command('t', node.dx, node.dy)
-                    is PathNode.ArcTo -> arc('A', node.horizontalEllipseRadius, node.verticalEllipseRadius, node.theta, node.isMoreThanHalf, node.isPositiveArc, node.arcStartX, node.arcStartY)
-                    is PathNode.RelativeArcTo -> arc('a', node.horizontalEllipseRadius, node.verticalEllipseRadius, node.theta, node.isMoreThanHalf, node.isPositiveArc, node.arcStartDx, node.arcStartDy)
+                    is PathNode.Close -> {
+                        out.append('Z')
+                    }
+
+                    is PathNode.MoveTo -> {
+                        command('M', node.x, node.y)
+                    }
+
+                    is PathNode.RelativeMoveTo -> {
+                        command('m', node.dx, node.dy)
+                    }
+
+                    is PathNode.LineTo -> {
+                        command('L', node.x, node.y)
+                    }
+
+                    is PathNode.RelativeLineTo -> {
+                        command('l', node.dx, node.dy)
+                    }
+
+                    is PathNode.HorizontalTo -> {
+                        command('H', node.x)
+                    }
+
+                    is PathNode.RelativeHorizontalTo -> {
+                        command('h', node.dx)
+                    }
+
+                    is PathNode.VerticalTo -> {
+                        command('V', node.y)
+                    }
+
+                    is PathNode.RelativeVerticalTo -> {
+                        command('v', node.dy)
+                    }
+
+                    is PathNode.CurveTo -> {
+                        command('C', node.x1, node.y1, node.x2, node.y2, node.x3, node.y3)
+                    }
+
+                    is PathNode.RelativeCurveTo -> {
+                        command('c', node.dx1, node.dy1, node.dx2, node.dy2, node.dx3, node.dy3)
+                    }
+
+                    is PathNode.ReflectiveCurveTo -> {
+                        command('S', node.x1, node.y1, node.x2, node.y2)
+                    }
+
+                    is PathNode.RelativeReflectiveCurveTo -> {
+                        command('s', node.dx1, node.dy1, node.dx2, node.dy2)
+                    }
+
+                    is PathNode.QuadTo -> {
+                        command('Q', node.x1, node.y1, node.x2, node.y2)
+                    }
+
+                    is PathNode.RelativeQuadTo -> {
+                        command('q', node.dx1, node.dy1, node.dx2, node.dy2)
+                    }
+
+                    is PathNode.ReflectiveQuadTo -> {
+                        command('T', node.x, node.y)
+                    }
+
+                    is PathNode.RelativeReflectiveQuadTo -> {
+                        command('t', node.dx, node.dy)
+                    }
+
+                    is PathNode.ArcTo -> {
+                        arc(
+                            'A',
+                            node.horizontalEllipseRadius,
+                            node.verticalEllipseRadius,
+                            node.theta,
+                            node.isMoreThanHalf,
+                            node.isPositiveArc,
+                            node.arcStartX,
+                            node.arcStartY,
+                        )
+                    }
+
+                    is PathNode.RelativeArcTo -> {
+                        arc(
+                            'a',
+                            node.horizontalEllipseRadius,
+                            node.verticalEllipseRadius,
+                            node.theta,
+                            node.isMoreThanHalf,
+                            node.isPositiveArc,
+                            node.arcStartDx,
+                            node.arcStartDy,
+                        )
+                    }
                 }
             }
             return out.toString()
         }
 
         /** A number as path data writes it. */
-        fun number(out: StringBuilder, value: Float) = PathData.number(out, value)
+        fun number(
+            out: StringBuilder,
+            value: Float,
+        ) = PathData.number(out, value)
 
         private fun round2(value: Float): Float = Math.round(value * 100f) / 100f
+
         private fun round3(value: Float): Float = Math.round(value * 1000f) / 1000f
+
         private fun round4(value: Float): Float = Math.round(value * 10000f) / 10000f
     }
 }

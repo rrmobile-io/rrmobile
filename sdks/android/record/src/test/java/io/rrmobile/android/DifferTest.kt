@@ -58,16 +58,18 @@ class DifferTest {
 
     @Test
     fun attributesTextAndStyle() {
-        val old = root(
-            node(2, "view", "x" to 0f, "y" to 10f, "style" to mapOf("opacity" to 0.5f, "clip" to true, "backgroundColor" to "#ff0000")),
-            node(3, "text", "text" to "Total: 1", "lineBreaks" to listOf(3), "masked" to true),
-            node(4, "progress", "value" to 0.2f),
-        )
-        val new = root(
-            node(2, "view", "x" to 0f, "y" to 20f, "style" to mapOf("opacity" to 0.8f, "backgroundColor" to "#ff0000")),
-            node(3, "text", "text" to "Total: 2"),
-            node(4, "progress"),
-        )
+        val old =
+            root(
+                node(2, "view", "x" to 0f, "y" to 10f, "style" to mapOf("opacity" to 0.5f, "clip" to true, "backgroundColor" to "#ff0000")),
+                node(3, "text", "text" to "Total: 1", "lineBreaks" to listOf(3), "masked" to true),
+                node(4, "progress", "value" to 0.2f),
+            )
+        val new =
+            root(
+                node(2, "view", "x" to 0f, "y" to 20f, "style" to mapOf("opacity" to 0.8f, "backgroundColor" to "#ff0000")),
+                node(3, "text", "text" to "Total: 2"),
+                node(4, "progress"),
+            )
         val changes = Differ.diff(old, new)
         assertEquals(listOf(mapOf("id" to 3, "value" to "Total: 2")), changes.texts)
         val attributes = changes.attributes.associate { it["id"] to it["attributes"] }
@@ -94,26 +96,31 @@ class DifferTest {
 
     @Test
     fun inputsControlsAndScrolling() {
-        val old = root(
-            node(2, "input", "value" to "**"),
-            node(3, "input", "value" to "a", ignored = true),
-            node(4, "checkbox", "checked" to false),
-            node(5, "slider", "value" to 1f, "min" to 0f),
-            node(6, "view", "scrollY" to 0f),
-            node(7, "view", "scrollX" to 5f),
-        )
-        val new = root(
-            node(2, "input", "value" to "***"),
-            node(3, "input", "value" to "ab", ignored = true),
-            node(4, "checkbox", "checked" to true),
-            node(5, "slider", "value" to 2.5f, "min" to 0f),
-            node(6, "view", "scrollY" to 48f),
-            node(7, "view", "scrollX" to 5f),
-        )
+        val old =
+            root(
+                node(2, "input", "value" to "**"),
+                node(3, "input", "value" to "a", ignored = true),
+                node(4, "checkbox", "checked" to false),
+                node(5, "slider", "value" to 1f, "min" to 0f),
+                node(6, "view", "scrollY" to 0f),
+                node(7, "view", "scrollX" to 5f),
+            )
+        val new =
+            root(
+                node(2, "input", "value" to "***"),
+                node(3, "input", "value" to "ab", ignored = true),
+                node(4, "checkbox", "checked" to true),
+                node(5, "slider", "value" to 2.5f, "min" to 0f),
+                node(6, "view", "scrollY" to 48f),
+                node(7, "view", "scrollX" to 5f),
+            )
         val changes = Differ.diff(old, new)
         assertFalse(changes.hasMutation)
         // The ignored input says nothing.
-        assertEquals(listOf(Triple(2, "***", false), Triple(4, "", true), Triple(5, "2.5", false)), changes.inputs.sortedBy { it.id }.map { Triple(it.id, it.text, it.isChecked) })
+        assertEquals(
+            listOf(Triple(2, "***", false), Triple(4, "", true), Triple(5, "2.5", false)),
+            changes.inputs.sortedBy { it.id }.map { Triple(it.id, it.text, it.isChecked) },
+        )
         assertEquals(listOf(Triple(6, 0f, 48f)), changes.scrolls.map { Triple(it.id, it.x, it.y) })
     }
 
@@ -167,7 +174,12 @@ class DifferTest {
 
     @Test
     fun focusMovesFromOneInputToAnother() {
-        val old = root(node(2, "input", "value" to "", focused = true), node(3, "input", "value" to ""), node(4, "input", "value" to "", focused = true))
+        val old =
+            root(
+                node(2, "input", "value" to "", focused = true),
+                node(3, "input", "value" to ""),
+                node(4, "input", "value" to "", focused = true),
+            )
         val new = root(node(2, "input", "value" to ""), node(3, "input", "value" to "", focused = true))
         val changes = Differ.diff(old, new)
         assertEquals(listOf(3), changes.focused)
@@ -180,14 +192,36 @@ class DifferTest {
     fun anIgnoredInputKeepsWhatItWasRecordedWith() {
         // Its value, its look and what is inside it stay; only its place and size follow the view
         // (specs/api/privacy.md, "Ignore").
-        val old = root(
-            node(2, "slider", "x" to 0f, "y" to 0f, "width" to 100f, "height" to 20f, "value" to 1f, children = listOf(node(3, "image", "vector" to "thumb at 1")), ignored = true),
-            node(4, "slider", "x" to 0f, "y" to 30f, "value" to 1f, children = listOf(node(5, "image", "vector" to "thumb at 1"))),
-        )
-        val new = root(
-            node(2, "slider", "x" to 0f, "y" to 8f, "width" to 100f, "height" to 20f, "value" to 9f, children = listOf(node(3, "image", "vector" to "thumb at 9")), ignored = true),
-            node(4, "slider", "x" to 0f, "y" to 30f, "value" to 9f, children = listOf(node(5, "image", "vector" to "thumb at 9"))),
-        )
+        val old =
+            root(
+                node(
+                    2,
+                    "slider",
+                    "x" to 0f,
+                    "y" to 0f,
+                    "width" to 100f,
+                    "height" to 20f,
+                    "value" to 1f,
+                    children = listOf(node(3, "image", "vector" to "thumb at 1")),
+                    ignored = true,
+                ),
+                node(4, "slider", "x" to 0f, "y" to 30f, "value" to 1f, children = listOf(node(5, "image", "vector" to "thumb at 1"))),
+            )
+        val new =
+            root(
+                node(
+                    2,
+                    "slider",
+                    "x" to 0f,
+                    "y" to 8f,
+                    "width" to 100f,
+                    "height" to 20f,
+                    "value" to 9f,
+                    children = listOf(node(3, "image", "vector" to "thumb at 9")),
+                    ignored = true,
+                ),
+                node(4, "slider", "x" to 0f, "y" to 30f, "value" to 9f, children = listOf(node(5, "image", "vector" to "thumb at 9"))),
+            )
         val kept = Ignored.freeze(old, new)
         val changes = Differ.diff(old, kept)
         assertEquals(

@@ -15,7 +15,12 @@ import org.junit.Test
 
 /** The parts of reading React Native's views that need no device (feature spec 010). */
 class ReactNativeLogicTest {
-    private fun span(start: Int, end: Int, vararg style: Pair<String, Any?>, link: Boolean = false): Map<String, Any?> {
+    private fun span(
+        start: Int,
+        end: Int,
+        vararg style: Pair<String, Any?>,
+        link: Boolean = false,
+    ): Map<String, Any?> {
         val map = linkedMapOf<String, Any?>("start" to start, "end" to end)
         if (style.isNotEmpty()) map["style"] = linkedMapOf(*style)
         if (link) map["link"] = true
@@ -26,11 +31,16 @@ class ReactNativeLogicTest {
     fun whatEveryLetterSharesIsTheTextsStyle() {
         // Feature spec 010, rule 5: React Native colors every piece of a text in a span of its own.
         val style = linkedMapOf<String, Any?>("fontSize" to 16f)
-        val spans = SharedSpanStyle.hoist(
-            listOf(span(0, 6, "color" to "#336699"), span(6, 10, "color" to "#336699", "fontWeight" to 700), span(10, 16, "color" to "#336699")),
-            16,
-            style,
-        )
+        val spans =
+            SharedSpanStyle.hoist(
+                listOf(
+                    span(0, 6, "color" to "#336699"),
+                    span(6, 10, "color" to "#336699", "fontWeight" to 700),
+                    span(10, 16, "color" to "#336699"),
+                ),
+                16,
+                style,
+            )
         assertEquals("#336699", style["color"])
         assertEquals(listOf(span(6, 10, "fontWeight" to 700)), spans)
     }
@@ -50,11 +60,15 @@ class ReactNativeLogicTest {
     @Test
     fun aBackgroundAndALinkStayInTheSpans() {
         val style = linkedMapOf<String, Any?>()
-        val spans = SharedSpanStyle.hoist(
-            listOf(span(0, 4, "color" to "#ff0000", "backgroundColor" to "#ffff00"), span(4, 8, "color" to "#ff0000", "backgroundColor" to "#ffff00", link = true)),
-            8,
-            style,
-        )
+        val spans =
+            SharedSpanStyle.hoist(
+                listOf(
+                    span(0, 4, "color" to "#ff0000", "backgroundColor" to "#ffff00"),
+                    span(4, 8, "color" to "#ff0000", "backgroundColor" to "#ffff00", link = true),
+                ),
+                8,
+                style,
+            )
         assertEquals(mapOf("color" to "#ff0000"), style)
         assertEquals(listOf(span(0, 4, "backgroundColor" to "#ffff00"), span(4, 8, "backgroundColor" to "#ffff00", link = true)), spans)
         // A span left with nothing is dropped, and a text left with none has none.
@@ -94,7 +108,9 @@ class ReactNativeLogicTest {
     @Test
     fun aScaleTypeIsAFit() {
         // Feature spec 010, rule 18, by the names Fresco gives its scale types.
-        class Scale(private val name: String) {
+        class Scale(
+            private val name: String,
+        ) {
             override fun toString(): String = name
         }
         assertEquals("cover", ReactNativeViews.fitOf(Scale("center_crop")))
@@ -108,7 +124,10 @@ class ReactNativeLogicTest {
     fun onlyAWebAddressIsAnImagesAddress() {
         // Feature spec 010, rule 18: a picture of the app's own has no address to record.
         assertEquals("https://cdn.example.com/a.png", ReactNativeViews.networkAddress("https://cdn.example.com/a.png"))
-        assertEquals("http://10.0.2.2:8081/assets/a.png?platform=android", ReactNativeViews.networkAddress("http://10.0.2.2:8081/assets/a.png?platform=android"))
+        assertEquals(
+            "http://10.0.2.2:8081/assets/a.png?platform=android",
+            ReactNativeViews.networkAddress("http://10.0.2.2:8081/assets/a.png?platform=android"),
+        )
         assertNull(ReactNativeViews.networkAddress("src_assets_a"))
         assertNull(ReactNativeViews.networkAddress("file:///data/a.png"))
         assertNull(ReactNativeViews.networkAddress("data:image/png;base64,AAAA"))

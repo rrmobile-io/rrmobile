@@ -1,0 +1,21 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:ViewsOnlyTest.kt:ViewsOnlyTest$@Test fun recordsViewsInAnAppWithoutCompose</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"backgroundColor\":\"#224466\""</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"id\":(\\d+),\"type\":\"text\",[^{}]*\"identifier\":\"title\""</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"identifier\":\"title\""</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"text\":\"******\""</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"text\":\"Agree\""</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"text\":\"Plain views\""</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"toolkit\":\"views\""</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"type\":\"checkbox\",[^{}]*\"checked\":false[^{}]*\"children\":\\[\\{[^{}]*\"style\":\\{\"backgroundColor\":\"#0000ff\""</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"type\":\"image\",[^\\[\\]]*\"vector\":\\{[^\\[\\]]*\"children\":\\[\\{\"type\":\"path\",[^{}]*\"fill\":\"#ff0000\""</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"type\":\"input\""</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"type\":\"progress\",[^{}]*\"shape\":\"circular\""</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"type\":\"slider\",[^{}]*\"value\":30,\"min\":0,\"max\":100"</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"type\":\"switch\""</ID>
+    <ID>StringShouldBeRawString:ViewsOnlyTest.kt:ViewsOnlyTest$"\"value\":\"*****\""</ID>
+  </CurrentIssues>
+</SmellBaseline>

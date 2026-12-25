@@ -51,14 +51,24 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class ViewsIconTest : ViewsRecorderTest() {
-    private fun icon(context: Context, name: String, drawable: Drawable?, size: Float = 24f): ImageView {
+    private fun icon(
+        context: Context,
+        name: String,
+        drawable: Drawable?,
+        size: Float = 24f,
+    ): ImageView {
         val view = ImageView(context)
         view.setImageDrawable(drawable)
         view.layoutParams = LinearLayout.LayoutParams(px(size), px(size))
         return view.named(name)
     }
 
-    private fun icon(context: Context, name: String, resource: Int = R.drawable.test_icon, size: Float = 24f): ImageView = icon(context, name, context.getDrawable(resource), size)
+    private fun icon(
+        context: Context,
+        name: String,
+        resource: Int = R.drawable.test_icon,
+        size: Float = 24f,
+    ): ImageView = icon(context, name, context.getDrawable(resource), size)
 
     /** The PNG of an image, decoded. */
     private fun pictureOf(image: Map<*, *>): Bitmap {
@@ -85,7 +95,10 @@ class ViewsIconTest : ViewsRecorderTest() {
     }
 
     /** The PNG a picture of [resource] would show, drawn by the test from a copy, [size] dp a side. */
-    private fun expectedCover(drawable: Drawable, size: Float): Pair<Int, Int> {
+    private fun expectedCover(
+        drawable: Drawable,
+        size: Float,
+    ): Pair<Int, Int> {
         val side = px(size)
         val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
         val copy = drawable.constantState!!.newDrawable().mutate()
@@ -172,7 +185,9 @@ class ViewsIconTest : ViewsRecorderTest() {
             column(
                 context,
                 icon(context, "plain"),
-                text(context, "compound", "Beside").also { it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.test_icon, 0, 0, 0) },
+                text(context, "compound", "Beside").also {
+                    it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.test_icon, 0, 0, 0)
+                },
                 CheckBox(context).named("check"),
             )
         }
@@ -192,10 +207,14 @@ class ViewsIconTest : ViewsRecorderTest() {
     @Test
     fun maskedAndBlocked() {
         showView { context ->
-            fun holder(name: String, vararg views: View): FrameLayout = FrameLayout(context).named(name).also { frame ->
-                frame.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                for (view in views) frame.addView(view)
-            }
+            fun holder(
+                name: String,
+                vararg views: View,
+            ): FrameLayout =
+                FrameLayout(context).named(name).also { frame ->
+                    frame.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    for (view in views) frame.addView(view)
+                }
             column(
                 context,
                 holder("masked", icon(context, "in_masked")).also { it.rrMask() },
@@ -230,7 +249,14 @@ class ViewsIconTest : ViewsRecorderTest() {
                 context,
                 icon(context, "bitmap", BitmapDrawable(context.resources, bitmap).also { it.setTint(Color.RED) }, 20f),
                 // A vector drawable inside a drawable that changes how it draws is not drawn either.
-                icon(context, "scaled", android.graphics.drawable.ScaleDrawable(context.getDrawable(R.drawable.test_icon), 0, 1f, 1f).also { it.level = 10000 }, 24f),
+                icon(
+                    context,
+                    "scaled",
+                    android.graphics.drawable
+                        .ScaleDrawable(context.getDrawable(R.drawable.test_icon), 0, 1f, 1f)
+                        .also { it.level = 10000 },
+                    24f,
+                ),
             )
         }
         val all = recorded("views-icon-bitmap")
@@ -249,16 +275,19 @@ class ViewsIconTest : ViewsRecorderTest() {
             spanned.setSpan(ImageSpan(inSpan, DynamicDrawableSpan.ALIGN_BASELINE), 3, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             column(
                 context,
-                text(context, "compound", "Beside").also { it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.test_icon, 0, 0, 0) },
+                text(context, "compound", "Beside").also {
+                    it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.test_icon, 0, 0, 0)
+                },
                 text(context, "spanned", spanned),
                 text(context, "spanned_masked", SpannableString(spanned)).also { it.rrMask() },
                 // A background that is a small icon is an image in its bounds.
                 box(context, "background", 0, 24f, 24f).also { it.background = context.getDrawable(R.drawable.test_icon) },
                 // In a layer list, each vector drawable is read on its own, in its own bounds.
                 box(context, "layers", 0, 32f, 32f).also {
-                    it.background = LayerDrawable(arrayOf(ColorDrawable(Color.LTGRAY), context.getDrawable(R.drawable.test_icon))).also { layers ->
-                        layers.setLayerInset(1, px(4f), px(4f), px(4f), px(4f))
-                    }
+                    it.background =
+                        LayerDrawable(arrayOf(ColorDrawable(Color.LTGRAY), context.getDrawable(R.drawable.test_icon))).also { layers ->
+                            layers.setLayerInset(1, px(4f), px(4f), px(4f), px(4f))
+                        }
                 },
                 // A foreground too.
                 FrameLayout(context).named("foreground").also {
@@ -297,16 +326,17 @@ class ViewsIconTest : ViewsRecorderTest() {
 
     @Test
     fun aControlWhoseMarkIsAVectorHoldsIt() {
-        val made = showView { context ->
-            column(
-                context,
-                // The theme's check mark and radio mark are vector drawables in a state list.
-                CheckBox(context).named("check"),
-                RadioButton(context).named("radio"),
-                MaterialCheckBox(context).named("check_material").also { it.isChecked = true },
-                CheckBox(context).named("labelled").also { it.text = "Labelled" },
-            )
-        }
+        val made =
+            showView { context ->
+                column(
+                    context,
+                    // The theme's check mark and radio mark are vector drawables in a state list.
+                    CheckBox(context).named("check"),
+                    RadioButton(context).named("radio"),
+                    MaterialCheckBox(context).named("check_material").also { it.isChecked = true },
+                    CheckBox(context).named("labelled").also { it.text = "Labelled" },
+                )
+            }
         val all = recorded("views-icon-controls")
         for (name in listOf("check", "radio", "check_material")) {
             val control = all.tagged(name)
@@ -330,9 +360,29 @@ class ViewsIconTest : ViewsRecorderTest() {
     @Test
     fun theAppsDrawableIsNotChanged() {
         var view: ImageView? = null
-        showView { context -> column(context, icon(context, "tinted").also { it.imageTintList = ColorStateList.valueOf(Color.BLUE); view = it }) }
+        showView { context ->
+            column(
+                context,
+                icon(context, "tinted").also {
+                    it.imageTintList = ColorStateList.valueOf(Color.BLUE)
+                    view = it
+                },
+            )
+        }
         val drawable = view!!.drawable
-        fun look(): List<Any?> = listOf(drawable.bounds.toShortString(), drawable.state.toList(), drawable.level, drawable.alpha, drawable.colorFilter, drawable.layoutDirection, drawable.callback, drawable.isVisible)
+
+        fun look(): List<Any?> =
+            listOf(
+                drawable.bounds.toShortString(),
+                drawable.state.toList(),
+                drawable.level,
+                drawable.alpha,
+                drawable.colorFilter,
+                drawable.layoutDirection,
+                drawable.callback,
+                drawable.isVisible,
+            )
+
         fun pixels(): List<Int> {
             val bitmap = Bitmap.createBitmap(px(24f), px(24f), Bitmap.Config.ARGB_8888)
             val copy = drawable.constantState!!.newDrawable().mutate()
@@ -359,12 +409,15 @@ class ViewsIconTest : ViewsRecorderTest() {
     }
 
     /** A walker of the test's own, which reads the screen as the recorder does, and counts what it draws. */
-    private fun walker(options: RecordOptions = RecordOptions()): TreeWalker = TreeWalker(IdRegistry(), density, PrivacyRules(options) { throw it }, options.inlineIconSize)
+    private fun walker(options: RecordOptions = RecordOptions()): TreeWalker =
+        TreeWalker(IdRegistry(), density, PrivacyRules(options) { throw it }, options.inlineIconSize)
 
     private fun walk(walker: TreeWalker): List<Wireframe> {
         var tree: Wireframe? = null
         rule.runOnUiThread { tree = walker.walk(WindowRoots.list(), WindowRoots.list().first()) }
-        fun open(wireframe: Wireframe): List<Wireframe> = listOf(wireframe) + (wireframe.children ?: emptyList<Wireframe>()).flatMap { open(it) }
+
+        fun open(wireframe: Wireframe): List<Wireframe> =
+            listOf(wireframe) + (wireframe.children ?: emptyList<Wireframe>()).flatMap { open(it) }
         return open(tree!!)
     }
 
@@ -424,7 +477,14 @@ class ViewsIconTest : ViewsRecorderTest() {
                 icon(context, "plain"),
             )
         }
-        val all = recorded("views-icon-transform", RecordOptions(transformImageUrlFn = { url, _ -> seen += url; url }))
+        val all =
+            recorded(
+                "views-icon-transform",
+                RecordOptions(transformImageUrlFn = { url, _ ->
+                    seen += url
+                    url
+                }),
+            )
         assertEquals("https://example.com/icon.png", all.tagged("marked")["src"])
         assertNotNull(pictureOf(all.tagged("plain")))
         assertEquals(listOf("https://example.com/icon.png"), seen.toList())
@@ -436,6 +496,7 @@ class ViewsIconTest : ViewsRecorderTest() {
         val screen = showView { context -> column(context, icon(context, "animated", R.drawable.test_icon_animated).also { view = it }) }
         val animated = view!!.drawable as AnimatedVectorDrawable
         val walker = walker()
+
         fun src(): String = walk(walker).single { it.identifier == "animated" }.props?.get("src") as String
         val atRest = src()
         assertEquals(1, walker.pictures.draws)
@@ -471,12 +532,18 @@ class ViewsIconTest : ViewsRecorderTest() {
     @Test
     fun whatItCosts() {
         // Twenty icons of different sizes: each is a picture of its own.
-        val made = showView { context ->
-            column(context, *Array(20) { icon(context, "size_$it", size = 16f + it) })
-        }
+        val made =
+            showView { context ->
+                column(context, *Array(20) { icon(context, "size_$it", size = 16f + it) })
+            }
         val walker = walker()
         val without = walker(RecordOptions(inlineIconSize = 0))
-        fun time(walker: TreeWalker, forget: Boolean, pngs: Boolean = true): Double {
+
+        fun time(
+            walker: TreeWalker,
+            forget: Boolean,
+            pngs: Boolean = true,
+        ): Double {
             var took = 0.0
             rule.runOnUiThread {
                 if (forget) walker.pictures.forget(pngs)
@@ -487,7 +554,10 @@ class ViewsIconTest : ViewsRecorderTest() {
             }
             return took
         }
-        repeat(5) { time(walker, true); time(without, false) }
+        repeat(5) {
+            time(walker, true)
+            time(without, false)
+        }
         val first = (0 until 20).map { time(walker, true) }.sorted()
         val cached = (0 until 20).map { time(walker, false) }.sorted()
         val none = (0 until 20).map { time(without, false) }.sorted()
@@ -496,9 +566,15 @@ class ViewsIconTest : ViewsRecorderTest() {
         val png = walk(walker).filter { it.identifier?.startsWith("size_") == true }.map { (it.props?.get("src") as String).length }
         Log.i(
             "rrmobile-measure",
-            "icons: 20 icons of 16 to 35 dp; a reading that makes all 20 PNGs %.2f ms, that draws all 20 and finds their PNGs made %.2f ms, with them made %.2f ms, with inlineIconSize 0 %.2f ms (medians); data URLs %d to %d characters".format(
-                first[10], drawnOnly[10], cached[10], none[10], png.minOrNull(), png.maxOrNull(),
-            ),
+            "icons: 20 icons of 16 to 35 dp; a reading that makes all 20 PNGs %.2f ms, that draws all 20 and finds their PNGs made %.2f ms, with them made %.2f ms, with inlineIconSize 0 %.2f ms (medians); data URLs %d to %d characters"
+                .format(
+                    first[10],
+                    drawnOnly[10],
+                    cached[10],
+                    none[10],
+                    png.minOrNull(),
+                    png.maxOrNull(),
+                ),
         )
         assertEquals(20, png.size)
         assertTrue(made.isLaidOut)

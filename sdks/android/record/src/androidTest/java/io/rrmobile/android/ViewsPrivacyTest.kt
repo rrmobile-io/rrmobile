@@ -26,7 +26,12 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class ViewsPrivacyTest : ViewsRecorderTest() {
-    private fun editor(context: android.content.Context, name: String, value: String, type: Int = InputType.TYPE_CLASS_TEXT): EditText {
+    private fun editor(
+        context: android.content.Context,
+        name: String,
+        value: String,
+        type: Int = InputType.TYPE_CLASS_TEXT,
+    ): EditText {
         val view = EditText(context)
         view.inputType = type
         view.setText(value)
@@ -97,44 +102,55 @@ class ViewsPrivacyTest : ViewsRecorderTest() {
     fun markersInCode() {
         var masked: LinearLayout? = null
         var blocked: View? = null
-        val screen = showView { context ->
-            column(
-                context,
-                FrameLayout(context).named("blocked").also {
-                    it.layoutParams = ViewGroup.LayoutParams(px(40f), px(30f))
-                    it.addView(text(context, "inside_blocked", "Hidden entirely"))
-                    it.rrBlock()
-                    blocked = it
-                },
-                LinearLayout(context).named("masked").also {
-                    it.orientation = LinearLayout.VERTICAL
-                    it.addView(text(context, "name", "Ada Lovelace"))
-                    it.addView(editor(context, "city", "London"))
-                    it.addView(text(context, "shown", "Shown").also { shown -> shown.rrUnmask() })
-                    // A text with a background is a view that holds its text: the marker holds for the text.
-                    it.addView(text(context, "badge", "Gold member").also { badge -> badge.setBackgroundColor(Color.YELLOW) })
-                    it.rrMask()
-                    masked = it
-                },
-                LinearLayout(context).named("unmasked").also {
-                    it.orientation = LinearLayout.VERTICAL
-                    it.addView(text(context, "email", "ada@example.com"))
-                    it.addView(editor(context, "outer_pass", "hunter2", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD))
-                    it.rrUnmask()
-                },
-                editor(context, "own_pass", "opensesame", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD).also { it.rrUnmask() },
-                // Mask on the same view wins over unmask.
-                editor(context, "both_pass", "hunter3", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD).also {
-                    it.rrUnmask()
-                    it.rrMask()
-                },
-                // A marker that was taken off again is no marker.
-                text(context, "off", "Plain").also {
-                    it.rrMask()
-                    it.rrMask(false)
-                },
-            )
-        }
+        val screen =
+            showView { context ->
+                column(
+                    context,
+                    FrameLayout(context).named("blocked").also {
+                        it.layoutParams = ViewGroup.LayoutParams(px(40f), px(30f))
+                        it.addView(text(context, "inside_blocked", "Hidden entirely"))
+                        it.rrBlock()
+                        blocked = it
+                    },
+                    LinearLayout(context).named("masked").also {
+                        it.orientation = LinearLayout.VERTICAL
+                        it.addView(text(context, "name", "Ada Lovelace"))
+                        it.addView(editor(context, "city", "London"))
+                        it.addView(text(context, "shown", "Shown").also { shown -> shown.rrUnmask() })
+                        // A text with a background is a view that holds its text: the marker holds for the text.
+                        it.addView(text(context, "badge", "Gold member").also { badge -> badge.setBackgroundColor(Color.YELLOW) })
+                        it.rrMask()
+                        masked = it
+                    },
+                    LinearLayout(context).named("unmasked").also {
+                        it.orientation = LinearLayout.VERTICAL
+                        it.addView(text(context, "email", "ada@example.com"))
+                        it
+                            .addView(
+                                editor(
+                                    context,
+                                    "outer_pass",
+                                    "hunter2",
+                                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
+                                ),
+                            )
+                        it.rrUnmask()
+                    },
+                    editor(context, "own_pass", "opensesame", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD).also {
+                        it.rrUnmask()
+                    },
+                    // Mask on the same view wins over unmask.
+                    editor(context, "both_pass", "hunter3", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD).also {
+                        it.rrUnmask()
+                        it.rrMask()
+                    },
+                    // A marker that was taken off again is no marker.
+                    text(context, "off", "Plain").also {
+                        it.rrMask()
+                        it.rrMask(false)
+                    },
+                )
+            }
         val all = recorded("views-privacy-code", RecordOptions(maskAllInputs = false))
         val placeholder = all.single { it["label"] == "blocked" }
         assertEquals("placeholder", placeholder["type"])
@@ -199,16 +215,23 @@ class ViewsPrivacyTest : ViewsRecorderTest() {
     @Test
     fun selectorsAndOptions() {
         val seen = ArrayList<String>()
-        val options = RecordOptions(
-            blockSelector = listOf("ad"),
-            maskTextSelector = listOf(Regex("^order_")),
-            maskAllInputs = false,
-            maskInputOptions = mapOf(InputKind.Tel to true),
-            maskTextKeywords = listOf("nickname"),
-            maskTextPatterns = emptyList(),
-            maskTextFn = { text, view -> seen += "${view.kind}:${view.identifier}"; "#".repeat(text.length) },
-            maskInputFn = { text, view -> seen += "${view.kind}:${view.inputKind}"; text.take(1) + "…" },
-        )
+        val options =
+            RecordOptions(
+                blockSelector = listOf("ad"),
+                maskTextSelector = listOf(Regex("^order_")),
+                maskAllInputs = false,
+                maskInputOptions = mapOf(InputKind.Tel to true),
+                maskTextKeywords = listOf("nickname"),
+                maskTextPatterns = emptyList(),
+                maskTextFn = { text, view ->
+                    seen += "${view.kind}:${view.identifier}"
+                    "#".repeat(text.length)
+                },
+                maskInputFn = { text, view ->
+                    seen += "${view.kind}:${view.inputKind}"
+                    text.take(1) + "…"
+                },
+            )
         showView { context ->
             column(
                 context,
@@ -247,29 +270,30 @@ class ViewsPrivacyTest : ViewsRecorderTest() {
     @Test
     fun identifiers() {
         var renamed: TextView? = null
-        val screen = showView { context ->
-            column(
-                context,
-                // The name of the view's ID in the app's resources.
-                TextView(context).also {
-                    it.id = R.id.account_number
-                    it.text = "12345678"
-                },
-                // An identifier given in code wins over the ID.
-                TextView(context).also {
-                    it.id = R.id.label_7
-                    it.text = "Total"
-                    it.rrIdentifier("total")
-                    renamed = it
-                },
-                // An ID with no name, and no ID at all, are no identifier.
-                TextView(context).also {
-                    it.id = View.generateViewId()
-                    it.text = "Made at run time"
-                },
-                TextView(context).also { it.text = "No ID" },
-            )
-        }
+        val screen =
+            showView { context ->
+                column(
+                    context,
+                    // The name of the view's ID in the app's resources.
+                    TextView(context).also {
+                        it.id = R.id.account_number
+                        it.text = "12345678"
+                    },
+                    // An identifier given in code wins over the ID.
+                    TextView(context).also {
+                        it.id = R.id.label_7
+                        it.text = "Total"
+                        it.rrIdentifier("total")
+                        renamed = it
+                    },
+                    // An ID with no name, and no ID at all, are no identifier.
+                    TextView(context).also {
+                        it.id = View.generateViewId()
+                        it.text = "Made at run time"
+                    },
+                    TextView(context).also { it.text = "No ID" },
+                )
+            }
         val all = recorded("views-identifiers")
         // The acceptance check: the identifier is the name of the ID, and the built-in keywords mask it.
         val account = all.tagged("account_number")

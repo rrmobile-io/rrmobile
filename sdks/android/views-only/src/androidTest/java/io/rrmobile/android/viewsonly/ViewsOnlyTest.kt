@@ -29,9 +29,6 @@ import io.rrmobile.android.rrIdentifier
 import io.rrmobile.android.rrMask
 import io.rrmobile.android.upload.RRMobileUpload
 import io.rrmobile.android.upload.UploadOptions
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -43,12 +40,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** The activity the test shows its views in. */
 class PlainActivity : Activity()
 
 /** A view of the app's own that draws a red box in code. */
-class DrawnView(context: Context) : View(context) {
+class DrawnView(
+    context: Context,
+) : View(context) {
     private val paint = Paint().apply { color = Color.RED }
 
     override fun onDraw(canvas: Canvas) {
@@ -102,16 +104,19 @@ class ViewsOnlyTest {
                 column.orientation = LinearLayout.VERTICAL
                 column.setBackgroundColor(Color.rgb(0x22, 0x44, 0x66))
                 column.setPadding(40, 200, 40, 40)
-                title = TextView(activity).also {
-                    it.text = "Plain views"
-                    it.rrIdentifier("title")
-                    column.addView(it)
-                }
+                title =
+                    TextView(activity).also {
+                        it.text = "Plain views"
+                        it.rrIdentifier("title")
+                        column.addView(it)
+                    }
                 column.addView(EditText(activity).also { it.setText("typed") })
-                column.addView(TextView(activity).also {
-                    it.text = "Secret"
-                    it.rrMask()
-                })
+                column.addView(
+                    TextView(activity).also {
+                        it.text = "Secret"
+                        it.rrMask()
+                    },
+                )
                 activity.setContentView(column)
             }
             drawn(scenario, title)
@@ -162,21 +167,25 @@ class ViewsOnlyTest {
             scenario.onActivity { activity ->
                 val column = LinearLayout(activity)
                 column.orientation = LinearLayout.VERTICAL
-                check = CheckBox(activity).also {
-                    it.text = "Agree"
-                    // The button looks different when checked, as a real one does: a change of
-                    // state that changes nothing on the screen draws no frame, and the recorder
-                    // reads the views when a frame is drawn.
-                    fun square(color: Int) = GradientDrawable().apply {
-                        setColor(color)
-                        setSize(40, 40)
+                check =
+                    CheckBox(activity).also {
+                        it.text = "Agree"
+
+                        // The button looks different when checked, as a real one does: a change of
+                        // state that changes nothing on the screen draws no frame, and the recorder
+                        // reads the views when a frame is drawn.
+                        fun square(color: Int) =
+                            GradientDrawable().apply {
+                                setColor(color)
+                                setSize(40, 40)
+                            }
+                        it.buttonDrawable =
+                            StateListDrawable().apply {
+                                addState(intArrayOf(android.R.attr.state_checked), square(Color.GREEN))
+                                addState(intArrayOf(), square(Color.BLUE))
+                            }
+                        column.addView(it)
                     }
-                    it.buttonDrawable = StateListDrawable().apply {
-                        addState(intArrayOf(android.R.attr.state_checked), square(Color.GREEN))
-                        addState(intArrayOf(), square(Color.BLUE))
-                    }
-                    column.addView(it)
-                }
                 column.addView(Switch(activity))
                 column.addView(SeekBar(activity).also { it.progress = 30 })
                 column.addView(ProgressBar(activity), LinearLayout.LayoutParams(80, 80))
@@ -192,13 +201,23 @@ class ViewsOnlyTest {
             assertTrue(events[0].toJson(), events[0].toJson().contains("\"toolkit\":\"views\""))
             val json = events[1].toJson()
             // The check box holds its drawable, beside its text.
-            assertTrue(json, Regex("\"type\":\"checkbox\",[^{}]*\"checked\":false[^{}]*\"children\":\\[\\{[^{}]*\"style\":\\{\"backgroundColor\":\"#0000ff\"").containsMatchIn(json))
+            assertTrue(
+                json,
+                Regex(
+                    "\"type\":\"checkbox\",[^{}]*\"checked\":false[^{}]*\"children\":\\[\\{[^{}]*\"style\":\\{\"backgroundColor\":\"#0000ff\"",
+                ).containsMatchIn(json),
+            )
             assertTrue(json, json.contains("\"text\":\"Agree\""))
             assertTrue(json, json.contains("\"type\":\"switch\""))
             assertTrue(json, Regex("\"type\":\"slider\",[^{}]*\"value\":30,\"min\":0,\"max\":100").containsMatchIn(json))
             assertTrue(json, Regex("\"type\":\"progress\",[^{}]*\"shape\":\"circular\"").containsMatchIn(json))
             // The drawing code of the app's own view.
-            assertTrue(json, Regex("\"type\":\"image\",[^\\[\\]]*\"vector\":\\{[^\\[\\]]*\"children\":\\[\\{\"type\":\"path\",[^{}]*\"fill\":\"#ff0000\"").containsMatchIn(json))
+            assertTrue(
+                json,
+                Regex(
+                    "\"type\":\"image\",[^\\[\\]]*\"vector\":\\{[^\\[\\]]*\"children\":\\[\\{\"type\":\"path\",[^{}]*\"fill\":\"#ff0000\"",
+                ).containsMatchIn(json),
+            )
 
             // Checking the box is an input event.
             val mark = events.size
@@ -213,14 +232,19 @@ class ViewsOnlyTest {
     fun theUploaderSendsARecordingFromAnAppWithoutCompose() {
         val bodies = CopyOnWriteArrayList<String>()
         val server = MockWebServer()
-        server.dispatcher = object : Dispatcher() {
-            // No WebSocket here, so the uploader posts its events.
-            override fun dispatch(request: RecordedRequest): MockResponse {
-                if (request.method == "GET") return MockResponse.Builder().code(404).build()
-                bodies += request.body?.utf8().orEmpty()
-                return MockResponse.Builder().code(200).body("{\"ok\":true}").build()
+        server.dispatcher =
+            object : Dispatcher() {
+                // No WebSocket here, so the uploader posts its events.
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    if (request.method == "GET") return MockResponse.Builder().code(404).build()
+                    bodies += request.body?.utf8().orEmpty()
+                    return MockResponse
+                        .Builder()
+                        .code(200)
+                        .body("{\"ok\":true}")
+                        .build()
+                }
             }
-        }
         server.start()
         val application = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application
         try {
@@ -231,11 +255,12 @@ class ViewsOnlyTest {
                     activity.setContentView(title)
                 }
                 drawn(scenario, title)
-                val options = UploadOptions(
-                    serverUrl = "http://localhost:${server.port}/recordings/{recordingId}/events/ws",
-                    publicApiKey = "public_key_test",
-                    record = RecordOptions(errorHandler = { errors += it }),
-                )
+                val options =
+                    UploadOptions(
+                        serverUrl = "http://localhost:${server.port}/recordings/{recordingId}/events/ws",
+                        publicApiKey = "public_key_test",
+                        record = RecordOptions(errorHandler = { errors += it }),
+                    )
                 scenario.onActivity { RRMobileUpload.start(application, options) }
                 waitFor("the recording to arrive") { bodies.any { it.contains("\"text\":\"Plain views\"") } }
             }
@@ -247,16 +272,28 @@ class ViewsOnlyTest {
     }
 
     /** Waits until two more frames have been drawn. */
-    private fun drawn(scenario: ActivityScenario<PlainActivity>, view: View) {
+    private fun drawn(
+        scenario: ActivityScenario<PlainActivity>,
+        view: View,
+    ) {
         val latch = CountDownLatch(1)
         scenario.onActivity { view.postOnAnimation { view.postOnAnimation { latch.countDown() } } }
         latch.await(5, TimeUnit.SECONDS)
     }
 
-    private fun waitFor(what: String, condition: () -> Boolean) {
+    private fun waitFor(
+        what: String,
+        condition: () -> Boolean,
+    ) {
         val end = System.currentTimeMillis() + 10000
         while (!condition()) {
-            if (System.currentTimeMillis() > end) throw AssertionError("Timed out waiting for $what. Errors: $errors. Events: ${events.takeLast(4).map { it.toJson().take(600) }}")
+            if (System.currentTimeMillis() >
+                end
+            ) {
+                throw AssertionError(
+                    "Timed out waiting for $what. Errors: $errors. Events: ${events.takeLast(4).map { it.toJson().take(600) }}",
+                )
+            }
             Thread.sleep(20)
         }
     }

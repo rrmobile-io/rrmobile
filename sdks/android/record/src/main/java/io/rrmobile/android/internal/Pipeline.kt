@@ -35,6 +35,7 @@ internal class Pipeline(
     init {
         masker.guestTree = { guest -> guestTrees.getOrPut(guest) { GuestTree() } }
     }
+
     private val sampling = options.sampling
 
     private var tree: Node? = null
@@ -54,7 +55,10 @@ internal class Pipeline(
     private val lastScrollAt = HashMap<Int, Long>()
     private val waitingScrolls = LinkedHashMap<Int, ScrollChange>()
 
-    private class WaitingInput(val change: InputChange, val since: Long)
+    private class WaitingInput(
+        val change: InputChange,
+        val since: Long,
+    )
 
     /** With `sampling.input` set to last: the latest value of each input still being edited. */
     private val waitingInputs = LinkedHashMap<Int, WaitingInput>()
@@ -64,7 +68,13 @@ internal class Pipeline(
      * recorded nothing a native view shows but the views of guests: the meta event's `toolkit`
      * is then the guests' alone (feature spec 012, rule 49).
      */
-    fun snapshot(root: Wireframe, meta: Map<String, Any?>, timestamp: Long, isCheckout: Boolean, guestsOnly: Boolean = false) {
+    fun snapshot(
+        root: Wireframe,
+        meta: Map<String, Any?>,
+        timestamp: Long,
+        isCheckout: Boolean,
+        guestsOnly: Boolean = false,
+    ) {
         val first = tree == null
         val node = masker.node(root)
         tree = node
@@ -91,7 +101,12 @@ internal class Pipeline(
      * Emits what changed since the last reading. [toolkit] is which toolkits this reading
      * recorded: a checkout written from this tree says so in its meta event.
      */
-    fun update(root: Wireframe, timestamp: Long, toolkit: String, guestsOnly: Boolean = false) {
+    fun update(
+        root: Wireframe,
+        timestamp: Long,
+        toolkit: String,
+        guestsOnly: Boolean = false,
+    ) {
         val old = tree ?: return
         // An ignored input stays as it was recorded until the next full snapshot.
         val node = Ignored.freeze(old, masker.node(root))
@@ -111,7 +126,10 @@ internal class Pipeline(
     }
 
     /** The scrolls, the input values and the changes of focus of one comparison, after its UI change. */
-    private fun rest(changes: Changes, timestamp: Long) {
+    private fun rest(
+        changes: Changes,
+        timestamp: Long,
+    ) {
         for (scroll in changes.scrolls) {
             val last = lastScrollAt[scroll.id]
             if (last == null || timestamp - last >= sampling.scroll) scroll(scroll, timestamp) else waitingScrolls[scroll.id] = scroll
@@ -153,7 +171,11 @@ internal class Pipeline(
      * goes into the recording; without, only the copy follows, for a snapshot that is about to
      * be written or a subtree that is not in the recording yet.
      */
-    private fun natives(copy: GuestTree, timestamp: Long, emit: Boolean) {
+    private fun natives(
+        copy: GuestTree,
+        timestamp: Long,
+        emit: Boolean,
+    ) {
         if (copy.read.isEmpty() && copy.placed.isEmpty()) return
         val changes = Changes()
         val placed = copy.placed.entries.iterator()
@@ -217,14 +239,28 @@ internal class Pipeline(
             adds.add(linkedMapOf("parentId" to anchor, "nextId" to null, "node" to node.toMap()))
         }
         if (adds.isEmpty()) return
-        copy.apply(linkedMapOf("source" to SOURCE_MUTATION, "removes" to removes, "adds" to adds, "texts" to emptyList<Any?>(), "attributes" to emptyList<Any?>()))
+        copy
+            .apply(
+                linkedMapOf(
+                    "source" to SOURCE_MUTATION,
+                    "removes" to removes,
+                    "adds" to adds,
+                    "texts" to emptyList<Any?>(),
+                    "attributes" to emptyList<Any?>(),
+                ),
+            )
     }
 
     /**
      * A guest's whole subtree (feature spec 012, rule 19): [node] is a wireframe with everything
      * inside it, or null when the guest shows nothing. It replaces what the guest showed before.
      */
-    fun guestTree(guest: Any, node: Map<String, Any?>?, toolkit: String, timestamp: Long) {
+    fun guestTree(
+        guest: Any,
+        node: Map<String, Any?>?,
+        toolkit: String,
+        timestamp: Long,
+    ) {
         val copy = guestTrees.getOrPut(guest) { GuestTree() }
         val before = copy.rootId
         copy.replace(node)
@@ -255,7 +291,11 @@ internal class Pipeline(
      * emitted as it is, and the copy of the guest's subtree follows it. Dropped while the guest
      * has handed over no subtree, and while its view is not in the recording.
      */
-    fun guestChange(guest: Any, data: Map<String, Any?>, timestamp: Long) {
+    fun guestChange(
+        guest: Any,
+        data: Map<String, Any?>,
+        timestamp: Long,
+    ) {
         val copy = guestTrees[guest] ?: return
         if (copy.isEmpty) return
         val before = copy.rootId
@@ -290,7 +330,10 @@ internal class Pipeline(
     }
 
     /** A guest left the recording (rule 4): what it showed is taken out. */
-    fun guestLeft(guest: Any, timestamp: Long) {
+    fun guestLeft(
+        guest: Any,
+        timestamp: Long,
+    ) {
         val copy = guestTrees.remove(guest) ?: return
         val before = copy.rootId
         val host = mounts.remove(copy)
@@ -366,14 +409,21 @@ internal class Pipeline(
     }
 
     /** A touch interaction, a touch move or a viewport resize, read on the main thread. */
-    fun interaction(data: Map<String, Any?>, timestamp: Long) {
+    fun interaction(
+        data: Map<String, Any?>,
+        timestamp: Long,
+    ) {
         if (tree == null) return
         incremental(data, timestamp)
         finish(timestamp)
     }
 
     /** A custom, annotation or plugin event. These do not count towards a checkout. */
-    fun extra(type: Int, data: Map<String, Any?>, timestamp: Long) {
+    fun extra(
+        type: Int,
+        data: Map<String, Any?>,
+        timestamp: Long,
+    ) {
         val event = Event(type, data, timestamp)
         if (tree == null) held.add(event) else send(event, false)
     }
@@ -406,19 +456,31 @@ internal class Pipeline(
         }
     }
 
-    private fun scroll(scroll: ScrollChange, timestamp: Long) {
+    private fun scroll(
+        scroll: ScrollChange,
+        timestamp: Long,
+    ) {
         lastScrollAt[scroll.id] = timestamp
         incremental(linkedMapOf("source" to SOURCE_SCROLL, "id" to scroll.id, "x" to scroll.x, "y" to scroll.y), timestamp)
     }
 
-    private fun input(input: InputChange, timestamp: Long) {
-        incremental(linkedMapOf("source" to SOURCE_INPUT, "id" to input.id, "text" to input.text, "isChecked" to input.isChecked), timestamp)
+    private fun input(
+        input: InputChange,
+        timestamp: Long,
+    ) {
+        incremental(
+            linkedMapOf("source" to SOURCE_INPUT, "id" to input.id, "text" to input.text, "isChecked" to input.isChecked),
+            timestamp,
+        )
     }
 
     private fun allowed(interaction: TouchInteraction): Boolean =
         sampling.touchInteraction && sampling.touchInteractions[interaction] != false
 
-    private fun incremental(data: Map<String, Any?>, timestamp: Long) {
+    private fun incremental(
+        data: Map<String, Any?>,
+        timestamp: Long,
+    ) {
         send(Event(EVENT_INCREMENTAL, data, timestamp), false)
         incrementalSinceSnapshot++
         val nth = options.checkoutEveryNth
@@ -434,7 +496,10 @@ internal class Pipeline(
         if (checkoutDue) writeSnapshot(timestamp, true)
     }
 
-    private fun writeSnapshot(timestamp: Long, isCheckout: Boolean) {
+    private fun writeSnapshot(
+        timestamp: Long,
+        isCheckout: Boolean,
+    ) {
         val node = tree ?: return
         for (copy in mounts.keys) settle(copy)
         incrementalSinceSnapshot = 0
@@ -452,7 +517,10 @@ internal class Pipeline(
     }
 
     /** Every event passes each plugin's event processor, then goes to emit. */
-    private fun send(event: Event, isCheckout: Boolean) {
+    private fun send(
+        event: Event,
+        isCheckout: Boolean,
+    ) {
         var processed = event
         for (plugin in plugins) {
             val processor = plugin.eventProcessor ?: continue
@@ -466,7 +534,10 @@ internal class Pipeline(
         emit(processed, isCheckout)
     }
 
-    private fun collect(node: Node, into: HashSet<Int>): HashSet<Int> {
+    private fun collect(
+        node: Node,
+        into: HashSet<Int>,
+    ): HashSet<Int> {
         into.add(node.id)
         for (child in node.children) collect(child, into)
         return into

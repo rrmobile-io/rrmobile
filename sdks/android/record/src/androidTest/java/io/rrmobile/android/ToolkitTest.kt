@@ -1,6 +1,5 @@
 package io.rrmobile.android
 
-import android.graphics.Color as AndroidColor
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -16,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import android.graphics.Color as AndroidColor
 
 /**
  * The meta event's `toolkit`: which toolkits the reading recorded whose tree is in the full
@@ -112,7 +112,9 @@ class ToolkitTest : ViewsRecorderTest() {
 
         // A checkout that the recorder writes by itself carries the toolkit of the tree it holds.
         val mark = events.size
-        rule.runOnUiThread { content.addView(ComposeView(themed()).apply { setContent { BasicText("Compose", Modifier.testTag("composed")) } }) }
+        rule.runOnUiThread {
+            content.addView(ComposeView(themed()).apply { setContent { BasicText("Compose", Modifier.testTag("composed")) } })
+        }
         settle()
         onUi(content) { label.text = "Views still" }
         settle()

@@ -181,18 +181,29 @@ class ChangesTest : RecorderTest() {
         show {
             BasicTextField(rememberTextFieldState(), Modifier.testTag("masked").width(200.dp))
             BasicTextField(rememberTextFieldState(), Modifier.testTag("open").width(200.dp).rrUnmask())
-            BasicTextField(rememberTextFieldState(), Modifier.testTag("quiet").width(200.dp).rrIgnore().rrUnmask())
+            BasicTextField(
+                rememberTextFieldState(),
+                Modifier
+                    .testTag("quiet")
+                    .width(200.dp)
+                    .rrIgnore()
+                    .rrUnmask(),
+            )
             Checkbox(checked, { checked = it }, Modifier.testTag("check"))
             Slider(slider, { slider = it }, Modifier.testTag("slider"))
         }
         record()
         val first = latestSnapshot()
+
         fun id(tag: String) = first.tagged(tag)["id"]
         val mark = events.size
 
         rule.onNodeWithTag("masked").performTextInput("secret")
         settle()
-        assertEquals(mapOf("source" to 5, "id" to id("masked"), "text" to "******", "isChecked" to false), since(mark).incremental(5).last())
+        assertEquals(
+            mapOf("source" to 5, "id" to id("masked"), "text" to "******", "isChecked" to false),
+            since(mark).incremental(5).last(),
+        )
 
         rule.onNodeWithTag("open").performTextInput("hello")
         settle()
@@ -294,6 +305,7 @@ class ChangesTest : RecorderTest() {
         }
         record(RecordOptions(maskAllInputs = false, sampling = Sampling(mutation = 400, input = InputSampling.Last)))
         val first = latestSnapshot()
+
         fun id(tag: String) = first.tagged(tag)["id"]
 
         // Ten changes in less than half a second are read once or twice, not ten times.
@@ -343,18 +355,26 @@ class ChangesTest : RecorderTest() {
         var amount by mutableStateOf<Float?>(null)
         show {
             Box(
-                Modifier.testTag("moving").size(48.dp)
-                    .semantics { progressBarRangeInfo = amount?.let { ProgressBarRangeInfo(it, 0f..1f) } ?: ProgressBarRangeInfo.Indeterminate }
-                    .drawBehind { drawArc(Color.Blue, phase, 90f, false, style = Stroke(4.dp.toPx())) },
+                Modifier
+                    .testTag("moving")
+                    .size(48.dp)
+                    .semantics {
+                        progressBarRangeInfo = amount?.let { ProgressBarRangeInfo(it, 0f..1f) } ?: ProgressBarRangeInfo.Indeterminate
+                    }.drawBehind { drawArc(Color.Blue, phase, 90f, false, style = Stroke(4.dp.toPx())) },
             )
         }
+
         // The app turns the arc on every frame, and its value stays the same.
         fun turn() {
             rule.runOnUiThread { phase += 12f }
             rule.waitForIdle()
             Thread.sleep(16)
         }
-        fun turnUntil(ms: Long, done: () -> Boolean): Boolean {
+
+        fun turnUntil(
+            ms: Long,
+            done: () -> Boolean,
+        ): Boolean {
             val end = SystemClock.uptimeMillis() + ms
             while (SystemClock.uptimeMillis() < end) {
                 turn()
@@ -368,7 +388,13 @@ class ChangesTest : RecorderTest() {
         val indicator = latestSnapshot().tagged("moving")
         assertEquals("progress", indicator["type"])
         val drawing = flatten(indicator).single { it["type"] == "image" }["id"]
-        fun changes(from: Int, id: Any?) = events.toList().drop(from)
+
+        fun changes(
+            from: Int,
+            id: Any?,
+        ) = events
+            .toList()
+            .drop(from)
             .filter { e -> e.type == 3 && e.data["source"] == 0 && e.data.list("attributes").any { it["id"] == id } }
 
         // What it holds is read once more a second after it appeared, and then held.
@@ -387,5 +413,4 @@ class ChangesTest : RecorderTest() {
         assertEquals(0.5f, (changed.first { it["id"] == indicator["id"] }["attributes"] as Map<*, *>)["value"])
         assertTrue((changed.first { it["id"] == drawing }["attributes"] as Map<*, *>).containsKey("vector"))
     }
-
 }

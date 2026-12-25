@@ -20,13 +20,14 @@ internal class Changes {
         get() = removes.isNotEmpty() || adds.isNotEmpty() || texts.isNotEmpty() || attributes.isNotEmpty()
 
     /** The `data` of a UI change event. All four lists are always present. */
-    fun mutation(): Map<String, Any?> = linkedMapOf(
-        "source" to 0,
-        "removes" to removes,
-        "adds" to adds,
-        "texts" to texts,
-        "attributes" to attributes,
-    )
+    fun mutation(): Map<String, Any?> =
+        linkedMapOf(
+            "source" to 0,
+            "removes" to removes,
+            "adds" to adds,
+            "texts" to texts,
+            "attributes" to attributes,
+        )
 }
 
 internal class InputChange(
@@ -39,7 +40,11 @@ internal class InputChange(
     val isSlider: Boolean,
 )
 
-internal class ScrollChange(val id: Int, val x: Float, val y: Float)
+internal class ScrollChange(
+    val id: Int,
+    val x: Float,
+    val y: Float,
+)
 
 /**
  * Compares two wireframe trees and says what a reader has to do to turn the first into the
@@ -47,9 +52,16 @@ internal class ScrollChange(val id: Int, val x: Float, val y: Float)
  * tested on the JVM.
  */
 internal object Differ {
-    private class Entry(val node: Node, val parent: Int, val index: Int)
+    private class Entry(
+        val node: Node,
+        val parent: Int,
+        val index: Int,
+    )
 
-    fun diff(old: Node, new: Node): Changes {
+    fun diff(
+        old: Node,
+        new: Node,
+    ): Changes {
         val before = HashMap<Int, Entry>()
         val after = HashMap<Int, Entry>()
         val changes = Changes()
@@ -80,7 +92,13 @@ internal object Differ {
         return changes
     }
 
-    private fun index(node: Node, parent: Int, position: Int, into: HashMap<Int, Entry>, focused: (Int) -> Unit) {
+    private fun index(
+        node: Node,
+        parent: Int,
+        position: Int,
+        into: HashMap<Int, Entry>,
+        focused: (Int) -> Unit,
+    ) {
         into[node.id] = Entry(node, parent, position)
         if (node.focused) focused(node.id)
         val children = node.children
@@ -91,7 +109,11 @@ internal object Differ {
      * Finds the children of [parent] that are not in the order they were in. The longest run
      * that kept its order stays, so moving one row of a list re-adds one wireframe, not all.
      */
-    private fun reordered(parent: Node, before: HashMap<Int, Entry>, moved: HashSet<Int>) {
+    private fun reordered(
+        parent: Node,
+        before: HashMap<Int, Entry>,
+        moved: HashSet<Int>,
+    ) {
         val stayed = ArrayList<Node>()
         for (child in parent.children) {
             val was = before[child.id] ?: continue
@@ -133,7 +155,12 @@ internal object Differ {
     }
 
     /** Lists the wireframes that left. Removing one removes everything inside it. */
-    private fun removes(node: Node, after: HashMap<Int, Entry>, moved: HashSet<Int>, changes: Changes) {
+    private fun removes(
+        node: Node,
+        after: HashMap<Int, Entry>,
+        moved: HashSet<Int>,
+        changes: Changes,
+    ) {
         for (child in node.children) {
             if (!after.containsKey(child.id) || child.id in moved) {
                 changes.removes.add(linkedMapOf("parentId" to node.id, "id" to child.id))
@@ -147,7 +174,12 @@ internal object Differ {
      * [node] is in both trees, at the same place. Children are visited from the last to the
      * first, so the sibling an added wireframe names in `nextId` is already there.
      */
-    private fun walk(node: Node, before: HashMap<Int, Entry>, moved: HashSet<Int>, changes: Changes) {
+    private fun walk(
+        node: Node,
+        before: HashMap<Int, Entry>,
+        moved: HashSet<Int>,
+        changes: Changes,
+    ) {
         properties(before.getValue(node.id).node, node, changes)
         val children = node.children
         for (i in children.indices.reversed()) {
@@ -166,38 +198,64 @@ internal object Differ {
         }
     }
 
-    private fun properties(was: Node, node: Node, changes: Changes) {
+    private fun properties(
+        was: Node,
+        node: Node,
+        changes: Changes,
+    ) {
         val old = was.props
         val new = node.props
         if (old == new) return
         var attributes: LinkedHashMap<String, Any?>? = null
         var scrolled = false
-        fun attribute(key: String, value: Any?) {
+
+        fun attribute(
+            key: String,
+            value: Any?,
+        ) {
             (attributes ?: LinkedHashMap<String, Any?>().also { attributes = it })[key] = value
         }
         for ((key, value) in new) {
             val previous = old[key]
             if (previous == value) continue
             when {
-                key == "text" && node.type == Wireframe.TYPE_TEXT -> changes.texts.add(linkedMapOf("id" to node.id, "value" to value))
-                key == "value" && node.type == Wireframe.TYPE_INPUT ->
+                key == "text" && node.type == Wireframe.TYPE_TEXT -> {
+                    changes.texts.add(linkedMapOf("id" to node.id, "value" to value))
+                }
+
+                key == "value" && node.type == Wireframe.TYPE_INPUT -> {
                     if (!node.ignored) changes.inputs.add(InputChange(node.id, value.toString(), false, isText = true, isSlider = false))
-                key == "value" && node.type == Wireframe.TYPE_SLIDER ->
+                }
+
+                key == "value" && node.type == Wireframe.TYPE_SLIDER -> {
                     if (!node.ignored) changes.inputs.add(InputChange(node.id, Json.write(value), false, isText = false, isSlider = true))
-                key == "checked" ->
+                }
+
+                key == "checked" -> {
                     if (!node.ignored) changes.inputs.add(InputChange(node.id, "", value == true, isText = false, isSlider = false))
+                }
+
                 // A scrolling wireframe that moved its content scrolled. A view that was none and
                 // has a scroll position now became one, which is a change to the view itself: an
                 // Android view is one from the first time it scrolls (feature spec 007, rule 31).
-                key == "scrollX" || key == "scrollY" -> if (old.containsKey(key)) scrolled = true else attribute(key, value)
-                key == "style" -> attribute("style", style(previous as? Map<*, *>, value as? Map<*, *>))
-                else -> attribute(key, value)
+                key == "scrollX" || key == "scrollY" -> {
+                    if (old.containsKey(key)) scrolled = true else attribute(key, value)
+                }
+
+                key == "style" -> {
+                    attribute("style", style(previous as? Map<*, *>, value as? Map<*, *>))
+                }
+
+                else -> {
+                    attribute(key, value)
+                }
             }
         }
         for (key in old.keys) {
             if (new.containsKey(key)) continue
             when (key) {
                 "style" -> attribute("style", style(old[key] as? Map<*, *>, null))
+
                 // A property set to null is removed from the wireframe.
                 else -> attribute(key, null)
             }
@@ -209,7 +267,10 @@ internal object Differ {
     }
 
     /** Style is merged one key at a time: only the keys that changed, and null for one that went away. */
-    private fun style(old: Map<*, *>?, new: Map<*, *>?): Map<String, Any?> {
+    private fun style(
+        old: Map<*, *>?,
+        new: Map<*, *>?,
+    ): Map<String, Any?> {
         val changed = LinkedHashMap<String, Any?>()
         if (new != null) for ((key, value) in new) if (old?.get(key) != value) changed[key.toString()] = value
         if (old != null) for (key in old.keys) if (new == null || !new.containsKey(key)) changed[key.toString()] = null
@@ -230,7 +291,10 @@ internal object Ignored {
     private val PLACE = arrayOf("x", "y", "width", "height")
 
     /** [new], with each ignored wireframe that [old] has, of the same type, as it is in [old]. */
-    fun freeze(old: Node, new: Node): Node {
+    fun freeze(
+        old: Node,
+        new: Node,
+    ): Node {
         val was = HashMap<Int, Node>()
         collect(old, was)
         if (was.isEmpty()) return new
@@ -241,7 +305,10 @@ internal object Ignored {
         return rebuild(new, keep, elsewhere)
     }
 
-    private fun collect(node: Node, into: HashMap<Int, Node>) {
+    private fun collect(
+        node: Node,
+        into: HashMap<Int, Node>,
+    ) {
         if (node.ignored) into[node.id] = node
         for (child in node.children) collect(child, into)
     }
@@ -250,7 +317,12 @@ internal object Ignored {
      * Finds the wireframes of [node] that are kept as they were, and the IDs of every other
      * wireframe of the new tree: a part kept from before must not stand beside one of those.
      */
-    private fun scan(node: Node, was: HashMap<Int, Node>, keep: HashMap<Int, Node>, elsewhere: HashSet<Int>) {
+    private fun scan(
+        node: Node,
+        was: HashMap<Int, Node>,
+        keep: HashMap<Int, Node>,
+        elsewhere: HashSet<Int>,
+    ) {
         val before = was[node.id]
         if (node.ignored && before != null && before.type == node.type) {
             keep[node.id] = before
@@ -260,7 +332,11 @@ internal object Ignored {
         for (child in node.children) scan(child, was, keep, elsewhere)
     }
 
-    private fun rebuild(node: Node, keep: HashMap<Int, Node>, elsewhere: HashSet<Int>): Node {
+    private fun rebuild(
+        node: Node,
+        keep: HashMap<Int, Node>,
+        elsewhere: HashSet<Int>,
+    ): Node {
         keep[node.id]?.let { return kept(node, it, elsewhere) }
         var children: ArrayList<Node>? = null
         for ((index, child) in node.children.withIndex()) {
@@ -272,7 +348,11 @@ internal object Ignored {
     }
 
     /** [before] in the place of [now], with the focus of what is inside [now]. */
-    private fun kept(now: Node, before: Node, elsewhere: HashSet<Int>): Node {
+    private fun kept(
+        now: Node,
+        before: Node,
+        elsewhere: HashSet<Int>,
+    ): Node {
         val props = LinkedHashMap(before.props)
         for (key in PLACE) {
             val value = now.props[key]
@@ -284,7 +364,10 @@ internal object Ignored {
         return Node(now.id, now.type, props, children, true, now.focused)
     }
 
-    private fun focus(node: Node, into: HashMap<Int, Boolean>) {
+    private fun focus(
+        node: Node,
+        into: HashMap<Int, Boolean>,
+    ) {
         for (child in node.children) {
             if (child.focused) into[child.id] = true
             focus(child, into)
@@ -292,7 +375,10 @@ internal object Ignored {
     }
 
     /** [node] with the focus the new reading gives each wireframe in it. */
-    private fun refocus(node: Node, focused: HashMap<Int, Boolean>): Node {
+    private fun refocus(
+        node: Node,
+        focused: HashMap<Int, Boolean>,
+    ): Node {
         val now = focused[node.id] == true
         var children: ArrayList<Node>? = null
         for ((index, child) in node.children.withIndex()) {
@@ -303,7 +389,10 @@ internal object Ignored {
         return Node(node.id, node.type, node.props, children ?: node.children, node.ignored, now)
     }
 
-    private fun anyIn(node: Node, ids: HashSet<Int>): Boolean {
+    private fun anyIn(
+        node: Node,
+        ids: HashSet<Int>,
+    ): Boolean {
         if (node.id in ids) return true
         for (child in node.children) if (anyIn(child, ids)) return true
         return false

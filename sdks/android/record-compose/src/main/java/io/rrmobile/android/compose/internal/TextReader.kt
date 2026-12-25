@@ -49,7 +49,10 @@ import kotlin.math.abs
  * its modifiers and its size are the same. On a screen of cards that took a reading from about
  * 4 ms to under 1 ms (MeasureTest).
  */
-internal class TextReader(private val styles: StyleReader, private val reflection: Reflection) {
+internal class TextReader(
+    private val styles: StyleReader,
+    private val reflection: Reflection,
+) {
     private val results = ArrayList<TextLayoutResult>(1)
 
     /** What the last reading of one text found, and what it depended on. */
@@ -72,7 +75,11 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
         val spans: List<Map<String, Any?>>?,
         val slots: List<InlineSlot>?,
     ) {
-        fun holdsFor(text: String?, modifiers: List<ModifierInfo>, node: LayoutInfo): Boolean {
+        fun holdsFor(
+            text: String?,
+            modifiers: List<ModifierInfo>,
+            node: LayoutInfo,
+        ): Boolean {
             if (text != this.text || modifiers.size != this.modifiers.size || node.coordinates.size != size) return false
             if (node.density.density != density || node.density.fontScale != fontScale || node.layoutDirection != direction) return false
             for (index in modifiers.indices) {
@@ -141,12 +148,33 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
         if (round1(fontSize) != DEFAULT_FONT_SIZE) style["fontSize"] = round1(fontSize)
         writeFont(textStyle.fontWeight, textStyle.fontStyle, textStyle.fontFamily, textStyle.textDecoration, style)
         when (textStyle.textAlign) {
-            TextAlign.Center -> style["textAlign"] = "center"
-            TextAlign.Justify -> style["textAlign"] = "justify"
-            TextAlign.Right -> style["textAlign"] = "right"
-            TextAlign.Start -> if (input.layoutDirection == LayoutDirection.Rtl) style["textAlign"] = "right"
-            TextAlign.End -> if (input.layoutDirection == LayoutDirection.Ltr) style["textAlign"] = "right"
-            else -> if (textStyle.textAlign == TextAlign.Unspecified && input.layoutDirection == LayoutDirection.Rtl) style["textAlign"] = "right"
+            TextAlign.Center -> {
+                style["textAlign"] = "center"
+            }
+
+            TextAlign.Justify -> {
+                style["textAlign"] = "justify"
+            }
+
+            TextAlign.Right -> {
+                style["textAlign"] = "right"
+            }
+
+            TextAlign.Start -> {
+                if (input.layoutDirection == LayoutDirection.Rtl) style["textAlign"] = "right"
+            }
+
+            TextAlign.End -> {
+                if (input.layoutDirection == LayoutDirection.Ltr) style["textAlign"] = "right"
+            }
+
+            else -> {
+                if (textStyle.textAlign == TextAlign.Unspecified &&
+                    input.layoutDirection == LayoutDirection.Rtl
+                ) {
+                    style["textAlign"] = "right"
+                }
+            }
         }
         var lineHeight = fontSize(textStyle.lineHeight, fontScale, fontSize)
         if (withLayout && lineHeight != null && layout.lineCount == 1) {
@@ -165,21 +193,38 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
         if (drawn != null && drawn.sticksOut && input.overflow == TextOverflow.Clip) style["clip"] = true
         // A text filled with a gradient. Compose spreads it over the area the text was laid out in.
         textStyle.brush?.takeIf { it !is SolidColor }?.let { brush ->
-            val gradient = drawn?.let { styles.gradient(brush, textStyle.alpha.takeUnless { a -> a.isNaN() } ?: 1f, it.painted, node.coordinates.size) }
-            if (gradient != null) style["colorGradient"] = gradient
-            else styles.firstColor(brush, 1f)?.let { style["color"] = it }
+            val gradient =
+                drawn?.let {
+                    styles.gradient(brush, textStyle.alpha.takeUnless { a -> a.isNaN() } ?: 1f, it.painted, node.coordinates.size)
+                }
+            if (gradient != null) {
+                style["colorGradient"] = gradient
+            } else {
+                styles.firstColor(brush, 1f)?.let { style["color"] = it }
+            }
         }
 
         target.putAll(style)
         if (!withLayout) return
         val whole = input.text.text
         // Only a text with an ellipsis or with a most number of lines can have lost letters.
-        val cut = if (drawn != null && (input.overflow != TextOverflow.Clip && input.overflow != TextOverflow.Visible || input.maxLines != Int.MAX_VALUE)) {
-            shownText(drawn.platform, if (!input.softWrap && input.overflow != TextOverflow.Clip && input.overflow != TextOverflow.Visible) 1 else input.maxLines)
-                ?.let { TextCut.between(whole, it) }
-        } else {
-            null
-        }
+        val cut =
+            if (drawn != null &&
+                ((input.overflow != TextOverflow.Clip && input.overflow != TextOverflow.Visible) || input.maxLines != Int.MAX_VALUE)
+            ) {
+                shownText(
+                    drawn.platform,
+                    if (!input.softWrap && input.overflow != TextOverflow.Clip &&
+                        input.overflow != TextOverflow.Visible
+                    ) {
+                        1
+                    } else {
+                        input.maxLines
+                    },
+                )?.let { TextCut.between(whole, it) }
+            } else {
+                null
+            }
         if (cut != null) {
             wireframe.wholeText = wireframe.text
             wireframe.text = cut.shown
@@ -194,24 +239,36 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
             val rect = rects.getOrNull(index) ?: continue
             val start = cut?.start(placeholder.start) ?: placeholder.start
             val end = cut?.end(placeholder.end) ?: placeholder.end
-            if (end <= start || ranges.isNotEmpty() && start < ranges.last().second) continue
+            if (end <= start || (ranges.isNotEmpty() && start < ranges.last().second)) continue
             ranges += start to end
-            slots += InlineSlot(start, round1(rect.left / density), round1(rect.top / density), round1(rect.width / density), round1(rect.height / density), verticalAlign(placeholder.item.placeholderVerticalAlign))
+            slots +=
+                InlineSlot(
+                    start,
+                    round1(rect.left / density),
+                    round1(rect.top / density),
+                    round1(rect.width / density),
+                    round1(rect.height / density),
+                    verticalAlign(placeholder.item.placeholderVerticalAlign),
+                )
         }
         val objects = if (ranges.isEmpty()) null else InlineText(ranges)
         if (objects != null) {
             if (wireframe.wholeText == null) wireframe.wholeText = wireframe.text
             wireframe.text = wireframe.text?.let(objects::text)
-            wireframe.slots = slots.mapIndexed { index, slot -> InlineSlot(objects.start(ranges[index].first), slot.x, slot.y, slot.width, slot.height, slot.verticalAlign) }
+            wireframe.slots =
+                slots.mapIndexed { index, slot ->
+                    InlineSlot(objects.start(ranges[index].first), slot.x, slot.y, slot.width, slot.height, slot.verticalAlign)
+                }
         }
-        val breaks = if (input.softWrap) {
-            (1 until layout.lineCount).map { layout.getLineStart(it) }
-        } else {
-            // A text that does not wrap has a new line only after a newline character. The layout
-            // Compose hands out for it is made again at the width of the box, and wraps there.
-            newlineBreaks(whole, input.maxLines)
-        }.let { all -> if (cut == null) all else all.filter { it <= cut.from } }
-            .let { all -> if (objects == null) all else all.map(objects::start).distinct() }
+        val breaks =
+            if (input.softWrap) {
+                (1 until layout.lineCount).map { layout.getLineStart(it) }
+            } else {
+                // A text that does not wrap has a new line only after a newline character. The layout
+                // Compose hands out for it is made again at the width of the box, and wraps there.
+                newlineBreaks(whole, input.maxLines)
+            }.let { all -> if (cut == null) all else all.filter { it <= cut.from } }
+                .let { all -> if (objects == null) all else all.map(objects::start).distinct() }
         // An empty list says the text was on one line (specs/format/wireframes.md#line-breaks).
         wireframe.lineBreaks = breaks
 
@@ -223,7 +280,11 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
                 val end = (cut?.end(range.end) ?: range.end).let { objects?.end(it) ?: it }
                 if (end <= start) continue
                 val span = linkedMapOf<String, Any?>("start" to start, "end" to end)
-                range.item.styles?.style?.let { spanStyle(it, fontScale, fontSize, node.density.density) }?.takeIf { it.isNotEmpty() }?.let { span["style"] = it }
+                range.item.styles
+                    ?.style
+                    ?.let { spanStyle(it, fontScale, fontSize, node.density.density) }
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { span["style"] = it }
                 span["link"] = true
                 spans += start to span
             }
@@ -247,43 +308,56 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
             spans += start to linkedMapOf("start" to start, "end" to end, "style" to spanStyle)
         }
         if (spans.isNotEmpty()) wireframe.spans = spans.sortedBy { it.first }.map { it.second }
-        kept[node] = Kept(
-            wireframe.wholeText ?: wireframe.text,
-            Array(modifiers.size) { modifiers[it].modifier },
-            node.coordinates.size,
-            node.density.density,
-            fontScale,
-            node.layoutDirection,
-            style,
-            colorIsProduced,
-            fittedBy,
-            fittedSize,
-            if (cut != null || objects != null) wireframe.text else null,
-            wireframe.lineBreaks,
-            wireframe.spans,
-            wireframe.slots,
-        )
+        kept[node] =
+            Kept(
+                wireframe.wholeText ?: wireframe.text,
+                Array(modifiers.size) { modifiers[it].modifier },
+                node.coordinates.size,
+                node.density.density,
+                fontScale,
+                node.layoutDirection,
+                style,
+                colorIsProduced,
+                fittedBy,
+                fittedSize,
+                if (cut != null || objects != null) wireframe.text else null,
+                wireframe.lineBreaks,
+                wireframe.spans,
+                wireframe.slots,
+            )
     }
 
-    private fun verticalAlign(align: PlaceholderVerticalAlign): String? = when (align) {
-        PlaceholderVerticalAlign.Top -> "top"
-        PlaceholderVerticalAlign.Bottom -> "bottom"
-        PlaceholderVerticalAlign.Center -> "center"
-        PlaceholderVerticalAlign.TextTop -> "textTop"
-        PlaceholderVerticalAlign.TextBottom -> "textBottom"
-        PlaceholderVerticalAlign.TextCenter -> "textCenter"
-        else -> null
-    }
+    private fun verticalAlign(align: PlaceholderVerticalAlign): String? =
+        when (align) {
+            PlaceholderVerticalAlign.Top -> "top"
+            PlaceholderVerticalAlign.Bottom -> "bottom"
+            PlaceholderVerticalAlign.Center -> "center"
+            PlaceholderVerticalAlign.TextTop -> "textTop"
+            PlaceholderVerticalAlign.TextBottom -> "textBottom"
+            PlaceholderVerticalAlign.TextCenter -> "textCenter"
+            else -> null
+        }
 
-    private fun writeColor(color: Color?, style: MutableMap<String, Any?>) {
+    private fun writeColor(
+        color: Color?,
+        style: MutableMap<String, Any?>,
+    ) {
         color?.let { styles.hex(it, 1f) }?.takeIf { it != "#000000" }?.let { style["color"] = it }
     }
 
-    private fun spanStyle(span: SpanStyle, fontScale: Float, baseFontSize: Float, density: Float): Map<String, Any?> {
+    private fun spanStyle(
+        span: SpanStyle,
+        fontScale: Float,
+        baseFontSize: Float,
+        density: Float,
+    ): Map<String, Any?> {
         val map = LinkedHashMap<String, Any?>()
-        if (span.color.isSpecified) styles.hex(span.color, 1f)?.let { map["color"] = it }
-        // A span filled with a gradient has the gradient's first color.
-        else span.brush?.let { brush -> styles.firstColor(brush, span.alpha.takeUnless { it.isNaN() } ?: 1f)?.let { map["color"] = it } }
+        if (span.color.isSpecified) {
+            styles.hex(span.color, 1f)?.let { map["color"] = it }
+        } else {
+            // A span filled with a gradient has the gradient's first color.
+            span.brush?.let { brush -> styles.firstColor(brush, span.alpha.takeUnless { it.isNaN() } ?: 1f)?.let { map["color"] = it } }
+        }
         val spanFontSize = fontSize(span.fontSize, fontScale, baseFontSize)
         spanFontSize?.let { map["fontSize"] = round1(it) }
         // An em of letter spacing is an em of the span's own font size.
@@ -295,7 +369,10 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
     }
 
     /** A shadow behind the letters, in points. Null for none, and for one that cannot be seen. */
-    private fun shadow(shadow: Shadow?, density: Float): Map<String, Any?>? {
+    private fun shadow(
+        shadow: Shadow?,
+        density: Float,
+    ): Map<String, Any?>? {
         if (shadow == null || shadow == Shadow.None || !shadow.color.isSpecified) return null
         val color = styles.hex(shadow.color, 1f) ?: return null
         val map = linkedMapOf<String, Any?>("color" to color)
@@ -331,12 +408,17 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
     }
 
     /** A text size in points, with the user's font scale applied. [em] is what one em is worth. */
-    private fun fontSize(size: TextUnit, fontScale: Float, em: Float): Float? = when {
-        !size.isSpecified -> null
-        size.isSp -> size.value * fontScale
-        size.isEm -> size.value * em
-        else -> null
-    }
+    private fun fontSize(
+        size: TextUnit,
+        fontScale: Float,
+        em: Float,
+    ): Float? =
+        when {
+            !size.isSpecified -> null
+            size.isSp -> size.value * fontScale
+            size.isEm -> size.value * em
+            else -> null
+        }
 
     /** Material's `Text(color = { ... })` keeps the color as a function, outside the text style. */
     private fun producedColor(modifiers: List<ModifierInfo>): Color? {
@@ -390,7 +472,11 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
             val paragraphs = reflection.get(layout.multiParagraph, "paragraphInfoList") as? List<*>
             val only = paragraphs?.singleOrNull()?.let { reflection.get(it, "paragraph") }
             val drawn = layout.multiParagraph
-            return Drawn(layout.didOverflowWidth || layout.size.height < drawn.height, only?.let { platform(it) }, Size(drawn.width, drawn.height))
+            return Drawn(
+                layout.didOverflowWidth || layout.size.height < drawn.height,
+                only?.let { platform(it) },
+                Size(drawn.width, drawn.height),
+            )
         }
         return null
     }
@@ -403,21 +489,30 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
      * of more lines than it may have stops. Compose hands out neither, and makes an ellipsis at
      * the start or in the middle in two different ways, by Android version.
      */
-    private fun shownText(platform: Layout?, maxLines: Int): String? {
+    private fun shownText(
+        platform: Layout?,
+        maxLines: Int,
+    ): String? {
         if (platform == null) return null
         return try {
             // Android can lay out a line more than the text may have.
             val lines = minOf(platform.lineCount, maxLines)
             if (lines <= 0) return null
             // Android puts a zero-width character where each letter behind an ellipsis was.
-            platform.text.subSequence(0, platform.getLineEnd(lines - 1)).toString().replace("\uFEFF", "")
+            platform.text
+                .subSequence(0, platform.getLineEnd(lines - 1))
+                .toString()
+                .replace("\uFEFF", "")
         } catch (_: RuntimeException) {
             null
         }
     }
 
     /** Where each line after the first begins in a text that breaks only at newline characters. */
-    private fun newlineBreaks(text: String, maxLines: Int): List<Int> {
+    private fun newlineBreaks(
+        text: String,
+        maxLines: Int,
+    ): List<Int> {
         val breaks = ArrayList<Int>()
         var from = text.indexOf('\n')
         while (from >= 0 && from + 1 < text.length && breaks.size + 1 < maxLines) {
@@ -442,24 +537,34 @@ internal class TextReader(private val styles: StyleReader, private val reflectio
  * What the device left out of a text: the letters from [from] to [to] of the whole text,
  * with [inPlace] letters shown in their place, an ellipsis or nothing.
  */
-internal class TextCut(val shown: String, val from: Int, val to: Int, val inPlace: Int) {
+internal class TextCut(
+    val shown: String,
+    val from: Int,
+    val to: Int,
+    val inPlace: Int,
+) {
     /** Where a span that begins at [offset] of the whole text begins in the shown text. */
-    fun start(offset: Int): Int = when {
-        offset <= from -> offset
-        offset >= to -> offset - (to - from) + inPlace
-        else -> from + inPlace
-    }
+    fun start(offset: Int): Int =
+        when {
+            offset <= from -> offset
+            offset >= to -> offset - (to - from) + inPlace
+            else -> from + inPlace
+        }
 
     /** Where a span that ends at [offset] of the whole text ends in the shown text. */
-    fun end(offset: Int): Int = when {
-        offset <= from -> offset
-        offset >= to -> offset - (to - from) + inPlace
-        else -> from
-    }
+    fun end(offset: Int): Int =
+        when {
+            offset <= from -> offset
+            offset >= to -> offset - (to - from) + inPlace
+            else -> from
+        }
 
     companion object {
         /** Null when the shown text is the whole text. */
-        fun between(whole: String, shown: String): TextCut? {
+        fun between(
+            whole: String,
+            shown: String,
+        ): TextCut? {
             if (shown == whole) return null
             val most = minOf(whole.length, shown.length)
             var head = 0

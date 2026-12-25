@@ -1,13 +1,7 @@
 package io.rrmobile.android
 
-import android.os.Build
-import io.rrmobile.android.internal.DeviceFonts
-import io.rrmobile.android.internal.FontName
-import io.rrmobile.android.internal.SystemFontList
-import java.io.File
-import java.io.RandomAccessFile
-import java.nio.channels.FileChannel
 import android.app.Application
+import android.os.Build
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -28,9 +22,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
+import io.rrmobile.android.internal.DeviceFonts
+import io.rrmobile.android.internal.FontName
+import io.rrmobile.android.internal.SystemFontList
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,6 +34,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
+import java.io.RandomAccessFile
+import java.nio.channels.FileChannel
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Batch 1: the first two events, and what the tree walk finds on a real Compose screen. */
 @RunWith(AndroidJUnit4::class)
@@ -61,10 +61,11 @@ class FullSnapshotTest {
     private fun record(expected: Int): List<Pair<Event, Boolean>> {
         val latch = CountDownLatch(expected)
         rule.runOnUiThread {
-            stop = RRMobile.record(application, RecordOptions(errorHandler = { errors += it })) { event, isCheckout ->
-                events += event to isCheckout
-                latch.countDown()
-            }
+            stop =
+                RRMobile.record(application, RecordOptions(errorHandler = { errors += it })) { event, isCheckout ->
+                    events += event to isCheckout
+                    latch.countDown()
+                }
         }
         assertTrue("expected $expected events, got ${events.size}; errors: $errors", latch.await(5, TimeUnit.SECONDS))
         return events.toList()
@@ -177,12 +178,17 @@ class FullSnapshotTest {
         val families = listOf("sans-serif", "serif", "monospace", "cursive")
         val started = System.nanoTime()
         val listed = SystemFontList.read(families)
-        val names = listed.mapValues { (_, font) ->
-            RandomAccessFile(File(SystemFontList.FONTS, font.file), "r").use { file ->
-                FontName.read(file.channel.map(FileChannel.MapMode.READ_ONLY, 0, file.length()), font.index)
+        val names =
+            listed.mapValues { (_, font) ->
+                RandomAccessFile(File(SystemFontList.FONTS, font.file), "r").use { file ->
+                    FontName.read(file.channel.map(FileChannel.MapMode.READ_ONLY, 0, file.length()), font.index)
+                }
             }
-        }
-        Log.i("rrmobile-test", "font list: $names from ${listed.mapValues { it.value.file }} in ${(System.nanoTime() - started) / 1_000_000.0} ms")
+        Log
+            .i(
+                "rrmobile-test",
+                "font list: $names from ${listed.mapValues { it.value.file }} in ${(System.nanoTime() - started) / 1_000_000.0} ms",
+            )
         assertEquals(fonts, names.filterKeys { it in fonts.keys })
         val again = System.nanoTime()
         DeviceFonts.get()
@@ -239,8 +245,8 @@ class FullSnapshotTest {
         assertEquals(listOf(false, false, true, true), events.map { it.second })
         assertEquals(4, events[2].first.type)
         assertEquals(2, events[3].first.type)
-        fun greetingId(event: Event) =
-            flatten(event.data["node"] as Map<*, *>).single { it["identifier"] == "greeting" }["id"]
+
+        fun greetingId(event: Event) = flatten(event.data["node"] as Map<*, *>).single { it["identifier"] == "greeting" }["id"]
         assertEquals(greetingId(first), greetingId(events[3].first))
 
         // After stop, nothing more is emitted.
@@ -256,14 +262,15 @@ class FullSnapshotTest {
     }
 
     @Suppress("UNCHECKED_CAST")
-    private fun children(wireframe: Map<*, *>): List<Map<*, *>> =
-        (wireframe["children"] as? List<Map<*, *>>).orEmpty()
+    private fun children(wireframe: Map<*, *>): List<Map<*, *>> = (wireframe["children"] as? List<Map<*, *>>).orEmpty()
 
-    private fun flatten(wireframe: Map<*, *>): List<Map<*, *>> =
-        listOf(wireframe) + children(wireframe).flatMap { flatten(it) }
+    private fun flatten(wireframe: Map<*, *>): List<Map<*, *>> = listOf(wireframe) + children(wireframe).flatMap { flatten(it) }
 
     /** Logcat cuts long lines, so the JSON is written in pieces. */
-    private fun log(name: String, json: String) {
+    private fun log(
+        name: String,
+        json: String,
+    ) {
         json.chunked(3000).forEachIndexed { index, part -> Log.i("rrmobile-test", "$name[$index] $part") }
     }
 }

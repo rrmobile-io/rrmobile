@@ -98,7 +98,10 @@ public class Wireframe(
         (children ?: ArrayList<Wireframe>().also { children = it }).add(child)
     }
 
-    public fun put(key: String, value: Any?) {
+    public fun put(
+        key: String,
+        value: Any?,
+    ) {
         (props ?: LinkedHashMap<String, Any?>().also { props = it })[key] = value
     }
 
@@ -123,6 +126,7 @@ public class Wireframe(
         public const val TYPE_PROGRESS: String = "progress"
         public const val TYPE_IMAGE: String = "image"
         public const val TYPE_PLACEHOLDER: String = "placeholder"
+
         /** A web view whose page is recorded (feature 004). The page comes in web page events. */
         public const val TYPE_WEB: String = "web"
 
@@ -138,14 +142,26 @@ public class Wireframe(
  * its size, all in points, and the [vector] of the letters' outlines in their colors.
  */
 @RRMobileInternalApi
-public class Glyphs(public val left: Float, public val top: Float, public val width: Float, public val height: Float, public val vector: Map<String, Any?>)
+public class Glyphs(
+    public val left: Float,
+    public val top: Float,
+    public val width: Float,
+    public val height: Float,
+    public val vector: Map<String, Any?>,
+)
 
 /** A native view inside what a guest shows: what was read of it, and the guest's wireframe it belongs in. */
 @RRMobileInternalApi
-public class NativeWireframe(public val anchor: Long, public val wireframe: Wireframe)
+public class NativeWireframe(
+    public val anchor: Long,
+    public val wireframe: Wireframe,
+)
 
 /** The same after masking. */
-internal class NativeNode(val anchor: Long, val node: Node)
+internal class NativeNode(
+    val anchor: Long,
+    val node: Node,
+)
 
 /**
  * One wireframe as it goes into an event, as specs/format/wireframes.md defines it. Made on the

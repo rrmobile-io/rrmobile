@@ -31,13 +31,14 @@ import org.junit.runner.RunWith
 class PrivacyTest : RecorderTest() {
     @Test
     fun defaults() {
-        val all = snapshot("defaults") {
-            Text("Hello", Modifier.testTag("greeting"))
-            Text("1234 5678", Modifier.testTag("card_number"))
-            Text("ada@example.com", Modifier.testTag("contact"))
-            BasicTextField(rememberTextFieldState("typed"), Modifier.testTag("note"))
-            BasicSecureTextField(rememberTextFieldState("hunter2"), Modifier.testTag("pass"))
-        }
+        val all =
+            snapshot("defaults") {
+                Text("Hello", Modifier.testTag("greeting"))
+                Text("1234 5678", Modifier.testTag("card_number"))
+                Text("ada@example.com", Modifier.testTag("contact"))
+                BasicTextField(rememberTextFieldState("typed"), Modifier.testTag("note"))
+                BasicSecureTextField(rememberTextFieldState("hunter2"), Modifier.testTag("pass"))
+            }
         // Ordinary text is recorded as it is.
         assertEquals("Hello", all.tagged("greeting")["text"])
         assertNull(all.tagged("greeting")["masked"])
@@ -56,21 +57,22 @@ class PrivacyTest : RecorderTest() {
 
     @Test
     fun markers() {
-        val all = snapshot("markers", RecordOptions(maskAllInputs = false)) {
-            Box(Modifier.testTag("blocked").size(40.dp, 30.dp).rrBlock()) { Text("Hidden entirely") }
-            Column(Modifier.testTag("masked").rrMask()) {
-                Text("Ada Lovelace", Modifier.testTag("name"))
-                BasicTextField(rememberTextFieldState("London"), Modifier.testTag("city"))
-                Text("Shown", Modifier.testTag("shown").rrUnmask())
+        val all =
+            snapshot("markers", RecordOptions(maskAllInputs = false)) {
+                Box(Modifier.testTag("blocked").size(40.dp, 30.dp).rrBlock()) { Text("Hidden entirely") }
+                Column(Modifier.testTag("masked").rrMask()) {
+                    Text("Ada Lovelace", Modifier.testTag("name"))
+                    BasicTextField(rememberTextFieldState("London"), Modifier.testTag("city"))
+                    Text("Shown", Modifier.testTag("shown").rrUnmask())
+                }
+                Column(Modifier.testTag("unmasked").rrUnmask()) {
+                    Text("ada@example.com", Modifier.testTag("email"))
+                    BasicSecureTextField(rememberTextFieldState("hunter2"), Modifier.testTag("outer_pass"))
+                }
+                BasicSecureTextField(rememberTextFieldState("opensesame"), Modifier.testTag("own_pass").rrUnmask())
+                Text("Private note", Modifier.testTag("sensitive").semantics { isSensitiveData = true })
+                Text("Public note", Modifier.testTag("sensitive_shown").semantics { isSensitiveData = true }.rrUnmask())
             }
-            Column(Modifier.testTag("unmasked").rrUnmask()) {
-                Text("ada@example.com", Modifier.testTag("email"))
-                BasicSecureTextField(rememberTextFieldState("hunter2"), Modifier.testTag("outer_pass"))
-            }
-            BasicSecureTextField(rememberTextFieldState("opensesame"), Modifier.testTag("own_pass").rrUnmask())
-            Text("Private note", Modifier.testTag("sensitive").semantics { isSensitiveData = true })
-            Text("Public note", Modifier.testTag("sensitive_shown").semantics { isSensitiveData = true }.rrUnmask())
-        }
         // A blocked view is a placeholder of the same size, with nothing else about it.
         val blocked = all.single { it["label"] == "blocked" }
         assertEquals("placeholder", blocked["type"])
@@ -101,25 +103,38 @@ class PrivacyTest : RecorderTest() {
     @Test
     fun selectorsAndOptions() {
         val seen = ArrayList<String>()
-        val options = RecordOptions(
-            blockSelector = listOf("ad"),
-            maskTextSelector = listOf(Regex("^order_")),
-            maskAllInputs = false,
-            maskInputOptions = mapOf(InputKind.Tel to true),
-            maskTextKeywords = listOf("nickname"),
-            maskTextPatterns = emptyList(),
-            maskTextFn = { text, view -> seen += "${view.kind}:${view.identifier}"; "#".repeat(text.length) },
-            maskInputFn = { text, view -> seen += "${view.kind}:${view.inputKind}"; text.take(1) + "…" },
-        )
-        val all = snapshot("selectors", options) {
-            Box(Modifier.testTag("ad").size(20.dp)) { Text("Buy now") }
-            Column(Modifier.testTag("order_summary")) { Text("Total 42", Modifier.testTag("total")) }
-            Text("Zed", Modifier.testTag("nickname"))
-            Text("ada@example.com", Modifier.testTag("contact"))
-            Text("1234", Modifier.testTag("card_number"))
-            BasicTextField(rememberTextFieldState("5550100"), Modifier.testTag("tel"), lineLimits = TextFieldLineLimits.SingleLine, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
-            BasicTextField(rememberTextFieldState("free"), Modifier.testTag("free"), lineLimits = TextFieldLineLimits.SingleLine)
-        }
+        val options =
+            RecordOptions(
+                blockSelector = listOf("ad"),
+                maskTextSelector = listOf(Regex("^order_")),
+                maskAllInputs = false,
+                maskInputOptions = mapOf(InputKind.Tel to true),
+                maskTextKeywords = listOf("nickname"),
+                maskTextPatterns = emptyList(),
+                maskTextFn = { text, view ->
+                    seen += "${view.kind}:${view.identifier}"
+                    "#".repeat(text.length)
+                },
+                maskInputFn = { text, view ->
+                    seen += "${view.kind}:${view.inputKind}"
+                    text.take(1) + "…"
+                },
+            )
+        val all =
+            snapshot("selectors", options) {
+                Box(Modifier.testTag("ad").size(20.dp)) { Text("Buy now") }
+                Column(Modifier.testTag("order_summary")) { Text("Total 42", Modifier.testTag("total")) }
+                Text("Zed", Modifier.testTag("nickname"))
+                Text("ada@example.com", Modifier.testTag("contact"))
+                Text("1234", Modifier.testTag("card_number"))
+                BasicTextField(
+                    rememberTextFieldState("5550100"),
+                    Modifier.testTag("tel"),
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                )
+                BasicTextField(rememberTextFieldState("free"), Modifier.testTag("free"), lineLimits = TextFieldLineLimits.SingleLine)
+            }
         assertEquals("blocked", all.single { it["type"] == "placeholder" }["label"])
         assertEquals("########", all.tagged("total")["text"])
         assertEquals("###", all.tagged("nickname")["text"])

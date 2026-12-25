@@ -7,10 +7,6 @@ import io.rrmobile.android.upload.internal.Platform
 import io.rrmobile.android.upload.internal.RecorderPort
 import io.rrmobile.android.upload.internal.Timing
 import io.rrmobile.android.upload.internal.Uploader
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.Executors
-import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.TimeUnit
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -29,11 +25,21 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 
 /** The uploader against a backend on this machine, with a made-up recorder. Runs on the plain JVM. */
 class UploaderTest {
     /** One request to the POST address. */
-    private class Post(val path: String, val authorization: String?, val contentType: String?, val body: String, val cookie: String? = null) {
+    private class Post(
+        val path: String,
+        val authorization: String?,
+        val contentType: String?,
+        val body: String,
+        val cookie: String? = null,
+    ) {
         val lines: List<JSONObject> get() = body.split("\n").map(::JSONObject)
     }
 
@@ -42,88 +48,147 @@ class UploaderTest {
     private val messages = LinkedBlockingQueue<String>()
     private val upgrades = CopyOnWriteArrayList<String>()
     private val closedSockets = LinkedBlockingQueue<Int>()
+
     @Volatile private var acceptSocket = false
+
     @Volatile private var postCode = 200
+
     /** Where a POST is sent on, with a 307, unless it already came to `/moved`. */
     @Volatile private var redirectPostsTo: String? = null
+
     /** Where the opening of a WebSocket is sent on, with a 307, unless it already came to `/moved`. */
     @Volatile private var redirectSocketsTo: String? = null
+
     @Volatile private var serverSocket: WebSocket? = null
 
     private val errors = CopyOnWriteArrayList<Throwable>()
     private val emitted = CopyOnWriteArrayList<Pair<Event, Long?>>()
     private val timer = Executors.newSingleThreadScheduledExecutor()
     private val client = OkHttpClient()
+
     @Volatile private var clock = 1_000L
 
-    private val recorder = object : RecorderPort {
-        @Volatile var emit: ((Event, Boolean) -> Unit)? = null
-        val snapshotsAsked = LinkedBlockingQueue<Unit>()
-        val added = CopyOnWriteArrayList<String>()
-        var starts = 0
+    private val recorder =
+        object : RecorderPort {
+            @Volatile var emit: ((Event, Boolean) -> Unit)? = null
+            val snapshotsAsked = LinkedBlockingQueue<Unit>()
+            val added = CopyOnWriteArrayList<String>()
+            var starts = 0
 
-        override fun record(options: RecordOptions, emit: (event: Event, isCheckout: Boolean) -> Unit): () -> Unit {
-            starts++
-            this.emit = emit
-            return { if (this.emit === emit) this.emit = null }
+            override fun record(
+                options: RecordOptions,
+                emit: (event: Event, isCheckout: Boolean) -> Unit,
+            ): () -> Unit {
+                starts++
+                this.emit = emit
+                return { if (this.emit === emit) this.emit = null }
+            }
+
+            override fun addCustomEvent(
+                tag: String,
+                payload: Any?,
+            ) {
+                added += tag
+                emit?.invoke(Event(5, linkedMapOf("tag" to tag, "payload" to payload), clock), false)
+            }
+
+            override fun addAnnotation(annotation: Annotation) {
+                added += "annotation"
+            }
+
+            override fun takeFullSnapshot() {
+                snapshotsAsked += Unit
+            }
+
+            fun send(
+                event: Event,
+                isCheckout: Boolean = false,
+            ) = emit!!.invoke(event, isCheckout)
         }
 
-        override fun addCustomEvent(tag: String, payload: Any?) {
-            added += tag
-            emit?.invoke(Event(5, linkedMapOf("tag" to tag, "payload" to payload), clock), false)
+    private val platform =
+        Platform("com.example.app", { "en-US" }) {
+            linkedMapOf(
+                "visitor" to "visitor-1",
+                "timezone" to "Europe/Berlin",
+                "screenWidth" to 412,
+                "screenHeight" to 915,
+                "devicePixelRatio" to 2.625,
+            )
         }
-
-        override fun addAnnotation(annotation: Annotation) {
-            added += "annotation"
-        }
-
-        override fun takeFullSnapshot() {
-            snapshotsAsked += Unit
-        }
-
-        fun send(event: Event, isCheckout: Boolean = false) = emit!!.invoke(event, isCheckout)
-    }
-
-    private val platform = Platform("com.example.app", { "en-US" }) {
-        linkedMapOf("visitor" to "visitor-1", "timezone" to "Europe/Berlin", "screenWidth" to 412, "screenHeight" to 915, "devicePixelRatio" to 2.625)
-    }
 
     @Before
     fun startServer() {
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse {
-                if (request.method == "GET") {
-                    upgrades += request.target
-                    redirectSocketsTo?.let { target ->
-                        if (!request.target.startsWith("/moved")) return MockResponse.Builder().code(307).addHeader("Location", target).build()
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    if (request.method == "GET") {
+                        upgrades += request.target
+                        redirectSocketsTo?.let { target ->
+                            if (!request.target.startsWith("/moved")) {
+                                return MockResponse
+                                    .Builder()
+                                    .code(307)
+                                    .addHeader("Location", target)
+                                    .build()
+                            }
+                        }
+                        if (!acceptSocket) return MockResponse.Builder().code(404).build()
+                        return MockResponse
+                            .Builder()
+                            .webSocketUpgrade(
+                                object : WebSocketListener() {
+                                    override fun onOpen(
+                                        webSocket: WebSocket,
+                                        response: Response,
+                                    ) {
+                                        serverSocket = webSocket
+                                    }
+
+                                    override fun onMessage(
+                                        webSocket: WebSocket,
+                                        text: String,
+                                    ) {
+                                        messages += text
+                                    }
+
+                                    override fun onClosing(
+                                        webSocket: WebSocket,
+                                        code: Int,
+                                        reason: String,
+                                    ) {
+                                        closedSockets += code
+                                        webSocket.close(1000, null)
+                                    }
+                                },
+                            ).build()
                     }
-                    if (!acceptSocket) return MockResponse.Builder().code(404).build()
-                    return MockResponse.Builder().webSocketUpgrade(object : WebSocketListener() {
-                        override fun onOpen(webSocket: WebSocket, response: Response) {
-                            serverSocket = webSocket
+                    redirectPostsTo?.let { target ->
+                        if (request.url.encodedPath != "/moved") {
+                            return MockResponse
+                                .Builder()
+                                .code(307)
+                                .addHeader("Location", target)
+                                .build()
                         }
-
-                        override fun onMessage(webSocket: WebSocket, text: String) {
-                            messages += text
-                        }
-
-                        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-                            closedSockets += code
-                            webSocket.close(1000, null)
-                        }
-                    }).build()
+                    }
+                    posts +=
+                        Post(
+                            request.url.encodedPath,
+                            request.headers["Authorization"],
+                            request.headers["Content-Type"],
+                            request.body?.utf8().orEmpty(),
+                            request.headers["Cookie"],
+                        )
+                    // Every answer sets a cookie. The uploader keeps none.
+                    return MockResponse
+                        .Builder()
+                        .code(postCode)
+                        .addHeader("Set-Cookie", "sid=abc123; Path=/")
+                        .body("{\"ok\":true}")
+                        .build()
                 }
-                redirectPostsTo?.let { target ->
-                    if (request.url.encodedPath != "/moved") return MockResponse.Builder().code(307).addHeader("Location", target).build()
-                }
-                posts += Post(
-                    request.url.encodedPath, request.headers["Authorization"], request.headers["Content-Type"], request.body?.utf8().orEmpty(),
-                    request.headers["Cookie"],
-                )
-                // Every answer sets a cookie. The uploader keeps none.
-                return MockResponse.Builder().code(postCode).addHeader("Set-Cookie", "sid=abc123; Path=/").body("{\"ok\":true}").build()
             }
-        }
         server.start()
     }
 
@@ -157,16 +222,28 @@ class UploaderTest {
     )
 
     private fun meta(timestamp: Long) = Event(4, linkedMapOf("width" to 412, "height" to 915), timestamp)
-    private fun snapshot(timestamp: Long, filler: String = "") = Event(2, linkedMapOf("node" to linkedMapOf("id" to 1, "text" to filler)), timestamp)
-    private fun change(timestamp: Long, filler: String = "") = Event(3, linkedMapOf("source" to 0, "text" to filler), timestamp)
-    private fun lifecycle(state: String, timestamp: Long) =
-        Event(6, linkedMapOf("plugin" to "rrmobile/lifecycle@1", "payload" to linkedMapOf("state" to state)), timestamp)
+
+    private fun snapshot(
+        timestamp: Long,
+        filler: String = "",
+    ) = Event(2, linkedMapOf("node" to linkedMapOf("id" to 1, "text" to filler)), timestamp)
+
+    private fun change(
+        timestamp: Long,
+        filler: String = "",
+    ) = Event(3, linkedMapOf("source" to 0, "text" to filler), timestamp)
+
+    private fun lifecycle(
+        state: String,
+        timestamp: Long,
+    ) = Event(6, linkedMapOf("plugin" to "rrmobile/lifecycle@1", "payload" to linkedMapOf("state" to state)), timestamp)
 
     /** Waits for [count] events by POST and returns them with the path they were sent to. */
     private fun posted(count: Int): List<Pair<String, JSONObject>> {
         val lines = ArrayList<Pair<String, JSONObject>>()
         while (lines.size < count) {
-            val post = posts.poll(5, TimeUnit.SECONDS) ?: error("Only ${lines.size} of $count events arrived by POST: ${lines.map { it.second }}")
+            val post =
+                posts.poll(5, TimeUnit.SECONDS) ?: error("Only ${lines.size} of $count events arrived by POST: ${lines.map { it.second }}")
             if (post.body.isNotEmpty()) for (line in post.lines) lines += post.path to line
         }
         return lines
@@ -175,7 +252,9 @@ class UploaderTest {
     private fun message(): JSONObject = JSONObject(messages.poll(5, TimeUnit.SECONDS) ?: error("No WebSocket message arrived"))
 
     private fun JSONObject.tag(): String? = optJSONObject("data")?.optString("tag", null)
+
     private fun JSONObject.sequenceId(): Long? = if (has("sequenceId")) getLong("sequenceId") else null
+
     private fun String.recordingId(): String = split("/")[2]
 
     @Test
@@ -484,8 +563,22 @@ class UploaderTest {
         recorder.send(snapshot(1_001))
         val kept = posted(1_003).map { it.second }.filter { it.tag() == "early" }
         assertEquals(1_000, kept.size)
-        assertEquals(5, kept.first().getJSONObject("data").getJSONObject("payload").getInt("index"))
-        assertEquals(1_004, kept.last().getJSONObject("data").getJSONObject("payload").getInt("index"))
+        assertEquals(
+            5,
+            kept
+                .first()
+                .getJSONObject("data")
+                .getJSONObject("payload")
+                .getInt("index"),
+        )
+        assertEquals(
+            1_004,
+            kept
+                .last()
+                .getJSONObject("data")
+                .getJSONObject("payload")
+                .getInt("index"),
+        )
         assertNull(posts.poll(400, TimeUnit.MILLISECONDS))
     }
 
@@ -676,7 +769,15 @@ class UploaderTest {
     fun metadataWithPersonalDetails() {
         val uploader = uploader()
         val url = "http://${server.hostName}:${server.port}/ingest"
-        uploader.start(options(serverUrl = url, includePii = true, meta = mapOf("userId" to "user-123", "language" to "de-DE", "beta" to true, "eventFormat" to "rrweb")), platform)
+        uploader
+            .start(
+                options(
+                    serverUrl = url,
+                    includePii = true,
+                    meta = mapOf("userId" to "user-123", "language" to "de-DE", "beta" to true, "eventFormat" to "rrweb"),
+                ),
+                platform,
+            )
         recorder.send(meta(1_000))
 
         val post = posts.poll(5, TimeUnit.SECONDS)!!
@@ -687,7 +788,22 @@ class UploaderTest {
         assertEquals("/ingest?recordingId=${uploader.getRecordingId()}&token=key_1", upgrades.first())
         val payload = line.getJSONObject("data").getJSONObject("payload")
         // org.json does not keep the order of names, so the order is read from the text.
-        val names = listOf("domain", "includePii", "recordingId", "visitor", "timezone", "language", "screenWidth", "screenHeight", "devicePixelRatio", "userId", "beta", "recordVersion", "eventFormat")
+        val names =
+            listOf(
+                "domain",
+                "includePii",
+                "recordingId",
+                "visitor",
+                "timezone",
+                "language",
+                "screenWidth",
+                "screenHeight",
+                "devicePixelRatio",
+                "userId",
+                "beta",
+                "recordVersion",
+                "eventFormat",
+            )
         assertEquals(names.toSet(), payload.keys().asSequence().toSet())
         assertEquals(names, names.sortedBy { body.indexOf("\"$it\":") })
         assertEquals(true, payload.getBoolean("includePii"))

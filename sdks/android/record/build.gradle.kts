@@ -15,9 +15,10 @@ android {
     // The instrumented tests run with Compose 1.13 (BOM 2026.12.00), which needs Android API 37.1
     // to compile against.
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 1
-        }
+        version =
+            release(37) {
+                minorApiLevel = 1
+            }
     }
 
     defaultConfig {
@@ -59,7 +60,10 @@ mavenPublishing {
     coordinates(artifactId = "record")
     pom {
         name.set("rrmobile Android recorder")
-        description.set("Records the UI of an Android app as structure, never as pixels, in the wireframe format that rrmobile converts to rrweb events for replay.")
+        description
+            .set(
+                "Records the UI of an Android app as structure, never as pixels, in the wireframe format that rrmobile converts to rrweb events for replay.",
+            )
     }
 }
 

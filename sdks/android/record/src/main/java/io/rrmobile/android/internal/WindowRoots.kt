@@ -28,13 +28,14 @@ internal object WindowRoots {
      * Before Android 10 there is no public list of windows. WindowManagerGlobal
      * keeps one in a field that apps may still read on those versions.
      */
-    private fun legacy(): List<View> = try {
-        val global = Class.forName("android.view.WindowManagerGlobal")
-        val instance = global.getMethod("getInstance").invoke(null)
-        val field = global.getDeclaredField("mViews").apply { isAccessible = true }
-        @Suppress("UNCHECKED_CAST")
-        ArrayList(field.get(instance) as List<View>)
-    } catch (_: Throwable) {
-        emptyList()
-    }
+    private fun legacy(): List<View> =
+        try {
+            val global = Class.forName("android.view.WindowManagerGlobal")
+            val instance = global.getMethod("getInstance").invoke(null)
+            val field = global.getDeclaredField("mViews").apply { isAccessible = true }
+            @Suppress("UNCHECKED_CAST")
+            ArrayList(field.get(instance) as List<View>)
+        } catch (_: Throwable) {
+            emptyList()
+        }
 }

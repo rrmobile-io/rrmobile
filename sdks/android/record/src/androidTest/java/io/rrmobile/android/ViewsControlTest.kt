@@ -45,7 +45,12 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ViewsControlTest : ViewsRecorderTest() {
     /** A drawable the recorder reads whole: a shape of one color, [width] by [height] dp. */
-    private fun shape(color: Int, width: Float, height: Float, oval: Boolean = false): GradientDrawable {
+    private fun shape(
+        color: Int,
+        width: Float,
+        height: Float,
+        oval: Boolean = false,
+    ): GradientDrawable {
         val shape = GradientDrawable()
         shape.shape = if (oval) GradientDrawable.OVAL else GradientDrawable.RECTANGLE
         shape.setColor(color)
@@ -53,7 +58,10 @@ class ViewsControlTest : ViewsRecorderTest() {
         return shape
     }
 
-    private fun <T : View> T.sized(width: Float, height: Float): T = apply { layoutParams = ViewGroup.LayoutParams(px(width), px(height)) }
+    private fun <T : View> T.sized(
+        width: Float,
+        height: Float,
+    ): T = apply { layoutParams = ViewGroup.LayoutParams(px(width), px(height)) }
 
     /** The control of the view named [name]: the view itself, or the one control it holds. */
     private fun List<Map<*, *>>.control(name: String): Map<*, *> = flatten(tagged(name)).single { it["type"] in CONTROLS }
@@ -79,7 +87,9 @@ class ViewsControlTest : ViewsRecorderTest() {
                 Chip(context).named("chip").also { it.text = "Chip" },
                 SeekBar(context).named("seek"),
                 Slider(context).named("slider"),
-                RatingBar(context).named("rating").also { it.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT) },
+                RatingBar(context).named("rating").also {
+                    it.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                },
                 RatingBar(context).named("rating_shown").also {
                     it.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     it.setIsIndicator(true)
@@ -92,6 +102,7 @@ class ViewsControlTest : ViewsRecorderTest() {
             )
         }
         val all = recorded("views-control-classes")
+
         fun type(name: String): Any? = all.control(name)["type"]
         for (name in listOf("switch", "switch_compat", "switch_material3", "switch_material")) assertEquals(name, "switch", type(name))
         for (name in listOf("radio", "radio_material")) assertEquals(name, "radio", type(name))
@@ -103,7 +114,18 @@ class ViewsControlTest : ViewsRecorderTest() {
         assertEquals(listOf("Chip"), flatten(all.tagged("chip")).texts())
         assertTrue(flatten(all.tagged("checked_text")).none { it["type"] in CONTROLS })
         // Every check box, radio button and switch says whether it is checked.
-        for (name in listOf("switch", "switch_compat", "switch_material3", "switch_material", "radio", "radio_material", "check", "check_material", "toggle", "chip_filter")) {
+        for (name in listOf(
+            "switch",
+            "switch_compat",
+            "switch_material3",
+            "switch_material",
+            "radio",
+            "radio_material",
+            "check",
+            "check_material",
+            "toggle",
+            "chip_filter",
+        )) {
             assertEquals(name, false, all.control(name)["checked"])
         }
         // An indicator that is about square is a circular one.
@@ -114,13 +136,14 @@ class ViewsControlTest : ViewsRecorderTest() {
 
     @Test
     fun aCheckBoxWithATextHoldsTheControlAndTheText() {
-        val box = showView { context ->
-            CheckBox(context).named("agree").also {
-                it.text = "I agree"
-                it.buttonDrawable = shape(Color.RED, 20f, 20f)
-                it.isChecked = true
+        val box =
+            showView { context ->
+                CheckBox(context).named("agree").also {
+                    it.text = "I agree"
+                    it.buttonDrawable = shape(Color.RED, 20f, 20f)
+                    it.isChecked = true
+                }
             }
-        }
         val all = recorded("views-control-labelled")
         val view = all.tagged("agree")
         assertEquals("view", view["type"])
@@ -200,7 +223,10 @@ class ViewsControlTest : ViewsRecorderTest() {
      * The line that is cut is recorded as a drawing with a clip.
      */
     private fun track(): Drawable {
-        val layers = LayerDrawable(arrayOf(shape(Color.GRAY, 100f, 4f), ClipDrawable(shape(Color.GREEN, 100f, 4f), Gravity.START, ClipDrawable.HORIZONTAL)))
+        val layers =
+            LayerDrawable(
+                arrayOf(shape(Color.GRAY, 100f, 4f), ClipDrawable(shape(Color.GREEN, 100f, 4f), Gravity.START, ClipDrawable.HORIZONTAL)),
+            )
         layers.setId(0, android.R.id.background)
         layers.setId(1, android.R.id.progress)
         return layers
@@ -208,17 +234,18 @@ class ViewsControlTest : ViewsRecorderTest() {
 
     @Test
     fun aSeekBarIsASliderThatHoldsItsTrackAndItsThumb() {
-        val bar = showView { context ->
-            column(
-                context,
-                SeekBar(context).named("seek").also {
-                    it.max = 10
-                    it.progress = 4
-                    it.progressDrawable = track()
-                    it.thumb = shape(Color.BLUE, 16f, 16f, oval = true)
-                },
-            )
-        }.getChildAt(0) as SeekBar
+        val bar =
+            showView { context ->
+                column(
+                    context,
+                    SeekBar(context).named("seek").also {
+                        it.max = 10
+                        it.progress = 4
+                        it.progressDrawable = track()
+                        it.thumb = shape(Color.BLUE, 16f, 16f, oval = true)
+                    },
+                )
+            }.getChildAt(0) as SeekBar
         val all = recorded("views-control-seek")
         val slider = all.tagged("seek")
         assertEquals("slider", slider["type"])
@@ -249,7 +276,9 @@ class ViewsControlTest : ViewsRecorderTest() {
     }
 
     /** A bar of the app's own that draws something of its own in place of Android's track. */
-    private class OwnBar(context: Context) : ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal) {
+    private class OwnBar(
+        context: Context,
+    ) : ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal) {
         var readings = 0
         private val paint = Paint().apply { color = Color.RED }
 
@@ -261,23 +290,24 @@ class ViewsControlTest : ViewsRecorderTest() {
 
     @Test
     fun aBarWithDrawingCodeOfItsOwn() {
-        val made = showView { context ->
-            column(
-                context,
-                // AppCompat's seek bar, which a layout file makes of a SeekBar: it draws what Android's draws.
-                AppCompatSeekBar(context).named("compat").also {
-                    it.progress = 40
-                    it.progressDrawable = track()
-                    it.thumb = shape(Color.BLUE, 16f, 16f, oval = true)
-                },
-                AppCompatSeekBar(context).named("compat_theme"),
-                // What a bar of the app's own draws cannot be told from its drawables: it holds nothing.
-                OwnBar(context).named("own").also {
-                    it.progress = 40
-                    it.progressDrawable = track()
-                },
-            )
-        }
+        val made =
+            showView { context ->
+                column(
+                    context,
+                    // AppCompat's seek bar, which a layout file makes of a SeekBar: it draws what Android's draws.
+                    AppCompatSeekBar(context).named("compat").also {
+                        it.progress = 40
+                        it.progressDrawable = track()
+                        it.thumb = shape(Color.BLUE, 16f, 16f, oval = true)
+                    },
+                    AppCompatSeekBar(context).named("compat_theme"),
+                    // What a bar of the app's own draws cannot be told from its drawables: it holds nothing.
+                    OwnBar(context).named("own").also {
+                        it.progress = 40
+                        it.progressDrawable = track()
+                    },
+                )
+            }
         val all = recorded("views-control-own-bar")
         val compat = all.tagged("compat")
         assertEquals("slider", compat["type"])
@@ -285,7 +315,9 @@ class ViewsControlTest : ViewsRecorderTest() {
         assertEquals(listOf("view", "image", "view"), children(compat).map { it["type"] })
         // The theme's thumb is a small vector drawable in one color: an image with its pixels
         // (feature spec 005, rule 16).
-        assertTrue(children(all.control("compat_theme")).any { it["type"] == "image" && (it["src"] as? String)?.startsWith("data:") == true })
+        assertTrue(
+            children(all.control("compat_theme")).any { it["type"] == "image" && (it["src"] as? String)?.startsWith("data:") == true },
+        )
         val own = all.control("own")
         assertEquals("progress", own["type"])
         assertEquals(0.4f, own.float("value"))
@@ -296,20 +328,21 @@ class ViewsControlTest : ViewsRecorderTest() {
 
     @Test
     fun aSwitchHoldsItsTrackAndItsThumb() {
-        val made = showView { context ->
-            column(
-                context,
-                Switch(context).named("switch").also {
-                    it.trackDrawable = shape(Color.GRAY, 40f, 20f)
-                    it.thumbDrawable = shape(Color.BLUE, 20f, 20f, oval = true)
-                },
-                SwitchCompat(context).named("compat").also {
-                    it.text = "Wi-Fi"
-                    it.trackDrawable = shape(Color.GRAY, 40f, 20f)
-                    it.thumbDrawable = shape(Color.BLUE, 20f, 20f, oval = true)
-                },
-            )
-        }
+        val made =
+            showView { context ->
+                column(
+                    context,
+                    Switch(context).named("switch").also {
+                        it.trackDrawable = shape(Color.GRAY, 40f, 20f)
+                        it.thumbDrawable = shape(Color.BLUE, 20f, 20f, oval = true)
+                    },
+                    SwitchCompat(context).named("compat").also {
+                        it.text = "Wi-Fi"
+                        it.trackDrawable = shape(Color.GRAY, 40f, 20f)
+                        it.thumbDrawable = shape(Color.BLUE, 20f, 20f, oval = true)
+                    },
+                )
+            }
         val view = made.getChildAt(0) as Switch
         val all = recorded("views-control-switch")
         val switch = all.tagged("switch")
@@ -368,9 +401,13 @@ class ViewsControlTest : ViewsRecorderTest() {
     fun aChipHoldsTheIconsItsDrawableDraws() {
         val screen = showLayout(R.layout.views_chips)
         val all = recorded("views-control-chip-icons")
+
         fun icons(name: String) = children(all.tagged(name)).filter { it["type"] == "image" }
+
         fun text(name: String) = children(all.tagged(name)).single { it["type"] == "text" }
+
         fun right(part: Map<*, *>) = part.float("x") + part.float("width")
+
         fun middle(part: Map<*, *>) = part.float("y") + part.float("height") / 2f
         for (icon in listOf("chip_assist", "chip_filter", "chip_input", "chip_rtl").flatMap(::icons)) {
             assertTrue((icon["src"] as String).startsWith("data:image/png;base64,"))
@@ -445,25 +482,26 @@ class ViewsControlTest : ViewsRecorderTest() {
 
     @Test
     fun materialsSliderAndIndicatorsHoldWhatTheyDrawInCode() {
-        val made = showView { context ->
-            column(
-                context,
-                Slider(context).named("slider").also {
-                    it.valueFrom = 10f
-                    it.valueTo = 20f
-                    it.value = 12.5f
-                },
-                LinearProgressIndicator(context).named("linear").also {
-                    it.max = 4
-                    it.progress = 3
-                },
-                RangeSlider(context).named("range").also {
-                    it.valueFrom = 0f
-                    it.valueTo = 100f
-                    it.setValues(20f, 60f)
-                },
-            )
-        }
+        val made =
+            showView { context ->
+                column(
+                    context,
+                    Slider(context).named("slider").also {
+                        it.valueFrom = 10f
+                        it.valueTo = 20f
+                        it.value = 12.5f
+                    },
+                    LinearProgressIndicator(context).named("linear").also {
+                        it.max = 4
+                        it.progress = 3
+                    },
+                    RangeSlider(context).named("range").also {
+                        it.valueFrom = 0f
+                        it.valueTo = 100f
+                        it.setValues(20f, 60f)
+                    },
+                )
+            }
         val view = made.getChildAt(0) as Slider
         val all = recorded("views-control-material")
         val slider = all.tagged("slider")
@@ -521,16 +559,17 @@ class ViewsControlTest : ViewsRecorderTest() {
 
     @Test
     fun aMovingProgressIndicatorKeepsAStillFrame() {
-        val made = showView { context ->
-            column(
-                context,
-                CircularProgressIndicator(context).named("moving").also { it.isIndeterminate = true },
-                LinearProgressIndicator(context).named("amount").also {
-                    it.max = 10
-                    it.progress = 2
-                },
-            )
-        }
+        val made =
+            showView { context ->
+                column(
+                    context,
+                    CircularProgressIndicator(context).named("moving").also { it.isIndeterminate = true },
+                    LinearProgressIndicator(context).named("amount").also {
+                        it.max = 10
+                        it.progress = 2
+                    },
+                )
+            }
         val amount = made.getChildAt(1) as LinearProgressIndicator
         record()
         val snapshot = events[1]
@@ -538,7 +577,13 @@ class ViewsControlTest : ViewsRecorderTest() {
         assertEquals("progress", indicator["type"])
         assertNull(indicator["value"])
         val drawing = children(indicator).single()["id"]
-        fun changes(from: Int, id: Any?) = events.toList().drop(from)
+
+        fun changes(
+            from: Int,
+            id: Any?,
+        ) = events
+            .toList()
+            .drop(from)
             .filter { e -> e.type == 3 && e.data["source"] == 0 && e.data.list("attributes").any { it["id"] == id } }
 
         // The indicator turns on every frame. What it holds is read once more a second after it

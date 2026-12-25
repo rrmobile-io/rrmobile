@@ -72,27 +72,63 @@ public class RecordOptions(
         sampling: Sampling = this.sampling,
         emitExecutor: Executor? = this.emitExecutor,
         inlineIconSize: Int = this.inlineIconSize,
-    ): RecordOptions = RecordOptions(
-        plugins, errorHandler, checkoutEveryNth, checkoutEveryNms, maskAllInputs, maskInputOptions, maskInputFn, maskTextFn,
-        maskTextKeywords, maskTextPatterns, blockSelector, ignoreSelector, maskTextSelector, transformImageUrlFn, includePii,
-        sampling, emitExecutor, inlineIconSize,
-    )
+    ): RecordOptions =
+        RecordOptions(
+            plugins,
+            errorHandler,
+            checkoutEveryNth,
+            checkoutEveryNms,
+            maskAllInputs,
+            maskInputOptions,
+            maskInputFn,
+            maskTextFn,
+            maskTextKeywords,
+            maskTextPatterns,
+            blockSelector,
+            ignoreSelector,
+            maskTextSelector,
+            transformImageUrlFn,
+            includePii,
+            sampling,
+            emitExecutor,
+            inlineIconSize,
+        )
 
     public companion object {
         /** The built-in list of [maskTextKeywords]. */
         @JvmField
-        public val DefaultMaskTextKeywords: List<String> = listOf(
-            "password", "passwd", "pwd", "passcode", "pin", "secret", "token", "otp", "cvv", "cvc",
-            "card", "iban", "ssn", "email", "phone", "address", "birth", "dob", "account", "balance",
-        )
+        public val DefaultMaskTextKeywords: List<String> =
+            listOf(
+                "password",
+                "passwd",
+                "pwd",
+                "passcode",
+                "pin",
+                "secret",
+                "token",
+                "otp",
+                "cvv",
+                "cvc",
+                "card",
+                "iban",
+                "ssn",
+                "email",
+                "phone",
+                "address",
+                "birth",
+                "dob",
+                "account",
+                "balance",
+            )
 
         /** The built-in list of [maskTextPatterns]: email addresses, payment card numbers and phone numbers. */
         @JvmField
-        public val DefaultMaskTextPatterns: List<Regex> = listOf(
-            Regex("""[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+"""),
-            Regex("""\b\d(?:[ -]?\d){12,18}\b"""),
-            Regex("""\+?\(?\d(?:[ ()-]{0,2}\d){6,14}(?!\d)"""),
-        )
+        public val DefaultMaskTextPatterns: List<Regex> =
+            listOf(
+                Regex("""[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+"""),
+                Regex("""\b\d(?:[ -]?\d){12,18}\b"""),
+                Regex("""\+?\(?\d(?:[ ()-]{0,2}\d){6,14}(?!\d)"""),
+            )
     }
 }
 
@@ -117,7 +153,9 @@ public class Sampling(
 public enum class InputSampling { All, Last }
 
 /** The interactions `sampling.touchInteractions` can turn off, with rrweb's names and numbers. */
-public enum class TouchInteraction(public val number: Int) {
+public enum class TouchInteraction(
+    public val number: Int,
+) {
     Focus(5),
     Blur(6),
     TouchStart(7),

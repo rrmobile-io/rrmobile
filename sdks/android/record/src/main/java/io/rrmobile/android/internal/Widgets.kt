@@ -23,7 +23,11 @@ import java.util.WeakHashMap
 internal object UnstructuredWidget : Widget {
     private val whole = ViewParts().also { it.whole = true }
 
-    override fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts? {
+    override fun read(
+        view: View,
+        wireframe: Wireframe,
+        reading: ViewReading,
+    ): ViewParts? {
         val traits = reading.trait
         if (traits and ANY == 0) return null
         if (view is WebView && WebViewRegistry.isRecorded(view)) {
@@ -50,7 +54,11 @@ internal object UnstructuredWidget : Widget {
 
 /** A `Spinner`: an input of kind `select` that shows one chosen item (feature spec 007, rule 23). */
 internal object SpinnerWidget : Widget {
-    override fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts? {
+    override fun read(
+        view: View,
+        wireframe: Wireframe,
+        reading: ViewReading,
+    ): ViewParts? {
         if (view !is Spinner) return null
         val parts = ViewParts()
         // The views of the item it shows are not recorded: the input's value says what they show.
@@ -89,7 +97,10 @@ internal object SpinnerWidget : Widget {
     }
 
     /** The first text inside the item a spinner shows. */
-    private fun textIn(view: View?, depth: Int): TextView? {
+    private fun textIn(
+        view: View?,
+        depth: Int,
+    ): TextView? {
         if (view is TextView) return view
         if (view !is ViewGroup || depth > 4) return null
         for (index in 0 until view.childCount) textIn(view.getChildAt(index), depth + 1)?.let { return it }
@@ -102,7 +113,11 @@ internal class EditorWidget : Widget {
     /** The editors that were a password input once. Each stays one, also while the app shows what was typed. */
     private val passwords = WeakHashMap<View, Boolean>()
 
-    override fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts? {
+    override fun read(
+        view: View,
+        wireframe: Wireframe,
+        reading: ViewReading,
+    ): ViewParts? {
         if (view !is EditText) return null
         val parts = ViewParts()
         val type = view.inputType
@@ -115,7 +130,14 @@ internal class EditorWidget : Widget {
         var right = (view.width - view.totalPaddingRight).toFloat()
         var top = view.totalPaddingTop.toFloat()
         val layout = view.layout
-        var bottom = if (kind != InputKind.Textarea && layout != null) top + layout.height else (view.height - view.extendedPaddingBottom).toFloat()
+        var bottom =
+            if (kind != InputKind.Textarea &&
+                layout != null
+            ) {
+                top + layout.height
+            } else {
+                (view.height - view.extendedPaddingBottom).toFloat()
+            }
         if (right <= left || bottom <= top) {
             left = 0f
             top = 0f
@@ -162,32 +184,59 @@ internal class EditorWidget : Widget {
     }
 
     /** The first row of the table in rule 22 that fits. */
-    private fun kind(view: EditText, type: Int, traits: Int): InputKind {
+    private fun kind(
+        view: EditText,
+        type: Int,
+        traits: Int,
+    ): InputKind {
         val kind = type and InputType.TYPE_MASK_CLASS
         val variation = type and InputType.TYPE_MASK_VARIATION
         return when {
             type == InputType.TYPE_NULL -> InputKind.Select
-            kind == InputType.TYPE_CLASS_TEXT && (variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS) -> InputKind.Email
+
+            kind == InputType.TYPE_CLASS_TEXT &&
+                (
+                    variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS ||
+                        variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
+                ) -> InputKind.Email
+
             kind == InputType.TYPE_CLASS_NUMBER -> InputKind.Number
+
             kind == InputType.TYPE_CLASS_PHONE -> InputKind.Tel
+
             kind == InputType.TYPE_CLASS_TEXT && variation == InputType.TYPE_TEXT_VARIATION_URI -> InputKind.Url
-            view.imeOptions and EditorInfo.IME_MASK_ACTION == EditorInfo.IME_ACTION_SEARCH || traits and ViewTraits.SEARCH != 0 -> InputKind.Search
+
+            view.imeOptions and EditorInfo.IME_MASK_ACTION == EditorInfo.IME_ACTION_SEARCH ||
+                traits and ViewTraits.SEARCH != 0 -> InputKind.Search
+
             kind == InputType.TYPE_CLASS_TEXT && type and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0 -> InputKind.Textarea
+
             else -> InputKind.Text
         }
     }
 
-    private fun password(view: EditText, type: Int): Boolean {
+    private fun password(
+        view: EditText,
+        type: Int,
+    ): Boolean {
         val kind = type and InputType.TYPE_MASK_CLASS
         val variation = type and InputType.TYPE_MASK_VARIATION
-        val now = when (kind) {
-            InputType.TYPE_CLASS_TEXT ->
-                variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
-                    variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
-                    variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-            InputType.TYPE_CLASS_NUMBER -> variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            else -> false
-        } || view.transformationMethod is PasswordTransformationMethod
+        val now =
+            when (kind) {
+                InputType.TYPE_CLASS_TEXT -> {
+                    variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                        variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
+                        variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                }
+
+                InputType.TYPE_CLASS_NUMBER -> {
+                    variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+                }
+
+                else -> {
+                    false
+                }
+            } || view.transformationMethod is PasswordTransformationMethod
         if (now) {
             if (passwords[view] == null) passwords[view] = true
             return true
@@ -202,7 +251,11 @@ internal class EditorWidget : Widget {
  * `CheckedTextView` (feature spec 007, rules 15 to 20 and 24).
  */
 internal object TextWidget : Widget {
-    override fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts? {
+    override fun read(
+        view: View,
+        wireframe: Wireframe,
+        reading: ViewReading,
+    ): ViewParts? {
         if (view !is TextView) return null
         val parts = ViewParts()
         if (!view.text.isNullOrEmpty()) {
@@ -234,11 +287,27 @@ internal object TextWidget : Widget {
      * places the mark each time it draws, by its gravity, padding and direction, so its bounds are
      * where it was last drawn, moved by the view's scroll position. Null when there is none.
      */
-    private fun checkMark(view: CheckedTextView, reading: ViewReading): ArrayList<Wireframe>? {
+    private fun checkMark(
+        view: CheckedTextView,
+        reading: ViewReading,
+    ): ArrayList<Wireframe>? {
         val drawable = view.checkMarkDrawable ?: return null
         if (drawable.bounds.isEmpty) return null
         val list = ArrayList<Wireframe>(1)
-        reading.drawable(view, drawable, true, ViewSlots.CHECK_MARK, ViewSlots.MOST_CHECK_MARK, -view.scrollX.toFloat(), 0f, 1f, 1f, list, view.checkMarkTintList)
+        reading
+            .drawable(
+                view,
+                drawable,
+                true,
+                ViewSlots.CHECK_MARK,
+                ViewSlots.MOST_CHECK_MARK,
+                -view.scrollX.toFloat(),
+                0f,
+                1f,
+                1f,
+                list,
+                view.checkMarkTintList,
+            )
         return list.takeIf { it.isNotEmpty() }
     }
 
@@ -246,7 +315,10 @@ internal object TextWidget : Widget {
      * The drawables at the sides of the text, each where the view draws it (rule 19), placed in
      * the view. Null when it has none.
      */
-    fun compound(view: TextView, reading: ViewReading): ArrayList<Wireframe>? {
+    fun compound(
+        view: TextView,
+        reading: ViewReading,
+    ): ArrayList<Wireframe>? {
         val drawables = view.compoundDrawables
         var out: ArrayList<Wireframe>? = null
         for (side in 0 until 4) {
@@ -265,14 +337,17 @@ internal object TextWidget : Widget {
                     dx = view.paddingLeft.toFloat()
                     dy = padTop + (down - bounds.height()) / 2f
                 }
+
                 TOP -> {
                     dx = padLeft + (across - bounds.width()) / 2f
                     dy = view.paddingTop.toFloat()
                 }
+
                 RIGHT -> {
                     dx = (view.width - view.paddingRight - bounds.width()).toFloat()
                     dy = padTop + (down - bounds.height()) / 2f
                 }
+
                 else -> {
                     dx = padLeft + (across - bounds.width()) / 2f
                     dy = (view.height - view.paddingBottom - bounds.height()).toFloat()
@@ -280,7 +355,20 @@ internal object TextWidget : Widget {
             }
             val list = out ?: ArrayList<Wireframe>(2).also { out = it }
             // An icon beside a text is what the view shows there: a picture is an image, as in an ImageView.
-            reading.drawable(view, drawable, true, ViewSlots.COMPOUND + side * ViewSlots.PER_SIDE, ViewSlots.PER_SIDE, dx, dy, 1f, 1f, list, view.compoundDrawableTintList)
+            reading
+                .drawable(
+                    view,
+                    drawable,
+                    true,
+                    ViewSlots.COMPOUND + side * ViewSlots.PER_SIDE,
+                    ViewSlots.PER_SIDE,
+                    dx,
+                    dy,
+                    1f,
+                    1f,
+                    list,
+                    view.compoundDrawableTintList,
+                )
         }
         return out?.takeIf { it.isNotEmpty() }
     }
@@ -297,18 +385,23 @@ internal object TextWidget : Widget {
  * and 11). The views inside it, such as a view inside the text, are read as its children.
  */
 internal object ReactTextWidget : Widget {
-    override fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts? {
+    override fun read(
+        view: View,
+        wireframe: Wireframe,
+        reading: ViewReading,
+    ): ViewParts? {
         if (reading.trait and ViewTraits.REACT_TEXT == 0) return null
         // A class that lacks what these rules read, and any failure, leaves the view to the native rules (rules 1 and 2).
         val access = reading.react.access(view) ?: return null
         val parts = ViewParts()
         val text = reading.part(view, ViewSlots.TEXT, Wireframe.TYPE_TEXT, 0f, 0f, 0f, 0f)
-        val read = try {
-            val prepared = reading.react.prepared(view, access)
-            prepared != null && reading.texts.prepared(view, prepared, text, reading)
-        } catch (_: Throwable) {
-            return null
-        }
+        val read =
+            try {
+                val prepared = reading.react.prepared(view, access)
+                prepared != null && reading.texts.prepared(view, prepared, text, reading)
+            } catch (_: Throwable) {
+                return null
+            }
         // Its drawing code draws the text, which is recorded as a text: it is not run (rule 8).
         // One with no prepared layout yet is a view with its box.
         parts.ownsDrawing = true
@@ -327,7 +420,11 @@ internal object ReactTextWidget : Widget {
  * in it are not read (feature spec 010, rule 18).
  */
 internal object ReactImageWidget : Widget {
-    override fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts? {
+    override fun read(
+        view: View,
+        wireframe: Wireframe,
+        reading: ViewReading,
+    ): ViewParts? {
         if (reading.trait and ViewTraits.REACT_IMAGE == 0) return null
         val parts = ViewParts()
         parts.ownsDrawing = true
@@ -346,7 +443,11 @@ internal object ReactImageWidget : Widget {
 internal object ImageWidget : Widget {
     private val drawn = RectF()
 
-    override fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts? {
+    override fun read(
+        view: View,
+        wireframe: Wireframe,
+        reading: ViewReading,
+    ): ViewParts? {
         if (view !is ImageView) return null
         val parts = ViewParts()
         val padLeft = view.paddingLeft.toFloat()
@@ -357,8 +458,9 @@ internal object ImageWidget : Widget {
         val drawable = view.drawable
         // With the image URL marker the image is known by its address (rule 36). A picture of
         // expo-image's is known by the address of the source it shows (feature spec 010, rule 27).
-        val url = reading.marks.imageUrl(view)
-            ?: if (drawable != null && reading.trait and ViewTraits.EXPO_IMAGE != 0) reading.react.expoImageUrl(view) else null
+        val url =
+            reading.marks.imageUrl(view)
+                ?: if (drawable != null && reading.trait and ViewTraits.EXPO_IMAGE != 0) reading.react.expoImageUrl(view) else null
         val bounds = drawable?.bounds
         if (drawable == null || bounds == null || bounds.isEmpty) {
             // Nothing is shown yet. With the marker, the image is known by its address already:
@@ -367,8 +469,14 @@ internal object ImageWidget : Widget {
                 val image = reading.part(view, ViewSlots.IMAGE, Wireframe.TYPE_IMAGE, padLeft, padTop, innerRight, innerBottom)
                 image.src = url
                 when (view.scaleType) {
-                    ImageView.ScaleType.CENTER_CROP -> image.put("fit", "cover")
-                    ImageView.ScaleType.FIT_XY -> image.put("fit", "fill")
+                    ImageView.ScaleType.CENTER_CROP -> {
+                        image.put("fit", "cover")
+                    }
+
+                    ImageView.ScaleType.FIT_XY -> {
+                        image.put("fit", "fill")
+                    }
+
                     else -> {}
                 }
                 parts.main = image
@@ -400,7 +508,23 @@ internal object ImageWidget : Widget {
         val scaleX = drawn.width() / bounds.width()
         val scaleY = drawn.height() / bounds.height()
         val shown = ArrayList<Wireframe>(1)
-        if (reading.drawable(view, drawable, true, ViewSlots.IMAGE, ViewSlots.MOST_IMAGE, drawn.left - bounds.left * scaleX, drawn.top - bounds.top * scaleY, scaleX, scaleY, shown, view.imageTintList)) parts.leftOut = true
+        if (reading
+                .drawable(
+                    view,
+                    drawable,
+                    true,
+                    ViewSlots.IMAGE,
+                    ViewSlots.MOST_IMAGE,
+                    drawn.left - bounds.left * scaleX,
+                    drawn.top - bounds.top * scaleY,
+                    scaleX,
+                    scaleY,
+                    shown,
+                    view.imageTintList,
+                )
+        ) {
+            parts.leftOut = true
+        }
         if (shown.size == 1) {
             val only = shown[0]
             if (cut) {

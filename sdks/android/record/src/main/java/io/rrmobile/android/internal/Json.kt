@@ -17,7 +17,9 @@ internal object Json {
         return value
     }
 
-    private class Reader(private val text: String) {
+    private class Reader(
+        private val text: String,
+    ) {
         var at = 0
 
         fun fail(what: String): Nothing = throw IllegalArgumentException("Invalid JSON at $at: $what")
@@ -40,7 +42,10 @@ internal object Json {
             }
         }
 
-        private fun word(word: String, value: Any?): Any? {
+        private fun word(
+            word: String,
+            value: Any?,
+        ): Any? {
             if (!text.startsWith(word, at)) fail("unknown word")
             at += word.length
             return value
@@ -99,25 +104,52 @@ internal object Json {
                 if (at >= text.length) fail("end of text in a string")
                 val c = text[at++]
                 when {
-                    c == '"' -> return out.toString()
+                    c == '"' -> {
+                        return out.toString()
+                    }
+
                     c == '\\' -> {
                         if (at >= text.length) fail("end of text in a string")
                         when (val escaped = text[at++]) {
-                            '"', '\\', '/' -> out.append(escaped)
-                            'b' -> out.append('\b')
-                            'f' -> out.append('\u000C')
-                            'n' -> out.append('\n')
-                            'r' -> out.append('\r')
-                            't' -> out.append('\t')
+                            '"', '\\', '/' -> {
+                                out.append(escaped)
+                            }
+
+                            'b' -> {
+                                out.append('\b')
+                            }
+
+                            'f' -> {
+                                out.append('\u000C')
+                            }
+
+                            'n' -> {
+                                out.append('\n')
+                            }
+
+                            'r' -> {
+                                out.append('\r')
+                            }
+
+                            't' -> {
+                                out.append('\t')
+                            }
+
                             'u' -> {
                                 if (at + 4 > text.length) fail("a short \\u escape")
                                 out.append(text.substring(at, at + 4).toIntOrNull(16)?.toChar() ?: fail("a bad \\u escape"))
                                 at += 4
                             }
-                            else -> fail("an unknown escape")
+
+                            else -> {
+                                fail("an unknown escape")
+                            }
                         }
                     }
-                    else -> out.append(c)
+
+                    else -> {
+                        out.append(c)
+                    }
                 }
             }
         }
@@ -144,14 +176,35 @@ internal object Json {
         }
     }
 
-    private fun append(out: StringBuilder, value: Any?) {
+    private fun append(
+        out: StringBuilder,
+        value: Any?,
+    ) {
         when (value) {
-            null -> out.append("null")
-            is String -> quote(out, value)
-            is Boolean -> out.append(value)
-            is Int, is Long, is Short, is Byte -> out.append(value)
-            is Float -> number(out, value.toDouble(), value.toString())
-            is Double -> number(out, value, value.toString())
+            null -> {
+                out.append("null")
+            }
+
+            is String -> {
+                quote(out, value)
+            }
+
+            is Boolean -> {
+                out.append(value)
+            }
+
+            is Int, is Long, is Short, is Byte -> {
+                out.append(value)
+            }
+
+            is Float -> {
+                number(out, value.toDouble(), value.toString())
+            }
+
+            is Double -> {
+                number(out, value, value.toString())
+            }
+
             is Map<*, *> -> {
                 out.append('{')
                 var first = true
@@ -164,6 +217,7 @@ internal object Json {
                 }
                 out.append('}')
             }
+
             is Iterable<*> -> {
                 out.append('[')
                 var first = true
@@ -174,12 +228,19 @@ internal object Json {
                 }
                 out.append(']')
             }
-            else -> quote(out, value.toString())
+
+            else -> {
+                quote(out, value.toString())
+            }
         }
     }
 
     /** A whole number is written without a fraction; JSON has no NaN or infinity, so those become 0. */
-    private fun number(out: StringBuilder, value: Double, shortest: String) {
+    private fun number(
+        out: StringBuilder,
+        value: Double,
+        shortest: String,
+    ) {
         when {
             value.isNaN() || value.isInfinite() -> out.append('0')
             value == Math.rint(value) && Math.abs(value) < 1e15 -> out.append(value.toLong())
@@ -187,7 +248,10 @@ internal object Json {
         }
     }
 
-    private fun quote(out: StringBuilder, text: String) {
+    private fun quote(
+        out: StringBuilder,
+        text: String,
+    ) {
         out.append('"')
         for (c in text) {
             when (c) {

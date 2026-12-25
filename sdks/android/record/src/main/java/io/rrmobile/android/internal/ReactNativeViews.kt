@@ -58,39 +58,58 @@ internal class ReactNativeViews {
      * The text [view] draws, read with [access]. Null when it has no prepared layout yet. A
      * failure is thrown, for the caller to read the view by the native rules (rule 2).
      */
-    fun prepared(view: View, access: PreparedAccess): PreparedText? = access.read(view) { clips(view, overflows) }
+    fun prepared(
+        view: View,
+        access: PreparedAccess,
+    ): PreparedText? = access.read(view) { clips(view, overflows) }
 
     /**
      * How the picture [view], a `ReactImageView`, shows fills its box: the `fit` of the scale type
      * its `resizeMode` gave it (rule 18). Null for `contain`, and when it cannot be read.
      */
-    fun imageFit(view: View): String? = try {
-        val type = view.javaClass
-        val field = if (scaleTypes.containsKey(type)) scaleTypes[type] else fieldNamed(type, "scaleType").also { scaleTypes[type] = it }
-        fitOf(field?.get(view))
-    } catch (_: Throwable) {
-        null
-    }
+    fun imageFit(view: View): String? =
+        try {
+            val type = view.javaClass
+            val field = if (scaleTypes.containsKey(type)) scaleTypes[type] else fieldNamed(type, "scaleType").also { scaleTypes[type] = it }
+            fitOf(field?.get(view))
+        } catch (_: Throwable) {
+            null
+        }
 
     /**
      * The network address of the picture [view], a `ReactImageView`, shows: the `source` of the
      * `imageSource` React Native chose for it, when that is an http or https address (rule 18).
      * Null for a picture of the app's own, such as a resource or a file, and when it cannot be read.
      */
-    fun imageUrl(view: View): String? = try {
-        val type = view.javaClass
-        val field = if (imageSources.containsKey(type)) imageSources[type] else fieldNamed(type, "imageSource").also { imageSources[type] = it }
-        val source = field?.get(view)
-        if (source == null) {
+    fun imageUrl(view: View): String? =
+        try {
+            val type = view.javaClass
+            val field =
+                if (imageSources.containsKey(type)) {
+                    imageSources[type]
+                } else {
+                    fieldNamed(type, "imageSource").also {
+                        imageSources[type] = it
+                    }
+                }
+            val source = field?.get(view)
+            if (source == null) {
+                null
+            } else {
+                val kind = source.javaClass
+                val getter =
+                    if (sourceTexts.containsKey(kind)) {
+                        sourceTexts[kind]
+                    } else {
+                        method(kind, "getSource").also {
+                            sourceTexts[kind] = it
+                        }
+                    }
+                networkAddress(getter?.invoke(source) as? String)
+            }
+        } catch (_: Throwable) {
             null
-        } else {
-            val kind = source.javaClass
-            val getter = if (sourceTexts.containsKey(kind)) sourceTexts[kind] else method(kind, "getSource").also { sourceTexts[kind] = it }
-            networkAddress(getter?.invoke(source) as? String)
         }
-    } catch (_: Throwable) {
-        null
-    }
 
     /**
      * The network address of the picture [view], an `ExpoImageView` of expo-image, shows (rule 27):
@@ -99,29 +118,44 @@ internal class ReactNativeViews {
      * the view around [view]. Null while the view shows a placeholder, for a picture of the app's
      * own, and when it cannot be read.
      */
-    fun expoImageUrl(view: View): String? = try {
-        val type = view.javaClass
-        val placeholder = if (expoPlaceholders.containsKey(type)) expoPlaceholders[type] else fieldNamed(type, "isPlaceholder").also { expoPlaceholders[type] = it }
-        val around = view.parent
-        val wrapper = if (around != null && named(around.javaClass, EXPO_IMAGE_WRAPPER)) around else around?.parent
-        if (wrapper == null || placeholder?.getBoolean(view) == true || !named(wrapper.javaClass, EXPO_IMAGE_WRAPPER)) {
-            null
-        } else {
-            val kind = wrapper.javaClass
-            val field = if (expoSources.containsKey(kind)) expoSources[kind] else fieldNamed(kind, "sources").also { expoSources[kind] = it }
-            var found: String? = null
-            for (source in field?.get(wrapper) as? List<*> ?: emptyList<Any?>()) {
-                if (source == null) continue
-                val of = source.javaClass
-                val getter = if (expoUris.containsKey(of)) expoUris[of] else method(of, "getUri").also { expoUris[of] = it }
-                found = networkAddress(getter?.invoke(source)?.toString())
-                if (found != null) break
+    fun expoImageUrl(view: View): String? =
+        try {
+            val type = view.javaClass
+            val placeholder =
+                if (expoPlaceholders.containsKey(type)) {
+                    expoPlaceholders[type]
+                } else {
+                    fieldNamed(type, "isPlaceholder").also {
+                        expoPlaceholders[type] = it
+                    }
+                }
+            val around = view.parent
+            val wrapper = if (around != null && named(around.javaClass, EXPO_IMAGE_WRAPPER)) around else around?.parent
+            if (wrapper == null || placeholder?.getBoolean(view) == true || !named(wrapper.javaClass, EXPO_IMAGE_WRAPPER)) {
+                null
+            } else {
+                val kind = wrapper.javaClass
+                val field =
+                    if (expoSources.containsKey(kind)) {
+                        expoSources[kind]
+                    } else {
+                        fieldNamed(kind, "sources").also {
+                            expoSources[kind] = it
+                        }
+                    }
+                var found: String? = null
+                for (source in field?.get(wrapper) as? List<*> ?: emptyList<Any?>()) {
+                    if (source == null) continue
+                    val of = source.javaClass
+                    val getter = if (expoUris.containsKey(of)) expoUris[of] else method(of, "getUri").also { expoUris[of] = it }
+                    found = networkAddress(getter?.invoke(source)?.toString())
+                    if (found != null) break
+                }
+                found
             }
-            found
+        } catch (_: Throwable) {
+            null
         }
-    } catch (_: Throwable) {
-        null
-    }
 
     companion object {
         const val PREPARED_TEXT = "com.facebook.react.views.text.PreparedLayoutTextView"
@@ -134,7 +168,10 @@ internal class ReactNativeViews {
         const val EXPO_IMAGE_WRAPPER = "expo.modules.image.ExpoImageViewWrapper"
 
         /** Whether [type], or a class it extends, has the name [name]. */
-        fun named(type: Class<*>, name: String): Boolean {
+        fun named(
+            type: Class<*>,
+            name: String,
+        ): Boolean {
             var current: Class<*>? = type
             while (current != null && current != Any::class.java) {
                 if (current.name == name) return true
@@ -146,7 +183,10 @@ internal class ReactNativeViews {
         /** Every class of React Native's own is in this package. */
         const val PACKAGE = "com.facebook.react."
 
-        private fun clips(view: Any, cache: HashMap<Class<*>, Method?>): Boolean {
+        private fun clips(
+            view: Any,
+            cache: HashMap<Class<*>, Method?>,
+        ): Boolean {
             val type = view.javaClass
             val method = if (cache.containsKey(type)) cache[type] else method(type, "getOverflow").also { cache[type] = it }
             return try {
@@ -193,18 +233,24 @@ internal class ReactNativeViews {
         }
 
         /** The field [name] of [type] or of a class it extends, made readable, or null. */
-        fun fieldNamed(type: Class<*>, name: String): Field? {
+        fun fieldNamed(
+            type: Class<*>,
+            name: String,
+        ): Field? {
             var current: Class<*>? = type
             while (current != null && current != Any::class.java) {
-                val found = try {
-                    current.getDeclaredField(name)
-                } catch (_: Throwable) {
-                    null
-                }
-                if (found != null) return try {
-                    found.apply { isAccessible = true }
-                } catch (_: Throwable) {
-                    null
+                val found =
+                    try {
+                        current.getDeclaredField(name)
+                    } catch (_: Throwable) {
+                        null
+                    }
+                if (found != null) {
+                    return try {
+                        found.apply { isAccessible = true }
+                    } catch (_: Throwable) {
+                        null
+                    }
                 }
                 current = current.superclass
             }
@@ -212,11 +258,15 @@ internal class ReactNativeViews {
         }
 
         /** A public method of [type] with no parameters, or null. */
-        fun method(type: Class<*>, name: String): Method? = try {
-            type.getMethod(name).apply { isAccessible = true }
-        } catch (_: Throwable) {
-            null
-        }
+        fun method(
+            type: Class<*>,
+            name: String,
+        ): Method? =
+            try {
+                type.getMethod(name).apply { isAccessible = true }
+            } catch (_: Throwable) {
+                null
+            }
     }
 }
 
@@ -251,28 +301,33 @@ internal class PreparedAccess private constructor(
     private val text: Method?,
 ) {
     /** Reads [view]. Null when it holds no prepared layout yet. */
-    fun read(view: Any, clips: () -> Boolean): PreparedText? {
+    fun read(
+        view: Any,
+        clips: () -> Boolean,
+    ): PreparedText? {
         val prepared = holder.get(view) ?: return null
         val layout = layout.get(prepared) as? Layout ?: return null
         val offset = (offset?.get(prepared) as? Float)?.takeIf { !it.isNaN() } ?: 0f
         val most = (maxLines?.get(prepared) as? Int)?.takeIf { it > 0 } ?: 0
         // Android's justification mode for justified text, LineBreaker.JUSTIFICATION_MODE_INTER_WORD, is 1.
         val justified = (justification?.get(prepared) as? Int) == 1
-        val whole = try {
-            text?.invoke(view) as? CharSequence
-        } catch (_: Throwable) {
-            null
-        }
+        val whole =
+            try {
+                text?.invoke(view) as? CharSequence
+            } catch (_: Throwable) {
+                null
+            }
         return PreparedText(layout, offset, most, justified, whole, clips())
     }
 
     companion object {
         /** How [type] keeps its text, or null when it lacks what these rules need (rule 1). */
-        fun of(type: Class<*>): PreparedAccess? = try {
-            find(type)
-        } catch (_: Throwable) {
-            null
-        }
+        fun of(type: Class<*>): PreparedAccess? =
+            try {
+                find(type)
+            } catch (_: Throwable) {
+                null
+            }
 
         private fun find(type: Class<*>): PreparedAccess? {
             val holder = fieldOf(type) { it.type.name == ReactNativeViews.PREPARED_LAYOUT } ?: return null
@@ -280,11 +335,21 @@ internal class PreparedAccess private constructor(
             val layout = fieldOf(prepared) { Layout::class.java.isAssignableFrom(it.type) } ?: return null
             // Each is found by name, and the offset also as the one float the class has.
             val offset = named(prepared, "verticalOffset") ?: only(prepared, java.lang.Float.TYPE)
-            return PreparedAccess(holder, layout, offset, named(prepared, "maximumNumberOfLines"), named(prepared, "justificationMode"), ReactNativeViews.method(type, "getText"))
+            return PreparedAccess(
+                holder,
+                layout,
+                offset,
+                named(prepared, "maximumNumberOfLines"),
+                named(prepared, "justificationMode"),
+                ReactNativeViews.method(type, "getText"),
+            )
         }
 
         /** The first field of [type] or a class it extends that [matches], made readable. */
-        private fun fieldOf(type: Class<*>, matches: (Field) -> Boolean): Field? {
+        private fun fieldOf(
+            type: Class<*>,
+            matches: (Field) -> Boolean,
+        ): Field? {
             var current: Class<*>? = type
             while (current != null && current != Any::class.java) {
                 for (field in current.declaredFields) {
@@ -297,10 +362,16 @@ internal class PreparedAccess private constructor(
             return null
         }
 
-        private fun named(type: Class<*>, name: String): Field? = fieldOf(type) { it.name == name }
+        private fun named(
+            type: Class<*>,
+            name: String,
+        ): Field? = fieldOf(type) { it.name == name }
 
         /** The one field of [type] of the primitive [kind], or null when there is none or more than one. */
-        private fun only(type: Class<*>, kind: Class<*>): Field? {
+        private fun only(
+            type: Class<*>,
+            kind: Class<*>,
+        ): Field? {
             val found = type.declaredFields.filter { !Modifier.isStatic(it.modifiers) && it.type == kind }
             return found.singleOrNull()?.apply { isAccessible = true }
         }
@@ -319,9 +390,18 @@ internal object ReactTextLines {
     private const val STRIKE = SPANS + "ReactStrikethroughSpan"
 
     /** The lines on a piece of a text: [color] is transparent for the color of the letters. */
-    class Lines(val underline: Boolean, val strike: Boolean, val color: Int, val style: String?)
+    class Lines(
+        val underline: Boolean,
+        val strike: Boolean,
+        val color: Int,
+        val style: String?,
+    )
 
-    private class Kind(val underline: Boolean, val color: Field?, val style: Field?)
+    private class Kind(
+        val underline: Boolean,
+        val color: Field?,
+        val style: Field?,
+    )
 
     /** The class every span that draws on the text is one of. Null in a release without it. */
     private val effect: Class<*>? by lazy {
@@ -337,13 +417,21 @@ internal object ReactTextLines {
     fun isReacts(span: Any): Boolean = span.javaClass.name.startsWith(SPANS)
 
     /** Where the spans that draw on [text] next start or end after [from], and no further than [limit]. */
-    fun next(text: Spanned, from: Int, limit: Int): Int {
+    fun next(
+        text: Spanned,
+        from: Int,
+        limit: Int,
+    ): Int {
         val type = effect ?: return limit
         return text.nextSpanTransition(from, limit, type).coerceAtMost(limit)
     }
 
     /** The lines drawn on [text] from [from] to [to], or null when there are none. */
-    fun at(text: Spanned, from: Int, to: Int): Lines? {
+    fun at(
+        text: Spanned,
+        from: Int,
+        to: Int,
+    ): Lines? {
         val type = effect ?: return null
         val spans = text.getSpans(from, to, type)
         if (spans.isEmpty()) return null
@@ -356,42 +444,51 @@ internal object ReactTextLines {
         // Where both are drawn, the underline says how (specs/format/wireframes.md#for-text-and-inputs, rule 2).
         val look = underline ?: strike ?: return null
         val kind = kind(look.javaClass) ?: return null
-        val color = try {
-            kind.color?.getInt(look) ?: 0
-        } catch (_: Throwable) {
-            0
-        }
-        val style = try {
-            styleOf((kind.style?.get(look) as? Enum<*>)?.name)
-        } catch (_: Throwable) {
-            null
-        }
+        val color =
+            try {
+                kind.color?.getInt(look) ?: 0
+            } catch (_: Throwable) {
+                0
+            }
+        val style =
+            try {
+                styleOf((kind.style?.get(look) as? Enum<*>)?.name)
+            } catch (_: Throwable) {
+                null
+            }
         return Lines(underline != null, strike != null, color, style)
     }
 
     /** How a line is drawn, from the name React Native gives it. A solid line is the format's default. */
-    fun styleOf(name: String?): String? = when (name) {
-        "DOUBLE" -> "double"
-        "DOTTED" -> "dotted"
-        "DASHED" -> "dashed"
-        "WAVY" -> "wavy"
-        else -> null
-    }
-
-    private fun kind(type: Class<*>): Kind? = kinds.getOrPut(type) {
-        val underline = when (type.name) {
-            UNDERLINE -> true
-            STRIKE -> false
-            else -> return@getOrPut null
+    fun styleOf(name: String?): String? =
+        when (name) {
+            "DOUBLE" -> "double"
+            "DOTTED" -> "dotted"
+            "DASHED" -> "dashed"
+            "WAVY" -> "wavy"
+            else -> null
         }
-        Kind(underline, field(type) { it.type == Int::class.javaPrimitiveType }, field(type) { it.type.isEnum })
-    }
 
-    private fun field(type: Class<*>, matches: (Field) -> Boolean): Field? = try {
-        type.declaredFields.firstOrNull { !Modifier.isStatic(it.modifiers) && matches(it) }?.also { it.isAccessible = true }
-    } catch (_: Throwable) {
-        null
-    }
+    private fun kind(type: Class<*>): Kind? =
+        kinds.getOrPut(type) {
+            val underline =
+                when (type.name) {
+                    UNDERLINE -> true
+                    STRIKE -> false
+                    else -> return@getOrPut null
+                }
+            Kind(underline, field(type) { it.type == Int::class.javaPrimitiveType }, field(type) { it.type.isEnum })
+        }
+
+    private fun field(
+        type: Class<*>,
+        matches: (Field) -> Boolean,
+    ): Field? =
+        try {
+            type.declaredFields.firstOrNull { !Modifier.isStatic(it.modifiers) && matches(it) }?.also { it.isAccessible = true }
+        } catch (_: Throwable) {
+            null
+        }
 }
 
 /**
@@ -403,9 +500,21 @@ internal object ReactBoxShadows {
     private const val OUTSET = "com.facebook.react.uimanager.drawable.OutsetBoxShadowDrawable"
 
     /** A shadow as CSS has a `box-shadow`, in points. */
-    class Shadow(val color: Int, val offsetX: Float, val offsetY: Float, val blur: Float, val spread: Float)
+    class Shadow(
+        val color: Int,
+        val offsetX: Float,
+        val offsetY: Float,
+        val blur: Float,
+        val spread: Float,
+    )
 
-    private class Fields(val color: Field, val offsetX: Field, val offsetY: Field, val blur: Field, val spread: Field)
+    private class Fields(
+        val color: Field,
+        val offsetX: Field,
+        val offsetY: Field,
+        val blur: Field,
+        val spread: Field,
+    )
 
     private val fields = HashMap<Class<*>, Fields?>()
 
@@ -414,19 +523,28 @@ internal object ReactBoxShadows {
         val type = drawable.javaClass
         val found = fields.getOrPut(type) { if (type.name == OUTSET) find(type) else null } ?: return null
         return try {
-            Shadow(found.color.getInt(drawable), found.offsetX.getFloat(drawable), found.offsetY.getFloat(drawable), found.blur.getFloat(drawable), found.spread.getFloat(drawable))
-                .takeIf { it.offsetX.isFinite() && it.offsetY.isFinite() && it.blur.isFinite() && it.spread.isFinite() }
+            Shadow(
+                found.color.getInt(drawable),
+                found.offsetX.getFloat(drawable),
+                found.offsetY.getFloat(drawable),
+                found.blur.getFloat(drawable),
+                found.spread.getFloat(drawable),
+            ).takeIf { it.offsetX.isFinite() && it.offsetY.isFinite() && it.blur.isFinite() && it.spread.isFinite() }
         } catch (_: Throwable) {
             null
         }
     }
 
     private fun find(type: Class<*>): Fields? {
-        fun field(name: String, kind: Class<*>?): Field? = try {
-            type.getDeclaredField(name).takeIf { it.type == kind }?.also { it.isAccessible = true }
-        } catch (_: Throwable) {
-            null
-        }
+        fun field(
+            name: String,
+            kind: Class<*>?,
+        ): Field? =
+            try {
+                type.getDeclaredField(name).takeIf { it.type == kind }?.also { it.isAccessible = true }
+            } catch (_: Throwable) {
+                null
+            }
         val float = Float::class.javaPrimitiveType
         return Fields(
             field("shadowColor", Int::class.javaPrimitiveType) ?: return null,

@@ -78,7 +78,10 @@ public class Guest internal constructor(
      * it, in the shape of specs/format/wireframes.md, placed at 0, 0 of the guest's view. Null
      * when the guest shows nothing. [toolkit] is the guest's part of the meta event's `toolkit`.
      */
-    public fun tree(node: Map<String, Any?>?, toolkit: String) {
+    public fun tree(
+        node: Map<String, Any?>?,
+        toolkit: String,
+    ) {
         if (left) return
         hasTree = true
         Guests.recorder?.guestTree(this, node, toolkit)
@@ -107,13 +110,19 @@ public class Guest internal constructor(
      * starts to load after this call is recorded from its start (rule 52). Its events wait for
      * the guest to name the view. False when [view] holds no web view yet.
      */
-    public fun prepareWebView(view: View, options: WebViewOptions): Boolean = Guests.prepareWebView(this, view, options)
+    public fun prepareWebView(
+        view: View,
+        options: WebViewOptions,
+    ): Boolean = Guests.prepareWebView(this, view, options)
 
     /** Main thread. The guest no longer shows the web view inside [view], which it prepared and has not named. */
     public fun forgetWebView(view: View): Unit = Guests.forgetWebView(this, view)
 
     /** Any thread. What a record plugin that runs in the guest observed (rule 26). */
-    public fun plugin(name: String, payload: Any?) {
+    public fun plugin(
+        name: String,
+        payload: Any?,
+    ) {
         if (left) return
         Guests.recorder?.guestPlugin(name, payload)
     }
@@ -151,7 +160,12 @@ public object GuestHost {
      * then names [platform] and not `android` (rule 48). [appVersion] and [appBuild] win over
      * what the platform says, when given (rule 50).
      */
-    public fun <T> starting(platform: String, appVersion: String?, appBuild: String?, start: () -> T): T {
+    public fun <T> starting(
+        platform: String,
+        appVersion: String?,
+        appBuild: String?,
+        start: () -> T,
+    ): T {
         Guests.next = Guests.Description(platform, appVersion, appBuild)
         try {
             return start()

@@ -20,16 +20,18 @@ class OutsetBoxShadowDrawable(
     private val blurRadius: Float,
     private val spread: Float,
 ) : Drawable() {
-    private val paint = Paint().apply {
-        color = shadowColor
-        if (blurRadius > 0f) maskFilter = BlurMaskFilter(blurRadius, BlurMaskFilter.Blur.NORMAL)
-    }
+    private val paint =
+        Paint().apply {
+            color = shadowColor
+            if (blurRadius > 0f) maskFilter = BlurMaskFilter(blurRadius, BlurMaskFilter.Blur.NORMAL)
+        }
 
     override fun draw(canvas: Canvas) {
-        val rect = RectF(bounds).apply {
-            inset(-spread, -spread)
-            offset(offsetX, offsetY)
-        }
+        val rect =
+            RectF(bounds).apply {
+                inset(-spread, -spread)
+                offset(offsetX, offsetY)
+            }
         canvas.drawRect(rect, paint)
     }
 

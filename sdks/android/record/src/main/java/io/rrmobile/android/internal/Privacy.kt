@@ -11,7 +11,10 @@ import io.rrmobile.android.ViewKind
  * a recording, so it is worked out once.
  */
 @RRMobileInternalApi
-public class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
+public class PrivacyRules(
+    options: RecordOptions,
+    report: (Throwable) -> Unit,
+) {
     private val block = matchers(options.blockSelector, "blockSelector", report)
     private val ignore = matchers(options.ignoreSelector, "ignoreSelector", report)
     private val mask = matchers(options.maskTextSelector, "maskTextSelector", report)
@@ -36,7 +39,10 @@ public class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
     /** Whether the options mask an input of this kind that no marker or selector decides for. */
     public fun masksInput(kind: InputKind?): Boolean = maskAllInputs || (kind != null && kind in maskedKinds)
 
-    private fun matches(matchers: List<Any>, identifier: String): Boolean {
+    private fun matches(
+        matchers: List<Any>,
+        identifier: String,
+    ): Boolean {
         for (matcher in matchers) {
             if (matcher is String && matcher == identifier) return true
             if (matcher is Regex && matcher.containsMatchIn(identifier)) return true
@@ -44,11 +50,16 @@ public class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
         return false
     }
 
-    private fun matchers(list: List<Any>, option: String, report: (Throwable) -> Unit): List<Any> = list.filter {
-        val valid = it is String || it is Regex
-        if (!valid) report(IllegalArgumentException("$option takes strings and Regex values, not ${it.javaClass.name}"))
-        valid
-    }
+    private fun matchers(
+        list: List<Any>,
+        option: String,
+        report: (Throwable) -> Unit,
+    ): List<Any> =
+        list.filter {
+            val valid = it is String || it is Regex
+            if (!valid) report(IllegalArgumentException("$option takes strings and Regex values, not ${it.javaClass.name}"))
+            valid
+        }
 
     @RRMobileInternalApi
     public companion object {
@@ -65,6 +76,7 @@ public class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
             val words = ArrayList<String>()
             val word = StringBuilder()
             var previous = ' '
+
             fun end() {
                 if (word.isNotEmpty()) {
                     words.add(word.toString().lowercase())
@@ -77,11 +89,15 @@ public class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
                         if (previous.isDigit() || (char.isUpperCase() && previous.isLowerCase())) end()
                         word.append(char)
                     }
+
                     char.isDigit() -> {
                         if (previous.isLetter()) end()
                         word.append(char)
                     }
-                    else -> end()
+
+                    else -> {
+                        end()
+                    }
                 }
                 previous = char
             }
@@ -96,7 +112,10 @@ public class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
  * values are masked and image addresses are changed, so nothing unmasked gets past it. Runs on
  * the background thread, which is also where the app's functions are called.
  */
-internal class Masker(private val options: RecordOptions, private val report: (Throwable) -> Unit) {
+internal class Masker(
+    private val options: RecordOptions,
+    private val report: (Throwable) -> Unit,
+) {
     private val patterns = options.maskTextPatterns
 
     /** Gives the copy of what a guest shows, for the wireframe of the view that shows it. */
@@ -118,10 +137,11 @@ internal class Masker(private val options: RecordOptions, private val report: (T
         val value = wireframe.value
         val src = wireframe.src
         if (type == Wireframe.TYPE_TEXT && text != null) {
-            val masked = wireframe.mask == Wireframe.MASK_ALWAYS ||
-                // A text the device cut short is matched in full: a value must not get past a
-                // pattern because its end was not on the screen.
-                (wireframe.mask == Wireframe.MASK_DEFAULT && patterns.any { it.containsMatchIn(wireframe.wholeText ?: text) })
+            val masked =
+                wireframe.mask == Wireframe.MASK_ALWAYS ||
+                    // A text the device cut short is matched in full: a value must not get past a
+                    // pattern because its end was not on the screen.
+                    (wireframe.mask == Wireframe.MASK_DEFAULT && patterns.any { it.containsMatchIn(wireframe.wholeText ?: text) })
             val glyphs = wireframe.glyphs
             if (!masked && glyphs != null) {
                 // The letters of an icon font are a drawing of their outlines, where the text is
@@ -147,14 +167,17 @@ internal class Masker(private val options: RecordOptions, private val report: (T
                 wireframe.lineBreaks?.let { props["lineBreaks"] = it }
                 wireframe.spans?.takeIf { it.isNotEmpty() }?.let { props["spans"] = it }
                 // Each inline box stands on a U+FFFC character, which the built-in mask leaves in place.
-                wireframe.inline?.takeIf { boxes -> boxes.isNotEmpty() && boxes.all { shown.getOrNull(it.offset) == InlineText.OBJECT } }?.let { boxes ->
-                    props["inline"] = boxes.map { box ->
-                        val map = linkedMapOf<String, Any?>("offset" to box.offset, "width" to box.width, "height" to box.height)
-                        box.verticalAlign?.let { map["verticalAlign"] = it }
-                        if (box.children.isNotEmpty()) map["children"] = box.children.map { node(it).toMap() }
-                        map
+                wireframe.inline
+                    ?.takeIf { boxes -> boxes.isNotEmpty() && boxes.all { shown.getOrNull(it.offset) == InlineText.OBJECT } }
+                    ?.let { boxes ->
+                        props["inline"] =
+                            boxes.map { box ->
+                                val map = linkedMapOf<String, Any?>("offset" to box.offset, "width" to box.width, "height" to box.height)
+                                box.verticalAlign?.let { map["verticalAlign"] = it }
+                                if (box.children.isNotEmpty()) map["children"] = box.children.map { node(it).toMap() }
+                                map
+                            }
                     }
-                }
             }
         } else if (type == Wireframe.TYPE_INPUT) {
             wireframe.props?.get("inputType")?.let { props["inputType"] = it }
@@ -163,16 +186,17 @@ internal class Masker(private val options: RecordOptions, private val report: (T
             if (masked) props["masked"] = true
         } else if (type == Wireframe.TYPE_IMAGE && src != null) {
             val transform = options.transformImageUrlFn
-            val url = if (transform == null) {
-                src
-            } else {
-                try {
-                    transform(src, info(wireframe, ViewKind.Image))
-                } catch (error: Throwable) {
-                    report(error)
-                    null
+            val url =
+                if (transform == null) {
+                    src
+                } else {
+                    try {
+                        transform(src, info(wireframe, ViewKind.Image))
+                    } catch (error: Throwable) {
+                        report(error)
+                        null
+                    }
                 }
-            }
             if (url != null) {
                 props["src"] = url
             } else {
@@ -195,7 +219,10 @@ internal class Masker(private val options: RecordOptions, private val report: (T
         return node
     }
 
-    private fun maskText(text: String, wireframe: Wireframe): String {
+    private fun maskText(
+        text: String,
+        wireframe: Wireframe,
+    ): String {
         val custom = options.maskTextFn
         if (custom != null) {
             try {
@@ -210,7 +237,10 @@ internal class Masker(private val options: RecordOptions, private val report: (T
         return out.toString()
     }
 
-    private fun maskInput(value: String, wireframe: Wireframe): String {
+    private fun maskInput(
+        value: String,
+        wireframe: Wireframe,
+    ): String {
         val custom = options.maskInputFn
         if (custom != null) {
             try {
@@ -222,7 +252,10 @@ internal class Masker(private val options: RecordOptions, private val report: (T
         return "*".repeat(value.length)
     }
 
-    private fun info(wireframe: Wireframe, kind: ViewKind) = ViewInfo(
+    private fun info(
+        wireframe: Wireframe,
+        kind: ViewKind,
+    ) = ViewInfo(
         kind = kind,
         inputKind = if (kind == ViewKind.Input && !wireframe.password) wireframe.inputKind else null,
         isPassword = wireframe.password,

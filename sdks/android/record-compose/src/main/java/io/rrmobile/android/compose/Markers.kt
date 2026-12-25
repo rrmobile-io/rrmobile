@@ -20,14 +20,16 @@ public fun Modifier.rrUnmask(): Modifier = this then MarkerElement(MarkerElement
  * Tells the recorder the address of the network image this view shows. The recorder never
  * records pixels, so without this an image is an empty box in the replay. A null [url] does nothing.
  */
-public fun Modifier.rrImageUrl(url: String?): Modifier =
-    if (url == null) this else this then MarkerElement(MarkerElement.IMAGE_URL, url)
+public fun Modifier.rrImageUrl(url: String?): Modifier = if (url == null) this else this then MarkerElement(MarkerElement.IMAGE_URL, url)
 
 /**
  * What the modifiers above leave on a view. It does nothing to the view; the recorder finds it
  * in the view's list of modifiers.
  */
-internal class MarkerElement(val control: Int, val url: String?) : ModifierNodeElement<MarkerNode>() {
+internal class MarkerElement(
+    val control: Int,
+    val url: String?,
+) : ModifierNodeElement<MarkerNode>() {
     override fun create(): MarkerNode = MarkerNode()
 
     override fun update(node: MarkerNode) {}
@@ -37,13 +39,14 @@ internal class MarkerElement(val control: Int, val url: String?) : ModifierNodeE
     override fun hashCode(): Int = control * 31 + (url?.hashCode() ?: 0)
 
     override fun InspectorInfo.inspectableProperties() {
-        name = when (control) {
-            BLOCK -> "rrBlock"
-            IGNORE -> "rrIgnore"
-            MASK -> "rrMask"
-            UNMASK -> "rrUnmask"
-            else -> "rrImageUrl"
-        }
+        name =
+            when (control) {
+                BLOCK -> "rrBlock"
+                IGNORE -> "rrIgnore"
+                MASK -> "rrMask"
+                UNMASK -> "rrUnmask"
+                else -> "rrImageUrl"
+            }
     }
 
     companion object {

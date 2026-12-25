@@ -10,16 +10,24 @@ import java.net.URI
  * `scheme://host[:port]`, a host that starts with `*.` matches its subdomains but not itself, and
  * a rule with no port matches the scheme's default port.
  */
-internal class WebOrigins private constructor(private val rules: List<Rule>) {
-    private class Rule(val scheme: String, val host: String, val subdomains: Boolean, val port: Int)
+internal class WebOrigins private constructor(
+    private val rules: List<Rule>,
+) {
+    private class Rule(
+        val scheme: String,
+        val host: String,
+        val subdomains: Boolean,
+        val port: Int,
+    )
 
     fun matches(url: String?): Boolean {
         if (url == null) return false
-        val uri = try {
-            URI(url)
-        } catch (_: Exception) {
-            return false
-        }
+        val uri =
+            try {
+                URI(url)
+            } catch (_: Exception) {
+                return false
+            }
         val scheme = uri.scheme?.lowercase() ?: return false
         val host = uri.host?.lowercase()?.removeSurrounding("[", "]") ?: return false
         val port = if (uri.port == -1) defaultPort(scheme) else uri.port
@@ -47,8 +55,21 @@ internal class WebOrigins private constructor(private val rules: List<Rule>) {
             if (origins.isEmpty()) return Result.failure(IllegalArgumentException("allowedOrigins must not be empty"))
             val rules = ArrayList<Rule>()
             for (origin in origins) {
-                if (origin.trim() == "*") return Result.failure(IllegalArgumentException("allowedOrigins must not hold * alone; list the origins to record"))
-                rules.add(rule(origin) ?: return Result.failure(IllegalArgumentException("Not an origin in allowedOrigins: $origin. An origin is a scheme, a host and an optional port, such as https://shop.example.com")))
+                if (origin.trim() ==
+                    "*"
+                ) {
+                    return Result.failure(IllegalArgumentException("allowedOrigins must not hold * alone; list the origins to record"))
+                }
+                rules
+                    .add(
+                        rule(origin)
+                            ?: return Result
+                                .failure(
+                                    IllegalArgumentException(
+                                        "Not an origin in allowedOrigins: $origin. An origin is a scheme, a host and an optional port, such as https://shop.example.com",
+                                    ),
+                                ),
+                    )
             }
             return Result.success(WebOrigins(rules))
         }
@@ -69,7 +90,13 @@ internal class WebOrigins private constructor(private val rules: List<Rule>) {
                 if (end < 0) return null
                 host = rest.substring(1, end)
                 val after = rest.substring(end + 1)
-                port = if (after.isEmpty()) defaultPort(scheme) else after.removePrefix(":").toIntOrNull()?.takeIf { after.startsWith(":") } ?: return null
+                port =
+                    if (after.isEmpty()) {
+                        defaultPort(scheme)
+                    } else {
+                        after.removePrefix(":").toIntOrNull()?.takeIf { after.startsWith(":") }
+                            ?: return null
+                    }
             } else {
                 val colon = rest.lastIndexOf(':')
                 host = if (colon < 0) rest else rest.substring(0, colon)
@@ -79,10 +106,11 @@ internal class WebOrigins private constructor(private val rules: List<Rule>) {
             return Rule(scheme, host.lowercase(), subdomains, port)
         }
 
-        private fun defaultPort(scheme: String): Int = when (scheme) {
-            "http" -> 80
-            "https" -> 443
-            else -> -1
-        }
+        private fun defaultPort(scheme: String): Int =
+            when (scheme) {
+                "http" -> 80
+                "https" -> 443
+                else -> -1
+            }
     }
 }

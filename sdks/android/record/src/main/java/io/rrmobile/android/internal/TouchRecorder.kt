@@ -35,14 +35,23 @@ internal class TouchRecorder(
     /** The fingers that went down on the view of a guest. Nothing of them is recorded here. */
     private val guestFingers = HashSet<Int>()
 
-    private class Position(val x: Float, val y: Float, val id: Int, val at: Long, val finger: Int)
+    private class Position(
+        val x: Float,
+        val y: Float,
+        val id: Int,
+        val at: Long,
+        val finger: Int,
+    )
 
     private val positions = ArrayList<Position>()
     private var collectingSince = 0L
     private val point = FloatArray(2)
 
     /** Wraps the callback of every window in [windows] that has one, and lets go of windows that are gone. */
-    fun attach(windows: List<View>, windowOf: (View) -> Window?) {
+    fun attach(
+        windows: List<View>,
+        windowOf: (View) -> Window?,
+    ) {
         val gone = wrapped.keys.filter { it !in windows }
         for (view in gone) wrapped.remove(view)?.release()
         for (view in windows) {
@@ -68,7 +77,10 @@ internal class TouchRecorder(
         if (positions.isNotEmpty() && now - collectingSince >= sampling.touchMoveCallback) flushMoves()
     }
 
-    private fun onTouch(window: View, event: MotionEvent) {
+    private fun onTouch(
+        window: View,
+        event: MotionEvent,
+    ) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 if (event.actionMasked == MotionEvent.ACTION_DOWN) {
@@ -83,6 +95,7 @@ internal class TouchRecorder(
                 val finger = take(event.getPointerId(index))
                 interaction(TouchInteraction.TouchStart, window, event, index, finger)
             }
+
             MotionEvent.ACTION_MOVE -> {
                 val every = sampling.touchMove ?: return
                 val now = System.currentTimeMillis()
@@ -99,6 +112,7 @@ internal class TouchRecorder(
                     positions.add(Position(point[0], point[1], id, now, finger))
                 }
             }
+
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val index = event.actionIndex
                 if (guestFingers.remove(event.getPointerId(index))) return
@@ -110,6 +124,7 @@ internal class TouchRecorder(
                 fingers[finger] = null
                 lastMoveAt.remove(finger)
             }
+
             MotionEvent.ACTION_CANCEL -> {
                 flushMoves()
                 for (index in 0 until event.pointerCount) {
@@ -134,18 +149,25 @@ internal class TouchRecorder(
         return fingers.size - 1
     }
 
-    private fun interaction(type: TouchInteraction, window: View, event: MotionEvent, index: Int, finger: Int) {
+    private fun interaction(
+        type: TouchInteraction,
+        window: View,
+        event: MotionEvent,
+        index: Int,
+        finger: Int,
+    ) {
         if (!sampling.touchInteraction || sampling.touchInteractions[type] == false) return
         var id = locate(window, event.getX(index), event.getY(index), point)
         // A finger that went down on a native view and left over a guest's: the root stands for the place.
         if (id == GUEST) id = IdRegistry.ROOT_ID
         val x = point[0]
         val y = point[1]
-        val pointerType = when (event.getToolType(index)) {
-            MotionEvent.TOOL_TYPE_STYLUS, MotionEvent.TOOL_TYPE_ERASER -> POINTER_PEN
-            MotionEvent.TOOL_TYPE_MOUSE -> POINTER_MOUSE
-            else -> POINTER_TOUCH
-        }
+        val pointerType =
+            when (event.getToolType(index)) {
+                MotionEvent.TOOL_TYPE_STYLUS, MotionEvent.TOOL_TYPE_ERASER -> POINTER_PEN
+                MotionEvent.TOOL_TYPE_MOUSE -> POINTER_MOUSE
+                else -> POINTER_TOUCH
+            }
         emit {
             linkedMapOf(
                 "source" to Pipeline.SOURCE_INTERACTION,
@@ -166,17 +188,19 @@ internal class TouchRecorder(
         emit { timestamp ->
             linkedMapOf(
                 "source" to Pipeline.SOURCE_TOUCH_MOVE,
-                "positions" to batch.map { position ->
-                    val map = linkedMapOf<String, Any?>(
-                        "x" to position.x,
-                        "y" to position.y,
-                        "id" to position.id,
-                        "timeOffset" to minOf(0L, position.at - timestamp),
-                    )
-                    // Left out for the first finger.
-                    if (position.finger != 0) map["pointerId"] = position.finger
-                    map
-                },
+                "positions" to
+                    batch.map { position ->
+                        val map =
+                            linkedMapOf<String, Any?>(
+                                "x" to position.x,
+                                "y" to position.y,
+                                "id" to position.id,
+                                "timeOffset" to minOf(0L, position.at - timestamp),
+                            )
+                        // Left out for the first finger.
+                        if (position.finger != 0) map["pointerId"] = position.finger
+                        map
+                    },
             )
         }
     }
@@ -213,7 +237,11 @@ internal class TouchRecorder(
         }
 
         // Kotlin does not pass on the methods that have a default in the Java interface.
-        override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>?, menu: Menu?, deviceId: Int) {
+        override fun onProvideKeyboardShortcuts(
+            data: MutableList<KeyboardShortcutGroup>?,
+            menu: Menu?,
+            deviceId: Int,
+        ) {
             delegate.onProvideKeyboardShortcuts(data, menu, deviceId)
         }
 

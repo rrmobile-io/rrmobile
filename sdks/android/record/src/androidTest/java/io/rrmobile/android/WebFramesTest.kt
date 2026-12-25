@@ -11,14 +11,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.webkit.WebViewFeature
-import java.io.ByteArrayInputStream
-import java.security.MessageDigest
-import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.ByteArrayInputStream
+import java.security.MessageDigest
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Which frames of a recorded web view are started (feature spec 004, rule 4). Every page is made up and
@@ -31,21 +31,23 @@ class WebFramesTest : RecorderTest() {
     private val started = CopyOnWriteArrayList<String>()
     private var webView: WebView? = null
 
-    private val library = """
+    private val library =
+        """
         window.rrwebRecord = { record: function (o) {
           new Image().src = 'https://cdn.example.com/started?' + location.host;
           o.emit({ type: 4, data: { href: location.href, width: 300, height: 200 }, timestamp: 1 });
           return function () {};
         } };
-    """.trimIndent()
+        """.trimIndent()
 
-    private val pages = mapOf(
-        "https://shop.example.com/direct" to """<body>shop<iframe src="https://pay.example.com/inner"></iframe></body>""",
-        "https://shop.example.com/nested" to """<body>shop<iframe src="https://other.example.com/middle"></iframe></body>""",
-        "https://other.example.com/middle" to """<body>other<iframe src="https://pay.example.com/inner"></iframe></body>""",
-        "https://other.example.com/top" to """<body>other<iframe src="https://pay.example.com/inner"></iframe></body>""",
-        "https://pay.example.com/inner" to "<body>pay</body>",
-    )
+    private val pages =
+        mapOf(
+            "https://shop.example.com/direct" to """<body>shop<iframe src="https://pay.example.com/inner"></iframe></body>""",
+            "https://shop.example.com/nested" to """<body>shop<iframe src="https://other.example.com/middle"></iframe></body>""",
+            "https://other.example.com/middle" to """<body>other<iframe src="https://pay.example.com/inner"></iframe></body>""",
+            "https://other.example.com/top" to """<body>other<iframe src="https://pay.example.com/inner"></iframe></body>""",
+            "https://pay.example.com/inner" to "<body>pay</body>",
+        )
 
     @Test
     fun aFrameOfAListedOriginInsideAListedPageIsStarted() {
@@ -102,9 +104,12 @@ class WebFramesTest : RecorderTest() {
     private fun open(url: String?) {
         assumeTrue(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
         assumeTrue(WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
-        val integrity = "sha384-" + Base64.encodeToString(
-            MessageDigest.getInstance("SHA-384").digest(library.toByteArray()), Base64.NO_WRAP,
-        )
+        val integrity =
+            "sha384-" +
+                Base64.encodeToString(
+                    MessageDigest.getInstance("SHA-384").digest(library.toByteArray()),
+                    Base64.NO_WRAP,
+                )
         show {
             AndroidView(
                 {
@@ -131,23 +136,43 @@ class WebFramesTest : RecorderTest() {
 
     /** Answers every request itself. */
     private inner class Pages : WebViewClient() {
-        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
+        override fun shouldInterceptRequest(
+            view: WebView,
+            request: WebResourceRequest,
+        ): WebResourceResponse {
             val url = request.url.toString()
             asked += url
             val page = pages[url]
             return when {
-                page != null -> response("text/html", page)
-                url == "https://cdn.example.com/rrweb.js" -> response("text/javascript", library)
+                page != null -> {
+                    response("text/html", page)
+                }
+
+                url == "https://cdn.example.com/rrweb.js" -> {
+                    response("text/javascript", library)
+                }
+
                 url.startsWith("https://cdn.example.com/started?") -> {
                     started += url.substringAfter('?')
                     response("text/plain", "")
                 }
-                else -> response("text/plain", "")
+
+                else -> {
+                    response("text/plain", "")
+                }
             }
         }
 
-        private fun response(type: String, text: String) = WebResourceResponse(
-            type, "utf-8", 200, "OK", mapOf("Access-Control-Allow-Origin" to "*"), ByteArrayInputStream(text.toByteArray()),
+        private fun response(
+            type: String,
+            text: String,
+        ) = WebResourceResponse(
+            type,
+            "utf-8",
+            200,
+            "OK",
+            mapOf("Access-Control-Allow-Origin" to "*"),
+            ByteArrayInputStream(text.toByteArray()),
         )
     }
 }

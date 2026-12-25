@@ -1,6 +1,5 @@
 package io.rrmobile.android
 
-import android.graphics.Color as AndroidColor
 import android.text.InputType
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -30,6 +29,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import android.graphics.Color as AndroidColor
 
 /** Screens that mix Android views and Compose, both ways (feature spec 007, rules 2 and 3). */
 @RunWith(AndroidJUnit4::class)
@@ -43,14 +43,16 @@ class ViewsMixedTest : ViewsRecorderTest() {
                 LinearLayout(context).named("host").also {
                     it.setBackgroundColor(AndroidColor.WHITE)
                     it.setPadding(px(10f), px(20f), 0, 0)
-                    it.addView(ComposeView(context).apply {
-                        setContent {
-                            Column(Modifier.testTag("composed").background(Color.Yellow)) {
-                                Text("In Compose", Modifier.testTag("label"))
-                                BasicTextField(rememberTextFieldState("typed"), Modifier.testTag("field"))
+                    it.addView(
+                        ComposeView(context).apply {
+                            setContent {
+                                Column(Modifier.testTag("composed").background(Color.Yellow)) {
+                                    Text("In Compose", Modifier.testTag("label"))
+                                    BasicTextField(rememberTextFieldState("typed"), Modifier.testTag("field"))
+                                }
                             }
-                        }
-                    })
+                        },
+                    )
                 },
                 text(context, "below", "Below"),
             )
@@ -82,22 +84,29 @@ class ViewsMixedTest : ViewsRecorderTest() {
                     LinearLayout(context).apply {
                         orientation = LinearLayout.VERTICAL
                         setBackgroundColor(AndroidColor.CYAN)
-                        addView(TextView(context).apply {
-                            text = "A native text"
-                            rrIdentifier("native_text")
-                        })
-                        addView(EditText(context).apply {
-                            inputType = InputType.TYPE_CLASS_TEXT
-                            setText("native value")
-                            background = null
-                            rrIdentifier("native_field")
-                        })
+                        addView(
+                            TextView(context).apply {
+                                text = "A native text"
+                                rrIdentifier("native_text")
+                            },
+                        )
+                        addView(
+                            EditText(context).apply {
+                                inputType = InputType.TYPE_CLASS_TEXT
+                                setText("native value")
+                                background = null
+                                rrIdentifier("native_field")
+                            },
+                        )
                     }
                 },
                 Modifier.testTag("island").padding(start = 12.dp),
             )
             // What the composable around a view draws is recorded around the view.
-            AndroidView({ context -> TextView(context).apply { text = "Framed" } }, Modifier.testTag("framed").background(Color.Red).padding(6.dp))
+            AndroidView(
+                { context -> TextView(context).apply { text = "Framed" } },
+                Modifier.testTag("framed").background(Color.Red).padding(6.dp),
+            )
             Text("After", Modifier.testTag("after"))
         }
         val all = recorded("mixed-views-in-compose", RecordOptions(maskAllInputs = false))
@@ -142,36 +151,45 @@ class ViewsMixedTest : ViewsRecorderTest() {
                 LinearLayout(context).named("host").also {
                     it.orientation = LinearLayout.VERTICAL
                     host = it
-                    it.addView(ComposeView(context).apply {
-                        setContent {
-                            Column {
-                                Text("Composed", Modifier.testTag("composed").padding(8.dp))
-                                AndroidView({ inner ->
-                                    TextView(inner).apply {
-                                        text = "Native again"
-                                        setPadding(20, 20, 20, 20)
-                                        rrIdentifier("native")
-                                        native = this
-                                    }
-                                })
+                    it.addView(
+                        ComposeView(context).apply {
+                            setContent {
+                                Column {
+                                    Text("Composed", Modifier.testTag("composed").padding(8.dp))
+                                    AndroidView({ inner ->
+                                        TextView(inner).apply {
+                                            text = "Native again"
+                                            setPadding(20, 20, 20, 20)
+                                            rrIdentifier("native")
+                                            native = this
+                                        }
+                                    })
+                                }
                             }
-                        }
-                    })
+                        },
+                    )
                 },
             )
         }
         rule.waitForIdle()
         val all = recorded("mixed-touch")
-        fun tapped(x: Float, y: Float): Any? {
+
+        fun tapped(
+            x: Float,
+            y: Float,
+        ): Any? {
             val mark = events.size
             val down = android.os.SystemClock.uptimeMillis()
-            val instrumentation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+            val instrumentation =
+                androidx.test.platform.app.InstrumentationRegistry
+                    .getInstrumentation()
             instrumentation.sendPointerSync(android.view.MotionEvent.obtain(down, down, android.view.MotionEvent.ACTION_DOWN, x, y, 0))
             instrumentation.sendPointerSync(android.view.MotionEvent.obtain(down, down + 20, android.view.MotionEvent.ACTION_UP, x, y, 0))
             waitFor("the touch") { since(mark).incremental(2).isNotEmpty() }
             settle()
             return since(mark).incremental(2).first()["id"]
         }
+
         fun centre(view: android.view.View): Pair<Float, Float> {
             val at = IntArray(2)
             rule.runOnUiThread { view.getLocationOnScreen(at) }
@@ -186,7 +204,10 @@ class ViewsMixedTest : ViewsRecorderTest() {
         val hostAt = IntArray(2)
         rule.runOnUiThread { host!!.getLocationOnScreen(hostAt) }
         val composed = all.tagged("composed")
-        assertEquals(composed["id"], tapped(hostAt[0] + px(8f) + px(composed.float("width")) / 2f, hostAt[1] + px(8f) + px(composed.float("height")) / 2f))
+        assertEquals(
+            composed["id"],
+            tapped(hostAt[0] + px(8f) + px(composed.float("width")) / 2f, hostAt[1] + px(8f) + px(composed.float("height")) / 2f),
+        )
     }
 
     @Test
@@ -198,13 +219,15 @@ class ViewsMixedTest : ViewsRecorderTest() {
                 // The acceptance check: a mask marker on a layout masks the texts of its composables.
                 FrameLayout(context).named("masked").also {
                     it.rrMask()
-                    it.addView(compose {
-                        Column {
-                            Text("Ada Lovelace", Modifier.testTag("name"))
-                            BasicTextField(rememberTextFieldState("London"), Modifier.testTag("city"))
-                            Text("Shown", Modifier.testTag("shown").rrUnmask())
-                        }
-                    })
+                    it.addView(
+                        compose {
+                            Column {
+                                Text("Ada Lovelace", Modifier.testTag("name"))
+                                BasicTextField(rememberTextFieldState("London"), Modifier.testTag("city"))
+                                Text("Shown", Modifier.testTag("shown").rrUnmask())
+                            }
+                        },
+                    )
                 },
                 FrameLayout(context).named("unmasked").also {
                     it.tag = "rr-unmask"
@@ -239,19 +262,25 @@ class ViewsMixedTest : ViewsRecorderTest() {
                 AndroidView({ context ->
                     LinearLayout(context).apply {
                         orientation = LinearLayout.VERTICAL
-                        addView(TextView(context).apply {
-                            text = "Grace Hopper"
-                            rrIdentifier("name")
-                        })
-                        addView(EditText(context).apply {
-                            setText("Arlington")
-                            rrIdentifier("city")
-                        })
-                        addView(TextView(context).apply {
-                            text = "Shown"
-                            rrIdentifier("shown")
-                            rrUnmask()
-                        })
+                        addView(
+                            TextView(context).apply {
+                                text = "Grace Hopper"
+                                rrIdentifier("name")
+                            },
+                        )
+                        addView(
+                            EditText(context).apply {
+                                setText("Arlington")
+                                rrIdentifier("city")
+                            },
+                        )
+                        addView(
+                            TextView(context).apply {
+                                text = "Shown"
+                                rrIdentifier("shown")
+                                rrUnmask()
+                            },
+                        )
                     }
                 })
             }
@@ -264,7 +293,10 @@ class ViewsMixedTest : ViewsRecorderTest() {
             // A selector on the composable's test tag, and a keyword in it.
             AndroidView({ context -> TextView(context).apply { text = "Total 42" } }, Modifier.testTag("order_total"))
             AndroidView({ context -> TextView(context).apply { text = "4111" } }, Modifier.testTag("card_number"))
-            AndroidView({ context -> FrameLayout(context).apply { addView(TextView(context).apply { text = "Buy now" }) } }, Modifier.testTag("ad"))
+            AndroidView(
+                { context -> FrameLayout(context).apply { addView(TextView(context).apply { text = "Buy now" }) } },
+                Modifier.testTag("ad"),
+            )
         }
         val options = RecordOptions(maskAllInputs = false, maskTextSelector = listOf(Regex("^order_")), blockSelector = listOf("ad"))
         val all = recorded("mixed-privacy-compose", options)
@@ -279,6 +311,11 @@ class ViewsMixedTest : ViewsRecorderTest() {
         assertEquals(listOf("blocked", "blocked"), blocked.map { it["label"] })
         assertTrue(blocked.all { it["children"] == null })
         val json = events[1].toJson()
-        for (secret in listOf("Grace Hopper", "Arlington", "Hidden entirely", "Total 42", "4111", "Buy now")) assertFalse(secret, json.contains(secret))
+        for (secret in listOf("Grace Hopper", "Arlington", "Hidden entirely", "Total 42", "4111", "Buy now")) {
+            assertFalse(
+                secret,
+                json.contains(secret),
+            )
+        }
     }
 }

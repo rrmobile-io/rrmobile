@@ -37,7 +37,11 @@ internal interface Widget {
      * [reading] holds what the walk found out about this view, and is only good until [read]
      * returns: the walk uses it again for the next view.
      */
-    fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts?
+    fun read(
+        view: View,
+        wireframe: Wireframe,
+        reading: ViewReading,
+    ): ViewParts?
 }
 
 /**
@@ -146,20 +150,42 @@ internal class ViewReading(
      * [keywords] off, the keywords of the view's identifier do not count: a hint inside an input
      * is a label, and the identifier names the input.
      */
-    fun textMask(keywords: Boolean = true): Int = when {
-        scope != Wireframe.MASK_DEFAULT -> scope
-        keywords && flags and PrivacyRules.KEYWORD != 0 -> Wireframe.MASK_ALWAYS
-        else -> Wireframe.MASK_DEFAULT
-    }
+    fun textMask(keywords: Boolean = true): Int =
+        when {
+            scope != Wireframe.MASK_DEFAULT -> scope
+            keywords && flags and PrivacyRules.KEYWORD != 0 -> Wireframe.MASK_ALWAYS
+            else -> Wireframe.MASK_DEFAULT
+        }
 
     /** Whether the value of this view, an input of [kind], is masked. */
-    fun inputMask(kind: InputKind?, password: Boolean): Int = when {
-        // Only an unmask marker on the password input itself unmasks it.
-        password -> if (markers and (ViewMarks.MASK or ViewMarks.UNMASK) == ViewMarks.UNMASK) Wireframe.MASK_NEVER else Wireframe.MASK_ALWAYS
-        scope != Wireframe.MASK_DEFAULT -> scope
-        rules.masksInput(kind) -> Wireframe.MASK_ALWAYS
-        else -> Wireframe.MASK_NEVER
-    }
+    fun inputMask(
+        kind: InputKind?,
+        password: Boolean,
+    ): Int =
+        when {
+            // Only an unmask marker on the password input itself unmasks it.
+            password -> {
+                if (markers and (ViewMarks.MASK or ViewMarks.UNMASK) ==
+                    ViewMarks.UNMASK
+                ) {
+                    Wireframe.MASK_NEVER
+                } else {
+                    Wireframe.MASK_ALWAYS
+                }
+            }
+
+            scope != Wireframe.MASK_DEFAULT -> {
+                scope
+            }
+
+            rules.masksInput(kind) -> {
+                Wireframe.MASK_ALWAYS
+            }
+
+            else -> {
+                Wireframe.MASK_NEVER
+            }
+        }
 
     /** Pixels to points, rounded to one decimal place. */
     fun points(pixels: Float): Float = Math.round(pixels / density * 10f) / 10f
@@ -170,7 +196,15 @@ internal class ViewReading(
      * A wireframe for a part of [view]: the rectangle, in the view's pixels, is its box. [slot]
      * is the part's number in [ViewSlots], which gives it the same ID at every reading.
      */
-    fun part(view: View, slot: Int, type: String, left: Float, top: Float, right: Float, bottom: Float): Wireframe {
+    fun part(
+        view: View,
+        slot: Int,
+        type: String,
+        left: Float,
+        top: Float,
+        right: Float,
+        bottom: Float,
+    ): Wireframe {
         val wireframe = Wireframe(ids.part(view, slot), type, points(left), points(top), points(right - left), points(bottom - top))
         wireframe.box = ViewPart(view, left, top, right, bottom)
         wireframe.ownerIdentifier = identifier
@@ -178,7 +212,10 @@ internal class ViewReading(
     }
 
     /** Gives [wireframe], a part of [view] that a reader placed in points, its box in pixels. */
-    fun box(view: View, wireframe: Wireframe) {
+    fun box(
+        view: View,
+        wireframe: Wireframe,
+    ) {
         val left = wireframe.x * density
         val top = wireframe.y * density
         wireframe.box = ViewPart(view, left, top, left + wireframe.width * density, top + wireframe.height * density)
@@ -202,7 +239,19 @@ internal class ViewReading(
      * [tint] is the tint the view gives the drawable, where it has one. True when the drawable
      * drew something and nothing of it could be recorded.
      */
-    fun drawable(view: View, drawable: Drawable, pictures: Boolean, slot: Int, most: Int, dx: Float, dy: Float, scaleX: Float, scaleY: Float, out: MutableList<Wireframe>, tint: Any? = null): Boolean {
+    fun drawable(
+        view: View,
+        drawable: Drawable,
+        pictures: Boolean,
+        slot: Int,
+        most: Int,
+        dx: Float,
+        dy: Float,
+        scaleX: Float,
+        scaleY: Float,
+        out: MutableList<Wireframe>,
+        tint: Any? = null,
+    ): Boolean {
         pieces.clear()
         drawables.read(drawable, pieces, pictures, inline, scaleX, scaleY, tint)
         for (index in 0 until minOf(pieces.size, most)) {
@@ -210,7 +259,16 @@ internal class ViewReading(
             val left = dx + piece.left * scaleX
             val top = dy + piece.top * scaleY
             val style = piece.style
-            val part = part(view, slot + index, if (style != null) Wireframe.TYPE_VIEW else Wireframe.TYPE_IMAGE, left, top, left + piece.width * scaleX, top + piece.height * scaleY)
+            val part =
+                part(
+                    view,
+                    slot + index,
+                    if (style != null) Wireframe.TYPE_VIEW else Wireframe.TYPE_IMAGE,
+                    left,
+                    top,
+                    left + piece.width * scaleX,
+                    top + piece.height * scaleY,
+                )
             if (style != null) {
                 part.style = if (scaleX == 1f) style else scaled(style, scaleX)
             } else if (piece.vector != null) {
@@ -239,7 +297,16 @@ internal class ViewReading(
      * nothing, and the replay draws a control of its own (feature spec 007, rule 25). What was
      * read is added to [out] either way.
      */
-    fun look(view: View, drawable: Drawable, slot: Int, most: Int, dx: Float, dy: Float, out: MutableList<Wireframe>, tint: Any? = null): Boolean {
+    fun look(
+        view: View,
+        drawable: Drawable,
+        slot: Int,
+        most: Int,
+        dx: Float,
+        dy: Float,
+        out: MutableList<Wireframe>,
+        tint: Any? = null,
+    ): Boolean {
         cut = false
         val from = out.size
         drawable(view, drawable, true, slot, most, dx, dy, 1f, 1f, out, tint)
@@ -253,7 +320,10 @@ internal class ViewReading(
     }
 
     /** The style of a box that the view draws larger or smaller than the drawable is. */
-    private fun scaled(style: MutableMap<String, Any?>, scale: Float): MutableMap<String, Any?> {
+    private fun scaled(
+        style: MutableMap<String, Any?>,
+        scale: Float,
+    ): MutableMap<String, Any?> {
         for (key in SIZES) {
             when (val value = style[key]) {
                 is Float -> style[key] = Math.round(value * scale * 10f) / 10f
@@ -288,28 +358,51 @@ internal class ViewTraits {
             val name = current.name
             when {
                 name == "android.widget.ScrollView" || name == "androidx.core.widget.NestedScrollView" -> traits = traits or SCROLLS_DOWN
+
                 name == "android.widget.HorizontalScrollView" -> traits = traits or SCROLLS_ACROSS
+
                 name == "androidx.recyclerview.widget.RecyclerView" || name == "android.widget.AbsListView" -> traits = traits or LAZY
+
                 name == "android.webkit.WebView" -> traits = traits or WEB
+
                 name == "androidx.camera.view.PreviewView" -> traits = traits or CAMERA
+
                 name.endsWith(".MapView") -> traits = traits or MAP
+
                 name == "android.view.SurfaceView" || name == "android.view.TextureView" -> traits = traits or VIDEO
+
                 name.endsWith("SearchView\$SearchAutoComplete") -> traits = traits or SEARCH
+
                 name == "androidx.appcompat.widget.SwitchCompat" -> traits = traits or SWITCH
+
                 name == "com.google.android.material.materialswitch.MaterialSwitch" -> traits = traits or MATERIAL_SWITCH
+
                 name == "com.google.android.material.checkbox.MaterialCheckBox" -> traits = traits or MATERIAL_CHECK
+
                 name == "com.google.android.material.chip.Chip" -> traits = traits or CHIP
+
                 name == "com.google.android.material.slider.Slider" -> traits = traits or SLIDER
+
                 name == "com.google.android.material.slider.BaseSlider" -> traits = traits or ANY_SLIDER
+
                 name == "com.google.android.material.progressindicator.BaseProgressIndicator" -> traits = traits or INDICATOR
+
                 name == "com.google.android.material.textfield.TextInputLayout" -> traits = traits or TEXT_FIELD
+
                 name == "com.google.android.material.appbar.CollapsingToolbarLayout" -> traits = traits or COLLAPSING
-                name == "com.google.android.material.imageview.ShapeableImageView" || name == "com.google.android.material.carousel.MaskableFrameLayout" -> traits = traits or SHAPED
+
+                name == "com.google.android.material.imageview.ShapeableImageView" ||
+                    name == "com.google.android.material.carousel.MaskableFrameLayout" -> traits = traits or SHAPED
+
                 // React Native's own views (feature spec 010, rule 1).
                 name == ReactNativeViews.PREPARED_TEXT -> traits = traits or REACT_TEXT
+
                 name == ReactNativeViews.VIEW_GROUP -> traits = traits or REACT_GROUP
+
                 name == ReactNativeViews.IMAGE -> traits = traits or REACT_IMAGE
+
                 name == ReactNativeViews.EXPO_IMAGE -> traits = traits or EXPO_IMAGE
+
                 // The view that hosts a Compose tree, told by name: the recorder does not know Compose.
                 name == Toolkits.COMPOSE_VIEW -> traits = traits or COMPOSE
             }
@@ -397,7 +490,10 @@ internal object Inputs {
      * or card), a bar the user can set, any Material slider, and Android's pickers. A picker is
      * one input with the editors and lists inside it.
      */
-    fun takesInput(view: View, trait: Int): Boolean =
+    fun takesInput(
+        view: View,
+        trait: Int,
+    ): Boolean =
         view is EditText || view is Spinner || view is Checkable ||
             (view is AbsSeekBar && !(view is RatingBar && view.isIndicator)) ||
             trait and ViewTraits.ANY_SLIDER != 0 ||
@@ -407,13 +503,19 @@ internal object Inputs {
      * True for a Material text field whose editor is ignored: the field draws the editor's
      * label, and holds its counter, its icons and its messages, which change with what is typed.
      */
-    fun fieldIgnored(view: View, marks: ViewMarks, rules: PrivacyRules): Boolean {
-        val editor = try {
-            MaterialTextFields.editor(view)
-        } catch (_: Throwable) {
-            null
-        } ?: return false
+    fun fieldIgnored(
+        view: View,
+        marks: ViewMarks,
+        rules: PrivacyRules,
+    ): Boolean {
+        val editor =
+            try {
+                MaterialTextFields.editor(view)
+            } catch (_: Throwable) {
+                null
+            } ?: return false
         val identifier = marks.identifier(editor)
-        return marks.markers(editor) and ViewMarks.IGNORE != 0 || (rules.flags(identifier) or marks.otherFlags(editor, identifier, rules)) and PrivacyRules.IGNORE != 0
+        return marks.markers(editor) and ViewMarks.IGNORE != 0 ||
+            (rules.flags(identifier) or marks.otherFlags(editor, identifier, rules)) and PrivacyRules.IGNORE != 0
     }
 }

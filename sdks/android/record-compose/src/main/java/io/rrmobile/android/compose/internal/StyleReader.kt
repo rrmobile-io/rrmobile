@@ -30,29 +30,51 @@ import io.rrmobile.android.internal.Reflection
  * Foundation 1.13.1. A modifier this reader does not know is ignored, apart
  * from the graphics layer it may place what is inside it in ([placedLayer]).
  */
-internal class StyleReader(private val density: Float, private val reflection: Reflection) {
-
+internal class StyleReader(
+    private val density: Float,
+    private val reflection: Reflection,
+) {
     /** Adds what [modifier] draws to [style]. [size] is the size of the box it draws in, in pixels. */
-    fun read(modifier: Any, size: IntSize, node: LayoutInfo, style: LayerStyle) {
+    fun read(
+        modifier: Any,
+        size: IntSize,
+        node: LayoutInfo,
+        style: LayerStyle,
+    ) {
         when (modifier.javaClass.name) {
-            BACKGROUND -> background(modifier, size, node, style)
-            BORDER -> border(modifier, size, node, style)
-            GRAPHICS_LAYER -> layer(
-                style, size, node,
-                alpha = reflection.get(modifier, "alpha") as? Float ?: 1f,
-                clip = reflection.get(modifier, "clip") as? Boolean ?: false,
-                shape = reflection.get(modifier, "shape"),
-                rotation = reflection.get(modifier, "rotationZ") as? Float ?: 0f,
-                scaleX = reflection.get(modifier, "scaleX") as? Float ?: 1f,
-                scaleY = reflection.get(modifier, "scaleY") as? Float ?: 1f,
-                elevationPixels = reflection.get(modifier, "shadowElevation") as? Float ?: 0f,
-                origin = (reflection.get(modifier, "transformOrigin") as? Long)?.let { Packed.x(it) to Packed.y(it) },
-            )
-            BLOCK_GRAPHICS_LAYER -> blockLayer(modifier, size, node, style)
+            BACKGROUND -> {
+                background(modifier, size, node, style)
+            }
+
+            BORDER -> {
+                border(modifier, size, node, style)
+            }
+
+            GRAPHICS_LAYER -> {
+                layer(
+                    style,
+                    size,
+                    node,
+                    alpha = reflection.get(modifier, "alpha") as? Float ?: 1f,
+                    clip = reflection.get(modifier, "clip") as? Boolean ?: false,
+                    shape = reflection.get(modifier, "shape"),
+                    rotation = reflection.get(modifier, "rotationZ") as? Float ?: 0f,
+                    scaleX = reflection.get(modifier, "scaleX") as? Float ?: 1f,
+                    scaleY = reflection.get(modifier, "scaleY") as? Float ?: 1f,
+                    elevationPixels = reflection.get(modifier, "shadowElevation") as? Float ?: 0f,
+                    origin = (reflection.get(modifier, "transformOrigin") as? Long)?.let { Packed.x(it) to Packed.y(it) },
+                )
+            }
+
+            BLOCK_GRAPHICS_LAYER -> {
+                blockLayer(modifier, size, node, style)
+            }
+
             SCROLLING_LAYOUT -> {
                 style.scroll = true
                 style.scrollVertical = reflection.get(modifier, "isVertical") as? Boolean ?: true
             }
+
             SHADOW -> {
                 style.hasLayer = true
                 val elevation = reflection.get(modifier, "elevation") as? Float ?: 0f
@@ -71,7 +93,11 @@ internal class StyleReader(private val density: Float, private val reflection: R
      * clip and its shadow are read: the box's position on the screen already includes the layer's
      * move, turn and scale.
      */
-    fun placedLayer(coordinates: LayoutCoordinates, node: LayoutInfo, style: LayerStyle) {
+    fun placedLayer(
+        coordinates: LayoutCoordinates,
+        node: LayoutInfo,
+        style: LayerStyle,
+    ) {
         @Suppress("UNCHECKED_CAST")
         val block = reflection.get(coordinates, "layerBlock") as? (GraphicsLayerScope.() -> Unit) ?: return
         val size = coordinates.size
@@ -90,12 +116,18 @@ internal class StyleReader(private val density: Float, private val reflection: R
     }
 
     /** True for a modifier that puts what is inside it in a graphics layer. */
-    fun isLayer(modifier: Any): Boolean = when (modifier.javaClass.name) {
-        GRAPHICS_LAYER, BLOCK_GRAPHICS_LAYER, SHADOW -> true
-        else -> false
-    }
+    fun isLayer(modifier: Any): Boolean =
+        when (modifier.javaClass.name) {
+            GRAPHICS_LAYER, BLOCK_GRAPHICS_LAYER, SHADOW -> true
+            else -> false
+        }
 
-    private fun background(modifier: Any, size: IntSize, node: LayoutInfo, style: LayerStyle) {
+    private fun background(
+        modifier: Any,
+        size: IntSize,
+        node: LayoutInfo,
+        style: LayerStyle,
+    ) {
         val alpha = reflection.get(modifier, "alpha") as? Float ?: 1f
         val brush = reflection.get(modifier, "brush")
         val color = (reflection.get(modifier, "color") as? Long)?.let { Color(it.toULong()) }
@@ -112,16 +144,23 @@ internal class StyleReader(private val density: Float, private val reflection: R
     }
 
     /** Reads a brush into the background. False when it paints nothing this reader can record. */
-    private fun brush(brush: Any, alpha: Float, size: IntSize, style: LayerStyle): Boolean {
+    private fun brush(
+        brush: Any,
+        alpha: Float,
+        size: IntSize,
+        style: LayerStyle,
+    ): Boolean {
         when (brush.javaClass.name) {
             SOLID_COLOR -> {
                 val color = (reflection.get(brush, "value") as? Long)?.let { Color(it.toULong()) } ?: return false
                 style.backgroundColor = hex(color, alpha) ?: return false
             }
+
             LINEAR_GRADIENT, RADIAL_GRADIENT -> {
                 val box = Size(size.width.toFloat(), size.height.toFloat())
                 style.backgroundGradient = gradient(brush, alpha, box, size) ?: return false
             }
+
             else -> {
                 // A sweep gradient, or any other brush with a list of colors: its first color.
                 @Suppress("UNCHECKED_CAST")
@@ -138,11 +177,23 @@ internal class StyleReader(private val density: Float, private val reflection: R
      * box, and lie outside 0 to 1 where the brush was spread over more than the box. Null for
      * any other brush.
      */
-    fun gradient(brush: Any, alpha: Float, painted: Size, box: IntSize): Map<String, Any?>? {
+    fun gradient(
+        brush: Any,
+        alpha: Float,
+        painted: Size,
+        box: IntSize,
+    ): Map<String, Any?>? {
         // Compose puts an end left at infinity at the far edge of what is painted, and a center
         // left unspecified in its middle.
-        fun x(value: Float, unspecified: Float) = fraction(resolve(value, painted.width, unspecified), box.width, unspecified)
-        fun y(value: Float, unspecified: Float) = fraction(resolve(value, painted.height, unspecified), box.height, unspecified)
+        fun x(
+            value: Float,
+            unspecified: Float,
+        ) = fraction(resolve(value, painted.width, unspecified), box.width, unspecified)
+
+        fun y(
+            value: Float,
+            unspecified: Float,
+        ) = fraction(resolve(value, painted.height, unspecified), box.height, unspecified)
         return when (brush.javaClass.name) {
             LINEAR_GRADIENT -> {
                 val stops = stops(brush, alpha) ?: return null
@@ -155,6 +206,7 @@ internal class StyleReader(private val density: Float, private val reflection: R
                     "to" to listOf(x(Packed.x(end), 1f), y(Packed.y(end), 1f)),
                 )
             }
+
             RADIAL_GRADIENT -> {
                 val stops = stops(brush, alpha) ?: return null
                 val center = reflection.get(brush, "center") as? Long ?: return null
@@ -168,26 +220,40 @@ internal class StyleReader(private val density: Float, private val reflection: R
                     "radius" to points(pixels),
                 )
             }
-            else -> null
+
+            else -> {
+                null
+            }
         }
     }
 
     /** The first color of a brush with a list of colors, such as a gradient. */
-    fun firstColor(brush: Any, alpha: Float): String? {
+    fun firstColor(
+        brush: Any,
+        alpha: Float,
+    ): String? {
         @Suppress("UNCHECKED_CAST")
         val first = (reflection.get(brush, "colors") as? List<Color>)?.firstOrNull() ?: return null
         return hex(first, alpha)
     }
 
     /** A position in pixels: [unspecified] of [extent] for one left unspecified, [extent] for infinity. */
-    private fun resolve(pixels: Float, extent: Float, unspecified: Float): Float = when {
-        pixels.isNaN() -> unspecified * extent
-        pixels == Float.POSITIVE_INFINITY -> extent
-        pixels == Float.NEGATIVE_INFINITY -> 0f
-        else -> pixels
-    }
+    private fun resolve(
+        pixels: Float,
+        extent: Float,
+        unspecified: Float,
+    ): Float =
+        when {
+            pixels.isNaN() -> unspecified * extent
+            pixels == Float.POSITIVE_INFINITY -> extent
+            pixels == Float.NEGATIVE_INFINITY -> 0f
+            else -> pixels
+        }
 
-    private fun stops(brush: Any, alpha: Float): List<Map<String, Any?>>? {
+    private fun stops(
+        brush: Any,
+        alpha: Float,
+    ): List<Map<String, Any?>>? {
         @Suppress("UNCHECKED_CAST")
         val colors = reflection.get(brush, "colors") as? List<Color> ?: return null
         if (colors.size < 2) return null
@@ -199,25 +265,39 @@ internal class StyleReader(private val density: Float, private val reflection: R
         }
     }
 
-    private fun border(modifier: Any, size: IntSize, node: LayoutInfo, style: LayerStyle) {
+    private fun border(
+        modifier: Any,
+        size: IntSize,
+        node: LayoutInfo,
+        style: LayerStyle,
+    ) {
         // The width is a Dp, which is already in points.
         val width = reflection.get(modifier, "width") as? Float ?: return
         if (!(width > 0f)) return
         val brush = reflection.get(modifier, "brush") ?: return
-        val color = when (brush.javaClass.name) {
-            SOLID_COLOR -> (reflection.get(brush, "value") as? Long)?.let { Color(it.toULong()) }
-            else -> {
-                @Suppress("UNCHECKED_CAST")
-                (reflection.get(brush, "colors") as? List<Color>)?.firstOrNull()
-            }
-        } ?: return
+        val color =
+            when (brush.javaClass.name) {
+                SOLID_COLOR -> {
+                    (reflection.get(brush, "value") as? Long)?.let { Color(it.toULong()) }
+                }
+
+                else -> {
+                    @Suppress("UNCHECKED_CAST")
+                    (reflection.get(brush, "colors") as? List<Color>)?.firstOrNull()
+                }
+            } ?: return
         style.borderColor = hex(color, 1f) ?: return
         style.borderWidth = round1(width)
         radius(reflection.get(modifier, "shape"), size, node)?.let { style.borderRadius = it }
     }
 
     /** `graphicsLayer { }` takes a block instead of values. Running it on a scope of our own gives the values. */
-    private fun blockLayer(modifier: Any, size: IntSize, node: LayoutInfo, style: LayerStyle) {
+    private fun blockLayer(
+        modifier: Any,
+        size: IntSize,
+        node: LayoutInfo,
+        style: LayerStyle,
+    ) {
         @Suppress("UNCHECKED_CAST")
         val block = reflection.get(modifier, "block") as? (GraphicsLayerScope.() -> Unit)
         val scope = LayerProbe(node.density.density, node.density.fontScale, Size(size.width.toFloat(), size.height.toFloat()))
@@ -229,7 +309,9 @@ internal class StyleReader(private val density: Float, private val reflection: R
             }
         }
         layer(
-            style, size, node,
+            style,
+            size,
+            node,
             alpha = scope.alpha,
             clip = scope.clip,
             shape = scope.shape,
@@ -278,7 +360,12 @@ internal class StyleReader(private val density: Float, private val reflection: R
      * Cuts what is inside the box off at [shape]. A shape that covers only part of the box, such
      * as the mask of a Material carousel item, gives the part it covers ([LayerStyle.clipPart]).
      */
-    private fun clip(style: LayerStyle, shape: Any?, size: IntSize, node: LayoutInfo) {
+    private fun clip(
+        style: LayerStyle,
+        shape: Any?,
+        size: IntSize,
+        node: LayoutInfo,
+    ) {
         style.clip = true
         val corners = corners(shape, size, node) ?: return
         corners.radius?.let { style.borderRadius = it }
@@ -286,26 +373,38 @@ internal class StyleReader(private val density: Float, private val reflection: R
     }
 
     /** The corner radius of a shape in a box of [size]. A shape that is not a rounded rectangle has none. */
-    private fun radius(shape: Any?, size: IntSize, node: LayoutInfo): Any? = corners(shape, size, node)?.radius
+    private fun radius(
+        shape: Any?,
+        size: IntSize,
+        node: LayoutInfo,
+    ): Any? = corners(shape, size, node)?.radius
 
     /**
      * A shape that is a rectangle or a rounded rectangle, in a box of [size]: its corner radius,
      * and the part of the box it covers, in pixels, when that is not the whole box.
      */
-    private class Corners(val radius: Any?, val part: Rect?)
+    private class Corners(
+        val radius: Any?,
+        val part: Rect?,
+    )
 
     /**
      * Reads [shape] as a rectangle or a rounded rectangle. A shape whose outline is a path counts
      * when the path is one, as with a `GenericShape` that adds a rounded rectangle. Null for any
      * other shape, which is recorded as a plain rectangle.
      */
-    private fun corners(shape: Any?, size: IntSize, node: LayoutInfo): Corners? {
+    private fun corners(
+        shape: Any?,
+        size: IntSize,
+        node: LayoutInfo,
+    ): Corners? {
         if (shape !is Shape || shape === RectangleShape) return null
-        val outline = try {
-            shape.createOutline(Size(size.width.toFloat(), size.height.toFloat()), node.layoutDirection, node.density)
-        } catch (_: Throwable) {
-            return null
-        }
+        val outline =
+            try {
+                shape.createOutline(Size(size.width.toFloat(), size.height.toFloat()), node.layoutDirection, node.density)
+            } catch (_: Throwable) {
+                return null
+            }
         val rect: Rect
         val radii: FloatArray
         when (outline) {
@@ -313,16 +412,19 @@ internal class StyleReader(private val density: Float, private val reflection: R
                 rect = outline.rect
                 radii = FloatArray(4)
             }
+
             is Outline.Rounded -> {
                 val rounded = outline.roundRect
                 rect = Rect(rounded.left, rounded.top, rounded.right, rounded.bottom)
-                radii = floatArrayOf(
-                    rounded.topLeftCornerRadius.x,
-                    rounded.topRightCornerRadius.x,
-                    rounded.bottomRightCornerRadius.x,
-                    rounded.bottomLeftCornerRadius.x,
-                )
+                radii =
+                    floatArrayOf(
+                        rounded.topLeftCornerRadius.x,
+                        rounded.topRightCornerRadius.x,
+                        rounded.bottomRightCornerRadius.x,
+                        rounded.bottomLeftCornerRadius.x,
+                    )
             }
+
             is Outline.Generic -> {
                 val read = roundedRect(outline.path) ?: return null
                 rect = read.first
@@ -336,11 +438,12 @@ internal class StyleReader(private val density: Float, private val reflection: R
         val whole = shown.left < EDGE && shown.top < EDGE && shown.right > size.width - EDGE && shown.bottom > size.height - EDGE
         val part = if (whole) null else shown
         val corners = radii.map { points(it) }
-        val radius = when {
-            corners.all { it == 0f } -> null
-            corners.all { it == corners[0] } -> corners[0]
-            else -> corners
-        }
+        val radius =
+            when {
+                corners.all { it == 0f } -> null
+                corners.all { it == corners[0] } -> corners[0]
+                else -> corners
+            }
         return Corners(radius, part)
     }
 
@@ -359,12 +462,18 @@ internal class StyleReader(private val density: Float, private val reflection: R
         for (segment in path) {
             val p = segment.points
             when (segment.type) {
-                PathSegment.Type.Move -> if (++moves > 1) return null
+                PathSegment.Type.Move -> {
+                    if (++moves > 1) return null
+                }
+
                 PathSegment.Type.Line -> {
-                    val vertical = Math.abs(p[2] - p[0]) < EDGE && (Math.abs(p[0] - bounds.left) < EDGE || Math.abs(p[0] - bounds.right) < EDGE)
-                    val horizontal = Math.abs(p[3] - p[1]) < EDGE && (Math.abs(p[1] - bounds.top) < EDGE || Math.abs(p[1] - bounds.bottom) < EDGE)
+                    val vertical =
+                        Math.abs(p[2] - p[0]) < EDGE && (Math.abs(p[0] - bounds.left) < EDGE || Math.abs(p[0] - bounds.right) < EDGE)
+                    val horizontal =
+                        Math.abs(p[3] - p[1]) < EDGE && (Math.abs(p[1] - bounds.top) < EDGE || Math.abs(p[1] - bounds.bottom) < EDGE)
                     if (!vertical && !horizontal) return null
                 }
+
                 PathSegment.Type.Quadratic, PathSegment.Type.Conic, PathSegment.Type.Cubic -> {
                     val count = if (segment.type == PathSegment.Type.Cubic) 4 else 3
                     val left = (p[0] + p[2 * count - 2]) / 2f < centerX
@@ -378,6 +487,7 @@ internal class StyleReader(private val density: Float, private val reflection: R
                         radii[corner] = maxOf(radii[corner], if (left) x - bounds.left else bounds.right - x)
                     }
                 }
+
                 else -> {}
             }
         }
@@ -385,7 +495,11 @@ internal class StyleReader(private val density: Float, private val reflection: R
     }
 
     /** `#rrggbb`, or `#rrggbbaa` when partly transparent. Null for no color, and for a fully transparent one unless asked to keep it. */
-    fun hex(color: Color, alpha: Float, keepTransparent: Boolean = false): String? {
+    fun hex(
+        color: Color,
+        alpha: Float,
+        keepTransparent: Boolean = false,
+    ): String? {
         if (!color.isSpecified) return null
         val srgb = color.convert(ColorSpaces.Srgb)
         val a = Math.round(srgb.alpha * alpha * 255f).coerceIn(0, 255)
@@ -397,12 +511,17 @@ internal class StyleReader(private val density: Float, private val reflection: R
     }
 
     /** A position in pixels as a fraction of [extent]. Compose uses infinity for "the far edge" and NaN for "not given". */
-    private fun fraction(pixels: Float, extent: Int, whenUnspecified: Float): Float = when {
-        pixels.isNaN() -> whenUnspecified
-        pixels.isInfinite() -> if (pixels > 0) 1f else 0f
-        extent <= 0 -> whenUnspecified
-        else -> round3(pixels / extent)
-    }
+    private fun fraction(
+        pixels: Float,
+        extent: Int,
+        whenUnspecified: Float,
+    ): Float =
+        when {
+            pixels.isNaN() -> whenUnspecified
+            pixels.isInfinite() -> if (pixels > 0) 1f else 0f
+            extent <= 0 -> whenUnspecified
+            else -> round3(pixels / extent)
+        }
 
     fun points(pixels: Float): Float = Math.round(pixels / density * 10f) / 10f
 
@@ -413,6 +532,7 @@ internal class StyleReader(private val density: Float, private val reflection: R
     /** Compose packs two floats into one long for offsets and transform origins. */
     private object Packed {
         fun x(value: Long): Float = Float.fromBits((value shr 32).toInt())
+
         fun y(value: Long): Float = Float.fromBits((value and 0xFFFFFFFFL).toInt())
     }
 

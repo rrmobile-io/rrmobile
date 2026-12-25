@@ -21,7 +21,11 @@ internal class MaterialLayoutWidget : Widget {
     private val fields = Reflection()
     private val canvas = RecordingCanvas(PlatformPaths)
 
-    override fun read(view: View, wireframe: Wireframe, reading: ViewReading): ViewParts? {
+    override fun read(
+        view: View,
+        wireframe: Wireframe,
+        reading: ViewReading,
+    ): ViewParts? {
         val trait = reading.trait
         if (trait and (ViewTraits.TEXT_FIELD or ViewTraits.COLLAPSING) == 0) return null
         val parts = ViewParts()
@@ -34,13 +38,18 @@ internal class MaterialLayoutWidget : Widget {
     }
 
     /** A `TextInputLayout`: its label, then the line under it, both over the editor inside. */
-    private fun textField(view: View, parts: ViewParts, reading: ViewReading) {
+    private fun textField(
+        view: View,
+        parts: ViewParts,
+        reading: ViewReading,
+    ) {
         val label = MaterialTextFields.label(view)
         val editor = MaterialTextFields.editor(view)
         if (!label.isNullOrEmpty()) {
             // The label is the editor's hint, which names the field: the keywords of the
             // identifier are about what is typed into it.
-            val text = text(view, fields.get(view, "collapsingTextHelper"), ViewSlots.LABEL, label, reading.textMask(keywords = false), reading)
+            val text =
+                text(view, fields.get(view, "collapsingTextHelper"), ViewSlots.LABEL, label, reading.textMask(keywords = false), reading)
             if (text != null) {
                 parts.over(text)
                 reading.labelled = editor
@@ -52,7 +61,21 @@ internal class MaterialLayoutWidget : Widget {
             val lines = ArrayList<Wireframe>(2)
             reading.drawable(view, line, false, ViewSlots.UNDERLINE, ViewSlots.MOST_UNDERLINE, 0f, 0f, 1f, 1f, lines)
             if (editor?.isFocused == true) {
-                (fields.get(view, "boxUnderlineFocused") as? Drawable)?.let { reading.drawable(view, it, false, ViewSlots.UNDERLINE + ViewSlots.MOST_UNDERLINE, ViewSlots.MOST_UNDERLINE, 0f, 0f, 1f, 1f, lines) }
+                (fields.get(view, "boxUnderlineFocused") as? Drawable)?.let {
+                    reading
+                        .drawable(
+                            view,
+                            it,
+                            false,
+                            ViewSlots.UNDERLINE + ViewSlots.MOST_UNDERLINE,
+                            ViewSlots.MOST_UNDERLINE,
+                            0f,
+                            0f,
+                            1f,
+                            1f,
+                            lines,
+                        )
+                }
             }
             for (part in lines) parts.over(part)
         }
@@ -62,7 +85,11 @@ internal class MaterialLayoutWidget : Widget {
      * A `CollapsingToolbarLayout`: its scrim, which it draws under its toolbar and over every
      * view before it, and its title and subtitle, over everything.
      */
-    private fun collapsing(view: View, parts: ViewParts, reading: ViewReading) {
+    private fun collapsing(
+        view: View,
+        parts: ViewParts,
+        reading: ViewReading,
+    ) {
         val scrim = MaterialCollapsing.scrim(view)
         // How much of the scrim shows, from 0 to 255. The layout gives the drawable that
         // transparency each time it draws it, and does not draw it at 0.
@@ -85,7 +112,8 @@ internal class MaterialLayoutWidget : Widget {
             // The helper's field was renamed when the layout learned to draw a subtitle.
             val helper = fields.get(view, "collapsingTitleHelper") ?: fields.get(view, "collapsingTextHelper")
             text(view, helper, ViewSlots.LABEL, MaterialCollapsing.title(view), reading.textMask(), reading)?.let(parts::over)
-            text(view, fields.get(view, "collapsingSubtitleHelper"), ViewSlots.SUBTITLE, null, reading.textMask(), reading)?.let(parts::over)
+            text(view, fields.get(view, "collapsingSubtitleHelper"), ViewSlots.SUBTITLE, null, reading.textMask(), reading)
+                ?.let(parts::over)
         }
     }
 
@@ -103,7 +131,14 @@ internal class MaterialLayoutWidget : Widget {
      * The text [helper] draws in [view], as a part of the view, masked by [mask]. Null when the
      * helper could not be read or draws no letters now. [whole] is the text it was given.
      */
-    private fun text(view: View, helper: Any?, slot: Int, whole: CharSequence?, mask: Int, reading: ViewReading): Wireframe? {
+    private fun text(
+        view: View,
+        helper: Any?,
+        slot: Int,
+        whole: CharSequence?,
+        mask: Int,
+        reading: ViewReading,
+    ): Wireframe? {
         if (helper == null || !MaterialTexts.isHelper(helper)) return null
         canvas.reset(reading.density, view.width, view.height, ofView = true, texts = true)
         try {

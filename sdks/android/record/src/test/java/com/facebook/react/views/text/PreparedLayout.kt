@@ -17,9 +17,13 @@ class PreparedLayout(
 )
 
 /** A text view as a shrunk app has it: its prepared layout in a renamed field, its getText() kept. */
-class ShrunkTextView(@JvmField var x: PreparedLayout?) {
+class ShrunkTextView(
+    @JvmField var x: PreparedLayout?,
+) {
     fun getText(): CharSequence = "whole text"
 }
 
 /** A class that holds no prepared layout. */
-class NoPreparedLayout(@JvmField val layout: Layout?)
+class NoPreparedLayout(
+    @JvmField val layout: Layout?,
+)

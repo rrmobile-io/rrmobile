@@ -60,9 +60,6 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -70,6 +67,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Batch 3: the style of views and texts. */
 @RunWith(AndroidJUnit4::class)
@@ -88,16 +88,20 @@ class StyleTest {
     }
 
     /** Shows [content], records it and returns every wireframe of the full snapshot. */
-    private fun snapshot(name: String, content: @Composable () -> Unit): List<Map<*, *>> {
+    private fun snapshot(
+        name: String,
+        content: @Composable () -> Unit,
+    ): List<Map<*, *>> {
         rule.setContent { MaterialTheme { Column(Modifier.testTag("screen")) { content() } } }
         rule.waitForIdle()
         val events = CopyOnWriteArrayList<Event>()
         val latch = CountDownLatch(2)
         rule.runOnUiThread {
-            stop = RRMobile.record(application, RecordOptions(errorHandler = { errors += it })) { event, _ ->
-                events += event
-                latch.countDown()
-            }
+            stop =
+                RRMobile.record(application, RecordOptions(errorHandler = { errors += it })) { event, _ ->
+                    events += event
+                    latch.countDown()
+                }
         }
         assertTrue("no snapshot; errors: $errors", latch.await(5, TimeUnit.SECONDS))
         assertEquals(emptyList<Throwable>(), errors.toList())
@@ -108,14 +112,21 @@ class StyleTest {
 
     @Test
     fun backgroundsBordersAndShapes() {
-        val all = snapshot("shapes") {
-            Box(Modifier.testTag("solid").size(20.dp).background(Color.Red, RoundedCornerShape(4.dp)))
-            Box(Modifier.testTag("translucent").size(20.dp).background(Color(0x800000FF)))
-            Box(Modifier.testTag("corners").size(40.dp).background(Color.Red, RoundedCornerShape(topStart = 8.dp, bottomEnd = 2.dp)))
-            Box(Modifier.testTag("border").size(20.dp).border(2.dp, Color.Green, CircleShape))
-            Box(Modifier.testTag("clip").size(20.dp).clip(RoundedCornerShape(6.dp)).alpha(0.5f))
-            Box(Modifier.testTag("plain").size(20.dp))
-        }
+        val all =
+            snapshot("shapes") {
+                Box(Modifier.testTag("solid").size(20.dp).background(Color.Red, RoundedCornerShape(4.dp)))
+                Box(Modifier.testTag("translucent").size(20.dp).background(Color(0x800000FF)))
+                Box(Modifier.testTag("corners").size(40.dp).background(Color.Red, RoundedCornerShape(topStart = 8.dp, bottomEnd = 2.dp)))
+                Box(Modifier.testTag("border").size(20.dp).border(2.dp, Color.Green, CircleShape))
+                Box(
+                    Modifier
+                        .testTag("clip")
+                        .size(20.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .alpha(0.5f),
+                )
+                Box(Modifier.testTag("plain").size(20.dp))
+            }
         assertEquals(mapOf("backgroundColor" to "#ff0000", "borderRadius" to 4f), all.tagged("solid")["style"])
         assertEquals(mapOf("backgroundColor" to "#0000ff80"), all.tagged("translucent")["style"])
         assertEquals(listOf(8f, 0f, 2f, 0f), all.tagged("corners").style()["borderRadius"])
@@ -132,40 +143,60 @@ class StyleTest {
         // A rounded rectangle added to a path: over the whole box, and over its middle half, the way
         // Material's carousels mask their items.
         val whole = GenericShape { size, _ -> addRoundRect(RoundRect(size.toRect(), CornerRadius(size.width / 5f))) }
-        val middle = GenericShape { size, _ ->
-            addRoundRect(RoundRect(Rect(size.width / 4f, 0f, size.width * 3f / 4f, size.height), CornerRadius(size.height / 4f)))
-        }
-        val triangle = GenericShape { size, _ ->
-            moveTo(size.width / 2f, 0f)
-            lineTo(size.width, size.height)
-            lineTo(0f, size.height)
-            close()
-        }
-        val all = snapshot("paths") {
-            Box(Modifier.testTag("whole").size(30.dp).clip(whole).background(Color.Red))
-            Box(Modifier.size(40.dp, 20.dp).clip(middle).background(Color.Blue).testTag("middle")) {
-                Box(Modifier.testTag("inside").size(40.dp, 20.dp).background(Color.Green))
+        val middle =
+            GenericShape { size, _ ->
+                addRoundRect(RoundRect(Rect(size.width / 4f, 0f, size.width * 3f / 4f, size.height), CornerRadius(size.height / 4f)))
             }
-            Box(Modifier.testTag("triangle").size(20.dp).clip(triangle).background(Color.Red))
-            Image(ColorPainter(Color.Red), null, Modifier.size(40.dp, 20.dp).clip(middle).testTag("picture"))
-            // A layout modifier that places what is inside it in a graphics layer of its own.
-            Box(
-                Modifier
-                    .size(20.dp)
-                    .layout { measurable, constraints ->
-                        val placeable = measurable.measure(constraints)
-                        layout(placeable.width, placeable.height) {
-                            placeable.placeWithLayer(0, 0) {
-                                clip = true
-                                shape = RoundedCornerShape(7.dp)
-                                alpha = 0.5f
+        val triangle =
+            GenericShape { size, _ ->
+                moveTo(size.width / 2f, 0f)
+                lineTo(size.width, size.height)
+                lineTo(0f, size.height)
+                close()
+            }
+        val all =
+            snapshot("paths") {
+                Box(
+                    Modifier
+                        .testTag("whole")
+                        .size(30.dp)
+                        .clip(whole)
+                        .background(Color.Red),
+                )
+                Box(
+                    Modifier
+                        .size(40.dp, 20.dp)
+                        .clip(middle)
+                        .background(Color.Blue)
+                        .testTag("middle"),
+                ) {
+                    Box(Modifier.testTag("inside").size(40.dp, 20.dp).background(Color.Green))
+                }
+                Box(
+                    Modifier
+                        .testTag("triangle")
+                        .size(20.dp)
+                        .clip(triangle)
+                        .background(Color.Red),
+                )
+                Image(ColorPainter(Color.Red), null, Modifier.size(40.dp, 20.dp).clip(middle).testTag("picture"))
+                // A layout modifier that places what is inside it in a graphics layer of its own.
+                Box(
+                    Modifier
+                        .size(20.dp)
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            layout(placeable.width, placeable.height) {
+                                placeable.placeWithLayer(0, 0) {
+                                    clip = true
+                                    shape = RoundedCornerShape(7.dp)
+                                    alpha = 0.5f
+                                }
                             }
-                        }
-                    }
-                    .background(Color.Yellow)
-                    .testTag("placed"),
-            )
-        }
+                        }.background(Color.Yellow)
+                        .testTag("placed"),
+                )
+            }
         assertEquals(mapOf("backgroundColor" to "#ff0000", "borderRadius" to 6f, "clip" to true), all.tagged("whole")["style"])
 
         // The clip leaves the middle half: the box is that half, and what it holds stays in place.
@@ -191,23 +222,52 @@ class StyleTest {
         assertEquals(mapOf("borderRadius" to 5f, "clip" to true), frame["style"])
         assertEquals(20f, frame["width"] as Float, 0.3f)
 
-        assertEquals(mapOf("backgroundColor" to "#ffff00", "opacity" to 0.5f, "borderRadius" to 7f, "clip" to true), all.tagged("placed")["style"])
+        assertEquals(
+            mapOf("backgroundColor" to "#ffff00", "opacity" to 0.5f, "borderRadius" to 7f, "clip" to true),
+            all.tagged("placed")["style"],
+        )
     }
 
     @Test
     fun gradientsShadowsAndTransforms() {
-        val all = snapshot("effects") {
-            Box(Modifier.testTag("linear").size(20.dp).background(Brush.horizontalGradient(listOf(Color.Red, Color.Blue))))
-            Box(Modifier.testTag("radial").size(20.dp).background(Brush.radialGradient(0f to Color.Red, 0.25f to Color.Green, 1f to Color.Blue)))
-            Box(Modifier.testTag("sweep").size(20.dp).background(Brush.sweepGradient(listOf(Color.Green, Color.Blue))))
-            Box(Modifier.testTag("shadow").size(20.dp).shadow(4.dp, RoundedCornerShape(4.dp)))
-            Box(Modifier.testTag("rotated").padding(start = 30.dp).size(20.dp).rotate(30f).background(Color.Red)) {
-                Box(Modifier.testTag("in_rotated").padding(5.dp).size(4.dp))
+        val all =
+            snapshot("effects") {
+                Box(Modifier.testTag("linear").size(20.dp).background(Brush.horizontalGradient(listOf(Color.Red, Color.Blue))))
+                Box(
+                    Modifier
+                        .testTag("radial")
+                        .size(20.dp)
+                        .background(Brush.radialGradient(0f to Color.Red, 0.25f to Color.Green, 1f to Color.Blue)),
+                )
+                Box(Modifier.testTag("sweep").size(20.dp).background(Brush.sweepGradient(listOf(Color.Green, Color.Blue))))
+                Box(Modifier.testTag("shadow").size(20.dp).shadow(4.dp, RoundedCornerShape(4.dp)))
+                Box(
+                    Modifier
+                        .testTag("rotated")
+                        .padding(start = 30.dp)
+                        .size(20.dp)
+                        .rotate(30f)
+                        .background(Color.Red),
+                ) {
+                    Box(Modifier.testTag("in_rotated").padding(5.dp).size(4.dp))
+                }
+                Box(
+                    Modifier.testTag("block").size(20.dp).graphicsLayer {
+                        rotationZ = 10f
+                        scaleX = 2f
+                        alpha = 0.3f
+                    },
+                )
+                // The background is drawn before the layer, so it is not rotated: two wireframes.
+                Box(
+                    Modifier
+                        .testTag("outside")
+                        .size(20.dp)
+                        .background(Color.Red)
+                        .rotate(45f)
+                        .testTag("unused"),
+                )
             }
-            Box(Modifier.testTag("block").size(20.dp).graphicsLayer { rotationZ = 10f; scaleX = 2f; alpha = 0.3f })
-            // The background is drawn before the layer, so it is not rotated: two wireframes.
-            Box(Modifier.testTag("outside").size(20.dp).background(Color.Red).rotate(45f).testTag("unused"))
-        }
         val linear = all.tagged("linear").style()["backgroundGradient"] as Map<*, *>
         assertEquals("linear", linear["type"])
         assertEquals(listOf(0f, 0f), linear["from"])
@@ -247,17 +307,25 @@ class StyleTest {
 
     @Test
     fun materialComponents() {
-        val all = snapshot("material") {
-            Surface(
-                Modifier.testTag("surface"),
-                shape = RoundedCornerShape(8.dp),
-                color = Color.Yellow,
-                shadowElevation = 3.dp,
-                border = BorderStroke(1.dp, Color.Black),
-            ) { Text("In surface") }
-            Button(onClick = {}, Modifier.testTag("button")) { Text("Pay now") }
-            Box(Modifier.testTag("ring").background(Color.Black).padding(4.dp).background(Color.White).size(20.dp))
-        }
+        val all =
+            snapshot("material") {
+                Surface(
+                    Modifier.testTag("surface"),
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color.Yellow,
+                    shadowElevation = 3.dp,
+                    border = BorderStroke(1.dp, Color.Black),
+                ) { Text("In surface") }
+                Button(onClick = {}, Modifier.testTag("button")) { Text("Pay now") }
+                Box(
+                    Modifier
+                        .testTag("ring")
+                        .background(Color.Black)
+                        .padding(4.dp)
+                        .background(Color.White)
+                        .size(20.dp),
+                )
+            }
         // A surface is one wireframe, although Compose draws it in two boxes of the same size.
         val surface = all.tagged("surface")
         assertEquals(
@@ -295,20 +363,34 @@ class StyleTest {
     @Test
     fun aTextSizedToFitHasTheSizeItWasDrawnAt() {
         val fit = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 40.sp, stepSize = 1.sp)
-        val all = snapshot("fit") {
-            Column {
-                Box(Modifier.width(300.dp).height(56.dp)) { Text("Sized to fit", Modifier.testTag("wide"), maxLines = 1, autoSize = fit) }
-                Box(Modifier.width(120.dp).height(56.dp)) { Text("Sized to fit", Modifier.testTag("narrow"), maxLines = 1, autoSize = fit) }
-                Box(Modifier.width(120.dp).height(120.dp)) { Text("Sized to fit a box of some lines", Modifier.testTag("lines"), autoSize = fit) }
-                SelectionContainer {
-                    Box(Modifier.width(120.dp).height(56.dp)) { Text("Sized to fit", Modifier.testTag("selectable"), maxLines = 1, autoSize = fit) }
+        val all =
+            snapshot("fit") {
+                Column {
+                    Box(Modifier.width(300.dp).height(56.dp)) {
+                        Text("Sized to fit", Modifier.testTag("wide"), maxLines = 1, autoSize = fit)
+                    }
+                    Box(Modifier.width(120.dp).height(56.dp)) {
+                        Text("Sized to fit", Modifier.testTag("narrow"), maxLines = 1, autoSize = fit)
+                    }
+                    Box(Modifier.width(120.dp).height(120.dp)) {
+                        Text("Sized to fit a box of some lines", Modifier.testTag("lines"), autoSize = fit)
+                    }
+                    SelectionContainer {
+                        Box(Modifier.width(120.dp).height(56.dp)) {
+                            Text("Sized to fit", Modifier.testTag("selectable"), maxLines = 1, autoSize = fit)
+                        }
+                    }
+                    Text("Big", Modifier.testTag("big"), fontSize = 40.sp, lineHeight = 24.sp)
+                    Text("Usual", Modifier.testTag("usual"), fontSize = 20.sp, lineHeight = 30.sp)
                 }
-                Text("Big", Modifier.testTag("big"), fontSize = 40.sp, lineHeight = 24.sp)
-                Text("Usual", Modifier.testTag("usual"), fontSize = 20.sp, lineHeight = 30.sp)
             }
-        }
+
         fun style(id: String): Map<*, *> = all.tagged(id)["style"] as Map<*, *>
-        fun number(id: String, name: String): Double = (style(id)[name] as Number).toDouble()
+
+        fun number(
+            id: String,
+            name: String,
+        ): Double = (style(id)[name] as Number).toDouble()
 
         // The style of each of these says 16, the size of the theme's body text.
         assertEquals(40.0, number("wide", "fontSize"), 0.01)
@@ -332,28 +414,36 @@ class StyleTest {
     @Test
     fun aTextTheDeviceCutShortIsRecordedAsShown() {
         val long = "The court sneaker returns in full-grain leather with a stitched cupsole, a padded collar and waxed cotton laces."
-        val styled = buildAnnotatedString {
-            append("The court ")
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("sneaker") }
-            append(" returns in full-grain leather with a stitched ")
-            withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("cupsole, a padded collar") }
-            append(" and waxed cotton laces.")
-        }
-        val all = snapshot("cut") {
-            Column(Modifier.width(300.dp)) {
-                Text(long, Modifier.testTag("end"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(long, Modifier.testTag("start"), maxLines = 1, overflow = TextOverflow.StartEllipsis)
-                Text(long, Modifier.testTag("middle"), maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-                Text(long, Modifier.testTag("two"), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(long, Modifier.testTag("unwrapped"), softWrap = false, overflow = TextOverflow.Ellipsis)
-                Text(long, Modifier.testTag("clipped"), softWrap = false, overflow = TextOverflow.Clip)
-                Text(long, Modifier.testTag("stopped"), maxLines = 2, overflow = TextOverflow.Clip)
-                Text(long, Modifier.testTag("spilling"), softWrap = false, overflow = TextOverflow.Visible)
-                Text(styled, Modifier.testTag("styled"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("Short", Modifier.testTag("short"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("Ask the shop at customer.care@example.com first", Modifier.testTag("contact"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val styled =
+            buildAnnotatedString {
+                append("The court ")
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("sneaker") }
+                append(" returns in full-grain leather with a stitched ")
+                withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append("cupsole, a padded collar") }
+                append(" and waxed cotton laces.")
             }
-        }
+        val all =
+            snapshot("cut") {
+                Column(Modifier.width(300.dp)) {
+                    Text(long, Modifier.testTag("end"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(long, Modifier.testTag("start"), maxLines = 1, overflow = TextOverflow.StartEllipsis)
+                    Text(long, Modifier.testTag("middle"), maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                    Text(long, Modifier.testTag("two"), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(long, Modifier.testTag("unwrapped"), softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(long, Modifier.testTag("clipped"), softWrap = false, overflow = TextOverflow.Clip)
+                    Text(long, Modifier.testTag("stopped"), maxLines = 2, overflow = TextOverflow.Clip)
+                    Text(long, Modifier.testTag("spilling"), softWrap = false, overflow = TextOverflow.Visible)
+                    Text(styled, Modifier.testTag("styled"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Short", Modifier.testTag("short"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        "Ask the shop at customer.care@example.com first",
+                        Modifier.testTag("contact"),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
         fun text(id: String) = all.tagged(id)["text"] as String
         val dots = "\u2026"
 
@@ -369,7 +459,10 @@ class StyleTest {
         assertTrue("start: $start", start.startsWith(dots) && start.length in 20..60 && long.endsWith(start.drop(1)))
         val middle = text("middle")
         val (head, tail) = middle.split(dots).let { it[0] to it[1] }
-        assertTrue("middle: $middle", middle.length in 20..60 && head.length > 5 && tail.length > 5 && long.startsWith(head) && long.endsWith(tail))
+        assertTrue(
+            "middle: $middle",
+            middle.length in 20..60 && head.length > 5 && tail.length > 5 && long.startsWith(head) && long.endsWith(tail),
+        )
 
         // Two lines, the second with an ellipsis. Its line break is where the second line began.
         val two = text("two")
@@ -405,20 +498,22 @@ class StyleTest {
     @Test
     fun letterSpacingInPoints() {
         var fontScale = 1f
-        val all = snapshot("spacing") {
-            fontScale = LocalDensity.current.fontScale
-            Text("Wide", Modifier.testTag("wide"), letterSpacing = 6.sp)
-            Text("Em", Modifier.testTag("em"), fontSize = 20.sp, letterSpacing = 0.1.em)
-            BasicText("None", Modifier.testTag("none"), style = TextStyle(letterSpacing = 0.sp))
-            Text(
-                buildAnnotatedString {
-                    append("Tight ")
-                    withStyle(SpanStyle(fontSize = 10.sp, letterSpacing = 0.5.em)) { append("loose") }
-                },
-                Modifier.testTag("part"),
-                letterSpacing = (-0.25).sp,
-            )
-        }
+        val all =
+            snapshot("spacing") {
+                fontScale = LocalDensity.current.fontScale
+                Text("Wide", Modifier.testTag("wide"), letterSpacing = 6.sp)
+                Text("Em", Modifier.testTag("em"), fontSize = 20.sp, letterSpacing = 0.1.em)
+                BasicText("None", Modifier.testTag("none"), style = TextStyle(letterSpacing = 0.sp))
+                Text(
+                    buildAnnotatedString {
+                        append("Tight ")
+                        withStyle(SpanStyle(fontSize = 10.sp, letterSpacing = 0.5.em)) { append("loose") }
+                    },
+                    Modifier.testTag("part"),
+                    letterSpacing = (-0.25).sp,
+                )
+            }
+
         fun spacing(id: String) = (all.tagged(id).style()["letterSpacing"] as Number).toDouble()
 
         assertEquals(6.0 * fontScale, spacing("wide"), 0.01)
@@ -433,22 +528,41 @@ class StyleTest {
 
     @Test
     fun aTextFilledWithAGradient() {
-        val all = snapshot("gradient") {
-            Column(Modifier.width(300.dp)) {
-                Text("Linear", Modifier.testTag("linear"), style = TextStyle(brush = Brush.linearGradient(listOf(Color.Red, Color.Blue))))
-                Text("Radial", Modifier.testTag("radial"), style = TextStyle(brush = Brush.radialGradient(listOf(Color.Red, Color.Blue))))
-                Text("Fixed", Modifier.testTag("fixed").width(300.dp), style = TextStyle(brush = Brush.horizontalGradient(listOf(Color.Green, Color.Blue))))
-                Text("Sweep", Modifier.testTag("sweep"), style = TextStyle(brush = Brush.sweepGradient(listOf(Color.Green, Color.Blue))))
-                Text(
-                    buildAnnotatedString {
-                        append("Only ")
-                        withStyle(SpanStyle(brush = Brush.linearGradient(listOf(Color.Red, Color.Blue)))) { append("this") }
-                    },
-                    Modifier.testTag("part"),
-                )
+        val all =
+            snapshot("gradient") {
+                Column(Modifier.width(300.dp)) {
+                    Text(
+                        "Linear",
+                        Modifier.testTag("linear"),
+                        style = TextStyle(brush = Brush.linearGradient(listOf(Color.Red, Color.Blue))),
+                    )
+                    Text(
+                        "Radial",
+                        Modifier.testTag("radial"),
+                        style = TextStyle(brush = Brush.radialGradient(listOf(Color.Red, Color.Blue))),
+                    )
+                    Text(
+                        "Fixed",
+                        Modifier.testTag("fixed").width(300.dp),
+                        style = TextStyle(brush = Brush.horizontalGradient(listOf(Color.Green, Color.Blue))),
+                    )
+                    Text(
+                        "Sweep",
+                        Modifier.testTag("sweep"),
+                        style = TextStyle(brush = Brush.sweepGradient(listOf(Color.Green, Color.Blue))),
+                    )
+                    Text(
+                        buildAnnotatedString {
+                            append("Only ")
+                            withStyle(SpanStyle(brush = Brush.linearGradient(listOf(Color.Red, Color.Blue)))) { append("this") }
+                        },
+                        Modifier.testTag("part"),
+                    )
+                }
             }
-        }
+
         fun gradient(id: String) = all.tagged(id).style()["colorGradient"] as Map<*, *>
+
         fun numbers(value: Any?) = (value as List<*>).map { (it as Number).toDouble() }
 
         val linear = gradient("linear")
@@ -479,19 +593,29 @@ class StyleTest {
     @Test
     fun aShadowBehindTheLettersOfAText() {
         var density = 1f
-        val all = snapshot("shadow") {
-            density = LocalDensity.current.density
-            Text("Drop shadow", Modifier.testTag("drop"), style = TextStyle(shadow = Shadow(color = Color.Red, offset = Offset(4f, 8f), blurRadius = 8f)))
-            Text("Sharp shadow", Modifier.testTag("sharp"), style = TextStyle(shadow = Shadow(color = Color.Blue, offset = Offset(4f, 0f), blurRadius = 0f)))
-            Text(
-                buildAnnotatedString {
-                    append("Only ")
-                    withStyle(SpanStyle(shadow = Shadow(color = Color.Green, blurRadius = 4f))) { append("this") }
-                },
-                Modifier.testTag("part"),
-            )
-            Text("No shadow", Modifier.testTag("none"), style = TextStyle(shadow = Shadow.None))
-        }
+        val all =
+            snapshot("shadow") {
+                density = LocalDensity.current.density
+                Text(
+                    "Drop shadow",
+                    Modifier.testTag("drop"),
+                    style = TextStyle(shadow = Shadow(color = Color.Red, offset = Offset(4f, 8f), blurRadius = 8f)),
+                )
+                Text(
+                    "Sharp shadow",
+                    Modifier.testTag("sharp"),
+                    style = TextStyle(shadow = Shadow(color = Color.Blue, offset = Offset(4f, 0f), blurRadius = 0f)),
+                )
+                Text(
+                    buildAnnotatedString {
+                        append("Only ")
+                        withStyle(SpanStyle(shadow = Shadow(color = Color.Green, blurRadius = 4f))) { append("this") }
+                    },
+                    Modifier.testTag("part"),
+                )
+                Text("No shadow", Modifier.testTag("none"), style = TextStyle(shadow = Shadow.None))
+            }
+
         fun tenth(value: Float) = Math.round(value * 10f) / 10f
 
         val drop = all.tagged("drop").style()["textShadow"] as Map<*, *>
@@ -511,36 +635,37 @@ class StyleTest {
 
     @Test
     fun textStyleLineBreaksAndSpans() {
-        val all = snapshot("text") {
-            Text(
-                "Styled",
-                Modifier.testTag("styled"),
-                color = Color.Magenta,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                fontStyle = FontStyle.Italic,
-                fontFamily = FontFamily.Monospace,
-                textAlign = TextAlign.Center,
-                lineHeight = 30.sp,
-                textDecoration = TextDecoration.Underline,
-            )
-            Text("one two three four five six seven", Modifier.testTag("wrapped").width(80.dp))
-            Text(
-                buildAnnotatedString {
-                    append("plain ")
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color.Red, background = Color.Yellow)) { append("bold") }
-                    append(" ")
-                    withLink(LinkAnnotation.Url("https://example.com")) { append("link") }
-                },
-                Modifier.testTag("spans"),
-            )
-            Text("On a chip", Modifier.testTag("chip").background(Color.Blue, CircleShape).padding(8.dp), color = Color.White)
-            // Not Material's Text, which always sets a line height.
-            BasicText("Defaults", Modifier.testTag("defaults"), style = TextStyle(fontSize = 14.sp, color = Color.Black))
-            // These do not wrap: the screen shows one line, and two for the newline.
-            Text("one two three four five six seven eight nine ten", Modifier.testTag("unwrapped").width(80.dp), softWrap = false)
-            Text("one two three four five\nsix seven eight nine ten", Modifier.testTag("newline").width(80.dp), softWrap = false)
-        }
+        val all =
+            snapshot("text") {
+                Text(
+                    "Styled",
+                    Modifier.testTag("styled"),
+                    color = Color.Magenta,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontStyle = FontStyle.Italic,
+                    fontFamily = FontFamily.Monospace,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 30.sp,
+                    textDecoration = TextDecoration.Underline,
+                )
+                Text("one two three four five six seven", Modifier.testTag("wrapped").width(80.dp))
+                Text(
+                    buildAnnotatedString {
+                        append("plain ")
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Color.Red, background = Color.Yellow)) { append("bold") }
+                        append(" ")
+                        withLink(LinkAnnotation.Url("https://example.com")) { append("link") }
+                    },
+                    Modifier.testTag("spans"),
+                )
+                Text("On a chip", Modifier.testTag("chip").background(Color.Blue, CircleShape).padding(8.dp), color = Color.White)
+                // Not Material's Text, which always sets a line height.
+                BasicText("Defaults", Modifier.testTag("defaults"), style = TextStyle(fontSize = 14.sp, color = Color.Black))
+                // These do not wrap: the screen shows one line, and two for the newline.
+                Text("one two three four five six seven eight nine ten", Modifier.testTag("unwrapped").width(80.dp), softWrap = false)
+                Text("one two three four five\nsix seven eight nine ten", Modifier.testTag("newline").width(80.dp), softWrap = false)
+            }
         assertEquals(
             mapOf(
                 "color" to "#ff00ff",
@@ -600,9 +725,7 @@ class StyleTest {
     private fun Map<*, *>.style(): Map<*, *> = this["style"] as? Map<*, *> ?: emptyMap<Any, Any>()
 
     @Suppress("UNCHECKED_CAST")
-    private fun children(wireframe: Map<*, *>): List<Map<*, *>> =
-        (wireframe["children"] as? List<Map<*, *>>).orEmpty()
+    private fun children(wireframe: Map<*, *>): List<Map<*, *>> = (wireframe["children"] as? List<Map<*, *>>).orEmpty()
 
-    private fun flatten(wireframe: Map<*, *>): List<Map<*, *>> =
-        listOf(wireframe) + children(wireframe).flatMap { flatten(it) }
+    private fun flatten(wireframe: Map<*, *>): List<Map<*, *>> = listOf(wireframe) + children(wireframe).flatMap { flatten(it) }
 }

@@ -22,9 +22,9 @@ import io.rrmobile.android.internal.PrivacyRules
 import io.rrmobile.android.internal.Reflection
 import io.rrmobile.android.internal.Shows
 import io.rrmobile.android.internal.ViewWalk
+import io.rrmobile.android.internal.Wireframe
 import io.rrmobile.android.internal.isRecordingAnyWebView
 import io.rrmobile.android.internal.isWebViewRecorded
-import io.rrmobile.android.internal.Wireframe
 
 /**
  * Reads a Compose tree into wireframes. This is everything behind the [ComposeDoor]: the only
@@ -76,12 +76,20 @@ internal class ComposeWalker(
 
     override var ignoreInside = false
 
-    override fun root(root: View, x: Float, y: Float, inherited: Int): Wireframe? =
-        node(ComposeInternals.rootOf(root), null, null, x, y, inherited, false, false, false)
+    override fun root(
+        root: View,
+        x: Float,
+        y: Float,
+        inherited: Int,
+    ): Wireframe? = node(ComposeInternals.rootOf(root), null, null, x, y, inherited, false, false, false)
 
     override fun blockWebViews(root: View) = blockWebViews(ComposeInternals.rootOf(root))
 
-    override fun contains(box: Any, x: Float, y: Float): Boolean {
+    override fun contains(
+        box: Any,
+        x: Float,
+        y: Float,
+    ): Boolean {
         val coordinates = box as? LayoutCoordinates ?: return false
         if (!coordinates.isAttached) return false
         val local = coordinates.windowToLocal(Offset(x, y))
@@ -173,12 +181,13 @@ internal class ComposeWalker(
         if (androidView != null) drawingCode = null
 
         // What this view says about masking, and what holds for it and for the views inside it.
-        val own = when {
-            marker and MarkerElement.MASK != 0 -> Wireframe.MASK_ALWAYS
-            marker and MarkerElement.UNMASK != 0 -> Wireframe.MASK_NEVER
-            flags and PrivacyRules.MASK != 0 || (semantics != null && contents.sensitive(semantics)) -> Wireframe.MASK_ALWAYS
-            else -> Wireframe.MASK_DEFAULT
-        }
+        val own =
+            when {
+                marker and MarkerElement.MASK != 0 -> Wireframe.MASK_ALWAYS
+                marker and MarkerElement.UNMASK != 0 -> Wireframe.MASK_NEVER
+                flags and PrivacyRules.MASK != 0 || (semantics != null && contents.sensitive(semantics)) -> Wireframe.MASK_ALWAYS
+                else -> Wireframe.MASK_DEFAULT
+            }
         val scope = if (own != Wireframe.MASK_DEFAULT) own else inherited
 
         // What kind of view this is.
@@ -201,52 +210,59 @@ internal class ComposeWalker(
         val stillFrame = if (control?.type == Wireframe.TYPE_PROGRESS && plain) frameOf(node, control) else null
         val keeps = stillFrame?.still ?: still
         val before = if (keeps) drawnBefore[node]?.takeIf { it.drawings?.attached() != false } else null
-        val drawn = when {
-            !plain || !(leaf || !inInput) -> null
-            before != null -> {
-                before.seen = walks
-                before.drawings
-            }
-            else -> {
-                // Inside a progress indicator a library's own drawing node is drawing code too: Material
-                // draws its wavy indicators that way. Compose keeps one node for each modifier, in order.
-                if (progress) {
-                    val chain = nodesOf(node)
-                    if (chain.size == modifiers.size) {
-                        for ((index, info) in modifiers.withIndex()) {
-                            val code = drawings.libraryDrawing(info.modifier, chain[index]) ?: continue
-                            (drawingCode ?: ArrayList<Code>().also { drawingCode = it }).add(Code(index, code, info.coordinates))
-                        }
-                        drawingCode?.sortBy { it.index }
-                    }
+        val drawn =
+            when {
+                !plain || !(leaf || !inInput) -> {
+                    null
                 }
-                val read = drawingCode?.let { readDrawings(it, node) }
-                if (progress) drawnBefore[node] = Before(read, walks)
-                read
+
+                before != null -> {
+                    before.seen = walks
+                    before.drawings
+                }
+
+                else -> {
+                    // Inside a progress indicator a library's own drawing node is drawing code too: Material
+                    // draws its wavy indicators that way. Compose keeps one node for each modifier, in order.
+                    if (progress) {
+                        val chain = nodesOf(node)
+                        if (chain.size == modifiers.size) {
+                            for ((index, info) in modifiers.withIndex()) {
+                                val code = drawings.libraryDrawing(info.modifier, chain[index]) ?: continue
+                                (drawingCode ?: ArrayList<Code>().also { drawingCode = it }).add(Code(index, code, info.coordinates))
+                            }
+                            drawingCode?.sortBy { it.index }
+                        }
+                    }
+                    val read = drawingCode?.let { readDrawings(it, node) }
+                    if (progress) drawnBefore[node] = Before(read, walks)
+                    read
+                }
             }
-        }
         val leafDrawing = if (leaf && !isImage && drawn != null) drawn.asLeaf() else null
         val isDrawing = leafDrawing != null
         val layers = layersOf(node, modifiers)
         val unrecordable = leaf && !isImage && drawn != null && drawn.isEmpty && drawn.leftOut && layers.isEmpty()
-        val type = when {
-            text != null -> Wireframe.TYPE_TEXT
-            editable != null -> Wireframe.TYPE_INPUT
-            isImage && leaf -> Wireframe.TYPE_IMAGE
-            isDrawing -> Wireframe.TYPE_IMAGE
-            unrecordable -> Wireframe.TYPE_PLACEHOLDER
-            else -> Wireframe.TYPE_VIEW
-        }
+        val type =
+            when {
+                text != null -> Wireframe.TYPE_TEXT
+                editable != null -> Wireframe.TYPE_INPUT
+                isImage && leaf -> Wireframe.TYPE_IMAGE
+                isDrawing -> Wireframe.TYPE_IMAGE
+                unrecordable -> Wireframe.TYPE_PLACEHOLDER
+                else -> Wireframe.TYPE_VIEW
+            }
 
         // The wireframe that stands for the node itself. A text, an image and a drawing are
         // recorded with the box they are drawn in. A view is recorded with the innermost box
         // that draws something, or with its outermost box, padding included, when it draws nothing.
-        val contentBox = when (type) {
-            Wireframe.TYPE_TEXT -> node.coordinates
-            Wireframe.TYPE_IMAGE -> if (isDrawing) drawn!!.box else painter?.coordinates ?: node.coordinates
-            Wireframe.TYPE_PLACEHOLDER -> drawn?.box ?: node.coordinates
-            else -> null
-        }
+        val contentBox =
+            when (type) {
+                Wireframe.TYPE_TEXT -> node.coordinates
+                Wireframe.TYPE_IMAGE -> if (isDrawing) drawn!!.box else painter?.coordinates ?: node.coordinates
+                Wireframe.TYPE_PLACEHOLDER -> drawn?.box ?: node.coordinates
+                else -> null
+            }
         val box: LayoutCoordinates
         var ownLayer: Layer? = null
         if (contentBox != null) {
@@ -254,7 +270,11 @@ internal class ComposeWalker(
             // A clip that leaves only part of the box stays a view around a text or an image,
             // which keep their own size.
             val last = layers.lastOrNull()
-            if (last != null && last.style.clipPart == null && sameBox(last.frame, last.box, box)) ownLayer = layers.removeAt(layers.size - 1)
+            if (last != null && last.style.clipPart == null &&
+                sameBox(last.frame, last.box, box)
+            ) {
+                ownLayer = layers.removeAt(layers.size - 1)
+            }
         } else if (layers.isNotEmpty()) {
             ownLayer = layers.removeAt(layers.size - 1)
             box = ownLayer.box
@@ -292,34 +312,66 @@ internal class ComposeWalker(
                 // Views placed among the letters, such as an icon in a sentence: each in its place.
                 val slots = wireframe.slots
                 if (!leaf && slots != null) wireframe.inline = inline(node, box, slots, children, scope, inControl, inInput, progress)
-                wireframe.mask = when {
-                    scope != Wireframe.MASK_DEFAULT -> scope
-                    flags and PrivacyRules.KEYWORD != 0 -> Wireframe.MASK_ALWAYS
-                    else -> Wireframe.MASK_DEFAULT
+                wireframe.mask =
+                    when {
+                        scope != Wireframe.MASK_DEFAULT -> scope
+                        flags and PrivacyRules.KEYWORD != 0 -> Wireframe.MASK_ALWAYS
+                        else -> Wireframe.MASK_DEFAULT
+                    }
+            }
+
+            Wireframe.TYPE_INPUT -> {
+                if (semantics != null) {
+                    contents.input(semantics, modifiers, wireframe)
+                    texts.read(node, semantics, modifiers, wireframe, style, withLayout = false)
+                    wireframe.mask =
+                        when {
+                            // Only an unmask marker on the password input itself unmasks it.
+                            wireframe.password -> {
+                                if (marker and (MarkerElement.MASK or MarkerElement.UNMASK) ==
+                                    MarkerElement.UNMASK
+                                ) {
+                                    Wireframe.MASK_NEVER
+                                } else {
+                                    Wireframe.MASK_ALWAYS
+                                }
+                            }
+
+                            scope != Wireframe.MASK_DEFAULT -> {
+                                scope
+                            }
+
+                            rules.masksInput(wireframe.inputKind) -> {
+                                Wireframe.MASK_ALWAYS
+                            }
+
+                            else -> {
+                                Wireframe.MASK_NEVER
+                            }
+                        }
+                    wireframe.ignored = ignored
+                    wireframe.focused = semantics.getOrNull(SemanticsProperties.Focused) == true
                 }
             }
-            Wireframe.TYPE_INPUT -> if (semantics != null) {
-                contents.input(semantics, modifiers, wireframe)
-                texts.read(node, semantics, modifiers, wireframe, style, withLayout = false)
-                wireframe.mask = when {
-                    // Only an unmask marker on the password input itself unmasks it.
-                    wireframe.password -> if (marker and (MarkerElement.MASK or MarkerElement.UNMASK) == MarkerElement.UNMASK) Wireframe.MASK_NEVER else Wireframe.MASK_ALWAYS
-                    scope != Wireframe.MASK_DEFAULT -> scope
-                    rules.masksInput(wireframe.inputKind) -> Wireframe.MASK_ALWAYS
-                    else -> Wireframe.MASK_NEVER
+
+            Wireframe.TYPE_IMAGE -> {
+                if (leafDrawing != null) {
+                    wireframe.put("vector", leafDrawing)
+                    wireframe.drawn = true
+                } else {
+                    wireframe.src = imageUrl
+                    painter?.let { contents.fit(it.modifier) }?.let { wireframe.put("fit", it) }
+                    if (imageUrl ==
+                        null
+                    ) {
+                        painter?.let { vectors.read(it.modifier, node.layoutDirection) }?.let { wireframe.put("vector", it) }
+                    }
                 }
-                wireframe.ignored = ignored
-                wireframe.focused = semantics.getOrNull(SemanticsProperties.Focused) == true
             }
-            Wireframe.TYPE_IMAGE -> if (leafDrawing != null) {
-                wireframe.put("vector", leafDrawing)
-                wireframe.drawn = true
-            } else {
-                wireframe.src = imageUrl
-                painter?.let { contents.fit(it.modifier) }?.let { wireframe.put("fit", it) }
-                if (imageUrl == null) painter?.let { vectors.read(it.modifier, node.layoutDirection) }?.let { wireframe.put("vector", it) }
+
+            Wireframe.TYPE_PLACEHOLDER -> {
+                wireframe.put("label", "drawing")
             }
-            Wireframe.TYPE_PLACEHOLDER -> wireframe.put("label", "drawing")
         }
         if (disabled) wireframe.put("disabled", true)
         if (style.isNotEmpty()) wireframe.style = style
@@ -339,18 +391,31 @@ internal class ComposeWalker(
             if (drawn != null) for ((index, drawing) in drawn.behind) wireframe.add(drawingImage(node, index, childFrame, drawing))
             val outer = still
             still = keeps
-            for (child in children) node(child, node, childFrame, 0f, 0f, scope, inControl || control != null, inInput || editable != null, progress)?.let(wireframe::add)
+            for (child in children) {
+                node(
+                    child,
+                    node,
+                    childFrame,
+                    0f,
+                    0f,
+                    scope,
+                    inControl || control != null,
+                    inInput || editable != null,
+                    progress,
+                )?.let(wireframe::add)
+            }
             still = outer
             if (androidView != null) {
                 // The Android view fills the node's innermost box. What the composables around it
                 // say about masking holds inside it (rule 3), and a view with no identifier of
                 // its own has the composable's.
                 val at = childFrame.localPositionOf(node.coordinates, Offset.Zero)
-                val inside = try {
-                    views.view(androidView, at.x, at.y, scope, identifier)
-                } catch (_: Throwable) {
-                    null
-                }
+                val inside =
+                    try {
+                        views.view(androidView, at.x, at.y, scope, identifier)
+                    } catch (_: Throwable) {
+                        null
+                    }
                 if (inside != null) {
                     wireframe.add(inside)
                     if (inside.identifier == identifier) wireframe.identifier = null
@@ -408,7 +473,10 @@ internal class ComposeWalker(
      * Moves [wireframe] in to [part] of its box, in pixels: the part its clip leaves, such as the
      * part of a Material carousel item that shows. What it holds stays where it is on the screen.
      */
-    private fun cutTo(wireframe: Wireframe, part: Rect) {
+    private fun cutTo(
+        wireframe: Wireframe,
+        part: Rect,
+    ) {
         val dx = part.left / density
         val dy = part.top / density
         wireframe.x = round1(wireframe.x + dx)
@@ -425,13 +493,23 @@ internal class ComposeWalker(
      * The inline boxes of a text: each of its [slots], with the views Compose placed in it. The
      * views are laid out over the text, in the place the text left for them.
      */
-    private fun inline(node: LayoutInfo, box: LayoutCoordinates, slots: List<InlineSlot>, children: List<LayoutInfo>, scope: Int, inControl: Boolean, inInput: Boolean, inProgress: Boolean): List<InlineBox> {
+    private fun inline(
+        node: LayoutInfo,
+        box: LayoutCoordinates,
+        slots: List<InlineSlot>,
+        children: List<LayoutInfo>,
+        scope: Int,
+        inControl: Boolean,
+        inInput: Boolean,
+        inProgress: Boolean,
+    ): List<InlineBox> {
         val held = Array(slots.size) { ArrayList<Wireframe>(1) }
         for (child in children) {
             val wireframe = node(child, node, box, 0f, 0f, scope, inControl, inInput, inProgress) ?: continue
             val x = wireframe.x + wireframe.width / 2f
             val y = wireframe.y + wireframe.height / 2f
-            val index = slots.indexOfFirst { x >= it.x - 0.5f && x <= it.x + it.width + 0.5f && y >= it.y - 0.5f && y <= it.y + it.height + 0.5f }
+            val index =
+                slots.indexOfFirst { x >= it.x - 0.5f && x <= it.x + it.width + 0.5f && y >= it.y - 0.5f && y <= it.y + it.height + 0.5f }
             if (index < 0) continue
             wireframe.x = Math.round((wireframe.x - slots[index].x) * 10f) / 10f
             wireframe.y = Math.round((wireframe.y - slots[index].y) * 10f) / 10f
@@ -446,11 +524,19 @@ internal class ComposeWalker(
      * The part of a labelled control that is the control itself, with the wireframe that holds it:
      * a part with no text in it that shows more than a picture. Null when there is none.
      */
-    private fun pick(row: Wireframe, type: String): Pair<Wireframe, Wireframe>? {
+    private fun pick(
+        row: Wireframe,
+        type: String,
+    ): Pair<Wireframe, Wireframe>? {
         val parts = ArrayList<Pair<Wireframe, Wireframe>>()
+
         fun collect(wireframe: Wireframe) {
             for (child in wireframe.children ?: return) {
-                if (child.hasText()) collect(child) else if (child.width > 0f && child.height > 0f && showsMore(child)) parts.add(child to wireframe)
+                if (child.hasText()) {
+                    collect(child)
+                } else if (child.width > 0f && child.height > 0f && showsMore(child)) {
+                    parts.add(child to wireframe)
+                }
             }
         }
         collect(row)
@@ -459,19 +545,21 @@ internal class ComposeWalker(
     }
 
     /** True when [wireframe] shows something, or holds something that does. */
-    private fun shows(wireframe: Wireframe): Boolean = when (wireframe.type) {
-        Wireframe.TYPE_VIEW -> paints(wireframe) || wireframe.children?.any(::shows) == true
-        Wireframe.TYPE_PLACEHOLDER -> false
-        else -> true
-    }
+    private fun shows(wireframe: Wireframe): Boolean =
+        when (wireframe.type) {
+            Wireframe.TYPE_VIEW -> paints(wireframe) || wireframe.children?.any(::shows) == true
+            Wireframe.TYPE_PLACEHOLDER -> false
+            else -> true
+        }
 
     /** True when [wireframe] shows more than a picture: a drawing made in code, a painted box, a placeholder or a control. */
-    private fun showsMore(wireframe: Wireframe): Boolean = when (wireframe.type) {
-        Wireframe.TYPE_IMAGE -> wireframe.drawn
-        Wireframe.TYPE_VIEW -> paints(wireframe) || wireframe.children?.any(::showsMore) == true
-        Wireframe.TYPE_TEXT, Wireframe.TYPE_INPUT -> false
-        else -> true
-    }
+    private fun showsMore(wireframe: Wireframe): Boolean =
+        when (wireframe.type) {
+            Wireframe.TYPE_IMAGE -> wireframe.drawn
+            Wireframe.TYPE_VIEW -> paints(wireframe) || wireframe.children?.any(::showsMore) == true
+            Wireframe.TYPE_TEXT, Wireframe.TYPE_INPUT -> false
+            else -> true
+        }
 
     private fun paints(wireframe: Wireframe): Boolean = Shows.paints(wireframe)
 
@@ -481,40 +569,53 @@ internal class ComposeWalker(
      * A control that shows something always holds it as children, because a control with no
      * children is drawn by the replay itself.
      */
-    private fun becomeControl(look: Wireframe, control: Control, ignored: Boolean, disabled: Boolean, frame: Held?): Wireframe {
-        val result = when (look.type) {
-            Wireframe.TYPE_IMAGE -> {
-                val holder = Wireframe(look.id, control.type, look.x, look.y, look.width, look.height)
-                holder.box = look.box
-                holder.source = look.source
-                holder.identifier = look.identifier
-                look.identifier = null
-                look.props?.remove("disabled")
-                look.source?.let { look.id = ids.look(it) }
-                look.x = 0f
-                look.y = 0f
-                holder.add(look)
-                holder
-            }
-            Wireframe.TYPE_PLACEHOLDER -> Wireframe(look.id, control.type, look.x, look.y, look.width, look.height).also {
-                it.box = look.box
-                it.source = look.source
-                it.identifier = look.identifier
-            }
-            else -> look.also {
-                it.type = control.type
-                val source = it.source
-                if (it.children.isNullOrEmpty() && paints(it) && source != null) {
-                    // Only its own box shows it, such as a colour swatch. That box becomes what the
-                    // control holds, so the replay draws it and not a control of its own.
-                    val shown = Wireframe(ids.look(source), Wireframe.TYPE_VIEW, 0f, 0f, it.width, it.height)
-                    shown.box = it.box
-                    shown.style = it.style
-                    it.style = null
-                    it.add(shown)
+    private fun becomeControl(
+        look: Wireframe,
+        control: Control,
+        ignored: Boolean,
+        disabled: Boolean,
+        frame: Held?,
+    ): Wireframe {
+        val result =
+            when (look.type) {
+                Wireframe.TYPE_IMAGE -> {
+                    val holder = Wireframe(look.id, control.type, look.x, look.y, look.width, look.height)
+                    holder.box = look.box
+                    holder.source = look.source
+                    holder.identifier = look.identifier
+                    look.identifier = null
+                    look.props?.remove("disabled")
+                    look.source?.let { look.id = ids.look(it) }
+                    look.x = 0f
+                    look.y = 0f
+                    holder.add(look)
+                    holder
+                }
+
+                Wireframe.TYPE_PLACEHOLDER -> {
+                    Wireframe(look.id, control.type, look.x, look.y, look.width, look.height).also {
+                        it.box = look.box
+                        it.source = look.source
+                        it.identifier = look.identifier
+                    }
+                }
+
+                else -> {
+                    look.also {
+                        it.type = control.type
+                        val source = it.source
+                        if (it.children.isNullOrEmpty() && paints(it) && source != null) {
+                            // Only its own box shows it, such as a colour swatch. That box becomes what the
+                            // control holds, so the replay draws it and not a control of its own.
+                            val shown = Wireframe(ids.look(source), Wireframe.TYPE_VIEW, 0f, 0f, it.width, it.height)
+                            shown.box = it.box
+                            shown.style = it.style
+                            it.style = null
+                            it.add(shown)
+                        }
+                    }
                 }
             }
-        }
         control.writeTo(result)
         result.ignored = ignored
         if (disabled) result.put("disabled", true)
@@ -530,14 +631,22 @@ internal class ComposeWalker(
      * whether it has been read again a second after that, and [still] whether this reading keeps
      * the frame: then the indicator holds [children], what it held when it was last read.
      */
-    private class Held(val value: Float?, val size: IntSize, val since: Long, var seen: Int) {
+    private class Held(
+        val value: Float?,
+        val size: IntSize,
+        val since: Long,
+        var seen: Int,
+    ) {
         var renewed = false
         var still = false
         var children: MutableList<Wireframe>? = null
     }
 
     /** What a view inside a progress indicator drew when it was last read, kept for its still frames. */
-    private class Before(val drawings: Drawings?, var seen: Int)
+    private class Before(
+        val drawings: Drawings?,
+        var seen: Int,
+    )
 
     // Both are emptied of the views a reading did not reach, in walk(). [seen] is the last reading that reached one.
     private val held = HashMap<Any, Held>()
@@ -554,11 +663,18 @@ internal class ComposeWalker(
      * later, and whenever its value or size changes, and keeps its frame in between. The second
      * reading keeps an animation from being held at its first frame, which can be nearly empty.
      */
-    private fun frameOf(node: LayoutInfo, control: Control): Held {
+    private fun frameOf(
+        node: LayoutInfo,
+        control: Control,
+    ): Held {
         val now = SystemClock.uptimeMillis()
         val size = node.coordinates.size
         val last = held[node]
-        if (last == null || last.value != control.value || last.size != size) return Held(control.value, size, now, walks).also { held[node] = it }
+        if (last == null || last.value != control.value ||
+            last.size != size
+        ) {
+            return Held(control.value, size, now, walks).also { held[node] = it }
+        }
         last.seen = walks
         last.still = last.renewed || now - last.since < RENEW_AFTER
         if (!last.still) last.renewed = true
@@ -579,7 +695,11 @@ internal class ComposeWalker(
     }
 
     /** One piece of drawing code: a drawing modifier, or a library's drawing node, and the box it draws in. */
-    private class Code(val index: Int, val code: Any, val coordinates: LayoutCoordinates)
+    private class Code(
+        val index: Int,
+        val code: Any,
+        val coordinates: LayoutCoordinates,
+    )
 
     /** What the drawing modifiers of one view drew, in the order they draw. */
     private class Drawings(
@@ -600,17 +720,27 @@ internal class ComposeWalker(
             if (all.any { it.second.box !== box }) return null
             val children = ArrayList<Any?>()
             for ((_, placed) in all) children.addAll(placed.drawing["children"] as List<*>)
-            return linkedMapOf("width" to all[0].second.drawing["width"], "height" to all[0].second.drawing["height"], "children" to children)
+            return linkedMapOf(
+                "width" to all[0].second.drawing["width"],
+                "height" to all[0].second.drawing["height"],
+                "children" to children,
+            )
         }
     }
 
-    private class Placed(val box: LayoutCoordinates, val drawing: Map<String, Any?>)
+    private class Placed(
+        val box: LayoutCoordinates,
+        val drawing: Map<String, Any?>,
+    )
 
     /**
      * Runs the drawing code of [code] on [node]. What an outer modifier draws before its content
      * comes first and what it draws after comes last, so the inner ones draw in between.
      */
-    private fun readDrawings(code: List<Code>, node: LayoutInfo): Drawings {
+    private fun readDrawings(
+        code: List<Code>,
+        node: LayoutInfo,
+    ): Drawings {
         val behind = ArrayList<Pair<Int, Placed>>()
         val over = ArrayList<Pair<Int, Placed>>()
         var leftOut = false
@@ -624,14 +754,26 @@ internal class ComposeWalker(
     }
 
     /** An image that holds one drawing made in code, placed in the box it was drawn in. */
-    private fun drawingImage(node: LayoutInfo, index: Int, frame: LayoutCoordinates, placed: Placed): Wireframe {
+    private fun drawingImage(
+        node: LayoutInfo,
+        index: Int,
+        frame: LayoutCoordinates,
+        placed: Placed,
+    ): Wireframe {
         val image = place(ids.drawing(node, index), Wireframe.TYPE_IMAGE, frame, placed.box, 0f, 0f)
         image.put("vector", placed.drawing)
         image.drawn = true
         return image
     }
 
-    private fun place(id: Int, type: String, frame: LayoutCoordinates?, box: LayoutCoordinates, rootX: Float, rootY: Float): Wireframe {
+    private fun place(
+        id: Int,
+        type: String,
+        frame: LayoutCoordinates?,
+        box: LayoutCoordinates,
+        rootX: Float,
+        rootY: Float,
+    ): Wireframe {
         val x: Float
         val y: Float
         if (frame == null) {
@@ -648,7 +790,11 @@ internal class ComposeWalker(
     }
 
     /** Writes how far a scrolling box has moved its content. */
-    private fun scroll(layer: Layer, node: LayoutInfo, wireframe: Wireframe) {
+    private fun scroll(
+        layer: Layer,
+        node: LayoutInfo,
+        wireframe: Wireframe,
+    ) {
         val scrollBox = layer.scrollBox ?: return
         // The content is the next box in, and the scrolling box places it up and to the left.
         val offset = scrollBox.localPositionOf(inside(scrollBox, node), Offset.Zero)
@@ -661,11 +807,15 @@ internal class ComposeWalker(
      * may place the next box in in a graphics layer: a layout modifier the style reader does not
      * know is asked for that layer (Material's carousel parallax clips its items that way).
      */
-    private fun layersOf(node: LayoutInfo, modifiers: List<ModifierInfo>): ArrayList<Layer> {
+    private fun layersOf(
+        node: LayoutInfo,
+        modifiers: List<ModifierInfo>,
+    ): ArrayList<Layer> {
         val layers = ArrayList<Layer>()
         var box: LayoutCoordinates? = null
         var style: LayerStyle? = null
         var previous: ModifierInfo? = null
+
         fun finish() {
             val finishedBox = box ?: return
             val finished = style ?: return
@@ -679,7 +829,15 @@ internal class ComposeWalker(
                 if (shifts) outer.frame = inside(finishedBox, node)
                 if (finished.scroll) outer.scrollBox = finishedBox
             } else {
-                layers.add(Layer(finishedBox, finished, if (shifts) inside(finishedBox, node) else finishedBox, if (finished.scroll) finishedBox else null))
+                layers
+                    .add(
+                        Layer(
+                            finishedBox,
+                            finished,
+                            if (shifts) inside(finishedBox, node) else finishedBox,
+                            if (finished.scroll) finishedBox else null,
+                        ),
+                    )
             }
         }
         for (info in modifiers) {
@@ -708,7 +866,10 @@ internal class ComposeWalker(
     }
 
     /** The box directly inside [box], or [box] itself when it is the node's innermost one. */
-    private fun inside(box: LayoutCoordinates, node: LayoutInfo): LayoutCoordinates {
+    private fun inside(
+        box: LayoutCoordinates,
+        node: LayoutInfo,
+    ): LayoutCoordinates {
         var current = node.coordinates
         if (current === box) return box
         while (true) {
@@ -719,7 +880,11 @@ internal class ComposeWalker(
     }
 
     /** True when [inner] has the size of [outer] and sits exactly on it. */
-    private fun sameBox(outerFrame: LayoutCoordinates, outer: LayoutCoordinates, inner: LayoutCoordinates): Boolean {
+    private fun sameBox(
+        outerFrame: LayoutCoordinates,
+        outer: LayoutCoordinates,
+        inner: LayoutCoordinates,
+    ): Boolean {
         if (outer === inner) return true
         if (outer.size != inner.size) return false
         val offset = outerFrame.localPositionOf(inner, Offset.Zero)
@@ -730,7 +895,10 @@ internal class ComposeWalker(
      * The coordinates of a node's outermost modifier. `node.coordinates` is the innermost box;
      * each step up is one layout modifier further out, until the parent node's own box.
      */
-    private fun outermost(node: LayoutInfo, parent: LayoutInfo?): LayoutCoordinates {
+    private fun outermost(
+        node: LayoutInfo,
+        parent: LayoutInfo?,
+    ): LayoutCoordinates {
         val parentInner = parent?.coordinates
         var current = node.coordinates
         while (true) {

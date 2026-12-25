@@ -34,7 +34,10 @@ internal class ViewMarks {
         return markers
     }
 
-    private fun keyed(view: View, key: Int): Boolean {
+    private fun keyed(
+        view: View,
+        key: Int,
+    ): Boolean {
         val value = view.getTag(key) ?: return false
         if (value == false) return false
         // A tag set in a layout arrives as text.
@@ -61,13 +64,14 @@ internal class ViewMarks {
         if (id == View.NO_ID || id ushr 24 <= 1) return null
         val known = names.get(id)
         if (known != null) return known.ifEmpty { null }
-        val name = try {
-            val resources = view.resources
-            if (resources.getResourcePackageName(id) == "android") "" else resources.getResourceEntryName(id).orEmpty()
-        } catch (_: Throwable) {
-            // No resource has this ID. It is not asked for again.
-            ""
-        }
+        val name =
+            try {
+                val resources = view.resources
+                if (resources.getResourcePackageName(id) == "android") "" else resources.getResourceEntryName(id).orEmpty()
+            } catch (_: Throwable) {
+                // No resource has this ID. It is not asked for again.
+                ""
+            }
         names.put(id, name)
         return name.ifEmpty { null }
     }
@@ -78,7 +82,11 @@ internal class ViewMarks {
      * or a keyword that matches either one holds for the view (feature spec 010, rules 12 and
      * 16). Bits of [PrivacyRules]; 0 in an app with no React Native.
      */
-    fun otherFlags(view: View, first: String?, rules: PrivacyRules): Int {
+    fun otherFlags(
+        view: View,
+        first: String?,
+        rules: PrivacyRules,
+    ): Int {
         if (!react(view)) return 0
         var flags = 0
         val test = testId(view)
@@ -102,7 +110,8 @@ internal class ViewMarks {
     }
 
     /** The view's `testID`: its tag under React Native's ID `react_test_id` (feature spec 010, rule 13). */
-    fun testId(view: View): String? = if (react(view) && testIdKey != 0) (view.getTag(testIdKey) as? CharSequence)?.toString()?.ifEmpty { null } else null
+    fun testId(view: View): String? =
+        if (react(view) && testIdKey != 0) (view.getTag(testIdKey) as? CharSequence)?.toString()?.ifEmpty { null } else null
 
     /**
      * The view's `nativeID`: its tag under `view_tag_native_id`. One made only of digits is not read:
@@ -118,20 +127,23 @@ internal class ViewMarks {
      * The ID of the resource [name] of the type `id`, or 0. React Native's resources are merged
      * into the app's, in the package the recorder's own resources are in.
      */
-    private fun key(view: View, name: String): Int = try {
-        val resources = view.resources
-        val app = resources.getResourcePackageName(R.id.rr_identifier)
-        resources.getIdentifier(name, "id", app).takeIf { it != 0 } ?: resources.getIdentifier(name, "id", view.context.packageName)
-    } catch (_: Throwable) {
-        0
-    }
+    private fun key(
+        view: View,
+        name: String,
+    ): Int =
+        try {
+            val resources = view.resources
+            val app = resources.getResourcePackageName(R.id.rr_identifier)
+            resources.getIdentifier(name, "id", app).takeIf { it != 0 } ?: resources.getIdentifier(name, "id", view.context.packageName)
+        } catch (_: Throwable) {
+            0
+        }
 
     /** The address the image URL marker gives (rule 36), or null. */
     fun imageUrl(view: View): String? = (view.getTag(R.id.rr_image_url) as? CharSequence)?.toString()?.ifEmpty { null }
 
     /** True for a view that Android itself marks as sensitive, on Android 15 and newer (rule 39). */
-    fun sensitive(view: View): Boolean =
-        Build.VERSION.SDK_INT >= 35 && view.contentSensitivity == View.CONTENT_SENSITIVITY_SENSITIVE
+    fun sensitive(view: View): Boolean = Build.VERSION.SDK_INT >= 35 && view.contentSensitivity == View.CONTENT_SENSITIVITY_SENSITIVE
 
     companion object {
         /** The markers among the words of a tag: `rr-block`, `rr-ignore`, `rr-mask` and `rr-unmask`, separated by white space. */

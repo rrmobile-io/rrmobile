@@ -37,7 +37,9 @@ internal object WebViewRegistry {
     /** Errors from a time when no recording was active. The next recording reports them. */
     private val pendingErrors = ArrayList<Throwable>()
 
-    private class Entry(val origins: WebOrigins) {
+    private class Entry(
+        val origins: WebOrigins,
+    ) {
         var script: ScriptHandler? = null
 
         /** The top frame of the page the web view shows, once its script said hello. */
@@ -78,24 +80,29 @@ internal object WebViewRegistry {
         }
     }
 
-    private val listener = WebViewCompat.WebMessageListener { view, message, _, isMainFrame, replyProxy ->
-        // The script sends text only. Anything else did not come from it.
-        val data = try {
-            message.data
-        } catch (_: Throwable) {
-            null
-        } ?: return@WebMessageListener
-        onMain {
-            val entry = entries[view] ?: return@onMain
-            try {
-                receive(view, entry, data, isMainFrame, replyProxy)
-            } catch (error: Throwable) {
-                report(error)
+    private val listener =
+        WebViewCompat.WebMessageListener { view, message, _, isMainFrame, replyProxy ->
+            // The script sends text only. Anything else did not come from it.
+            val data =
+                try {
+                    message.data
+                } catch (_: Throwable) {
+                    null
+                } ?: return@WebMessageListener
+            onMain {
+                val entry = entries[view] ?: return@onMain
+                try {
+                    receive(view, entry, data, isMainFrame, replyProxy)
+                } catch (error: Throwable) {
+                    report(error)
+                }
             }
         }
-    }
 
-    fun record(webView: WebView, options: WebViewOptions): WebViewHandle {
+    fun record(
+        webView: WebView,
+        options: WebViewOptions,
+    ): WebViewHandle {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             report(IllegalStateException("RRMobile.recordWebView must be called on the main thread"))
             return WebViewHandle {}
@@ -103,10 +110,11 @@ internal object WebViewRegistry {
         // A second call for the same web view replaces the first.
         entries[webView]?.let { stop(webView, it) }
 
-        val origins = WebOrigins.parse(options.allowedOrigins).getOrElse {
-            report(it)
-            return WebViewHandle {}
-        }
+        val origins =
+            WebOrigins.parse(options.allowedOrigins).getOrElse {
+                report(it)
+                return WebViewHandle {}
+            }
         if ((options.scriptUrl == null) != (options.scriptIntegrity == null)) {
             report(IllegalArgumentException("scriptUrl and scriptIntegrity must be set together"))
             return WebViewHandle {}
@@ -114,15 +122,20 @@ internal object WebViewRegistry {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) ||
             !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
         ) {
-            report(UnsupportedOperationException("This WebView cannot run a script at the start of a page or receive its messages, so its pages are not recorded"))
+            report(
+                UnsupportedOperationException(
+                    "This WebView cannot run a script at the start of a page or receive its messages, so its pages are not recorded",
+                ),
+            )
             return WebViewHandle {}
         }
         val entry = Entry(origins)
-        val script = WebPageScript.source(
-            options.scriptUrl ?: WebViewOptions.DEFAULT_SCRIPT_URL,
-            options.scriptIntegrity ?: WebViewOptions.DEFAULT_SCRIPT_INTEGRITY,
-            options.keepDataUrls,
-        )
+        val script =
+            WebPageScript.source(
+                options.scriptUrl ?: WebViewOptions.DEFAULT_SCRIPT_URL,
+                options.scriptIntegrity ?: WebViewOptions.DEFAULT_SCRIPT_INTEGRITY,
+                options.keepDataUrls,
+            )
         try {
             WebViewCompat.addWebMessageListener(webView, WebPageScript.BRIDGE, options.allowedOrigins, listener)
             entry.script = WebViewCompat.addDocumentStartJavaScript(webView, script, options.allowedOrigins)
@@ -185,7 +198,10 @@ internal object WebViewRegistry {
      * the reading found, and whether each is blocked. A web view the reading did not find keeps
      * what an earlier reading said, or is not blocked when none has.
      */
-    fun afterRead(recorder: Recorder, found: Map<WebView, Boolean>) {
+    fun afterRead(
+        recorder: Recorder,
+        found: Map<WebView, Boolean>,
+    ) {
         if (this.recorder !== recorder) return
         for ((view, entry) in entries.entries.toList()) {
             // A guest has not said yet which wireframe the web view is (feature spec 012, rule 53).
@@ -209,7 +225,13 @@ internal object WebViewRegistry {
         }
     }
 
-    private fun receive(view: WebView, entry: Entry, data: String, isMainFrame: Boolean, proxy: JavaScriptReplyProxy) {
+    private fun receive(
+        view: WebView,
+        entry: Entry,
+        data: String,
+        isMainFrame: Boolean,
+        proxy: JavaScriptReplyProxy,
+    ) {
         if (data.startsWith(EVENT_PREFIX)) {
             // The bridge takes events only from the top frame (specs/platforms/android.md#web-views, rule 5).
             if (isMainFrame) pageEvent(view, entry, data)
@@ -218,7 +240,14 @@ internal object WebViewRegistry {
         val message = Json.read(data) as? Map<*, *> ?: return
         when (message["t"]) {
             // A frame with a page of another origin around it is not recorded (feature spec 004, rule 4).
-            "hello" -> if (isMainFrame) hello(view, entry, proxy) else if (entry.origins.matchesAll(message["a"])) frame(entry, proxy)
+            "hello" -> {
+                if (isMainFrame) {
+                    hello(view, entry, proxy)
+                } else if (entry.origins.matchesAll(message["a"])) {
+                    frame(entry, proxy)
+                }
+            }
+
             "error" -> {
                 val text = message["m"] as? String ?: "A recorded page reported an error"
                 if (entry.reported.add(text)) report(IllegalStateException(text))
@@ -228,7 +257,11 @@ internal object WebViewRegistry {
     }
 
     /** A new document in the top frame. Frames of the page before it are gone. */
-    private fun hello(view: WebView, entry: Entry, proxy: JavaScriptReplyProxy) {
+    private fun hello(
+        view: WebView,
+        entry: Entry,
+        proxy: JavaScriptReplyProxy,
+    ) {
         entry.top = proxy
         entry.helloUrl = urlOf(view)
         entry.started = false
@@ -238,7 +271,10 @@ internal object WebViewRegistry {
     }
 
     /** A frame of another listed origin. It is recorded only while the top frame's page is. */
-    private fun frame(entry: Entry, proxy: JavaScriptReplyProxy) {
+    private fun frame(
+        entry: Entry,
+        proxy: JavaScriptReplyProxy,
+    ) {
         val recorder = recorder
         if (recorder != null && entry.started) {
             entry.frames.add(proxy)
@@ -248,7 +284,11 @@ internal object WebViewRegistry {
         }
     }
 
-    private fun pageEvent(view: WebView, entry: Entry, data: String) {
+    private fun pageEvent(
+        view: WebView,
+        entry: Entry,
+        data: String,
+    ) {
         val recorder = recorder ?: return
         if (!entry.started) {
             entry.started = true
@@ -257,18 +297,31 @@ internal object WebViewRegistry {
             entry.waiting.clear()
         }
         when (entry.blocked) {
-            null -> if (entry.held.size < MAX_HELD) entry.held.add(data)
+            null -> {
+                if (entry.held.size < MAX_HELD) entry.held.add(data)
+            }
+
             true -> {}
-            false -> event(recorder, view, entry, data)
+
+            false -> {
+                event(recorder, view, entry, data)
+            }
         }
     }
 
     /** The top frame's page stopped being recorded: its script failed. */
-    private fun pageLeft(view: WebView, entry: Entry) {
+    private fun pageLeft(
+        view: WebView,
+        entry: Entry,
+    ) {
         val recorder = recorder ?: return
         when (entry.blocked) {
-            null -> entry.held.add(null)
+            null -> {
+                entry.held.add(null)
+            }
+
             true -> {}
+
             false -> {
                 // Also when nothing of the page was shown: the script in it could not load or start.
                 entry.shown = true
@@ -277,18 +330,30 @@ internal object WebViewRegistry {
         }
     }
 
-    private fun event(recorder: Recorder, view: WebView, entry: Entry, data: String) {
+    private fun event(
+        recorder: Recorder,
+        view: WebView,
+        entry: Entry,
+        data: String,
+    ) {
         recorder.webEvent(view, data)
         entry.shown = true
     }
 
-    private fun left(recorder: Recorder, view: WebView, entry: Entry) {
+    private fun left(
+        recorder: Recorder,
+        view: WebView,
+        entry: Entry,
+    ) {
         if (!entry.shown) return
         recorder.webLeft(view)
         entry.shown = false
     }
 
-    private fun stop(view: WebView, entry: Entry) {
+    private fun stop(
+        view: WebView,
+        entry: Entry,
+    ) {
         entries.remove(view)
         try {
             entry.script?.remove()
@@ -306,18 +371,25 @@ internal object WebViewRegistry {
     }
 
     /** Whether the web view shows a page of a listed origin, or the page that last said hello. */
-    private fun listed(view: WebView, entry: Entry): Boolean {
+    private fun listed(
+        view: WebView,
+        entry: Entry,
+    ): Boolean {
         val url = urlOf(view)
         return entry.origins.matches(url) || (url != null && url == entry.helloUrl)
     }
 
-    private fun urlOf(view: WebView): String? = try {
-        view.url
-    } catch (_: Throwable) {
-        null
-    }
+    private fun urlOf(view: WebView): String? =
+        try {
+            view.url
+        } catch (_: Throwable) {
+            null
+        }
 
-    private fun send(proxy: JavaScriptReplyProxy, message: String) {
+    private fun send(
+        proxy: JavaScriptReplyProxy,
+        message: String,
+    ) {
         try {
             proxy.postMessage(message)
         } catch (_: Throwable) {

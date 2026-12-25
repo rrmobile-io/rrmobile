@@ -25,12 +25,17 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ViewsTest : ViewsRecorderTest() {
     /** Draws its children from the last to the first. */
-    private class Reversed(context: Context) : FrameLayout(context) {
+    private class Reversed(
+        context: Context,
+    ) : FrameLayout(context) {
         init {
             isChildrenDrawingOrderEnabled = true
         }
 
-        override fun getChildDrawingOrder(childCount: Int, drawingPosition: Int): Int = childCount - 1 - drawingPosition
+        override fun getChildDrawingOrder(
+            childCount: Int,
+            drawingPosition: Int,
+        ): Int = childCount - 1 - drawingPosition
     }
 
     @Test
@@ -167,7 +172,10 @@ class ViewsTest : ViewsRecorderTest() {
         // A turn and a scale are a transform around the view's pivot, and the box is the one before it.
         val turned = all.tagged("turned")
         assertEquals(40f, turned.float("width"), 0.3f)
-        assertEquals(mapOf("rotation" to 30f, "scaleX" to 1.5f, "scaleY" to 0.5f, "originX" to 0f, "originY" to 1f), turned.style()["transform"])
+        assertEquals(
+            mapOf("rotation" to 30f, "scaleX" to 1.5f, "scaleY" to 0.5f, "originX" to 0f, "originY" to 1f),
+            turned.style()["transform"],
+        )
         // The middle of the box is the format's default pivot.
         assertEquals(mapOf("rotation" to -90f), all.tagged("middle").style()["transform"])
         assertEquals(0.5f, all.tagged("faded").style()["opacity"])
@@ -186,9 +194,13 @@ class ViewsTest : ViewsRecorderTest() {
                 // A view that clips to its outline, with the outline's corner radius.
                 FrameLayout(context).named("rounded").also {
                     it.layoutParams = ViewGroup.LayoutParams(px(80f), px(40f))
-                    it.outlineProvider = object : ViewOutlineProvider() {
-                        override fun getOutline(view: View, outline: Outline) = outline.setRoundRect(0, 0, view.width, view.height, px(12f).toFloat())
-                    }
+                    it.outlineProvider =
+                        object : ViewOutlineProvider() {
+                            override fun getOutline(
+                                view: View,
+                                outline: Outline,
+                            ) = outline.setRoundRect(0, 0, view.width, view.height, px(12f).toFloat())
+                        }
                     it.clipToOutline = true
                     it.addView(text(context, "in_rounded", "Rounded"))
                 },
@@ -200,10 +212,12 @@ class ViewsTest : ViewsRecorderTest() {
                 // The same, in a view that does not clip its children.
                 LinearLayout(context).named("free").also { free ->
                     free.clipChildren = false
-                    free.addView(FrameLayout(context).named("open").also {
-                        it.layoutParams = LinearLayout.LayoutParams(px(60f), px(20f))
-                        it.addView(wide("spills"))
-                    })
+                    free.addView(
+                        FrameLayout(context).named("open").also {
+                            it.layoutParams = LinearLayout.LayoutParams(px(60f), px(20f))
+                            it.addView(wide("spills"))
+                        },
+                    )
                 },
                 // A child that reaches into the padding is cut off there.
                 FrameLayout(context).named("padded").also {
@@ -307,10 +321,12 @@ class ViewsTest : ViewsRecorderTest() {
                 // A view with no identifier, no style and one child gives way to that child.
                 FrameLayout(context).also { outer ->
                     outer.setPadding(px(12f), px(3f), 0, 0)
-                    outer.addView(FrameLayout(context).also { inner ->
-                        inner.setPadding(px(5f), px(4f), 0, 0)
-                        inner.addView(text(context, "deep", "Deep"))
-                    })
+                    outer.addView(
+                        FrameLayout(context).also { inner ->
+                            inner.setPadding(px(5f), px(4f), 0, 0)
+                            inner.addView(text(context, "deep", "Deep"))
+                        },
+                    )
                 },
             )
         }
@@ -355,13 +371,16 @@ class ViewsTest : ViewsRecorderTest() {
         showView { context -> column(context, text(context, "behind", "Behind")) }
         var dialog: Dialog? = null
         rule.runOnUiThread {
-            dialog = Dialog(rule.activity).also {
-                it.setContentView(TextView(rule.activity).apply {
-                    text = "In a dialog"
-                    rrIdentifier("in_dialog")
-                })
-                it.show()
-            }
+            dialog =
+                Dialog(rule.activity).also {
+                    it.setContentView(
+                        TextView(rule.activity).apply {
+                            text = "In a dialog"
+                            rrIdentifier("in_dialog")
+                        },
+                    )
+                    it.show()
+                }
         }
         try {
             rule.waitForIdle()

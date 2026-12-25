@@ -22,7 +22,9 @@ import io.rrmobile.android.internal.Wireframe
  * image. Almost all of it comes from the view's semantics, which are public API. The keyboard
  * type of an input and the scaling of an image sit in private fields.
  */
-internal class ContentReader(private val reflection: Reflection) {
+internal class ContentReader(
+    private val reflection: Reflection,
+) {
     /** False once this Compose release turned out not to have the sensitive-data property. */
     private var sensitiveSupported = true
 
@@ -62,7 +64,11 @@ internal class ContentReader(private val reflection: Reflection) {
     }
 
     /** Fills in the kind and the value of an input. */
-    fun input(semantics: SemanticsConfiguration, modifiers: List<ModifierInfo>, wireframe: Wireframe) {
+    fun input(
+        semantics: SemanticsConfiguration,
+        modifiers: List<ModifierInfo>,
+        wireframe: Wireframe,
+    ) {
         // InputText is what was typed. EditableText is what is shown, which for a password is dots.
         wireframe.value = semantics.getOrNull(SemanticsProperties.InputText)?.text
             ?: semantics.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
@@ -91,31 +97,41 @@ internal class ContentReader(private val reflection: Reflection) {
             }
         }
 
-        val password = semantics.contains(SemanticsProperties.Password) ||
-            keyboard == KeyboardType.Password || keyboard == KeyboardType.NumberPassword ||
-            keyboardNumber == KEYBOARD_PASSWORD || keyboardNumber == KEYBOARD_NUMBER_PASSWORD
-        val kind = when {
-            semantics.getOrNull(SemanticsProperties.Role) == Role.DropdownList -> InputKind.Select
-            keyboard == KeyboardType.Email || keyboardNumber == KEYBOARD_EMAIL -> InputKind.Email
-            keyboard == KeyboardType.Number || keyboard == KeyboardType.Decimal ||
-                keyboardNumber == KEYBOARD_NUMBER || keyboardNumber == KEYBOARD_DECIMAL -> InputKind.Number
-            keyboard == KeyboardType.Phone || keyboardNumber == KEYBOARD_PHONE -> InputKind.Tel
-            keyboard == KeyboardType.Uri || keyboardNumber == KEYBOARD_URI -> InputKind.Url
-            semantics.getOrNull(SemanticsProperties.ImeAction) == ImeAction.Search -> InputKind.Search
-            !singleLine -> InputKind.Textarea
-            else -> InputKind.Text
-        }
+        val password =
+            semantics.contains(SemanticsProperties.Password) ||
+                keyboard == KeyboardType.Password || keyboard == KeyboardType.NumberPassword ||
+                keyboardNumber == KEYBOARD_PASSWORD || keyboardNumber == KEYBOARD_NUMBER_PASSWORD
+        val kind =
+            when {
+                semantics.getOrNull(SemanticsProperties.Role) == Role.DropdownList -> InputKind.Select
+
+                keyboard == KeyboardType.Email || keyboardNumber == KEYBOARD_EMAIL -> InputKind.Email
+
+                keyboard == KeyboardType.Number || keyboard == KeyboardType.Decimal ||
+                    keyboardNumber == KEYBOARD_NUMBER || keyboardNumber == KEYBOARD_DECIMAL -> InputKind.Number
+
+                keyboard == KeyboardType.Phone || keyboardNumber == KEYBOARD_PHONE -> InputKind.Tel
+
+                keyboard == KeyboardType.Uri || keyboardNumber == KEYBOARD_URI -> InputKind.Url
+
+                semantics.getOrNull(SemanticsProperties.ImeAction) == ImeAction.Search -> InputKind.Search
+
+                !singleLine -> InputKind.Textarea
+
+                else -> InputKind.Text
+            }
         wireframe.password = password
         wireframe.inputKind = kind
         wireframe.put("inputType", if (password) "password" else kind.key)
     }
 
     /** How an image fills its box. Null for the format's default, `contain`. */
-    fun fit(painter: Any): String? = when (reflection.get(painter, "contentScale")) {
-        ContentScale.Crop, ContentScale.FillWidth, ContentScale.FillHeight -> "cover"
-        ContentScale.FillBounds -> "fill"
-        else -> null
-    }
+    fun fit(painter: Any): String? =
+        when (reflection.get(painter, "contentScale")) {
+            ContentScale.Crop, ContentScale.FillWidth, ContentScale.FillHeight -> "cover"
+            ContentScale.FillBounds -> "fill"
+            else -> null
+        }
 
     private fun round3(value: Float): Float = Math.round(value * 1000f) / 1000f
 

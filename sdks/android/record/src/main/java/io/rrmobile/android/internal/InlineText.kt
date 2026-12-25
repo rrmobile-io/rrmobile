@@ -6,11 +6,24 @@ package io.rrmobile.android.internal
  * points, relative to the text's box. Main thread only; it never reaches an event as it is.
  */
 @RRMobileInternalApi
-public class InlineSlot(public val offset: Int, public val x: Float, public val y: Float, public val width: Float, public val height: Float, public val verticalAlign: String?)
+public class InlineSlot(
+    public val offset: Int,
+    public val x: Float,
+    public val y: Float,
+    public val width: Float,
+    public val height: Float,
+    public val verticalAlign: String?,
+)
 
 /** An inline box as it goes into an event: a slot and the wireframes the toolkit placed in it. */
 @RRMobileInternalApi
-public class InlineBox(public val offset: Int, public val width: Float, public val height: Float, public val verticalAlign: String?, public val children: List<Wireframe>)
+public class InlineBox(
+    public val offset: Int,
+    public val width: Float,
+    public val height: Float,
+    public val verticalAlign: String?,
+    public val children: List<Wireframe>,
+)
 
 /**
  * Puts one U+FFFC character in place of each of [ranges], the text a toolkit keeps for an inline
@@ -18,7 +31,9 @@ public class InlineBox(public val offset: Int, public val width: Float, public v
  * not overlap.
  */
 @RRMobileInternalApi
-public class InlineText(private val ranges: List<Pair<Int, Int>>) {
+public class InlineText(
+    private val ranges: List<Pair<Int, Int>>,
+) {
     public fun text(text: String): String {
         val out = StringBuilder(text.length)
         var at = 0
@@ -35,7 +50,10 @@ public class InlineText(private val ranges: List<Pair<Int, Int>>) {
     /** Where an offset that ends something lands. One inside a range lands just after its character. */
     public fun end(offset: Int): Int = move(offset, inside = 1)
 
-    private fun move(offset: Int, inside: Int): Int {
+    private fun move(
+        offset: Int,
+        inside: Int,
+    ): Int {
         var removed = 0
         for ((start, end) in ranges) {
             if (offset <= start) break
