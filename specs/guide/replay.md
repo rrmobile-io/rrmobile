@@ -21,8 +21,14 @@ The [changelog](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/convert/C
 
 rrmobile runs no service of its own: the recordings go to your backend.
 
-- The **uploader** sends them to its `serverUrl`, with the protocol of rrweb Cloud that rrweb's `@rrweb/browser-client` uses. Your backend stores each recording's events under its recording ID. See Start recording on [Android](/guide/android/record#start-recording) and [iOS](/guide/ios/record#start-recording).
-- With the **recorder alone**, the app gets every event and sends it however it likes. See Record without the uploader on [Android](/guide/android/record#record-without-the-uploader) and [iOS](/guide/ios/record#record-without-the-uploader).
+- The **uploader** sends them to its `serverUrl`, with the protocol of rrweb Cloud that rrweb's `@rrweb/browser-client` uses. Your backend stores each recording's events under its recording ID. See Start recording on [Android](/guide/android/record#start-recording), [iOS](/guide/ios/record#start-recording), [React Native](/guide/react-native/record#start-recording), [Flutter](/guide/flutter/record#start-recording) and [Kotlin Multiplatform](/guide/kmp/record#start-recording).
+- With the **recorder alone**, the app gets every event and sends it however it likes. See Record without the uploader on [Android](/guide/android/record#record-without-the-uploader), [iOS](/guide/ios/record#record-without-the-uploader), [React Native](/guide/react-native/record#record-without-the-uploader), [Flutter](/guide/flutter/record#record-without-the-uploader) and [Kotlin Multiplatform](/guide/kmp/record#record-without-the-uploader).
+
+### Recordings from the web
+
+A Flutter or Kotlin Multiplatform app on the web is recorded by rrweb, and the SDK adds the app's screens to that recording. Its events are rrweb events already. **Give them to the player as they are, and not to the converter.**
+
+A backend tells the two apart by `eventFormat` in the recording's metadata, the payload of its `recording-meta` event: `rrweb` for these, and `wireframe` for the ones to convert. A recording without it is in the wireframe format. See [Flutter on the web](/guide/flutter/web) and [Kotlin Multiplatform on the web](/guide/kmp/web).
 
 ## Play a recording
 

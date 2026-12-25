@@ -1,13 +1,13 @@
 ---
 title: Compose Multiplatform screens
 description: A screen built with Compose Multiplatform is replayed on iOS, the desktop and the web as it is on Android, with its text, its controls, its shapes and its drawings.
-status: draft
+status: accepted
 platforms: [kmp]
 ---
 
 # Compose Multiplatform screens
 
-An app built with Compose Multiplatform shows the same screens on Android, iOS, the desktop and the web. A replay shows them on every one of the four: the texts, the inputs, the controls, the backgrounds and shapes, the icons and what the app draws in code. Its rules are in its spec, `specs/feature-specs/013-compose-multiplatform-screens.md`.
+An app built with Compose Multiplatform shows the same screens on Android, iOS, the desktop and the web. A replay shows them on every one of the four: the texts, the inputs, the controls, the backgrounds and shapes, the icons and what the app draws in code.
 
 **This feature is released on iOS, the desktop and the web, from version 0.2.0 of the Kotlin Multiplatform SDK.** It was not tried on a real device yet.
 
@@ -108,4 +108,4 @@ What a user types is masked unless the app unmasks it. `rrMask()`, `rrUnmask()`,
 - A picture from a file, such as a PNG, is replayed as an empty box unless the app gives its address with `rrImageUrl`.
 - A font the app brings itself is replayed in the device's default font.
 - A few details are not read: where a one-line text with an ellipsis was cut, which is replayed cut off at the edge of its box, and what an app's drawing code draws as text or as a bitmap.
-- On the web the recording is rrweb's, and the Compose canvas is added to it: see Compose Multiplatform on the web.
+- On the web the recording is rrweb's, and the Compose canvas is added to it: see [Kotlin Multiplatform on the web](/guide/kmp/web).

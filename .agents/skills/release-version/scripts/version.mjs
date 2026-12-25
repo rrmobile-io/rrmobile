@@ -87,7 +87,12 @@ const COMPONENTS = {
       at('sdks/react-native/upload/package.json', '^    "@rrmobile/react-native-record": "'),
     ],
     changelogs: ['sdks/react-native/CHANGELOG.md'],
-    docs: [cell('React Native', 1)],
+    docs: [
+      cell('React Native', 1),
+      at('specs/guide/react-native/api.md', '^description: .* React Native SDK '),
+      at('specs/guide/react-native/api.md', '^The public API of the React Native SDK '),
+    ],
+    guide: 'specs/guide/react-native',
     shipped: /^sdks\/react-native\/(record|upload)\/((src|android|ios)\/|[^/]+\.podspec$|app\.plugin\.js$)/,
     pins: {
       android: [
@@ -118,7 +123,14 @@ const COMPONENTS = {
     ],
     // pub.dev shows each package its own.
     changelogs: ['sdks/flutter/rrmobile_record/CHANGELOG.md', 'sdks/flutter/rrmobile_upload/CHANGELOG.md'],
-    docs: [cell('Flutter', 1)],
+    docs: [
+      cell('Flutter', 1),
+      at('specs/guide/flutter/install.md', '^  rrmobile_record: \\^'),
+      at('specs/guide/flutter/install.md', '^  rrmobile_upload: \\^'),
+      at('specs/guide/flutter/api.md', '^description: .* Flutter SDK '),
+      at('specs/guide/flutter/api.md', '^The public API of the Flutter SDK '),
+    ],
+    guide: 'specs/guide/flutter',
     shipped: /^sdks\/flutter\/rrmobile_(record|upload)\/(lib|assets|android|ios)\//,
     pins: {
       android: [
@@ -147,12 +159,19 @@ const COMPONENTS = {
       cell('Kotlin Multiplatform', 1),
       at('sdks/kmp/README.md', '^            implementation\\("io\\.rrmobile\\.kmp:record-compose:'),
       at('sdks/kmp/README.md', '^            implementation\\("io\\.rrmobile\\.kmp:upload:'),
+      at('specs/guide/kmp/install.md', '^            implementation\\("io\\.rrmobile\\.kmp:record-compose:'),
+      at('specs/guide/kmp/install.md', '^            implementation\\("io\\.rrmobile\\.kmp:upload:'),
+      at('specs/guide/kmp/install.md', '^            implementation\\("io\\.rrmobile\\.kmp:record-navigation:'),
+      at('specs/guide/kmp/install.md', '^            implementation\\("io\\.rrmobile\\.kmp:record-coil:'),
+      at('specs/guide/kmp/api.md', '^description: .* Kotlin Multiplatform SDK '),
+      at('specs/guide/kmp/api.md', '^The public API of the Kotlin Multiplatform SDK '),
     ],
+    guide: 'specs/guide/kmp',
     shipped: /^sdks\/kmp\/[^/]+\/src\/\w*Main\//,
     pins: {
       android: [at('sdks/kmp/gradle/libs.versions.toml', '^rrmobileAndroid = "'), cell('Kotlin Multiplatform', 2)],
       // The app adds the Swift package itself, so only the docs name the version.
-      ios: [cell('Kotlin Multiplatform', 3), at('sdks/kmp/README.md', 'add the Swift package `https://github\\.com/rrmobile-io/rrmobile` at ')],
+      ios: [cell('Kotlin Multiplatform', 3), at('sdks/kmp/README.md', 'add the Swift package `https://github\\.com/rrmobile-io/rrmobile` at '), at('specs/guide/kmp/install.md', '^The app adds the iOS SDK itself.* Take version ')],
     },
     byHand: { convert: [at('sdks/kmp/gradle/libs.versions.toml', '^rrmobileConverter = "\\^')] },
   },
