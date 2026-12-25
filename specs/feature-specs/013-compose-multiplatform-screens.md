@@ -164,6 +164,8 @@ Each check maps to a conformance scenario.
 - [ ] Given the same screen on Android, recorded by the Android SDK, the wireframes have the same types, texts and styles.
 - [ ] Given a text that changes, the SDK emits one UI change with that text's ID, and nothing for a frame that changed nothing.
 - [ ] Given a text field with a password, no event holds what was typed.
+- [ ] Given a Material 3 text field with a prefix or a suffix, no event holds what was typed in it, and its label, prefix, suffix and supporting text are recorded.
+- [ ] Given a masked text field that draws each digit of its value in a box of its own, every box is masked while it is typed, deleted and fading out, and the label is recorded.
 - [ ] Given a node with `rrBlock()`, the recording holds a placeholder labelled `blocked` and nothing inside it, and its drawing code was not run.
 - [ ] Given a `Canvas` that draws three lines, the recording holds an image with `vector` and three paths.
 - [ ] Given a dialog over a screen, its wireframes come after the screen's.

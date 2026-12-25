@@ -88,6 +88,13 @@ public class Wireframe(
     /** One of [MASK_DEFAULT], [MASK_ALWAYS] and [MASK_NEVER]. */
     public var mask: Int = MASK_DEFAULT
 
+    /**
+     * True for a text that repeats what was typed in the input around it. It is masked with the
+     * built-in mask: the app's functions are written for a whole value, and one that leaves the last
+     * sign would leave every box of a code.
+     */
+    public var typed: Boolean = false
+
     /** Changes to this input's value are not recorded. */
     public var ignored: Boolean = false
     public var focused: Boolean = false

@@ -9,6 +9,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.LayoutInfo
 import androidx.compose.ui.layout.ModifierInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.IntSize
@@ -70,6 +71,7 @@ internal class ComposeWalker(
         // when it comes back, and what is kept does not hold on to views that are gone.
         held.values.removeAll { it.seen != walks }
         drawnBefore.values.removeAll { it.seen != walks }
+        repeated.values.removeAll { it.seen != walks }
     }
 
     override fun isRoot(view: View): Boolean = ComposeInternals.isComposeRoot(view)
@@ -81,7 +83,7 @@ internal class ComposeWalker(
         x: Float,
         y: Float,
         inherited: Int,
-    ): Wireframe? = node(ComposeInternals.rootOf(root), null, null, x, y, inherited, false, false, false)
+    ): Wireframe? = node(ComposeInternals.rootOf(root), null, null, x, y, inherited, false, null, false)
 
     override fun blockWebViews(root: View) = blockWebViews(ComposeInternals.rootOf(root))
 
@@ -120,8 +122,9 @@ internal class ComposeWalker(
      * [rootX] and [rootY] place a tree's root node. Every other node is placed in [parentFrame],
      * the coordinates that the contents of its parent's wireframe are measured in. [inherited]
      * is what the nearest view around this one says about masking. [inControl] is true inside a
-     * view that is a control, where a view that shows nothing may be the control itself. [inInput]
-     * is true inside an input, and [inProgress] inside a progress indicator.
+     * view that is a control, where a view that shows nothing may be the control itself. [input]
+     * is what was typed in the input around this view, and [inProgress] is true inside a progress
+     * indicator.
      */
     private fun node(
         node: LayoutInfo,
@@ -131,7 +134,7 @@ internal class ComposeWalker(
         rootY: Float,
         inherited: Int,
         inControl: Boolean,
-        inInput: Boolean,
+        input: TypedText?,
         inProgress: Boolean,
     ): Wireframe? {
         if (!node.isAttached || !node.isPlaced || node.isDeactivated) return null
@@ -192,7 +195,10 @@ internal class ComposeWalker(
 
         // What kind of view this is.
         val editable = semantics?.getOrNull(SemanticsProperties.EditableText)
-        val text = if (editable != null) null else semantics?.getOrNull(SemanticsProperties.Text)?.joinToString("\n") { it.text }
+        // Inside an input a text is one that was drawn, which has a layout. One with none is only said to
+        // a screen reader, and can be what was typed: Material 3 1.5 says it there beside a prefix or a suffix.
+        val said = editable == null && input != null && semantics?.contains(SemanticsActions.GetTextLayoutResult) != true
+        val text = if (editable != null || said) null else semantics?.getOrNull(SemanticsProperties.Text)?.joinToString("\n") { it.text }
         val control = if (semantics == null || editable != null || text != null) null else contents.controlOf(semantics)
         // A control is first recorded as what it shows, and then becomes the control (feature 002).
         val plain = editable == null && text == null
@@ -212,7 +218,7 @@ internal class ComposeWalker(
         val before = if (keeps) drawnBefore[node]?.takeIf { it.drawings?.attached() != false } else null
         val drawn =
             when {
-                !plain || !(leaf || !inInput) -> {
+                !plain || !(leaf || input == null) -> {
                     null
                 }
 
@@ -305,19 +311,25 @@ internal class ComposeWalker(
         }
         val ignored = ignoreInside || marker and MarkerElement.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0
         val disabled = semantics?.contains(SemanticsProperties.Disabled) == true
+        // What was typed, when this view is an input: the texts inside it are compared with it.
+        var typed: TypedText? = null
         when (type) {
             Wireframe.TYPE_TEXT -> {
                 wireframe.text = text
                 if (semantics != null) texts.read(node, semantics, modifiers, wireframe, style)
                 // Views placed among the letters, such as an icon in a sentence: each in its place.
                 val slots = wireframe.slots
-                if (!leaf && slots != null) wireframe.inline = inline(node, box, slots, children, scope, inControl, inInput, progress)
+                if (!leaf && slots != null) wireframe.inline = inline(node, box, slots, children, scope, inControl, input, progress)
                 wireframe.mask =
                     when {
                         scope != Wireframe.MASK_DEFAULT -> scope
                         flags and PrivacyRules.KEYWORD != 0 -> Wireframe.MASK_ALWAYS
                         else -> Wireframe.MASK_DEFAULT
                     }
+                if (input != null && repeats(node, text.orEmpty(), input, scope)) {
+                    wireframe.mask = Wireframe.MASK_ALWAYS
+                    wireframe.typed = true
+                }
             }
 
             Wireframe.TYPE_INPUT -> {
@@ -349,6 +361,13 @@ internal class ComposeWalker(
                                 Wireframe.MASK_NEVER
                             }
                         }
+                    typed =
+                        TypedText(
+                            wireframe.value.orEmpty(),
+                            editable?.text.orEmpty(),
+                            wireframe.mask == Wireframe.MASK_ALWAYS,
+                            wireframe.password,
+                        )
                     wireframe.ignored = ignored
                     wireframe.focused = semantics.getOrNull(SemanticsProperties.Focused) == true
                 }
@@ -392,17 +411,8 @@ internal class ComposeWalker(
             val outer = still
             still = keeps
             for (child in children) {
-                node(
-                    child,
-                    node,
-                    childFrame,
-                    0f,
-                    0f,
-                    scope,
-                    inControl || control != null,
-                    inInput || editable != null,
-                    progress,
-                )?.let(wireframe::add)
+                node(child, node, childFrame, 0f, 0f, scope, inControl || control != null, typed ?: input, progress)
+                    ?.let(wireframe::add)
             }
             still = outer
             if (androidView != null) {
@@ -500,12 +510,12 @@ internal class ComposeWalker(
         children: List<LayoutInfo>,
         scope: Int,
         inControl: Boolean,
-        inInput: Boolean,
+        input: TypedText?,
         inProgress: Boolean,
     ): List<InlineBox> {
         val held = Array(slots.size) { ArrayList<Wireframe>(1) }
         for (child in children) {
-            val wireframe = node(child, node, box, 0f, 0f, scope, inControl, inInput, inProgress) ?: continue
+            val wireframe = node(child, node, box, 0f, 0f, scope, inControl, input, inProgress) ?: continue
             val x = wireframe.x + wireframe.width / 2f
             val y = wireframe.y + wireframe.height / 2f
             val index =
@@ -516,6 +526,25 @@ internal class ComposeWalker(
             held[index] += wireframe
         }
         return slots.mapIndexed { index, slot -> InlineBox(slot.offset, slot.width, slot.height, slot.verticalAlign, held[index]) }
+    }
+
+    /**
+     * True for a text inside an input that repeats what was typed there, where the input's value is
+     * masked. An unmask marker inside the input shows such a text, but never a password's.
+     *
+     * A text found to repeat the value stays so for as long as it is the same: a digit that was
+     * deleted can be on the screen for a moment after the value has let go of it.
+     */
+    private fun repeats(
+        node: LayoutInfo,
+        text: String,
+        input: TypedText,
+        scope: Int,
+    ): Boolean {
+        if (!input.masked || (scope == Wireframe.MASK_NEVER && !input.password)) return false
+        val repeats = repeated[node]?.text == text || input.isRepeatedBy(text)
+        if (repeats) repeated[node] = Repeated(text, walks)
+        return repeats
     }
 
     private fun round1(value: Float): Float = Math.round(value * 10f) / 10f
@@ -648,9 +677,18 @@ internal class ComposeWalker(
         var seen: Int,
     )
 
-    // Both are emptied of the views a reading did not reach, in walk(). [seen] is the last reading that reached one.
+    /** A text that repeated what was typed when it was last read. */
+    private class Repeated(
+        val text: String,
+        val seen: Int,
+    )
+
+    // All three are emptied of the views a reading did not reach, in end(). [seen] is the last reading that reached one.
     private val held = HashMap<Any, Held>()
     private val drawnBefore = HashMap<Any, Before>()
+
+    /** The texts inside inputs that repeated what was typed when they were last read, by their view. */
+    private val repeated = HashMap<LayoutInfo, Repeated>()
 
     /** How many readings this walker has made. */
     private var walks = 0
