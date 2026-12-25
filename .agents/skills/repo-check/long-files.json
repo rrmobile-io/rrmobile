@@ -6,6 +6,5 @@
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/RecordingCanvas.kt": 1538,
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/WebPageScript.kt": 444,
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/WebViewRegistry.kt": 414,
-  "sdks/android/upload/src/main/java/io/rrmobile/android/upload/internal/Transport.kt": 497,
-  "sdks/ios/Sources/RRMobileRecord/Internal/TreeReader.swift": 3325
+  "sdks/android/upload/src/main/java/io/rrmobile/android/upload/internal/Transport.kt": 497
 }
