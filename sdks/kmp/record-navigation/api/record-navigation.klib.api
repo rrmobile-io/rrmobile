@@ -1,0 +1,10 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.rrmobile.kmp:record-navigation>
+final fun (androidx.navigation/NavController).io.rrmobile.kmp.navigation/recordScreenNames(kotlin/Function1<androidx.navigation/NavBackStackEntry, kotlin/String?> = ...): io.rrmobile.kmp/StopHandle // io.rrmobile.kmp.navigation/recordScreenNames|recordScreenNames@androidx.navigation.NavController(kotlin.Function1<androidx.navigation.NavBackStackEntry,kotlin.String?>){}[0]
+final fun io.rrmobile.kmp.navigation/RRScreenNames(androidx.navigation/NavController, kotlin/Function1<androidx.navigation/NavBackStackEntry, kotlin/String?>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.rrmobile.kmp.navigation/RRScreenNames|RRScreenNames(androidx.navigation.NavController;kotlin.Function1<androidx.navigation.NavBackStackEntry,kotlin.String?>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]

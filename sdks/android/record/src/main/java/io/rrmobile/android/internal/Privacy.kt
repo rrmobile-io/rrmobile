@@ -11,7 +11,7 @@ import io.rrmobile.android.ViewKind
  * a recording, so it is worked out once.
  */
 @RRMobileInternalApi
-class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
+public class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
     private val block = matchers(options.blockSelector, "blockSelector", report)
     private val ignore = matchers(options.ignoreSelector, "ignoreSelector", report)
     private val mask = matchers(options.maskTextSelector, "maskTextSelector", report)
@@ -21,7 +21,7 @@ class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
     private val known = HashMap<String, Int>()
 
     /** Which of [BLOCK], [IGNORE], [MASK] and [KEYWORD] hold for a view with this identifier. */
-    fun flags(identifier: String?): Int {
+    public fun flags(identifier: String?): Int {
         if (identifier == null) return 0
         return known.getOrPut(identifier) {
             var flags = 0
@@ -34,7 +34,7 @@ class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
     }
 
     /** Whether the options mask an input of this kind that no marker or selector decides for. */
-    fun masksInput(kind: InputKind?): Boolean = maskAllInputs || (kind != null && kind in maskedKinds)
+    public fun masksInput(kind: InputKind?): Boolean = maskAllInputs || (kind != null && kind in maskedKinds)
 
     private fun matches(matchers: List<Any>, identifier: String): Boolean {
         for (matcher in matchers) {
@@ -50,17 +50,18 @@ class PrivacyRules(options: RecordOptions, report: (Throwable) -> Unit) {
         valid
     }
 
-    companion object {
-        const val BLOCK = 1
-        const val IGNORE = 2
-        const val MASK = 4
-        const val KEYWORD = 8
+    @RRMobileInternalApi
+    public companion object {
+        public const val BLOCK: Int = 1
+        public const val IGNORE: Int = 2
+        public const val MASK: Int = 4
+        public const val KEYWORD: Int = 8
 
         /**
          * The words of an identifier, in lower case. A word is a run of letters or a run of
          * digits, and inside a run of letters a capital after a small letter starts a new word.
          */
-        fun words(identifier: String): List<String> {
+        public fun words(identifier: String): List<String> {
             val words = ArrayList<String>()
             val word = StringBuilder()
             var previous = ' '

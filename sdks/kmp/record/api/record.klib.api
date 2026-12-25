@@ -1,0 +1,390 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Alias: ios => [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.rrmobile.kmp:record>
+open annotation class io.rrmobile.kmp/RRMobileInternalApi : kotlin/Annotation { // io.rrmobile.kmp/RRMobileInternalApi|null[0]
+    constructor <init>() // io.rrmobile.kmp/RRMobileInternalApi.<init>|<init>(){}[0]
+}
+
+final enum class io.rrmobile.kmp/InputKind : kotlin/Enum<io.rrmobile.kmp/InputKind> { // io.rrmobile.kmp/InputKind|null[0]
+    enum entry Email // io.rrmobile.kmp/InputKind.Email|null[0]
+    enum entry Number // io.rrmobile.kmp/InputKind.Number|null[0]
+    enum entry Search // io.rrmobile.kmp/InputKind.Search|null[0]
+    enum entry Select // io.rrmobile.kmp/InputKind.Select|null[0]
+    enum entry Tel // io.rrmobile.kmp/InputKind.Tel|null[0]
+    enum entry Text // io.rrmobile.kmp/InputKind.Text|null[0]
+    enum entry Textarea // io.rrmobile.kmp/InputKind.Textarea|null[0]
+    enum entry Url // io.rrmobile.kmp/InputKind.Url|null[0]
+
+    final val entries // io.rrmobile.kmp/InputKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.rrmobile.kmp/InputKind> // io.rrmobile.kmp/InputKind.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val key // io.rrmobile.kmp/InputKind.key|{}key[0]
+        final fun <get-key>(): kotlin/String // io.rrmobile.kmp/InputKind.key.<get-key>|<get-key>(){}[0]
+
+    final fun valueOf(kotlin/String): io.rrmobile.kmp/InputKind // io.rrmobile.kmp/InputKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.rrmobile.kmp/InputKind> // io.rrmobile.kmp/InputKind.values|values#static(){}[0]
+}
+
+final enum class io.rrmobile.kmp/InputSampling : kotlin/Enum<io.rrmobile.kmp/InputSampling> { // io.rrmobile.kmp/InputSampling|null[0]
+    enum entry All // io.rrmobile.kmp/InputSampling.All|null[0]
+    enum entry Last // io.rrmobile.kmp/InputSampling.Last|null[0]
+
+    final val entries // io.rrmobile.kmp/InputSampling.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.rrmobile.kmp/InputSampling> // io.rrmobile.kmp/InputSampling.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.rrmobile.kmp/InputSampling // io.rrmobile.kmp/InputSampling.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.rrmobile.kmp/InputSampling> // io.rrmobile.kmp/InputSampling.values|values#static(){}[0]
+}
+
+final enum class io.rrmobile.kmp/TouchInteraction : kotlin/Enum<io.rrmobile.kmp/TouchInteraction> { // io.rrmobile.kmp/TouchInteraction|null[0]
+    enum entry Blur // io.rrmobile.kmp/TouchInteraction.Blur|null[0]
+    enum entry Focus // io.rrmobile.kmp/TouchInteraction.Focus|null[0]
+    enum entry TouchCancel // io.rrmobile.kmp/TouchInteraction.TouchCancel|null[0]
+    enum entry TouchEnd // io.rrmobile.kmp/TouchInteraction.TouchEnd|null[0]
+    enum entry TouchStart // io.rrmobile.kmp/TouchInteraction.TouchStart|null[0]
+
+    final val entries // io.rrmobile.kmp/TouchInteraction.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.rrmobile.kmp/TouchInteraction> // io.rrmobile.kmp/TouchInteraction.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val number // io.rrmobile.kmp/TouchInteraction.number|{}number[0]
+        final fun <get-number>(): kotlin/Int // io.rrmobile.kmp/TouchInteraction.number.<get-number>|<get-number>(){}[0]
+
+    final fun valueOf(kotlin/String): io.rrmobile.kmp/TouchInteraction // io.rrmobile.kmp/TouchInteraction.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.rrmobile.kmp/TouchInteraction> // io.rrmobile.kmp/TouchInteraction.values|values#static(){}[0]
+}
+
+final enum class io.rrmobile.kmp/ViewKind : kotlin/Enum<io.rrmobile.kmp/ViewKind> { // io.rrmobile.kmp/ViewKind|null[0]
+    enum entry Image // io.rrmobile.kmp/ViewKind.Image|null[0]
+    enum entry Input // io.rrmobile.kmp/ViewKind.Input|null[0]
+    enum entry Other // io.rrmobile.kmp/ViewKind.Other|null[0]
+    enum entry Text // io.rrmobile.kmp/ViewKind.Text|null[0]
+
+    final val entries // io.rrmobile.kmp/ViewKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.rrmobile.kmp/ViewKind> // io.rrmobile.kmp/ViewKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.rrmobile.kmp/ViewKind // io.rrmobile.kmp/ViewKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.rrmobile.kmp/ViewKind> // io.rrmobile.kmp/ViewKind.values|values#static(){}[0]
+}
+
+abstract fun interface io.rrmobile.kmp/StopHandle { // io.rrmobile.kmp/StopHandle|null[0]
+    abstract fun invoke() // io.rrmobile.kmp/StopHandle.invoke|invoke(){}[0]
+}
+
+final class io.rrmobile.kmp/Event { // io.rrmobile.kmp/Event|null[0]
+    constructor <init>(kotlin/Int, kotlin.collections/Map<kotlin/String, kotlin/Any?>, kotlin/Long) // io.rrmobile.kmp/Event.<init>|<init>(kotlin.Int;kotlin.collections.Map<kotlin.String,kotlin.Any?>;kotlin.Long){}[0]
+
+    final val data // io.rrmobile.kmp/Event.data|{}data[0]
+        final fun <get-data>(): kotlin.collections/Map<kotlin/String, kotlin/Any?> // io.rrmobile.kmp/Event.data.<get-data>|<get-data>(){}[0]
+    final val timestamp // io.rrmobile.kmp/Event.timestamp|{}timestamp[0]
+        final fun <get-timestamp>(): kotlin/Long // io.rrmobile.kmp/Event.timestamp.<get-timestamp>|<get-timestamp>(){}[0]
+    final val type // io.rrmobile.kmp/Event.type|{}type[0]
+        final fun <get-type>(): kotlin/Int // io.rrmobile.kmp/Event.type.<get-type>|<get-type>(){}[0]
+
+    final fun toJson(): kotlin/String // io.rrmobile.kmp/Event.toJson|toJson(){}[0]
+    final fun toString(): kotlin/String // io.rrmobile.kmp/Event.toString|toString(){}[0]
+}
+
+final class io.rrmobile.kmp/RecordOptions { // io.rrmobile.kmp/RecordOptions|null[0]
+    constructor <init>(kotlin.collections/List<io.rrmobile.kmp/RecordPlugin> = ..., kotlin/Function1<kotlin/Throwable, kotlin/Unit>? = ..., kotlin/Int? = ..., kotlin/Long? = ..., kotlin/Boolean = ..., kotlin.collections/Map<io.rrmobile.kmp/InputKind, kotlin/Boolean> = ..., kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String>? = ..., kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String>? = ..., kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<kotlin.text/Regex> = ..., kotlin.collections/List<kotlin/Any> = ..., kotlin.collections/List<kotlin/Any> = ..., kotlin.collections/List<kotlin/Any> = ..., kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String?>? = ..., kotlin/Boolean = ..., io.rrmobile.kmp/Sampling = ..., kotlin/Int = ..., kotlin/String? = ..., kotlin/String? = ...) // io.rrmobile.kmp/RecordOptions.<init>|<init>(kotlin.collections.List<io.rrmobile.kmp.RecordPlugin>;kotlin.Function1<kotlin.Throwable,kotlin.Unit>?;kotlin.Int?;kotlin.Long?;kotlin.Boolean;kotlin.collections.Map<io.rrmobile.kmp.InputKind,kotlin.Boolean>;kotlin.Function2<kotlin.String,io.rrmobile.kmp.ViewInfo,kotlin.String>?;kotlin.Function2<kotlin.String,io.rrmobile.kmp.ViewInfo,kotlin.String>?;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.text.Regex>;kotlin.collections.List<kotlin.Any>;kotlin.collections.List<kotlin.Any>;kotlin.collections.List<kotlin.Any>;kotlin.Function2<kotlin.String,io.rrmobile.kmp.ViewInfo,kotlin.String?>?;kotlin.Boolean;io.rrmobile.kmp.Sampling;kotlin.Int;kotlin.String?;kotlin.String?){}[0]
+
+    final val appBuild // io.rrmobile.kmp/RecordOptions.appBuild|{}appBuild[0]
+        final fun <get-appBuild>(): kotlin/String? // io.rrmobile.kmp/RecordOptions.appBuild.<get-appBuild>|<get-appBuild>(){}[0]
+    final val appVersion // io.rrmobile.kmp/RecordOptions.appVersion|{}appVersion[0]
+        final fun <get-appVersion>(): kotlin/String? // io.rrmobile.kmp/RecordOptions.appVersion.<get-appVersion>|<get-appVersion>(){}[0]
+    final val blockSelector // io.rrmobile.kmp/RecordOptions.blockSelector|{}blockSelector[0]
+        final fun <get-blockSelector>(): kotlin.collections/List<kotlin/Any> // io.rrmobile.kmp/RecordOptions.blockSelector.<get-blockSelector>|<get-blockSelector>(){}[0]
+    final val checkoutEveryNms // io.rrmobile.kmp/RecordOptions.checkoutEveryNms|{}checkoutEveryNms[0]
+        final fun <get-checkoutEveryNms>(): kotlin/Long? // io.rrmobile.kmp/RecordOptions.checkoutEveryNms.<get-checkoutEveryNms>|<get-checkoutEveryNms>(){}[0]
+    final val checkoutEveryNth // io.rrmobile.kmp/RecordOptions.checkoutEveryNth|{}checkoutEveryNth[0]
+        final fun <get-checkoutEveryNth>(): kotlin/Int? // io.rrmobile.kmp/RecordOptions.checkoutEveryNth.<get-checkoutEveryNth>|<get-checkoutEveryNth>(){}[0]
+    final val errorHandler // io.rrmobile.kmp/RecordOptions.errorHandler|{}errorHandler[0]
+        final fun <get-errorHandler>(): kotlin/Function1<kotlin/Throwable, kotlin/Unit>? // io.rrmobile.kmp/RecordOptions.errorHandler.<get-errorHandler>|<get-errorHandler>(){}[0]
+    final val ignoreSelector // io.rrmobile.kmp/RecordOptions.ignoreSelector|{}ignoreSelector[0]
+        final fun <get-ignoreSelector>(): kotlin.collections/List<kotlin/Any> // io.rrmobile.kmp/RecordOptions.ignoreSelector.<get-ignoreSelector>|<get-ignoreSelector>(){}[0]
+    final val includePii // io.rrmobile.kmp/RecordOptions.includePii|{}includePii[0]
+        final fun <get-includePii>(): kotlin/Boolean // io.rrmobile.kmp/RecordOptions.includePii.<get-includePii>|<get-includePii>(){}[0]
+    final val inlineIconSize // io.rrmobile.kmp/RecordOptions.inlineIconSize|{}inlineIconSize[0]
+        final fun <get-inlineIconSize>(): kotlin/Int // io.rrmobile.kmp/RecordOptions.inlineIconSize.<get-inlineIconSize>|<get-inlineIconSize>(){}[0]
+    final val maskAllInputs // io.rrmobile.kmp/RecordOptions.maskAllInputs|{}maskAllInputs[0]
+        final fun <get-maskAllInputs>(): kotlin/Boolean // io.rrmobile.kmp/RecordOptions.maskAllInputs.<get-maskAllInputs>|<get-maskAllInputs>(){}[0]
+    final val maskInputFn // io.rrmobile.kmp/RecordOptions.maskInputFn|{}maskInputFn[0]
+        final fun <get-maskInputFn>(): kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String>? // io.rrmobile.kmp/RecordOptions.maskInputFn.<get-maskInputFn>|<get-maskInputFn>(){}[0]
+    final val maskInputOptions // io.rrmobile.kmp/RecordOptions.maskInputOptions|{}maskInputOptions[0]
+        final fun <get-maskInputOptions>(): kotlin.collections/Map<io.rrmobile.kmp/InputKind, kotlin/Boolean> // io.rrmobile.kmp/RecordOptions.maskInputOptions.<get-maskInputOptions>|<get-maskInputOptions>(){}[0]
+    final val maskTextFn // io.rrmobile.kmp/RecordOptions.maskTextFn|{}maskTextFn[0]
+        final fun <get-maskTextFn>(): kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String>? // io.rrmobile.kmp/RecordOptions.maskTextFn.<get-maskTextFn>|<get-maskTextFn>(){}[0]
+    final val maskTextKeywords // io.rrmobile.kmp/RecordOptions.maskTextKeywords|{}maskTextKeywords[0]
+        final fun <get-maskTextKeywords>(): kotlin.collections/List<kotlin/String> // io.rrmobile.kmp/RecordOptions.maskTextKeywords.<get-maskTextKeywords>|<get-maskTextKeywords>(){}[0]
+    final val maskTextPatterns // io.rrmobile.kmp/RecordOptions.maskTextPatterns|{}maskTextPatterns[0]
+        final fun <get-maskTextPatterns>(): kotlin.collections/List<kotlin.text/Regex> // io.rrmobile.kmp/RecordOptions.maskTextPatterns.<get-maskTextPatterns>|<get-maskTextPatterns>(){}[0]
+    final val maskTextSelector // io.rrmobile.kmp/RecordOptions.maskTextSelector|{}maskTextSelector[0]
+        final fun <get-maskTextSelector>(): kotlin.collections/List<kotlin/Any> // io.rrmobile.kmp/RecordOptions.maskTextSelector.<get-maskTextSelector>|<get-maskTextSelector>(){}[0]
+    final val plugins // io.rrmobile.kmp/RecordOptions.plugins|{}plugins[0]
+        final fun <get-plugins>(): kotlin.collections/List<io.rrmobile.kmp/RecordPlugin> // io.rrmobile.kmp/RecordOptions.plugins.<get-plugins>|<get-plugins>(){}[0]
+    final val sampling // io.rrmobile.kmp/RecordOptions.sampling|{}sampling[0]
+        final fun <get-sampling>(): io.rrmobile.kmp/Sampling // io.rrmobile.kmp/RecordOptions.sampling.<get-sampling>|<get-sampling>(){}[0]
+    final val transformImageUrlFn // io.rrmobile.kmp/RecordOptions.transformImageUrlFn|{}transformImageUrlFn[0]
+        final fun <get-transformImageUrlFn>(): kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String?>? // io.rrmobile.kmp/RecordOptions.transformImageUrlFn.<get-transformImageUrlFn>|<get-transformImageUrlFn>(){}[0]
+
+    final fun copy(kotlin.collections/List<io.rrmobile.kmp/RecordPlugin> = ..., kotlin/Function1<kotlin/Throwable, kotlin/Unit>? = ..., kotlin/Int? = ..., kotlin/Long? = ..., kotlin/Boolean = ..., kotlin.collections/Map<io.rrmobile.kmp/InputKind, kotlin/Boolean> = ..., kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String>? = ..., kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String>? = ..., kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<kotlin.text/Regex> = ..., kotlin.collections/List<kotlin/Any> = ..., kotlin.collections/List<kotlin/Any> = ..., kotlin.collections/List<kotlin/Any> = ..., kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String?>? = ..., kotlin/Boolean = ..., io.rrmobile.kmp/Sampling = ..., kotlin/Int = ..., kotlin/String? = ..., kotlin/String? = ...): io.rrmobile.kmp/RecordOptions // io.rrmobile.kmp/RecordOptions.copy|copy(kotlin.collections.List<io.rrmobile.kmp.RecordPlugin>;kotlin.Function1<kotlin.Throwable,kotlin.Unit>?;kotlin.Int?;kotlin.Long?;kotlin.Boolean;kotlin.collections.Map<io.rrmobile.kmp.InputKind,kotlin.Boolean>;kotlin.Function2<kotlin.String,io.rrmobile.kmp.ViewInfo,kotlin.String>?;kotlin.Function2<kotlin.String,io.rrmobile.kmp.ViewInfo,kotlin.String>?;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.text.Regex>;kotlin.collections.List<kotlin.Any>;kotlin.collections.List<kotlin.Any>;kotlin.collections.List<kotlin.Any>;kotlin.Function2<kotlin.String,io.rrmobile.kmp.ViewInfo,kotlin.String?>?;kotlin.Boolean;io.rrmobile.kmp.Sampling;kotlin.Int;kotlin.String?;kotlin.String?){}[0]
+
+    final object Companion { // io.rrmobile.kmp/RecordOptions.Companion|null[0]
+        final val DefaultMaskTextKeywords // io.rrmobile.kmp/RecordOptions.Companion.DefaultMaskTextKeywords|{}DefaultMaskTextKeywords[0]
+            final fun <get-DefaultMaskTextKeywords>(): kotlin.collections/List<kotlin/String> // io.rrmobile.kmp/RecordOptions.Companion.DefaultMaskTextKeywords.<get-DefaultMaskTextKeywords>|<get-DefaultMaskTextKeywords>(){}[0]
+        final val DefaultMaskTextPatterns // io.rrmobile.kmp/RecordOptions.Companion.DefaultMaskTextPatterns|{}DefaultMaskTextPatterns[0]
+            final fun <get-DefaultMaskTextPatterns>(): kotlin.collections/List<kotlin.text/Regex> // io.rrmobile.kmp/RecordOptions.Companion.DefaultMaskTextPatterns.<get-DefaultMaskTextPatterns>|<get-DefaultMaskTextPatterns>(){}[0]
+    }
+}
+
+final class io.rrmobile.kmp/RecordPlugin { // io.rrmobile.kmp/RecordPlugin|null[0]
+    constructor <init>(kotlin/String, kotlin/Any? = ..., kotlin/Function3<kotlin/Function1<kotlin/Any?, kotlin/Unit>, kotlin/Any?, kotlin/Any?, kotlin/Function0<kotlin/Unit>>? = ..., kotlin/Function1<io.rrmobile.kmp/Event, io.rrmobile.kmp/Event>? = ...) // io.rrmobile.kmp/RecordPlugin.<init>|<init>(kotlin.String;kotlin.Any?;kotlin.Function3<kotlin.Function1<kotlin.Any?,kotlin.Unit>,kotlin.Any?,kotlin.Any?,kotlin.Function0<kotlin.Unit>>?;kotlin.Function1<io.rrmobile.kmp.Event,io.rrmobile.kmp.Event>?){}[0]
+
+    final val eventProcessor // io.rrmobile.kmp/RecordPlugin.eventProcessor|{}eventProcessor[0]
+        final fun <get-eventProcessor>(): kotlin/Function1<io.rrmobile.kmp/Event, io.rrmobile.kmp/Event>? // io.rrmobile.kmp/RecordPlugin.eventProcessor.<get-eventProcessor>|<get-eventProcessor>(){}[0]
+    final val name // io.rrmobile.kmp/RecordPlugin.name|{}name[0]
+        final fun <get-name>(): kotlin/String // io.rrmobile.kmp/RecordPlugin.name.<get-name>|<get-name>(){}[0]
+    final val observer // io.rrmobile.kmp/RecordPlugin.observer|{}observer[0]
+        final fun <get-observer>(): kotlin/Function3<kotlin/Function1<kotlin/Any?, kotlin/Unit>, kotlin/Any?, kotlin/Any?, kotlin/Function0<kotlin/Unit>>? // io.rrmobile.kmp/RecordPlugin.observer.<get-observer>|<get-observer>(){}[0]
+    final val options // io.rrmobile.kmp/RecordPlugin.options|{}options[0]
+        final fun <get-options>(): kotlin/Any? // io.rrmobile.kmp/RecordPlugin.options.<get-options>|<get-options>(){}[0]
+}
+
+final class io.rrmobile.kmp/RecordedEvent { // io.rrmobile.kmp/RecordedEvent|null[0]
+    constructor <init>(io.rrmobile.kmp/Event, kotlin/Boolean) // io.rrmobile.kmp/RecordedEvent.<init>|<init>(io.rrmobile.kmp.Event;kotlin.Boolean){}[0]
+
+    final val event // io.rrmobile.kmp/RecordedEvent.event|{}event[0]
+        final fun <get-event>(): io.rrmobile.kmp/Event // io.rrmobile.kmp/RecordedEvent.event.<get-event>|<get-event>(){}[0]
+    final val isCheckout // io.rrmobile.kmp/RecordedEvent.isCheckout|{}isCheckout[0]
+        final fun <get-isCheckout>(): kotlin/Boolean // io.rrmobile.kmp/RecordedEvent.isCheckout.<get-isCheckout>|<get-isCheckout>(){}[0]
+
+    final fun component1(): io.rrmobile.kmp/Event // io.rrmobile.kmp/RecordedEvent.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // io.rrmobile.kmp/RecordedEvent.component2|component2(){}[0]
+    final fun copy(io.rrmobile.kmp/Event = ..., kotlin/Boolean = ...): io.rrmobile.kmp/RecordedEvent // io.rrmobile.kmp/RecordedEvent.copy|copy(io.rrmobile.kmp.Event;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.rrmobile.kmp/RecordedEvent.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.rrmobile.kmp/RecordedEvent.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.rrmobile.kmp/RecordedEvent.toString|toString(){}[0]
+}
+
+final class io.rrmobile.kmp/Sampling { // io.rrmobile.kmp/Sampling|null[0]
+    constructor <init>(kotlin/Long? = ..., kotlin/Long = ..., kotlin/Boolean = ..., kotlin.collections/Map<io.rrmobile.kmp/TouchInteraction, kotlin/Boolean> = ..., kotlin/Long = ..., io.rrmobile.kmp/InputSampling = ..., kotlin/Long = ...) // io.rrmobile.kmp/Sampling.<init>|<init>(kotlin.Long?;kotlin.Long;kotlin.Boolean;kotlin.collections.Map<io.rrmobile.kmp.TouchInteraction,kotlin.Boolean>;kotlin.Long;io.rrmobile.kmp.InputSampling;kotlin.Long){}[0]
+
+    final val input // io.rrmobile.kmp/Sampling.input|{}input[0]
+        final fun <get-input>(): io.rrmobile.kmp/InputSampling // io.rrmobile.kmp/Sampling.input.<get-input>|<get-input>(){}[0]
+    final val mutation // io.rrmobile.kmp/Sampling.mutation|{}mutation[0]
+        final fun <get-mutation>(): kotlin/Long // io.rrmobile.kmp/Sampling.mutation.<get-mutation>|<get-mutation>(){}[0]
+    final val scroll // io.rrmobile.kmp/Sampling.scroll|{}scroll[0]
+        final fun <get-scroll>(): kotlin/Long // io.rrmobile.kmp/Sampling.scroll.<get-scroll>|<get-scroll>(){}[0]
+    final val touchInteraction // io.rrmobile.kmp/Sampling.touchInteraction|{}touchInteraction[0]
+        final fun <get-touchInteraction>(): kotlin/Boolean // io.rrmobile.kmp/Sampling.touchInteraction.<get-touchInteraction>|<get-touchInteraction>(){}[0]
+    final val touchInteractions // io.rrmobile.kmp/Sampling.touchInteractions|{}touchInteractions[0]
+        final fun <get-touchInteractions>(): kotlin.collections/Map<io.rrmobile.kmp/TouchInteraction, kotlin/Boolean> // io.rrmobile.kmp/Sampling.touchInteractions.<get-touchInteractions>|<get-touchInteractions>(){}[0]
+    final val touchMove // io.rrmobile.kmp/Sampling.touchMove|{}touchMove[0]
+        final fun <get-touchMove>(): kotlin/Long? // io.rrmobile.kmp/Sampling.touchMove.<get-touchMove>|<get-touchMove>(){}[0]
+    final val touchMoveCallback // io.rrmobile.kmp/Sampling.touchMoveCallback|{}touchMoveCallback[0]
+        final fun <get-touchMoveCallback>(): kotlin/Long // io.rrmobile.kmp/Sampling.touchMoveCallback.<get-touchMoveCallback>|<get-touchMoveCallback>(){}[0]
+}
+
+final class io.rrmobile.kmp/ViewInfo { // io.rrmobile.kmp/ViewInfo|null[0]
+    final val identifier // io.rrmobile.kmp/ViewInfo.identifier|{}identifier[0]
+        final fun <get-identifier>(): kotlin/String? // io.rrmobile.kmp/ViewInfo.identifier.<get-identifier>|<get-identifier>(){}[0]
+    final val inputKind // io.rrmobile.kmp/ViewInfo.inputKind|{}inputKind[0]
+        final fun <get-inputKind>(): io.rrmobile.kmp/InputKind? // io.rrmobile.kmp/ViewInfo.inputKind.<get-inputKind>|<get-inputKind>(){}[0]
+    final val isPassword // io.rrmobile.kmp/ViewInfo.isPassword|{}isPassword[0]
+        final fun <get-isPassword>(): kotlin/Boolean // io.rrmobile.kmp/ViewInfo.isPassword.<get-isPassword>|<get-isPassword>(){}[0]
+    final val kind // io.rrmobile.kmp/ViewInfo.kind|{}kind[0]
+        final fun <get-kind>(): io.rrmobile.kmp/ViewKind // io.rrmobile.kmp/ViewInfo.kind.<get-kind>|<get-kind>(){}[0]
+}
+
+final class io.rrmobile.kmp/WebViewHandle { // io.rrmobile.kmp/WebViewHandle|null[0]
+    final fun stop() // io.rrmobile.kmp/WebViewHandle.stop|stop(){}[0]
+}
+
+final class io.rrmobile.kmp/WebViewOptions { // io.rrmobile.kmp/WebViewOptions|null[0]
+    constructor <init>(kotlin.collections/Set<kotlin/String>, kotlin/String? = ..., kotlin/String? = ..., kotlin/Boolean = ...) // io.rrmobile.kmp/WebViewOptions.<init>|<init>(kotlin.collections.Set<kotlin.String>;kotlin.String?;kotlin.String?;kotlin.Boolean){}[0]
+
+    final val allowedOrigins // io.rrmobile.kmp/WebViewOptions.allowedOrigins|{}allowedOrigins[0]
+        final fun <get-allowedOrigins>(): kotlin.collections/Set<kotlin/String> // io.rrmobile.kmp/WebViewOptions.allowedOrigins.<get-allowedOrigins>|<get-allowedOrigins>(){}[0]
+    final val keepDataUrls // io.rrmobile.kmp/WebViewOptions.keepDataUrls|{}keepDataUrls[0]
+        final fun <get-keepDataUrls>(): kotlin/Boolean // io.rrmobile.kmp/WebViewOptions.keepDataUrls.<get-keepDataUrls>|<get-keepDataUrls>(){}[0]
+    final val scriptIntegrity // io.rrmobile.kmp/WebViewOptions.scriptIntegrity|{}scriptIntegrity[0]
+        final fun <get-scriptIntegrity>(): kotlin/String? // io.rrmobile.kmp/WebViewOptions.scriptIntegrity.<get-scriptIntegrity>|<get-scriptIntegrity>(){}[0]
+    final val scriptUrl // io.rrmobile.kmp/WebViewOptions.scriptUrl|{}scriptUrl[0]
+        final fun <get-scriptUrl>(): kotlin/String? // io.rrmobile.kmp/WebViewOptions.scriptUrl.<get-scriptUrl>|<get-scriptUrl>(){}[0]
+}
+
+sealed class io.rrmobile.kmp/Annotation { // io.rrmobile.kmp/Annotation|null[0]
+    final class Caption : io.rrmobile.kmp/Annotation { // io.rrmobile.kmp/Annotation.Caption|null[0]
+        constructor <init>(kotlin/String? = ...) // io.rrmobile.kmp/Annotation.Caption.<init>|<init>(kotlin.String?){}[0]
+
+        final val text // io.rrmobile.kmp/Annotation.Caption.text|{}text[0]
+            final fun <get-text>(): kotlin/String? // io.rrmobile.kmp/Annotation.Caption.text.<get-text>|<get-text>(){}[0]
+    }
+
+    final class TimelineMarker : io.rrmobile.kmp/Annotation { // io.rrmobile.kmp/Annotation.TimelineMarker|null[0]
+        constructor <init>(kotlin/String) // io.rrmobile.kmp/Annotation.TimelineMarker.<init>|<init>(kotlin.String){}[0]
+
+        final val text // io.rrmobile.kmp/Annotation.TimelineMarker.text|{}text[0]
+            final fun <get-text>(): kotlin/String // io.rrmobile.kmp/Annotation.TimelineMarker.text.<get-text>|<get-text>(){}[0]
+    }
+}
+
+final object io.rrmobile.kmp/RRMobile { // io.rrmobile.kmp/RRMobile|null[0]
+    final fun addAnnotation(io.rrmobile.kmp/Annotation) // io.rrmobile.kmp/RRMobile.addAnnotation|addAnnotation(io.rrmobile.kmp.Annotation){}[0]
+    final fun addCustomEvent(kotlin/String, kotlin/Any? = ...) // io.rrmobile.kmp/RRMobile.addCustomEvent|addCustomEvent(kotlin.String;kotlin.Any?){}[0]
+    final fun setScreenName(kotlin/String) // io.rrmobile.kmp/RRMobile.setScreenName|setScreenName(kotlin.String){}[0]
+    final fun takeFullSnapshot(kotlin/Boolean = ...) // io.rrmobile.kmp/RRMobile.takeFullSnapshot|takeFullSnapshot(kotlin.Boolean){}[0]
+
+    // Targets: [ios]
+    final fun attach(io.rrmobile.kmp/AttachOptions = ...): io.rrmobile.kmp/StopHandle // io.rrmobile.kmp/RRMobile.attach|attach(io.rrmobile.kmp.AttachOptions){}[0]
+
+    // Targets: [ios]
+    final fun record(io.rrmobile.kmp/RecordOptions = ..., kotlin/Function2<io.rrmobile.kmp/Event, kotlin/Boolean, kotlin/Unit>): io.rrmobile.kmp/StopHandle // io.rrmobile.kmp/RRMobile.record|record(io.rrmobile.kmp.RecordOptions;kotlin.Function2<io.rrmobile.kmp.Event,kotlin.Boolean,kotlin.Unit>){}[0]
+
+    // Targets: [ios]
+    final fun recordAsFlow(io.rrmobile.kmp/RecordOptions = ...): kotlinx.coroutines.flow/Flow<io.rrmobile.kmp/RecordedEvent> // io.rrmobile.kmp/RRMobile.recordAsFlow|recordAsFlow(io.rrmobile.kmp.RecordOptions){}[0]
+
+    // Targets: [ios]
+    final fun recordWebView(platform.WebKit/WKWebView, io.rrmobile.kmp/WebViewOptions): io.rrmobile.kmp/WebViewHandle // io.rrmobile.kmp/RRMobile.recordWebView|recordWebView(platform.WebKit.WKWebView;io.rrmobile.kmp.WebViewOptions){}[0]
+
+    // Targets: [wasmJs]
+    final fun attach(io.rrmobile.kmp/RecordOptions = ...): io.rrmobile.kmp/StopHandle // io.rrmobile.kmp/RRMobile.attach|attach(io.rrmobile.kmp.RecordOptions){}[0]
+
+    // Targets: [wasmJs]
+    final fun record(io.rrmobile.kmp/RecordOptions = ..., io.rrmobile.kmp/WebOptions = ..., kotlin/Function2<io.rrmobile.kmp/RRWebEvent, kotlin/Boolean, kotlin/Unit>): io.rrmobile.kmp/StopHandle // io.rrmobile.kmp/RRMobile.record|record(io.rrmobile.kmp.RecordOptions;io.rrmobile.kmp.WebOptions;kotlin.Function2<io.rrmobile.kmp.RRWebEvent,kotlin.Boolean,kotlin.Unit>){}[0]
+
+    // Targets: [wasmJs]
+    final fun recordAsFlow(io.rrmobile.kmp/RecordOptions = ..., io.rrmobile.kmp/WebOptions = ...): kotlinx.coroutines.flow/Flow<io.rrmobile.kmp/RecordedRRWebEvent> // io.rrmobile.kmp/RRMobile.recordAsFlow|recordAsFlow(io.rrmobile.kmp.RecordOptions;io.rrmobile.kmp.WebOptions){}[0]
+}
+
+// Targets: [ios]
+final class io.rrmobile.kmp/AttachOptions { // io.rrmobile.kmp/AttachOptions|null[0]
+    constructor <init>(kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String>? = ..., kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String>? = ..., kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String?>? = ..., kotlin.collections/List<io.rrmobile.kmp/RecordPlugin> = ..., kotlin/Function1<kotlin/Throwable, kotlin/Unit>? = ...) // io.rrmobile.kmp/AttachOptions.<init>|<init>(kotlin.Function2<kotlin.String,io.rrmobile.kmp.ViewInfo,kotlin.String>?;kotlin.Function2<kotlin.String,io.rrmobile.kmp.ViewInfo,kotlin.String>?;kotlin.Function2<kotlin.String,io.rrmobile.kmp.ViewInfo,kotlin.String?>?;kotlin.collections.List<io.rrmobile.kmp.RecordPlugin>;kotlin.Function1<kotlin.Throwable,kotlin.Unit>?){}[0]
+
+    final val errorHandler // io.rrmobile.kmp/AttachOptions.errorHandler|{}errorHandler[0]
+        final fun <get-errorHandler>(): kotlin/Function1<kotlin/Throwable, kotlin/Unit>? // io.rrmobile.kmp/AttachOptions.errorHandler.<get-errorHandler>|<get-errorHandler>(){}[0]
+    final val maskInputFn // io.rrmobile.kmp/AttachOptions.maskInputFn|{}maskInputFn[0]
+        final fun <get-maskInputFn>(): kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String>? // io.rrmobile.kmp/AttachOptions.maskInputFn.<get-maskInputFn>|<get-maskInputFn>(){}[0]
+    final val maskTextFn // io.rrmobile.kmp/AttachOptions.maskTextFn|{}maskTextFn[0]
+        final fun <get-maskTextFn>(): kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String>? // io.rrmobile.kmp/AttachOptions.maskTextFn.<get-maskTextFn>|<get-maskTextFn>(){}[0]
+    final val plugins // io.rrmobile.kmp/AttachOptions.plugins|{}plugins[0]
+        final fun <get-plugins>(): kotlin.collections/List<io.rrmobile.kmp/RecordPlugin> // io.rrmobile.kmp/AttachOptions.plugins.<get-plugins>|<get-plugins>(){}[0]
+    final val transformImageUrlFn // io.rrmobile.kmp/AttachOptions.transformImageUrlFn|{}transformImageUrlFn[0]
+        final fun <get-transformImageUrlFn>(): kotlin/Function2<kotlin/String, io.rrmobile.kmp/ViewInfo, kotlin/String?>? // io.rrmobile.kmp/AttachOptions.transformImageUrlFn.<get-transformImageUrlFn>|<get-transformImageUrlFn>(){}[0]
+}
+
+// Targets: [wasmJs]
+final enum class io.rrmobile.kmp/RecordAfter : kotlin/Enum<io.rrmobile.kmp/RecordAfter> { // io.rrmobile.kmp/RecordAfter|null[0]
+    enum entry DOMContentLoaded // io.rrmobile.kmp/RecordAfter.DOMContentLoaded|null[0]
+    enum entry Load // io.rrmobile.kmp/RecordAfter.Load|null[0]
+
+    final val entries // io.rrmobile.kmp/RecordAfter.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.rrmobile.kmp/RecordAfter> // io.rrmobile.kmp/RecordAfter.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.rrmobile.kmp/RecordAfter // io.rrmobile.kmp/RecordAfter.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.rrmobile.kmp/RecordAfter> // io.rrmobile.kmp/RecordAfter.values|values#static(){}[0]
+}
+
+// Targets: [wasmJs]
+final class io.rrmobile.kmp/RRWebEvent { // io.rrmobile.kmp/RRWebEvent|null[0]
+    constructor <init>(kotlin.js/JsAny) // io.rrmobile.kmp/RRWebEvent.<init>|<init>(kotlin.js.JsAny){}[0]
+
+    final val data // io.rrmobile.kmp/RRWebEvent.data|{}data[0]
+        final fun <get-data>(): kotlin.js/JsAny? // io.rrmobile.kmp/RRWebEvent.data.<get-data>|<get-data>(){}[0]
+    final val raw // io.rrmobile.kmp/RRWebEvent.raw|{}raw[0]
+        final fun <get-raw>(): kotlin.js/JsAny // io.rrmobile.kmp/RRWebEvent.raw.<get-raw>|<get-raw>(){}[0]
+    final val timestamp // io.rrmobile.kmp/RRWebEvent.timestamp|{}timestamp[0]
+        final fun <get-timestamp>(): kotlin/Long // io.rrmobile.kmp/RRWebEvent.timestamp.<get-timestamp>|<get-timestamp>(){}[0]
+    final val type // io.rrmobile.kmp/RRWebEvent.type|{}type[0]
+        final fun <get-type>(): kotlin/Int // io.rrmobile.kmp/RRWebEvent.type.<get-type>|<get-type>(){}[0]
+
+    final fun toJson(): kotlin/String // io.rrmobile.kmp/RRWebEvent.toJson|toJson(){}[0]
+    final fun toString(): kotlin/String // io.rrmobile.kmp/RRWebEvent.toString|toString(){}[0]
+
+    final object Companion { // io.rrmobile.kmp/RRWebEvent.Companion|null[0]
+        final fun fromJson(kotlin/String): io.rrmobile.kmp/RRWebEvent // io.rrmobile.kmp/RRWebEvent.Companion.fromJson|fromJson(kotlin.String){}[0]
+    }
+}
+
+// Targets: [wasmJs]
+final class io.rrmobile.kmp/RecordedRRWebEvent { // io.rrmobile.kmp/RecordedRRWebEvent|null[0]
+    constructor <init>(io.rrmobile.kmp/RRWebEvent, kotlin/Boolean) // io.rrmobile.kmp/RecordedRRWebEvent.<init>|<init>(io.rrmobile.kmp.RRWebEvent;kotlin.Boolean){}[0]
+
+    final val event // io.rrmobile.kmp/RecordedRRWebEvent.event|{}event[0]
+        final fun <get-event>(): io.rrmobile.kmp/RRWebEvent // io.rrmobile.kmp/RecordedRRWebEvent.event.<get-event>|<get-event>(){}[0]
+    final val isCheckout // io.rrmobile.kmp/RecordedRRWebEvent.isCheckout|{}isCheckout[0]
+        final fun <get-isCheckout>(): kotlin/Boolean // io.rrmobile.kmp/RecordedRRWebEvent.isCheckout.<get-isCheckout>|<get-isCheckout>(){}[0]
+}
+
+// Targets: [wasmJs]
+final class io.rrmobile.kmp/WebOptions { // io.rrmobile.kmp/WebOptions|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/Boolean>? = ..., io.rrmobile.kmp/SlimDOMOptions? = ..., kotlin.collections/Set<kotlin/String>? = ..., kotlin/Boolean? = ..., kotlin/Boolean? = ..., kotlin/Boolean? = ..., io.rrmobile.kmp/RecordAfter? = ..., kotlin/Boolean? = ..., kotlin/Boolean? = ..., io.rrmobile.kmp/WebSampling? = ..., kotlin/Function1<io.rrmobile.kmp/RRWebEvent, io.rrmobile.kmp/RRWebEvent>? = ...) // io.rrmobile.kmp/WebOptions.<init>|<init>(kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.Boolean>?;io.rrmobile.kmp.SlimDOMOptions?;kotlin.collections.Set<kotlin.String>?;kotlin.Boolean?;kotlin.Boolean?;kotlin.Boolean?;io.rrmobile.kmp.RecordAfter?;kotlin.Boolean?;kotlin.Boolean?;io.rrmobile.kmp.WebSampling?;kotlin.Function1<io.rrmobile.kmp.RRWebEvent,io.rrmobile.kmp.RRWebEvent>?){}[0]
+
+    final val blockClass // io.rrmobile.kmp/WebOptions.blockClass|{}blockClass[0]
+        final fun <get-blockClass>(): kotlin/String? // io.rrmobile.kmp/WebOptions.blockClass.<get-blockClass>|<get-blockClass>(){}[0]
+    final val blockSelector // io.rrmobile.kmp/WebOptions.blockSelector|{}blockSelector[0]
+        final fun <get-blockSelector>(): kotlin/String? // io.rrmobile.kmp/WebOptions.blockSelector.<get-blockSelector>|<get-blockSelector>(){}[0]
+    final val collectFonts // io.rrmobile.kmp/WebOptions.collectFonts|{}collectFonts[0]
+        final fun <get-collectFonts>(): kotlin/Boolean? // io.rrmobile.kmp/WebOptions.collectFonts.<get-collectFonts>|<get-collectFonts>(){}[0]
+    final val eventProcessor // io.rrmobile.kmp/WebOptions.eventProcessor|{}eventProcessor[0]
+        final fun <get-eventProcessor>(): kotlin/Function1<io.rrmobile.kmp/RRWebEvent, io.rrmobile.kmp/RRWebEvent>? // io.rrmobile.kmp/WebOptions.eventProcessor.<get-eventProcessor>|<get-eventProcessor>(){}[0]
+    final val ignoreCSSAttributes // io.rrmobile.kmp/WebOptions.ignoreCSSAttributes|{}ignoreCSSAttributes[0]
+        final fun <get-ignoreCSSAttributes>(): kotlin.collections/Set<kotlin/String>? // io.rrmobile.kmp/WebOptions.ignoreCSSAttributes.<get-ignoreCSSAttributes>|<get-ignoreCSSAttributes>(){}[0]
+    final val ignoreClass // io.rrmobile.kmp/WebOptions.ignoreClass|{}ignoreClass[0]
+        final fun <get-ignoreClass>(): kotlin/String? // io.rrmobile.kmp/WebOptions.ignoreClass.<get-ignoreClass>|<get-ignoreClass>(){}[0]
+    final val ignoreSelector // io.rrmobile.kmp/WebOptions.ignoreSelector|{}ignoreSelector[0]
+        final fun <get-ignoreSelector>(): kotlin/String? // io.rrmobile.kmp/WebOptions.ignoreSelector.<get-ignoreSelector>|<get-ignoreSelector>(){}[0]
+    final val inlineStylesheet // io.rrmobile.kmp/WebOptions.inlineStylesheet|{}inlineStylesheet[0]
+        final fun <get-inlineStylesheet>(): kotlin/Boolean? // io.rrmobile.kmp/WebOptions.inlineStylesheet.<get-inlineStylesheet>|<get-inlineStylesheet>(){}[0]
+    final val maskInputOptions // io.rrmobile.kmp/WebOptions.maskInputOptions|{}maskInputOptions[0]
+        final fun <get-maskInputOptions>(): kotlin.collections/Map<kotlin/String, kotlin/Boolean>? // io.rrmobile.kmp/WebOptions.maskInputOptions.<get-maskInputOptions>|<get-maskInputOptions>(){}[0]
+    final val maskTextClass // io.rrmobile.kmp/WebOptions.maskTextClass|{}maskTextClass[0]
+        final fun <get-maskTextClass>(): kotlin/String? // io.rrmobile.kmp/WebOptions.maskTextClass.<get-maskTextClass>|<get-maskTextClass>(){}[0]
+    final val maskTextSelector // io.rrmobile.kmp/WebOptions.maskTextSelector|{}maskTextSelector[0]
+        final fun <get-maskTextSelector>(): kotlin/String? // io.rrmobile.kmp/WebOptions.maskTextSelector.<get-maskTextSelector>|<get-maskTextSelector>(){}[0]
+    final val recordAfter // io.rrmobile.kmp/WebOptions.recordAfter|{}recordAfter[0]
+        final fun <get-recordAfter>(): io.rrmobile.kmp/RecordAfter? // io.rrmobile.kmp/WebOptions.recordAfter.<get-recordAfter>|<get-recordAfter>(){}[0]
+    final val recordCrossOriginIframes // io.rrmobile.kmp/WebOptions.recordCrossOriginIframes|{}recordCrossOriginIframes[0]
+        final fun <get-recordCrossOriginIframes>(): kotlin/Boolean? // io.rrmobile.kmp/WebOptions.recordCrossOriginIframes.<get-recordCrossOriginIframes>|<get-recordCrossOriginIframes>(){}[0]
+    final val recordDOM // io.rrmobile.kmp/WebOptions.recordDOM|{}recordDOM[0]
+        final fun <get-recordDOM>(): kotlin/Boolean? // io.rrmobile.kmp/WebOptions.recordDOM.<get-recordDOM>|<get-recordDOM>(){}[0]
+    final val sampling // io.rrmobile.kmp/WebOptions.sampling|{}sampling[0]
+        final fun <get-sampling>(): io.rrmobile.kmp/WebSampling? // io.rrmobile.kmp/WebOptions.sampling.<get-sampling>|<get-sampling>(){}[0]
+    final val slimDOMOptions // io.rrmobile.kmp/WebOptions.slimDOMOptions|{}slimDOMOptions[0]
+        final fun <get-slimDOMOptions>(): io.rrmobile.kmp/SlimDOMOptions? // io.rrmobile.kmp/WebOptions.slimDOMOptions.<get-slimDOMOptions>|<get-slimDOMOptions>(){}[0]
+    final val userTriggeredOnInput // io.rrmobile.kmp/WebOptions.userTriggeredOnInput|{}userTriggeredOnInput[0]
+        final fun <get-userTriggeredOnInput>(): kotlin/Boolean? // io.rrmobile.kmp/WebOptions.userTriggeredOnInput.<get-userTriggeredOnInput>|<get-userTriggeredOnInput>(){}[0]
+}
+
+// Targets: [wasmJs]
+final class io.rrmobile.kmp/WebSampling { // io.rrmobile.kmp/WebSampling|null[0]
+    constructor <init>(kotlin/Long? = ...) // io.rrmobile.kmp/WebSampling.<init>|<init>(kotlin.Long?){}[0]
+
+    final val media // io.rrmobile.kmp/WebSampling.media|{}media[0]
+        final fun <get-media>(): kotlin/Long? // io.rrmobile.kmp/WebSampling.media.<get-media>|<get-media>(){}[0]
+}
+
+// Targets: [wasmJs]
+sealed class io.rrmobile.kmp/SlimDOMOptions { // io.rrmobile.kmp/SlimDOMOptions|null[0]
+    final class Custom : io.rrmobile.kmp/SlimDOMOptions { // io.rrmobile.kmp/SlimDOMOptions.Custom|null[0]
+        constructor <init>(kotlin.collections/Map<kotlin/String, kotlin/Boolean>) // io.rrmobile.kmp/SlimDOMOptions.Custom.<init>|<init>(kotlin.collections.Map<kotlin.String,kotlin.Boolean>){}[0]
+
+        final val options // io.rrmobile.kmp/SlimDOMOptions.Custom.options|{}options[0]
+            final fun <get-options>(): kotlin.collections/Map<kotlin/String, kotlin/Boolean> // io.rrmobile.kmp/SlimDOMOptions.Custom.options.<get-options>|<get-options>(){}[0]
+    }
+
+    final object All : io.rrmobile.kmp/SlimDOMOptions { // io.rrmobile.kmp/SlimDOMOptions.All|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.rrmobile.kmp/SlimDOMOptions.All.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.rrmobile.kmp/SlimDOMOptions.All.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.rrmobile.kmp/SlimDOMOptions.All.toString|toString(){}[0]
+    }
+
+    final object Common : io.rrmobile.kmp/SlimDOMOptions { // io.rrmobile.kmp/SlimDOMOptions.Common|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.rrmobile.kmp/SlimDOMOptions.Common.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.rrmobile.kmp/SlimDOMOptions.Common.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.rrmobile.kmp/SlimDOMOptions.Common.toString|toString(){}[0]
+    }
+}

@@ -1,0 +1,23 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.rrmobile.kmp:record-compose>
+final val io.rrmobile.kmp.compose.internal/io_rrmobile_kmp_compose_internal_ComposeInternals_Gradient$stableprop // io.rrmobile.kmp.compose.internal/io_rrmobile_kmp_compose_internal_ComposeInternals_Gradient$stableprop|#static{}io_rrmobile_kmp_compose_internal_ComposeInternals_Gradient$stableprop[0]
+final val io.rrmobile.kmp.compose.internal/io_rrmobile_kmp_compose_internal_ComposeInternals_Vector$stableprop // io.rrmobile.kmp.compose.internal/io_rrmobile_kmp_compose_internal_ComposeInternals_Vector$stableprop|#static{}io_rrmobile_kmp_compose_internal_ComposeInternals_Vector$stableprop[0]
+final val io.rrmobile.kmp.compose/io_rrmobile_kmp_compose_ImageAddressSources$stableprop // io.rrmobile.kmp.compose/io_rrmobile_kmp_compose_ImageAddressSources$stableprop|#static{}io_rrmobile_kmp_compose_ImageAddressSources$stableprop[0]
+
+final fun (androidx.compose.ui/Modifier).io.rrmobile.kmp.compose/rrBlock(): androidx.compose.ui/Modifier // io.rrmobile.kmp.compose/rrBlock|rrBlock@androidx.compose.ui.Modifier(){}[0]
+final fun (androidx.compose.ui/Modifier).io.rrmobile.kmp.compose/rrIgnore(): androidx.compose.ui/Modifier // io.rrmobile.kmp.compose/rrIgnore|rrIgnore@androidx.compose.ui.Modifier(){}[0]
+final fun (androidx.compose.ui/Modifier).io.rrmobile.kmp.compose/rrImageUrl(kotlin/String?): androidx.compose.ui/Modifier // io.rrmobile.kmp.compose/rrImageUrl|rrImageUrl@androidx.compose.ui.Modifier(kotlin.String?){}[0]
+final fun (androidx.compose.ui/Modifier).io.rrmobile.kmp.compose/rrMask(): androidx.compose.ui/Modifier // io.rrmobile.kmp.compose/rrMask|rrMask@androidx.compose.ui.Modifier(){}[0]
+final fun (androidx.compose.ui/Modifier).io.rrmobile.kmp.compose/rrUnmask(): androidx.compose.ui/Modifier // io.rrmobile.kmp.compose/rrUnmask|rrUnmask@androidx.compose.ui.Modifier(){}[0]
+final fun io.rrmobile.kmp.compose.internal/io_rrmobile_kmp_compose_internal_ComposeInternals_Gradient$stableprop_getter(): kotlin/Int // io.rrmobile.kmp.compose.internal/io_rrmobile_kmp_compose_internal_ComposeInternals_Gradient$stableprop_getter|io_rrmobile_kmp_compose_internal_ComposeInternals_Gradient$stableprop_getter(){}[0]
+final fun io.rrmobile.kmp.compose.internal/io_rrmobile_kmp_compose_internal_ComposeInternals_Vector$stableprop_getter(): kotlin/Int // io.rrmobile.kmp.compose.internal/io_rrmobile_kmp_compose_internal_ComposeInternals_Vector$stableprop_getter|io_rrmobile_kmp_compose_internal_ComposeInternals_Vector$stableprop_getter(){}[0]
+final fun io.rrmobile.kmp.compose/RRMobileRoot(kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // io.rrmobile.kmp.compose/RRMobileRoot|RRMobileRoot(kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun io.rrmobile.kmp.compose/RRScreenName(kotlin/String, androidx.compose.runtime/Composer?, kotlin/Int) // io.rrmobile.kmp.compose/RRScreenName|RRScreenName(kotlin.String;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun io.rrmobile.kmp.compose/RRWebView(io.rrmobile.kmp/WebViewOptions, androidx.compose.ui/Modifier?, kotlin/Boolean, kotlin/Function0<kotlin/Unit>?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // io.rrmobile.kmp.compose/RRWebView|RRWebView(io.rrmobile.kmp.WebViewOptions;androidx.compose.ui.Modifier?;kotlin.Boolean;kotlin.Function0<kotlin.Unit>?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun io.rrmobile.kmp.compose/io_rrmobile_kmp_compose_ImageAddressSources$stableprop_getter(): kotlin/Int // io.rrmobile.kmp.compose/io_rrmobile_kmp_compose_ImageAddressSources$stableprop_getter|io_rrmobile_kmp_compose_ImageAddressSources$stableprop_getter(){}[0]

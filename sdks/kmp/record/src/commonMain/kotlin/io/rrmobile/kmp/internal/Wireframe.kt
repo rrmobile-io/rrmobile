@@ -49,6 +49,7 @@ public class Wireframe(public val id: Int, public val type: String) {
         return map
     }
 
+    @RRMobileInternalApi
     public companion object {
         /** A position or a size, rounded to one decimal place (specs/format/wireframes.md, "Units"). */
         public fun point(value: Double): Double = if (value.isNaN() || value.isInfinite()) 0.0 else round(value * 10) / 10

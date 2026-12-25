@@ -6,4 +6,57 @@ plugins {
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.maven.publish) apply false
+    alias(libs.plugins.binary.compatibility.validator) apply false
+}
+
+// The public API of each released artifact is written in its api/ folder. `checkKotlinAbi` fails when
+// the code no longer matches it, and `updateKotlinAbi` writes it again after a change that is meant.
+//
+// sdks/kmp has the same two tasks from Kotlin's own plugin, `abiValidation`. That one finds nothing in
+// an Android library whose Kotlin is built into the Android Gradle plugin: it was tried with Kotlin
+// 2.4.10, 2.4.21 and 2.5.0. So JetBrains' older validator is given the classes here. Its own plugin does
+// not know such a library either (github.com/Kotlin/binary-compatibility-validator/issues/312), so only
+// its two task types are used. When Kotlin's own works, this block goes and the task names stay.
+val validatorClasspath = configurations.detachedConfiguration(
+    dependencies.create(libs.asm.asProvider().get()),
+    dependencies.create(libs.asm.tree.get()),
+    dependencies.create(libs.kotlin.metadata.jvm.get()),
+)
+subprojects {
+    val released = this
+    plugins.withId("com.vanniktech.maven.publish") {
+        plugins.withId("com.android.library") {
+            val written = layout.projectDirectory.file("api/${released.name}.api")
+            val dump = tasks.register<kotlinx.validation.KotlinApiBuildTask>("dumpKotlinAbi") {
+                // What an app gets: the release build, Kotlin and Java.
+                inputClassesDirs.from(
+                    tasks.named("compileReleaseKotlin"),
+                    tasks.named<JavaCompile>("compileReleaseJavaWithJavac").flatMap { it.destinationDirectory },
+                )
+                outputApiFile.set(layout.buildDirectory.file("abi/${released.name}.api"))
+                runtimeClasspath.from(validatorClasspath)
+                // What only the SDK's own artifacts use, always in one version, is not the API.
+                nonPublicMarkers.add("io.rrmobile.android.internal.RRMobileInternalApi")
+                // The Android Gradle plugin makes it.
+                ignoredClasses.add("io.rrmobile.android.BuildConfig")
+                doLast {
+                    if (outputApiFile.get().asFile.length() == 0L) throw GradleException("No public API was found in ${released.path}: its classes were not read.")
+                }
+            }
+            val check = tasks.register<kotlinx.validation.KotlinApiCompareTask>("checkKotlinAbi") {
+                group = "verification"
+                description = "Compares the public API with the one written in api/."
+                projectApiFile.set(written)
+                generatedApiFile.set(dump.flatMap { it.outputApiFile })
+            }
+            val update = tasks.register<Copy>("updateKotlinAbi") {
+                group = "other"
+                description = "Writes the public API to api/."
+                from(dump.flatMap { it.outputApiFile })
+                into(written.asFile.parentFile)
+            }
+            check.configure { mustRunAfter(update) }
+            tasks.matching { it.name == "check" }.configureEach { dependsOn(check) }
+        }
+    }
 }

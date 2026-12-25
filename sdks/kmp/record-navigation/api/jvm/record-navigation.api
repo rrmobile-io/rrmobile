@@ -1,0 +1,6 @@
+public final class io/rrmobile/kmp/navigation/ScreenNamesKt {
+	public static final fun RRScreenNames (Landroidx/navigation/NavController;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun recordScreenNames (Landroidx/navigation/NavController;Lkotlin/jvm/functions/Function1;)Lio/rrmobile/kmp/StopHandle;
+	public static synthetic fun recordScreenNames$default (Landroidx/navigation/NavController;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/rrmobile/kmp/StopHandle;
+}
+

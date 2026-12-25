@@ -1,0 +1,58 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Alias: ios => [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.rrmobile.kmp:upload>
+final enum class io.rrmobile.kmp.upload/AllowedRedirects : kotlin/Enum<io.rrmobile.kmp.upload/AllowedRedirects> { // io.rrmobile.kmp.upload/AllowedRedirects|null[0]
+    enum entry ANY // io.rrmobile.kmp.upload/AllowedRedirects.ANY|null[0]
+    enum entry NONE // io.rrmobile.kmp.upload/AllowedRedirects.NONE|null[0]
+    enum entry SAME_HOST // io.rrmobile.kmp.upload/AllowedRedirects.SAME_HOST|null[0]
+
+    final val entries // io.rrmobile.kmp.upload/AllowedRedirects.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.rrmobile.kmp.upload/AllowedRedirects> // io.rrmobile.kmp.upload/AllowedRedirects.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.rrmobile.kmp.upload/AllowedRedirects // io.rrmobile.kmp.upload/AllowedRedirects.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.rrmobile.kmp.upload/AllowedRedirects> // io.rrmobile.kmp.upload/AllowedRedirects.values|values#static(){}[0]
+}
+
+final class io.rrmobile.kmp.upload/UploadOptions { // io.rrmobile.kmp.upload/UploadOptions|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/Any> = ..., kotlin/Long = ..., kotlin/Long = ..., io.rrmobile.kmp/RecordOptions = ..., kotlin/Function3<io.rrmobile.kmp/Event, kotlin/Boolean, kotlin/Long?, kotlin/Unit>? = ..., io.rrmobile.kmp.upload/AllowedRedirects = ..., kotlin/String? = ...) // io.rrmobile.kmp.upload/UploadOptions.<init>|<init>(kotlin.String;kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.Any>;kotlin.Long;kotlin.Long;io.rrmobile.kmp.RecordOptions;kotlin.Function3<io.rrmobile.kmp.Event,kotlin.Boolean,kotlin.Long?,kotlin.Unit>?;io.rrmobile.kmp.upload.AllowedRedirects;kotlin.String?){}[0]
+
+    final val allowedRedirects // io.rrmobile.kmp.upload/UploadOptions.allowedRedirects|{}allowedRedirects[0]
+        final fun <get-allowedRedirects>(): io.rrmobile.kmp.upload/AllowedRedirects // io.rrmobile.kmp.upload/UploadOptions.allowedRedirects.<get-allowedRedirects>|<get-allowedRedirects>(){}[0]
+    final val domain // io.rrmobile.kmp.upload/UploadOptions.domain|{}domain[0]
+        final fun <get-domain>(): kotlin/String? // io.rrmobile.kmp.upload/UploadOptions.domain.<get-domain>|<get-domain>(){}[0]
+    final val emit // io.rrmobile.kmp.upload/UploadOptions.emit|{}emit[0]
+        final fun <get-emit>(): kotlin/Function3<io.rrmobile.kmp/Event, kotlin/Boolean, kotlin/Long?, kotlin/Unit>? // io.rrmobile.kmp.upload/UploadOptions.emit.<get-emit>|<get-emit>(){}[0]
+    final val maxQueueBytes // io.rrmobile.kmp.upload/UploadOptions.maxQueueBytes|{}maxQueueBytes[0]
+        final fun <get-maxQueueBytes>(): kotlin/Long // io.rrmobile.kmp.upload/UploadOptions.maxQueueBytes.<get-maxQueueBytes>|<get-maxQueueBytes>(){}[0]
+    final val meta // io.rrmobile.kmp.upload/UploadOptions.meta|{}meta[0]
+        final fun <get-meta>(): kotlin.collections/Map<kotlin/String, kotlin/Any> // io.rrmobile.kmp.upload/UploadOptions.meta.<get-meta>|<get-meta>(){}[0]
+    final val publicApiKey // io.rrmobile.kmp.upload/UploadOptions.publicApiKey|{}publicApiKey[0]
+        final fun <get-publicApiKey>(): kotlin/String // io.rrmobile.kmp.upload/UploadOptions.publicApiKey.<get-publicApiKey>|<get-publicApiKey>(){}[0]
+    final val record // io.rrmobile.kmp.upload/UploadOptions.record|{}record[0]
+        final fun <get-record>(): io.rrmobile.kmp/RecordOptions // io.rrmobile.kmp.upload/UploadOptions.record.<get-record>|<get-record>(){}[0]
+    final val serverUrl // io.rrmobile.kmp.upload/UploadOptions.serverUrl|{}serverUrl[0]
+        final fun <get-serverUrl>(): kotlin/String // io.rrmobile.kmp.upload/UploadOptions.serverUrl.<get-serverUrl>|<get-serverUrl>(){}[0]
+    final val sessionTimeout // io.rrmobile.kmp.upload/UploadOptions.sessionTimeout|{}sessionTimeout[0]
+        final fun <get-sessionTimeout>(): kotlin/Long // io.rrmobile.kmp.upload/UploadOptions.sessionTimeout.<get-sessionTimeout>|<get-sessionTimeout>(){}[0]
+}
+
+final object io.rrmobile.kmp.upload/RRMobileUpload { // io.rrmobile.kmp.upload/RRMobileUpload|null[0]
+    final fun addAnnotation(io.rrmobile.kmp/Annotation) // io.rrmobile.kmp.upload/RRMobileUpload.addAnnotation|addAnnotation(io.rrmobile.kmp.Annotation){}[0]
+    final fun addCustomEvent(kotlin/String, kotlin/Any? = ...) // io.rrmobile.kmp.upload/RRMobileUpload.addCustomEvent|addCustomEvent(kotlin.String;kotlin.Any?){}[0]
+    final fun addMeta(kotlin.collections/Map<kotlin/String, kotlin/Any>) // io.rrmobile.kmp.upload/RRMobileUpload.addMeta|addMeta(kotlin.collections.Map<kotlin.String,kotlin.Any>){}[0]
+    final fun addPageviewMeta(kotlin.collections/Map<kotlin/String, kotlin/Any>) // io.rrmobile.kmp.upload/RRMobileUpload.addPageviewMeta|addPageviewMeta(kotlin.collections.Map<kotlin.String,kotlin.Any>){}[0]
+    final fun getRecordingId(): kotlin/String // io.rrmobile.kmp.upload/RRMobileUpload.getRecordingId|getRecordingId(){}[0]
+    final fun stop(kotlin/Boolean) // io.rrmobile.kmp.upload/RRMobileUpload.stop|stop(kotlin.Boolean){}[0]
+
+    // Targets: [ios]
+    final fun start(io.rrmobile.kmp.upload/UploadOptions) // io.rrmobile.kmp.upload/RRMobileUpload.start|start(io.rrmobile.kmp.upload.UploadOptions){}[0]
+
+    // Targets: [wasmJs]
+    final fun start(io.rrmobile.kmp.upload/UploadOptions, io.rrmobile.kmp/WebOptions = ..., kotlin/Function2<io.rrmobile.kmp/RRWebEvent, kotlin/Long?, kotlin/Unit>? = ...) // io.rrmobile.kmp.upload/RRMobileUpload.start|start(io.rrmobile.kmp.upload.UploadOptions;io.rrmobile.kmp.WebOptions;kotlin.Function2<io.rrmobile.kmp.RRWebEvent,kotlin.Long?,kotlin.Unit>?){}[0]
+}

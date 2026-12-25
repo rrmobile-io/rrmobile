@@ -857,11 +857,11 @@ internal class TreeWalker(
  * specs/platforms/android.md, "Views that show nothing").
  */
 @RRMobileInternalApi
-object Shows {
+public object Shows {
     /** The style properties that paint something. Clipping, opacity and a transform show nothing when there is nothing to show. */
-    val PAINT = arrayOf("backgroundColor", "backgroundGradient", "borderWidth", "elevation")
+    public val PAINT: Array<String> = arrayOf("backgroundColor", "backgroundGradient", "borderWidth", "elevation")
 
-    fun paints(wireframe: Wireframe): Boolean {
+    public fun paints(wireframe: Wireframe): Boolean {
         val style = wireframe.style ?: return false
         return PAINT.any { style.containsKey(it) }
     }
@@ -872,7 +872,7 @@ object Shows {
      * identifier and no children that paints nothing is dropped, and a view with no style and a
      * single child is replaced by that child, moved so that it stays where it is.
      */
-    fun simplify(wireframe: Wireframe): Wireframe? {
+    public fun simplify(wireframe: Wireframe): Wireframe? {
         if (wireframe.type != Wireframe.TYPE_VIEW || wireframe.identifier != null || wireframe.props != null) return wireframe
         val style = wireframe.style
         val children = wireframe.children

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.withContext
 
 /** The recorder's entry point. The contract is in specs/api/recorder.md. */
-object RRMobile {
+public object RRMobile {
     private val lock = Any()
     private var active: Recorder? = null
 
@@ -31,7 +31,7 @@ object RRMobile {
      */
     @JvmStatic
     @JvmOverloads
-    fun record(
+    public fun record(
         application: Application,
         options: RecordOptions = RecordOptions(),
         emit: (event: Event, isCheckout: Boolean) -> Unit,
@@ -55,7 +55,7 @@ object RRMobile {
      */
     @JvmStatic
     @JvmOverloads
-    fun recordAsFlow(application: Application, options: RecordOptions = RecordOptions()): Flow<RecordedEvent> = callbackFlow {
+    public fun recordAsFlow(application: Application, options: RecordOptions = RecordOptions()): Flow<RecordedEvent> = callbackFlow {
         val handle = withContext(Dispatchers.Main.immediate) {
             start(application, options) { event, isCheckout -> trySend(RecordedEvent(event, isCheckout)) }
         }
@@ -98,7 +98,7 @@ object RRMobile {
      * Errors go to the `errorHandler` of the active recording, or of the next one.
      */
     @JvmStatic
-    fun recordWebView(webView: WebView, options: WebViewOptions): WebViewHandle = WebViewRegistry.record(webView, options)
+    public fun recordWebView(webView: WebView, options: WebViewOptions): WebViewHandle = WebViewRegistry.record(webView, options)
 
     /**
      * Emits a meta event and a full snapshot now. Does nothing when no
@@ -106,7 +106,7 @@ object RRMobile {
      */
     @JvmStatic
     @JvmOverloads
-    fun takeFullSnapshot(isCheckout: Boolean = false) {
+    public fun takeFullSnapshot(isCheckout: Boolean = false) {
         synchronized(lock) { active }?.takeFullSnapshot(isCheckout)
     }
 
@@ -115,7 +115,7 @@ object RRMobile {
      * comes to the front. With no recording active, the next recording starts with it.
      */
     @JvmStatic
-    fun setScreenName(name: String) {
+    public fun setScreenName(name: String) {
         val recorder = synchronized(lock) {
             if (active == null) screenName = name
             active
@@ -129,13 +129,13 @@ object RRMobile {
      */
     @JvmStatic
     @JvmOverloads
-    fun addCustomEvent(tag: String, payload: Any? = null) {
+    public fun addCustomEvent(tag: String, payload: Any? = null) {
         synchronized(lock) { active }?.addCustomEvent(tag, payload)
     }
 
     /** Adds a caption or a timeline marker. Does nothing when no recording is active. */
     @JvmStatic
-    fun addAnnotation(annotation: Annotation) {
+    public fun addAnnotation(annotation: Annotation) {
         synchronized(lock) { active }?.addAnnotation(annotation)
     }
 

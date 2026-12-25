@@ -9,10 +9,10 @@ import java.lang.reflect.Field
  * Main thread only.
  */
 @RRMobileInternalApi
-class Reflection {
+public class Reflection {
     private val fields = HashMap<Class<*>, HashMap<String, Field?>>()
 
-    fun get(target: Any, name: String): Any? {
+    public fun get(target: Any, name: String): Any? {
         val known = fields.getOrPut(target.javaClass) { HashMap() }
         val field = if (known.containsKey(name)) known[name] else find(target.javaClass, name).also { known[name] = it }
         return try {

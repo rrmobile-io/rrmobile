@@ -128,6 +128,7 @@ public class Sampler(private val sampling: Sampling) {
 
     private fun allowed(kind: TouchInteraction): Boolean = sampling.touchInteraction && sampling.touchInteractions[kind] != false
 
+    @RRMobileInternalApi
     public companion object {
         /** A slider's value is emitted when it has not changed for this long, with `sampling.input` set to `last`. */
         public const val SLIDER_SETTLE_MS: Long = 300

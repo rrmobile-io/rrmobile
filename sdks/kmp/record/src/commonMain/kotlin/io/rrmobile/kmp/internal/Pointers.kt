@@ -18,6 +18,7 @@ public class PointerSample(
     public val x: Double,
     public val y: Double,
 ) {
+    @RRMobileInternalApi
     public companion object {
         public const val MOUSE: Int = 0
         public const val PEN: Int = 1

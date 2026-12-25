@@ -11,19 +11,19 @@ import io.rrmobile.android.internal.Guests
 @RequiresOptIn(level = RequiresOptIn.Level.ERROR, message = "The entry for a guest recorder is not part of the rrmobile API.")
 @Retention(AnnotationRetention.BINARY)
 @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY)
-annotation class RRMobileGuestApi
+public annotation class RRMobileGuestApi
 
 /** What the host tells a guest. */
 @RRMobileGuestApi
-interface GuestListener {
+public interface GuestListener {
     /**
      * Main thread. A recording started: [options] holds its options that are data (rule 30).
      * Null when the recording stopped. A guest hands over its whole subtree after each start.
      */
-    fun onRecording(options: Map<String, Any?>?)
+    public fun onRecording(options: Map<String, Any?>?)
 
     /** Any thread. The host's copy of the guest's subtree is of no use: hand over the whole subtree again. */
-    fun onTreeWanted()
+    public fun onTreeWanted()
 }
 
 /**
@@ -32,9 +32,9 @@ interface GuestListener {
  * (feature spec 012, rule 2). The guest hands over what its view shows, already masked.
  */
 @RRMobileGuestApi
-class Guest internal constructor(
+public class Guest internal constructor(
     /** Added to every wireframe ID the guest makes, so its IDs never meet the host's (rule 21). */
-    val idBase: Long,
+    public val idBase: Long,
     internal val listener: GuestListener,
 ) {
     /** The native view that shows the guest. Written on the main thread. */
@@ -68,17 +68,17 @@ class Guest internal constructor(
     internal val prepared = java.util.WeakHashMap<android.webkit.WebView, Guests.Prepared>()
 
     /** The options that are data of the active recording, or null when none is active. Main thread. */
-    val recording: Map<String, Any?>? get() = Guests.options()
+    public val recording: Map<String, Any?>? get() = Guests.options()
 
     /** Main thread. The native view that shows the guest, or null while it has none. */
-    fun setView(view: View?) = Guests.setView(this, view)
+    public fun setView(view: View?): Unit = Guests.setView(this, view)
 
     /**
      * Any thread. The guest's whole subtree: [node] is a `view` wireframe with everything inside
      * it, in the shape of specs/format/wireframes.md, placed at 0, 0 of the guest's view. Null
      * when the guest shows nothing. [toolkit] is the guest's part of the meta event's `toolkit`.
      */
-    fun tree(node: Map<String, Any?>?, toolkit: String) {
+    public fun tree(node: Map<String, Any?>?, toolkit: String) {
         if (left) return
         hasTree = true
         Guests.recorder?.guestTree(this, node, toolkit)
@@ -89,7 +89,7 @@ class Guest internal constructor(
      * specs/format/events.md defines it: a UI change, a scroll, an input, a touch interaction or
      * a touch move. The places of touches are measured in the guest's view.
      */
-    fun change(data: Map<String, Any?>) {
+    public fun change(data: Map<String, Any?>) {
         if (left) return
         Guests.recorder?.guestChange(this, data)
     }
@@ -99,7 +99,7 @@ class Guest internal constructor(
      * the one before. The host reads each by its own rules and puts what it finds inside the
      * guest's wireframe with [GuestNativeView.id] (rule 33).
      */
-    fun setNativeViews(views: List<GuestNativeView>) = Guests.setNativeViews(this, views)
+    public fun setNativeViews(views: List<GuestNativeView>): Unit = Guests.setNativeViews(this, views)
 
     /**
      * Main thread. Has the pages of the first web view inside [view] recorded from now on, with or
@@ -107,19 +107,19 @@ class Guest internal constructor(
      * starts to load after this call is recorded from its start (rule 52). Its events wait for
      * the guest to name the view. False when [view] holds no web view yet.
      */
-    fun prepareWebView(view: View, options: WebViewOptions): Boolean = Guests.prepareWebView(this, view, options)
+    public fun prepareWebView(view: View, options: WebViewOptions): Boolean = Guests.prepareWebView(this, view, options)
 
     /** Main thread. The guest no longer shows the web view inside [view], which it prepared and has not named. */
-    fun forgetWebView(view: View) = Guests.forgetWebView(this, view)
+    public fun forgetWebView(view: View): Unit = Guests.forgetWebView(this, view)
 
     /** Any thread. What a record plugin that runs in the guest observed (rule 26). */
-    fun plugin(name: String, payload: Any?) {
+    public fun plugin(name: String, payload: Any?) {
         if (left) return
         Guests.recorder?.guestPlugin(name, payload)
     }
 
     /** Main thread. The guest leaves: its view is a placeholder from the next reading on (rule 10). */
-    fun leave() = Guests.leave(this)
+    public fun leave(): Unit = Guests.leave(this)
 }
 
 /**
@@ -132,26 +132,26 @@ class Guest internal constructor(
  * @param web not null for a web view to record: the pages of the first web view inside [view] are recorded with these options, and nothing else inside it is read (rule 42).
  */
 @RRMobileGuestApi
-class GuestNativeView(
-    val id: Long,
-    val view: View,
-    val mask: Boolean? = null,
-    val ignore: Boolean = false,
-    val web: WebViewOptions? = null,
+public class GuestNativeView(
+    public val id: Long,
+    public val view: View,
+    public val mask: Boolean? = null,
+    public val ignore: Boolean = false,
+    public val web: WebViewOptions? = null,
 )
 
 /** Where a guest joins the native recorder. */
 @RRMobileGuestApi
-object GuestHost {
+public object GuestHost {
     /** Main thread. The guest is in every recording from now on, until it leaves. */
-    fun join(listener: GuestListener): Guest = Guests.join(listener)
+    public fun join(listener: GuestListener): Guest = Guests.join(listener)
 
     /**
      * Main thread. Runs [start], in which the guest's own code starts a recording: its meta event
      * then names [platform] and not `android` (rule 48). [appVersion] and [appBuild] win over
      * what the platform says, when given (rule 50).
      */
-    fun <T> starting(platform: String, appVersion: String?, appBuild: String?, start: () -> T): T {
+    public fun <T> starting(platform: String, appVersion: String?, appBuild: String?, start: () -> T): T {
         Guests.next = Guests.Description(platform, appVersion, appBuild)
         try {
             return start()

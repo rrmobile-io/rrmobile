@@ -17,21 +17,21 @@ import java.lang.reflect.Field
  * (specs/format/wireframes.md#gradients, rule 3).
  */
 @RRMobileInternalApi
-class PaintGradient(
-    val kind: Int,
-    val colors: IntArray,
-    val offsets: FloatArray,
-    val x0: Float,
-    val y0: Float,
-    val x1: Float = 0f,
-    val y1: Float = 0f,
-    val radius: Float = 0f,
+public class PaintGradient(
+    public val kind: Int,
+    public val colors: IntArray,
+    public val offsets: FloatArray,
+    public val x0: Float,
+    public val y0: Float,
+    public val x1: Float = 0f,
+    public val y1: Float = 0f,
+    public val radius: Float = 0f,
 ) {
     /** The color the format gives a gradient where it has no place for one: its first. */
-    val first: Int get() = colors[0]
+    public val first: Int get() = colors[0]
 
     /** The same gradient, every color as see-through as [opacity] makes it, from 0 to 1. */
-    fun faded(opacity: Float): PaintGradient {
+    public fun faded(opacity: Float): PaintGradient {
         if (opacity >= 1f) return this
         val faded = IntArray(colors.size) { (colors[it] and 0xFFFFFF) or (Math.round((colors[it] ushr 24) * opacity).coerceIn(0, 255) shl 24) }
         return PaintGradient(kind, faded, offsets, x0, y0, x1, y1, radius)
@@ -43,7 +43,7 @@ class PaintGradient(
      * below 0 or above 1 where the paint spreads the gradient over more than the box (rule 1 of
      * the format's gradients). Null for a gradient of [OTHER] kind, or a box of no size.
      */
-    fun format(left: Float, top: Float, width: Float, height: Float, density: Float): Map<String, Any?>? {
+    public fun format(left: Float, top: Float, width: Float, height: Float, density: Float): Map<String, Any?>? {
         if (kind == OTHER || !(width > 0f) || !(height > 0f)) return null
         val stops = ArrayList<Map<String, Any?>>(colors.size)
         for (index in colors.indices) {
@@ -60,7 +60,7 @@ class PaintGradient(
     }
 
     /** The same gradient in the space [matrix] maps the paint's space to. */
-    fun mapped(matrix: Matrix): PaintGradient {
+    public fun mapped(matrix: Matrix): PaintGradient {
         if (matrix.isIdentity) return this
         val points = floatArrayOf(x0, y0, x1, y1)
         matrix.mapPoints(points)
@@ -69,10 +69,11 @@ class PaintGradient(
 
     private fun round3(value: Float): Float = Math.round(value * 1000f) / 1000f + 0f
 
-    companion object {
-        const val LINEAR = 0
-        const val RADIAL = 1
-        const val OTHER = 2
+    @RRMobileInternalApi
+    public companion object {
+        public const val LINEAR: Int = 0
+        public const val RADIAL: Int = 1
+        public const val OTHER: Int = 2
     }
 }
 

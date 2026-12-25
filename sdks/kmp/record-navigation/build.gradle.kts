@@ -25,6 +25,17 @@ mavenPublishing {
 kotlin {
     explicitApi()
 
+    // The public API is written in api/, and `checkKotlinAbi` fails when the code no longer matches.
+    // `updateKotlinAbi` writes it again after a change that is meant.
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation {
+        filters {
+            exclude {
+                annotatedWith.add("io.rrmobile.kmp.RRMobileInternalApi")
+            }
+        }
+    }
+
     android {
         namespace = "io.rrmobile.kmp.navigation"
         compileSdk {

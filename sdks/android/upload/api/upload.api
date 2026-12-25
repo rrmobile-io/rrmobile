@@ -1,0 +1,43 @@
+public final class io/rrmobile/android/upload/AllowedRedirects : java/lang/Enum {
+	public static final field ANY Lio/rrmobile/android/upload/AllowedRedirects;
+	public static final field NONE Lio/rrmobile/android/upload/AllowedRedirects;
+	public static final field SAME_HOST Lio/rrmobile/android/upload/AllowedRedirects;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/rrmobile/android/upload/AllowedRedirects;
+	public static fun values ()[Lio/rrmobile/android/upload/AllowedRedirects;
+}
+
+public final class io/rrmobile/android/upload/RRMobileUpload {
+	public static final field $stable I
+	public static final field INSTANCE Lio/rrmobile/android/upload/RRMobileUpload;
+	public static final fun addAnnotation (Lio/rrmobile/android/Annotation;)V
+	public static final fun addCustomEvent (Ljava/lang/String;)V
+	public static final fun addCustomEvent (Ljava/lang/String;Ljava/lang/Object;)V
+	public static synthetic fun addCustomEvent$default (Ljava/lang/String;Ljava/lang/Object;ILjava/lang/Object;)V
+	public static final fun addMeta (Ljava/util/Map;)V
+	public static final fun addPageviewMeta (Ljava/util/Map;)V
+	public static final fun getRecordingId ()Ljava/lang/String;
+	public static final fun start (Landroid/app/Application;Lio/rrmobile/android/upload/UploadOptions;)V
+	public static final fun stop (Z)V
+}
+
+public final class io/rrmobile/android/upload/UploadOptions {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;J)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;JJ)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;JJLio/rrmobile/android/RecordOptions;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;JJLio/rrmobile/android/RecordOptions;Lkotlin/jvm/functions/Function3;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;JJLio/rrmobile/android/RecordOptions;Lkotlin/jvm/functions/Function3;Lio/rrmobile/android/upload/AllowedRedirects;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;JJLio/rrmobile/android/RecordOptions;Lkotlin/jvm/functions/Function3;Lio/rrmobile/android/upload/AllowedRedirects;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAllowedRedirects ()Lio/rrmobile/android/upload/AllowedRedirects;
+	public final fun getEmit ()Lkotlin/jvm/functions/Function3;
+	public final fun getMaxQueueBytes ()J
+	public final fun getMeta ()Ljava/util/Map;
+	public final fun getPublicApiKey ()Ljava/lang/String;
+	public final fun getRecord ()Lio/rrmobile/android/RecordOptions;
+	public final fun getServerUrl ()Ljava/lang/String;
+	public final fun getSessionTimeout ()J
+}
+

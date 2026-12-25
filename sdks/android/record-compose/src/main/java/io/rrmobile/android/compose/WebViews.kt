@@ -19,7 +19,7 @@ import io.rrmobile.android.internal.stopWebView
  */
 @OptIn(RRMobileInternalApi::class)
 @Composable
-fun RecordedWebView(
+public fun RecordedWebView(
     options: WebViewOptions,
     modifier: Modifier = Modifier,
     factory: (Context) -> WebView = { WebView(it) },

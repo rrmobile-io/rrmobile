@@ -40,6 +40,8 @@ android {
 }
 
 kotlin {
+    explicitApi()
+
     // Written for Kotlin 2.2 and its standard library, which an app compiled with Kotlin 2.2 or
     // newer can read, as React Native 0.88's apps are: the compiler is newer, the metadata is not.
     coreLibrariesVersion = "2.2.0"

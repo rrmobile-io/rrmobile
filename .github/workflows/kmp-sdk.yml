@@ -76,6 +76,9 @@ jobs:
       # In Node, with no browser: the converter's own plugin, and a stand-in for rrweb.
       - name: The tests of the web target
         run: ./gradlew :record:wasmJsNodeTest :upload:wasmJsNodeTest :record-compose:compileKotlinWasmJs :record-navigation:compileKotlinWasmJs :record-coil:compileKotlinWasmJs
+      # Android, the desktop and the web. Linux cannot build the iOS part, which the job below compares.
+      - name: The public API is the one written in api/
+        run: ./gradlew checkKotlinAbi
 
   ios:
     name: iOS tests in a simulator
@@ -98,3 +101,5 @@ jobs:
       - run: xcodebuild -version
       # These tests link no iOS SDK: they cover what crosses to it, and an app that has none.
       - run: ./gradlew :record:iosSimulatorArm64Test :upload:iosSimulatorArm64Test :record-compose:compileKotlinIosSimulatorArm64 :record-navigation:compileKotlinIosSimulatorArm64 :record-coil:compileKotlinIosSimulatorArm64
+      - name: The public API is the one written in api/
+        run: ./gradlew checkKotlinAbi
