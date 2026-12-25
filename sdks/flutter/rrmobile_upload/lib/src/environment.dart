@@ -1,7 +1,9 @@
 import 'dart:math';
 import 'dart:ui';
 
-import 'device_io.dart' if (dart.library.js_interop) 'device_web.dart' as device;
+import 'device_io.dart'
+    if (dart.library.js_interop) 'device_web.dart'
+    as device;
 
 /// The size of the app's view in logical pixels, and its pixels per logical pixel.
 typedef ScreenSize = ({int width, int height, double devicePixelRatio});
@@ -30,14 +32,16 @@ abstract interface class UploaderEnvironment {
 
 /// The environment of a Flutter app.
 class FlutterEnvironment implements UploaderEnvironment {
-  FlutterEnvironment([PlatformDispatcher? dispatcher]) : _dispatcher = dispatcher;
+  FlutterEnvironment([PlatformDispatcher? dispatcher])
+    : _dispatcher = dispatcher;
 
   final PlatformDispatcher? _dispatcher;
 
   /// Kept for the life of the process (specs/platforms/flutter.md, Uploader, rule 6).
   static String? _visitor;
 
-  PlatformDispatcher get _platform => _dispatcher ?? PlatformDispatcher.instance;
+  PlatformDispatcher get _platform =>
+      _dispatcher ?? PlatformDispatcher.instance;
 
   @override
   String? get defaultDomain => device.platformDomain();
@@ -78,7 +82,11 @@ class FlutterEnvironment implements UploaderEnvironment {
     final double ratio = view.devicePixelRatio;
     if (ratio <= 0) return null;
     final Size size = view.physicalSize / ratio;
-    return (width: size.width.round(), height: size.height.round(), devicePixelRatio: ratio);
+    return (
+      width: size.width.round(),
+      height: size.height.round(),
+      devicePixelRatio: ratio,
+    );
   }
 }
 
@@ -98,7 +106,9 @@ String randomUuid([Random? random]) {
   final List<int> bytes = List<int>.generate(16, (_) => source.nextInt(256));
   bytes[6] = (bytes[6] & 0x0F) | 0x40;
   bytes[8] = (bytes[8] & 0x3F) | 0x80;
-  final String hex = bytes.map((int byte) => byte.toRadixString(16).padLeft(2, '0')).join();
+  final String hex = bytes
+      .map((int byte) => byte.toRadixString(16).padLeft(2, '0'))
+      .join();
   return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-'
       '${hex.substring(16, 20)}-${hex.substring(20)}';
 }

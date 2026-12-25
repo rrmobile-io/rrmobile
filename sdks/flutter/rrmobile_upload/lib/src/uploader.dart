@@ -102,13 +102,16 @@ class Uploader {
     if (!_open(run, _now())) {
       _report(
         options,
-        RRMobileError('serverUrl is not an http, https, ws or wss URL: ${options.serverUrl}'),
+        RRMobileError(
+          'serverUrl is not an http, https, ws or wss URL: ${options.serverUrl}',
+        ),
       );
       return;
     }
     _run = run;
     _stopped = false;
-    if (_environment.followsRedirectsItself && options.allowedRedirects != AllowedRedirects.any) {
+    if (_environment.followsRedirectsItself &&
+        options.allowedRedirects != AllowedRedirects.any) {
       _report(
         options,
         const RRMobileError(
@@ -151,10 +154,16 @@ class Uploader {
     if (run != null) {
       final void Function()? stopRecorder = run.stopRecorder;
       if (stopRecorder != null) _guarded(run.options, stopRecorder);
-      final String tag = resetRecordingId ? 'close-permanent' : 'close-temporary';
+      final String tag = resetRecordingId
+          ? 'close-permanent'
+          : 'close-temporary';
       run.transport.close(
         run.emitted
-            ? _outgoing(run, _custom(tag, const <String, Object>{}, _now()), _number())
+            ? _outgoing(
+                run,
+                _custom(tag, const <String, Object>{}, _now()),
+                _number(),
+              )
             : null,
       );
     }
@@ -176,7 +185,9 @@ class Uploader {
   void addAnnotation(RRAnnotation annotation) {
     final _Run? run = _run;
     if (run == null || !run.ready) {
-      final Map<String, Object?> data = <String, Object?>{'type': annotation.type};
+      final Map<String, Object?> data = <String, Object?>{
+        'type': annotation.type,
+      };
       final String? text = annotation.text;
       if (annotation.type == 'timelineMarker') {
         // A timeline marker with no text is ignored, as the recorder ignores it.
@@ -210,7 +221,8 @@ class Uploader {
     if (state == 'foreground') {
       final int? since = run.backgroundedAt;
       run.backgroundedAt = null;
-      if (since != null && event.timestamp - since > run.options.sessionTimeout) {
+      if (since != null &&
+          event.timestamp - since > run.options.sessionTimeout) {
         // Recording ID, rule 4: the old recording ended when the app left. A new one starts
         // with this event.
         run.transport.close(
@@ -243,7 +255,10 @@ class Uploader {
     final UploaderEmit? emit = run.options.emit;
     if (emit == null) return;
     for (final _Numbered item in out) {
-      _guarded(run.options, () => emit(item.event, item.isCheckout, item.sequenceId));
+      _guarded(
+        run.options,
+        () => emit(item.event, item.isCheckout, item.sequenceId),
+      );
     }
   }
 
@@ -275,7 +290,11 @@ class Uploader {
   bool _open(_Run run, int timestamp) {
     final UploadOptions options = run.options;
     final String id = _currentRecordingId();
-    final Addresses? addresses = Addresses.of(options.serverUrl, id, options.publicApiKey);
+    final Addresses? addresses = Addresses.of(
+      options.serverUrl,
+      id,
+      options.publicApiKey,
+    );
     if (addresses == null) return false;
     run.transport = Transport(
       network: _madeNetwork ??= _network(),
@@ -295,21 +314,31 @@ class Uploader {
       onRoom: () => _guarded(options, _recorder.takeFullSnapshot),
     );
     run.emitted = false;
-    run.recordingMeta = _custom('recording-meta', _metadata(options, addresses, id), timestamp);
+    run.recordingMeta = _custom(
+      'recording-meta',
+      _metadata(options, addresses, id),
+      timestamp,
+    );
     return true;
   }
 
   /// The recording's metadata, in the order of specs/api/uploader.md, Recording metadata.
-  Map<String, Object?> _metadata(UploadOptions options, Addresses addresses, String id) {
+  Map<String, Object?> _metadata(
+    UploadOptions options,
+    Addresses addresses,
+    String id,
+  ) {
     final bool includePii = options.record.includePii;
     final Map<String, Object?> payload = <String, Object?>{};
-    final String? domain = options.domain ?? _read(options, () => _environment.defaultDomain);
+    final String? domain =
+        options.domain ?? _read(options, () => _environment.defaultDomain);
     if (domain != null) payload['domain'] = domain;
     payload['includePii'] = includePii;
     if (!addresses.idInAddress) payload['recordingId'] = id;
     if (includePii) {
       // Recording metadata, rule 2: without includePii the visitor is neither made nor read.
-      final String? visitor = options.visitor ?? _read(options, _environment.visitor);
+      final String? visitor =
+          options.visitor ?? _read(options, _environment.visitor);
       if (visitor != null) payload['visitor'] = visitor;
       final String? timeZone = _read(options, _environment.timeZone);
       if (timeZone != null) payload['timezone'] = timeZone;
@@ -335,7 +364,10 @@ class Uploader {
     try {
       return read();
     } catch (error) {
-      _report(options, RRMobileError('Could not read the recording metadata', error));
+      _report(
+        options,
+        RRMobileError('Could not read the recording metadata', error),
+      );
       return null;
     }
   }
@@ -360,7 +392,10 @@ class Uploader {
         isMeta: event.type == _metaEvent,
       );
     } catch (error) {
-      _report(run.options, RRMobileError('An event could not be written as JSON', error));
+      _report(
+        run.options,
+        RRMobileError('An event could not be written as JSON', error),
+      );
       return null;
     }
   }
@@ -398,7 +433,10 @@ class Uploader {
   /// `background` or `foreground` for one of the recorder's lifecycle events
   /// (specs/api/uploader.md, Recording ID, rule 5).
   static String? _lifecycle(RREvent event) {
-    if (event.type != _pluginEvent || event.data['plugin'] != 'rrmobile/lifecycle@1') return null;
+    if (event.type != _pluginEvent ||
+        event.data['plugin'] != 'rrmobile/lifecycle@1') {
+      return null;
+    }
     final Object? payload = event.data['payload'];
     if (payload is! Map) return null;
     final Object? state = payload['state'];
@@ -414,7 +452,9 @@ class Uploader {
           '${entry.key}': _copy(entry.value),
       };
     }
-    if (value is Iterable) return <Object?>[for (final Object? item in value) _copy(item)];
+    if (value is Iterable) {
+      return <Object?>[for (final Object? item in value) _copy(item)];
+    }
     return value;
   }
 

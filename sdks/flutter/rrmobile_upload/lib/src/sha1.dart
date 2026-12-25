@@ -12,7 +12,11 @@ Uint8List sha1(List<int> message) {
   view.setUint32(padded - 8, (bitLength ~/ 0x100000000) & 0xFFFFFFFF);
   view.setUint32(padded - 4, bitLength & 0xFFFFFFFF);
 
-  int h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+  int h0 = 0x67452301,
+      h1 = 0xEFCDAB89,
+      h2 = 0x98BADCFE,
+      h3 = 0x10325476,
+      h4 = 0xC3D2E1F0;
   final Uint32List w = Uint32List(80);
   for (int chunk = 0; chunk < padded; chunk += 64) {
     for (int i = 0; i < 16; i++) {
@@ -52,10 +56,17 @@ Uint8List sha1(List<int> message) {
   }
   final Uint8List digest = Uint8List(20);
   final ByteData out = ByteData.sublistView(digest);
-  for (final (int index, int value) in <(int, int)>[(0, h0), (1, h1), (2, h2), (3, h3), (4, h4)]) {
+  for (final (int index, int value) in <(int, int)>[
+    (0, h0),
+    (1, h1),
+    (2, h2),
+    (3, h3),
+    (4, h4),
+  ]) {
     out.setUint32(index * 4, value);
   }
   return digest;
 }
 
-int _rotate(int value, int bits) => ((value << bits) | (value >> (32 - bits))) & 0xFFFFFFFF;
+int _rotate(int value, int bits) =>
+    ((value << bits) | (value >> (32 - bits))) & 0xFFFFFFFF;

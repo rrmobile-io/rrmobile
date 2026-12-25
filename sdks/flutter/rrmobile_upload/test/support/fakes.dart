@@ -33,7 +33,11 @@ class FakeRecorder implements RecorderPort {
   void addCustomEvent(String tag, Object? payload) {
     added.add(tag);
     emit?.call(
-      RREvent(type: 5, data: <String, Object?>{'tag': tag, 'payload': payload}, timestamp: clock),
+      RREvent(
+        type: 5,
+        data: <String, Object?>{'tag': tag, 'payload': payload},
+        timestamp: clock,
+      ),
       false,
     );
   }
@@ -44,7 +48,8 @@ class FakeRecorder implements RecorderPort {
   @override
   void takeFullSnapshot() => snapshotsAsked++;
 
-  void send(RREvent event, [bool isCheckout = false]) => emit!(event, isCheckout);
+  void send(RREvent event, [bool isCheckout = false]) =>
+      emit!(event, isCheckout);
 }
 
 /// One request to the made-up network.
@@ -75,7 +80,8 @@ class FakePost implements PendingPost {
   bool get answered => _status.isCompleted;
 
   List<Map<String, Object?>> get lines => <Map<String, Object?>>[
-    for (final String line in body.split('\n')) (jsonDecode(line) as Map<String, Object?>),
+    for (final String line in body.split('\n'))
+      (jsonDecode(line) as Map<String, Object?>),
   ];
 }
 
@@ -119,7 +125,8 @@ class FakeSocket implements SocketHandle {
   }
 
   List<Map<String, Object?>> get lines => <Map<String, Object?>>[
-    for (final String message in messages) (jsonDecode(message) as Map<String, Object?>),
+    for (final String message in messages)
+      (jsonDecode(message) as Map<String, Object?>),
   ];
 }
 
@@ -224,8 +231,11 @@ RREvent snapshotEvent(int timestamp, [String filler = '']) => RREvent(
   timestamp: timestamp,
 );
 
-RREvent changeEvent(int timestamp, [String filler = '']) =>
-    RREvent(type: 3, data: <String, Object?>{'source': 0, 'text': filler}, timestamp: timestamp);
+RREvent changeEvent(int timestamp, [String filler = '']) => RREvent(
+  type: 3,
+  data: <String, Object?>{'source': 0, 'text': filler},
+  timestamp: timestamp,
+);
 
 RREvent lifecycleEvent(String state, int timestamp) => RREvent(
   type: 6,
@@ -244,7 +254,8 @@ String? tagOf(Map<String, Object?> event) {
 int? sequenceIdOf(Map<String, Object?> event) => event['sequenceId'] as int?;
 
 Map<String, Object?> payloadOf(Map<String, Object?> event) =>
-    ((event['data']! as Map<String, Object?>)['payload']! as Map<String, Object?>);
+    ((event['data']! as Map<String, Object?>)['payload']!
+        as Map<String, Object?>);
 
 /// The recording ID in a path of the form `/recordings/<id>/events`.
 String recordingIdOf(Uri address) => address.pathSegments[1];

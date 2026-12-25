@@ -38,7 +38,13 @@ class IoNetwork implements Network {
     required AllowedRedirects redirects,
   }) {
     final _IoPost pending = _IoPost();
-    pending.status = _send(pending, address, utf8.encode(body), publicApiKey, redirects);
+    pending.status = _send(
+      pending,
+      address,
+      utf8.encode(body),
+      publicApiKey,
+      redirects,
+    );
     return pending;
   }
 
@@ -61,17 +67,25 @@ class IoNetwork implements Network {
       }
       request.followRedirects = false;
       if (carriesKey(asked: address, target: target)) {
-        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $publicApiKey');
+        request.headers.set(
+          HttpHeaders.authorizationHeader,
+          'Bearer $publicApiKey',
+        );
       }
       if (method == 'POST') {
-        request.headers.set(HttpHeaders.contentTypeHeader, 'application/x-ndjson');
+        request.headers.set(
+          HttpHeaders.contentTypeHeader,
+          'application/x-ndjson',
+        );
         request.contentLength = body.length;
         request.add(body);
       }
       final HttpClientResponse response = await request.close();
       await response.drain<void>();
       final int status = response.statusCode;
-      if (!redirectCodes.contains(status) || followed >= mostRedirects) return status;
+      if (!redirectCodes.contains(status) || followed >= mostRedirects) {
+        return status;
+      }
       final Uri? next = followRedirect(
         from: target,
         location: response.headers.value(HttpHeaders.locationHeader),
@@ -109,8 +123,14 @@ class IoNetwork implements Network {
 
   /// Opens a WebSocket by hand, so that its redirects can be followed as [redirects] says:
   /// `WebSocket.connect` follows every one.
-  Future<WebSocket> _open(_IoSocket socket, Uri address, AllowedRedirects redirects) async {
-    Uri target = address.replace(scheme: address.scheme == 'wss' ? 'https' : 'http');
+  Future<WebSocket> _open(
+    _IoSocket socket,
+    Uri address,
+    AllowedRedirects redirects,
+  ) async {
+    Uri target = address.replace(
+      scheme: address.scheme == 'wss' ? 'https' : 'http',
+    );
     for (int followed = 0; ; followed++) {
       if (socket.cancelled) throw StateError('Cancelled');
       final String nonce = base64Encode(_randomBytes(16));
@@ -128,7 +148,9 @@ class IoNetwork implements Network {
       if (status == HttpStatus.switchingProtocols) {
         if (!_accepted(response, nonce)) {
           (await response.detachSocket()).destroy();
-          throw const WebSocketException('The backend did not accept the WebSocket');
+          throw const WebSocketException(
+            'The backend did not accept the WebSocket',
+          );
         }
         final Socket raw = await response.detachSocket();
         // The backend only ever sends short messages: a frame longer than this closes the
@@ -142,24 +164,30 @@ class IoNetwork implements Network {
       // The connection of an opening that was not upgraded is not used again: the backend
       // may close it.
       (await response.detachSocket()).destroy();
-      final Uri? next = redirectCodes.contains(status) && followed < mostRedirects
+      final Uri? next =
+          redirectCodes.contains(status) && followed < mostRedirects
           ? followRedirect(
               from: target,
               location: response.headers.value(HttpHeaders.locationHeader),
               allowed: redirects,
             )
           : null;
-      if (next == null) throw WebSocketException('The WebSocket was not opened', status);
+      if (next == null) {
+        throw WebSocketException('The WebSocket was not opened', status);
+      }
       target = next;
     }
   }
 
   static bool _accepted(HttpClientResponse response, String nonce) {
-    final List<String>? connection = response.headers[HttpHeaders.connectionHeader];
+    final List<String>? connection =
+        response.headers[HttpHeaders.connectionHeader];
     final String? upgrade = response.headers.value(HttpHeaders.upgradeHeader);
     final String? accept = response.headers.value('Sec-WebSocket-Accept');
     if (connection == null ||
-        !connection.any((String value) => value.toLowerCase().contains('upgrade')) ||
+        !connection.any(
+          (String value) => value.toLowerCase().contains('upgrade'),
+        ) ||
         upgrade?.toLowerCase() != 'websocket' ||
         accept == null) {
       return false;
@@ -176,7 +204,9 @@ class IoNetwork implements Network {
     } on UnsupportedError {
       random = Random();
     }
-    return Uint8List.fromList(List<int>.generate(count, (_) => random.nextInt(256)));
+    return Uint8List.fromList(
+      List<int>.generate(count, (_) => random.nextInt(256)),
+    );
   }
 }
 
@@ -229,7 +259,11 @@ class _IoSocket implements SocketHandle {
   @override
   bool send(String message) {
     final WebSocket? webSocket = _webSocket;
-    if (cancelled || webSocket == null || webSocket.readyState != WebSocket.open) return false;
+    if (cancelled ||
+        webSocket == null ||
+        webSocket.readyState != WebSocket.open) {
+      return false;
+    }
     try {
       webSocket.add(message);
       return true;

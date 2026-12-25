@@ -1,5 +1,7 @@
 import 'allowed_redirects.dart';
-import 'transport_io.dart' if (dart.library.js_interop) 'transport_web.dart' as platform;
+import 'transport_io.dart'
+    if (dart.library.js_interop) 'transport_web.dart'
+    as platform;
 
 /// The requests and sockets the uploader uses: `dart:io` on Android, iOS, macOS, Windows and
 /// Linux, the browser's `fetch` and `WebSocket` on the web (specs/platforms/flutter.md,

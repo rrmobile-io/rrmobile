@@ -15,14 +15,21 @@ class Addresses {
 
   /// The addresses for [recordingId], or null when [serverUrl] is not an http, https, ws or
   /// wss URL with a host.
-  static Addresses? of(String serverUrl, String recordingId, String publicApiKey) {
+  static Addresses? of(
+    String serverUrl,
+    String recordingId,
+    String publicApiKey,
+  ) {
     String text = serverUrl.trim();
     final String lower = text.toLowerCase();
     if (lower.startsWith('ws://')) text = 'http://${text.substring(5)}';
     if (lower.startsWith('wss://')) text = 'https://${text.substring(6)}';
     text = text
         .replaceAll('{recordingId}', recordingId)
-        .replaceAll(RegExp('%7BrecordingId%7D', caseSensitive: false), recordingId);
+        .replaceAll(
+          RegExp('%7BrecordingId%7D', caseSensitive: false),
+          recordingId,
+        );
     final bool idInAddress = text.contains(recordingId);
     Uri? url = Uri.tryParse(text);
     if (url == null || !url.hasScheme || url.host.isEmpty) return null;
@@ -36,13 +43,17 @@ class Addresses {
     final Uri post = _withQuery(url.replace(path: path), 'token', null);
 
     Uri socket = url.replace(scheme: scheme == 'https' ? 'wss' : 'ws');
-    if (publicApiKey.isNotEmpty) socket = _withQuery(socket, 'token', publicApiKey);
+    if (publicApiKey.isNotEmpty) {
+      socket = _withQuery(socket, 'token', publicApiKey);
+    }
     return Addresses._(socket, post, idInAddress: idInAddress);
   }
 
   /// [url] with the query parameter [name] set to [value], or taken away when [value] is null.
   static Uri _withQuery(Uri url, String name, String? value) {
-    final Map<String, List<String>> query = <String, List<String>>{...url.queryParametersAll};
+    final Map<String, List<String>> query = <String, List<String>>{
+      ...url.queryParametersAll,
+    };
     if (value == null) {
       if (!query.containsKey(name)) return url;
       query.remove(name);
