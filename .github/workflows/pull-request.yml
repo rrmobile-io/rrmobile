@@ -5,6 +5,9 @@
 # pull request. So the job `changes` finds which workflows the changed paths need, those are called
 # from here, and `passed` runs always.
 #
+# GitHub often has no Mac free, and gives up on a Mac job after 15 minutes. Only such a job, one that never
+# started, is let go, with a warning (.github/scripts/passed.mjs). One that started has to pass.
+#
 # To add a workflow: give it `workflow_call` and its paths under `push`, call it here, and add it to
 # the `needs` of `passed`. .github/scripts/changed.test.mjs checks the last two.
 name: pull-request
@@ -41,7 +44,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: node --test .github/scripts/changed.test.mjs
+      - run: node --test .github/scripts/changed.test.mjs .github/scripts/passed.test.mjs
       - id: changed
         run: |
           set -o pipefail
@@ -96,8 +99,18 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      # To read how the jobs of this run ended, and what GitHub wrote on them.
+      actions: read
+      checks: read
     steps:
-      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: |
-          echo "::error::A test failed or was cancelled. See the jobs above."
-          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node .github/scripts/passed.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

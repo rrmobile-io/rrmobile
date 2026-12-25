@@ -56,6 +56,7 @@ The title of a commit and of a pull request reads `type(scope): what changed`, a
 - `!` before the colon marks a change that breaks the public API or the wireframe format, such as `feat(convert)!: ...`.
 - Say what changed for the reader, in plain words, with no period at the end. Aim for 72 characters or fewer. The body says why, when the title does not.
 - A pull request is merged by squash, so its title becomes the title of the commit on `main`. Its description says what changed, how it was checked and what is not done.
+- The check "Tests passed" lets a Mac job go only when GitHub never started it, and warns about it. When a change touches iOS code, run the failed jobs again until they have run.
 - `.githooks/commit-msg` checks each commit's title, and `.github/workflows/pr-title.yml` each pull request's, both with `.agents/skills/repo-check/scripts/title.mjs`, which holds the types and scopes. Commits from before this rule keep their titles.
 
 ## Layout
