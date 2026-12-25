@@ -12,27 +12,31 @@ mavenPublishing {
     coordinates(artifactId = "record")
     pom {
         name.set("rrmobile Kotlin Multiplatform recorder")
-        description.set("Records the UI of a Kotlin Multiplatform app as structure, never as pixels, on Android, iOS, the desktop and the web. Holds the calls and the types, and no Compose.")
+        description.set(
+            "Records the UI of a Kotlin Multiplatform app as structure, never as pixels, on Android, iOS, the desktop and the web. " +
+                "Holds the calls and the types, and no Compose.",
+        )
     }
 }
 
 // The version every recording carries is VERSION_NAME in gradle.properties. This writes it into a
 // constant, which `RecordingSession.SDK_VERSION` reads.
-val versionSource = tasks.register("generateVersionSource") {
-    val version = providers.gradleProperty("VERSION_NAME")
-    val folder = layout.buildDirectory.dir("generated/version")
-    inputs.property("version", version)
-    outputs.dir(folder)
-    doLast {
-        folder.get().file("Version.kt").asFile.writeText(
-            """
-            package io.rrmobile.kmp.internal
+val versionSource =
+    tasks.register("generateVersionSource") {
+        val version = providers.gradleProperty("VERSION_NAME")
+        val folder = layout.buildDirectory.dir("generated/version")
+        inputs.property("version", version)
+        outputs.dir(folder)
+        doLast {
+            folder.get().file("Version.kt").asFile.writeText(
+                """
+                package io.rrmobile.kmp.internal
 
-            internal const val VERSION_NAME: String = "${version.get()}"
-            """.trimIndent() + "\n",
-        )
+                internal const val VERSION_NAME: String = "${version.get()}"
+                """.trimIndent() + "\n",
+            )
+        }
     }
-}
 
 kotlin {
     explicitApi()
@@ -51,9 +55,10 @@ kotlin {
     android {
         namespace = "io.rrmobile.kmp"
         compileSdk {
-            version = release(37) {
-                minorApiLevel = 1
-            }
+            version =
+                release(37) {
+                    minorApiLevel = 1
+                }
         }
         minSdk = 24
         compilerOptions {
@@ -66,7 +71,10 @@ kotlin {
     // On iOS the iOS SDK records and sends. Kotlin is compiled against a description of that SDK's
     // Objective-C face and links nothing of it (feature spec 014, rule 15).
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
-        target.compilations.getByName("main").cinterops.create("RRMobileRecordFace")
+        target.compilations
+            .getByName("main")
+            .cinterops
+            .create("RRMobileRecordFace")
     }
 
     jvm {

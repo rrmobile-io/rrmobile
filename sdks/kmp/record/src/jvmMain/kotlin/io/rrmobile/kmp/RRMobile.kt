@@ -40,16 +40,17 @@ public actual object RRMobile {
         session.start()
         RecorderBridge.setHost(session)
         // In the background the app is not read (specs/platforms/kmp.md, "Lifecycle and keyboard").
-        val lifecycle = DesktopLifecycle(desktop.background) { background ->
-            if (session.isStopped) return@DesktopLifecycle
-            if (background) {
-                session.background()
-                if (RecorderBridge.host.value === session) RecorderBridge.setHost(null)
-            } else {
-                session.foreground()
-                if (RecorderBridge.host.value == null && ActiveRecording.current === session) RecorderBridge.setHost(session)
+        val lifecycle =
+            DesktopLifecycle(desktop.background) { background ->
+                if (session.isStopped) return@DesktopLifecycle
+                if (background) {
+                    session.background()
+                    if (RecorderBridge.host.value === session) RecorderBridge.setHost(null)
+                } else {
+                    session.foreground()
+                    if (RecorderBridge.host.value == null && ActiveRecording.current === session) RecorderBridge.setHost(session)
+                }
             }
-        }
         lifecycle.start()
         return StopHandle {
             lifecycle.stop()
@@ -63,14 +64,18 @@ public actual object RRMobile {
      * The events as a cold flow: collecting it starts the recording, and cancelling the
      * collector stops it. No event is dropped because the collector is slow.
      */
-    public fun recordAsFlow(options: RecordOptions = RecordOptions(), desktop: DesktopOptions = DesktopOptions()): Flow<RecordedEvent> = callbackFlow {
-        if (ActiveRecording.current != null) {
-            close(IllegalStateException("A recording is active already."))
-            return@callbackFlow
-        }
-        val stop = record(options, desktop) { event, isCheckout -> trySend(RecordedEvent(event, isCheckout)) }
-        awaitClose { stop() }
-    }.buffer(Channel.UNLIMITED)
+    public fun recordAsFlow(
+        options: RecordOptions = RecordOptions(),
+        desktop: DesktopOptions = DesktopOptions(),
+    ): Flow<RecordedEvent> =
+        callbackFlow {
+            if (ActiveRecording.current != null) {
+                close(IllegalStateException("A recording is active already."))
+                return@callbackFlow
+            }
+            val stop = record(options, desktop) { event, isCheckout -> trySend(RecordedEvent(event, isCheckout)) }
+            awaitClose { stop() }
+        }.buffer(Channel.UNLIMITED)
 
     public actual fun takeFullSnapshot(isCheckout: Boolean) {
         val session = ActiveRecording.current ?: return
@@ -83,7 +88,10 @@ public actual object RRMobile {
         ActiveRecording.current?.setScreenName(name)
     }
 
-    public actual fun addCustomEvent(tag: String, payload: Any?) {
+    public actual fun addCustomEvent(
+        tag: String,
+        payload: Any?,
+    ) {
         ActiveRecording.current?.addCustomEvent(tag, payload)
     }
 
@@ -93,11 +101,12 @@ public actual object RRMobile {
 
     private fun platformInfo(): PlatformInfo {
         val name = System.getProperty("os.name").orEmpty().lowercase()
-        val os = when {
-            name.contains("mac") || name.contains("darwin") -> "macos"
-            name.contains("win") -> "windows"
-            else -> "linux"
-        }
+        val os =
+            when {
+                name.contains("mac") || name.contains("darwin") -> "macos"
+                name.contains("win") -> "windows"
+                else -> "linux"
+            }
         return PlatformInfo(
             os = os,
             osVersion = System.getProperty("os.version").orEmpty(),
@@ -108,7 +117,10 @@ public actual object RRMobile {
         )
     }
 
-    private fun report(options: RecordOptions, error: Throwable) {
+    private fun report(
+        options: RecordOptions,
+        error: Throwable,
+    ) {
         try {
             options.errorHandler?.invoke(error)
         } catch (_: Throwable) {

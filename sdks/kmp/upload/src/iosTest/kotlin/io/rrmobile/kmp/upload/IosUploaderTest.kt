@@ -12,18 +12,19 @@ import kotlin.test.assertTrue
 class IosUploaderTest {
     @Test
     fun theOptionsCrossByTheirNames() {
-        val map = RRMobileUpload.native(
-            UploadOptions(
-                serverUrl = "https://collector.example/recordings/{recordingId}/events/ws",
-                publicApiKey = "public_key",
-                meta = mapOf("plan" to "pro", "seats" to 3, "trial" to false),
-                sessionTimeout = 1000,
-                maxQueueBytes = 2000,
-                record = RecordOptions(maskAllInputs = false),
-                allowedRedirects = AllowedRedirects.SAME_HOST,
-                domain = "not handed over",
-            ),
-        )
+        val map =
+            RRMobileUpload.native(
+                UploadOptions(
+                    serverUrl = "https://collector.example/recordings/{recordingId}/events/ws",
+                    publicApiKey = "public_key",
+                    meta = mapOf("plan" to "pro", "seats" to 3, "trial" to false),
+                    sessionTimeout = 1000,
+                    maxQueueBytes = 2000,
+                    record = RecordOptions(maskAllInputs = false),
+                    allowedRedirects = AllowedRedirects.SAME_HOST,
+                    domain = "not handed over",
+                ),
+            )
         assertEquals("https://collector.example/recordings/{recordingId}/events/ws", map["serverUrl"])
         assertEquals("public_key", map["publicApiKey"])
         assertEquals(mapOf("plan" to "pro", "seats" to 3, "trial" to false), map["meta"])
@@ -37,7 +38,8 @@ class IosUploaderTest {
     @Test
     fun inAnAppWithoutTheIosSdkStartReportsAndTheRestDoesNothing() {
         val errors = mutableListOf<String?>()
-        RRMobileUpload.start(UploadOptions("https://collector.example", "k", record = RecordOptions(errorHandler = { errors += it.message })))
+        RRMobileUpload
+            .start(UploadOptions("https://collector.example", "k", record = RecordOptions(errorHandler = { errors += it.message })))
         assertEquals(listOf<String?>(IosSdk.MISSING), errors)
         assertEquals("", RRMobileUpload.getRecordingId())
         RRMobileUpload.addCustomEvent("tag")

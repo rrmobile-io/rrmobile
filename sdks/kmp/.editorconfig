@@ -1,0 +1,6 @@
+root = true
+
+# ktlint has its defaults. This one line is what its documentation asks of code with Compose, where
+# a composable function has a name like a class.
+[*.{kt,kts}]
+ktlint_function_naming_ignore_when_annotated_with = Composable

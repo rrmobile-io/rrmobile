@@ -16,7 +16,10 @@ import kotlin.math.abs
  * listens to them where the toolkit hands them out, before the window that Compose draws in
  * gets them, and changes none (specs/platforms/kmp.md, "Touches and the mouse").
  */
-internal actual fun watchPointers(state: RootState, host: ReaderHost): () -> Unit {
+internal actual fun watchPointers(
+    state: RootState,
+    host: ReaderHost,
+): () -> Unit {
     val sampling = host.options.sampling
     val moves = sampling.touchMove != null
     if (!moves && !sampling.touchInteraction) return {}
@@ -39,19 +42,26 @@ internal actual fun watchPointers(state: RootState, host: ReaderHost): () -> Uni
 }
 
 /** Runs on the thread of the window toolkit, which is the thread that runs Compose. */
-private class PointerWatcher(private val state: RootState, private val host: ReaderHost) : AWTEventListener {
+private class PointerWatcher(
+    private val state: RootState,
+    private val host: ReaderHost,
+) : AWTEventListener {
     private var down = false
 
     override fun eventDispatched(event: AWTEvent) {
         val mouse = event as? MouseEvent ?: return
         try {
-            val action = when (mouse.id) {
-                MouseEvent.MOUSE_PRESSED -> if (down) return else PointerAction.Press
-                // A release is the last button coming up.
-                MouseEvent.MOUSE_RELEASED -> if (!down || mouse.modifiersEx and BUTTONS != 0) return else PointerAction.Release
-                MouseEvent.MOUSE_MOVED, MouseEvent.MOUSE_DRAGGED -> PointerAction.Move
-                else -> return
-            }
+            val action =
+                when (mouse.id) {
+                    MouseEvent.MOUSE_PRESSED -> if (down) return else PointerAction.Press
+
+                    // A release is the last button coming up.
+                    MouseEvent.MOUSE_RELEASED -> if (!down || mouse.modifiersEx and BUTTONS != 0) return else PointerAction.Release
+
+                    MouseEvent.MOUSE_MOVED, MouseEvent.MOUSE_DRAGGED -> PointerAction.Move
+
+                    else -> return
+                }
             val frames = state.frames()
             if (frames == null) {
                 down = false
@@ -71,7 +81,10 @@ private class PointerWatcher(private val state: RootState, private val host: Rea
     }
 
     /** Whether the event is for a surface that Compose draws one of the recorded trees on. */
-    private fun shown(mouse: MouseEvent, frames: List<Rect>): Boolean {
+    private fun shown(
+        mouse: MouseEvent,
+        frames: List<Rect>,
+    ): Boolean {
         val component = mouse.component ?: return false
         if (!component.isShowing) return false
         val at = component.locationOnScreen

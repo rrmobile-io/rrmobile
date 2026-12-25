@@ -29,8 +29,9 @@ private fun newObject(): JsAny = js("({})")
 /** Each test has a page of its own: the plugin and the guests meet in an object kept on the page. */
 private fun forgetPage(): Unit = js("{ delete globalThis[Symbol.for('rrmobile.compose')]; }")
 
-private fun fakeRrweb(plugin: JsAny): JsAny = js(
-    """({
+private fun fakeRrweb(plugin: JsAny): JsAny =
+    js(
+        """({
         plugin,
         emitted: [],
         clock: 5000,
@@ -43,7 +44,7 @@ private fun fakeRrweb(plugin: JsAny): JsAny = js(
         },
         end() { if (this.stop) this.stop(); this.stop = null; },
     })""",
-)
+    )
 
 private fun start(rrweb: JsAny): Unit = js("{ rrweb.start(); }")
 
@@ -55,26 +56,44 @@ private fun emitted(rrweb: JsAny): String = js("JSON.stringify(rrweb.emitted)")
 private fun emittedCount(rrweb: JsAny): Int = js("rrweb.emitted.length")
 
 /** A canvas in an element of its own, both known to rrweb. */
-private fun canvasIn(rrweb: JsAny, parentId: Int, top: Int): JsAny = js(
-    """(() => {
+private fun canvasIn(
+    rrweb: JsAny,
+    parentId: Int,
+    top: Int,
+): JsAny =
+    js(
+        """(() => {
         const holder = { nodeType: 1, parentNode: null, nextSibling: null, isConnected: true };
         const canvas = { nodeType: 1, tagName: 'CANVAS', parentNode: holder, nextSibling: null, isConnected: true, offsetLeft: 0, offsetTop: top, offsetWidth: 400, offsetHeight: 300 };
         rrweb.ids.set(holder, parentId);
         rrweb.ids.set(canvas, parentId + 1);
         return canvas;
     })()""",
-)
+    )
 
 /** The parent that the UI change at [index] adds its first node to, and that node's ID. */
-private fun parentOfFirstAdd(rrweb: JsAny, index: Int): Int = js("rrweb.emitted[index].data.adds[0].parentId")
+private fun parentOfFirstAdd(
+    rrweb: JsAny,
+    index: Int,
+): Int = js("rrweb.emitted[index].data.adds[0].parentId")
 
-private fun idOfFirstAdd(rrweb: JsAny, index: Int): Double = js("rrweb.emitted[index].data.adds[0].node.id")
+private fun idOfFirstAdd(
+    rrweb: JsAny,
+    index: Int,
+): Double = js("rrweb.emitted[index].data.adds[0].node.id")
 
-private fun typeOf(rrweb: JsAny, index: Int): Int = js("rrweb.emitted[index].type")
+private fun typeOf(
+    rrweb: JsAny,
+    index: Int,
+): Int = js("rrweb.emitted[index].type")
 
 /** Asks [done] every few milliseconds, for five seconds, and then runs [then], which may fail the test. */
-private fun eventually(done: () -> Boolean, then: () -> Unit): Promise<JsAny?> = js(
-    """new Promise((resolve, reject) => {
+private fun eventually(
+    done: () -> Boolean,
+    then: () -> Unit,
+): Promise<JsAny?> =
+    js(
+        """new Promise((resolve, reject) => {
         const until = Date.now() + 5000;
         const look = () => {
             try {
@@ -85,11 +104,17 @@ private fun eventually(done: () -> Boolean, then: () -> Unit): Promise<JsAny?> =
         };
         look();
     })""",
-)
+    )
 
 /** Runs [first] after [ms] milliseconds, and then waits as [eventually] does. */
-private fun later(ms: Int, first: () -> Unit, done: () -> Boolean, then: () -> Unit): Promise<JsAny?> = js(
-    """new Promise((resolve, reject) => {
+private fun later(
+    ms: Int,
+    first: () -> Unit,
+    done: () -> Boolean,
+    then: () -> Unit,
+): Promise<JsAny?> =
+    js(
+        """new Promise((resolve, reject) => {
         setTimeout(() => {
             try {
                 first();
@@ -105,7 +130,7 @@ private fun later(ms: Int, first: () -> Unit, done: () -> Boolean, then: () -> U
             } catch (error) { reject(error); }
         }, ms);
     })""",
-)
+    )
 
 class WebRecordingTest {
     private val errors = ArrayList<String>()
@@ -131,10 +156,11 @@ class WebRecordingTest {
     }
 
     private fun reading(text: String): Reading {
-        val root = Wireframe(1, "root").apply {
-            width = 400.0
-            height = 300.0
-        }
+        val root =
+            Wireframe(1, "root").apply {
+                width = 400.0
+                height = 300.0
+            }
         root.children.add(
             Wireframe(2, "text").apply {
                 width = 100.0
@@ -154,18 +180,19 @@ class WebRecordingTest {
         var context: Any? = "unset"
         var options: Any? = null
         var callback: ((Any?) -> Unit)? = null
-        val plugin = RecordPlugin(
-            name = "shop/cart@1",
-            options = mapOf("currency" to "EUR"),
-            observer = { given, givenContext, givenOptions ->
-                observed += 1
-                callback = given
-                context = givenContext
-                options = givenOptions
-                val stop: () -> Unit = { stopped += 1 }
-                stop
-            },
-        )
+        val plugin =
+            RecordPlugin(
+                name = "shop/cart@1",
+                options = mapOf("currency" to "EUR"),
+                observer = { given, givenContext, givenOptions ->
+                    observed += 1
+                    callback = given
+                    context = givenContext
+                    options = givenOptions
+                    val stop: () -> Unit = { stopped += 1 }
+                    stop
+                },
+            )
         attach(listOf(plugin))
         // No rrweb runs yet: the observer waits for one.
         assertEquals(0, observed)
@@ -208,16 +235,17 @@ class WebRecordingTest {
     fun aPluginStartsAtOnceWhenRrwebRunsAlready() {
         start(rrweb)
         var callback: ((Any?) -> Unit)? = null
-        val plugin = RecordPlugin(
-            name = "early@1",
-            observer = { given, _, _ ->
-                // What an observer reports while it is being started is not lost.
-                given("at once")
-                callback = given
-                val stop: () -> Unit = {}
-                stop
-            },
-        )
+        val plugin =
+            RecordPlugin(
+                name = "early@1",
+                observer = { given, _, _ ->
+                    // What an observer reports while it is being started is not lost.
+                    given("at once")
+                    callback = given
+                    val stop: () -> Unit = {}
+                    stop
+                },
+            )
         attach(listOf(plugin))
         callback?.invoke("later")
         assertEquals(
@@ -229,13 +257,14 @@ class WebRecordingTest {
     @Test
     fun aKotlinEventProcessorIsReportedOnceAndNeverCalled() {
         var processed = 0
-        val plugin = RecordPlugin(
-            name = "change@1",
-            eventProcessor = { event ->
-                processed += 1
-                event
-            },
-        )
+        val plugin =
+            RecordPlugin(
+                name = "change@1",
+                eventProcessor = { event ->
+                    processed += 1
+                    event
+                },
+            )
         val attachment = attach(listOf(plugin))
         start(rrweb)
         RRMobile.addCustomEvent("checkout", mapOf("step" to 1))

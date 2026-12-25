@@ -37,21 +37,29 @@ public class Changes {
  */
 @RRMobileInternalApi
 public object Differ {
-    private class Place(val node: Wireframe, val parentId: Int)
+    private class Place(
+        val node: Wireframe,
+        val parentId: Int,
+    )
 
     /**
      * Keeps every ignored input of [new] as [old] recorded it, with what it holds: only its
      * place and size follow the view (specs/api/privacy.md, "Ignore", rule 5). A full snapshot
      * is made from a reading this has not been called on.
      */
-    public fun holdIgnored(old: Wireframe, new: Wireframe) {
+    public fun holdIgnored(
+        old: Wireframe,
+        new: Wireframe,
+    ) {
         val recorded = HashMap<Int, Wireframe>()
+
         fun collect(node: Wireframe) {
             if (node.ignored) recorded[node.id] = node
             for (child in node.children) collect(child)
         }
         collect(old)
         if (recorded.isEmpty()) return
+
         fun hold(node: Wireframe) {
             for (index in node.children.indices) {
                 val child = node.children[index]
@@ -76,7 +84,10 @@ public object Differ {
         hold(new)
     }
 
-    public fun diff(old: Wireframe, new: Wireframe): Changes {
+    public fun diff(
+        old: Wireframe,
+        new: Wireframe,
+    ): Changes {
         val changes = Changes()
         val before = HashMap<Int, Place>()
         index(old, 0, before)
@@ -104,7 +115,11 @@ public object Differ {
         return changes
     }
 
-    private fun index(node: Wireframe, parentId: Int, into: MutableMap<Int, Place>) {
+    private fun index(
+        node: Wireframe,
+        parentId: Int,
+        into: MutableMap<Int, Place>,
+    ) {
         into[node.id] = Place(node, parentId)
         for (child in node.children) index(child, node.id, into)
     }
@@ -150,7 +165,13 @@ public object Differ {
         for (i in kept.indices) if (i !in stays) readd.add(kept[i].id)
     }
 
-    private fun collectRemoves(node: Wireframe, parentId: Int, after: Map<Int, Place>, readd: Set<Int>, changes: Changes) {
+    private fun collectRemoves(
+        node: Wireframe,
+        parentId: Int,
+        after: Map<Int, Place>,
+        readd: Set<Int>,
+        changes: Changes,
+    ) {
         if (parentId != 0 && (node.id !in after || node.id in readd)) {
             changes.removes.add(linkedMapOf("parentId" to parentId, "id" to node.id))
             return
@@ -159,7 +180,11 @@ public object Differ {
     }
 
     /** Adds are listed so that the sibling an add names in `nextId` is on the page before it. */
-    private fun collectAdds(node: Wireframe, readd: Set<Int>, changes: Changes) {
+    private fun collectAdds(
+        node: Wireframe,
+        readd: Set<Int>,
+        changes: Changes,
+    ) {
         for (i in node.children.indices.reversed()) {
             val child = node.children[i]
             if (child.id in readd) {
@@ -171,14 +196,23 @@ public object Differ {
         }
     }
 
-    private fun collectUpdates(node: Wireframe, before: Map<Int, Place>, readd: Set<Int>, changes: Changes) {
+    private fun collectUpdates(
+        node: Wireframe,
+        before: Map<Int, Place>,
+        readd: Set<Int>,
+        changes: Changes,
+    ) {
         if (node.id in readd) return
         val was = before[node.id]?.node
         if (was != null) update(was, node, changes)
         for (child in node.children) collectUpdates(child, before, readd, changes)
     }
 
-    private fun update(old: Wireframe, new: Wireframe, changes: Changes) {
+    private fun update(
+        old: Wireframe,
+        new: Wireframe,
+        changes: Changes,
+    ) {
         val changed = LinkedHashMap<String, Any?>()
         if (Wireframe.point(old.x) != Wireframe.point(new.x)) changed["x"] = Wireframe.point(new.x)
         if (Wireframe.point(old.y) != Wireframe.point(new.y)) changed["y"] = Wireframe.point(new.y)
@@ -205,13 +239,18 @@ public object Differ {
         }
         if (valueChanged) {
             val checked = new.props["checked"] as? Boolean
-            val text = when (val value = new.props["value"]) {
-                null -> ""
-                is String -> value
-                else -> Json.write(value)
-            }
+            val text =
+                when (val value = new.props["value"]) {
+                    null -> ""
+                    is String -> value
+                    else -> Json.write(value)
+                }
             changes.inputs.add(linkedMapOf("id" to new.id, "text" to text, "isChecked" to (checked ?: false)))
-            if (new.type == "input") changes.textInputs.add(new.id) else if (new.type == "slider") changes.sliders.add(new.id)
+            if (new.type == "input") {
+                changes.textInputs.add(new.id)
+            } else if (new.type == "slider") {
+                changes.sliders.add(new.id)
+            }
         }
 
         if (old.style != new.style) {
@@ -225,10 +264,14 @@ public object Differ {
     }
 
     /** The properties whose change is an input event and not a UI change (specs/format/wireframes.md). */
-    private fun isValue(type: String, key: String): Boolean = when (type) {
-        "input" -> key == "value"
-        "checkbox", "radio", "switch" -> key == "checked"
-        "slider" -> key == "value"
-        else -> false
-    }
+    private fun isValue(
+        type: String,
+        key: String,
+    ): Boolean =
+        when (type) {
+            "input" -> key == "value"
+            "checkbox", "radio", "switch" -> key == "checked"
+            "slider" -> key == "value"
+            else -> false
+        }
 }

@@ -50,8 +50,16 @@ class DesktopPointerTest {
 
     private fun onEdt(block: () -> Unit) = EventQueue.invokeAndWait(block)
 
-    private fun send(to: Component, id: Int, x: Int, y: Int, held: Int = 0, button: Int = MouseEvent.NOBUTTON) {
-        to.dispatchEvent(MouseEvent(to, id, System.currentTimeMillis(), held, x, y, if (button == MouseEvent.NOBUTTON) 0 else 1, false, button))
+    private fun send(
+        to: Component,
+        id: Int,
+        x: Int,
+        y: Int,
+        held: Int = 0,
+        button: Int = MouseEvent.NOBUTTON,
+    ) {
+        val clicks = if (button == MouseEvent.NOBUTTON) 0 else 1
+        to.dispatchEvent(MouseEvent(to, id, System.currentTimeMillis(), held, x, y, clicks, false, button))
     }
 
     @Test
@@ -70,20 +78,22 @@ class DesktopPointerTest {
                 panel.setContent {
                     RRMobileRoot { Box(Modifier.fillMaxSize()) { Box(Modifier.size(100.dp, 40.dp)) } }
                 }
-                frame = JFrame("recorded").apply {
-                    contentPane.add(panel)
-                    setSize(400, 300)
-                    setLocation(120, 120)
-                    isVisible = true
-                }
+                frame =
+                    JFrame("recorded").apply {
+                        contentPane.add(panel)
+                        setSize(400, 300)
+                        setLocation(120, 120)
+                        isVisible = true
+                    }
                 // A window of the app that the recording does not show, on top of the first.
                 plain = JPanel()
-                other = JFrame("other").apply {
-                    contentPane.add(plain)
-                    setSize(400, 300)
-                    setLocation(140, 140)
-                    isVisible = true
-                }
+                other =
+                    JFrame("other").apply {
+                        contentPane.add(plain)
+                        setSize(400, 300)
+                        setLocation(140, 140)
+                        isVisible = true
+                    }
             }
             val deadline = System.currentTimeMillis() + 10_000
             while (host.readings.isEmpty() && System.currentTimeMillis() < deadline) Thread.sleep(20)

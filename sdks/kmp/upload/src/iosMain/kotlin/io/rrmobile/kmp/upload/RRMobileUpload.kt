@@ -50,18 +50,19 @@ public actual object RRMobileUpload {
                 native(options),
                 // A Kotlin plugin's event processor changes what is sent (rule 34).
                 process = IosSdk.processor(options.record),
-                emit = if (emit == null) {
-                    // With no `emit`, no event crosses to Kotlin (feature spec 014, rule 35).
-                    null
-                } else {
-                    { event, isCheckout, sequenceId ->
-                        try {
-                            if (event != null) emit(IosSdk.event(event), isCheckout, sequenceId?.longLongValue)
-                        } catch (error: Throwable) {
-                            IosSdk.report(report, error)
+                emit =
+                    if (emit == null) {
+                        // With no `emit`, no event crosses to Kotlin (feature spec 014, rule 35).
+                        null
+                    } else {
+                        { event, isCheckout, sequenceId ->
+                            try {
+                                if (event != null) emit(IosSdk.event(event), isCheckout, sequenceId?.longLongValue)
+                            } catch (error: Throwable) {
+                                IosSdk.report(report, error)
+                            }
                         }
-                    }
-                },
+                    },
                 error = IosSdk.errors(report),
             )
         }
@@ -77,7 +78,10 @@ public actual object RRMobileUpload {
 
     public actual fun getRecordingId(): String = face?.recordingId().orEmpty()
 
-    public actual fun addCustomEvent(tag: String, payload: Any?) {
+    public actual fun addCustomEvent(
+        tag: String,
+        payload: Any?,
+    ) {
         face?.addCustomEvent(tag, IosSdk.outgoing(payload))
     }
 
@@ -95,19 +99,22 @@ public actual object RRMobileUpload {
     }
 
     /** The uploader's options that are data, by their names, with the recorder's under `record`. */
-    internal fun native(options: UploadOptions): Map<Any?, Any?> = mapOf(
-        "serverUrl" to options.serverUrl,
-        "publicApiKey" to options.publicApiKey,
-        "meta" to meta(options.meta),
-        "sessionTimeout" to options.sessionTimeout,
-        "maxQueueBytes" to options.maxQueueBytes,
-        "allowedRedirects" to when (options.allowedRedirects) {
-            AllowedRedirects.ANY -> "any"
-            AllowedRedirects.SAME_HOST -> "sameHost"
-            AllowedRedirects.NONE -> "none"
-        },
-        "record" to IosSdk.options(options.record),
-    )
+    internal fun native(options: UploadOptions): Map<Any?, Any?> =
+        mapOf(
+            "serverUrl" to options.serverUrl,
+            "publicApiKey" to options.publicApiKey,
+            "meta" to meta(options.meta),
+            "sessionTimeout" to options.sessionTimeout,
+            "maxQueueBytes" to options.maxQueueBytes,
+            "allowedRedirects" to
+                when (options.allowedRedirects) {
+                    AllowedRedirects.ANY -> "any"
+                    AllowedRedirects.SAME_HOST -> "sameHost"
+                    AllowedRedirects.NONE -> "none"
+                },
+            "record" to IosSdk.options(options.record),
+        )
 
-    private fun meta(payload: Map<String, Any>): Map<Any?, Any?> = payload.entries.associate { (key, value) -> key to IosSdk.outgoing(value) }
+    private fun meta(payload: Map<String, Any>): Map<Any?, Any?> =
+        payload.entries.associate { (key, value) -> key to IosSdk.outgoing(value) }
 }

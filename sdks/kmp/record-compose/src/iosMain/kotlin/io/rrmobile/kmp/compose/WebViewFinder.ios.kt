@@ -28,14 +28,16 @@ private class IosWebViewFinder : WebViewFinder {
     /** The wrapper's own node. */
     private var node: LayoutInfo? = null
 
-    override fun modifier(changed: () -> Unit): Modifier = Modifier.onGloballyPositioned { coordinates ->
-        node = try {
-            ComposeInternals.layoutInfo(coordinates)
-        } catch (_: Throwable) {
-            null
+    override fun modifier(changed: () -> Unit): Modifier =
+        Modifier.onGloballyPositioned { coordinates ->
+            node =
+                try {
+                    ComposeInternals.layoutInfo(coordinates)
+                } catch (_: Throwable) {
+                    null
+                }
+            changed()
         }
-        changed()
-    }
 
     // Compose tells nothing of a layout of its native views: the wrapper looks when it is laid out itself.
     override fun onLayout(changed: () -> Unit): () -> Unit = {}
@@ -45,7 +47,10 @@ private class IosWebViewFinder : WebViewFinder {
         return first(top, 0)
     }
 
-    private fun first(info: LayoutInfo, depth: Int): WKWebView? {
+    private fun first(
+        info: LayoutInfo,
+        depth: Int,
+    ): WKWebView? {
         if (depth > DEPTH) return null
         if (ComposeInternals.holdsNativeView(info)) {
             (nativeViewOf(info) as? UIView)?.let { webViewIn(it, 0) }?.let { return it }
@@ -54,7 +59,10 @@ private class IosWebViewFinder : WebViewFinder {
         return null
     }
 
-    private fun webViewIn(view: UIView, depth: Int): WKWebView? {
+    private fun webViewIn(
+        view: UIView,
+        depth: Int,
+    ): WKWebView? {
         // A web view's own views are the system's: they are not searched.
         if (view is WKWebView) return view
         if (depth > DEPTH) return null
@@ -62,7 +70,10 @@ private class IosWebViewFinder : WebViewFinder {
         return null
     }
 
-    override fun record(webView: Any, options: WebViewOptions): WebViewHandle = RRMobile.recordWebView(webView as WKWebView, options)
+    override fun record(
+        webView: Any,
+        options: WebViewOptions,
+    ): WebViewHandle = RRMobile.recordWebView(webView as WKWebView, options)
 
     override fun report(error: Throwable) {
         val attached = IosAttach.attachment.value

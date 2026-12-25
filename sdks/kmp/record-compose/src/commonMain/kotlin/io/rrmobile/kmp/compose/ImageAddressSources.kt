@@ -18,7 +18,10 @@ public interface ImageAddressSource {
      * The address in a modifier of one of those names, or `null`. [values] is what the modifier
      * says about itself, by name. Only an `http` or `https` address is recorded.
      */
-    public fun addressOf(modifierName: String, values: Map<String, Any?>): String?
+    public fun addressOf(
+        modifierName: String,
+        values: Map<String, Any?>,
+    ): String?
 }
 
 /** The sources the reader asks, where this SDK reads the screen. On Android nothing asks. */

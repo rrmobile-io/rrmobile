@@ -45,7 +45,10 @@ public class Attachment(
 @RRMobileInternalApi
 @OptIn(ExperimentalForeignApi::class)
 public object IosAttach {
-    private class State(val attached: List<AttachOptions>, val started: RecordOptions?)
+    private class State(
+        val attached: List<AttachOptions>,
+        val started: RecordOptions?,
+    )
 
     private val state = AtomicReference(State(emptyList(), null))
     private val current = MutableStateFlow<Attachment?>(null)
@@ -86,13 +89,25 @@ public object IosAttach {
             if (source === shown) return@onMain
             shown = source
             val started = now.started
-            val attachment = when {
-                started != null -> Attachment(
-                    AttachOptions(started.maskTextFn, started.maskInputFn, started.transformImageUrlFn, started.plugins, started.errorHandler),
-                    started,
-                )
-                else -> now.attached.lastOrNull()?.let { Attachment(it, null) }
-            }
+            val attachment =
+                when {
+                    started != null -> {
+                        Attachment(
+                            AttachOptions(
+                                started.maskTextFn,
+                                started.maskInputFn,
+                                started.transformImageUrlFn,
+                                started.plugins,
+                                started.errorHandler,
+                            ),
+                            started,
+                        )
+                    }
+
+                    else -> {
+                        now.attached.lastOrNull()?.let { Attachment(it, null) }
+                    }
+                }
             current.value = attachment
             // A recording that Kotlin started calls the event processors itself, through the face.
             val run = attachment?.let { PluginRun.begin(it.functions, processorsRun = started != null) }
@@ -115,7 +130,10 @@ public object IosAttach {
  * started: that recording's plugins were set in Swift when it began.
  */
 @OptIn(ExperimentalForeignApi::class, RRMobileInternalApi::class)
-private class PluginRun(private val functions: AttachOptions, private val guest: IosGuest) {
+private class PluginRun(
+    private val functions: AttachOptions,
+    private val guest: IosGuest,
+) {
     private val stops = ArrayList<() -> Unit>()
 
     fun recording(running: Boolean) {
@@ -153,7 +171,10 @@ private class PluginRun(private val functions: AttachOptions, private val guest:
                 "its plugins were set in Swift. It was left out."
 
         /** Main thread. Null when no plugin observes anything, or the app has no iOS SDK. */
-        fun begin(functions: AttachOptions, processorsRun: Boolean): PluginRun? {
+        fun begin(
+            functions: AttachOptions,
+            processorsRun: Boolean,
+        ): PluginRun? {
             // A plugin that took a name of the recorder's own is left out, and reported.
             val plugins = Plugins.allowed(functions.plugins) { IosSdk.report(functions.errorHandler, it) }
             if (!processorsRun && plugins.any { it.eventProcessor != null }) {
@@ -173,7 +194,9 @@ private class PluginRun(private val functions: AttachOptions, private val guest:
 /** One guest of the iOS SDK's, as its Objective-C face shows it (specs/platforms/ios.md, "A guest"). */
 @RRMobileInternalApi
 @OptIn(ExperimentalForeignApi::class)
-public class IosGuest internal constructor(private val face: RRMobileGuestFaceProtocol) : GuestPort {
+public class IosGuest internal constructor(
+    private val face: RRMobileGuestFaceProtocol,
+) : GuestPort {
     /** Added to every wireframe ID a guest makes, so its IDs never meet the iOS SDK's. */
     public val idBase: Long get() = face.idBase
 
@@ -185,7 +208,10 @@ public class IosGuest internal constructor(private val face: RRMobileGuestFacePr
         face.setView(view)
     }
 
-    override fun tree(node: Map<String, Any?>?, toolkit: String) {
+    override fun tree(
+        node: Map<String, Any?>?,
+        toolkit: String,
+    ) {
         @Suppress("UNCHECKED_CAST")
         face.tree(node as Map<Any?, *>?, toolkit)
     }
@@ -199,7 +225,10 @@ public class IosGuest internal constructor(private val face: RRMobileGuestFacePr
         face.setNativeViews(views)
     }
 
-    public fun plugin(name: String, payload: Any?) {
+    public fun plugin(
+        name: String,
+        payload: Any?,
+    ) {
         face.plugin(name, IosSdk.outgoing(payload))
     }
 
@@ -220,7 +249,10 @@ public class IosGuest internal constructor(private val face: RRMobileGuestFacePr
 @RRMobileInternalApi
 public interface GuestPort {
     /** The guest's whole subtree: one wireframe with everything inside it, or null when it shows nothing. */
-    public fun tree(node: Map<String, Any?>?, toolkit: String)
+    public fun tree(
+        node: Map<String, Any?>?,
+        toolkit: String,
+    )
 
     /** The `data` of one incremental event about the guest's subtree. */
     public fun change(data: Map<String, Any?>)
@@ -234,7 +266,12 @@ public interface GuestPort {
  * stands for it, the `UIView`, and what Compose's markers around it say.
  */
 @RRMobileInternalApi
-public class NativeView(public val id: Int, public val view: Any, public val mask: Boolean?, public val ignore: Boolean)
+public class NativeView(
+    public val id: Int,
+    public val view: Any,
+    public val mask: Boolean?,
+    public val ignore: Boolean,
+)
 
 /**
  * What one guest handed over in one recording, and what it hands over next (rules 24 and 25):
@@ -264,7 +301,10 @@ public class GuestSession(
     }
 
     /** The guest shows [tree] now, with the native views [natives] inside it. Null when it shows nothing. */
-    public fun update(tree: Wireframe?, natives: List<NativeView> = emptyList()) {
+    public fun update(
+        tree: Wireframe?,
+        natives: List<NativeView> = emptyList(),
+    ) {
         val before = last
         last = tree
         if (tree == null) {
@@ -307,6 +347,7 @@ public class GuestSession(
         if (next <= at) {
             val tree = last ?: return
             val ids = HashSet<Int>()
+
             fun collect(node: Wireframe) {
                 ids.add(node.id)
                 for (child in node.children) collect(child)
@@ -326,11 +367,13 @@ public class GuestSession(
     /** Names the native views again when one came, went or changed what its markers say. */
     private fun name(natives: List<NativeView>) {
         val before = named
-        val same = before != null && natives.size == before.size && natives.indices.all { index ->
-            val now = natives[index]
-            val was = before[index]
-            now.id == was.id && now.view === was.view && now.mask == was.mask && now.ignore == was.ignore
-        }
+        val same =
+            before != null && natives.size == before.size &&
+                natives.indices.all { index ->
+                    val now = natives[index]
+                    val was = before[index]
+                    now.id == was.id && now.view === was.view && now.mask == was.mask && now.ignore == was.ignore
+                }
         if (same) return
         named = natives
         port.natives(
@@ -349,16 +392,25 @@ public class GuestSession(
     @Suppress("UNCHECKED_CAST")
     private fun crossed(map: Map<String, Any?>): Map<String, Any?> = cross(map) as Map<String, Any?>
 
-    private fun cross(value: Any?): Any? = when (value) {
-        is Map<*, *> -> LinkedHashMap<String, Any?>(value.size).also { out ->
-            for ((key, item) in value) {
-                val name = key.toString()
-                out[name] = if (item is Int && name in ID_KEYS) item + idBase else cross(item)
+    private fun cross(value: Any?): Any? =
+        when (value) {
+            is Map<*, *> -> {
+                LinkedHashMap<String, Any?>(value.size).also { out ->
+                    for ((key, item) in value) {
+                        val name = key.toString()
+                        out[name] = if (item is Int && name in ID_KEYS) item + idBase else cross(item)
+                    }
+                }
+            }
+
+            is Iterable<*> -> {
+                value.map(::cross)
+            }
+
+            else -> {
+                IosSdk.outgoing(value)
             }
         }
-        is Iterable<*> -> value.map(::cross)
-        else -> IosSdk.outgoing(value)
-    }
 
     public companion object {
         /** This SDK's part of the meta event's `toolkit` (rule 41). */
@@ -371,7 +423,10 @@ public class GuestSession(
 @OptIn(ExperimentalTime::class)
 private fun milliseconds(): Long = Clock.System.now().toEpochMilliseconds()
 
-private fun afterOnMain(milliseconds: Long, work: () -> Unit) {
+private fun afterOnMain(
+    milliseconds: Long,
+    work: () -> Unit,
+) {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, milliseconds * NANOSECONDS_IN_A_MILLISECOND), dispatch_get_main_queue()) { work() }
 }
 
@@ -387,23 +442,36 @@ public object GuestOptions {
      * that has an identifier (rule 33). It is reported to `errorHandler` and written to the log.
      * Its text is not written out: it can say what an app looks for.
      */
-    public fun from(map: Map<String, Any?>, functions: AttachOptions): RecordOptions {
+    public fun from(
+        map: Map<String, Any?>,
+        functions: AttachOptions,
+    ): RecordOptions {
         val defaults = RecordOptions()
         val report = functions.errorHandler
         return RecordOptions(
             plugins = functions.plugins,
             errorHandler = report,
             maskAllInputs = bool(map["maskAllInputs"]) ?: defaults.maskAllInputs,
-            maskInputOptions = (map["maskInputOptions"] as? Map<*, *>)?.entries?.mapNotNull { (key, value) ->
-                val kind = InputKind.entries.firstOrNull { it.key == key } ?: return@mapNotNull null
-                kind to (bool(value) ?: return@mapNotNull null)
-            }?.toMap() ?: defaults.maskInputOptions,
+            maskInputOptions =
+                (map["maskInputOptions"] as? Map<*, *>)
+                    ?.entries
+                    ?.mapNotNull { (key, value) ->
+                        val kind = InputKind.entries.firstOrNull { it.key == key } ?: return@mapNotNull null
+                        kind to (bool(value) ?: return@mapNotNull null)
+                    }?.toMap() ?: defaults.maskInputOptions,
             maskInputFn = functions.maskInputFn,
             maskTextFn = functions.maskTextFn,
             maskTextKeywords = (map["maskTextKeywords"] as? List<*>)?.filterIsInstance<String>() ?: defaults.maskTextKeywords,
-            maskTextPatterns = (map["maskTextPatterns"] as? List<*>)?.mapIndexedNotNull { index, pattern ->
-                regex(pattern, (map["maskTextPatternFlags"] as? List<*>)?.getOrNull(index), "maskTextPatterns[$index]", "masks every text", report)
-            } ?: defaults.maskTextPatterns,
+            maskTextPatterns =
+                (map["maskTextPatterns"] as? List<*>)?.mapIndexedNotNull { index, pattern ->
+                    regex(
+                        pattern,
+                        (map["maskTextPatternFlags"] as? List<*>)?.getOrNull(index),
+                        "maskTextPatterns[$index]",
+                        "masks every text",
+                        report,
+                    )
+                } ?: defaults.maskTextPatterns,
             blockSelector = selector(map["blockSelector"], "blockSelector", report),
             ignoreSelector = selector(map["ignoreSelector"], "ignoreSelector", report),
             maskTextSelector = selector(map["maskTextSelector"], "maskTextSelector", report),
@@ -420,7 +488,11 @@ public object GuestOptions {
      * used only while it says the same as [map] about what is recorded and what is masked. A
      * recording that Swift started since, with other options, is read with its own (rule 54).
      */
-    public fun reading(map: Map<String, Any?>, functions: AttachOptions, own: RecordOptions?): RecordOptions {
+    public fun reading(
+        map: Map<String, Any?>,
+        functions: AttachOptions,
+        own: RecordOptions?,
+    ): RecordOptions {
         val host = from(map, functions)
         return if (own != null && agree(own, host)) own else host
     }
@@ -430,7 +502,10 @@ public object GuestOptions {
      * patterns than Kotlin gave, since it leaves out no pattern but may stand another in its
      * place: every pattern and selector of [host] must be one of [own], and the rest must be the same.
      */
-    internal fun agree(own: RecordOptions, host: RecordOptions): Boolean =
+    internal fun agree(
+        own: RecordOptions,
+        host: RecordOptions,
+    ): Boolean =
         own.maskAllInputs == host.maskAllInputs &&
             InputKind.entries.all { (own.maskInputOptions[it] == true) == (host.maskInputOptions[it] == true) } &&
             own.maskTextKeywords == host.maskTextKeywords &&
@@ -441,11 +516,12 @@ public object GuestOptions {
             own.includePii == host.includePii
 
     /** Each text or pattern as its text, with a mark for a pattern, so two lists can be compared. */
-    private fun texts(list: List<Any>): List<String> = list.map { entry ->
-        if (entry !is Regex) return@map "=$entry"
-        val made = listOf(RegexOption.IGNORE_CASE to 'i', RegexOption.MULTILINE to 'm', RegexOption.DOT_MATCHES_ALL to 's')
-        made.filter { it.first in entry.options }.map { it.second }.joinToString("") + "/" + entry.pattern
-    }
+    private fun texts(list: List<Any>): List<String> =
+        list.map { entry ->
+            if (entry !is Regex) return@map "=$entry"
+            val made = listOf(RegexOption.IGNORE_CASE to 'i', RegexOption.MULTILINE to 'm', RegexOption.DOT_MATCHES_ALL to 's')
+            made.filter { it.first in entry.options }.map { it.second }.joinToString("") + "/" + entry.pattern
+        }
 
     private fun sampling(map: Map<*, *>?): Sampling {
         val defaults = Sampling()
@@ -455,11 +531,14 @@ public object GuestOptions {
             touchMove = if ("touchMove" in map) (map["touchMove"] as? Number)?.toLong() else defaults.touchMove,
             touchMoveCallback = (map["touchMoveCallback"] as? Number)?.toLong() ?: defaults.touchMoveCallback,
             touchInteraction = bool(map["touchInteraction"]) ?: defaults.touchInteraction,
-            touchInteractions = (map["touchInteractions"] as? Map<*, *>)?.entries?.mapNotNull { (key, value) ->
-                val number = key.toString().toIntOrNull()
-                val kind = TouchInteraction.entries.firstOrNull { it.number == number } ?: return@mapNotNull null
-                kind to (bool(value) ?: return@mapNotNull null)
-            }?.toMap() ?: defaults.touchInteractions,
+            touchInteractions =
+                (map["touchInteractions"] as? Map<*, *>)
+                    ?.entries
+                    ?.mapNotNull { (key, value) ->
+                        val number = key.toString().toIntOrNull()
+                        val kind = TouchInteraction.entries.firstOrNull { it.number == number } ?: return@mapNotNull null
+                        kind to (bool(value) ?: return@mapNotNull null)
+                    }?.toMap() ?: defaults.touchInteractions,
             scroll = (map["scroll"] as? Number)?.toLong() ?: defaults.scroll,
             input = if (map["input"] == "last") InputSampling.Last else InputSampling.All,
             mutation = (map["mutation"] as? Number)?.toLong() ?: defaults.mutation,
@@ -467,12 +546,30 @@ public object GuestOptions {
     }
 
     /** Each entry is a text, matched whole, or a map with the `pattern` of a regular expression. */
-    private fun selector(value: Any?, option: String, report: ((Throwable) -> Unit)?): List<Any> =
+    private fun selector(
+        value: Any?,
+        option: String,
+        report: ((Throwable) -> Unit)?,
+    ): List<Any> =
         (value as? List<*>)?.mapIndexedNotNull { index, entry ->
             when (entry) {
-                is String -> entry
-                is Map<*, *> -> regex(entry["pattern"], entry["flags"], "$option[$index]", "takes every node that has an identifier", report)
-                else -> null
+                is String -> {
+                    entry
+                }
+
+                is Map<*, *> -> {
+                    regex(
+                        entry["pattern"],
+                        entry["flags"],
+                        "$option[$index]",
+                        "takes every node that has an identifier",
+                        report,
+                    )
+                }
+
+                else -> {
+                    null
+                }
             }
         } ?: emptyList()
 
@@ -480,7 +577,13 @@ public object GuestOptions {
      * [flags] says what the pattern was made with in Swift, so that it matches here as it does
      * there: `i` ignores case, `m` matches `^` and `$` at each line, `s` lets `.` match a line's end.
      */
-    private fun regex(pattern: Any?, flags: Any?, option: String, effect: String, report: ((Throwable) -> Unit)?): Regex? {
+    private fun regex(
+        pattern: Any?,
+        flags: Any?,
+        option: String,
+        effect: String,
+        report: ((Throwable) -> Unit)?,
+    ): Regex? {
         if (pattern !is String) return null
         return try {
             val options = HashSet<RegexOption>()
@@ -490,7 +593,9 @@ public object GuestOptions {
             if ('s' in letters) options.add(RegexOption.DOT_MATCHES_ALL)
             Regex(pattern, options)
         } catch (_: Throwable) {
-            val problem = "$option is a pattern that Kotlin's Regex does not take. For Compose screens it $effect, until the pattern is one Kotlin takes."
+            val problem =
+                "$option is a pattern that Kotlin's Regex does not take. " +
+                    "For Compose screens it $effect, until the pattern is one Kotlin takes."
             IosSdk.log("rrmobile: $problem")
             IosSdk.report(report, IllegalArgumentException(problem))
             EVERYTHING
@@ -501,9 +606,10 @@ public object GuestOptions {
     internal val EVERYTHING: Regex = Regex("")
 
     /** A boolean that crossed from Objective-C, which has it as a number. */
-    private fun bool(value: Any?): Boolean? = when (value) {
-        is Boolean -> value
-        is Number -> value.toInt() != 0
-        else -> null
-    }
+    private fun bool(value: Any?): Boolean? =
+        when (value) {
+            is Boolean -> value
+            is Number -> value.toInt() != 0
+            else -> null
+        }
 }

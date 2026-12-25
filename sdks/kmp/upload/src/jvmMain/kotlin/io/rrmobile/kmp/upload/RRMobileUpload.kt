@@ -29,13 +29,17 @@ import kotlin.math.roundToInt
  * with Ktor's client (specs/platforms/kmp.md, "Uploader").
  */
 public actual object RRMobileUpload {
-    private val recorder = object : RecorderPort {
-        override fun addCustomEvent(tag: String, payload: Any?) = RRMobile.addCustomEvent(tag, payload)
+    private val recorder =
+        object : RecorderPort {
+            override fun addCustomEvent(
+                tag: String,
+                payload: Any?,
+            ) = RRMobile.addCustomEvent(tag, payload)
 
-        override fun addAnnotation(annotation: Annotation) = RRMobile.addAnnotation(annotation)
+            override fun addAnnotation(annotation: Annotation) = RRMobile.addAnnotation(annotation)
 
-        override fun takeFullSnapshot() = RRMobile.takeFullSnapshot(isCheckout = true)
-    }
+            override fun takeFullSnapshot() = RRMobile.takeFullSnapshot(isCheckout = true)
+        }
 
     // Made when first used, so an app that never starts the uploader pays for none of it.
     private val client by lazy { desktopClient() }
@@ -54,9 +58,15 @@ public actual object RRMobileUpload {
      * [visitorStore] says where the visitor ID is kept; it is used only with `includePii`.
      * [desktop] holds what only the desktop has.
      */
-    public fun start(options: UploadOptions, visitorStore: VisitorStore, desktop: DesktopOptions = DesktopOptions()) {
+    public fun start(
+        options: UploadOptions,
+        visitorStore: VisitorStore,
+        desktop: DesktopOptions = DesktopOptions(),
+    ) {
         guard(options) {
-            check(EventQueue.isDispatchThread()) { "RRMobileUpload.start must be called on the event dispatch thread. Nothing was started." }
+            check(EventQueue.isDispatchThread()) {
+                "RRMobileUpload.start must be called on the event dispatch thread. Nothing was started."
+            }
             val platform = Platform(language = { Locale.getDefault().toLanguageTag() }, personal = { personal(visitorStore) })
             uploader.start(options, platform) { record, emit ->
                 val handle = RRMobile.record(record, desktop, emit)
@@ -69,7 +79,10 @@ public actual object RRMobileUpload {
 
     public actual fun getRecordingId(): String = uploader.getRecordingId()
 
-    public actual fun addCustomEvent(tag: String, payload: Any?): Unit = guard { uploader.addCustomEvent(tag, payload) }
+    public actual fun addCustomEvent(
+        tag: String,
+        payload: Any?,
+    ): Unit = guard { uploader.addCustomEvent(tag, payload) }
 
     public actual fun addAnnotation(annotation: Annotation): Unit = guard { uploader.addAnnotation(annotation) }
 
@@ -78,7 +91,10 @@ public actual object RRMobileUpload {
     public actual fun addPageviewMeta(payload: Map<String, Any>): Unit = guard { uploader.addCustomEvent("pageview-meta", payload) }
 
     /** The uploader never throws into the app. What goes wrong is reported, or written to the log. */
-    private inline fun guard(options: UploadOptions? = null, call: () -> Unit) {
+    private inline fun guard(
+        options: UploadOptions? = null,
+        call: () -> Unit,
+    ) {
         try {
             call()
         } catch (error: Throwable) {
@@ -93,8 +109,13 @@ public actual object RRMobileUpload {
     private fun personal(visitorStore: VisitorStore): Map<String, Any> {
         val personal = linkedMapOf<String, Any>("visitor" to visitorStore.visitor(), "timezone" to TimeZone.getDefault().id)
         // The screen the app's first window is on, in dp, and that window's density.
-        val screen = Frame.getFrames().firstOrNull { it.isShowing }?.graphicsConfiguration
-            ?: GraphicsEnvironment.getLocalGraphicsEnvironment().takeUnless { GraphicsEnvironment.isHeadless() }?.defaultScreenDevice?.defaultConfiguration
+        val screen =
+            Frame.getFrames().firstOrNull { it.isShowing }?.graphicsConfiguration
+                ?: GraphicsEnvironment
+                    .getLocalGraphicsEnvironment()
+                    .takeUnless { GraphicsEnvironment.isHeadless() }
+                    ?.defaultScreenDevice
+                    ?.defaultConfiguration
         if (screen != null) {
             personal["screenWidth"] = screen.bounds.width
             personal["screenHeight"] = screen.bounds.height
@@ -113,21 +134,22 @@ public actual object RRMobileUpload {
  * Ktor's client as the uploader uses it: it follows no redirect by itself, keeps no cookie, and
  * its threads are daemons, so that an open WebSocket never keeps an app from ending.
  */
-internal fun desktopClient(): HttpClient = HttpClient(OkHttp) {
-    followRedirects = false
-    expectSuccess = false
-    install(WebSockets)
-    engine {
-        config {
-            followRedirects(false)
-            followSslRedirects(false)
-            dispatcher(
-                Dispatcher(
-                    ThreadPoolExecutor(0, Int.MAX_VALUE, 60, TimeUnit.SECONDS, SynchronousQueue()) { task ->
-                        Thread(task, "rrmobile-uploader-http").apply { isDaemon = true }
-                    },
-                ),
-            )
+internal fun desktopClient(): HttpClient =
+    HttpClient(OkHttp) {
+        followRedirects = false
+        expectSuccess = false
+        install(WebSockets)
+        engine {
+            config {
+                followRedirects(false)
+                followSslRedirects(false)
+                dispatcher(
+                    Dispatcher(
+                        ThreadPoolExecutor(0, Int.MAX_VALUE, 60, TimeUnit.SECONDS, SynchronousQueue()) { task ->
+                            Thread(task, "rrmobile-uploader-http").apply { isDaemon = true }
+                        },
+                    ),
+                )
+            }
         }
     }
-}

@@ -32,14 +32,17 @@ internal actual fun rememberWebViewFinder(): WebViewFinder? {
  * the first `WebView` under the host whose middle lies in the wrapper is the wrapper's
  * (feature spec 014, rule 58).
  */
-private class AndroidWebViewFinder(private val host: View) : WebViewFinder {
+private class AndroidWebViewFinder(
+    private val host: View,
+) : WebViewFinder {
     /** Where the wrapper is in the window, in pixels, not cut by what is around it. */
     private var area: Rect? = null
 
-    override fun modifier(changed: () -> Unit): Modifier = Modifier.onGloballyPositioned { coordinates ->
-        area = if (coordinates.isAttached) Rect(coordinates.positionInWindow(), coordinates.size.toSize()) else null
-        changed()
-    }
+    override fun modifier(changed: () -> Unit): Modifier =
+        Modifier.onGloballyPositioned { coordinates ->
+            area = if (coordinates.isAttached) Rect(coordinates.positionInWindow(), coordinates.size.toSize()) else null
+            changed()
+        }
 
     override fun onLayout(changed: () -> Unit): () -> Unit {
         // The host lays its views out when a library adds its web view, also after the wrapper's own layout.
@@ -59,7 +62,11 @@ private class AndroidWebViewFinder(private val host: View) : WebViewFinder {
         return first(host, inside, IntArray(2))
     }
 
-    private fun first(view: View, inside: Rect, place: IntArray): WebView? {
+    private fun first(
+        view: View,
+        inside: Rect,
+        place: IntArray,
+    ): WebView? {
         if (view is WebView) {
             if (!view.isAttachedToWindow || view.width <= 0 || view.height <= 0) return null
             view.getLocationInWindow(place)
@@ -85,7 +92,10 @@ private class AndroidWebViewFinder(private val host: View) : WebViewFinder {
     }
 
     @OptIn(RRMobileInternalApi::class)
-    override fun record(webView: Any, options: WebViewOptions): WebViewHandle = RRMobile.recordWebView(webView as WebView, options)
+    override fun record(
+        webView: Any,
+        options: WebViewOptions,
+    ): WebViewHandle = RRMobile.recordWebView(webView as WebView, options)
 
     @OptIn(RRMobileInternalApi::class)
     override fun report(error: Throwable) {

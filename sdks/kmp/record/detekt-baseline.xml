@@ -1,0 +1,70 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:RRMobile.kt:RRMobile$starting &amp;&amp; refused == null &amp;&amp; error is IllegalStateException &amp;&amp; error.message == ALREADY_ACTIVE</ID>
+    <ID>ComplexCondition:WebRecording.kt:WebAttachment$left || !joined || rootSeen || rootReported</ID>
+    <ID>CyclomaticComplexMethod:Differ.kt:Differ$private fun reordered</ID>
+    <ID>CyclomaticComplexMethod:Differ.kt:Differ$private fun update</ID>
+    <ID>CyclomaticComplexMethod:Differ.kt:Differ$public fun diff: Changes</ID>
+    <ID>CyclomaticComplexMethod:Json.kt:Json$private fun append</ID>
+    <ID>CyclomaticComplexMethod:Pointers.kt:HitTest$private fun find: Int?</ID>
+    <ID>CyclomaticComplexMethod:Sampler.kt:Sampler$public fun take: List&lt;Map&lt;String, Any?&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:Session.kt:RecordingSession$private fun handle</ID>
+    <ID>CyclomaticComplexMethod:Session.kt:RecordingSession$private fun pointer</ID>
+    <ID>CyclomaticComplexMethod:WebRecording.kt:WebRecording$public fun rrwebOptions: JsAny</ID>
+    <ID>LongMethod:WebRecording.kt:WebRecording$public fun rrwebOptions: JsAny</ID>
+    <ID>LoopWithTooManyJumpStatements:Differ.kt:Differ$for</ID>
+    <ID>MagicNumber:Json.kt:Json$16</ID>
+    <ID>MagicNumber:Json.kt:Json$1e15</ID>
+    <ID>MagicNumber:Json.kt:Json$4</ID>
+    <ID>MagicNumber:RRWebEventTest.kt:RRWebEventTest$1766500000123L</ID>
+    <ID>MagicNumber:RRWebEventTest.kt:RRWebEventTest$5</ID>
+    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.Blur$6</ID>
+    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.Focus$5</ID>
+    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.TouchCancel$10</ID>
+    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.TouchEnd$9</ID>
+    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.TouchStart$7</ID>
+    <ID>MagicNumber:WebEventProcessorTest.kt:WebEventProcessorTest$3</ID>
+    <ID>MagicNumber:WebEventProcessorTest.kt:WebEventProcessorTest$5</ID>
+    <ID>MagicNumber:WebRecordingTest.kt:WebRecordingTest$100.0</ID>
+    <ID>MagicNumber:WebRecordingTest.kt:WebRecordingTest$20</ID>
+    <ID>MagicNumber:WebRecordingTest.kt:WebRecordingTest$20.0</ID>
+    <ID>MagicNumber:WebRecordingTest.kt:WebRecordingTest$3</ID>
+    <ID>MagicNumber:WebRecordingTest.kt:WebRecordingTest$3_900</ID>
+    <ID>MagicNumber:WebRecordingTest.kt:WebRecordingTest$4</ID>
+    <ID>MagicNumber:WebRecordingTest.kt:WebRecordingTest$7</ID>
+    <ID>MagicNumber:Wireframe.kt:Wireframe.Companion$10</ID>
+    <ID>MatchingDeclarationName:Rrweb.kt:RrwebRecord : JsAny</ID>
+    <ID>ReturnCount:DesktopOptions.kt:DesktopLifecycle$private fun evaluate</ID>
+    <ID>ReturnCount:IosGuests.kt:GuestSession$private fun held</ID>
+    <ID>ReturnCount:IosGuests.kt:PluginRun.Companion$fun begin: PluginRun?</ID>
+    <ID>ReturnCount:Pointers.kt:HitTest$private fun find: Int?</ID>
+    <ID>ReturnCount:Privacy.kt:Privacy$private fun matches: Boolean</ID>
+    <ID>ReturnCount:Privacy.kt:Privacy$public fun input: Pair&lt;String, Boolean&gt;</ID>
+    <ID>ReturnCount:Privacy.kt:Privacy$public fun text: Pair&lt;String, Boolean&gt;</ID>
+    <ID>ReturnCount:RRMobile.kt:RRMobile$private fun start: StopHandle?</ID>
+    <ID>ReturnCount:RRMobile.kt:RRMobile$public fun record: StopHandle</ID>
+    <ID>ReturnCount:Session.kt:RecordingSession$private fun handle</ID>
+    <ID>ReturnCount:Session.kt:RecordingSession$private fun held</ID>
+    <ID>ReturnCount:Session.kt:RecordingSession$private fun pointer</ID>
+    <ID>ReturnCount:Session.kt:RecordingSession$private fun read</ID>
+    <ID>ReturnCount:WebRecording.kt:WebAttachment$private fun watchForRoot</ID>
+    <ID>ReturnCount:WebRecording.kt:WebAttachment$public fun canvas: WebCanvas?</ID>
+    <ID>ReturnCount:WebRecording.kt:WebCanvas$private fun snapshot</ID>
+    <ID>TooGenericExceptionCaught:IosGuests.kt:PluginRun$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:IosSdk.kt:IosSdk$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Privacy.kt:Privacy$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:RRMobile.kt:RRMobile$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Session.kt:RecordingSession$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:WebRecording.kt:WebAttachment$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:WebRecording.kt:WebCanvas$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:WebRecording.kt:WebRecording$error: Throwable</ID>
+    <ID>TooManyFunctions:IosSdk.kt:IosSdk</ID>
+    <ID>TooManyFunctions:Js.kt:io.rrmobile.kmp.internal.Js.kt</ID>
+    <ID>TooManyFunctions:Session.kt:RecordingSession : ReaderHost</ID>
+    <ID>TooManyFunctions:WebRecording.kt:WebAttachment</ID>
+    <ID>TooManyFunctions:WebRecordingTest.kt:WebRecordingTest</ID>
+    <ID>TooManyFunctions:WebRecordingTest.kt:io.rrmobile.kmp.WebRecordingTest.kt</ID>
+  </CurrentIssues>
+</SmellBaseline>

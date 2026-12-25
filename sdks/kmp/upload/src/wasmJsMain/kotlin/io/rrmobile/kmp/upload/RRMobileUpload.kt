@@ -71,14 +71,18 @@ public actual object RRMobileUpload {
     }
 
     /** The client's recording ID, which it keeps for the tab. The empty text while it has none. */
-    public actual fun getRecordingId(): String = try {
-        clientRecordingId()?.toString().orEmpty()
-    } catch (error: Throwable) {
-        report(error)
-        ""
-    }
+    public actual fun getRecordingId(): String =
+        try {
+            clientRecordingId()?.toString().orEmpty()
+        } catch (error: Throwable) {
+            report(error)
+            ""
+        }
 
-    public actual fun addCustomEvent(tag: String, payload: Any?) {
+    public actual fun addCustomEvent(
+        tag: String,
+        payload: Any?,
+    ) {
         guarded { clientAddCustomEvent(tag, WebRecording.toJs(payload)) }
     }
 
@@ -157,11 +161,29 @@ internal fun clientOptions(
 }
 
 /** The client's `emit`: an event, and the number the client gave it, or -1 for an event that has none. */
-private fun setEmit(target: JsAny, key: String, emit: (JsAny, Double) -> Unit): Unit =
-    js("{ target[key] = (event) => { if (event && typeof event === 'object') emit(event, typeof event.sequenceId === 'number' ? event.sequenceId : -1); }; }")
+private fun setEmit(
+    target: JsAny,
+    key: String,
+    emit: (JsAny, Double) -> Unit,
+): Unit =
+    js(
+        "{ target[key] = (event) => { if (event && typeof event === 'object') emit(event, typeof event.sequenceId === 'number' ? event.sequenceId : -1); }; }",
+    )
 
-private fun set(target: JsAny, key: String, value: JsAny?): Unit = js("{ target[key] = value; }")
+private fun set(
+    target: JsAny,
+    key: String,
+    value: JsAny?,
+): Unit = js("{ target[key] = value; }")
 
-private fun setString(target: JsAny, key: String, value: String): Unit = js("{ target[key] = value; }")
+private fun setString(
+    target: JsAny,
+    key: String,
+    value: String,
+): Unit = js("{ target[key] = value; }")
 
-private fun setBoolean(target: JsAny, key: String, value: Boolean): Unit = js("{ target[key] = value; }")
+private fun setBoolean(
+    target: JsAny,
+    key: String,
+    value: Boolean,
+): Unit = js("{ target[key] = value; }")

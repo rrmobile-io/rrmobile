@@ -16,7 +16,9 @@ public actual fun Modifier.rrUnmask(): Modifier = this then MarkerElement(Marker
 public actual fun Modifier.rrImageUrl(url: String?): Modifier = if (url == null) this else this then ImageUrlElement(url)
 
 /** A marker is a modifier that does nothing: the reader finds it among a node's modifiers. */
-internal data class MarkerElement(val marker: Marker) : ModifierNodeElement<MarkerNode>() {
+internal data class MarkerElement(
+    val marker: Marker,
+) : ModifierNodeElement<MarkerNode>() {
     override fun create(): MarkerNode = MarkerNode()
 
     override fun update(node: MarkerNode) {}
@@ -25,7 +27,9 @@ internal data class MarkerElement(val marker: Marker) : ModifierNodeElement<Mark
 internal class MarkerNode : Modifier.Node()
 
 /** The image URL marker: like the other markers it does nothing, and the reader finds it among a node's modifiers. */
-internal data class ImageUrlElement(val url: String) : ModifierNodeElement<MarkerNode>() {
+internal data class ImageUrlElement(
+    val url: String,
+) : ModifierNodeElement<MarkerNode>() {
     override fun create(): MarkerNode = MarkerNode()
 
     override fun update(node: MarkerNode) {}

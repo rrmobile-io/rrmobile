@@ -52,4 +52,7 @@ public class RRWebEvent(
 }
 
 /** What `recordAsFlow` delivers on the web: an event, and whether it belongs to a checkout. */
-public class RecordedRRWebEvent(public val event: RRWebEvent, public val isCheckout: Boolean)
+public class RecordedRRWebEvent(
+    public val event: RRWebEvent,
+    public val isCheckout: Boolean,
+)

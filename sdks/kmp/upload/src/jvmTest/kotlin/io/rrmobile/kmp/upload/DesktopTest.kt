@@ -25,7 +25,8 @@ class DesktopTest {
             assertNotEquals(first, second)
             assertEquals(second, VisitorStore.file(folder).visitor())
         } finally {
-            folder.parentFile.parentFile.parentFile.deleteRecursively()
+            folder.parentFile.parentFile.parentFile
+                .deleteRecursively()
         }
     }
 
@@ -38,11 +39,12 @@ class DesktopTest {
     @Test
     fun startOffTheEventThreadStartsNothingAndDoesNotThrow() {
         val errors = ArrayList<String>()
-        val options = UploadOptions(
-            serverUrl = "http://127.0.0.1:9/recordings/{recordingId}/events/ws",
-            publicApiKey = "public_key_1",
-            record = RecordOptions(errorHandler = { errors += it.message.orEmpty() }),
-        )
+        val options =
+            UploadOptions(
+                serverUrl = "http://127.0.0.1:9/recordings/{recordingId}/events/ws",
+                publicApiKey = "public_key_1",
+                record = RecordOptions(errorHandler = { errors += it.message.orEmpty() }),
+            )
         RRMobileUpload.start(options, VisitorStore.preferences("rrmobile-test"))
         assertEquals(listOf("RRMobileUpload.start must be called on the event dispatch thread. Nothing was started."), errors)
         // The other calls do nothing bad without a start.

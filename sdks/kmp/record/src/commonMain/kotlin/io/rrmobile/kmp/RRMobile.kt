@@ -15,7 +15,10 @@ public expect object RRMobile {
     public fun setScreenName(name: String)
 
     /** Adds a custom event. [payload] holds strings, numbers, booleans, lists and maps. */
-    public fun addCustomEvent(tag: String, payload: Any? = null)
+    public fun addCustomEvent(
+        tag: String,
+        payload: Any? = null,
+    )
 
     /** Adds a caption or a timeline marker. */
     public fun addAnnotation(annotation: Annotation)

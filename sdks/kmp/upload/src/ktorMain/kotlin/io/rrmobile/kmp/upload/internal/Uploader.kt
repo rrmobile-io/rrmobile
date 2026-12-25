@@ -21,7 +21,10 @@ import kotlin.uuid.Uuid
 
 /** The recorder's calls of a running recording, as the uploader uses them. Tests put a made-up recorder behind it. */
 internal interface RecorderPort {
-    fun addCustomEvent(tag: String, payload: Any?)
+    fun addCustomEvent(
+        tag: String,
+        payload: Any?,
+    )
 
     fun addAnnotation(annotation: Annotation)
 
@@ -54,7 +57,11 @@ internal class Uploader(
     private val log: (message: String) -> Unit,
 ) {
     /** One `start`, until the `stop` that ends it. */
-    private class Run(val options: UploadOptions, val platform: Platform, var recordingId: String) {
+    private class Run(
+        val options: UploadOptions,
+        val platform: Platform,
+        var recordingId: String,
+    ) {
         var transport: Transport? = null
         var addresses: Addresses? = null
         var openedAt = 0L
@@ -71,18 +78,40 @@ internal class Uploader(
         var halted = false
     }
 
-    private class Started(val run: Run, val stopRecorder: () -> Unit)
+    private class Started(
+        val run: Run,
+        val stopRecorder: () -> Unit,
+    )
 
     private sealed class Command {
-        class Start(val run: Run, val at: Long) : Command()
+        class Start(
+            val run: Run,
+            val at: Long,
+        ) : Command()
 
-        class Stop(val reset: Boolean, val keepWaiting: Boolean, val byApp: Boolean, val at: Long) : Command()
+        class Stop(
+            val reset: Boolean,
+            val keepWaiting: Boolean,
+            val byApp: Boolean,
+            val at: Long,
+        ) : Command()
 
-        class Emitted(val run: Run, val event: Event, val isCheckout: Boolean) : Command()
+        class Emitted(
+            val run: Run,
+            val event: Event,
+            val isCheckout: Boolean,
+        ) : Command()
 
-        class Custom(val tag: String, val payload: Any?, val at: Long) : Command()
+        class Custom(
+            val tag: String,
+            val payload: Any?,
+            val at: Long,
+        ) : Command()
 
-        class Note(val annotation: Annotation, val at: Long) : Command()
+        class Note(
+            val annotation: Annotation,
+            val at: Long,
+        ) : Command()
     }
 
     // What a call settles before it returns.
@@ -103,7 +132,11 @@ internal class Uploader(
     private var stopped = false
 
     /** Starts the recorder with [record], which returns what stops it. */
-    fun start(options: UploadOptions, platform: Platform, record: (options: RecordOptions, emit: (Event, Boolean) -> Unit) -> (() -> Unit)) {
+    fun start(
+        options: UploadOptions,
+        platform: Platform,
+        record: (options: RecordOptions, emit: (Event, Boolean) -> Unit) -> (() -> Unit),
+    ) {
         problem(options)?.let {
             report(options, IllegalArgumentException(it))
             return
@@ -112,13 +145,14 @@ internal class Uploader(
         val mark = halts.value
         val run = Run(options, platform, getRecordingId())
         post(Command.Start(run, now()))
-        val stopRecorder = try {
-            record(options.record) { event, isCheckout -> post(Command.Emitted(run, event, isCheckout)) }
-        } catch (error: Throwable) {
-            report(options, error)
-            halt(reset = false, keepWaiting = true, byApp = false)
-            return
-        }
+        val stopRecorder =
+            try {
+                record(options.record) { event, isCheckout -> post(Command.Emitted(run, event, isCheckout)) }
+            } catch (error: Throwable) {
+                report(options, error)
+                halt(reset = false, keepWaiting = true, byApp = false)
+                return
+            }
         val handle = Started(run, stopRecorder)
         started.value = handle
         // stop was called on another thread while the recorder was starting.
@@ -135,7 +169,10 @@ internal class Uploader(
         }
     }
 
-    fun addCustomEvent(tag: String, payload: Any?) {
+    fun addCustomEvent(
+        tag: String,
+        payload: Any?,
+    ) {
         // A payload as it is now, so a later change by the app does not reach an event that is still waiting.
         post(Command.Custom(tag, copy(payload), now()))
     }
@@ -144,7 +181,11 @@ internal class Uploader(
         post(Command.Note(annotation, now()))
     }
 
-    private fun halt(reset: Boolean, keepWaiting: Boolean, byApp: Boolean) {
+    private fun halt(
+        reset: Boolean,
+        keepWaiting: Boolean,
+        byApp: Boolean,
+    ) {
         halts.update { it + 1 }
         val was = started.getAndUpdate { null }
         if (was != null) {
@@ -186,6 +227,7 @@ internal class Uploader(
                 stopped = false
                 open(command.run, command.at)
             }
+
             is Command.Stop -> {
                 if (!command.keepWaiting) waiting.clear()
                 val run = run
@@ -197,15 +239,28 @@ internal class Uploader(
                 if (command.reset) nextSequenceId = 0
                 if (command.byApp) stopped = true
             }
-            is Command.Emitted -> emitted(command.run, command.event, command.isCheckout)
-            is Command.Custom ->
-                if (run?.ready == true) recorder.addCustomEvent(command.tag, command.payload) else keep(custom(command.tag, command.payload, command.at))
-            is Command.Note ->
+
+            is Command.Emitted -> {
+                emitted(command.run, command.event, command.isCheckout)
+            }
+
+            is Command.Custom -> {
+                if (run?.ready ==
+                    true
+                ) {
+                    recorder.addCustomEvent(command.tag, command.payload)
+                } else {
+                    keep(custom(command.tag, command.payload, command.at))
+                }
+            }
+
+            is Command.Note -> {
                 if (run?.ready == true) {
                     recorder.addAnnotation(command.annotation)
                 } else {
                     Events.annotation(command.annotation)?.let { keep(Event(Events.ANNOTATION, it, command.at)) }
                 }
+            }
         }
     }
 
@@ -217,7 +272,11 @@ internal class Uploader(
     }
 
     /** One event of the recorder. They come one at a time, in order. */
-    private fun emitted(run: Run, event: Event, isCheckout: Boolean) {
+    private fun emitted(
+        run: Run,
+        event: Event,
+        isCheckout: Boolean,
+    ) {
         if (this.run !== run) return
         val state = lifecycle(event)
         if (state == "background") run.backgroundedAt = event.timestamp
@@ -229,7 +288,8 @@ internal class Uploader(
                 // Not when the app has reset the recording ID meanwhile: its `stop` is on its way here.
                 if (recordingId.compareAndSet(run.recordingId, fresh)) {
                     // The old recording ended when the app left. A new one starts with this event.
-                    run.transport?.close(if (run.emitted) outgoing(custom("close-permanent", emptyMap<String, Any>(), since), number()) else null)
+                    run.transport
+                        ?.close(if (run.emitted) outgoing(custom("close-permanent", emptyMap<String, Any>(), since), number()) else null)
                     run.recordingId = fresh
                     nextSequenceId = 0
                     open(run, event.timestamp)
@@ -255,7 +315,11 @@ internal class Uploader(
         }
     }
 
-    private fun send(run: Run, event: Event, isCheckout: Boolean): Triple<Event, Boolean, Long?> {
+    private fun send(
+        run: Run,
+        event: Event,
+        isCheckout: Boolean,
+    ): Triple<Event, Boolean, Long?> {
         if (!run.emitted) {
             // Metadata is the first thing a backend sees of a recording, and nothing is sent before the recorder emits.
             run.emitted = true
@@ -267,28 +331,45 @@ internal class Uploader(
     }
 
     /** Gives [run] a transport for its recording ID. */
-    private fun open(run: Run, timestamp: Long) {
+    private fun open(
+        run: Run,
+        timestamp: Long,
+    ) {
         val options = run.options
         run.emitted = false
         run.openedAt = timestamp
         val addresses = Addresses.of(options.serverUrl, run.recordingId, options.publicApiKey)
         run.addresses = addresses
         // `start` has checked the address, so there is one.
-        run.transport = if (addresses == null) {
-            null
-        } else {
-            Transport(
-                scope, network(options.allowedRedirects), addresses, options.publicApiKey, options.maxQueueBytes, timing, log,
-                onLoss = { report(options, IllegalStateException("The upload queue holds ${options.maxQueueBytes} bytes. Events are dropped until it has been sent.")) },
-                onRoom = {
-                    try {
-                        recorder.takeFullSnapshot()
-                    } catch (error: Throwable) {
-                        report(options, error)
-                    }
-                },
-            )
-        }
+        run.transport =
+            if (addresses == null) {
+                null
+            } else {
+                Transport(
+                    scope,
+                    network(options.allowedRedirects),
+                    addresses,
+                    options.publicApiKey,
+                    options.maxQueueBytes,
+                    timing,
+                    log,
+                    onLoss = {
+                        report(
+                            options,
+                            IllegalStateException(
+                                "The upload queue holds ${options.maxQueueBytes} bytes. Events are dropped until it has been sent.",
+                            ),
+                        )
+                    },
+                    onRoom = {
+                        try {
+                            recorder.takeFullSnapshot()
+                        } catch (error: Throwable) {
+                            report(options, error)
+                        }
+                    },
+                )
+            }
     }
 
     /** The recording's metadata, in the order of specs/api/uploader.md, "Recording metadata". */
@@ -298,16 +379,17 @@ internal class Uploader(
         options.domain?.let { payload["domain"] = it }
         payload["includePii"] = options.record.includePii
         if (run.addresses?.idInAddress != true) payload["recordingId"] = run.recordingId
-        val personal = if (options.record.includePii) {
-            try {
-                run.platform.personal()
-            } catch (error: Throwable) {
-                report(options, error)
+        val personal =
+            if (options.record.includePii) {
+                try {
+                    run.platform.personal()
+                } catch (error: Throwable) {
+                    report(options, error)
+                    emptyMap()
+                }
+            } else {
                 emptyMap()
             }
-        } else {
-            emptyMap()
-        }
         for (name in listOf("visitor", "timezone")) personal[name]?.let { payload[name] = it }
         run.platform.language()?.let { payload["language"] = it }
         for ((name, value) in personal) if (name !in payload) payload[name] = value
@@ -323,7 +405,10 @@ internal class Uploader(
 
     private fun number(): Long = nextSequenceId++
 
-    private fun outgoing(event: Event, sequenceId: Long?): Outgoing {
+    private fun outgoing(
+        event: Event,
+        sequenceId: Long?,
+    ): Outgoing {
         val json = event.toJson()
         return Outgoing(
             json = if (sequenceId == null) json else json.substring(0, json.length - 1) + ",\"sequenceId\":" + sequenceId + "}",
@@ -332,7 +417,10 @@ internal class Uploader(
         )
     }
 
-    private fun report(options: UploadOptions, error: Throwable) {
+    private fun report(
+        options: UploadOptions,
+        error: Throwable,
+    ) {
         try {
             options.record.errorHandler?.invoke(error) ?: log("rrmobile uploader: ${error.message}")
         } catch (_: Throwable) {
@@ -350,7 +438,11 @@ internal class Uploader(
         private const val EVENT_META = 4
         private const val EVENT_PLUGIN = 6
 
-        private fun custom(tag: String, payload: Any?, timestamp: Long) = Event(Events.CUSTOM, Events.custom(tag, payload), timestamp)
+        private fun custom(
+            tag: String,
+            payload: Any?,
+            timestamp: Long,
+        ) = Event(Events.CUSTOM, Events.custom(tag, payload), timestamp)
 
         private fun isRecordingMeta(event: Event) = event.type == Events.CUSTOM && event.data["tag"] == "recording-meta"
 
@@ -360,20 +452,36 @@ internal class Uploader(
             return (event.data["payload"] as? Map<*, *>)?.get("state") as? String
         }
 
-        private fun copy(value: Any?): Any? = when (value) {
-            is Map<*, *> -> LinkedHashMap<String, Any?>().also { map -> for ((key, item) in value) map[key.toString()] = copy(item) }
-            is Iterable<*> -> value.map { copy(it) }
-            else -> value
-        }
+        private fun copy(value: Any?): Any? =
+            when (value) {
+                is Map<*, *> -> LinkedHashMap<String, Any?>().also { map -> for ((key, item) in value) map[key.toString()] = copy(item) }
+                is Iterable<*> -> value.map { copy(it) }
+                else -> value
+            }
 
         /** What is wrong with [options], or null. */
-        private fun problem(options: UploadOptions): String? = when {
-            options.sessionTimeout < 0 -> "sessionTimeout must be 0 or more, but is ${options.sessionTimeout}"
-            options.maxQueueBytes <= 0 -> "maxQueueBytes must be more than 0, but is ${options.maxQueueBytes}"
-            options.meta.values.any { it !is String && it !is Number && it !is Boolean } -> "meta values must be strings, numbers or booleans"
-            Addresses.of(options.serverUrl, "id", options.publicApiKey) == null -> "serverUrl is not an http, https, ws or wss URL: ${options.serverUrl}"
-            else -> null
-        }
+        private fun problem(options: UploadOptions): String? =
+            when {
+                options.sessionTimeout < 0 -> {
+                    "sessionTimeout must be 0 or more, but is ${options.sessionTimeout}"
+                }
+
+                options.maxQueueBytes <= 0 -> {
+                    "maxQueueBytes must be more than 0, but is ${options.maxQueueBytes}"
+                }
+
+                options.meta.values.any { it !is String && it !is Number && it !is Boolean } -> {
+                    "meta values must be strings, numbers or booleans"
+                }
+
+                Addresses.of(options.serverUrl, "id", options.publicApiKey) == null -> {
+                    "serverUrl is not an http, https, ws or wss URL: ${options.serverUrl}"
+                }
+
+                else -> {
+                    null
+                }
+            }
     }
 }
 

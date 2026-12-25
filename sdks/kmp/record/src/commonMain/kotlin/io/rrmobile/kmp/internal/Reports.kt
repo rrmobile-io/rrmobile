@@ -21,7 +21,10 @@ public object Reports {
     /** Tells the handler, which must not stop the app. False when there is none to tell. */
     public fun report(error: Throwable): Boolean = tell(handler, error)
 
-    public fun tell(errorHandler: ((Throwable) -> Unit)?, error: Throwable): Boolean {
+    public fun tell(
+        errorHandler: ((Throwable) -> Unit)?,
+        error: Throwable,
+    ): Boolean {
         val to = errorHandler ?: return false
         try {
             to(error)

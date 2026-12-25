@@ -19,7 +19,12 @@ import io.rrmobile.android.ViewKind as NativeViewKind
 @OptIn(RRMobileInternalApi::class)
 class NativeTest {
     /** The Android SDK makes these itself; a test has no other way to one. */
-    private fun nativeView(kind: NativeViewKind, inputKind: NativeInputKind?, isPassword: Boolean, identifier: String?): NativeViewInfo {
+    private fun nativeView(
+        kind: NativeViewKind,
+        inputKind: NativeInputKind?,
+        isPassword: Boolean,
+        identifier: String?,
+    ): NativeViewInfo {
         val constructor = NativeViewInfo::class.java.declaredConstructors.first { it.parameterCount == 4 }
         constructor.isAccessible = true
         return constructor.newInstance(kind, inputKind, isPassword, identifier) as NativeViewInfo
@@ -60,29 +65,31 @@ class NativeTest {
         val errors = ArrayList<Throwable>()
         val pattern = Regex("secret-\\d+")
         val selector = Regex("^card-")
-        val options = RecordOptions(
-            errorHandler = { errors.add(it) },
-            checkoutEveryNth = 200,
-            checkoutEveryNms = 60_000,
-            maskAllInputs = false,
-            maskInputOptions = mapOf(InputKind.Email to true, InputKind.Search to false),
-            maskTextKeywords = listOf("iban"),
-            maskTextPatterns = listOf(pattern),
-            blockSelector = listOf("map", selector),
-            ignoreSelector = listOf("note"),
-            maskTextSelector = listOf("name"),
-            includePii = true,
-            sampling = Sampling(
-                touchMove = null,
-                touchMoveCallback = 250,
-                touchInteraction = false,
-                touchInteractions = mapOf(TouchInteraction.Focus to false, TouchInteraction.TouchCancel to true),
-                scroll = 40,
-                input = InputSampling.Last,
-                mutation = 16,
-            ),
-            inlineIconSize = 48,
-        )
+        val options =
+            RecordOptions(
+                errorHandler = { errors.add(it) },
+                checkoutEveryNth = 200,
+                checkoutEveryNms = 60_000,
+                maskAllInputs = false,
+                maskInputOptions = mapOf(InputKind.Email to true, InputKind.Search to false),
+                maskTextKeywords = listOf("iban"),
+                maskTextPatterns = listOf(pattern),
+                blockSelector = listOf("map", selector),
+                ignoreSelector = listOf("note"),
+                maskTextSelector = listOf("name"),
+                includePii = true,
+                sampling =
+                    Sampling(
+                        touchMove = null,
+                        touchMoveCallback = 250,
+                        touchInteraction = false,
+                        touchInteractions = mapOf(TouchInteraction.Focus to false, TouchInteraction.TouchCancel to true),
+                        scroll = 40,
+                        input = InputSampling.Last,
+                        mutation = 16,
+                    ),
+                inlineIconSize = 48,
+            )
         val native = Native.options(options)
         native.errorHandler!!(IllegalStateException("x"))
         assertEquals(1, errors.size)
@@ -99,7 +106,10 @@ class NativeTest {
         assertNull(native.sampling.touchMove)
         assertEquals(250L, native.sampling.touchMoveCallback)
         assertEquals(false, native.sampling.touchInteraction)
-        assertEquals(mapOf(NativeTouchInteraction.Focus to false, NativeTouchInteraction.TouchCancel to true), native.sampling.touchInteractions)
+        assertEquals(
+            mapOf(NativeTouchInteraction.Focus to false, NativeTouchInteraction.TouchCancel to true),
+            native.sampling.touchInteractions,
+        )
         assertEquals(40L, native.sampling.scroll)
         assertEquals(NativeInputSampling.Last, native.sampling.input)
         assertEquals(16L, native.sampling.mutation)
@@ -124,13 +134,23 @@ class NativeTest {
     @Test
     fun theFunctionsAreKotlinCodeCalledWithWhatTheAndroidSdkSays() {
         val seen = ArrayList<ViewInfo>()
-        val native = Native.options(
-            RecordOptions(
-                maskInputFn = { text, view -> seen.add(view); "input:$text" },
-                maskTextFn = { text, view -> seen.add(view); "text:$text" },
-                transformImageUrlFn = { url, view -> seen.add(view); if (url.endsWith(".png")) null else "$url?small" },
-            ),
-        )
+        val native =
+            Native.options(
+                RecordOptions(
+                    maskInputFn = { text, view ->
+                        seen.add(view)
+                        "input:$text"
+                    },
+                    maskTextFn = { text, view ->
+                        seen.add(view)
+                        "text:$text"
+                    },
+                    transformImageUrlFn = { url, view ->
+                        seen.add(view)
+                        if (url.endsWith(".png")) null else "$url?small"
+                    },
+                ),
+            )
         assertEquals("input:a", native.maskInputFn!!("a", nativeView(NativeViewKind.Input, NativeInputKind.Email, false, "email")))
         assertEquals("text:b", native.maskTextFn!!("b", nativeView(NativeViewKind.Text, null, false, null)))
         assertEquals("c.jpg?small", native.transformImageUrlFn!!("c.jpg", nativeView(NativeViewKind.Image, null, false, "photo")))
@@ -152,12 +172,16 @@ class NativeTest {
 
     @Test
     fun aPluginIsHandedOverWithItsObserverAndItsProcessor() {
-        val plugin = RecordPlugin(
-            name = "app/battery@1",
-            options = mapOf("every" to 5),
-            observer = { callback, _, options -> callback(options); { } },
-            eventProcessor = { event -> Event(event.type, event.data + ("seen" to true), event.timestamp) },
-        )
+        val plugin =
+            RecordPlugin(
+                name = "app/battery@1",
+                options = mapOf("every" to 5),
+                observer = { callback, _, options ->
+                    callback(options);
+                    { }
+                },
+                eventProcessor = { event -> Event(event.type, event.data + ("seen" to true), event.timestamp) },
+            )
         val native = Native.options(RecordOptions(plugins = listOf(plugin))).plugins.single()
         assertEquals("app/battery@1", native.name)
         assertEquals(mapOf("every" to 5), native.options)

@@ -26,6 +26,11 @@ navigationCompose = "2.10.0"
 coil = "3.6.0"
 # Publishes the artifacts to Maven Central, as the Android SDK is published (sdks/android).
 mavenPublish = "0.37.0"
+# Lint and format, the same versions as in sdks/android. detekt has no stable release for Kotlin 2.4 yet,
+# so this is an alpha: only the build uses it.
+ktlint = "2.0.0"
+ktlintGradle = "15.0.1"
+detekt = "2.0.0-alpha.8"
 
 [libraries]
 compose-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "composeMultiplatform" }
@@ -56,3 +61,5 @@ compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMu
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "mavenPublish" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }

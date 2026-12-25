@@ -30,7 +30,10 @@ internal interface Tree {
     fun modifierNodes(info: LayoutInfo): List<Modifier.Node>?
 
     /** Where [box] stands in [ancestor], with no graphics layer applied where that can be read. */
-    fun offset(box: LayoutCoordinates, ancestor: LayoutCoordinates): Offset
+    fun offset(
+        box: LayoutCoordinates,
+        ancestor: LayoutCoordinates,
+    ): Offset
 
     fun holdsNativeView(info: LayoutInfo): Boolean
 
@@ -77,7 +80,10 @@ internal object FullTree : Tree {
 
     override fun modifierNodes(info: LayoutInfo): List<Modifier.Node> = ComposeInternals.modifierNodes(info)
 
-    override fun offset(box: LayoutCoordinates, ancestor: LayoutCoordinates): Offset {
+    override fun offset(
+        box: LayoutCoordinates,
+        ancestor: LayoutCoordinates,
+    ): Offset {
         var x = 0f
         var y = 0f
         var current: LayoutCoordinates = box
@@ -95,12 +101,13 @@ internal object FullTree : Tree {
 
     override fun holdsNativeView(info: LayoutInfo): Boolean = ComposeInternals.holdsNativeView(info)
 
-    override fun nativeView(info: LayoutInfo): Any? = try {
-        nativeViewOf(info)
-    } catch (_: Throwable) {
-        // A Compose release that keeps the view elsewhere: the node is a placeholder.
-        null
-    }
+    override fun nativeView(info: LayoutInfo): Any? =
+        try {
+            nativeViewOf(info)
+        } catch (_: Throwable) {
+            // A Compose release that keeps the view elsewhere: the node is a placeholder.
+            null
+        }
 }
 
 /**
@@ -109,7 +116,9 @@ internal object FullTree : Tree {
  * the order they were composed, which is not always the order they are drawn in, and no node
  * says anything for accessibility, so there is no text.
  */
-internal class LimitedTree(tables: Collection<CompositionData>) : Tree {
+internal class LimitedTree(
+    tables: Collection<CompositionData>,
+) : Tree {
     private val byParent = HashMap<LayoutInfo, ArrayList<LayoutInfo>>()
 
     init {
@@ -123,7 +132,10 @@ internal class LimitedTree(tables: Collection<CompositionData>) : Tree {
         }
     }
 
-    private fun collect(groups: Iterable<CompositionGroup>, seen: MutableSet<LayoutInfo>) {
+    private fun collect(
+        groups: Iterable<CompositionGroup>,
+        seen: MutableSet<LayoutInfo>,
+    ) {
         for (group in groups) {
             val info = group.node as? LayoutInfo
             if (info != null && info.isAttached && seen.add(info)) {
@@ -142,7 +154,10 @@ internal class LimitedTree(tables: Collection<CompositionData>) : Tree {
 
     override fun modifierNodes(info: LayoutInfo): List<Modifier.Node>? = null
 
-    override fun offset(box: LayoutCoordinates, ancestor: LayoutCoordinates): Offset = ancestor.localPositionOf(box, Offset.Zero)
+    override fun offset(
+        box: LayoutCoordinates,
+        ancestor: LayoutCoordinates,
+    ): Offset = ancestor.localPositionOf(box, Offset.Zero)
 
     override fun holdsNativeView(info: LayoutInfo): Boolean = false
 }
@@ -157,7 +172,9 @@ internal class LimitedTree(tables: Collection<CompositionData>) : Tree {
  * throws when it grows: at the ninth item of a list. This set is equal only to itself, and its
  * hash code never changes, so Compose holds it once.
  */
-internal class Tables private constructor(private val held: MutableSet<CompositionData>) : MutableSet<CompositionData> by held {
+internal class Tables private constructor(
+    private val held: MutableSet<CompositionData>,
+) : MutableSet<CompositionData> by held {
     constructor() : this(LinkedHashSet())
 
     private val identity = Any()
@@ -170,7 +187,9 @@ internal class Tables private constructor(private val held: MutableSet<Compositi
 }
 
 /** Finds the trees on screen: the one the root composable is in, and each dialog and popup opened under it. */
-internal class Roots(given: MutableSet<CompositionData>? = null) {
+internal class Roots(
+    given: MutableSet<CompositionData>? = null,
+) {
     /** Compose adds every composition under the root composable here, and takes none away. */
     val tables: MutableSet<CompositionData> = given ?: Tables()
     private val own = given == null
@@ -196,11 +215,12 @@ internal class Roots(given: MutableSet<CompositionData>? = null) {
         for (table in tables) {
             var node = firstNode[table]
             if (node == null || !node.isAttached) {
-                node = try {
-                    find(table.compositionGroups)
-                } catch (_: Throwable) {
-                    null
-                }
+                node =
+                    try {
+                        find(table.compositionGroups)
+                    } catch (_: Throwable) {
+                        null
+                    }
                 if (node == null) {
                     val had = firstNode.remove(table) != null
                     val misses = (empty[table] ?: 0) + 1
@@ -262,7 +282,10 @@ internal class Roots(given: MutableSet<CompositionData>? = null) {
         return null
     }
 
-    private fun top(node: LayoutInfo, known: MutableMap<LayoutInfo, LayoutInfo>): LayoutInfo {
+    private fun top(
+        node: LayoutInfo,
+        known: MutableMap<LayoutInfo, LayoutInfo>,
+    ): LayoutInfo {
         val path = ArrayList<LayoutInfo>()
         var current = node
         var top: LayoutInfo

@@ -42,16 +42,16 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class, RRMobileInternalApi::class)
 class CoilAddressesTest {
-    private class Host(override val options: RecordOptions = RecordOptions()) : ReaderHost {
+    private class Host(
+        override val options: RecordOptions = RecordOptions(),
+    ) : ReaderHost {
         val readings = ArrayList<Reading>()
 
         override fun onReading(reading: Reading) {
             readings.add(reading)
         }
 
-        override fun onReaderError(error: Throwable) {
-            throw AssertionError(error)
-        }
+        override fun onReaderError(error: Throwable): Unit = throw AssertionError(error)
     }
 
     private val loader = ImageLoader(PlatformContext.INSTANCE)
@@ -62,7 +62,10 @@ class CoilAddressesTest {
         ImageAddressSources.remove(CoilAddresses)
     }
 
-    private fun reading(options: RecordOptions = RecordOptions(), body: ComposeUiTest.(Host) -> Unit) = runComposeUiTest {
+    private fun reading(
+        options: RecordOptions = RecordOptions(),
+        body: ComposeUiTest.(Host) -> Unit,
+    ) = runComposeUiTest {
         val host = Host(options)
         RecorderBridge.setHost(host)
         body(host)
@@ -82,107 +85,123 @@ class CoilAddressesTest {
     private fun Wireframe.sources(): List<Any?> = all(this).mapNotNull { it.props["src"] }
 
     @Test
-    fun withoutTheCallNothingIsRead() = reading { host ->
-        setContent {
-            RRMobileRoot {
-                AsyncImage("https://cdn.example.com/a.png", null, loader, Modifier.size(40.dp).testTag("photo"))
+    fun withoutTheCallNothingIsRead() =
+        reading { host ->
+            setContent {
+                RRMobileRoot {
+                    AsyncImage("https://cdn.example.com/a.png", null, loader, Modifier.size(40.dp).testTag("photo"))
+                }
             }
+            assertEquals(emptyList(), read(host).sources())
         }
-        assertEquals(emptyList(), read(host).sources())
-    }
 
     @Test
-    fun anAsyncImageIsRecordedByTheAddressOfItsRequest() = reading { host ->
-        RRMobileCoil.install()
-        // A second call does nothing.
-        RRMobileCoil.install()
-        assertEquals(1, ImageAddressSources.all.size)
-        setContent {
-            RRMobileRoot {
-                Column {
-                    AsyncImage("https://cdn.example.com/a.png?size=2", null, loader, Modifier.size(40.dp).testTag("text"), contentScale = ContentScale.Crop)
+    fun anAsyncImageIsRecordedByTheAddressOfItsRequest() =
+        reading { host ->
+            RRMobileCoil.install()
+            // A second call does nothing.
+            RRMobileCoil.install()
+            assertEquals(1, ImageAddressSources.all.size)
+            setContent {
+                RRMobileRoot {
+                    Column {
+                        AsyncImage(
+                            "https://cdn.example.com/a.png?size=2",
+                            null,
+                            loader,
+                            Modifier.size(40.dp).testTag("text"),
+                            contentScale = ContentScale.Crop,
+                        )
+                        AsyncImage(
+                            ImageRequest.Builder(PlatformContext.INSTANCE).data("https://cdn.example.com/b.png".toUri()).build(),
+                            "A described picture",
+                            loader,
+                            Modifier.size(40.dp).testTag("request"),
+                        )
+                    }
+                }
+            }
+            val root = read(host)
+            val text = root.find("text")
+            assertEquals("image", text.type)
+            assertEquals("https://cdn.example.com/a.png?size=2", text.props["src"])
+            assertEquals("cover", text.props["fit"])
+            // Coil's own address type, in a request the app built.
+            assertEquals("https://cdn.example.com/b.png", root.find("request").props["src"])
+        }
+
+    @Test
+    fun theOtherWaysToShowAnImageOfCoilsAreReadToo() =
+        reading { host ->
+            RRMobileCoil.install()
+            setContent {
+                RRMobileRoot {
+                    Column {
+                        SubcomposeAsyncImage("https://cdn.example.com/sub.png", null, loader, Modifier.size(40.dp)) {
+                            SubcomposeAsyncImageContent(Modifier.testTag("sub"))
+                        }
+                        Image(
+                            rememberAsyncImagePainter("https://cdn.example.com/painter.png", loader),
+                            null,
+                            Modifier.size(40.dp).testTag("painter"),
+                        )
+                    }
+                }
+            }
+            val root = read(host)
+            assertEquals(setOf<Any?>("https://cdn.example.com/sub.png", "https://cdn.example.com/painter.png"), root.sources().toSet())
+            assertEquals("https://cdn.example.com/painter.png", root.find("painter").props["src"])
+        }
+
+    @Test
+    fun onlyANetworkAddressIsAnAddress() =
+        reading { host ->
+            RRMobileCoil.install()
+            setContent {
+                RRMobileRoot {
+                    Column {
+                        AsyncImage("file:///tmp/secret.png", null, loader, Modifier.size(40.dp).testTag("file"))
+                        AsyncImage("/tmp/path.png", null, loader, Modifier.size(40.dp).testTag("path"))
+                        AsyncImage("data:image/png;base64,AAAA", null, loader, Modifier.size(40.dp).testTag("data"))
+                        AsyncImage(byteArrayOf(1, 2, 3), null, loader, Modifier.size(40.dp).testTag("bytes"))
+                        AsyncImage(null, null, loader, Modifier.size(40.dp).testTag("none"))
+                    }
+                }
+            }
+            val root = read(host)
+            assertEquals(emptyList(), root.sources())
+            for (tag in listOf("file", "path", "data", "bytes", "none")) assertNull(root.find(tag).props["src"], tag)
+        }
+
+    @Test
+    fun theMarkerWins() =
+        reading { host ->
+            RRMobileCoil.install()
+            setContent {
+                RRMobileRoot {
                     AsyncImage(
-                        ImageRequest.Builder(PlatformContext.INSTANCE).data("https://cdn.example.com/b.png".toUri()).build(),
-                        "A described picture",
+                        "https://cdn.example.com/signed.png?token=abc",
+                        null,
                         loader,
-                        Modifier.size(40.dp).testTag("request"),
+                        Modifier.size(40.dp).testTag("photo").rrImageUrl("https://cdn.example.com/public.png"),
                     )
                 }
             }
+            val root = read(host)
+            assertEquals("https://cdn.example.com/public.png", root.find("photo").props["src"])
+            assertEquals(listOf<Any?>("https://cdn.example.com/public.png"), root.sources())
         }
-        val root = read(host)
-        val text = root.find("text")
-        assertEquals("image", text.type)
-        assertEquals("https://cdn.example.com/a.png?size=2", text.props["src"])
-        assertEquals("cover", text.props["fit"])
-        // Coil's own address type, in a request the app built.
-        assertEquals("https://cdn.example.com/b.png", root.find("request").props["src"])
-    }
-
-    @Test
-    fun theOtherWaysToShowAnImageOfCoilsAreReadToo() = reading { host ->
-        RRMobileCoil.install()
-        setContent {
-            RRMobileRoot {
-                Column {
-                    SubcomposeAsyncImage("https://cdn.example.com/sub.png", null, loader, Modifier.size(40.dp)) {
-                        SubcomposeAsyncImageContent(Modifier.testTag("sub"))
-                    }
-                    Image(rememberAsyncImagePainter("https://cdn.example.com/painter.png", loader), null, Modifier.size(40.dp).testTag("painter"))
-                }
-            }
-        }
-        val root = read(host)
-        assertEquals(setOf<Any?>("https://cdn.example.com/sub.png", "https://cdn.example.com/painter.png"), root.sources().toSet())
-        assertEquals("https://cdn.example.com/painter.png", root.find("painter").props["src"])
-    }
-
-    @Test
-    fun onlyANetworkAddressIsAnAddress() = reading { host ->
-        RRMobileCoil.install()
-        setContent {
-            RRMobileRoot {
-                Column {
-                    AsyncImage("file:///tmp/secret.png", null, loader, Modifier.size(40.dp).testTag("file"))
-                    AsyncImage("/tmp/path.png", null, loader, Modifier.size(40.dp).testTag("path"))
-                    AsyncImage("data:image/png;base64,AAAA", null, loader, Modifier.size(40.dp).testTag("data"))
-                    AsyncImage(byteArrayOf(1, 2, 3), null, loader, Modifier.size(40.dp).testTag("bytes"))
-                    AsyncImage(null, null, loader, Modifier.size(40.dp).testTag("none"))
-                }
-            }
-        }
-        val root = read(host)
-        assertEquals(emptyList(), root.sources())
-        for (tag in listOf("file", "path", "data", "bytes", "none")) assertNull(root.find(tag).props["src"], tag)
-    }
-
-    @Test
-    fun theMarkerWins() = reading { host ->
-        RRMobileCoil.install()
-        setContent {
-            RRMobileRoot {
-                AsyncImage(
-                    "https://cdn.example.com/signed.png?token=abc",
-                    null,
-                    loader,
-                    Modifier.size(40.dp).testTag("photo").rrImageUrl("https://cdn.example.com/public.png"),
-                )
-            }
-        }
-        val root = read(host)
-        assertEquals("https://cdn.example.com/public.png", root.find("photo").props["src"])
-        assertEquals(listOf<Any?>("https://cdn.example.com/public.png"), root.sources())
-    }
 
     @Test
     fun theFunctionSeesEveryAddressAndABlockedImageIsNeverRead() {
         val asked = ArrayList<String>()
-        val options = RecordOptions(
-            transformImageUrlFn = { url, _ ->
-                asked.add(url)
-                if (url.contains("private")) null else url.substringBefore('?')
-            },
-        )
+        val options =
+            RecordOptions(
+                transformImageUrlFn = { url, _ ->
+                    asked.add(url)
+                    if (url.contains("private")) null else url.substringBefore('?')
+                },
+            )
         reading(options) { host ->
             RRMobileCoil.install()
             setContent {

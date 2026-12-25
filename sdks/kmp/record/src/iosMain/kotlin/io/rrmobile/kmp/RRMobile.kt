@@ -41,14 +41,15 @@ public actual object RRMobile {
      * collector stops it. No event is dropped because the collector is slow. The flow ends at
      * once when no recording was started, as when one is active already.
      */
-    public fun recordAsFlow(options: RecordOptions = RecordOptions()): Flow<RecordedEvent> = callbackFlow {
-        val stop = start(options) { event, isCheckout -> trySend(RecordedEvent(event, isCheckout)) }
-        if (stop == null) {
-            close()
-            return@callbackFlow
-        }
-        awaitClose { stop() }
-    }.buffer(Channel.UNLIMITED)
+    public fun recordAsFlow(options: RecordOptions = RecordOptions()): Flow<RecordedEvent> =
+        callbackFlow {
+            val stop = start(options) { event, isCheckout -> trySend(RecordedEvent(event, isCheckout)) }
+            if (stop == null) {
+                close()
+                return@callbackFlow
+            }
+            awaitClose { stop() }
+        }.buffer(Channel.UNLIMITED)
 
     /**
      * Joins the Compose screens to the recordings that the app starts in Swift, and returns the
@@ -67,7 +68,10 @@ public actual object RRMobile {
      * Records the pages of a web view. Call it on the main thread, before the web view loads the
      * page to record (specs/platforms/kmp.md, "Web views").
      */
-    public fun recordWebView(webView: WKWebView, options: WebViewOptions): WebViewHandle {
+    public fun recordWebView(
+        webView: WKWebView,
+        options: WebViewOptions,
+    ): WebViewHandle {
         val stop = IosSdk.recorder?.recordWebView(webView, IosSdk.webView(options))
         return WebViewHandle { stop?.invoke() }
     }
@@ -83,7 +87,10 @@ public actual object RRMobile {
         IosSdk.recorder?.setScreenName(name)
     }
 
-    public actual fun addCustomEvent(tag: String, payload: Any?) {
+    public actual fun addCustomEvent(
+        tag: String,
+        payload: Any?,
+    ) {
         IosSdk.recorder?.addCustomEvent(tag, IosSdk.outgoing(payload))
     }
 
@@ -93,25 +100,29 @@ public actual object RRMobile {
     }
 
     /** Starts the iOS SDK's recorder. Null when nothing was started: the reason was reported. */
-    private fun start(options: RecordOptions, emit: (event: Event, isCheckout: Boolean) -> Unit): StopHandle? {
+    private fun start(
+        options: RecordOptions,
+        emit: (event: Event, isCheckout: Boolean) -> Unit,
+    ): StopHandle? {
         val face = IosSdk.recorderOrReport(options.errorHandler) ?: return null
         // The Compose screens join the recording that starts now, with these options (rule 18).
         val ended = IosAttach.started(options)
         var stop: (() -> Unit)? = null
         // A call of this SDK starts the recording, so its meta event says `kmp` (rule 40).
         face.starting(PLATFORM, options.appVersion, options.appBuild) {
-            stop = face.record(
-                IosSdk.options(options),
-                process = IosSdk.processor(options),
-                emit = { event, isCheckout ->
-                    try {
-                        if (event != null) emit(IosSdk.event(event), isCheckout)
-                    } catch (error: Throwable) {
-                        IosSdk.report(options.errorHandler, error)
-                    }
-                },
-                error = IosSdk.errors(options.errorHandler),
-            )
+            stop =
+                face.record(
+                    IosSdk.options(options),
+                    process = IosSdk.processor(options),
+                    emit = { event, isCheckout ->
+                        try {
+                            if (event != null) emit(IosSdk.event(event), isCheckout)
+                        } catch (error: Throwable) {
+                            IosSdk.report(options.errorHandler, error)
+                        }
+                    },
+                    error = IosSdk.errors(options.errorHandler),
+                )
         }
         val started = stop
         if (started == null) {

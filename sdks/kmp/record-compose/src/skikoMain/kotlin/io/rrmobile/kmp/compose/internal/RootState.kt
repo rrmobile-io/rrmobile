@@ -12,13 +12,13 @@ import io.rrmobile.kmp.internal.Privacy
 import io.rrmobile.kmp.internal.ReaderHost
 import io.rrmobile.kmp.internal.Reading
 import io.rrmobile.kmp.internal.RecorderBridge
-import kotlin.time.TimeSource
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlin.time.TimeSource
 
 /** The name the window gives the screen, where the platform has one. */
 internal expect fun windowTitle(): String
@@ -27,10 +27,15 @@ internal expect fun windowTitle(): String
  * Hands the pointers of the screen that [state] reads to [host], on a target where this SDK
  * sees them itself: the desktop. Returns what ends it.
  */
-internal expect fun watchPointers(state: RootState, host: ReaderHost): () -> Unit
+internal expect fun watchPointers(
+    state: RootState,
+    host: ReaderHost,
+): () -> Unit
 
 /** What one root composable keeps: where its tree is, and the loop that reads it while a recording wants readings. */
-internal class RootState(given: MutableSet<CompositionData>?) {
+internal class RootState(
+    given: MutableSet<CompositionData>?,
+) {
     val roots = Roots(given)
     private val reader = Reader(roots, idSource())
 
@@ -74,70 +79,77 @@ internal class RootState(given: MutableSet<CompositionData>?) {
         }
     }
 
-    private suspend fun readFor(host: ReaderHost) = coroutineScope {
-        val privacy = Privacy(host.options)
-        privacy.onError = host::onReaderError
-        val interval = host.options.sampling.mutation.coerceAtLeast(0)
-        // Compose says when state changed. Nothing is read while nothing changes: there is no loop per frame.
-        val changed = Channel<Unit>(Channel.CONFLATED)
-        val observer = Snapshot.registerApplyObserver { _, _ -> changed.trySend(Unit) }
-        val asked = launch { RecorderBridge.readRequests.drop(1).collect { changed.trySend(Unit) } }
-        val pointers = watchPointers(this@RootState, host)
-        try {
-            changed.trySend(Unit)
-            var lastRead = TimeSource.Monotonic.markNow()
-            // True when the next reading does not wait for `sampling.mutation`: the first one, and the
-            // ones that follow a reading that could not be handed over when the recording began.
-            var soon = true
-            var settled: Pair<Double, Double>? = null
-            var unsized = 0
-            for (signal in changed) {
-                // After the frame that shows the change, and at most once per `sampling.mutation`.
-                withFrameNanos { }
-                val since = lastRead.elapsedNow().inWholeMilliseconds
-                delay(if (soon) 1 else (interval - since).coerceAtLeast(1))
-                soon = false
-                lastRead = TimeSource.Monotonic.markNow()
-                val reading = read(host, privacy) ?: continue
-                val size = reading.root.width to reading.root.height
-                if (size.first <= 0.0 || size.second <= 0.0) {
-                    // The screen has no size yet: Compose has not laid it out. There is nothing to
-                    // record, and it is read again with each frame, for a while, in case nothing else changes.
-                    if (unsized++ < UNSIZED_READINGS) {
-                        soon = true
-                        changed.trySend(Unit)
+    private suspend fun readFor(host: ReaderHost) =
+        coroutineScope {
+            val privacy = Privacy(host.options)
+            privacy.onError = host::onReaderError
+            val interval =
+                host.options.sampling.mutation
+                    .coerceAtLeast(0)
+            // Compose says when state changed. Nothing is read while nothing changes: there is no loop per frame.
+            val changed = Channel<Unit>(Channel.CONFLATED)
+            val observer = Snapshot.registerApplyObserver { _, _ -> changed.trySend(Unit) }
+            val asked = launch { RecorderBridge.readRequests.drop(1).collect { changed.trySend(Unit) } }
+            val pointers = watchPointers(this@RootState, host)
+            try {
+                changed.trySend(Unit)
+                var lastRead = TimeSource.Monotonic.markNow()
+                // True when the next reading does not wait for `sampling.mutation`: the first one, and the
+                // ones that follow a reading that could not be handed over when the recording began.
+                var soon = true
+                var settled: Pair<Double, Double>? = null
+                var unsized = 0
+                for (signal in changed) {
+                    // After the frame that shows the change, and at most once per `sampling.mutation`.
+                    withFrameNanos { }
+                    val since = lastRead.elapsedNow().inWholeMilliseconds
+                    delay(if (soon) 1 else (interval - since).coerceAtLeast(1))
+                    soon = false
+                    lastRead = TimeSource.Monotonic.markNow()
+                    val reading = read(host, privacy) ?: continue
+                    val size = reading.root.width to reading.root.height
+                    if (size.first <= 0.0 || size.second <= 0.0) {
+                        // The screen has no size yet: Compose has not laid it out. There is nothing to
+                        // record, and it is read again with each frame, for a while, in case nothing else changes.
+                        if (unsized++ < UNSIZED_READINGS) {
+                            soon = true
+                            changed.trySend(Unit)
+                        }
+                        continue
                     }
-                    continue
+                    unsized = 0
+                    // A window that is opening or being resized changes its size many times a second,
+                    // and every new size is a full snapshot. A reading is handed over once the size
+                    // has been the same for two readings in a row.
+                    if (SIZE_STARTS_A_SNAPSHOT && size != settled) {
+                        soon = settled == null
+                        settled = size
+                        changed.trySend(Unit)
+                        continue
+                    }
+                    host.onReading(reading)
                 }
-                unsized = 0
-                // A window that is opening or being resized changes its size many times a second,
-                // and every new size is a full snapshot. A reading is handed over once the size
-                // has been the same for two readings in a row.
-                if (SIZE_STARTS_A_SNAPSHOT && size != settled) {
-                    soon = settled == null
-                    settled = size
-                    changed.trySend(Unit)
-                    continue
-                }
-                host.onReading(reading)
+            } finally {
+                pointers()
+                observer.dispose()
+                asked.cancel()
             }
-        } finally {
-            pointers()
-            observer.dispose()
-            asked.cancel()
         }
-    }
 
-    private fun read(host: ReaderHost, privacy: Privacy): Reading? {
+    private fun read(
+        host: ReaderHost,
+        privacy: Privacy,
+    ): Reading? {
         val anchor = anchor ?: return null
         return try {
-            val internals = full ?: try {
-                ComposeInternals.check(anchor)
-                true
-            } catch (_: Throwable) {
-                // A Compose release in which a declaration this reader uses is gone or changed.
-                false
-            }.also { full = it }
+            val internals =
+                full ?: try {
+                    ComposeInternals.check(anchor)
+                    true
+                } catch (_: Throwable) {
+                    // A Compose release in which a declaration this reader uses is gone or changed.
+                    false
+                }.also { full = it }
             val main: LayoutInfo? = if (internals) ComposeInternals.top(anchor) else null
             val tree = if (internals) FullTree else LimitedTree(roots.tables.toList())
             reader.read(main, anchor.requireDensity().density, tree, privacy, windowTitle())

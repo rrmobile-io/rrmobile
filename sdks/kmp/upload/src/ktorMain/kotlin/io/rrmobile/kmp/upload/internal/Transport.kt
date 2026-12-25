@@ -45,13 +45,22 @@ internal class Outgoing(
             while (i < text.length) {
                 val c = text[i]
                 when {
-                    c.code < 0x80 -> count += 1
-                    c.code < 0x800 -> count += 2
+                    c.code < 0x80 -> {
+                        count += 1
+                    }
+
+                    c.code < 0x800 -> {
+                        count += 2
+                    }
+
                     c.isHighSurrogate() && i + 1 < text.length -> {
                         count += 4
                         i++
                     }
-                    else -> count += 3
+
+                    else -> {
+                        count += 3
+                    }
                 }
                 i++
             }
@@ -114,7 +123,11 @@ internal class Transport(
     fun send(item: Outgoing) {
         if (closed) return
         if (dropping) {
-            if (item.isMeta) dropping = false else if (!item.isRecordingMeta) return
+            if (item.isMeta) {
+                dropping = false
+            } else if (!item.isRecordingMeta) {
+                return
+            }
         }
         if (item.json.length > timing.socketLimit) {
             postAlone(item)
@@ -194,11 +207,12 @@ internal class Transport(
             look = null
             postNext()
         } else if (look == null) {
-            look = scope.launch {
-                delay(postWait)
-                look = null
-                step(atOnce = true)
-            }
+            look =
+                scope.launch {
+                    delay(postWait)
+                    look = null
+                    step(atOnce = true)
+                }
         }
     }
 
@@ -213,40 +227,43 @@ internal class Transport(
     private fun connect() {
         val mine = Link()
         link = mine
-        linkJob = scope.launch {
-            val socket = try {
-                network.open(addresses.socket)
-            } catch (error: Throwable) {
-                currentCoroutineContext().ensureActive()
-                // One line for a row of failures: the socket is tried again for as long as the app runs.
-                if (failures == 0) say("Could not open the WebSocket; sending by POST meanwhile: ${describe(error)}")
-                lost(mine)
-                return@launch
-            }
-            if (link !== mine) {
-                socket.cancel()
-                return@launch
-            }
-            mine.socket = socket
-            failures = 0
-            step()
-            while (true) {
-                val text = try {
-                    socket.receive()
-                } catch (error: Throwable) {
-                    currentCoroutineContext().ensureActive()
-                    null
-                } ?: break
-                if (refuses(text)) {
-                    say("The backend refused the WebSocket; sending by POST instead: ${text.take(SAID)}")
-                    if (link === mine) {
-                        rejected = true
-                        step()
+        linkJob =
+            scope.launch {
+                val socket =
+                    try {
+                        network.open(addresses.socket)
+                    } catch (error: Throwable) {
+                        currentCoroutineContext().ensureActive()
+                        // One line for a row of failures: the socket is tried again for as long as the app runs.
+                        if (failures == 0) say("Could not open the WebSocket; sending by POST meanwhile: ${describe(error)}")
+                        lost(mine)
+                        return@launch
+                    }
+                if (link !== mine) {
+                    socket.cancel()
+                    return@launch
+                }
+                mine.socket = socket
+                failures = 0
+                step()
+                while (true) {
+                    val text =
+                        try {
+                            socket.receive()
+                        } catch (error: Throwable) {
+                            currentCoroutineContext().ensureActive()
+                            null
+                        } ?: break
+                    if (refuses(text)) {
+                        say("The backend refused the WebSocket; sending by POST instead: ${text.take(SAID)}")
+                        if (link === mine) {
+                            rejected = true
+                            step()
+                        }
                     }
                 }
+                lost(mine)
             }
-            lost(mine)
-        }
     }
 
     /** The socket failed or the backend closed it. Opens it again after a wait that doubles. */
@@ -258,11 +275,12 @@ internal class Transport(
         if (!closed && !background) {
             val wait = timing.reconnectFirst shl minOf(failures, timing.reconnectDoublings)
             failures++
-            reconnect = scope.launch {
-                delay(wait)
-                reconnect = null
-                if (!closed && !background && link == null) connect()
-            }
+            reconnect =
+                scope.launch {
+                    delay(wait)
+                    reconnect = null
+                    if (!closed && !background && link == null) connect()
+                }
         }
         // What was waiting for the socket goes by POST in the meantime.
         step()
@@ -364,17 +382,18 @@ internal class Transport(
     }
 
     /** Null when the backend accepted [body]; otherwise what went wrong. */
-    private suspend fun post(body: String): String? = try {
-        val answer = withTimeoutOrNull(timing.postTimeout) { network.post(addresses.post, publicApiKey, body) }
-        when {
-            answer == null -> "no answer in ${timing.postTimeout} ms"
-            answer.status in 200..299 -> null
-            else -> "${answer.status} ${answer.said.take(SAID)}"
+    private suspend fun post(body: String): String? =
+        try {
+            val answer = withTimeoutOrNull(timing.postTimeout) { network.post(addresses.post, publicApiKey, body) }
+            when {
+                answer == null -> "no answer in ${timing.postTimeout} ms"
+                answer.status in 200..299 -> null
+                else -> "${answer.status} ${answer.said.take(SAID)}"
+            }
+        } catch (error: Throwable) {
+            currentCoroutineContext().ensureActive()
+            describe(error)
         }
-    } catch (error: Throwable) {
-        currentCoroutineContext().ensureActive()
-        describe(error)
-    }
 
     private fun describe(error: Throwable): String = "${error::class.simpleName}: ${error.message.orEmpty().take(SAID)}"
 
@@ -420,6 +439,7 @@ internal class Transport(
             var depth = 0
             var start = 1
             var name: String? = null
+
             fun end(at: Int) {
                 val piece = s.substring(start, at).trim()
                 val key = name
@@ -445,8 +465,15 @@ internal class Transport(
                             }
                         }
                     }
-                    c == '{' || c == '[' -> depth++
-                    c == '}' || c == ']' -> depth--
+
+                    c == '{' || c == '[' -> {
+                        depth++
+                    }
+
+                    c == '}' || c == ']' -> {
+                        depth--
+                    }
+
                     c == ',' && depth == 0 -> {
                         end(i)
                         start = i + 1

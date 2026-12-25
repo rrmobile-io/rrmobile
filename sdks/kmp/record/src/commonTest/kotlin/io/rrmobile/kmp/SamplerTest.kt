@@ -21,32 +21,34 @@ class SamplerTest {
         checked: Boolean = false,
         scrollY: Double = 0.0,
         withField: Boolean = true,
-    ): Wireframe = Wireframe(1, "root").apply {
-        children.add(
-            Wireframe(2, "view").apply {
-                props["scrollY"] = scrollY
-                if (withField) {
-                    children.add(
-                        Wireframe(3, "input").apply {
-                            props["inputType"] = "text"
-                            props["value"] = text
-                            this.focused = focused
-                        },
-                    )
-                }
-                children.add(Wireframe(4, "slider").apply { props["value"] = slider })
-                children.add(Wireframe(5, "switch").apply { props["checked"] = checked })
-            },
-        )
-    }
-
-    private fun sources(events: List<Map<String, Any?>>): List<Any?> = events.map { event ->
-        when (event["source"]) {
-            2 -> if (event["type"] == 5) "focus ${event["id"]}" else "blur ${event["id"]}"
-            3 -> "scroll ${event["id"]} ${event["y"]}"
-            else -> "input ${event["id"]} ${event["text"]} ${event["isChecked"]}"
+    ): Wireframe =
+        Wireframe(1, "root").apply {
+            children.add(
+                Wireframe(2, "view").apply {
+                    props["scrollY"] = scrollY
+                    if (withField) {
+                        children.add(
+                            Wireframe(3, "input").apply {
+                                props["inputType"] = "text"
+                                props["value"] = text
+                                this.focused = focused
+                            },
+                        )
+                    }
+                    children.add(Wireframe(4, "slider").apply { props["value"] = slider })
+                    children.add(Wireframe(5, "switch").apply { props["checked"] = checked })
+                },
+            )
         }
-    }
+
+    private fun sources(events: List<Map<String, Any?>>): List<Any?> =
+        events.map { event ->
+            when (event["source"]) {
+                2 -> if (event["type"] == 5) "focus ${event["id"]}" else "blur ${event["id"]}"
+                3 -> "scroll ${event["id"]} ${event["y"]}"
+                else -> "input ${event["id"]} ${event["text"]} ${event["isChecked"]}"
+            }
+        }
 
     @Test
     fun anInputThatGainsOrLosesFocusIsAFocusOrABlur() {
@@ -89,7 +91,9 @@ class SamplerTest {
         assertEquals(1_300L, sampler.nextDue)
         assertTrue(sampler.due(1_200, { true }).isEmpty())
         // The slider moves again, and rests from then on.
-        val moved = Differ.diff(screen("a", focused = true, slider = 0.5, checked = true), screen("ab", focused = true, slider = 0.7, checked = true))
+        val moved =
+            Differ
+                .diff(screen("a", focused = true, slider = 0.5, checked = true), screen("ab", focused = true, slider = 0.7, checked = true))
         assertTrue(sampler.take(moved, 1_200).isEmpty())
         assertEquals(1_500L, sampler.nextDue)
         assertEquals(listOf<Any?>("input 4 0.7 false"), sources(sampler.due(1_500, { true })))
@@ -124,6 +128,9 @@ class SamplerTest {
         sampler.take(Differ.diff(screen(focused = true), screen("a", focused = true, slider = 0.5)), 1_000)
         sampler.reset()
         assertNull(sampler.nextDue)
-        assertEquals(listOf<Any?>("blur 3"), sources(sampler.take(Differ.diff(screen("a", focused = true, slider = 0.5), screen("a", slider = 0.5)), 2_000)))
+        assertEquals(
+            listOf<Any?>("blur 3"),
+            sources(sampler.take(Differ.diff(screen("a", focused = true, slider = 0.5), screen("a", slider = 0.5)), 2_000)),
+        )
     }
 }

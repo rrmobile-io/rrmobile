@@ -14,8 +14,12 @@ public class WebViewOptions(
 )
 
 /** Ends the recording of one web view. */
-public class WebViewHandle @RRMobileInternalApi constructor(private val onStop: () -> Unit) {
-    public fun stop() {
-        onStop()
+public class WebViewHandle
+    @RRMobileInternalApi
+    constructor(
+        private val onStop: () -> Unit,
+    ) {
+        public fun stop() {
+            onStop()
+        }
     }
-}

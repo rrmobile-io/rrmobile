@@ -22,7 +22,10 @@ internal external fun clientStop(resetRecordingId: Boolean)
 internal external fun clientRecordingId(): JsString?
 
 @JsName("addCustomEvent")
-internal external fun clientAddCustomEvent(tag: String, payload: JsAny?)
+internal external fun clientAddCustomEvent(
+    tag: String,
+    payload: JsAny?,
+)
 
 @JsName("addAnnotation")
 internal external fun clientAddAnnotation(annotation: JsAny)

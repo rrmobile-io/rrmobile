@@ -9,21 +9,20 @@ import io.rrmobile.kmp.RRWebEvent
 import io.rrmobile.kmp.RecordOptions
 import io.rrmobile.kmp.SlimDOMOptions
 import io.rrmobile.kmp.WebOptions
-import kotlin.js.ExperimentalWasmJsInterop
-import kotlin.js.JsAny
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.JsAny
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-/**
- * The Compose canvases of a page as guests in rrweb's recording of it (feature spec 015).
- *
- * rrweb records the page. This SDK reads each canvas into wireframes, as on the desktop, and
- * hands each wireframe-format event to the converter's guest, which is JavaScript: it converts
- * them and puts them into rrweb's stream through the plugin. Nothing here makes an rrweb event.
- */
+// The Compose canvases of a page as guests in rrweb's recording of it (feature spec 015).
+//
+// rrweb records the page. This SDK reads each canvas into wireframes, as on the desktop, and
+// hands each wireframe-format event to the converter's guest, which is JavaScript: it converts
+// them and puts them into rrweb's stream through the plugin. Nothing here makes an rrweb event.
+
 /** How long an ask for a full snapshot of a canvas covers the asks that follow it. */
 private val SNAPSHOT_WAIT = 2.seconds
 
@@ -53,7 +52,9 @@ private const val PROCESSOR_PLUGIN = "rrmobile/kotlin-event-processor@1"
  * [WebCanvas] of its own.
  */
 @RRMobileInternalApi
-public class WebAttachment internal constructor(private val given: RecordOptions) {
+public class WebAttachment internal constructor(
+    private val given: RecordOptions,
+) {
     // The checkouts are rrweb's, and a plugin belongs to the recording and to no canvas (feature spec 015, rule 35).
     private val canvasOptions = given.copy(plugins = emptyList(), checkoutEveryNth = null, checkoutEveryNms = null)
     private val canvases = ArrayList<WebCanvas>()
@@ -85,7 +86,8 @@ public class WebAttachment internal constructor(private val given: RecordOptions
         if (plugins.any { it.eventProcessor != null }) {
             report(
                 IllegalArgumentException(
-                    "A Kotlin eventProcessor is not called on the web: rrweb makes the events there, and they are not copied into Kotlin. " +
+                    "A Kotlin eventProcessor is not called on the web: " +
+                        "rrweb makes the events there, and they are not copied into Kotlin. " +
                         "Give rrweb an eventProcessor in JavaScript, or read the events in emit.",
                 ),
             )
@@ -114,7 +116,11 @@ public class WebAttachment internal constructor(private val given: RecordOptions
         if (canvases.any { if (element == null) it.element == null else jsSame(it.element, element) }) {
             if (!sharedCanvasReported) {
                 sharedCanvasReported = true
-                report(IllegalStateException("Two RRMobileRoot composables draw on one canvas. The first one is recorded, and the other is not."))
+                report(
+                    IllegalStateException(
+                        "Two RRMobileRoot composables draw on one canvas. The first one is recorded, and the other is not.",
+                    ),
+                )
             }
             return null
         }
@@ -157,13 +163,14 @@ public class WebAttachment internal constructor(private val given: RecordOptions
         for (plugin in plugins) {
             val observer = plugin.observer ?: continue
             try {
-                val stop = observer(
-                    { payload ->
-                        if (current == run && !left) guarded { add(PLUGIN, linkedMapOf("plugin" to plugin.name, "payload" to payload)) }
-                    },
-                    null,
-                    plugin.options,
-                )
+                val stop =
+                    observer(
+                        { payload ->
+                            if (current == run && !left) guarded { add(PLUGIN, linkedMapOf("plugin" to plugin.name, "payload" to payload)) }
+                        },
+                        null,
+                        plugin.options,
+                    )
                 pluginStops.add(stop)
             } catch (error: Throwable) {
                 report(error)
@@ -189,7 +196,10 @@ public class WebAttachment internal constructor(private val given: RecordOptions
         if (joined) guarded { screen(name) }
     }
 
-    internal fun addCustomEvent(tag: String, payload: Any?) {
+    internal fun addCustomEvent(
+        tag: String,
+        payload: Any?,
+    ) {
         if (!left) guarded { add(Events.CUSTOM, Events.custom(tag, payload)) }
     }
 
@@ -204,7 +214,10 @@ public class WebAttachment internal constructor(private val given: RecordOptions
     }
 
     /** One event that names no node. While no rrweb runs it is kept, and added when one starts. */
-    private fun add(type: Int, data: Map<String, Any?>) {
+    private fun add(
+        type: Int,
+        data: Map<String, Any?>,
+    ) {
         val event = event(type, data)
         val guest = calls
         if (joined && guest != null) {
@@ -215,7 +228,11 @@ public class WebAttachment internal constructor(private val given: RecordOptions
             kept.removeAt(0)
             if (!keptReported) {
                 keptReported = true
-                report(IllegalStateException("No rrweb with the plugin runs, and more than $MAX_KEPT events wait for one. The oldest are dropped."))
+                report(
+                    IllegalStateException(
+                        "No rrweb with the plugin runs, and more than $MAX_KEPT events wait for one. The oldest are dropped.",
+                    ),
+                )
             }
         }
         kept.add(event)
@@ -230,8 +247,10 @@ public class WebAttachment internal constructor(private val given: RecordOptions
     }
 
     /** The event in the shape the converter's guest takes. rrweb gives it its own time. */
-    private fun event(type: Int, data: Map<String, Any?>): JsAny? =
-        jsParse(Json.write(linkedMapOf("type" to type, "data" to data, "timestamp" to jsNow().toLong())))
+    private fun event(
+        type: Int,
+        data: Map<String, Any?>,
+    ): JsAny? = jsParse(Json.write(linkedMapOf("type" to type, "data" to data, "timestamp" to jsNow().toLong())))
 
     /**
      * A recording with no root composable says so once (specs/platforms/kmp.md, "How a screen is
@@ -249,12 +268,13 @@ public class WebAttachment internal constructor(private val given: RecordOptions
             }
             return
         }
-        rootTimer = jsAfter(ROOT_WAIT_MS) {
-            rootTimer = null
-            if (left || !joined || rootSeen || rootReported) return@jsAfter
-            rootReported = true
-            report(IllegalStateException("rrmobile found no RRMobileRoot around the app's content: the recording holds no canvas."))
-        }
+        rootTimer =
+            jsAfter(ROOT_WAIT_MS) {
+                rootTimer = null
+                if (left || !joined || rootSeen || rootReported) return@jsAfter
+                rootReported = true
+                report(IllegalStateException("rrmobile found no RRMobileRoot around the app's content: the recording holds no canvas."))
+            }
     }
 
     internal fun leave() {
@@ -412,7 +432,10 @@ public object WebRecording {
      * rrweb's record options for the page: the ones of [options] that mean the same in rrweb,
      * those of [web], and the plugin that adds the Compose canvas. No `emit`.
      */
-    public fun rrwebOptions(options: RecordOptions, web: WebOptions): JsAny {
+    public fun rrwebOptions(
+        options: RecordOptions,
+        web: WebOptions,
+    ): JsAny {
         val out = jsObject()
         options.checkoutEveryNth?.let { jsSetNumber(out, "checkoutEveryNth", it.toDouble()) }
         options.checkoutEveryNms?.let { jsSetNumber(out, "checkoutEveryNms", it.toDouble()) }
@@ -455,9 +478,18 @@ public object WebRecording {
         web.maskTextSelector?.let { jsSetString(out, "maskTextSelector", it) }
         when (val slim = web.slimDOMOptions) {
             null -> {}
-            SlimDOMOptions.All -> jsSetString(out, "slimDOMOptions", "all")
-            SlimDOMOptions.Common -> jsSetBoolean(out, "slimDOMOptions", true)
-            is SlimDOMOptions.Custom -> jsSet(out, "slimDOMOptions", flags(slim.options))
+
+            SlimDOMOptions.All -> {
+                jsSetString(out, "slimDOMOptions", "all")
+            }
+
+            SlimDOMOptions.Common -> {
+                jsSetBoolean(out, "slimDOMOptions", true)
+            }
+
+            is SlimDOMOptions.Custom -> {
+                jsSet(out, "slimDOMOptions", flags(slim.options))
+            }
         }
         web.ignoreCSSAttributes?.let { names ->
             val list = jsArray()

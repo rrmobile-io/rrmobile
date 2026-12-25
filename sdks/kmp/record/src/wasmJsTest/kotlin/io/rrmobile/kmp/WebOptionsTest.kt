@@ -13,9 +13,15 @@ import kotlin.test.assertTrue
 /** The options as JSON. A function and a set have no JSON: a function is left out, and a set is `{}`. */
 private fun json(options: JsAny): String = js("JSON.stringify(options)")
 
-private fun has(options: JsAny, key: String): Boolean = js("key in options")
+private fun has(
+    options: JsAny,
+    key: String,
+): Boolean = js("key in options")
 
-private fun kindOf(options: JsAny, key: String): String = js("typeof options[key]")
+private fun kindOf(
+    options: JsAny,
+    key: String,
+): String = js("typeof options[key]")
 
 private fun pluginCount(options: JsAny): Int = js("options.plugins.length")
 
@@ -45,28 +51,31 @@ class WebOptionsTest {
 
     @Test
     fun theRecordersOptionsBecomeRrwebsOwn() {
-        val options = WebRecording.rrwebOptions(
-            RecordOptions(
-                errorHandler = {},
-                checkoutEveryNth = 200,
-                checkoutEveryNms = 60_000,
-                maskAllInputs = false,
-                maskInputOptions = mapOf(InputKind.Email to true, InputKind.Text to false),
-                sampling = Sampling(
-                    touchMove = null,
-                    touchMoveCallback = 250,
-                    touchInteractions = mapOf(TouchInteraction.TouchStart to false),
-                    scroll = 40,
-                    input = InputSampling.Last,
+        val options =
+            WebRecording.rrwebOptions(
+                RecordOptions(
+                    errorHandler = {},
+                    checkoutEveryNth = 200,
+                    checkoutEveryNms = 60_000,
+                    maskAllInputs = false,
+                    maskInputOptions = mapOf(InputKind.Email to true, InputKind.Text to false),
+                    sampling =
+                        Sampling(
+                            touchMove = null,
+                            touchMoveCallback = 250,
+                            touchInteractions = mapOf(TouchInteraction.TouchStart to false),
+                            scroll = 40,
+                            input = InputSampling.Last,
+                        ),
                 ),
-            ),
-            WebOptions(maskInputOptions = mapOf("password" to true, "email" to false)),
-        )
+                WebOptions(maskInputOptions = mapOf("password" to true, "email" to false)),
+            )
         assertEquals(
             """{"checkoutEveryNth":200,"checkoutEveryNms":60000,"maskAllInputs":false,""" +
                 // rrweb's own keys are merged over the recorder's, key by key (rule 33).
                 """"maskInputOptions":{"email":false,"text":false,"password":true},""" +
-                """"sampling":{"mousemove":false,"mousemoveCallback":250,"mouseInteraction":{"TouchStart":false},"scroll":40,"input":"last"},""" +
+                """"sampling":{"mousemove":false,"mousemoveCallback":250,""" +
+                """"mouseInteraction":{"TouchStart":false},"scroll":40,"input":"last"},""" +
                 """"plugins":[{"name":"rrmobile/compose@1","options":{}}]}""",
             json(options),
         )
@@ -81,26 +90,27 @@ class WebOptionsTest {
 
     @Test
     fun rrwebsOwnOptionsForTheHtmlAreHandedOverAsTheyAre() {
-        val options = WebRecording.rrwebOptions(
-            RecordOptions(),
-            WebOptions(
-                blockClass = "private",
-                blockSelector = ".ad",
-                ignoreClass = "skip",
-                ignoreSelector = "[data-skip]",
-                maskTextClass = "secret",
-                maskTextSelector = ".iban",
-                slimDOMOptions = SlimDOMOptions.Custom(mapOf("script" to true)),
-                ignoreCSSAttributes = setOf("color", "width"),
-                inlineStylesheet = false,
-                recordDOM = true,
-                recordCrossOriginIframes = true,
-                recordAfter = RecordAfter.DOMContentLoaded,
-                userTriggeredOnInput = true,
-                collectFonts = true,
-                sampling = WebSampling(media = 800),
-            ),
-        )
+        val options =
+            WebRecording.rrwebOptions(
+                RecordOptions(),
+                WebOptions(
+                    blockClass = "private",
+                    blockSelector = ".ad",
+                    ignoreClass = "skip",
+                    ignoreSelector = "[data-skip]",
+                    maskTextClass = "secret",
+                    maskTextSelector = ".iban",
+                    slimDOMOptions = SlimDOMOptions.Custom(mapOf("script" to true)),
+                    ignoreCSSAttributes = setOf("color", "width"),
+                    inlineStylesheet = false,
+                    recordDOM = true,
+                    recordCrossOriginIframes = true,
+                    recordAfter = RecordAfter.DOMContentLoaded,
+                    userTriggeredOnInput = true,
+                    collectFonts = true,
+                    sampling = WebSampling(media = 800),
+                ),
+            )
         val text = json(options)
         for (part in listOf(
             """"blockClass":"private"""",
@@ -117,7 +127,9 @@ class WebOptionsTest {
             """"userTriggeredOnInput":true""",
             """"collectFonts":true""",
             """"media":800""",
-        )) assertTrue(text.contains(part), part)
+        )) {
+            assertTrue(text.contains(part), part)
+        }
         assertEquals("color,width", ignoredCss(options))
         // The plugin blocks Compose's own HTML under the same class as the page's rrweb (rule 54).
         assertEquals("private", pluginBlockClass(options))
@@ -125,7 +137,13 @@ class WebOptionsTest {
 
     @Test
     fun slimDomOptionsAreRrwebsAllAndTrue() {
-        assertTrue(json(WebRecording.rrwebOptions(RecordOptions(), WebOptions(slimDOMOptions = SlimDOMOptions.All))).contains(""""slimDOMOptions":"all""""))
-        assertTrue(json(WebRecording.rrwebOptions(RecordOptions(), WebOptions(slimDOMOptions = SlimDOMOptions.Common))).contains(""""slimDOMOptions":true"""))
+        assertTrue(
+            json(WebRecording.rrwebOptions(RecordOptions(), WebOptions(slimDOMOptions = SlimDOMOptions.All)))
+                .contains(""""slimDOMOptions":"all""""),
+        )
+        assertTrue(
+            json(WebRecording.rrwebOptions(RecordOptions(), WebOptions(slimDOMOptions = SlimDOMOptions.Common)))
+                .contains(""""slimDOMOptions":true"""),
+        )
     }
 }

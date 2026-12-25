@@ -14,7 +14,11 @@ internal class Addresses private constructor(
 ) {
     companion object {
         /** Null when [serverUrl] is not an http, https, ws or wss URL. */
-        fun of(serverUrl: String, recordingId: String, publicApiKey: String): Addresses? {
+        fun of(
+            serverUrl: String,
+            recordingId: String,
+            publicApiKey: String,
+        ): Addresses? {
             var text = serverUrl.trim()
             if (text.startsWith("ws://", ignoreCase = true)) text = "http://" + text.substring(5)
             if (text.startsWith("wss://", ignoreCase = true)) text = "https://" + text.substring(6)

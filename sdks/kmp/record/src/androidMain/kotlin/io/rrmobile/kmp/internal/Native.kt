@@ -34,10 +34,11 @@ public object Native {
     /** The event the Android SDK made, with the same `data`: nothing in it is copied. */
     public fun event(event: NativeEvent): Event = Event(event.type, event.data, event.timestamp)
 
-    public fun annotation(annotation: Annotation): NativeAnnotation = when (annotation) {
-        is Annotation.Caption -> NativeAnnotation.Caption(annotation.text)
-        is Annotation.TimelineMarker -> NativeAnnotation.TimelineMarker(annotation.text)
-    }
+    public fun annotation(annotation: Annotation): NativeAnnotation =
+        when (annotation) {
+            is Annotation.Caption -> NativeAnnotation.Caption(annotation.text)
+            is Annotation.TimelineMarker -> NativeAnnotation.TimelineMarker(annotation.text)
+        }
 
     public fun webView(options: WebViewOptions): NativeWebViewOptions =
         NativeWebViewOptions(options.allowedOrigins, options.scriptUrl, options.scriptIntegrity, options.keepDataUrls)
@@ -53,7 +54,10 @@ public object Native {
      * SDK reports the wrong thread itself.
      */
     @OptIn(RRMobileGuestApi::class)
-    public fun <T> starting(options: RecordOptions, start: () -> T): T {
+    public fun <T> starting(
+        options: RecordOptions,
+        start: () -> T,
+    ): T {
         Reports.started(options.errorHandler)
         return if (Looper.myLooper() == Looper.getMainLooper()) {
             GuestHost.starting(PLATFORM, options.appVersion, options.appBuild, start)
@@ -66,59 +70,71 @@ public object Native {
      * The options for the Android SDK. `appVersion` and `appBuild` are not among them: they are
      * said when the recording starts ([starting]).
      */
-    public fun options(options: RecordOptions, errorHandler: ((Throwable) -> Unit)? = options.errorHandler): NativeRecordOptions = NativeRecordOptions(
-        plugins = options.plugins.map(::plugin),
-        errorHandler = errorHandler,
-        checkoutEveryNth = options.checkoutEveryNth,
-        checkoutEveryNms = options.checkoutEveryNms,
-        maskAllInputs = options.maskAllInputs,
-        maskInputOptions = options.maskInputOptions.entries.associate { (kind, masked) -> inputKind(kind) to masked },
-        maskInputFn = options.maskInputFn?.let { mask -> { text, view -> mask(text, view(view)) } },
-        maskTextFn = options.maskTextFn?.let { mask -> { text, view -> mask(text, view(view)) } },
-        maskTextKeywords = options.maskTextKeywords,
-        maskTextPatterns = options.maskTextPatterns,
-        blockSelector = options.blockSelector,
-        ignoreSelector = options.ignoreSelector,
-        maskTextSelector = options.maskTextSelector,
-        transformImageUrlFn = options.transformImageUrlFn?.let { transform -> { url, view -> transform(url, view(view)) } },
-        includePii = options.includePii,
-        sampling = sampling(options.sampling),
-        inlineIconSize = options.inlineIconSize,
-    )
+    public fun options(
+        options: RecordOptions,
+        errorHandler: ((Throwable) -> Unit)? = options.errorHandler,
+    ): NativeRecordOptions =
+        NativeRecordOptions(
+            plugins = options.plugins.map(::plugin),
+            errorHandler = errorHandler,
+            checkoutEveryNth = options.checkoutEveryNth,
+            checkoutEveryNms = options.checkoutEveryNms,
+            maskAllInputs = options.maskAllInputs,
+            maskInputOptions = options.maskInputOptions.entries.associate { (kind, masked) -> inputKind(kind) to masked },
+            maskInputFn = options.maskInputFn?.let { mask -> { text, view -> mask(text, view(view)) } },
+            maskTextFn = options.maskTextFn?.let { mask -> { text, view -> mask(text, view(view)) } },
+            maskTextKeywords = options.maskTextKeywords,
+            maskTextPatterns = options.maskTextPatterns,
+            blockSelector = options.blockSelector,
+            ignoreSelector = options.ignoreSelector,
+            maskTextSelector = options.maskTextSelector,
+            transformImageUrlFn = options.transformImageUrlFn?.let { transform -> { url, view -> transform(url, view(view)) } },
+            includePii = options.includePii,
+            sampling = sampling(options.sampling),
+            inlineIconSize = options.inlineIconSize,
+        )
 
-    private fun sampling(sampling: Sampling): NativeSampling = NativeSampling(
-        touchMove = sampling.touchMove,
-        touchMoveCallback = sampling.touchMoveCallback,
-        touchInteraction = sampling.touchInteraction,
-        touchInteractions = sampling.touchInteractions.entries.associate { (kind, on) -> NativeTouchInteraction.valueOf(kind.name) to on },
-        scroll = sampling.scroll,
-        input = NativeInputSampling.valueOf(sampling.input.name),
-        mutation = sampling.mutation,
-    )
+    private fun sampling(sampling: Sampling): NativeSampling =
+        NativeSampling(
+            touchMove = sampling.touchMove,
+            touchMoveCallback = sampling.touchMoveCallback,
+            touchInteraction = sampling.touchInteraction,
+            touchInteractions =
+                sampling.touchInteractions.entries.associate { (kind, on) ->
+                    NativeTouchInteraction.valueOf(kind.name) to on
+                },
+            scroll = sampling.scroll,
+            input = NativeInputSampling.valueOf(sampling.input.name),
+            mutation = sampling.mutation,
+        )
 
-    private fun plugin(plugin: RecordPlugin): NativeRecordPlugin = NativeRecordPlugin(
-        name = plugin.name,
-        options = plugin.options,
-        // On Android the context of a plugin is the Application.
-        observer = plugin.observer?.let { observer -> { callback, application, options -> observer(callback, application, options) } },
-        eventProcessor = plugin.eventProcessor?.let { process ->
-            { event ->
-                val processed = process(event(event))
-                NativeEvent(processed.type, processed.data, processed.timestamp)
-            }
-        },
-    )
+    private fun plugin(plugin: RecordPlugin): NativeRecordPlugin =
+        NativeRecordPlugin(
+            name = plugin.name,
+            options = plugin.options,
+            // On Android the context of a plugin is the Application.
+            observer = plugin.observer?.let { observer -> { callback, application, options -> observer(callback, application, options) } },
+            eventProcessor =
+                plugin.eventProcessor?.let { process ->
+                    { event ->
+                        val processed = process(event(event))
+                        NativeEvent(processed.type, processed.data, processed.timestamp)
+                    }
+                },
+        )
 
     private fun inputKind(kind: InputKind): NativeInputKind = NativeInputKind.valueOf(kind.name)
 
-    private fun view(view: NativeViewInfo): ViewInfo = ViewInfo(
-        kind = when (view.kind) {
-            NativeViewKind.Input -> ViewKind.Input
-            NativeViewKind.Text -> ViewKind.Text
-            NativeViewKind.Image -> ViewKind.Image
-        },
-        inputKind = view.inputKind?.let { InputKind.valueOf(it.name) },
-        isPassword = view.isPassword,
-        identifier = view.identifier,
-    )
+    private fun view(view: NativeViewInfo): ViewInfo =
+        ViewInfo(
+            kind =
+                when (view.kind) {
+                    NativeViewKind.Input -> ViewKind.Input
+                    NativeViewKind.Text -> ViewKind.Text
+                    NativeViewKind.Image -> ViewKind.Image
+                },
+            inputKind = view.inputKind?.let { InputKind.valueOf(it.name) },
+            isPassword = view.isPassword,
+            identifier = view.identifier,
+        )
 }

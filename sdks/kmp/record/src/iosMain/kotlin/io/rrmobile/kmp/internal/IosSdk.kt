@@ -56,13 +56,17 @@ public object IosSdk {
      * started, or null when it stopped, and [treeWanted] on any thread. Null in an app that has
      * no iOS SDK this SDK works with.
      */
-    public fun join(recordingChanged: (Map<String, Any?>?) -> Unit, treeWanted: () -> Unit): IosGuest? {
+    public fun join(
+        recordingChanged: (Map<String, Any?>?) -> Unit,
+        treeWanted: () -> Unit,
+    ): IosGuest? {
         val face = recorder ?: return null
-        val joined = face.join(
-            mapOf("label" to GuestSession.TOOLKIT, "hostRecordsTouches" to true),
-            recordingChanged = { options -> recordingChanged(IosGuest.options(options)) },
-            treeWanted = treeWanted,
-        )
+        val joined =
+            face.join(
+                mapOf("label" to GuestSession.TOOLKIT, "hostRecordsTouches" to true),
+                recordingChanged = { options -> recordingChanged(IosGuest.options(options)) },
+                treeWanted = treeWanted,
+            )
         if (idBase == 0L) idBase = joined.idBase
         return IosGuest(joined)
     }
@@ -76,25 +80,43 @@ public object IosSdk {
         private set
 
     /** Why a face cannot be used, or null when it can: the app has none (rule 49), or it has another number (rule 16). */
-    public fun problem(found: Boolean, face: Long?, version: String?): String? = when {
-        !found -> MISSING
-        face != FACE ->
-            "The rrmobile iOS SDK in this app, version $version, is not one this SDK works with: " +
-                "its face is number $face, and this SDK uses number $FACE. Nothing was started."
-        else -> null
-    }
+    public fun problem(
+        found: Boolean,
+        face: Long?,
+        version: String?,
+    ): String? =
+        when {
+            !found -> {
+                MISSING
+            }
+
+            face != FACE -> {
+                "The rrmobile iOS SDK in this app, version $version, is not one this SDK works with: " +
+                    "its face is number $face, and this SDK uses number $FACE. Nothing was started."
+            }
+
+            else -> {
+                null
+            }
+        }
 
     /**
      * Reports that the iOS SDK cannot be used, with one of this SDK's own texts. The first one of
      * a process is also written to the log, since an app can have no `errorHandler` (rule 49).
      */
-    public fun reportProblem(errorHandler: ((Throwable) -> Unit)?, problem: String) {
+    public fun reportProblem(
+        errorHandler: ((Throwable) -> Unit)?,
+        problem: String,
+    ) {
         if (logged.compareAndSet(0, 1)) log("rrmobile: $problem")
         report(errorHandler, IllegalStateException(problem))
     }
 
     /** Tells [errorHandler], which must not stop the app. Nothing of an app's own error is written to the log. */
-    public fun report(errorHandler: ((Throwable) -> Unit)?, error: Throwable) {
+    public fun report(
+        errorHandler: ((Throwable) -> Unit)?,
+        error: Throwable,
+    ) {
         try {
             errorHandler?.invoke(error)
         } catch (_: Throwable) {
@@ -122,77 +144,91 @@ public object IosSdk {
      * stay in Kotlin: they are for what this SDK reads, and never for native content (rule 31).
      * `appVersion` and `appBuild` are said when the recording starts (rule 42).
      */
-    public fun options(options: RecordOptions): Map<Any?, Any?> = buildMap {
-        options.checkoutEveryNth?.let { put("checkoutEveryNth", it) }
-        options.checkoutEveryNms?.let { put("checkoutEveryNms", it) }
-        put("maskAllInputs", options.maskAllInputs)
-        put("maskInputOptions", options.maskInputOptions.entries.associate { (kind, masked) -> kind.key to masked })
-        put("maskTextKeywords", options.maskTextKeywords)
-        put("maskTextPatterns", options.maskTextPatterns.map(::pattern))
-        put("blockSelector", selector(options.blockSelector))
-        put("ignoreSelector", selector(options.ignoreSelector))
-        put("maskTextSelector", selector(options.maskTextSelector))
-        put("includePii", options.includePii)
-        put("inlineIconSize", options.inlineIconSize)
-        put("sampling", sampling(options.sampling))
-    }
+    public fun options(options: RecordOptions): Map<Any?, Any?> =
+        buildMap {
+            options.checkoutEveryNth?.let { put("checkoutEveryNth", it) }
+            options.checkoutEveryNms?.let { put("checkoutEveryNms", it) }
+            put("maskAllInputs", options.maskAllInputs)
+            put("maskInputOptions", options.maskInputOptions.entries.associate { (kind, masked) -> kind.key to masked })
+            put("maskTextKeywords", options.maskTextKeywords)
+            put("maskTextPatterns", options.maskTextPatterns.map(::pattern))
+            put("blockSelector", selector(options.blockSelector))
+            put("ignoreSelector", selector(options.ignoreSelector))
+            put("maskTextSelector", selector(options.maskTextSelector))
+            put("includePii", options.includePii)
+            put("inlineIconSize", options.inlineIconSize)
+            put("sampling", sampling(options.sampling))
+        }
 
-    private fun sampling(sampling: Sampling): Map<Any?, Any?> = mapOf(
-        // No value records no movement. It crosses as Objective-C's null.
-        "touchMove" to sampling.touchMove,
-        "touchMoveCallback" to sampling.touchMoveCallback,
-        "touchInteraction" to sampling.touchInteraction,
-        "touchInteractions" to sampling.touchInteractions.entries.associate { (kind, on) -> kind.name to on },
-        "scroll" to sampling.scroll,
-        "input" to if (sampling.input == InputSampling.Last) "last" else "all",
-        "mutation" to sampling.mutation,
-    )
+    private fun sampling(sampling: Sampling): Map<Any?, Any?> =
+        mapOf(
+            // No value records no movement. It crosses as Objective-C's null.
+            "touchMove" to sampling.touchMove,
+            "touchMoveCallback" to sampling.touchMoveCallback,
+            "touchInteraction" to sampling.touchInteraction,
+            "touchInteractions" to sampling.touchInteractions.entries.associate { (kind, on) -> kind.name to on },
+            "scroll" to sampling.scroll,
+            "input" to if (sampling.input == InputSampling.Last) "last" else "all",
+            "mutation" to sampling.mutation,
+        )
 
     /** A pattern as its text and its options: `i` ignores case, `m` matches `^` and `$` at each line. */
-    private fun pattern(regex: Regex): Map<Any?, Any?> = mapOf(
-        "pattern" to regex.pattern,
-        "flags" to buildString {
-            if (RegexOption.IGNORE_CASE in regex.options) append('i')
-            if (RegexOption.MULTILINE in regex.options) append('m')
-        },
-    )
+    private fun pattern(regex: Regex): Map<Any?, Any?> =
+        mapOf(
+            "pattern" to regex.pattern,
+            "flags" to
+                buildString {
+                    if (RegexOption.IGNORE_CASE in regex.options) append('i')
+                    if (RegexOption.MULTILINE in regex.options) append('m')
+                },
+        )
 
     /** Each entry of a selector is a `String`, matched whole, or a `Regex`. Anything else is left out. */
-    private fun selector(entries: List<Any>): List<Any> = entries.mapNotNull { entry ->
-        when (entry) {
-            is String -> entry
-            is Regex -> pattern(entry)
-            else -> null
+    private fun selector(entries: List<Any>): List<Any> =
+        entries.mapNotNull { entry ->
+            when (entry) {
+                is String -> entry
+                is Regex -> pattern(entry)
+                else -> null
+            }
         }
-    }
 
-    public fun webView(options: WebViewOptions): Map<Any?, Any?> = buildMap {
-        put("allowedOrigins", options.allowedOrigins.toList())
-        options.scriptUrl?.let { put("scriptUrl", it) }
-        options.scriptIntegrity?.let { put("scriptIntegrity", it) }
-        put("keepDataUrls", options.keepDataUrls)
-    }
+    public fun webView(options: WebViewOptions): Map<Any?, Any?> =
+        buildMap {
+            put("allowedOrigins", options.allowedOrigins.toList())
+            options.scriptUrl?.let { put("scriptUrl", it) }
+            options.scriptIntegrity?.let { put("scriptIntegrity", it) }
+            put("keepDataUrls", options.keepDataUrls)
+        }
 
     /** The name the face has for an annotation, and its text. */
-    public fun annotation(annotation: Annotation): Pair<String, String?> = when (annotation) {
-        is Annotation.Caption -> "caption" to annotation.text
-        is Annotation.TimelineMarker -> "timelineMarker" to annotation.text
-    }
+    public fun annotation(annotation: Annotation): Pair<String, String?> =
+        when (annotation) {
+            is Annotation.Caption -> "caption" to annotation.text
+            is Annotation.TimelineMarker -> "timelineMarker" to annotation.text
+        }
 
     /**
      * A payload as what can cross: strings, booleans, numbers, lists and maps with strings as
      * keys. Anything else crosses as its text, as the JSON of the other targets has it.
      */
-    public fun outgoing(value: Any?): Any? = when (value) {
-        null, is String, is Boolean, is Int, is Long, is Double -> value
-        // A small whole number has the type of Objective-C's BOOL, and would arrive as a boolean.
-        is Byte, is Short -> (value as Number).toInt()
-        is Number -> value.toDouble()
-        is Map<*, *> -> value.entries.associate { (key, item) -> key.toString() to outgoing(item) }
-        is Iterable<*> -> value.map(::outgoing)
-        is Array<*> -> value.map(::outgoing)
-        else -> value.toString()
-    }
+    public fun outgoing(value: Any?): Any? =
+        when (value) {
+            null, is String, is Boolean, is Int, is Long, is Double -> value
+
+            // A small whole number has the type of Objective-C's BOOL, and would arrive as a boolean.
+            is Byte, is Short -> (value as Number).toInt()
+
+            is Number -> value.toDouble()
+
+            is Map<*, *> -> value.entries.associate { (key, item) -> key.toString() to outgoing(item) }
+
+            is Iterable<*> -> value.map(::outgoing)
+
+            is Array<*> -> value.map(::outgoing)
+
+            else -> value.toString()
+        }
 
     /**
      * The event processors of Kotlin's plugins as the one function the face takes (rule 34;
@@ -206,11 +242,12 @@ public object IosSdk {
         val processors = Plugins.named(options.plugins).mapNotNull { it.eventProcessor }
         if (processors.isEmpty()) return null
         return process@{ crossed ->
-            val given = try {
-                event(crossed ?: return@process null)
-            } catch (_: Throwable) {
-                return@process null
-            }
+            val given =
+                try {
+                    event(crossed ?: return@process null)
+                } catch (_: Throwable) {
+                    return@process null
+                }
             var current = given
             for (processor in processors) {
                 try {
@@ -219,7 +256,13 @@ public object IosSdk {
                     report(options.errorHandler, error)
                 }
             }
-            if (current === given) null else mapOf("type" to current.type, "data" to outgoing(current.data), "timestamp" to current.timestamp)
+            if (current ===
+                given
+            ) {
+                null
+            } else {
+                mapOf("type" to current.type, "data" to outgoing(current.data), "timestamp" to current.timestamp)
+            }
         }
     }
 
@@ -231,12 +274,24 @@ public object IosSdk {
     }
 
     /** What crossed from Objective-C as Kotlin's own maps and lists, with `null` where it had its null object. */
-    public fun incoming(value: Any?): Any? = when (value) {
-        null, is NSNull -> null
-        is Map<*, *> -> LinkedHashMap<String, Any?>(value.size).also { out ->
-            for ((key, item) in value) out[key.toString()] = incoming(item)
+    public fun incoming(value: Any?): Any? =
+        when (value) {
+            null, is NSNull -> {
+                null
+            }
+
+            is Map<*, *> -> {
+                LinkedHashMap<String, Any?>(value.size).also { out ->
+                    for ((key, item) in value) out[key.toString()] = incoming(item)
+                }
+            }
+
+            is List<*> -> {
+                value.map(::incoming)
+            }
+
+            else -> {
+                value
+            }
         }
-        is List<*> -> value.map(::incoming)
-        else -> value
-    }
 }
