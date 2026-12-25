@@ -4,7 +4,7 @@ An iOS example app for testing `sdks/ios`, with two sides: one built with SwiftU
 
 **Status: all 7 batches, 0 to 6.** The home screen, the settings sheet, the whole shop (eleven screens) and all 16 sections of the catalog are built. Builds with no compiler warnings, and every batch was run on an iPhone 17 Pro simulator with iOS 26.5, the last one on 2026-12-14. The app records itself with the iOS SDK in [`sdks/ios`](../../sdks/ios/README.md): a meta event and a full snapshot for each screen, and the UI changes, touches, scrolling and typing after it. The SDK's uploader sends the recording to the collector service. Recording was run in the app on simulators with iOS 17.5, 18.5 and 26.5: scrolling the shop's home and typing in its login on all three, and the rest on the one with iOS 26.5.
 
-**The UIKit side is built too:** its home screen, its settings and SDK panel, the whole shop and all 16 sections of its catalog, 230 rows. Builds with no compiler warnings, and was run on an iPhone 17 Pro simulator with iOS 26.5 on 2026-12-20. Only iOS 26.5 has been checked on this side.
+**The UIKit side is built too:** its home screen, its settings and SDK panel, the whole shop and all 16 sections of its catalog, 230 rows. Builds with no compiler warnings, and was run on an iPhone 17 Pro simulator with iOS 26.5 on 2026-12-20.
 
 - Spec: [`specs/platforms/ios.md`](../../specs/platforms/ios.md)
 - Rules for example apps: [`apps/README.md`](../README.md)

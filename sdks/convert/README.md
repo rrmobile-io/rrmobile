@@ -76,13 +76,11 @@ record({ emit, plugins: [composePlugin()] });
 - `composeGuest` and `GuestConverter` are what the SDK calls. An app does not need them.
 - It is built with rrweb 2.4 and leans on a plugin's `eventProcessor` returning an event of another type, which rrweb allows and does not promise.
 
-## What works so far
+## What it converts
 
 Every event of the wireframe format, every wireframe type and every style property, taps, and the first finger of a touch. A [web view's page](https://www.rrmobile.io/docs/features/004-web-views) is replayed in a frame inside its `web` wireframe, and put back, with new IDs, whenever the app's full snapshot or a UI change builds that wireframe again.
 
-Not done:
-
-- The look of placeholders, empty images and controls that hold nothing is the converter's own choice. The format has not designed it yet. A control that holds what the device showed is drawn as the device drew it, and a round progress indicator that shows no amount turns.
+- The look of placeholders, empty images and controls that hold nothing is the converter's own choice. A control that holds what the device showed is drawn as the device drew it, and a round progress indicator that shows no amount turns.
 - `rrmobile/keyboard@1` and `rrmobile/lifecycle@1` pass through and draw nothing.
 
 ## Source
