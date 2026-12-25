@@ -194,6 +194,7 @@ for (const [file, fm] of pages) {
 const otherDocs = [
   'AGENTS.md',
   'README.md',
+  '.github/CONTRIBUTING.md',
   ...walk('.agents').filter((f) => f.endsWith('.md')),
   ...['apps', 'sdks', 'work'].flatMap((dir) =>
     walk(dir, (name) => ['node_modules', 'build', 'dist', 'Pods', '.gradle', '.dart_tool', '.output', '.tanstack', 'data'].includes(name))

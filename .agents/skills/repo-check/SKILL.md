@@ -32,7 +32,7 @@ It checks:
 - nothing unexpected sits at the repo root, and no npm or yarn lockfile exists;
 - the git hooks are turned on in this clone;
 - every spec page is plain `.md` with `title`, `description` and a valid `status`, and `internal` is `true` where it is set;
-- every link in the specs, `AGENTS.md`, the READMEs and each `DEVELOPMENT.md` points at something that exists;
+- every link in the specs, `AGENTS.md`, the READMEs, `.github/CONTRIBUTING.md` and each `DEVELOPMENT.md` points at something that exists;
 - each SDK's version is the same everywhere it is written, the guide and its changelog's newest version included, no page of the guide says that something is not released while the changelog has nothing under `Unreleased`, and so is each native SDK a package pins (the list is in `.agents/skills/release-version/scripts/version.mjs`);
 - no published spec page, one that is not a draft, internal or a template, names a decision by a link or by its number;
 - no package's page on npm or pub.dev, the README of the converter and of each React Native and Flutter package, has a relative link, or names a decision or a feature spec by a link or by its number;

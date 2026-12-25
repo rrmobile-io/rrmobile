@@ -47,6 +47,8 @@ const COMPONENTS = {
       at('specs/guide/android/install.md', '^    implementation\\("io\\.rrmobile\\.android:record-compose:'),
       at('specs/guide/android/install.md', '^    implementation\\("io\\.rrmobile\\.android:upload:'),
       cell('Android', 1),
+      at('README.md', '^implementation\\("io\\.rrmobile\\.android:record-compose:'),
+      at('README.md', '^implementation\\("io\\.rrmobile\\.android:upload:'),
       at('specs/guide/android/api.md', '^description: .* Android SDK '),
       at('specs/guide/android/api.md', '^The public API of the Android SDK '),
     ],
