@@ -8,7 +8,7 @@ import java.util.WeakHashMap
  * Used on the main thread only.
  */
 @RRMobileInternalApi
-class IdRegistry {
+public class IdRegistry {
     private val ids = WeakHashMap<Any, Int>()
     private val layerIds = WeakHashMap<Any, ArrayList<Int>>()
     private val imageIds = WeakHashMap<Any, Int>()
@@ -20,14 +20,14 @@ class IdRegistry {
     private var next = ROOT_ID + 1
 
     /** [view] is an Android view or a Compose layout node; identity is what counts. */
-    fun of(view: Any): Int = ids.getOrPut(view) { next++ }
+    public fun of(view: Any): Int = ids.getOrPut(view) { next++ }
 
     /**
      * Forgets the IDs of [view] and of its parts: from now on it is a new view, and gets new
      * ones. A React Native view that React Native hands out again for another element is one
      * (feature spec 010, rule 22). An ID that was given stays given: none goes to a second view.
      */
-    fun forget(view: Any) {
+    public fun forget(view: Any) {
         ids.remove(view)
         layerIds.remove(view)
         imageIds.remove(view)
@@ -39,32 +39,32 @@ class IdRegistry {
     }
 
     /** The ID [view] already has, or null. */
-    fun peek(view: Any): Int? = ids[view]
+    public fun peek(view: Any): Int? = ids[view]
 
     /**
      * One Compose view can be recorded as several nested wireframes, one per box it draws in.
      * This is the ID of the [index]th extra one; it stays the same for as long as the view exists.
      */
-    fun layer(view: Any, index: Int): Int = nth(layerIds, view, index)
+    public fun layer(view: Any, index: Int): Int = nth(layerIds, view, index)
 
     /** The ID of the image wireframe added to a view that paints a picture behind its children. */
-    fun image(view: Any): Int = imageIds.getOrPut(view) { next++ }
+    public fun image(view: Any): Int = imageIds.getOrPut(view) { next++ }
 
     /** The ID of the [index]th image wireframe that holds what [view] draws in code behind or over its children. */
-    fun drawing(view: Any, index: Int): Int = nth(drawingIds, view, index)
+    public fun drawing(view: Any, index: Int): Int = nth(drawingIds, view, index)
 
     /**
      * The ID of what a control shows, when the view that is the control is itself a picture or a
      * drawing: the control keeps the view's ID, and the image inside it has this one.
      */
-    fun look(view: Any): Int = lookIds.getOrPut(view) { next++ }
+    public fun look(view: Any): Int = lookIds.getOrPut(view) { next++ }
 
     /**
      * One Android view can be recorded as several wireframes: the layers of its background, its
      * text beside them, a drawable at each side of the text. This is the ID of the part in [slot],
      * one of the numbers in [ViewSlots]; it stays the same for as long as the view exists.
      */
-    fun part(view: Any, slot: Int): Int {
+    public fun part(view: Any, slot: Int): Int {
         var list = partIds[view]
         if (list == null || list.size <= slot) {
             list = list?.copyOf(slot + 1) ?: IntArray(slot + 1)
@@ -78,10 +78,10 @@ class IdRegistry {
      * The ID of the [index]th paragraph of a text view whose text is recorded paragraph by
      * paragraph, counted from the top; it stays the same for as long as the view exists.
      */
-    fun paragraph(view: Any, index: Int): Int = nth(paragraphIds, view, index)
+    public fun paragraph(view: Any, index: Int): Int = nth(paragraphIds, view, index)
 
     /** The ID of the [index]th bullet or quote stripe of such a text, counted from the top. */
-    fun mark(view: Any, index: Int): Int = nth(markIds, view, index)
+    public fun mark(view: Any, index: Int): Int = nth(markIds, view, index)
 
     private fun nth(map: WeakHashMap<Any, ArrayList<Int>>, view: Any, index: Int): Int {
         val list = map.getOrPut(view) { ArrayList() }
@@ -89,7 +89,8 @@ class IdRegistry {
         return list[index]
     }
 
-    companion object {
-        const val ROOT_ID = 1
+    @RRMobileInternalApi
+    public companion object {
+        public const val ROOT_ID: Int = 1
     }
 }

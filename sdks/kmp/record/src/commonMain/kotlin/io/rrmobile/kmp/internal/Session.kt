@@ -555,6 +555,7 @@ public class RecordingSession(
     @OptIn(ExperimentalTime::class)
     private fun now(): Long = Clock.System.now().toEpochMilliseconds()
 
+    @RRMobileInternalApi
     public companion object {
         /** `VERSION_NAME` in gradle.properties, which the build writes into a constant. */
         public const val SDK_VERSION: String = VERSION_NAME

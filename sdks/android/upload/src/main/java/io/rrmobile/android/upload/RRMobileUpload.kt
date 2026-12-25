@@ -24,7 +24,7 @@ import okhttp3.OkHttpClient
  * The contract is in specs/api/uploader.md. An app that uses the uploader does not call
  * [RRMobile.record] itself.
  */
-object RRMobileUpload {
+public object RRMobileUpload {
     private const val TAG = "rrmobile"
 
     private val recorder = object : RecorderPort {
@@ -56,7 +56,7 @@ object RRMobileUpload {
      * When the uploader is already started, it is stopped first as `stop(false)` does.
      */
     @JvmStatic
-    fun start(application: Application, options: UploadOptions) {
+    public fun start(application: Application, options: UploadOptions) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             val error = IllegalStateException("RRMobileUpload.start must be called on the main thread")
             try {
@@ -77,11 +77,11 @@ object RRMobileUpload {
      * begins a new recording; without it the next [start] carries on with the same one.
      */
     @JvmStatic
-    fun stop(resetRecordingId: Boolean) = guard { uploader.stop(resetRecordingId) }
+    public fun stop(resetRecordingId: Boolean): Unit = guard { uploader.stop(resetRecordingId) }
 
     /** The recording ID. When there is none yet, this makes the one the next [start] uses. */
     @JvmStatic
-    fun getRecordingId(): String = uploader.getRecordingId()
+    public fun getRecordingId(): String = uploader.getRecordingId()
 
     /**
      * Adds a custom event. Before the recording has started, the event is kept with the time
@@ -89,19 +89,19 @@ object RRMobileUpload {
      */
     @JvmStatic
     @JvmOverloads
-    fun addCustomEvent(tag: String, payload: Any? = null) = guard { uploader.addCustomEvent(tag, payload) }
+    public fun addCustomEvent(tag: String, payload: Any? = null): Unit = guard { uploader.addCustomEvent(tag, payload) }
 
     /** Adds a caption or a timeline marker. Kept like a custom event before the recording has started. */
     @JvmStatic
-    fun addAnnotation(annotation: Annotation) = guard { uploader.addAnnotation(annotation) }
+    public fun addAnnotation(annotation: Annotation): Unit = guard { uploader.addAnnotation(annotation) }
 
     /** Adds to the recording's metadata. Values are strings, numbers and booleans. */
     @JvmStatic
-    fun addMeta(payload: Map<String, Any>) = guard { uploader.addCustomEvent("recording-meta", payload) }
+    public fun addMeta(payload: Map<String, Any>): Unit = guard { uploader.addCustomEvent("recording-meta", payload) }
 
     /** Adds metadata for the current screen. Values are strings, numbers and booleans. */
     @JvmStatic
-    fun addPageviewMeta(payload: Map<String, Any>) = guard { uploader.addCustomEvent("pageview-meta", payload) }
+    public fun addPageviewMeta(payload: Map<String, Any>): Unit = guard { uploader.addCustomEvent("pageview-meta", payload) }
 
     /** The uploader never throws into the app. What goes wrong is reported, or written to the log. */
     private inline fun guard(options: UploadOptions? = null, call: () -> Unit) {

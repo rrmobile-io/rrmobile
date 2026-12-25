@@ -9,34 +9,34 @@ import io.rrmobile.android.InputKind
  * goes into an event.
  */
 @RRMobileInternalApi
-class Wireframe(
-    var id: Int,
-    var type: String,
-    var x: Float,
-    var y: Float,
-    var width: Float,
-    var height: Float,
+public class Wireframe(
+    public var id: Int,
+    public var type: String,
+    public var x: Float,
+    public var y: Float,
+    public var width: Float,
+    public var height: Float,
 ) {
-    var identifier: String? = null
-    var style: MutableMap<String, Any?>? = null
-    var children: MutableList<Wireframe>? = null
+    public var identifier: String? = null
+    public var style: MutableMap<String, Any?>? = null
+    public var children: MutableList<Wireframe>? = null
 
     /** The text of a text wireframe. */
-    var text: String? = null
-    var lineBreaks: List<Int>? = null
-    var spans: List<Map<String, Any?>>? = null
+    public var text: String? = null
+    public var lineBreaks: List<Int>? = null
+    public var spans: List<Map<String, Any?>>? = null
 
     /** The places among a text's letters that hold other wireframes, such as an icon. */
-    var inline: List<InlineBox>? = null
+    public var inline: List<InlineBox>? = null
 
     /** The value of an input. */
-    var value: String? = null
+    public var value: String? = null
 
     /** The address of a network image. */
-    var src: String? = null
+    public var src: String? = null
 
     /** Every other property of the wireframe's type, written into the event as it is. */
-    var props: LinkedHashMap<String, Any?>? = null
+    public var props: LinkedHashMap<String, Any?>? = null
 
     // The rest never reaches an event.
 
@@ -44,91 +44,92 @@ class Wireframe(
      * Where the view is, for finding the wireframe under a finger on the main thread: an Android
      * view, a [ViewPart] of one, or the coordinates of a Compose box. [TreeWalker.contains] reads it.
      */
-    var box: Any? = null
+    public var box: Any? = null
 
     /** The Android view or Compose node this wireframe stands for, where it stands for one. */
-    var source: Any? = null
+    public var source: Any? = null
 
     /**
      * The guest that draws inside this view, for the native view that shows Flutter (feature
      * spec 012, rule 20). What the guest shows is not read here: the guest hands it over.
      */
-    var guest: Any? = null
+    public var guest: Any? = null
 
     /**
      * The native views inside what [guest] shows, as this reading found them: each with the ID of
      * the guest's wireframe it belongs in (feature spec 012, rule 33).
      */
-    var natives: List<NativeWireframe>? = null
+    public var natives: List<NativeWireframe>? = null
 
     /**
      * The identifier of the view this wireframe is a part of, when the view's own wireframe is
      * another one: the text of a button belongs to the button. The app's mask functions see it.
      */
-    var ownerIdentifier: String? = null
+    public var ownerIdentifier: String? = null
 
     /** True for an image whose drawing was made in code, as opposed to a picture. */
-    var drawn = false
+    public var drawn: Boolean = false
 
     /**
      * The whole text of a text the device cut short, or that leaves places for other views.
      * [text] is then what the screen showed.
      */
-    var wholeText: String? = null
+    public var wholeText: String? = null
 
     /** Where a text leaves places for other views. The tree walk fills [inline] from them. */
-    var slots: List<InlineSlot>? = null
+    public var slots: List<InlineSlot>? = null
 
     /**
      * The outlines of a text's letters, for a text written only in the letters of an icon font:
      * unless the text is masked, it is recorded as this drawing (feature spec 007, rule 44).
      */
-    var glyphs: Glyphs? = null
+    public var glyphs: Glyphs? = null
 
     /** One of [MASK_DEFAULT], [MASK_ALWAYS] and [MASK_NEVER]. */
-    var mask = MASK_DEFAULT
+    public var mask: Int = MASK_DEFAULT
 
     /** Changes to this input's value are not recorded. */
-    var ignored = false
-    var focused = false
-    var inputKind: InputKind? = null
-    var password = false
+    public var ignored: Boolean = false
+    public var focused: Boolean = false
+    public var inputKind: InputKind? = null
+    public var password: Boolean = false
 
-    fun add(child: Wireframe) {
+    public fun add(child: Wireframe) {
         (children ?: ArrayList<Wireframe>().also { children = it }).add(child)
     }
 
-    fun put(key: String, value: Any?) {
+    public fun put(key: String, value: Any?) {
         (props ?: LinkedHashMap<String, Any?>().also { props = it })[key] = value
     }
 
     /** True when this wireframe, or one inside it, is a text or an input. */
-    fun hasText(): Boolean {
+    public fun hasText(): Boolean {
         if (type == TYPE_TEXT || type == TYPE_INPUT) return true
         val list = children ?: return false
         for (child in list) if (child.hasText()) return true
         return false
     }
 
-    companion object {
-        const val TYPE_ROOT = "root"
-        const val TYPE_VIEW = "view"
-        const val TYPE_TEXT = "text"
-        const val TYPE_INPUT = "input"
-        const val TYPE_CHECKBOX = "checkbox"
-        const val TYPE_RADIO = "radio"
-        const val TYPE_SWITCH = "switch"
-        const val TYPE_SLIDER = "slider"
-        const val TYPE_PROGRESS = "progress"
-        const val TYPE_IMAGE = "image"
-        const val TYPE_PLACEHOLDER = "placeholder"
+    @RRMobileInternalApi
+    public companion object {
+        public const val TYPE_ROOT: String = "root"
+        public const val TYPE_VIEW: String = "view"
+        public const val TYPE_TEXT: String = "text"
+        public const val TYPE_INPUT: String = "input"
+        public const val TYPE_CHECKBOX: String = "checkbox"
+        public const val TYPE_RADIO: String = "radio"
+        public const val TYPE_SWITCH: String = "switch"
+        public const val TYPE_SLIDER: String = "slider"
+        public const val TYPE_PROGRESS: String = "progress"
+        public const val TYPE_IMAGE: String = "image"
+        public const val TYPE_PLACEHOLDER: String = "placeholder"
         /** A web view whose page is recorded (feature 004). The page comes in web page events. */
-        const val TYPE_WEB = "web"
+        public const val TYPE_WEB: String = "web"
 
         /** Mask a text when a pattern matches it. */
-        const val MASK_DEFAULT = 0
-        const val MASK_ALWAYS = 1
-        const val MASK_NEVER = 2
+        public const val MASK_DEFAULT: Int = 0
+        public const val MASK_ALWAYS: Int = 1
+        public const val MASK_NEVER: Int = 2
     }
 }
 
@@ -137,11 +138,11 @@ class Wireframe(
  * its size, all in points, and the [vector] of the letters' outlines in their colors.
  */
 @RRMobileInternalApi
-class Glyphs(val left: Float, val top: Float, val width: Float, val height: Float, val vector: Map<String, Any?>)
+public class Glyphs(public val left: Float, public val top: Float, public val width: Float, public val height: Float, public val vector: Map<String, Any?>)
 
 /** A native view inside what a guest shows: what was read of it, and the guest's wireframe it belongs in. */
 @RRMobileInternalApi
-class NativeWireframe(val anchor: Long, val wireframe: Wireframe)
+public class NativeWireframe(public val anchor: Long, public val wireframe: Wireframe)
 
 /** The same after masking. */
 internal class NativeNode(val anchor: Long, val node: Node)

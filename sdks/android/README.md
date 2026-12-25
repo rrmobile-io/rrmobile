@@ -79,7 +79,7 @@ The recorder and the uploader bring no Compose into an app: they depend on neith
 
 Compose comes only with `record-compose`, which depends on Compose UI 1.10.0, the lowest Compose it reads. The recorder does not depend on it: when a recording starts it looks for the class `io.rrmobile.android.compose.internal.Reader` by name, and uses it when it is there in the recorder's own version. In an app that has Compose and not that artifact, a view that hosts a Compose tree is a placeholder labelled `compose`, and one warning in the log, under the tag `rrmobile`, names the artifact to add. `./gradlew :compose-no-reader:connectedDebugAndroidTest` checks that in such an APK.
 
-What the reader needs of the recorder is public in bytecode and is not API: it is in `io.rrmobile.android.internal`, marked `@RRMobileInternalApi`, which a Kotlin caller must opt in to. The recorder's artifact carries a version constraint on `record-compose`, so a build never pairs it with an older reader.
+What the reader needs of the recorder is public in bytecode and is not API: it is in `io.rrmobile.android.internal`, marked `@RRMobileInternalApi`, which a Kotlin caller must opt in to. `Reader` carries the same mark. The recorder's artifact carries a version constraint on `record-compose`, so a build never pairs it with an older reader.
 
 The meta event's `toolkit` says what the reading beside it recorded: `views` when no window holds a Compose tree, `compose` when one does and no view around it shows anything of its own but a background, and `compose+views` when both show something.
 
@@ -121,6 +121,18 @@ adb reverse tcp:4100 tcp:4100
 ```sh
 ./gradlew :record:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.measure=true -Pandroid.testInstrumentationRunnerArguments.class=io.rrmobile.android.ViewsMeasureTest
 ```
+
+## The public API
+
+The three artifacts are compiled in Kotlin's explicit API mode: a declaration says `public`, `internal` or `private`, and one that is public says its type.
+
+What an app can call is written in `api/` in each module, such as `record/api/record.api`. `./gradlew checkKotlinAbi` fails when the code no longer matches, and CI runs it. After a change that is meant, write the files again and commit them with it:
+
+```sh
+./gradlew updateKotlinAbi
+```
+
+What is marked `@RRMobileInternalApi` is left out of the files. The package `io.rrmobile.android.guest` is in them, although it is not API for apps: the Flutter and Kotlin Multiplatform SDKs call it and are released apart from this one, so a change there can break them.
 
 ## Release
 

@@ -28,12 +28,12 @@ import java.lang.reflect.Method
  * may hold.
  */
 @RRMobileInternalApi
-class Drawn(
-    val behind: Map<String, Any?>?,
-    val over: Map<String, Any?>?,
-    val leftOut: Boolean,
-    val reach: Reach? = null,
-    val pathReach: Reach? = null,
+public class Drawn(
+    public val behind: Map<String, Any?>?,
+    public val over: Map<String, Any?>?,
+    public val leftOut: Boolean,
+    public val reach: Reach? = null,
+    public val pathReach: Reach? = null,
 )
 
 /**
@@ -43,15 +43,15 @@ class Drawn(
  * without the outlines' width.
  */
 @RRMobileInternalApi
-data class Reach(val left: Float, val top: Float, val right: Float, val bottom: Float) {
-    fun union(other: Reach) = Reach(minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom))
+public data class Reach(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+    public fun union(other: Reach): Reach = Reach(minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom))
 }
 
 /** Reads the outline of a platform path into path data. */
 @RRMobileInternalApi
-interface PathSegments {
+public interface PathSegments {
     /** Writes [path] to [writer]. False when the path cannot be read: it is then left out. */
-    fun write(path: Path, writer: PathWriter): Boolean
+    public fun write(path: Path, writer: PathWriter): Boolean
 }
 
 /**
@@ -60,37 +60,38 @@ interface PathSegments {
  * space, after the transform in force.
  */
 @RRMobileInternalApi
-class DrawnShape(
-    val kind: Int,
-    val bounds: RectF,
+public class DrawnShape(
+    public val kind: Int,
+    public val bounds: RectF,
     /** The corner radius of a rounded rectangle, in pixels. */
-    val radius: Float,
-    val fills: Boolean,
-    val strokes: Boolean,
+    public val radius: Float,
+    public val fills: Boolean,
+    public val strokes: Boolean,
     /**
      * The color it was drawn in, with its transparency. For a shape with a shader, the first
      * color of its [gradient], and not set when the gradient cannot be read.
      */
-    val color: Int,
+    public val color: Int,
     /** The width of its outline, in pixels. */
-    val strokeWidth: Float,
+    public val strokeWidth: Float,
     /** A clip was in force. */
-    val clipped: Boolean,
+    public val clipped: Boolean,
     /** Filled by a shader. Unless the canvas could read its [gradient], the shape itself was left out. */
-    val shader: Boolean,
+    public val shader: Boolean,
     /** The gradient of the shader, in the drawing's own space, with the shape's transparency. */
-    val gradient: PaintGradient? = null,
+    public val gradient: PaintGradient? = null,
 ) {
-    companion object {
-        const val RECT = 0
-        const val ROUND_RECT = 1
-        const val OVAL = 2
+    @RRMobileInternalApi
+    public companion object {
+        public const val RECT: Int = 0
+        public const val ROUND_RECT: Int = 1
+        public const val OVAL: Int = 2
 
         /** A path the canvas could not tell the shape of. Its bounds are the path's. */
-        const val PATH = 3
+        public const val PATH: Int = 3
 
         /** A line, an arc, or a box that the transform in force turned or skewed. */
-        const val OTHER = 4
+        public const val OTHER: Int = 4
     }
 }
 
@@ -101,7 +102,7 @@ class DrawnShape(
  * letters than [paint], a copy of the paint they were drawn with, says.
  */
 @RRMobileInternalApi
-class DrawnText(val text: String, val left: Float, val baseline: Float, val scale: Float, val paint: TextPaint, val color: Int)
+public class DrawnText(public val text: String, public val left: Float, public val baseline: Float, public val scale: Float, public val paint: TextPaint, public val color: Int)
 
 /**
  * A canvas that draws nothing and writes down every shape it is asked to draw, with the
@@ -111,7 +112,7 @@ class DrawnText(val text: String, val left: Float, val baseline: Float, val scal
  * One canvas is used again for every drawing: making an Android canvas allocates native memory.
  */
 @RRMobileInternalApi
-class RecordingCanvas(private val paths: PathSegments) : Canvas() {
+public class RecordingCanvas(private val paths: PathSegments) : Canvas() {
     private class State(val matrix: Matrix, val clips: List<String>, val alpha: Float, val clipBox: RectF?)
 
     init {
@@ -151,7 +152,7 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
     private val mapped = RectF()
 
     /** The letters this drawing was asked to draw, when asked for with [reset]. Otherwise letters are left out. */
-    var texts: ArrayList<DrawnText>? = null
+    public var texts: ArrayList<DrawnText>? = null
         private set
 
     /**
@@ -162,7 +163,7 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
     private var tints = false
 
     /** The shapes of this drawing, when asked for with [reset]. */
-    var shapes: ArrayList<DrawnShape>? = null
+    public var shapes: ArrayList<DrawnShape>? = null
         private set
 
     /** The box that the shape being written is, when it is one. */
@@ -177,7 +178,7 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
      * kept as well ([shapes]), and with [texts] the letters ([RecordingCanvas.texts]). [ofView]
      * is set for the drawing code of an Android view.
      */
-    fun reset(density: Float, width: Int, height: Int, originX: Float = 0f, originY: Float = 0f, tints: Boolean = false, boxes: Boolean = false, ofView: Boolean = false, texts: Boolean = false) {
+    public fun reset(density: Float, width: Int, height: Int, originX: Float = 0f, originY: Float = 0f, tints: Boolean = false, boxes: Boolean = false, ofView: Boolean = false, texts: Boolean = false) {
         this.density = density
         this.width = width
         this.height = height
@@ -210,17 +211,17 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
     private var pendingReach: Reach? = null
 
     /** From here on the drawing is over the view's content. */
-    fun content() {
+    public fun content() {
         target = over
         lastKey = null
     }
 
     /** Notes that something was drawn that is not recorded. */
-    fun leaveOut() {
+    public fun leaveOut() {
         leftOut = true
     }
 
-    fun result(): Drawn {
+    public fun result(): Drawn {
         if (characters > PathData.MAX) return Drawn(null, null, leftOut = true)
         fun drawing(list: List<Map<String, Any?>>) = if (list.isEmpty()) null else linkedMapOf<String, Any?>(
             "width" to PathData.round2(width / density),
@@ -412,9 +413,9 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         shape(paint) { move(left, top); line(right, top); line(right, bottom); line(left, bottom); close() }
     }
 
-    override fun drawRect(rect: RectF, paint: Paint) = drawRect(rect.left, rect.top, rect.right, rect.bottom, paint)
+    override fun drawRect(rect: RectF, paint: Paint): Unit = drawRect(rect.left, rect.top, rect.right, rect.bottom, paint)
 
-    override fun drawRect(rect: Rect, paint: Paint) = drawRect(rect.left.toFloat(), rect.top.toFloat(), rect.right.toFloat(), rect.bottom.toFloat(), paint)
+    override fun drawRect(rect: Rect, paint: Paint): Unit = drawRect(rect.left.toFloat(), rect.top.toFloat(), rect.right.toFloat(), rect.bottom.toFloat(), paint)
 
     override fun drawRoundRect(left: Float, top: Float, right: Float, bottom: Float, rx: Float, ry: Float, paint: Paint) {
         val x = minOf(rx, (right - left) / 2f)
@@ -436,7 +437,7 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         }
     }
 
-    override fun drawRoundRect(rect: RectF, rx: Float, ry: Float, paint: Paint) = drawRoundRect(rect.left, rect.top, rect.right, rect.bottom, rx, ry, paint)
+    override fun drawRoundRect(rect: RectF, rx: Float, ry: Float, paint: Paint): Unit = drawRoundRect(rect.left, rect.top, rect.right, rect.bottom, rx, ry, paint)
 
     override fun drawOval(left: Float, top: Float, right: Float, bottom: Float, paint: Paint) {
         val rx = (right - left) / 2f
@@ -452,9 +453,9 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         }
     }
 
-    override fun drawOval(oval: RectF, paint: Paint) = drawOval(oval.left, oval.top, oval.right, oval.bottom, paint)
+    override fun drawOval(oval: RectF, paint: Paint): Unit = drawOval(oval.left, oval.top, oval.right, oval.bottom, paint)
 
-    override fun drawCircle(cx: Float, cy: Float, radius: Float, paint: Paint) = drawOval(cx - radius, cy - radius, cx + radius, cy + radius, paint)
+    override fun drawCircle(cx: Float, cy: Float, radius: Float, paint: Paint): Unit = drawOval(cx - radius, cy - radius, cx + radius, cy + radius, paint)
 
     override fun drawArc(left: Float, top: Float, right: Float, bottom: Float, startAngle: Float, sweepAngle: Float, useCenter: Boolean, paint: Paint) {
         val rx = (right - left) / 2f
@@ -481,7 +482,7 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         }
     }
 
-    override fun drawArc(oval: RectF, startAngle: Float, sweepAngle: Float, useCenter: Boolean, paint: Paint) =
+    override fun drawArc(oval: RectF, startAngle: Float, sweepAngle: Float, useCenter: Boolean, paint: Paint): Unit =
         drawArc(oval.left, oval.top, oval.right, oval.bottom, startAngle, sweepAngle, useCenter, paint)
 
     override fun drawLine(startX: Float, startY: Float, stopX: Float, stopY: Float, paint: Paint) {
@@ -500,7 +501,7 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         }
     }
 
-    override fun drawLines(pts: FloatArray, paint: Paint) = drawLines(pts, 0, pts.size, paint)
+    override fun drawLines(pts: FloatArray, paint: Paint): Unit = drawLines(pts, 0, pts.size, paint)
 
     override fun drawPath(path: Path, paint: Paint) {
         val type = path.fillType
@@ -528,9 +529,9 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         emit(d, paint, line = false, evenOdd = type == Path.FillType.EVEN_ODD)
     }
 
-    override fun drawPaint(paint: Paint) = fillAll(paint)
+    override fun drawPaint(paint: Paint): Unit = fillAll(paint)
 
-    override fun drawColor(color: Int) = fillAll(Paint().apply { this.color = color })
+    override fun drawColor(color: Int): Unit = fillAll(Paint().apply { this.color = color })
 
     override fun drawColor(color: Int, mode: PorterDuff.Mode) {
         when (mode) {
@@ -541,9 +542,9 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         }
     }
 
-    override fun drawARGB(a: Int, r: Int, g: Int, b: Int) = drawColor(Color.argb(a, r, g, b))
+    override fun drawARGB(a: Int, r: Int, g: Int, b: Int): Unit = drawColor(Color.argb(a, r, g, b))
 
-    override fun drawRGB(r: Int, g: Int, b: Int) = drawColor(Color.rgb(r, g, b))
+    override fun drawRGB(r: Int, g: Int, b: Int): Unit = drawColor(Color.rgb(r, g, b))
 
     /** Paint that covers the whole drawing. */
     private fun fillAll(paint: Paint) {
@@ -575,7 +576,7 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
 
     override fun drawPicture(picture: Picture, dst: Rect) { leftOut = true }
 
-    override fun drawPoint(x: Float, y: Float, paint: Paint) = dot(x, y, paint)
+    override fun drawPoint(x: Float, y: Float, paint: Paint): Unit = dot(x, y, paint)
 
     override fun drawPoints(pts: FloatArray?, offset: Int, count: Int, paint: Paint) {
         if (!ofView || pts == null) {
@@ -589,7 +590,7 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
         }
     }
 
-    override fun drawPoints(pts: FloatArray, paint: Paint) = drawPoints(pts, 0, pts.size, paint)
+    override fun drawPoints(pts: FloatArray, paint: Paint): Unit = drawPoints(pts, 0, pts.size, paint)
 
     /**
      * A point is a dot as wide as the paint's stroke: round with a round cap and square with any
@@ -623,25 +624,25 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
 
     override fun drawVertices(mode: VertexMode, vertexCount: Int, verts: FloatArray, vertOffset: Int, texs: FloatArray?, texOffset: Int, colors: IntArray?, colorOffset: Int, indices: ShortArray?, indexOffset: Int, indexCount: Int, paint: Paint) { leftOut = true }
 
-    override fun drawText(text: CharArray, index: Int, count: Int, x: Float, y: Float, paint: Paint) =
+    override fun drawText(text: CharArray, index: Int, count: Int, x: Float, y: Float, paint: Paint): Unit =
         if (texts == null) wroteText() else wroteText(String(text, index, count), x, y, paint)
 
-    override fun drawText(text: String, x: Float, y: Float, paint: Paint) = wroteText(text, x, y, paint)
+    override fun drawText(text: String, x: Float, y: Float, paint: Paint): Unit = wroteText(text, x, y, paint)
 
-    override fun drawText(text: String, start: Int, end: Int, x: Float, y: Float, paint: Paint) =
+    override fun drawText(text: String, start: Int, end: Int, x: Float, y: Float, paint: Paint): Unit =
         if (texts == null) wroteText() else wroteText(text.substring(start, end), x, y, paint)
 
-    override fun drawText(text: CharSequence, start: Int, end: Int, x: Float, y: Float, paint: Paint) =
+    override fun drawText(text: CharSequence, start: Int, end: Int, x: Float, y: Float, paint: Paint): Unit =
         if (texts == null) wroteText() else wroteText(text.subSequence(start, end).toString(), x, y, paint)
 
-    override fun drawTextOnPath(text: CharArray, index: Int, count: Int, path: Path, hOffset: Float, vOffset: Float, paint: Paint) = wroteText()
+    override fun drawTextOnPath(text: CharArray, index: Int, count: Int, path: Path, hOffset: Float, vOffset: Float, paint: Paint): Unit = wroteText()
 
-    override fun drawTextOnPath(text: String, path: Path, hOffset: Float, vOffset: Float, paint: Paint) = wroteText()
+    override fun drawTextOnPath(text: String, path: Path, hOffset: Float, vOffset: Float, paint: Paint): Unit = wroteText()
 
-    override fun drawTextRun(text: CharArray, index: Int, count: Int, contextIndex: Int, contextCount: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) =
+    override fun drawTextRun(text: CharArray, index: Int, count: Int, contextIndex: Int, contextCount: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint): Unit =
         if (texts == null) wroteText() else wroteText(String(text, index, count), x, y, paint)
 
-    override fun drawTextRun(text: CharSequence, start: Int, end: Int, contextStart: Int, contextEnd: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint) =
+    override fun drawTextRun(text: CharSequence, start: Int, end: Int, contextStart: Int, contextEnd: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint): Unit =
         if (texts == null) wroteText() else wroteText(text.subSequence(start, end).toString(), x, y, paint)
 
     /** Text drawn in code is left out (feature spec 003, rule 6). */
@@ -853,7 +854,7 @@ class RecordingCanvas(private val paths: PathSegments) : Canvas() {
 
 /** Writes SVG path data from coordinates in pixels, multiplied by [scale]. */
 @RRMobileInternalApi
-class PathWriter(private val scale: Float) {
+public class PathWriter(private val scale: Float) {
     private val out = StringBuilder()
     private var minX = Float.POSITIVE_INFINITY
     private var minY = Float.POSITIVE_INFINITY
@@ -864,7 +865,7 @@ class PathWriter(private val scale: Float) {
      * How far the points written reach, scaled, or null when none was. The points of a curve
      * count, and of an arc only its end: what it bulges past them is not counted.
      */
-    fun reach(): Reach? = if (minX > maxX || !minX.isFinite() || !maxY.isFinite()) null else Reach(minX, minY, maxX, maxY)
+    public fun reach(): Reach? = if (minX > maxX || !minX.isFinite() || !maxY.isFinite()) null else Reach(minX, minY, maxX, maxY)
 
     private fun point(x: Float, y: Float) {
         val sx = x * scale
@@ -875,15 +876,15 @@ class PathWriter(private val scale: Float) {
         if (sy > maxY) maxY = sy
     }
 
-    fun move(x: Float, y: Float) = command('M', x, y)
-    fun line(x: Float, y: Float) = command('L', x, y)
-    fun quad(x1: Float, y1: Float, x: Float, y: Float) = command('Q', x1, y1, x, y)
-    fun cubic(x1: Float, y1: Float, x2: Float, y2: Float, x: Float, y: Float) = command('C', x1, y1, x2, y2, x, y)
-    fun close() {
+    public fun move(x: Float, y: Float): Unit = command('M', x, y)
+    public fun line(x: Float, y: Float): Unit = command('L', x, y)
+    public fun quad(x1: Float, y1: Float, x: Float, y: Float): Unit = command('Q', x1, y1, x, y)
+    public fun cubic(x1: Float, y1: Float, x2: Float, y2: Float, x: Float, y: Float): Unit = command('C', x1, y1, x2, y2, x, y)
+    public fun close() {
         out.append('Z')
     }
 
-    fun arc(rx: Float, ry: Float, large: Boolean, sweep: Boolean, x: Float, y: Float) {
+    public fun arc(rx: Float, ry: Float, large: Boolean, sweep: Boolean, x: Float, y: Float) {
         command('A', rx, ry, 0f)
         point(x, y)
         out.append(if (large) " 1" else " 0").append(if (sweep) " 1 " else " 0 ")

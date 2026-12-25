@@ -159,6 +159,16 @@ The first runs the unit tests, on the desktop. Two of them open a window, and do
 
 On Android the SDK names the Android SDK by its published address, `io.rrmobile.android`. `settings.gradle.kts` includes `sdks/android` as a build, so Gradle builds it from its sources in place of a release, here and in an app that includes this build.
 
+## The public API
+
+What an app can call is written in `api/` in each module: a file for Android, one for the desktop, and one, `*.klib.api`, for iOS and the web. `./gradlew checkKotlinAbi` fails when the code no longer matches. Run it on a Mac: Linux cannot build the iOS part, and fails. CI runs it on a Mac, and on Linux compares the files for Android and the desktop. After a change that is meant, write the files again on a Mac, which can build every target, and commit them with the change:
+
+```sh
+./gradlew updateKotlinAbi
+```
+
+What is marked `@RRMobileInternalApi` is left out of the files.
+
 ## Release
 
 A release is a tag `kmp-v<version>` on `main`, for the five artifacts and the BOM at once. Maven Central never replaces a published version, so a mistake is fixed by the next version.

@@ -12,52 +12,52 @@ import android.webkit.WebView
  * [ComposeReader] of that artifact, when the app has it.
  */
 @RRMobileInternalApi
-interface ComposeDoor {
+public interface ComposeDoor {
     /**
      * True while a native view is read that a marker of its guest's ignores: every input inside
      * it is ignored (feature spec 012, rule 35).
      */
-    var ignoreInside: Boolean
+    public var ignoreInside: Boolean
 
     /** True for the Android view that hosts a Compose tree. */
-    fun isRoot(view: View): Boolean
+    public fun isRoot(view: View): Boolean
 
     /**
      * The wireframes of the Compose tree that [root] hosts, for the place of [root] in the view
      * around it: [x] and [y] are that place in pixels. [inherited] is what the views around it
      * say about masking (feature spec 007, rule 3).
      */
-    fun root(root: View, x: Float, y: Float, inherited: Int): Wireframe?
+    public fun root(root: View, x: Float, y: Float, inherited: Int): Wireframe?
 
     /** Notes every recorded web view inside the Compose tree of [root], which is blocked, as blocked. */
-    fun blockWebViews(root: View)
+    public fun blockWebViews(root: View)
 
     /**
      * Whether the point ([x], [y]), in pixels of the window, lies in [box], the [Wireframe.box] of
      * a wireframe that the Compose walk made.
      */
-    fun contains(box: Any, x: Float, y: Float): Boolean
+    public fun contains(box: Any, x: Float, y: Float): Boolean
 
     /** A reading of the whole UI begins. */
-    fun begin()
+    public fun begin()
 
     /** The reading is over: what was kept for views it did not reach is let go. */
-    fun end()
+    public fun end()
 }
 
 /** The way back through the door: what the Compose walk asks of the walk of Android views. */
 @RRMobileInternalApi
-interface ViewWalk {
+public interface ViewWalk {
     /**
      * Records [view], an Android view that a composable shows, and everything inside it, by the
      * rules for views (feature spec 007, rule 2). [x] and [y] are where it is drawn in the box of
      * the wireframe around it, in pixels. [inherited] is what the composables around it say about
      * masking (rule 3), and [identifier] the composable's own, for a view that has none.
      */
-    fun view(view: View, x: Float, y: Float, inherited: Int, identifier: String?): Wireframe?
+    public fun view(view: View, x: Float, y: Float, inherited: Int, identifier: String?): Wireframe?
 
     /** Notes every recorded web view inside [view], which is blocked, as blocked. */
-    fun blockWebViews(view: View)
+    public fun blockWebViews(view: View)
 }
 
 /**
@@ -65,23 +65,24 @@ interface ViewWalk {
  * finds the one class that implements it by name, [ComposeReader.CLASS_NAME], and makes it once.
  */
 @RRMobileInternalApi
-interface ComposeReader {
+public interface ComposeReader {
     /**
      * The version of the recorder this reader was built with, [RECORD_VERSION] as its build read
      * it. The recorder uses a reader of its own version only.
      */
-    val version: String
+    public val version: String
 
     /**
      * The door for one recording. [ids], [density] and [rules] are the recording's own, [views]
      * is the way back to the walk of views, and [webViews] is where the recorded web views of a
      * reading are noted, with whether each one is blocked.
      */
-    fun door(ids: IdRegistry, density: Float, rules: PrivacyRules, views: ViewWalk, webViews: MutableMap<WebView, Boolean>): ComposeDoor
+    public fun door(ids: IdRegistry, density: Float, rules: PrivacyRules, views: ViewWalk, webViews: MutableMap<WebView, Boolean>): ComposeDoor
 
-    companion object {
+    @RRMobileInternalApi
+    public companion object {
         /** The class of `record-compose` that implements this interface. Its keep rule is in that artifact. */
-        const val CLASS_NAME = "io.rrmobile.android.compose.internal.Reader"
+        public const val CLASS_NAME: String = "io.rrmobile.android.compose.internal.Reader"
     }
 }
 
@@ -90,19 +91,19 @@ interface ComposeReader {
  * was built with into [ComposeReader.version].
  */
 @RRMobileInternalApi
-const val RECORD_VERSION: String = Recorder.SDK_VERSION
+public const val RECORD_VERSION: String = Recorder.SDK_VERSION
 
 /** Stops recording the pages of [webView], if they are recorded: for `RecordedWebView` of `record-compose`. */
 @RRMobileInternalApi
-fun stopWebView(webView: WebView) = WebViewRegistry.stop(webView)
+public fun stopWebView(webView: WebView): Unit = WebViewRegistry.stop(webView)
 
 /** Whether the pages of [webView] are recorded: it is then a `web` wireframe. */
 @RRMobileInternalApi
-fun isWebViewRecorded(webView: WebView): Boolean = WebViewRegistry.isRecorded(webView)
+public fun isWebViewRecorded(webView: WebView): Boolean = WebViewRegistry.isRecorded(webView)
 
 /** Whether the pages of any web view are recorded. */
 @RRMobileInternalApi
-fun isRecordingAnyWebView(): Boolean = WebViewRegistry.isRecordingAny()
+public fun isRecordingAnyWebView(): Boolean = WebViewRegistry.isRecordingAny()
 
 /** Which toolkits the app has, found out once (feature spec 007, rule 40). */
 internal object Toolkits {

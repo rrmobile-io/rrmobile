@@ -15,21 +15,21 @@ import android.view.View
  * stays until the tag changes.
  */
 @JvmOverloads
-fun View.rrBlock(on: Boolean = true) = setTag(R.id.rr_block, if (on) true else null)
+public fun View.rrBlock(on: Boolean = true): Unit = setTag(R.id.rr_block, if (on) true else null)
 
 /**
  * Ignores this input: it is recorded, but changes to its value are not. It has no effect on a
  * view that is no input. Pass `false` to take the marker off again.
  */
 @JvmOverloads
-fun View.rrIgnore(on: Boolean = true) = setTag(R.id.rr_ignore, if (on) true else null)
+public fun View.rrIgnore(on: Boolean = true): Unit = setTag(R.id.rr_ignore, if (on) true else null)
 
 /**
  * Masks all text and input values in this view and in every view inside it, Compose included.
  * Pass `false` to take the marker off again.
  */
 @JvmOverloads
-fun View.rrMask(on: Boolean = true) = setTag(R.id.rr_mask, if (on) true else null)
+public fun View.rrMask(on: Boolean = true): Unit = setTag(R.id.rr_mask, if (on) true else null)
 
 /**
  * Records text and input values in this view, and in every view inside it, as they are. A
@@ -37,18 +37,18 @@ fun View.rrMask(on: Boolean = true) = setTag(R.id.rr_mask, if (on) true else nul
  * marker off again.
  */
 @JvmOverloads
-fun View.rrUnmask(on: Boolean = true) = setTag(R.id.rr_unmask, if (on) true else null)
+public fun View.rrUnmask(on: Boolean = true): Unit = setTag(R.id.rr_unmask, if (on) true else null)
 
 /**
  * Tells the recorder the address of the network image this `ImageView` shows. The recorder never
  * records pixels, so without this an image is an empty box in the replay. A null [url] takes the
  * marker off.
  */
-fun View.rrImageUrl(url: String?) = setTag(R.id.rr_image_url, url)
+public fun View.rrImageUrl(url: String?): Unit = setTag(R.id.rr_image_url, url)
 
 /**
  * Gives this view the identifier that selectors and keywords are matched against. It wins over
  * the name of the view's `android:id`. A null [name] takes it off, and the view has the name of
  * its `android:id` again.
  */
-fun View.rrIdentifier(name: String?) = setTag(R.id.rr_identifier, name)
+public fun View.rrIdentifier(name: String?): Unit = setTag(R.id.rr_identifier, name)

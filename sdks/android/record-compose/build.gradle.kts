@@ -36,6 +36,8 @@ android {
 }
 
 kotlin {
+    explicitApi()
+
     // As the recorder: written for Kotlin 2.2 and its standard library.
     coreLibrariesVersion = "2.2.0"
     compilerOptions {

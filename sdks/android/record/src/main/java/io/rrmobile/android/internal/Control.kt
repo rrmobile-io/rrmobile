@@ -5,14 +5,14 @@ package io.rrmobile.android.internal
  * is in. Compose's semantics give it, and so does the class of an Android view.
  */
 @RRMobileInternalApi
-class Control(
-    val type: String,
+public class Control(
+    public val type: String,
     private val checked: Boolean? = null,
-    val value: Float? = null,
+    public val value: Float? = null,
     private val min: Float? = null,
     private val max: Float? = null,
 ) {
-    fun writeTo(wireframe: Wireframe) {
+    public fun writeTo(wireframe: Wireframe) {
         wireframe.props?.keys?.removeAll(KEYS)
         checked?.let { wireframe.put("checked", it) }
         value?.let { wireframe.put("value", it) }

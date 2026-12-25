@@ -1,0 +1,269 @@
+public abstract class io/rrmobile/android/Annotation {
+	public static final field $stable I
+}
+
+public final class io/rrmobile/android/Annotation$Caption : io/rrmobile/android/Annotation {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getText ()Ljava/lang/String;
+}
+
+public final class io/rrmobile/android/Annotation$TimelineMarker : io/rrmobile/android/Annotation {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getText ()Ljava/lang/String;
+}
+
+public final class io/rrmobile/android/Event {
+	public static final field $stable I
+	public fun <init> (ILjava/util/Map;J)V
+	public final fun getData ()Ljava/util/Map;
+	public final fun getTimestamp ()J
+	public final fun getType ()I
+	public final fun toJson ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/rrmobile/android/InputKind : java/lang/Enum {
+	public static final field Email Lio/rrmobile/android/InputKind;
+	public static final field Number Lio/rrmobile/android/InputKind;
+	public static final field Search Lio/rrmobile/android/InputKind;
+	public static final field Select Lio/rrmobile/android/InputKind;
+	public static final field Tel Lio/rrmobile/android/InputKind;
+	public static final field Text Lio/rrmobile/android/InputKind;
+	public static final field Textarea Lio/rrmobile/android/InputKind;
+	public static final field Url Lio/rrmobile/android/InputKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getKey ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lio/rrmobile/android/InputKind;
+	public static fun values ()[Lio/rrmobile/android/InputKind;
+}
+
+public final class io/rrmobile/android/InputSampling : java/lang/Enum {
+	public static final field All Lio/rrmobile/android/InputSampling;
+	public static final field Last Lio/rrmobile/android/InputSampling;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/rrmobile/android/InputSampling;
+	public static fun values ()[Lio/rrmobile/android/InputSampling;
+}
+
+public final class io/rrmobile/android/RRMobile {
+	public static final field $stable I
+	public static final field INSTANCE Lio/rrmobile/android/RRMobile;
+	public static final fun addAnnotation (Lio/rrmobile/android/Annotation;)V
+	public static final fun addCustomEvent (Ljava/lang/String;)V
+	public static final fun addCustomEvent (Ljava/lang/String;Ljava/lang/Object;)V
+	public static synthetic fun addCustomEvent$default (Ljava/lang/String;Ljava/lang/Object;ILjava/lang/Object;)V
+	public static final fun record (Landroid/app/Application;Lio/rrmobile/android/RecordOptions;Lkotlin/jvm/functions/Function2;)Lio/rrmobile/android/StopHandle;
+	public static final fun record (Landroid/app/Application;Lkotlin/jvm/functions/Function2;)Lio/rrmobile/android/StopHandle;
+	public static synthetic fun record$default (Landroid/app/Application;Lio/rrmobile/android/RecordOptions;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lio/rrmobile/android/StopHandle;
+	public static final fun recordAsFlow (Landroid/app/Application;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun recordAsFlow (Landroid/app/Application;Lio/rrmobile/android/RecordOptions;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun recordAsFlow$default (Landroid/app/Application;Lio/rrmobile/android/RecordOptions;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun recordWebView (Landroid/webkit/WebView;Lio/rrmobile/android/WebViewOptions;)Lio/rrmobile/android/WebViewHandle;
+	public static final fun setScreenName (Ljava/lang/String;)V
+	public static final fun takeFullSnapshot ()V
+	public static final fun takeFullSnapshot (Z)V
+	public static synthetic fun takeFullSnapshot$default (ZILjava/lang/Object;)V
+}
+
+public final class io/rrmobile/android/RRViews {
+	public static final fun rrBlock (Landroid/view/View;)V
+	public static final fun rrBlock (Landroid/view/View;Z)V
+	public static synthetic fun rrBlock$default (Landroid/view/View;ZILjava/lang/Object;)V
+	public static final fun rrIdentifier (Landroid/view/View;Ljava/lang/String;)V
+	public static final fun rrIgnore (Landroid/view/View;)V
+	public static final fun rrIgnore (Landroid/view/View;Z)V
+	public static synthetic fun rrIgnore$default (Landroid/view/View;ZILjava/lang/Object;)V
+	public static final fun rrImageUrl (Landroid/view/View;Ljava/lang/String;)V
+	public static final fun rrMask (Landroid/view/View;)V
+	public static final fun rrMask (Landroid/view/View;Z)V
+	public static synthetic fun rrMask$default (Landroid/view/View;ZILjava/lang/Object;)V
+	public static final fun rrUnmask (Landroid/view/View;)V
+	public static final fun rrUnmask (Landroid/view/View;Z)V
+	public static synthetic fun rrUnmask$default (Landroid/view/View;ZILjava/lang/Object;)V
+}
+
+public class io/rrmobile/android/RRWebView : android/webkit/WebView {
+	public static final field $stable I
+	public fun <init> (Landroid/content/Context;Lio/rrmobile/android/WebViewOptions;)V
+	public fun <init> (Landroid/content/Context;Lio/rrmobile/android/WebViewOptions;Landroid/util/AttributeSet;)V
+	public fun <init> (Landroid/content/Context;Lio/rrmobile/android/WebViewOptions;Landroid/util/AttributeSet;I)V
+	public synthetic fun <init> (Landroid/content/Context;Lio/rrmobile/android/WebViewOptions;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun destroy ()V
+}
+
+public final class io/rrmobile/android/RecordOptions {
+	public static final field $stable I
+	public static final field Companion Lio/rrmobile/android/RecordOptions$Companion;
+	public static final field DefaultMaskTextKeywords Ljava/util/List;
+	public static final field DefaultMaskTextPatterns Ljava/util/List;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Ljava/lang/Long;ZLjava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function2;ZLio/rrmobile/android/Sampling;Ljava/util/concurrent/Executor;I)V
+	public synthetic fun <init> (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Ljava/lang/Long;ZLjava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function2;ZLio/rrmobile/android/Sampling;Ljava/util/concurrent/Executor;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Ljava/lang/Long;ZLjava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function2;ZLio/rrmobile/android/Sampling;Ljava/util/concurrent/Executor;I)Lio/rrmobile/android/RecordOptions;
+	public static synthetic fun copy$default (Lio/rrmobile/android/RecordOptions;Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Ljava/lang/Long;ZLjava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function2;ZLio/rrmobile/android/Sampling;Ljava/util/concurrent/Executor;IILjava/lang/Object;)Lio/rrmobile/android/RecordOptions;
+	public final fun getBlockSelector ()Ljava/util/List;
+	public final fun getCheckoutEveryNms ()Ljava/lang/Long;
+	public final fun getCheckoutEveryNth ()Ljava/lang/Integer;
+	public final fun getEmitExecutor ()Ljava/util/concurrent/Executor;
+	public final fun getErrorHandler ()Lkotlin/jvm/functions/Function1;
+	public final fun getIgnoreSelector ()Ljava/util/List;
+	public final fun getIncludePii ()Z
+	public final fun getInlineIconSize ()I
+	public final fun getMaskAllInputs ()Z
+	public final fun getMaskInputFn ()Lkotlin/jvm/functions/Function2;
+	public final fun getMaskInputOptions ()Ljava/util/Map;
+	public final fun getMaskTextFn ()Lkotlin/jvm/functions/Function2;
+	public final fun getMaskTextKeywords ()Ljava/util/List;
+	public final fun getMaskTextPatterns ()Ljava/util/List;
+	public final fun getMaskTextSelector ()Ljava/util/List;
+	public final fun getPlugins ()Ljava/util/List;
+	public final fun getSampling ()Lio/rrmobile/android/Sampling;
+	public final fun getTransformImageUrlFn ()Lkotlin/jvm/functions/Function2;
+}
+
+public final class io/rrmobile/android/RecordOptions$Companion {
+}
+
+public final class io/rrmobile/android/RecordPlugin {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/Object;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Object;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getEventProcessor ()Lkotlin/jvm/functions/Function1;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getObserver ()Lkotlin/jvm/functions/Function3;
+	public final fun getOptions ()Ljava/lang/Object;
+}
+
+public final class io/rrmobile/android/RecordedEvent {
+	public static final field $stable I
+	public fun <init> (Lio/rrmobile/android/Event;Z)V
+	public final fun component1 ()Lio/rrmobile/android/Event;
+	public final fun component2 ()Z
+	public final fun copy (Lio/rrmobile/android/Event;Z)Lio/rrmobile/android/RecordedEvent;
+	public static synthetic fun copy$default (Lio/rrmobile/android/RecordedEvent;Lio/rrmobile/android/Event;ZILjava/lang/Object;)Lio/rrmobile/android/RecordedEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lio/rrmobile/android/Event;
+	public fun hashCode ()I
+	public final fun isCheckout ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/rrmobile/android/Sampling {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Long;JZLjava/util/Map;JLio/rrmobile/android/InputSampling;J)V
+	public synthetic fun <init> (Ljava/lang/Long;JZLjava/util/Map;JLio/rrmobile/android/InputSampling;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getInput ()Lio/rrmobile/android/InputSampling;
+	public final fun getMutation ()J
+	public final fun getScroll ()J
+	public final fun getTouchInteraction ()Z
+	public final fun getTouchInteractions ()Ljava/util/Map;
+	public final fun getTouchMove ()Ljava/lang/Long;
+	public final fun getTouchMoveCallback ()J
+}
+
+public final class io/rrmobile/android/StopHandle {
+	public static final field $stable I
+	public final fun invoke ()V
+}
+
+public final class io/rrmobile/android/TouchInteraction : java/lang/Enum {
+	public static final field Blur Lio/rrmobile/android/TouchInteraction;
+	public static final field Focus Lio/rrmobile/android/TouchInteraction;
+	public static final field TouchCancel Lio/rrmobile/android/TouchInteraction;
+	public static final field TouchEnd Lio/rrmobile/android/TouchInteraction;
+	public static final field TouchStart Lio/rrmobile/android/TouchInteraction;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getNumber ()I
+	public static fun valueOf (Ljava/lang/String;)Lio/rrmobile/android/TouchInteraction;
+	public static fun values ()[Lio/rrmobile/android/TouchInteraction;
+}
+
+public final class io/rrmobile/android/ViewInfo {
+	public static final field $stable I
+	public final fun getIdentifier ()Ljava/lang/String;
+	public final fun getInputKind ()Lio/rrmobile/android/InputKind;
+	public final fun getKind ()Lio/rrmobile/android/ViewKind;
+	public final fun isPassword ()Z
+}
+
+public final class io/rrmobile/android/ViewKind : java/lang/Enum {
+	public static final field Image Lio/rrmobile/android/ViewKind;
+	public static final field Input Lio/rrmobile/android/ViewKind;
+	public static final field Text Lio/rrmobile/android/ViewKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/rrmobile/android/ViewKind;
+	public static fun values ()[Lio/rrmobile/android/ViewKind;
+}
+
+public final class io/rrmobile/android/WebViewHandle {
+	public static final field $stable I
+	public final fun stop ()V
+}
+
+public final class io/rrmobile/android/WebViewOptions {
+	public static final field $stable I
+	public static final field Companion Lio/rrmobile/android/WebViewOptions$Companion;
+	public static final field DEFAULT_SCRIPT_INTEGRITY Ljava/lang/String;
+	public static final field DEFAULT_SCRIPT_URL Ljava/lang/String;
+	public fun <init> (Ljava/util/Set;)V
+	public fun <init> (Ljava/util/Set;Ljava/lang/String;)V
+	public fun <init> (Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAllowedOrigins ()Ljava/util/Set;
+	public final fun getKeepDataUrls ()Z
+	public final fun getScriptIntegrity ()Ljava/lang/String;
+	public final fun getScriptUrl ()Ljava/lang/String;
+}
+
+public final class io/rrmobile/android/WebViewOptions$Companion {
+}
+
+public final class io/rrmobile/android/guest/Guest {
+	public static final field $stable I
+	public final fun change (Ljava/util/Map;)V
+	public final fun forgetWebView (Landroid/view/View;)V
+	public final fun getIdBase ()J
+	public final fun getRecording ()Ljava/util/Map;
+	public final fun leave ()V
+	public final fun plugin (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun prepareWebView (Landroid/view/View;Lio/rrmobile/android/WebViewOptions;)Z
+	public final fun setNativeViews (Ljava/util/List;)V
+	public final fun setView (Landroid/view/View;)V
+	public final fun tree (Ljava/util/Map;Ljava/lang/String;)V
+}
+
+public final class io/rrmobile/android/guest/GuestHost {
+	public static final field $stable I
+	public static final field INSTANCE Lio/rrmobile/android/guest/GuestHost;
+	public final fun join (Lio/rrmobile/android/guest/GuestListener;)Lio/rrmobile/android/guest/Guest;
+	public final fun starting (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+}
+
+public abstract interface class io/rrmobile/android/guest/GuestListener {
+	public abstract fun onRecording (Ljava/util/Map;)V
+	public abstract fun onTreeWanted ()V
+}
+
+public final class io/rrmobile/android/guest/GuestNativeView {
+	public static final field $stable I
+	public fun <init> (JLandroid/view/View;Ljava/lang/Boolean;ZLio/rrmobile/android/WebViewOptions;)V
+	public synthetic fun <init> (JLandroid/view/View;Ljava/lang/Boolean;ZLio/rrmobile/android/WebViewOptions;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getId ()J
+	public final fun getIgnore ()Z
+	public final fun getMask ()Ljava/lang/Boolean;
+	public final fun getView ()Landroid/view/View;
+	public final fun getWeb ()Lio/rrmobile/android/WebViewOptions;
+}
+
+public abstract interface annotation class io/rrmobile/android/guest/RRMobileGuestApi : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class io/rrmobile/android/internal/RRMobileInternalApi : java/lang/annotation/Annotation {
+}
+

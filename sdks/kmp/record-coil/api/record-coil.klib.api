@@ -1,0 +1,15 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.rrmobile.kmp:record-coil>
+final object io.rrmobile.kmp.coil/RRMobileCoil { // io.rrmobile.kmp.coil/RRMobileCoil|null[0]
+    final fun install() // io.rrmobile.kmp.coil/RRMobileCoil.install|install(){}[0]
+}
+
+final val io.rrmobile.kmp.coil/io_rrmobile_kmp_coil_RRMobileCoil$stableprop // io.rrmobile.kmp.coil/io_rrmobile_kmp_coil_RRMobileCoil$stableprop|#static{}io_rrmobile_kmp_coil_RRMobileCoil$stableprop[0]
+
+final fun io.rrmobile.kmp.coil/io_rrmobile_kmp_coil_RRMobileCoil$stableprop_getter(): kotlin/Int // io.rrmobile.kmp.coil/io_rrmobile_kmp_coil_RRMobileCoil$stableprop_getter|io_rrmobile_kmp_coil_RRMobileCoil$stableprop_getter(){}[0]

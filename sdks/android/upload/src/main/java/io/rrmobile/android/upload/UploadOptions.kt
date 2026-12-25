@@ -4,7 +4,7 @@ import io.rrmobile.android.Event
 import io.rrmobile.android.RecordOptions
 
 /** Which redirects the uploader follows when the backend answers with one (specs/api/uploader.md, "Redirects and cookies"). */
-enum class AllowedRedirects {
+public enum class AllowedRedirects {
     /** Every redirect is followed. */
     ANY,
 
@@ -21,27 +21,27 @@ enum class AllowedRedirects {
  * `includePii` is the recorder's option: set it in [record]. It also decides what the uploader
  * puts in the recording's metadata.
  */
-class UploadOptions @JvmOverloads constructor(
+public class UploadOptions @JvmOverloads constructor(
     /**
      * Where events are sent, for example `https://host/recordings/{recordingId}/events/ws`.
      * `{recordingId}` is replaced by the recording ID.
      */
-    val serverUrl: String,
+    public val serverUrl: String,
     /** The backend's public, write-only key. Sent with every request. */
-    val publicApiKey: String,
+    public val publicApiKey: String,
     /** Added to the recording's metadata when the recording starts. Values are strings, numbers and booleans. */
-    val meta: Map<String, Any> = emptyMap(),
+    public val meta: Map<String, Any> = emptyMap(),
     /** Milliseconds in the background after which the app's return starts a new recording. */
-    val sessionTimeout: Long = 30 * 60 * 1000L,
+    public val sessionTimeout: Long = 30 * 60 * 1000L,
     /** The most the queue of unsent events may hold, in bytes of JSON. */
-    val maxQueueBytes: Long = 10_000_000L,
+    public val maxQueueBytes: Long = 10_000_000L,
     /** The recorder's options. Its `errorHandler` also receives the uploader's errors. */
-    val record: RecordOptions = RecordOptions(),
+    public val record: RecordOptions = RecordOptions(),
     /**
      * Also receives every event of the recorder, after the uploader has numbered it.
      * `sequenceId` is the event's place in the recording; a `recording-meta` event has none.
      */
-    val emit: ((event: Event, isCheckout: Boolean, sequenceId: Long?) -> Unit)? = null,
+    public val emit: ((event: Event, isCheckout: Boolean, sequenceId: Long?) -> Unit)? = null,
     /** Which redirects are followed. */
-    val allowedRedirects: AllowedRedirects = AllowedRedirects.ANY,
+    public val allowedRedirects: AllowedRedirects = AllowedRedirects.ANY,
 )

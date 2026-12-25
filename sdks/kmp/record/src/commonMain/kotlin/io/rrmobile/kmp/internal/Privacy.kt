@@ -143,6 +143,7 @@ public class Privacy(private val options: RecordOptions) {
         }
     }
 
+    @RRMobileInternalApi
     public companion object {
         /** True for an address that starts with `http://` or `https://` and has a host: the only kind an image is recorded with. */
         public fun isNetworkAddress(url: String): Boolean {

@@ -6,6 +6,7 @@ import io.rrmobile.android.internal.ComposeReader
 import io.rrmobile.android.internal.IdRegistry
 import io.rrmobile.android.internal.PrivacyRules
 import io.rrmobile.android.internal.RECORD_VERSION
+import io.rrmobile.android.internal.RRMobileInternalApi
 import io.rrmobile.android.internal.ViewWalk
 
 /**
@@ -14,7 +15,8 @@ import io.rrmobile.android.internal.ViewWalk
  * the constructor that takes nothing (feature spec 007, rule 40). consumer-rules.pro keeps both
  * in a shrunk app.
  */
-class Reader : ComposeReader {
+@RRMobileInternalApi
+public class Reader : ComposeReader {
     // A constant of the recorder's, so this is the version the artifact was built with.
     override val version: String = RECORD_VERSION
 

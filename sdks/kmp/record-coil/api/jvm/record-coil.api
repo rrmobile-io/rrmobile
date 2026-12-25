@@ -1,0 +1,6 @@
+public final class io/rrmobile/kmp/coil/RRMobileCoil {
+	public static final field $stable I
+	public static final field INSTANCE Lio/rrmobile/kmp/coil/RRMobileCoil;
+	public final fun install ()V
+}
+

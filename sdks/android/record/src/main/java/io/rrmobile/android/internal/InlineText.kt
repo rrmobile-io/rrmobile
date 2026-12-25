@@ -6,11 +6,11 @@ package io.rrmobile.android.internal
  * points, relative to the text's box. Main thread only; it never reaches an event as it is.
  */
 @RRMobileInternalApi
-class InlineSlot(val offset: Int, val x: Float, val y: Float, val width: Float, val height: Float, val verticalAlign: String?)
+public class InlineSlot(public val offset: Int, public val x: Float, public val y: Float, public val width: Float, public val height: Float, public val verticalAlign: String?)
 
 /** An inline box as it goes into an event: a slot and the wireframes the toolkit placed in it. */
 @RRMobileInternalApi
-class InlineBox(val offset: Int, val width: Float, val height: Float, val verticalAlign: String?, val children: List<Wireframe>)
+public class InlineBox(public val offset: Int, public val width: Float, public val height: Float, public val verticalAlign: String?, public val children: List<Wireframe>)
 
 /**
  * Puts one U+FFFC character in place of each of [ranges], the text a toolkit keeps for an inline
@@ -18,8 +18,8 @@ class InlineBox(val offset: Int, val width: Float, val height: Float, val vertic
  * not overlap.
  */
 @RRMobileInternalApi
-class InlineText(private val ranges: List<Pair<Int, Int>>) {
-    fun text(text: String): String {
+public class InlineText(private val ranges: List<Pair<Int, Int>>) {
+    public fun text(text: String): String {
         val out = StringBuilder(text.length)
         var at = 0
         for ((start, end) in ranges) {
@@ -30,10 +30,10 @@ class InlineText(private val ranges: List<Pair<Int, Int>>) {
     }
 
     /** Where an offset that starts something lands. One inside a range lands on its character. */
-    fun start(offset: Int): Int = move(offset, inside = 0)
+    public fun start(offset: Int): Int = move(offset, inside = 0)
 
     /** Where an offset that ends something lands. One inside a range lands just after its character. */
-    fun end(offset: Int): Int = move(offset, inside = 1)
+    public fun end(offset: Int): Int = move(offset, inside = 1)
 
     private fun move(offset: Int, inside: Int): Int {
         var removed = 0
@@ -45,7 +45,8 @@ class InlineText(private val ranges: List<Pair<Int, Int>>) {
         return offset - removed
     }
 
-    companion object {
-        const val OBJECT = '\uFFFC'
+    @RRMobileInternalApi
+    public companion object {
+        public const val OBJECT: Char = '\uFFFC'
     }
 }

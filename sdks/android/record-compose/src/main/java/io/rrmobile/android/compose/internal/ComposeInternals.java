@@ -21,24 +21,22 @@ import java.util.List;
  *
  * Checked against Compose UI 1.13.1. A Compose release that moves these
  * members breaks this file and nothing else; callers catch the LinkageError.
- *
- * Not part of the SDK's API, although Java has to make it public.
  */
-public final class ComposeInternals {
+final class ComposeInternals {
     private ComposeInternals() {}
 
     /** True for the Android view that hosts a Compose tree. */
-    public static boolean isComposeRoot(View view) {
+    static boolean isComposeRoot(View view) {
         return view instanceof AndroidComposeView;
     }
 
     /** The root layout node of a Compose host view. */
-    public static LayoutInfo rootOf(View composeRoot) {
+    static LayoutInfo rootOf(View composeRoot) {
         return ((AndroidComposeView) composeRoot).getRoot();
     }
 
     /** Adds the node's children to {@code out}, from back to front. */
-    public static void childrenOf(LayoutInfo node, List<LayoutInfo> out) {
+    static void childrenOf(LayoutInfo node, List<LayoutInfo> out) {
         MutableVector<LayoutNode> children = ((LayoutNode) node).getZSortedChildren();
         Object[] content = children.content;
         int size = children.getSize();
@@ -48,12 +46,12 @@ public final class ComposeInternals {
     }
 
     /** The Android view an {@code AndroidView} composable shows. Null for every other node. */
-    public static View interopViewOf(LayoutInfo node) {
+    static View interopViewOf(LayoutInfo node) {
         return ((LayoutNode) node).getInteropView();
     }
 
     /** The node's own semantics, not merged with its children's. Null when it has none. */
-    public static SemanticsConfiguration semanticsOf(LayoutInfo node) {
+    static SemanticsConfiguration semanticsOf(LayoutInfo node) {
         return ((LayoutNode) node).getSemanticsConfiguration();
     }
 }

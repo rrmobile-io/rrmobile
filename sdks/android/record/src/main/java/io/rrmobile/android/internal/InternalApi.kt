@@ -9,4 +9,4 @@ package io.rrmobile.android.internal
 @RequiresOptIn(level = RequiresOptIn.Level.ERROR, message = "Internal to the rrmobile Android SDK.")
 @Retention(AnnotationRetention.BINARY)
 @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY, AnnotationTarget.TYPEALIAS, AnnotationTarget.CONSTRUCTOR)
-annotation class RRMobileInternalApi
+public annotation class RRMobileInternalApi
