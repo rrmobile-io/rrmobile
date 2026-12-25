@@ -1,0 +1,53 @@
+# Checks the types of the packages in the repo's pnpm workspace and runs their tests: the converter,
+# the React Native SDK, the collector service and the website, which has no tests of its own. The
+# native code of the React Native SDK is built by its example apps, by hand. A change to nothing but
+# Markdown files is skipped.
+name: packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sdks/convert/**'
+      - '!sdks/convert/**/*.md'
+      - 'sdks/react-native/**'
+      - '!sdks/react-native/**/*.md'
+      - 'apps/collector-service/**'
+      - '!apps/collector-service/**/*.md'
+      - 'apps/website/**'
+      - '!apps/website/**/*.md'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/packages.yml'
+  # A pull request that changes one of the paths above runs this (pull-request.yml).
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  # Cancel superseded runs on a pull request; let every run on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Types and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Every package that has the script, so a new package is checked too.
+      - run: pnpm --recursive --if-present typecheck
+      - run: pnpm --recursive --if-present test

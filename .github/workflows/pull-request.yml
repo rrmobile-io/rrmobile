@@ -1,0 +1,103 @@
+# Runs the tests a pull request needs, and says in one job, "Tests passed", whether they passed.
+#
+# The rule for main can require that job. It cannot require the workflows one by one: a workflow that
+# GitHub skips because of its paths never reports, and a required check that never reports blocks the
+# pull request. So the job `changes` finds which workflows the changed paths need, those are called
+# from here, and `passed` runs always.
+#
+# To add a workflow: give it `workflow_call` and its paths under `push`, call it here, and add it to
+# the `needs` of `passed`. .github/scripts/changed.test.mjs checks the last two.
+name: pull-request
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      android-sdk: ${{ steps.changed.outputs.android-sdk }}
+      flutter-app: ${{ steps.changed.outputs.flutter-app }}
+      flutter-sdk: ${{ steps.changed.outputs.flutter-sdk }}
+      ios-tests: ${{ steps.changed.outputs.ios-tests }}
+      kmp-app: ${{ steps.changed.outputs.kmp-app }}
+      kmp-sdk: ${{ steps.changed.outputs.kmp-sdk }}
+      packages: ${{ steps.changed.outputs.packages }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # HEAD is the merge commit, and its first parent the base branch.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node --test .github/scripts/changed.test.mjs
+      - id: changed
+        run: |
+          set -o pipefail
+          node .github/scripts/changed.mjs | tee -a "$GITHUB_OUTPUT"
+
+  android-sdk:
+    name: Android SDK
+    needs: changes
+    if: needs.changes.outputs.android-sdk == 'true'
+    uses: ./.github/workflows/android-sdk.yml
+
+  flutter-app:
+    name: Flutter app
+    needs: changes
+    if: needs.changes.outputs.flutter-app == 'true'
+    uses: ./.github/workflows/flutter-app.yml
+
+  flutter-sdk:
+    name: Flutter SDK
+    needs: changes
+    if: needs.changes.outputs.flutter-sdk == 'true'
+    uses: ./.github/workflows/flutter-sdk.yml
+
+  ios-tests:
+    name: iOS SDK
+    needs: changes
+    if: needs.changes.outputs.ios-tests == 'true'
+    uses: ./.github/workflows/ios-tests.yml
+
+  kmp-app:
+    name: Kotlin Multiplatform app
+    needs: changes
+    if: needs.changes.outputs.kmp-app == 'true'
+    uses: ./.github/workflows/kmp-app.yml
+
+  kmp-sdk:
+    name: Kotlin Multiplatform SDK
+    needs: changes
+    if: needs.changes.outputs.kmp-sdk == 'true'
+    uses: ./.github/workflows/kmp-sdk.yml
+
+  packages:
+    name: Packages
+    needs: changes
+    if: needs.changes.outputs.packages == 'true'
+    uses: ./.github/workflows/packages.yml
+
+  passed:
+    name: Tests passed
+    needs: [changes, android-sdk, flutter-app, flutter-sdk, ios-tests, kmp-app, kmp-sdk, packages]
+    # Without this the job is skipped when one before it fails, and GitHub takes a skipped check as passed.
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "::error::A test failed or was cancelled. See the jobs above."
+          exit 1

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Checks the first line of every commit message: type(scope): what changed. AGENTS.md has the format.
+# The titles git writes itself, such as those of a merge, are let through.
+#
+# Turn hooks on once per clone:  git config core.hooksPath .githooks
+# (`pnpm install` does this for you through the "prepare" script.)
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "commit-msg: node was not found, so the commit message was not checked."
+  exit 0
+fi
+
+root=$(git rev-parse --show-toplevel) || exit 0
+if ! node "$root/.agents/skills/repo-check/scripts/title.mjs" --file "$1"; then
+  echo ""
+  echo "commit-msg: commit stopped. Fix the first line of the message, then commit again."
+  exit 1
+fi
+exit 0

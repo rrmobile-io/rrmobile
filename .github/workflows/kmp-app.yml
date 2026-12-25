@@ -9,20 +9,6 @@
 name: kmp-app
 
 on:
-  pull_request:
-    paths:
-      - 'apps/kmp/**'
-      - '!apps/kmp/**/*.md'
-      - 'sdks/kmp/**'
-      - '!sdks/kmp/**/*.md'
-      - 'sdks/android/**'
-      - '!sdks/android/**/*.md'
-      - 'sdks/convert/**'
-      - '!sdks/convert/**/*.md'
-      - 'sdks/ios/**'
-      - '!sdks/ios/**/*.md'
-      - 'Package.swift'
-      - '.github/workflows/kmp-app.yml'
   push:
     branches: [main]
     paths:
@@ -38,6 +24,8 @@ on:
       - '!sdks/ios/**/*.md'
       - 'Package.swift'
       - '.github/workflows/kmp-app.yml'
+  # A pull request that changes one of the paths above runs this (pull-request.yml).
+  workflow_call:
 
 permissions:
   contents: read

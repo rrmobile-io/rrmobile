@@ -9,16 +9,6 @@
 name: kmp-sdk
 
 on:
-  pull_request:
-    paths:
-      - 'sdks/kmp/**'
-      - '!sdks/kmp/**/*.md'
-      - 'sdks/android/**'
-      - '!sdks/android/**/*.md'
-      - 'sdks/convert/**'
-      - '!sdks/convert/**/*.md'
-      - 'sdks/ios/Sources/**/Face.swift'
-      - '.github/workflows/kmp-sdk.yml'
   push:
     branches: [main]
     paths:
@@ -30,7 +20,8 @@ on:
       - '!sdks/convert/**/*.md'
       - 'sdks/ios/Sources/**/Face.swift'
       - '.github/workflows/kmp-sdk.yml'
-  # A release runs the same checks on the tagged commit (kmp-release.yml).
+  # A pull request that changes one of the paths above runs this (pull-request.yml), and a release
+  # runs the same checks on the tagged commit (kmp-release.yml).
   workflow_call:
 
 permissions:

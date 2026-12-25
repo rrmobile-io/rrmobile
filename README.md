@@ -95,7 +95,7 @@ pnpm check
 pnpm format
 ```
 
-`pnpm check` checks the repo's structure and links, and `pnpm format` formats the Markdown files. The git hooks run both for you.
+`pnpm check` checks the repo's structure and links, and `pnpm format` formats the Markdown files. The git hooks run both for you, and check that the commit's title reads `type(scope): what changed` ([`AGENTS.md`](AGENTS.md#commits-and-pull-requests)).
 
 ## License
 
