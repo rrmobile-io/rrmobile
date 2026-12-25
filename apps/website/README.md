@@ -81,4 +81,4 @@ A demo on the web records for two minutes, and nothing else can be chosen while 
 4. [`scripts/check-links.mjs`](scripts/check-links.mjs) fails the build when a link or asset of the website leads nowhere, `/docs` included.
 5. [`.github/workflows/website.yml`](../../.github/workflows/website.yml) runs that build on a push to `main` that changes the site or `specs/`, and deploys `dist/client` with GitHub's own Pages actions.
 
-The sample replays are recordings of the shop flow, converted to rrweb events: `public/sample-replay.json` of `apps/android`, and `public/sample-replay-ios.json` of `apps/ios`. To replace one, record a new one with the collector service and save its events with `?format=rrweb`.
+The sample replays are recordings of the shop flow, converted to rrweb events: `public/sample-replay.json` of `apps/android`, and `public/sample-replay-ios.json` of `apps/ios`. To replace one, record a new one with the collector service and save its events with `?format=rrweb`. `public/replay.gif`, at the top of the README at the root, shows the first of them. The product photos in it are the demo photos of [DummyJSON](https://dummyjson.com).

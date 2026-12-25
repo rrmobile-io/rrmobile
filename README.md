@@ -1,102 +1,162 @@
 # rrmobile
 
-Session replay for mobile apps that records UI structure, not pixels.
+**Open-source session replay for mobile apps. It records the UI as structure, never as screenshots, and replays it in [rrweb](https://www.rrweb.io/)'s player.**
 
-Released are the Android SDK (`io.rrmobile.android` on Maven Central), which records Jetpack Compose and Android Views, the iOS SDK (a Swift package from this repo), which records SwiftUI and UIKit, the React Native SDK (`@rrmobile/react-native-record` and `@rrmobile/react-native-upload` on npm), the Flutter SDK (`rrmobile_record` and `rrmobile_upload` on pub.dev), the Kotlin Multiplatform SDK (`io.rrmobile.kmp` on Maven Central), which records Compose Multiplatform, and the converter (`@rrmobile/convert` on npm), which turns their recordings into rrweb events. Each SDK's `CHANGELOG.md` says what its versions change. Below 1.0 the API and the wireframe format can still change.
+For Android, iOS, React Native, Flutter and Kotlin Multiplatform, with SwiftUI and Jetpack Compose included.
 
-- **Specs** live in [`specs/`](specs/index.md) and are the source of truth. Start with [`specs/index.md`](specs/index.md).
-- **SDK code** lives in `sdks/`, one folder per platform. The rrweb converter lives beside them in [`sdks/convert`](sdks/convert/README.md).
-- **Example apps** for testing the SDKs live in [`apps/`](apps/README.md), together with the collector service that receives and replays recordings, and the website at www.rrmobile.io.
+[**Try the live demo**](https://www.rrmobile.io/#demo) · [Docs](https://www.rrmobile.io/docs/guide/) · [Install](#add-it-to-your-app)
 
-## Run it
+[![A shopping app replayed in a browser, beside the list of recorded events the replay is drawn from: screens, taps, scrolls and changes](apps/website/public/replay.gif)](https://www.rrmobile.io/#demo)
 
-This repo uses pnpm for everything written in JavaScript or TypeScript. Install once, from the repo root:
+In the demo you use an example app in your browser, and your own session replays beside it as you go. There is nothing to install and no account to make.
 
-```shell
-pnpm install
+## Why rrmobile
+
+- **Structure, not screenshots.** The SDK reads each view's position, size, style and text. It never takes a screenshot; only a [small one-color icon](https://www.rrmobile.io/docs/features/005-small-one-color-pictures) may be kept as a picture.
+- **Private by default.** What users type is masked before it leaves the recorder, and so is text that looks like an email address, a phone number or a card number.
+- **Your data, your backend.** The events go to a function in your app, or to the server you name. rrmobile runs no service of its own.
+- **One player for every platform.** Every SDK emits the same format. A converter turns it into rrweb events, so rrweb's unmodified player replays them all.
+- **Web views too.** A page inside a web view you choose is recorded with rrweb, and replays in its place in the app.
+
+## Add it to your app
+
+| Platform             | Records                                                         | Start here                                                         |
+| -------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Android              | Jetpack Compose and Android Views                               | [Install](https://www.rrmobile.io/docs/guide/android/install)      |
+| iOS                  | SwiftUI and UIKit                                               | [Install](https://www.rrmobile.io/docs/guide/ios/install)          |
+| React Native         | Bare and Expo apps, on Android and iOS                          | [Install](https://www.rrmobile.io/docs/guide/react-native/install) |
+| Flutter              | Material, Cupertino and your own widgets                        | [Install](https://www.rrmobile.io/docs/guide/flutter/install)      |
+| Kotlin Multiplatform | Compose Multiplatform, on Android, iOS, the desktop and the web | [Install](https://www.rrmobile.io/docs/guide/kmp/install)          |
+
+Each install page lists the versions it needs and any build setting to change. Then start recording once, when the app starts. The code below leaves some imports out.
+
+<details open>
+<summary><b>Android</b></summary>
+
+```kotlin
+// build.gradle.kts
+implementation("io.rrmobile.android:record-compose:0.2.1") // for an app with Compose screens
+implementation("io.rrmobile.android:upload:0.2.1")
 ```
 
-Every command below runs from the repo root unless it says otherwise.
-
-### Collector service
-
-Receives recordings, converts them and replays them in an admin UI at `http://localhost:4100`. More in [`apps/collector-service`](apps/collector-service/README.md).
-
-```shell
-pnpm --filter collector-service dev
+```kotlin
+// In your Application's onCreate
+RRMobileUpload.start(
+    this,
+    UploadOptions(
+        serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
+        publicApiKey = "public_key_...",
+    ),
+)
 ```
 
-With the service running, send it a made-up recording from a second terminal:
+</details>
 
-```shell
-pnpm --filter collector-service sample
+<details>
+<summary><b>iOS</b></summary>
+
+In Xcode, choose File, Add Package Dependencies, and enter `https://github.com/rrmobile-io/rrmobile`. Add both products to the app.
+
+```swift
+// In your App's init
+RRMobileUpload.start(
+    UploadOptions(
+        serverUrl: "https://replay.example.com/recordings/{recordingId}/events/ws",
+        publicApiKey: "public_key_..."
+    )
+)
 ```
 
-### Website
+</details>
 
-The public site, with the spec site under `/docs` and a live demo of the Android example app. More in [`apps/website`](apps/website/README.md).
+<details>
+<summary><b>React Native</b></summary>
 
-```shell
-pnpm --filter website dev
+```sh
+npm install @rrmobile/react-native-record @rrmobile/react-native-upload
 ```
 
-### Converter
+```ts
+import * as Uploader from "@rrmobile/react-native-upload";
 
-The service uses the converter from source, so a change shows in the running service at once. More in [`sdks/convert`](sdks/convert/README.md).
-
-```shell
-pnpm --filter @rrmobile/convert test
-pnpm --filter @rrmobile/convert typecheck
+Uploader.start({
+  serverUrl: "https://replay.example.com/recordings/{recordingId}/events/ws",
+  publicApiKey: "public_key_...",
+});
 ```
 
-### Spec site
+</details>
 
-Preview the specs, drafts included:
+<details>
+<summary><b>Flutter</b></summary>
 
-```shell
-pnpm docs:dev
+```sh
+flutter pub add rrmobile_record rrmobile_upload
 ```
 
-Build the publishable site without draft pages:
-
-```shell
-pnpm docs:build
+```dart
+// In main, before runApp
+WidgetsFlutterBinding.ensureInitialized();
+RRMobileUpload.start(
+  UploadOptions(
+    serverUrl: 'https://replay.example.com/recordings/{recordingId}/events/ws',
+    publicApiKey: 'public_key_...',
+  ),
+);
 ```
 
-### Android
+</details>
 
-The Android projects use Gradle and need a JDK. On a Mac with Android Studio:
+<details>
+<summary><b>Kotlin Multiplatform</b></summary>
 
-```shell
-export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+Compose Multiplatform apps wrap their content once, and start the recording in the code of each target. [Record on Kotlin Multiplatform](https://www.rrmobile.io/docs/guide/kmp/record) shows both.
+
+</details>
+
+To send the events yourself, use the recorder without the uploader: it hands every event to your own function.
+
+## Watch a recording
+
+Convert the events and give them to [rrweb-player](https://github.com/rrweb-io/rrweb/tree/master/packages/rrweb-player):
+
+```sh
+npm install @rrmobile/convert rrweb-player
 ```
 
-Install the example app on a running emulator or a connected phone, from [`apps/android`](apps/android/README.md):
+```ts
+import { convertEvents } from "@rrmobile/convert";
+import rrwebPlayer from "rrweb-player";
+import "rrweb-player/dist/style.css";
 
-```shell
-./gradlew installDebug
+new rrwebPlayer({
+  target: document.getElementById("replay")!,
+  props: { events: convertEvents(wireframeEvents) },
+});
 ```
 
-Build and test the SDK, from [`sdks/android`](sdks/android/README.md):
+It works live as well, while the recording is still being made. [Replay](https://www.rrmobile.io/docs/guide/replay) has both, and what your backend receives.
 
-```shell
-./gradlew :record:assembleDebug
-./gradlew :record:testDebugUnitTest
+## How it works
+
+```mermaid
+flowchart LR
+  app["Your app"] --> sdk["rrmobile SDK<br/>reads the UI"]
+  sdk -->|wireframe events| backend["Your backend"]
+  backend --> convert["@rrmobile/convert"]
+  convert -->|rrweb events| player["rrweb's player"]
 ```
+
+The [overview](https://www.rrmobile.io/docs/guide/) explains each step, and lists what a replay shows.
 
 ## Contributing
 
-A change starts from the spec: read [`specs/principles.md`](specs/principles.md) and the spec page for what you are changing, and update the spec in the same change. Coding agents follow [`AGENTS.md`](AGENTS.md).
+Bug reports and ideas are welcome in the [issues](https://github.com/rrmobile-io/rrmobile/issues). To work on the code, start with the [contributing guide](.github/CONTRIBUTING.md): it says how to run everything in this repo.
 
-Before you commit:
+If rrmobile is useful to you, a star helps other mobile developers find it.
 
-```shell
-pnpm check
-pnpm format
-```
+## Versions and license
 
-`pnpm check` checks the repo's structure and links, and `pnpm format` formats the Markdown files. The git hooks run both for you, and check that the commit's title reads `type(scope): what changed` ([`AGENTS.md`](AGENTS.md#commits-and-pull-requests)).
+Below 1.0 the API and the recording format can still change. Each SDK's changelog says what its versions change: [Android](sdks/android/CHANGELOG.md), [iOS](sdks/ios/CHANGELOG.md), [React Native](sdks/react-native/CHANGELOG.md), [Flutter](sdks/flutter/rrmobile_record/CHANGELOG.md), [Kotlin Multiplatform](sdks/kmp/CHANGELOG.md) and the [converter](sdks/convert/CHANGELOG.md).
 
-## License
-
-MIT, the license rrweb uses. See [LICENSE](LICENSE).
+[MIT](LICENSE), the license rrweb uses.
