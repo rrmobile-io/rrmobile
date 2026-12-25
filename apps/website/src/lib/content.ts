@@ -55,7 +55,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'What an app draws in a Canvas, until the SDK records it. It is a labelled placeholder.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'Released as a Swift package from the GitHub repo. It is tested in simulators and has not been checked on a device yet, and its API can still change before 1.0.',
+    note: 'Released as a Swift package from the GitHub repo. Its API can still change before 1.0.',
   },
   flutter: {
     facts: [
@@ -79,7 +79,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'A screen under another one, or a row of a list that is not on the screen: only what is painted is recorded.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'On pub.dev, as rrmobile_record and rrmobile_upload. An Android app compiles against Android 37.1, and an iOS app targets iOS 17. Its specs are still drafts, and its API can still change before 1.0.',
+    note: 'On pub.dev, as rrmobile_record and rrmobile_upload. An Android app compiles against Android 37.1, and an iOS app targets iOS 17. Its API can still change before 1.0.',
   },
   'react-native': {
     facts: [
@@ -120,7 +120,7 @@ export const platformDetails: Record<PlatformSlug, PlatformDetails> = {
       'A Swing component in a desktop window. It is a labelled placeholder.',
       'What a user types, unless you unmask it.',
     ],
-    note: 'On Maven Central, as io.rrmobile.kmp:record, record-compose and upload. An Android app compiles against Android 37.1, and an iOS app targets iOS 17 and adds the rrmobile Swift package. It was not tried on a real device yet. Its specs are still drafts, and its API can still change before 1.0.',
+    note: 'On Maven Central, as io.rrmobile.kmp:record, record-compose and upload. An Android app compiles against Android 37.1, and an iOS app targets iOS 17 and adds the rrmobile Swift package. Its API can still change before 1.0.',
   },
 }
 

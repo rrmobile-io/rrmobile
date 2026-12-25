@@ -421,7 +421,7 @@ export const platforms: Platform[] = [
     name: 'iOS',
     summary: 'Records SwiftUI and UIKit screens, in Swift.',
     status: 'recording',
-    statusLabel: 'In simulators',
+    statusLabel: 'As a Swift package',
   },
   {
     slug: 'react-native',

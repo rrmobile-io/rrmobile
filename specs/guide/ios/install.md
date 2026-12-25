@@ -14,7 +14,7 @@ The iOS SDK is a Swift package. The [changelog](https://github.com/rrmobile-io/r
 
 | Requires  | iOS 17 and later                                                                                 |
 | --------- | ------------------------------------------------------------------------------------------------ |
-| SwiftUI   | Tested on simulators of iOS 17.5, 18.5 and 26.5. Not checked on a device yet                     |
+| SwiftUI   | Tested on simulators of iOS 17.5, 18.5 and 26.5                                                  |
 | UIKit     | An app's own screens, and the UIKit views SwiftUI puts on the screen ([UIKit](/guide/ios/uikit)) |
 | Web pages | Pages inside a `WKWebView` are recorded with rrweb ([Web views](/features/004-web-views))        |
 
@@ -50,7 +50,7 @@ targets: [
 - An app that sends its events itself needs only `RRMobileRecord`. See [Record without the uploader](/guide/ios/record#record-without-the-uploader).
 - An app that has a type with the name of one of the SDK's names the SDK's by its module, such as `RRMobileRecord.Event`.
 - The SDK depends on no library that is not Apple's, and each product carries a privacy manifest.
-- The SDK reads SwiftUI's own structure, by reflection and without calling private API. Whether App Review accepts it is not known until an app with it has been reviewed.
+- The SDK reads SwiftUI's own structure, by reflection and without calling private API.
 
 ## Without Swift Package Manager
 

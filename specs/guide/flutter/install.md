@@ -16,8 +16,8 @@ The Flutter SDK is two packages on pub.dev. The changelogs of [`rrmobile_record`
 | --------------------- | --------------------------------------------------------------------------------------------------- |
 | Android               | Android 7 (API 24) and later. The app compiles against [Android 37.1](#android)                     |
 | iOS                   | [iOS 17 and later](#ios)                                                                            |
-| macOS, Windows, Linux | Nothing more. Windows and Linux are not tried yet                                                   |
-| The web               | A browser. Tried in Chromium ([Flutter on the web](/guide/flutter/web))                             |
+| macOS, Windows, Linux | Nothing more                                                                                        |
+| The web               | A browser. Tested in Chromium ([Flutter on the web](/guide/flutter/web))                            |
 | Widgets               | Material, Cupertino and widgets of the app's own ([Flutter screens](/features/011-flutter-screens)) |
 | Web pages             | Pages inside a web view are recorded on Android and iOS ([Web views](/guide/flutter/web-views))     |
 

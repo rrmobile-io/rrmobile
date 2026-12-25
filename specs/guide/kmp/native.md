@@ -81,6 +81,5 @@ There is nothing to attach and nothing to wrap.
 - A recording that Swift starts while the app launches begins with the box labelled `compose`, or a moment before Compose has drawn. The Compose screen follows.
 - On iOS a plugin's `eventProcessor` written in Kotlin is called for a recording that Kotlin started, and not for one that Swift started. Its `observer` works in both.
 - A view of the system's, such as a permission dialog or the share sheet, is not part of the app and is not recorded.
-- None of this was tried on a real device yet.
 
 Next: [Kotlin Multiplatform on the web](/guide/kmp/web).

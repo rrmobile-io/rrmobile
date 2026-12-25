@@ -54,8 +54,8 @@ function Hero() {
           Replay every tap in your <span className="text-brand-600 dark:text-brand-400">mobile app</span>.
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-slate-600 dark:text-slate-300">
-          {site.name} records what people see and do in your app as its structure, never as screenshots, and replays it in rrweb's player. Android today, iOS in
-          simulators, React Native through both, Flutter in Dart, and Kotlin Multiplatform in Kotlin.
+          {site.name} records what people see and do in your app as its structure, never as screenshots, and replays it in rrweb's player. Android in Kotlin, iOS in
+          Swift, React Native through both, Flutter in Dart, and Kotlin Multiplatform in Kotlin.
         </p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
           <a href="#demo" className="button-primary px-6 py-3 text-[0.95rem]">

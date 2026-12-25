@@ -9,7 +9,7 @@ platforms: [android, ios, kmp]
 
 A Kotlin Multiplatform app on a phone is rarely only shared code. It can show a Compose screen, then a SwiftUI one, a map inside a Compose screen, and a web view. A replay shows all of it as one recording, in order. Its rules are in its spec, `specs/feature-specs/014-kotlin-multiplatform-on-android-and-ios.md`.
 
-**This feature is released on Android and iOS, from version 0.2.0 of the Kotlin Multiplatform SDK.** It was not tried on a real device yet.
+**This feature is released on Android and iOS, from version 0.2.0 of the Kotlin Multiplatform SDK.**
 
 ## How it works
 
