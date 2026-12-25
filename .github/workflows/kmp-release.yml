@@ -4,10 +4,10 @@
 # Central and the converter on npm. The iOS SDK is no dependency of the artifacts: an app adds its
 # Swift package itself, so the release says by hand which iOS SDK it was checked with.
 #
-# The tests of every target run first, as on main (kmp-sdk.yml). The publish job then builds the five
-# artifacts for the four targets on a Mac, which the iOS target needs, signs them and uploads them to
-# the Central Portal, where the project owner publishes them by hand under Deployments. Maven Central
-# never replaces a published version.
+# The tests of every target run first, as on main (kmp-sdk.yml and kmp-ios.yml). The publish job then
+# builds the five artifacts for the four targets on a Mac, which the iOS target needs, signs them and
+# uploads them to the Central Portal, where the project owner publishes them by hand under
+# Deployments. Maven Central never replaces a published version.
 #
 # The secrets live in the GitHub environment maven-central, which this workflow shares with
 # android-release.yml: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD, a user token from the
@@ -79,15 +79,25 @@ jobs:
           fi
 
   test:
-    name: Test every target
+    name: Test Android, the desktop and the web
     needs: check
     uses: ./.github/workflows/kmp-sdk.yml
     permissions:
       contents: read
 
+  test-ios:
+    name: Test iOS
+    needs: check
+    uses: ./.github/workflows/kmp-ios.yml
+    permissions:
+      contents: read
+    with:
+      # The example app is not released.
+      skip-app: true
+
   publish:
     name: Publish to Maven Central
-    needs: [check, test]
+    needs: [check, test, test-ios]
     runs-on: macos-26
     timeout-minutes: 60
     environment: maven-central

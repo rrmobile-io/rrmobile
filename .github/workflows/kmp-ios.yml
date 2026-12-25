@@ -1,0 +1,92 @@
+# Everything of Kotlin Multiplatform that needs a Mac, in one job, because GitHub often has no Mac
+# free: the tests of the iOS target of the SDK, sdks/kmp, in an iPhone simulator, and then the iOS
+# build of the example app, apps/kmp. What runs on Linux and on Windows is in kmp-sdk.yml and
+# kmp-app.yml.
+#
+# The app builds the SDK with itself, and takes the iOS SDK from this repo's Swift package. Gradle
+# reads the Android SDK, sdks/android, and the converter, sdks/convert, with both of them. So a change
+# to any of these runs this. A change to nothing but Markdown files is skipped.
+name: kmp-ios
+
+on:
+  push:
+    branches: [main]
+    # All the paths of kmp-sdk.yml are among these (.github/scripts/changed.test.mjs).
+    paths:
+      - 'apps/kmp/**'
+      - '!apps/kmp/**/*.md'
+      - 'sdks/kmp/**'
+      - '!sdks/kmp/**/*.md'
+      - 'sdks/android/**'
+      - '!sdks/android/**/*.md'
+      - 'sdks/convert/**'
+      - '!sdks/convert/**/*.md'
+      - 'sdks/ios/**'
+      - '!sdks/ios/**/*.md'
+      - 'Package.swift'
+      - '.github/workflows/kmp-ios.yml'
+  # A pull request that changes one of the paths above runs this (pull-request.yml), without the tests
+  # of the SDK when it changes none of the paths of kmp-sdk.yml. A release runs only those tests, on
+  # the tagged commit (kmp-release.yml). A push to main runs both.
+  workflow_call:
+    inputs:
+      skip-sdk:
+        description: Whether to leave out the tests of the SDK.
+        type: boolean
+        default: false
+      skip-app:
+        description: Whether to leave out the build of the example app.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kmp-ios-${{ github.ref }}
+  # Cancel superseded runs on a pull request; let every run on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ios:
+    name: SDK tests and app build on a Mac
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      # The Xcode the iOS SDK is tested and released with.
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Java 21 that GitHub's Mac image holds. setup-java downloads one on a Mac.
+      - name: Use the image's Java 21
+        run: |
+          "$JAVA_HOME_21_arm64/bin/java" -version
+          echo "JAVA_HOME=$JAVA_HOME_21_arm64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_arm64/bin" >> "$GITHUB_PATH"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - id: ready
+        run: xcodebuild -version
+      # These tests link no iOS SDK: they cover what crosses to it, and an app that has none.
+      - name: The tests of the SDK's iOS target
+        if: ${{ !inputs.skip-sdk }}
+        working-directory: sdks/kmp
+        run: ./gradlew :record:iosSimulatorArm64Test :upload:iosSimulatorArm64Test :record-compose:compileKotlinIosSimulatorArm64 :record-navigation:compileKotlinIosSimulatorArm64 :record-coil:compileKotlinIosSimulatorArm64
+      # The rest also runs when a step before it failed, so that one run reports everything.
+      - name: The SDK's public API is the one written in api/
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' && !inputs.skip-sdk }}
+        working-directory: sdks/kmp
+        run: ./gradlew checkKotlinAbi
+      # For a simulator on Apple silicon, unsigned: Xcode builds the shared code through Gradle itself.
+      - name: The iOS build of the example app
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' && !inputs.skip-app }}
+        working-directory: apps/kmp
+        run: >-
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp
+          -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=NO
+          CODE_SIGNING_ALLOWED=NO build

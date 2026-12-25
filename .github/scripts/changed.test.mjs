@@ -30,6 +30,16 @@ test('every workflow a pull request calls can be called, and says which paths it
   }
 })
 
+test('the Mac job of Kotlin Multiplatform runs for every change that the SDK or the app runs for', () => {
+  const ios = pathsOf(workflow('kmp-ios'))
+  for (const name of ['kmp-sdk', 'kmp-app']) {
+    const missing = pathsOf(workflow(name)).filter(
+      (path) => path !== `.github/workflows/${name}.yml` && !ios.includes(path) && !matches(path, ios),
+    )
+    assert.deepEqual(missing, [], name)
+  }
+})
+
 test('the gate waits for every workflow it calls', () => {
   const text = workflow('pull-request')
   const jobs = [...text.matchAll(/^ {2}([\w-]+):\n(?: {4}.*\n)*? {4}uses: \.\//gm)].map((m) => m[1])

@@ -33,6 +33,7 @@ jobs:
       flutter-sdk: ${{ steps.changed.outputs.flutter-sdk }}
       ios-tests: ${{ steps.changed.outputs.ios-tests }}
       kmp-app: ${{ steps.changed.outputs.kmp-app }}
+      kmp-ios: ${{ steps.changed.outputs.kmp-ios }}
       kmp-sdk: ${{ steps.changed.outputs.kmp-sdk }}
       packages: ${{ steps.changed.outputs.packages }}
     steps:
@@ -80,6 +81,14 @@ jobs:
     if: needs.changes.outputs.kmp-app == 'true'
     uses: ./.github/workflows/kmp-app.yml
 
+  kmp-ios:
+    name: Kotlin Multiplatform on iOS
+    needs: changes
+    if: needs.changes.outputs.kmp-ios == 'true'
+    uses: ./.github/workflows/kmp-ios.yml
+    with:
+      skip-sdk: ${{ needs.changes.outputs.kmp-sdk != 'true' }}
+
   kmp-sdk:
     name: Kotlin Multiplatform SDK
     needs: changes
@@ -94,7 +103,7 @@ jobs:
 
   passed:
     name: Tests passed
-    needs: [changes, android-sdk, flutter-app, flutter-sdk, ios-tests, kmp-app, kmp-sdk, packages]
+    needs: [changes, android-sdk, flutter-app, flutter-sdk, ios-tests, kmp-app, kmp-ios, kmp-sdk, packages]
     # Without this the job is skipped when one before it fails, and GitHub takes a skipped check as passed.
     if: always()
     runs-on: ubuntu-24.04
