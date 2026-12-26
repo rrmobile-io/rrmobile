@@ -133,7 +133,7 @@ extension TreeReader {
       TextReader.fill(
         node, from: string, lineLimit: layer.isWrapped ? nil : 1,
         rightToLeft: Layers.isRightToLeft(string.string),
-        alignment: alignment, fit: TextReader.Fit(truncation: truncation), cache: textCache
+        alignment: alignment, fit: TextReader.Fit(truncation: truncation), cache: texts
       )
     }
     return node

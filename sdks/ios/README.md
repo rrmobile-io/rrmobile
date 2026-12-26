@@ -190,7 +190,6 @@ Sources/RRMobileRecord/
   FaceValues.swift        what crosses that face, turned into this SDK's types and back
   PrivacyInfo.xcprivacy   the privacy manifest
   Internal/
-    TreeReader.swift               reads the UIKit views and SwiftUI's display list
     Recording/                     the recording: threads, order, errors
       Recorder.swift               starting and stopping, the screen's name, and handing events to `emit`
       Recorder+Options.swift       checks the options, and hands a guest those that are data
@@ -200,12 +199,27 @@ Sources/RRMobileRecord/
       Recorder+Guests.swift        what guests hand over
       Look.swift                   the cheap look that says whether the UI may have changed, and when to look
       Meta.swift                   the meta event
-    Tree/
+    Tree/                          reads the app's windows into wireframes
+      TreeReader.swift             the reader: its windows, and what it keeps from one reading to the next
+      TreeReader+Views.swift       one UIKit view: its markers, its identifier, and what kind of view it is
+      TreeReader+Children.swift    what is inside a view, and how it joins the wireframe around it
+      TreeReader+Text.swift        the texts of UIKit views and of React Native
+      TreeReader+Pictures.swift    pictures, those among the letters of a text too
+      TreeReader+Guests.swift      views that a guest's toolkit draws in, and the native views inside them
+      TreeReader+WebViews.swift    recorded web views in what a marker blocks
+      KeptPlaces.swift             what does not scroll with a scrolling view
+      Geometry.swift               the turn and the scale of a transform
       Reflection.swift             reading by name, and the names SwiftUI and UIKit's own views are read by, in one place
       ReactNative.swift            React Native's own views, found by the names of their classes
-      Layers/                      the layers an app adds to its UIKit views, and what a view draws in code
-        Layers.swift               what a layer is, by its class and its contents
-        TreeReader+*.swift         a layer's wireframe, and the path, gradient, text or picture it shows
+      Controls/                    inputs, buttons, bars, spinners and the other controls of UIKit's
+      Layers/                      a view's layer, the layers an app adds to its views, and what a view draws in code
+      SwiftUI/                     what a hosting view last drew: SwiftUI's display list
+        TreeReader+HostingViews.swift  the views that keep such a list, and where it is
+        TreeReader+Markers.swift   the items of a list, with what the markers among them mark
+        TreeReader+Items.swift     one item: a color, a text, a picture, a UIKit view, a material
+        TreeReader+Shapes.swift    a shape, and what it is filled with
+        TreeReader+Effects.swift   an effect: opacity, a clip, a transform, a filter, a scrolling view
+        DrawingReader.swift        a text or a picture SwiftUI hands its renderer as a drawing
     Text/
       TextReader.swift             gives a text wireframe its text, style, spans and line breaks
       TextReader+Style.swift       the style of letters, from the attributes of their string
