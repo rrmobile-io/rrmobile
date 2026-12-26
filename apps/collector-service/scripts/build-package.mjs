@@ -6,6 +6,7 @@
 
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 
 import { build } from 'esbuild'
@@ -41,6 +42,11 @@ const { metafile } = await build({
   // Some packages in the bundle still call require() for Node's own modules.
   banner: { js: 'import { createRequire as nodeRequire } from "node:module"; const require = nodeRequire(import.meta.url);' },
 })
+
+// The framework writes the full path of each route's source into the server. Nothing reads it, and it
+// says where this repo is on the machine that builds.
+const bundle = path.join(out, 'local-replay.mjs')
+fs.writeFileSync(bundle, fs.readFileSync(bundle, 'utf8').replaceAll(`${app}${path.sep}`, ''))
 
 // ------------------------------------------------------------ licenses ---
 
@@ -99,5 +105,15 @@ for (const [source, name] of [
   fs.copyFileSync(source, path.join(out, name))
 }
 fs.chmodSync(path.join(out, 'local-replay.mjs'), 0o755)
+
+// Everything in the folder is published, so nothing in it may name a folder of this machine.
+const repo = path.resolve(app, '..', '..')
+for (const entry of fs.readdirSync(out, { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile()) continue
+  const text = fs.readFileSync(path.join(entry.parentPath, entry.name), 'latin1')
+  for (const folder of [repo, os.homedir()]) {
+    if (text.includes(folder)) throw new Error(`${entry.name} names a folder of this machine, ${folder}. It must not be published.`)
+  }
+}
 
 console.log(`Built ${version} in ${path.relative(process.cwd(), out)}, with ${packages.size} packages inside.`)
