@@ -1,6 +1,6 @@
 # Collector service
 
-An internal backend for development. It receives recordings from an SDK, stores them on disk, runs the converter from [`sdks/convert`](../../sdks/convert/README.md) and replays them in an admin UI. It is not an example app, not a production backend and not part of what the project publishes.
+A backend for development. It receives recordings from an SDK, stores them on disk, runs the converter from [`sdks/convert`](../../sdks/convert/README.md) and replays them in an admin UI. It is not an example app and not a production backend: it has no login. To use it with an app of your own, follow [Watch your app on your computer](../../specs/guide/local.md).
 
 Built with TanStack Start, React, Vite, Tailwind CSS and lucide icons, the framework rrweb.com uses. Replay is the unmodified `rrweb-player`.
 
@@ -18,7 +18,30 @@ The admin UI is at `http://localhost:4100`. To see a recording without an SDK, s
 pnpm --filter collector-service sample
 ```
 
-The service runs as a dev server only. `pnpm --filter collector-service build` checks that it builds; there is no production start command.
+This is Vite's dev server, for work on the collector itself. It listens on every network interface, and keeps recordings in `data/`.
+
+## The published collector
+
+People who use rrmobile get the collector without this repo, under the name `local-replay`, as an npm package or a Docker image. [`npm/README.md`](npm/README.md) is what they read. It is a small Node server instead of Vite, in one file with nothing to install beside it, and it differs from the dev server in four ways:
+
+- It listens on this computer only, until it is started with `--host`.
+- It keeps recordings in `~/.rrmobile/local-replay`, and the image in `/data`.
+- It answers to `localhost`, to addresses and to this computer's name, and to no other name until `--allowed-host` names it. A web page therefore cannot read recordings by pointing a name of its own at this computer.
+- It takes recordings from web pages with the same names only, so a site that is open in the browser cannot send it any.
+
+```sh
+pnpm --filter collector-service package
+node apps/collector-service/build/package/local-replay.mjs --sample
+```
+
+`package` builds it in `build/package`, which git ignores, and `check:package` starts that build outside the repo and looks at what it answers. The image holds the same folder:
+
+```sh
+docker build -f apps/collector-service/Dockerfile -t local-replay apps/collector-service/build/package
+docker run --rm -p 127.0.0.1:4100:4100 local-replay --sample
+```
+
+`npm/package.json` is the published one, and holds the name and the version. Everything the collector uses is built in, so an install brings no other package. `THIRD-PARTY-LICENSES.md`, which the build writes, carries their licenses, and the build fails when one has no text.
 
 ## Send events
 
@@ -57,6 +80,8 @@ An Android app needs cleartext traffic allowed for the address, because the serv
 
 ## Settings
 
+Of the dev server. The published collector has options, and variables that start with `LOCAL_REPLAY_`.
+
 | Variable             | Default  | Meaning                                                          |
 | -------------------- | -------- | ---------------------------------------------------------------- |
 | `PORT`               | `4100`   | The port the service listens on                                  |
@@ -89,9 +114,11 @@ The page reads all the devices from one stream, `GET /api/live`, because a brows
 src/routes/                  pages, the ingest route and the read API
 src/server/                  storage, ingest, conversion and the live stream; server only
 src/lib/                     server functions and helpers the pages use, and the page's end of the stream of live devices
+src/cli/                     the published collector: its command, its options and its server
 src/components/              the player, the live player and the live view both live pages use, the event list
-scripts/send-sample.mjs      sends a made-up recording
-test/                        tests for parsing, ordering, the summary and the live views
+scripts/                     sends the made-up recording, and builds and checks the published collector
+npm/                         the package.json and the README of the npm package
+test/                        tests for parsing, ordering, the summary, the live views and the published collector's server
 ```
 
 ## Check
@@ -100,3 +127,17 @@ test/                        tests for parsing, ordering, the summary and the li
 pnpm --filter collector-service test
 pnpm --filter collector-service typecheck
 ```
+
+## Releases
+
+A release is a tag such as `local-replay-v0.1.1` on `main`. The converter is built in, so a new converter reaches people with the collector's next version.
+
+1. Change the version with `pnpm release:version local-replay <version>`, from the repo root. It also closes the [changelog](CHANGELOG.md). Merge the change to `main`.
+2. The project owner pushes the tag. A tag is never moved or deleted.
+3. The `local-replay-release` workflow checks the tag, runs the type check and the tests, builds the package and checks it. It then stages it on npm, and publishes the image to `ghcr.io/rrmobile-io/local-replay` for Intel and ARM.
+4. The project owner approves the staged version on npmjs.com, as for the [converter](../../sdks/convert/DEVELOPMENT.md#releases), and publishes the draft of the GitHub release.
+
+The first version needs two steps by hand, once:
+
+- npm sets trusted publishing on a package that exists. The project owner publishes the first version from the release commit, before the tag: `pnpm --filter collector-service package`, then `npm publish` in `build/package`. Then they add the trusted publisher, `local-replay-release.yml`, as for the converter.
+- GitHub makes a new image private. The project owner makes it public in the package's settings after the workflow's first run.

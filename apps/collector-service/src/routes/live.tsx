@@ -10,7 +10,7 @@ import type { FeedStatus, LiveFeed } from '../lib/liveFeed.ts'
 import type { RecordingMeta } from '../lib/types.ts'
 
 export const Route = createFileRoute('/live')({
-  head: () => ({ meta: [{ title: 'Live devices · rrmobile collector' }] }),
+  head: () => ({ meta: [{ title: 'Live devices · rrmobile local replay' }] }),
   component: LiveDevicesPage,
 })
 

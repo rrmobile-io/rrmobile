@@ -1,11 +1,11 @@
 ---
 name: release-version
-description: Gives an SDK or the converter a new version and prepares its release - changes every place the version is written, updates the native SDKs a package pins, closes the changelog and opens the pull request. Use when asked to bump, change or prepare a version or a release of android, ios, flutter, react-native, kmp or convert, or when the repo check says that two places disagree about a version.
+description: Gives an SDK, the converter or local-replay a new version and prepares its release - changes every place the version is written, updates the native SDKs a package pins, closes the changelog and opens the pull request. Use when asked to bump, change or prepare a version or a release of android, ios, flutter, react-native, kmp, convert or local-replay, or when the repo check says that two places disagree about a version.
 ---
 
 # release-version
 
-Each SDK and the converter has a version of its own ([decision 0014](../../../specs/architecture/decisions/0014-versions-license-and-working-name.md)). It is written in up to a dozen files, and one command changes them all.
+Each SDK, the converter and `local-replay`, the published collector, has a version of its own ([decision 0014](../../../specs/architecture/decisions/0014-versions-license-and-working-name.md)). It is written in up to a dozen files, and one command changes them all.
 
 Read `AGENTS.md` at the repo root first if you have not already.
 
@@ -29,11 +29,12 @@ pnpm release:version <sdk> <version>
 
 The command gives `Unreleased` the version's number, and stops when nothing is written there.
 
-`<sdk>` is `android`, `ios`, `flutter`, `react-native`, `kmp` or `convert`. For example, `pnpm release:version android 0.2.1`.
+`<sdk>` is `android`, `ios`, `flutter`, `react-native`, `kmp`, `convert` or `local-replay`. For example, `pnpm release:version android 0.2.1`.
 
 - React Native, Flutter and Kotlin Multiplatform pin native SDKs. The command pins the versions this repo has at that time. So when a native SDK gets a new version too, change that one first.
 - A new version of a native SDK does not change the packages that pin it. They take it with their own next version.
 - The converter that Flutter and Kotlin Multiplatform use is not changed: `pnpm release:version` shows it, and a person moves it after testing the new one. In Flutter the hash of its file stands beside the address, in `web_port.dart`. In Kotlin Multiplatform it is a range in `gradle/libs.versions.toml`, and below 1.0 a new minor version is outside the range.
+- `local-replay` has the converter built in, from this repo. A new converter reaches the people who run it with its own next version.
 - After React Native, run `pod install` in `apps/react-native/ios`. Its `Podfile.lock` holds checksums, which the command cannot write.
 
 It also changes the version in the guide: the lines an app copies to install the SDK, and the API page.
@@ -56,7 +57,7 @@ Run `pnpm check` and the SDK's tests (`AGENTS.md`, Commands), do the security re
 
 The project owner pushes the tag, after the pull request is merged. Never create or push a tag unless asked. What a package pins is released before it: the converter and the native SDKs first. Each SDK's README says under "Release" what its workflow does and what is done by hand. The workflow runs this skill's script with `--tag`, and stops when the tag and any place disagree, or when something is still under `Unreleased`.
 
-The workflow also makes the tag's GitHub release, with what the changelog says about the version. It is a draft for Android, Kotlin Multiplatform, React Native and the converter, whose versions wait for the project owner: they publish the draft once the version is out, and leave "Set as the latest release" off. For iOS and Flutter it is public at once.
+The workflow also makes the tag's GitHub release, with what the changelog says about the version. It is a draft for Android, Kotlin Multiplatform, React Native, the converter and `local-replay`, whose versions wait for the project owner: they publish the draft once the version is out, and leave "Set as the latest release" off. For iOS and Flutter it is public at once.
 
 ## When a version is written in a new place
 

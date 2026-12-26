@@ -122,18 +122,27 @@ function EmptyState() {
       <Inbox className="mx-auto size-8 text-slate-400" aria-hidden />
       <p className="mt-3 font-medium">No recordings yet</p>
       <p className="mx-auto mt-1 max-w-xl text-sm text-slate-500">
-        Send wireframe-format events, one JSON event per line, to the address below. A recording appears here as soon as
-        its first events arrive.
+        Give the uploader of your app the options below. A recording appears here as soon as its first events arrive.
       </p>
       <pre className="mx-auto mt-5 inline-block rounded-lg bg-slate-900 px-4 py-3 text-left font-mono text-xs leading-relaxed text-slate-100">
-        {`POST ${origin}/recordings/{recordingId}/events\nContent-Type: application/x-ndjson\nAuthorization: Bearer <any key>`}
+        {`serverUrl     ${origin}/recordings/{recordingId}/events/ws\npublicApiKey  local`}
       </pre>
       <p className="mt-5 text-sm text-slate-500">
-        To try it without an SDK, run{' '}
-        <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">
-          pnpm --filter collector-service sample
-        </code>
+        To see a replay without an app,{' '}
+        {import.meta.env.DEV ? (
+          <>
+            run <Code>pnpm --filter collector-service sample</Code>
+          </>
+        ) : (
+          <>
+            start <Code>local-replay</Code> with <Code>--sample</Code>
+          </>
+        )}
       </p>
     </div>
   )
+}
+
+function Code({ children }: { children: string }) {
+  return <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">{children}</code>
 }

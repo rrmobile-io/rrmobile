@@ -1,0 +1,41 @@
+{
+  "name": "@rrmobile/local-replay",
+  "version": "0.1.0",
+  "description": "Watch your mobile app's session replays on your own computer: receives rrmobile recordings and replays them in the browser. For development.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rrmobile-io/rrmobile.git",
+    "directory": "apps/collector-service"
+  },
+  "homepage": "https://www.rrmobile.io",
+  "bugs": {
+    "url": "https://github.com/rrmobile-io/rrmobile/issues"
+  },
+  "keywords": [
+    "rrweb",
+    "session-replay",
+    "mobile",
+    "android",
+    "ios",
+    "react-native",
+    "flutter",
+    "kotlin-multiplatform"
+  ],
+  "type": "module",
+  "bin": {
+    "rrmobile-local-replay": "local-replay.mjs"
+  },
+  "files": [
+    "local-replay.mjs",
+    "client",
+    "CHANGELOG.md",
+    "THIRD-PARTY-LICENSES.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
