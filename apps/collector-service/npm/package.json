@@ -1,6 +1,6 @@
 {
   "name": "@rrmobile/local-replay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Watch your mobile app's session replays on your own computer: receives rrmobile recordings and replays them in the browser. For development.",
   "license": "MIT",
   "repository": {

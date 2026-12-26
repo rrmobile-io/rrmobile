@@ -2,6 +2,13 @@
 
 What changes for someone who runs `local-replay`, from npm or as a Docker image.
 
+## 0.1.1
+
+### Fixed
+
+- The package no longer holds the paths of its source files on the machine that built it.
+- npm shows the provenance of the package: the workflow and the commit it was built from.
+
 ## 0.1.0
 
 First version. Receives the recordings of the Android, iOS, React Native, Flutter and Kotlin Multiplatform SDKs, and replays them in the browser, live and afterwards.
