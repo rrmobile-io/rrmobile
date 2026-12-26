@@ -67,7 +67,16 @@ export default defineConfig({
   },
   vite: {
     define: { __COUNTS_VISITS__: JSON.stringify(countsVisits) },
-    // Writes llms.txt, llms-full.txt and a Markdown copy of each page.
-    plugins: [llmstxt({ ignoreFiles: hidden })],
+    // Writes llms.txt, llms-full.txt and a Markdown copy of each page. The website gives their links
+    // full addresses and puts llms.txt at its top too (apps/website/scripts/add-llms.mjs).
+    plugins: [
+      llmstxt({
+        ignoreFiles: hidden,
+        domain: homeUrl === undefined ? undefined : siteUrl,
+        description:
+          'Open-source session replay for Android, iOS, Flutter, React Native and Kotlin Multiplatform apps. Records the UI as structure, never as screenshots, and replays it in rrweb.',
+        details: `The source is at https://github.com/rrmobile-io/rrmobile, under the MIT license.${homeUrl === undefined ? '' : ` All of these pages in one file: ${siteUrl}${base}llms-full.txt`}`,
+      }),
+    ],
   },
 })
