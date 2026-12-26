@@ -1,5 +1,7 @@
 package io.rrmobile.kmp
 
+import io.rrmobile.kmp.internal.RecordSettings
+import io.rrmobile.kmp.internal.applySettings
 import kotlin.jvm.JvmSynthetic
 
 /**
@@ -252,6 +254,24 @@ public class RecordOptions {
     }
 
     public companion object {
+        /**
+         * [base] with the options that [settings] hold, which an app can load from somewhere and so change
+         * without a release: the text of a JSON object, with the names and values of specs/api/options.md.
+         * What the settings do not hold stays as it is in [base]. Options that are code, such as
+         * `errorHandler`, are set in [base] only. It never throws: a setting that cannot be used is left
+         * out and reported to the `errorHandler` of [base].
+         */
+        public fun from(
+            settings: String,
+            base: RecordOptions = RecordOptions(),
+        ): RecordOptions = applySettings(settings, base, base.errorHandler) { RecordSettings.apply(it, base) }
+
+        /** [base] with the options that [settings] hold, as a map. */
+        public fun from(
+            settings: Map<String, Any?>,
+            base: RecordOptions = RecordOptions(),
+        ): RecordOptions = applySettings(settings, base, base.errorHandler) { RecordSettings.apply(it, base) }
+
         /** The built-in keywords (specs/api/privacy.md, "Keywords and patterns"). */
         public val DefaultMaskTextKeywords: List<String> =
             listOf(

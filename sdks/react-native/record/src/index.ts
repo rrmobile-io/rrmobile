@@ -23,13 +23,13 @@ export {
   type ScreenNameOptions,
   type ScreenRoute,
 } from "./screenNames";
+export { RecordOptions } from "./recordOptions";
 export type {
   Annotation,
   IdentifierMatcher,
   InputKind,
   JSONValue,
   RecordedEvent,
-  RecordOptions,
   RecordOptionsWithoutEmit,
   RecordPlugin,
   Sampling,

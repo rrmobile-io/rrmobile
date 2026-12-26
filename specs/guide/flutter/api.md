@@ -166,6 +166,37 @@ Times are in milliseconds.
 | `input`             | `InputSampling`               | `all`   | `all` records every change to an input; `last` only its value when editing ends         |
 | `mutation`          | `int`                         | `100`   | At most one UI change event per this many milliseconds                                  |
 
+## Options from data
+
+In the next release `RecordOptions.from` and `UploadOptions.from` read options from data, such as remote settings, so that you can change them without a release of your app:
+
+```dart
+final own = RecordOptions(
+  blockSelector: ['account_map'],
+  errorHandler: (error) => debugPrint('$error'),
+);
+final record = RecordOptions.from(settings, own).copyWith(maskAllInputs: true);
+```
+
+```json
+{
+  "maskTextKeywords": ["salary", "iban"],
+  "maskTextPatterns": ["\\bCH\\d{2}\\b"],
+  "blockSelector": ["account_map", { "pattern": "^payment_", "flags": "i" }],
+  "sampling": { "scroll": 250, "input": "last" }
+}
+```
+
+- `settings` is the text of a JSON object, or a map.
+- The second argument is your own options. The settings change what they hold and leave the rest. `UploadOptions.from` always needs it; without it `RecordOptions.from` changes the defaults.
+- The names are those of every rrmobile SDK, so the same settings work in all your apps. `sampling.touchMove` is `false` for none, `sampling.input` is `all` or `last`, and `sampling.touchInteraction` is `true`, `false` or a map such as `{ "Focus": false }`. `allowedRedirects` is `any`, `sameHost` or `none`.
+- A regular expression is a map with `pattern` and `flags`, of which `i`, `m` and `s` are read. In `maskTextPatterns` plain text is a pattern too.
+- A list replaces your list. `sampling`, `maskInputOptions` and `meta` are changed key by key.
+- For `UploadOptions.from` the record options are in a map under `record`. `serverUrl`, `publicApiKey` and options that are code, such as `errorHandler`, are never read from settings: set them in your own options.
+- Nothing is thrown. A setting that cannot be used is left out and reported to `errorHandler`, by name and without its value. A pattern that Dart cannot read matches everything. For native content, one that Dart reads and the phone does not is reported and left out, as for a `RegExp` of yours.
+- Settings can turn masking off, and a list they hold can lack an entry of yours. What must hold whatever they say, set afterwards, as `maskAllInputs` above.
+- Settings that arrive while a recording runs hold from the next `start`.
+
 ## Markers
 
 Widgets that change what is recorded of their child. They share the base class `RRMarker`.

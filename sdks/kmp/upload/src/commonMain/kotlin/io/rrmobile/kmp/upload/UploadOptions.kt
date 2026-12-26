@@ -3,6 +3,7 @@ package io.rrmobile.kmp.upload
 import io.rrmobile.kmp.Event
 import io.rrmobile.kmp.OptionsBuilder
 import io.rrmobile.kmp.RecordOptions
+import io.rrmobile.kmp.upload.internal.UploadSettings
 import kotlin.jvm.JvmSynthetic
 
 private const val SET_ONLY =
@@ -192,6 +193,26 @@ public class UploadOptions(
             }
 
         public fun build(): UploadOptions = options.duplicate()
+    }
+
+    public companion object {
+        /**
+         * [base] with the options that [settings] hold, which an app can load from somewhere and so change
+         * without a release: the text of a JSON object, with the names and values of specs/api/uploader.md,
+         * and the record options under `record`. What the settings do not hold stays as it is in [base].
+         * `serverUrl`, `publicApiKey` and options that are code are set in [base] only. It never throws: a
+         * setting that cannot be used is left out and reported to the `errorHandler` of the record options.
+         */
+        public fun from(
+            settings: String,
+            base: UploadOptions,
+        ): UploadOptions = UploadSettings.apply(settings, base)
+
+        /** [base] with the options that [settings] hold, as a map. */
+        public fun from(
+            settings: Map<String, Any?>,
+            base: UploadOptions,
+        ): UploadOptions = UploadSettings.apply(settings, base)
     }
 }
 

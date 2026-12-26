@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'allowed_redirects.dart';
 import 'recorder_types.dart';
+import 'upload_settings.dart';
 
 /// Also receives every event of the recorder, after the uploader has numbered it.
 /// [sequenceId] is the event's place in the recording, and null for a `recording-meta` event
@@ -33,6 +34,15 @@ class UploadOptions {
     this.domain,
     this.visitor,
   });
+
+  /// [base] with the options that [settings] hold, which an app can load from somewhere and so
+  /// change without a release: the text of a JSON object, or a map, with the names and values of
+  /// specs/api/uploader.md, and the record options under `record`. What the settings do not hold
+  /// stays as it is in [base]. [serverUrl], [publicApiKey] and options that are code are set in
+  /// [base] only. It never throws: a setting that cannot be used is left out and reported to the
+  /// `errorHandler` of the record options.
+  static UploadOptions from(Object settings, UploadOptions base) =>
+      uploadSettings(settings, base);
 
   /// Where events are sent, such as `https://host/recordings/{recordingId}/events/ws`.
   /// `{recordingId}` is replaced by the recording ID; without it the ID goes in the query

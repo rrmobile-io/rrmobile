@@ -13,6 +13,7 @@ on:
       - '!sdks/convert/**/*.md'
       - 'sdks/react-native/**'
       - '!sdks/react-native/**/*.md'
+      - 'specs/conformance/options-from-data.md'
       - 'apps/collector-service/**'
       - '!apps/collector-service/**/*.md'
       - 'apps/website/**'

@@ -349,6 +349,12 @@ These are plugin events, `type` 6, with a reserved plugin name.
 
 A screen change needs no event of its own. It is a meta event followed by a full snapshot ([Recorder](/api/recorder#screens)).
 
+### Calls rrweb does not have
+
+| Call                                                                                 | What it does                                                                                                                         |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `RecordOptions.from(settings, base)`, and the same of the uploader's `UploadOptions` | Reads options from JSON text or a map: [Options](/api/options#options-from-data). rrweb's options are an object an app writes itself |
+
 ## Following a new rrweb release
 
 A script compares the tracked release with rrweb's latest. The skill in `.agents/skills/rrweb-sync` says how to run it and what to do with its report. A weekly check in CI runs the same script and opens an issue when rrweb has a newer release.

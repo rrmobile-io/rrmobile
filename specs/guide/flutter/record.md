@@ -236,6 +236,8 @@ With the uploader, set it in `record`. Without an `errorHandler`, the uploader w
 | `appVersion`       | none          | The app's version in the recording. On Android and iOS the native SDK knows it already |
 | `appBuild`         | none          | The app's build number, the same way                                                   |
 
+The next release can read options from remote settings: see [Options from data](/guide/flutter/api#options-from-data).
+
 ## Limits
 
 - Text that painting code draws straight on a canvas, such as the labels of a chart, is left out.

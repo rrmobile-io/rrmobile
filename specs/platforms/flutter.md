@@ -130,6 +130,8 @@ Where an [option](/api/options) has a type that Dart writes differently:
 3. A plugin's `observer` is `void Function() Function(void Function(Object? payload) callback, Object? options)`: it gets the callback and the plugin's options, and returns the function that stops it. Flutter has no object like Android's `Application` to hand it, so there is no `context`.
 4. A plugin's `eventProcessor` is called for a recording made in Dart. In a recording of the native SDK's on Android and iOS it is not called, and that is reported to `errorHandler` once.
 
+`RecordOptions.from(settings, base)` and `UploadOptions.from(settings, base)` take a `String` or a `Map` ([Options from data](/api/options#options-from-data)). `scripts` and `webScripts` are not read from settings.
+
 ### Uploader
 
 The [uploader](/api/uploader) in Dart. It is its own package, `rrmobile_upload`, and brings the recorder with it. On Android and iOS it is the native SDK's uploader, started from Dart; on macOS, Windows, Linux and the web it is written in Dart.

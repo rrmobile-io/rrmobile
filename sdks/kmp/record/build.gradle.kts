@@ -93,6 +93,9 @@ kotlin {
     compilerOptions {
         // `RRMobile` is an expect object: each target adds its own `record` to it.
         freeCompilerArgs.add("-Xexpect-actual-classes")
+        // What the other modules need of the recorder is public and marked with this annotation, which
+        // the recorder's own code may use freely.
+        optIn.add("io.rrmobile.kmp.RRMobileInternalApi")
     }
 
     sourceSets {
@@ -122,4 +125,9 @@ kotlin {
             implementation(npm("@rrmobile/convert", libs.versions.rrmobileConverter.get()))
         }
     }
+}
+
+tasks.withType<Test>().configureEach {
+    // The cases of options from data, which the tests read from the specs.
+    inputs.file(rootProject.file("../../specs/conformance/options-from-data.md"))
 }

@@ -128,3 +128,8 @@ kotlin {
         }
     }
 }
+
+tasks.withType<Test>().configureEach {
+    // The cases of options from data, which the tests read from the specs.
+    inputs.file(rootProject.file("../../specs/conformance/options-from-data.md"))
+}

@@ -247,3 +247,5 @@ With the uploader, set it in `record`. The recorder reports an `RRMobileError`, 
 | `sampling`         | mostly 100 ms   | How often UI changes, scrolling, typing and touch movement are recorded           |
 | `plugins`          | none            | Plugins that add events of their own                                              |
 | `emitQueue`        | the SDK's queue | The queue the recorder's closure is called on                                     |
+
+The next release can read options from remote settings: see [Options from data](/guide/ios/api#options-from-data).

@@ -197,3 +197,5 @@ RecordOptions(errorHandler = { error -> Log.w("replay", error) })
 | `checkoutEveryNth` | none    | The same, after this many events                                                  |
 | `sampling`         | 100 ms  | How often UI changes, scrolling, typing and touch movement are recorded           |
 | `plugins`          | none    | Plugins that add events of their own                                              |
+
+The next release can read options from remote settings: see [Options from data](/guide/android/api#options-from-data).

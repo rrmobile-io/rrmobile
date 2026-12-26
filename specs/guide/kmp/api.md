@@ -264,6 +264,37 @@ UploadOptions("https://replay.example.com/recordings/{recordingId}/events/ws", "
 - In the fourth row `meta` is a variable of your function. `this.meta` is the option of that name.
 - An option cannot be read in a block, so `includePii = includePii` does not compile. For a property of your class, write `includePii = this@Settings.includePii`.
 
+## Options from data
+
+In the next release `RecordOptions.from` and `UploadOptions.from` read options from data, such as remote settings, so that you can change them without a release of your app:
+
+```kotlin
+val own = RecordOptions {
+    blockSelector = listOf("account_map")
+    errorHandler = { error -> println(error) }
+}
+val record = RecordOptions.from(settings, own).copy { maskAllInputs = true }
+```
+
+```json
+{
+  "maskTextKeywords": ["salary", "iban"],
+  "maskTextPatterns": ["\\bCH\\d{2}\\b"],
+  "blockSelector": ["account_map", { "pattern": "^payment_", "flags": "i" }],
+  "sampling": { "scroll": 250, "input": "last" }
+}
+```
+
+- `settings` is the text of a JSON object, or a `Map<String, Any?>`.
+- The second argument is your own options. The settings change what they hold and leave the rest. `UploadOptions.from` always needs it; without it `RecordOptions.from` changes the defaults.
+- The names are those of every rrmobile SDK, so the same settings work in all your apps. `sampling.touchMove` is `false` for none, `sampling.input` is `all` or `last`, and `sampling.touchInteraction` is `true`, `false` or a map such as `{ "Focus": false }`. `allowedRedirects` is `any`, `sameHost` or `none`.
+- A regular expression is a map with `pattern` and `flags`, of which `i`, `m` and `s` are read. In `maskTextPatterns` plain text is a pattern too.
+- A list replaces your list. `sampling`, `maskInputOptions` and `meta` are changed key by key.
+- For `UploadOptions.from` the record options are in a map under `record`. `serverUrl`, `publicApiKey` and options that are code, such as `errorHandler`, are never read from settings: set them in your own options.
+- Nothing is thrown. A setting that cannot be used is left out and reported to `errorHandler`, by name and without its value. A pattern that cannot be read matches everything.
+- Settings can turn masking off, and a list they hold can lack an entry of yours. What must hold whatever they say, set afterwards, as `maskAllInputs` above.
+- Settings that arrive while a recording runs hold from the next `start`.
+
 ## Composables and modifiers
 
 They are in the artifact `record-compose`, and are imported from `io.rrmobile.kmp.compose`:

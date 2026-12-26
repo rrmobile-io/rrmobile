@@ -57,6 +57,14 @@ test('the converter does not need a Mac: only the web target of Kotlin Multiplat
   }
 })
 
+const optionCases = 'specs/conformance/options-from-data.md'
+
+test('the cases of options from data run the tests of every SDK, and no Mac for Kotlin Multiplatform: its desktop tests read them', () => {
+  for (const name of ['android-sdk', 'ios-tests', 'kmp-sdk', 'flutter-sdk', 'packages'])
+    assert.equal(matches(optionCases, pathsOf(workflow(name))), true, name)
+  assert.equal(matches(optionCases, pathsOf(workflow('kmp-ios'))), false)
+})
+
 test('the Mac job of Kotlin Multiplatform runs for every other change that the SDK or the app runs for', () => {
   const ios = pathsOf(workflow('kmp-ios'))
   for (const name of ['kmp-sdk', 'kmp-app']) {
@@ -64,6 +72,7 @@ test('the Mac job of Kotlin Multiplatform runs for every other change that the S
       (path) =>
         path !== `.github/workflows/${name}.yml` &&
         !/^!?sdks\/convert\//.test(path) &&
+        path !== optionCases &&
         !ios.includes(path) &&
         !matches(path, ios),
     )

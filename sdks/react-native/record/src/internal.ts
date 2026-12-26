@@ -16,4 +16,10 @@ export {
   payloadJSON,
   type NativeRecordOptions,
 } from "./options";
+export {
+  applySettings,
+  changed,
+  recordSettings,
+  type SettingsReader,
+} from "./settings";
 export { nativeRecorder } from "./native/module";

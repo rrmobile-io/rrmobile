@@ -331,6 +331,8 @@ With the uploader, set it in `record`.
 | `appVersion`       | none          | The app's version in the recording. On Android and iOS the native SDK knows it already |
 | `appBuild`         | none          | The app's build number, the same way                                                   |
 
+The next release can read options from remote settings: see [Options from data](/guide/kmp/api#options-from-data).
+
 ## Limits
 
 - On the desktop the app's first window is recorded, with the dialogs it opens. A second window, the menu bar, the tray icon and a file dialog are not.

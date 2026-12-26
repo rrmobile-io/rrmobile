@@ -15,6 +15,7 @@ import NativeUploader, {
   type Spec,
 } from "./native/NativeRRMobileReactNativeUpload";
 import { metaValues, nativeUploadOptions, type MetaValue } from "./options";
+import { uploadSettings } from "./settings";
 
 export type { MetaValue } from "./options";
 
@@ -45,6 +46,25 @@ export type UploadOptions = {
     isCheckout: boolean,
     sequenceId: number | null,
   ) => void;
+};
+
+export const UploadOptions = {
+  /**
+   * `base` with the options that `settings` hold, which an app can load from somewhere and so change
+   * without a release: the text of a JSON object, or an object, with the names and values of
+   * specs/api/uploader.md, and the record options under `record`. What the settings do not hold stays as
+   * it is in `base`. `serverUrl`, `publicApiKey` and options that are code are set in `base` only. It
+   * never throws: a setting that cannot be used is left out and reported to the `errorHandler` of the
+   * record options.
+   */
+  from(settings: string | object, base: UploadOptions): UploadOptions {
+    return internal.applySettings(
+      settings,
+      base,
+      (message) => internal.report(base.record?.errorHandler, message),
+      (reader) => uploadSettings(reader, base, internal),
+    );
+  },
 };
 
 let warned = false;

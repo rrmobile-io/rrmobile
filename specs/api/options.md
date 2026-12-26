@@ -124,3 +124,41 @@ The keys of a `touchInteraction` map are rrweb's interaction names, such as `Tou
 `sampling.mutation` is rrmobile's own. rrweb emits a change as soon as the page reports it. An app can change a view on every frame, so rrmobile limits how often a [UI change](/format/events#ui-change) is emitted. Changes inside the interval are collected, and the latest state is always emitted.
 
 rrweb's `sampling.media` and `sampling.canvas` are not part of v1.
+
+## Options from data
+
+`RecordOptions.from(settings, base)` returns options read from data, such as an app's remote settings ([decision 0045](/architecture/decisions/0045-options-from-data)). `settings` is the text of a JSON object, or the map a platform makes of one. `base` is the app's own options; without one it is the defaults, but in React Native, where it is required. The uploader has the same call: [Uploader](/api/uploader#options-from-data).
+
+```json
+{
+  "maskTextKeywords": ["salary", "iban"],
+  "maskTextPatterns": ["\\bCH\\d{2}\\b"],
+  "blockSelector": ["account_map", { "pattern": "^payment_", "flags": "i" }],
+  "sampling": { "scroll": 250, "input": "last" }
+}
+```
+
+What the settings hold:
+
+1. The names and values are those of this page, on every platform, whatever the option is called there. One text serves every app.
+2. A regular expression is a map with `pattern` and, where it has any, `flags`: `i` ignores case, `m` lets `^` and `$` match at each line, `s` lets `.` match a line's end. Other flags are ignored. In `maskTextPatterns` plain text is a pattern too. In the selectors plain text is an identifier, matched whole.
+3. A number is a whole one. `40.0` is, `36.5` is not.
+4. A value that is `null` counts as not there.
+5. An option that is code is not read: `emit`, `plugins`, `errorHandler`, `maskInputFn`, `maskTextFn`, `transformImageUrlFn`, `emitExecutor` and `emitQueue`. Nor are `appVersion`, `appBuild` and `webScripts`. The app sets them in the base.
+6. React Native also reads its own `imageUrlParamsToRemove`.
+
+What they do to the base:
+
+1. The settings change what they hold and leave the rest.
+2. A list replaces the list of the base.
+3. A map changes the base key by key: `sampling`, `maskInputOptions` and the map of `sampling.touchInteraction`. `touchInteraction` as `true` or `false` holds for every interaction, and as a map it turns the ones it does not name on, unless the base turns them off by name.
+
+A mistake in the settings never throws. Each one is reported to the `errorHandler` of the base. A report names the option, and never says what its value was.
+
+1. Settings that are not a JSON object are not used: the options are the base.
+2. A name that is not known, one that rule 5 leaves out and a value of the wrong kind are not used. The rest of the settings is.
+3. A list with an entry of the wrong kind is not used at all, and the base's list stays: the rest of it alone could hide less than was meant. A map with a wrong entry keeps its other entries.
+4. A pattern that cannot be read matches everything in its place.
+5. A number below the least of its option is read, and treated [as everywhere](/api/recorder#errors) when the recording starts.
+
+Options are read when a recording starts, so settings that arrive later hold from the next start. Settings can turn masking off. What the app decides whatever they say, it sets on the result.

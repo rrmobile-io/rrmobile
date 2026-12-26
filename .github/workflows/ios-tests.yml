@@ -12,6 +12,7 @@ on:
       - 'Package.swift'
       - 'sdks/ios/**'
       - '!sdks/ios/**/*.md'
+      - 'specs/conformance/options-from-data.md'
       - '.github/workflows/ios-tests.yml'
   # A pull request that changes one of the paths above runs this (pull-request.yml).
   workflow_call:

@@ -263,6 +263,8 @@ With the uploader, set it in `record`. **Without an `errorHandler` most errors s
 | `sampling`         | mostly 100 ms | How often UI changes, scrolling, typing and touch movement are recorded           |
 | `plugins`          | none          | Plugins that add events of their own                                              |
 
+The next release can read options from remote settings: see [Options from data](/guide/react-native/api#options-from-data).
+
 The [React Native API](/guide/react-native/api) lists every option.
 
 Next: [Components and libraries on React Native](/guide/react-native/components).

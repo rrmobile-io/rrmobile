@@ -99,6 +99,8 @@ Where an [option](/api/options) has a type that TypeScript writes differently:
 3. A value of the wrong type, such as a string for a number, is reported to `errorHandler` and replaced by its default ([Recorder](/api/recorder#errors), rule 5).
 4. `imageUrlParamsToRemove` names the query parameters taken out of every http or https image URL before it is recorded, such as `['token', 'sig']`. A name matches a parameter whatever its case, once its percent-encoding is decoded. `'*'` takes out the whole query and the fragment. The rest of the URL, and the parameters kept, stay as they were written, and any other URL, such as a `data:` one, is not changed. The SDK hands the native SDKs a `transformImageUrlFn` of its own, written in native code, that does this on the main thread, so it applies wherever the native function does: to every network image, the image addresses of a recorded web page included ([Privacy](/api/privacy#image-urls)). Left out or empty, every image URL is recorded in full.
 
+`RecordOptions.from(settings, base)` and `UploadOptions.from(settings, base)` take text or an object ([Options from data](/api/options#options-from-data)). Both need a base. `RecordOptions.from` returns the type of its base, with the `emit` it has. JavaScript reads the settings, so a pattern that only the native SDK cannot compile is treated as in rule 1.
+
 ### Record plugins
 
 ```ts

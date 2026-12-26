@@ -4,6 +4,7 @@
 
 ### Added
 
+- `UploadOptions.from` reads options from JSON text or a map, such as remote settings, so that you can change them without a release of your app. The record options are under `record`. `serverUrl` and `publicApiKey` are never read from settings.
 - Options for how the uploader sends: `sendInterval`, `maxRetryInterval`, `requestTimeout`, `maxRequestBytes` and `maxSocketMessageBytes`. The defaults are the numbers the uploader had, so there is nothing to change. If your server or a proxy before it takes only short WebSocket messages, set `maxSocketMessageBytes` to its limit.
 
 ### Fixed
