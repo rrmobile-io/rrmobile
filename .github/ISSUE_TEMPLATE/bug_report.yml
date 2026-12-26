@@ -6,6 +6,8 @@ body:
     attributes:
       value: |
         Thank you for reporting this. Issues are public: please leave out real users' data and API keys, and record a test account instead.
+
+        Does a recording show something that should be masked or blocked, or is it another security problem? Please [report it privately](https://github.com/rrmobile-io/rrmobile/security/advisories/new) instead.
   - type: dropdown
     id: platform
     attributes:
@@ -34,7 +36,6 @@ body:
       label: What goes wrong
       options:
         - The replay looks different from the app
-        - Something private is not masked
         - The app crashes or does not build
         - The app gets slower
         - The recording does not start or does not arrive
