@@ -170,6 +170,8 @@ The [overview](https://www.rrmobile.io/docs/guide/) explains each step, and list
 
 Bug reports and ideas are welcome in the [issues](https://github.com/rrmobile-io/rrmobile/issues). To work on the code, start with the [contributing guide](.github/CONTRIBUTING.md): it says how to run everything in this repo.
 
+Found a security problem, or private data that shows in a recording? Please [report it privately](.github/SECURITY.md).
+
 If rrmobile is useful to you, a star helps other mobile developers find it.
 
 ## Versions and license

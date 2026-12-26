@@ -2,6 +2,8 @@
 
 Report a bug or suggest an idea in the [issues](https://github.com/rrmobile-io/rrmobile/issues). The form for a bug asks for the platform, the SDK's version and what the replay shows in place of what the app showed. Issues are public: leave out real users' data.
 
+Report a security problem, or private data that shows in a recording, [in private](SECURITY.md) and not in an issue.
+
 ## Where things are
 
 - **Specs** live in [`specs/`](../specs/index.md) and are the source of truth.
