@@ -2,6 +2,7 @@ package io.rrmobile.android.internal
 
 import android.graphics.Canvas
 import android.view.View
+import io.rrmobile.android.internal.views.ViewTraits
 import java.lang.reflect.Method
 import java.util.WeakHashMap
 

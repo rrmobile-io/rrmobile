@@ -1,5 +1,6 @@
 package io.rrmobile.android.internal
 
+import io.rrmobile.android.internal.views.ViewSlots
 import java.util.WeakHashMap
 
 /**

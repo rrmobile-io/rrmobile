@@ -1,4 +1,6 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.views
+
+import io.rrmobile.android.internal.IdRegistry
 
 /**
  * The parts one Android view can be recorded as, beside its own wireframe. Each part has a slot,

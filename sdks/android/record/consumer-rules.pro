@@ -36,7 +36,7 @@
 -keepnames class com.google.android.material.textfield.TextInputLayout
 -keepnames class com.google.android.material.appbar.CollapsingToolbarLayout
 # What those two layouts draw in code is in fields that are not public, read by name
-# (internal/MaterialLayoutWidget.kt): the helper that draws the label or the title, the lines
+# (internal/widgets/MaterialLayoutWidget.kt): the helper that draws the label or the title, the lines
 # under a filled text field, how much of the scrim shows and whether the title is drawn. The
 # title's helper had another name before Material 1.13. Tried in a release build shrunk by R8 in
 # full mode, with Material 1.14.0: with these rules the label, the line, the title and the scrim
@@ -55,7 +55,7 @@
 }
 # The recorder is built against AppCompat and Material Components and brings neither (rule 41).
 # In an app without them, R8 must not stop at the classes the recorder names in
-# internal/LibraryViews.kt and never loads there.
+# internal/widgets/LibraryViews.kt and never loads there.
 -dontwarn androidx.appcompat.widget.SwitchCompat
 -dontwarn androidx.appcompat.widget.Toolbar
 -dontwarn com.google.android.material.appbar.CollapsingToolbarLayout
