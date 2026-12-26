@@ -13,7 +13,7 @@ Specs: [`specs/platforms/flutter.md`](../../specs/platforms/flutter.md) for the 
 
 Each folder has its package's name, and must keep it. pub.dev has no scopes, so the packages cannot be `record` and `upload`. And Flutter builds a plugin whose folder is named otherwise from a copy in the app's build folder, on iOS, where the plugin's `Package.swift` no longer finds the iOS SDK of this repo.
 
-Each package's `README.md` is its page on pub.dev: it is written for people who use the package, so its links are full addresses, to published pages only, and it names no decision and no feature spec. The repo check holds it to that. What is about this repo is on this page.
+Each package's `README.md` is its page on pub.dev: it is written for people who use the package, so its links are full addresses, to published pages only, and it names no decision and no feature spec. The repo check holds it to that. What is about this repo is on this page. The `example/main.dart` of each is the Example tab of that page: one file and not an app, since the example app is `apps/flutter`.
 
 Both are Dart, and depend on Flutter and on nothing else in Dart. On Android each is also a Flutter plugin with a small Kotlin side, which depends on the Android SDK of this repo, `io.rrmobile.android:record` and `:upload`. For an app whose Android code has screens drawn with Jetpack Compose, the recorder also adds `io.rrmobile.android:record-compose`, the Android SDK's reader of Compose, when the app sets `rrmobile.compose=true` in `android/gradle.properties`. Flutter 3.44 and later; they are built and tested here with the Flutter version in `.fvmrc`, through [FVM](https://fvm.app).
 
@@ -85,11 +85,11 @@ The example app, [`apps/flutter`](../../apps/flutter/README.md), uses both packa
 `dart format` lays the Dart code out, with its defaults, and `flutter analyze` finds what is likely wrong in it, with the rules of [`flutter_lints`](https://pub.dev/packages/flutter_lints), the standard set for Flutter. CI runs both. In each package's folder, after `fvm flutter pub get`:
 
 ```sh
-fvm dart format lib test
+fvm dart format lib test example
 fvm flutter analyze
 ```
 
-`fvm dart format --output=none --set-exit-if-changed lib test` only checks the layout, as CI does. What a package adds to the rules is in its `analysis_options.yaml`: stricter types. The recorder's script for the web, and the Kotlin and Swift code, are not checked yet.
+`fvm dart format --output=none --set-exit-if-changed lib test example` only checks the layout, as CI does. What a package adds to the rules is in its `analysis_options.yaml`: stricter types. The recorder's script for the web, and the Kotlin and Swift code, are not checked yet.
 
 ## Release
 

@@ -2,7 +2,14 @@ name: rrmobile_record
 description: Session replay for Flutter apps. Records the UI as structure, never as pixels.
 version: 0.2.0
 homepage: https://www.rrmobile.io
-repository: https://github.com/rrmobile-io/rrmobile
+repository: https://github.com/rrmobile-io/rrmobile/tree/main/sdks/flutter/rrmobile_record
+issue_tracker: https://github.com/rrmobile-io/rrmobile/issues
+
+topics:
+  - session-replay
+  - analytics
+  - monitoring
+  - debugging
 
 environment:
   sdk: ^3.12.0

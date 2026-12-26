@@ -32,7 +32,7 @@ export function groups(files) {
     const dart = file.match(/^(sdks\/flutter\/rrmobile_\w+|apps\/flutter)\/(.+\.dart)$/)
     if (dart) {
       add(found.dartAnalyze, dart[1], dart[2])
-      if (dart[1] !== 'apps/flutter' && /^(lib|test)\//.test(dart[2])) add(found.dartFormat, dart[1], dart[2])
+      if (dart[1] !== 'apps/flutter' && /^(lib|test|example)\//.test(dart[2])) add(found.dartFormat, dart[1], dart[2])
     }
 
     const script = file.match(/^(sdks\/(?:convert|react-native))\/(.+\.(?:[cm]?js|[cm]?ts|tsx))$/)
