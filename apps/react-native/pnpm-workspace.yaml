@@ -8,3 +8,8 @@ minimumReleaseAge: 1440
 
 patchedDependencies:
   react-native-maps@1.29.11: patches/react-native-maps@1.29.11.patch
+
+# react-native-svg asks for css-select 5, whose css-what and domutils get no more security fixes.
+# Remove this once react-native-svg asks for a newer css-select.
+overrides:
+  "react-native-svg>css-select": ^7.0.0
