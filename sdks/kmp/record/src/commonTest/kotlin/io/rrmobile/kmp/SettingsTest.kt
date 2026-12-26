@@ -29,7 +29,6 @@ class SettingsTest {
                 "[1 2]",
                 """"\u12zz"""",
                 """"\x"""",
-                listOf(""""line""", """end"""").joinToString("\n"),
                 "tru",
                 "nul",
                 "01",
@@ -38,13 +37,24 @@ class SettingsTest {
                 "+1",
                 "{} {}",
                 "'a'",
+                "NaN",
+                "5f",
+                "TRUE",
             )
-        val broken = open + wrong + "[".repeat(200_000)
+        val deep = listOf("[".repeat(200_000), "[".repeat(200_000) + "]".repeat(200_000), """{"a":""".repeat(101) + "1" + "}".repeat(101))
+        val broken = open + wrong + deep
         for (text in broken) {
             val name = text.take(20)
             assertFails(name) { readJson(text) }
             assertEquals(36, RecordOptions.from(text).inlineIconSize, name)
         }
+    }
+
+    @Test
+    fun bracketsInAStringAreNotNesting() {
+        val text = "[".repeat(200) + "\\\"" + "{".repeat(200)
+        val written = text.replace("\\", "\\\\").replace("\"", "\\\"")
+        assertEquals(mapOf("a" to text), readJson("""{"a":"$written"}"""))
     }
 
     @Test

@@ -105,6 +105,8 @@ kotlin {
         commonMain.dependencies {
             // `recordAsFlow`, and the one background thread of the desktop.
             implementation(libs.kotlinx.coroutines.core)
+            // The text that `RecordOptions.from` and `UploadOptions.from` read.
+            implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
