@@ -10,6 +10,8 @@ order: 1
 
 The React Native SDK is two packages on npm. The [changelog](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/react-native/CHANGELOG.md) says what each version changes.
 
+A coding assistant can add it for you, with [this prompt](/guide/assistant).
+
 ## Requirements
 
 | Requires  | React Native 0.87 and later, with the New Architecture. Tested with 0.87, 0.88 and 0.89                   |
@@ -57,7 +59,7 @@ An app that has screens drawn with Jetpack Compose, its own or a library's, sets
 
 ### iOS
 
-Set iOS 17 in `ios/Podfile`, and the same deployment target in the Xcode project:
+Set iOS 17 in `ios/Podfile`, in place of `platform :ios, min_ios_version_supported`, and the same deployment target in the Xcode project, which is `IPHONEOS_DEPLOYMENT_TARGET` in its `project.pbxproj`:
 
 ```ruby
 platform :ios, '17.0'

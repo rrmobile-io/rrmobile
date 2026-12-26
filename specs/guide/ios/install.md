@@ -10,6 +10,8 @@ order: 1
 
 The iOS SDK is a Swift package. The [changelog](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/ios/CHANGELOG.md) says what each version changes, and what to rename in an app that comes from 0.1.0.
 
+A coding assistant can add it for you, with [this prompt](/guide/assistant).
+
 ## Requirements
 
 | Requires  | iOS 17 and later                                                                                 |
@@ -51,6 +53,43 @@ targets: [
 - An app that has a type with the name of one of the SDK's names the SDK's by its module, such as `RRMobileRecord.Event`.
 - The SDK depends on no library that is not Apple's, and each product carries a privacy manifest.
 - The SDK reads SwiftUI's own structure, by reflection and without calling private API.
+
+### In the project file
+
+Xcode writes the package into the app's `project.pbxproj`. To add it there without Xcode's window, as a script or a coding assistant does, add these objects, with IDs of 24 hexadecimal digits that the file does not use yet:
+
+```text
+AA0000000000000000000001 /* XCRemoteSwiftPackageReference "rrmobile" */ = {
+	isa = XCRemoteSwiftPackageReference;
+	repositoryURL = "https://github.com/rrmobile-io/rrmobile";
+	requirement = {
+		kind = upToNextMinorVersion;
+		minimumVersion = 0.2.0;
+	};
+};
+AA0000000000000000000002 /* RRMobileRecord */ = {
+	isa = XCSwiftPackageProductDependency;
+	package = AA0000000000000000000001 /* XCRemoteSwiftPackageReference "rrmobile" */;
+	productName = RRMobileRecord;
+};
+AA0000000000000000000003 /* RRMobileUpload */ = {
+	isa = XCSwiftPackageProductDependency;
+	package = AA0000000000000000000001 /* XCRemoteSwiftPackageReference "rrmobile" */;
+	productName = RRMobileUpload;
+};
+AA0000000000000000000004 /* RRMobileRecord in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000002 /* RRMobileRecord */; };
+AA0000000000000000000005 /* RRMobileUpload in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000003 /* RRMobileUpload */; };
+```
+
+Then name them in three lists, and add a list that is not there yet:
+
+| List                                                        | What it gets                 |
+| ----------------------------------------------------------- | ---------------------------- |
+| `packageReferences` of the `PBXProject`                     | The package                  |
+| `packageProductDependencies` of the app's `PBXNativeTarget` | The two products             |
+| `files` of that target's `PBXFrameworksBuildPhase`          | The two `PBXBuildFile` lines |
+
+The next build writes a `Package.resolved` inside the project or the workspace. Keep it with the app's code.
 
 ## Without Swift Package Manager
 

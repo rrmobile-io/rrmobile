@@ -10,9 +10,11 @@ order: 1
 
 The Android SDK is on Maven Central. The [changelog](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/android/CHANGELOG.md) says what each version changes, and what to rename in an app that comes from 0.1.0.
 
+A coding assistant can add it for you, with [this prompt](/guide/assistant).
+
 ## Requirements
 
-| Requires        | Android 7 (API 24) and later                                                                               |
+| Requires        | Android 7 (API 24) and later. The app compiles against [Android 37.1](#compile-against-android-37-1)       |
 | --------------- | ---------------------------------------------------------------------------------------------------------- |
 | Jetpack Compose | Compose 1.10 and later. Tested with Compose 1.10, 1.12 and 1.13                                            |
 | Android Views   | XML layouts, views made in code, AppCompat and Material Components ([Views and XML](/guide/android/views)) |
@@ -51,6 +53,20 @@ dependencies {
 - An app that sends its events itself leaves `upload` out. See [Record without the uploader](/guide/android/record#record-without-the-uploader).
 - An app shrunk with R8 needs no keep rules of its own: the artifacts carry them.
 - Recording web pages uses `androidx.webkit`, which the SDK brings with it.
+
+### Compile against Android 37.1
+
+The SDK needs an app that compiles against Android 37.1. This changes neither `minSdk` nor `targetSdk`. In the module's `build.gradle.kts`, replace the `compileSdk` line with:
+
+```kotlin
+compileSdk {
+    version = release(37) {
+        minorApiLevel = 1
+    }
+}
+```
+
+With an older one the build stops, and says that a library requires the app "to compile against version 37.1 or later".
 
 ### One version for all of them
 

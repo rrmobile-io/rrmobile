@@ -46,7 +46,7 @@ struct ShopApp: App {
 
 The uploader sends over a WebSocket and falls back to HTTP POST. It speaks the protocol of rrweb Cloud, the one rrweb's `@rrweb/browser-client` uses. The backend is yours; see [Replay](/guide/replay).
 
-- A backend on plain `http` needs the app to allow it, in its `Info.plist`.
+- A backend on plain `http` needs the app to allow it, in its `Info.plist`. `localhost` in a simulator does not.
 - When the app goes to the background, the uploader asks iOS for time to send what it holds. What is not sent by then waits until the app comes back, and is lost if iOS ends the app first.
 
 While it records:
