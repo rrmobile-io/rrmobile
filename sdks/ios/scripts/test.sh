@@ -51,12 +51,13 @@ fi
 echo "Testing on: $destination"
 cd "$root"
 # The log shows each test as it starts and ends, with its time, and each error and warning with its
-# line; the rest of xcodebuild's output is left out. A test that runs for a minute, the shortest limit
-# xcodebuild takes, is stopped and fails, so one that hangs cannot hold up the others.
+# line; the rest of xcodebuild's output is left out. A test that runs for three minutes is stopped
+# and fails, so one that hangs cannot hold up the others. A Mac of GitHub's can stall for a minute or
+# two, so a shorter limit fails tests that have nothing wrong with them.
 set +e
 xcodebuild test -scheme rrmobile-Package -destination "$destination" \
     -resultBundlePath "$results/Tests.xcresult" \
-    -test-timeouts-enabled YES -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 60 \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -maximum-test-execution-time-allowance 180 \
     2>&1 | grep --line-buffered -E '^Test (Case|Suite) |: (error|warning): |^[[:space:]]+Executed |^\*\* '
 status=${PIPESTATUS[0]}
 set -e

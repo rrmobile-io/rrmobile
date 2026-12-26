@@ -138,7 +138,7 @@ sdks/ios/scripts/test.sh
 sdks/ios/scripts/test.sh "iPhone 17 Pro"
 ```
 
-Each test should take less than 10 seconds. The script shows each test as it starts and ends, with its time, and stops a test that runs for a minute. At the end it lists the tests it skipped, the tests that took more than 10 seconds and the message of each failure.
+Each test should take less than 10 seconds. The script shows each test as it starts and ends, with its time, and stops a test that runs for three minutes, which leaves room for a Mac on GitHub Actions that stalls. At the end it lists the tests it skipped, the tests that took more than 10 seconds and the message of each failure.
 
 On GitHub Actions the web view tests that show a page are skipped, flagged with their reason: on the runner the first web views of a run stay blank for minutes, so those tests failed there and passed on a Mac. They run everywhere else. The three web view tests that need no page run on GitHub Actions too.
 
