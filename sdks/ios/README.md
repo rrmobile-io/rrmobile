@@ -153,7 +153,7 @@ xcrun swift-format format --in-place --recursive --parallel Package.swift sdks/i
 xcrun swift-format lint --strict --recursive --parallel Package.swift sdks/ios
 ```
 
-It also reports a few things it does not fix itself, such as `forEach` where a `for` loop would do. The workflow uses Xcode 26.6. An older Xcode can put an import that begins with `@_spi` in another place.
+It also reports a few things it does not fix itself, such as `forEach` where a `for` loop would do. The workflow uses Xcode 26.6. An older Xcode can put an import that begins with `@_spi` in another place. `pnpm lint:changed`, which also runs before every commit, picks Xcode 26.6 by itself when it is installed.
 
 ## Release
 

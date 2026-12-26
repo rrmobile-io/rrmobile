@@ -93,6 +93,7 @@ Build and test the SDK, from [`sdks/android`](../sdks/android/README.md):
 ```shell
 pnpm check
 pnpm format
+pnpm lint:changed
 ```
 
-`pnpm check` checks the repo's structure and links, and `pnpm format` formats the Markdown files. The git hooks run both for you, and check that the commit's title reads `type(scope): what changed` ([`AGENTS.md`](../AGENTS.md#commits-and-pull-requests)).
+`pnpm check` checks the repo's structure and links, `pnpm format` formats the Markdown files, and `pnpm lint:changed` runs the linters on the code you changed, with the tools you have installed. Add `--fix` to let them fix what they can. The git hooks run all three for you, and check that the commit's title reads `type(scope): what changed` ([`AGENTS.md`](../AGENTS.md#commits-and-pull-requests)).

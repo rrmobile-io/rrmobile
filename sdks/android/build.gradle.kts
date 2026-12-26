@@ -12,13 +12,30 @@ plugins {
 }
 
 // How the code is laid out, and what is known to go wrong in Kotlin code: ktlint and detekt, both with
-// their defaults (README.md, "Lint and format").
+// their defaults (README.md, "Lint and format"). With -PlintFiles they read only the files it names, by
+// their full paths with a `:` between them, as the check before a commit does.
+val lintFiles =
+    providers
+        .gradleProperty("lintFiles")
+        .orNull
+        ?.split(File.pathSeparator)
+        ?.map(::File)
+        ?.toSet()
+
+fun PatternFilterable.onlyLintFiles() {
+    if (lintFiles != null) exclude { !it.isDirectory && it.file !in lintFiles }
+}
+
 allprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
-    extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> { version.set(rootProject.libs.versions.ktlint) }
+    extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
+        version.set(rootProject.libs.versions.ktlint)
+        filter { onlyLintFiles() }
+    }
     // Always reads every file. When it reads only what changed, it goes on failing for a file that was
     // deleted or renamed.
     tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().configureEach { outputs.upToDateWhen { false } }
+    tasks.withType<dev.detekt.gradle.Detekt>().configureEach { onlyLintFiles() }
     plugins.withId("com.android.library") {
         apply(plugin = "dev.detekt")
         extensions.configure<dev.detekt.gradle.extensions.DetektExtension> {
