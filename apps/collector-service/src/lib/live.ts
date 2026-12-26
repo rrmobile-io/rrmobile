@@ -2,25 +2,27 @@
 // view that opens in the middle of a recording starts, and the shape of what
 // the service sends them. No server code, so it is safe on both sides.
 
-import type { RecordedEvent, RecordingMeta } from './types.ts'
+import type { RecordedEvent, RecordingMeta } from "./types.ts";
 
 /** A recording is receiving when it got events this recently and was not closed. After that its device is idle. */
-export const RECEIVING_MS = 30_000
+export const RECEIVING_MS = 30_000;
 
-export const isReceiving = (recording: RecordingMeta, now: number = Date.now()): boolean =>
-  !recording.closed && now - recording.updatedAt < RECEIVING_MS
+export const isReceiving = (
+  recording: RecordingMeta,
+  now: number = Date.now(),
+): boolean => !recording.closed && now - recording.updatedAt < RECEIVING_MS;
 
 /** rrweb events for a live view, as the service sends them. */
 export interface LiveBatch {
-  events: RecordedEvent[]
+  events: RecordedEvent[];
   /** True when the app paused or stopped the recording. */
-  closed: boolean
+  closed: boolean;
   /** The newest event's time minus the time the service stored it, or null when there is no event. */
-  lead: number | null
+  lead: number | null;
 }
 
-const META = 4
-const FULL_SNAPSHOT = 2
+const META = 4;
+const FULL_SNAPSHOT = 2;
 
 /**
  * Where a page that opens in the middle of a recording starts: the last full
@@ -30,8 +32,8 @@ const FULL_SNAPSHOT = 2
  */
 export function lastCheckpoint(events: RecordedEvent[]): number {
   for (let index = events.length - 1; index >= 0; index -= 1) {
-    if (events[index]?.type !== FULL_SNAPSHOT) continue
-    return events[index - 1]?.type === META ? index - 1 : index
+    if (events[index]?.type !== FULL_SNAPSHOT) continue;
+    return events[index - 1]?.type === META ? index - 1 : index;
   }
-  return 0
+  return 0;
 }

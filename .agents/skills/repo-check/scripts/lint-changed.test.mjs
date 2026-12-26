@@ -26,7 +26,13 @@ test('the example app of Flutter is analyzed, and its layout is not checked', ()
 })
 
 test('a file no linter of CI reads has no tool', () => {
-  assert.deepEqual(groups(['README.md', 'apps/android/app/A.kt', 'apps/ios/A.swift', 'sdks/react-native/record/ios/A.swift', 'sdks/flutter/rrmobile_record/android/src/A.kt', 'apps/website/src/a.ts']), none)
+  assert.deepEqual(groups(['README.md', 'apps/android/app/A.kt', 'apps/ios/A.swift', 'sdks/react-native/record/ios/A.swift', 'sdks/flutter/rrmobile_record/android/src/A.kt', 'apps/website/public/sample-replay.json', 'apps/react-native/src/a.ts']), none)
+})
+
+test('the collector and the website are linted, and their styles only laid out', () => {
+  const found = groups(['apps/website/src/a.tsx', 'apps/website/src/styles.css', 'apps/website/public/analytics.js', 'apps/collector-service/src/styles.css', 'apps/collector-service/vite.config.ts'])
+  assert.deepEqual(found.eslint, { 'apps/website': ['src/a.tsx', 'public/analytics.js'], 'apps/collector-service': ['vite.config.ts'] })
+  assert.deepEqual(found.prettier, { 'apps/website': ['src/a.tsx', 'src/styles.css', 'public/analytics.js'], 'apps/collector-service': ['src/styles.css', 'vite.config.ts'] })
 })
 
 test('the workflow for iOS says which Xcode to use', () => {

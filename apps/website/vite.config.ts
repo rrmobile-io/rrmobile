@@ -1,11 +1,11 @@
-import tailwindcss from '@tailwindcss/vite'
-import { tanstackStart } from '@tanstack/react-start/plugin/vite'
-import viteReact from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
 
-import { demoAddresses, platforms } from './src/site.config.ts'
+import { demoAddresses, platforms } from "./src/site.config.ts";
 
-const port = Number(process.env.PORT) || 4200
+const port = Number(process.env.PORT) || 4200;
 
 export default defineConfig({
   server: { port, strictPort: true },
@@ -20,16 +20,21 @@ export default defineConfig({
         // `/android` is written as `android.html`, which GitHub Pages serves at `/android` without a redirect.
         autoSubfolderIndex: false,
         // /docs is the spec site, built by VitePress and copied in by scripts/build-pages.mjs.
-        filter: (page) => !page.path.startsWith('/docs') && !page.path.includes('#'),
+        filter: (page) =>
+          !page.path.startsWith("/docs") && !page.path.includes("#"),
       },
       pages: [
-        { path: '/' },
+        { path: "/" },
         ...platforms.map((platform) => ({ path: `/${platform.slug}` })),
         // The address of each demo, such as /flutter/web: no link leads to one, so each is named here.
-        ...platforms.flatMap((platform) => demoAddresses(platform.slug).map((address) => ({ path: `/${platform.slug}/${address}` }))),
-        { path: '/404', prerender: { enabled: true, outputPath: '/404.html' } },
+        ...platforms.flatMap((platform) =>
+          demoAddresses(platform.slug).map((address) => ({
+            path: `/${platform.slug}/${address}`,
+          })),
+        ),
+        { path: "/404", prerender: { enabled: true, outputPath: "/404.html" } },
       ],
     }),
     viteReact(),
   ],
-})
+});

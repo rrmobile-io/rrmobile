@@ -1,8 +1,8 @@
 # Checks the types of the packages in the repo's pnpm workspace and runs their tests: the converter,
 # the React Native SDK, the collector service and the website, which has no tests of its own. It also
-# checks the code of the first two with ESLint and Prettier, and builds the collector as it is
-# published. The native code of the React Native SDK
-# is built by its example apps, by hand. A change to nothing but Markdown files is skipped.
+# checks the code of all four with ESLint and Prettier, and builds the collector as it is published.
+# The native code of the React Native SDK is built by its example apps, by hand. A change to nothing
+# but Markdown files is skipped.
 name: packages
 
 on:

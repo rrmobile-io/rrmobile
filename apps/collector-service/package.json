@@ -10,6 +10,8 @@
     "package": "node scripts/build-package.mjs",
     "check:package": "node scripts/check-package.mjs",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check eslint.config.js vite.config.ts scripts src test",
+    "format": "prettier --write eslint.config.js vite.config.ts scripts src test",
     "test": "vitest run",
     "sample": "node scripts/send-sample.mjs"
   },

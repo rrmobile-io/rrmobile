@@ -26,6 +26,17 @@ pnpm --filter website preview
 
 `pnpm --filter website build` builds the website alone, with its security policy, and `pnpm --filter website typecheck` checks its types.
 
+## Lint and format
+
+[ESLint](https://eslint.org) finds what is likely wrong in the code, with its recommended rules and those of [typescript-eslint](https://typescript-eslint.io) and [React Hooks](https://react.dev/reference/eslint-plugin-react-hooks), and [Prettier](https://prettier.io) lays the code out, with its defaults. CI runs both. From the repo root:
+
+```sh
+pnpm --filter website format
+pnpm --filter website lint
+```
+
+`format` lays the code out, and `lint` checks it and changes nothing. The rules are in `eslint.config.js`. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. `src/routeTree.gen.ts` is left out: TanStack Router writes it.
+
 ## Settings
 
 Everything the site can be told lives in [`src/site.config.ts`](src/site.config.ts):
