@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'addresses.dart';
-import 'allowed_redirects.dart';
 import 'network.dart';
 import 'outgoing.dart';
 import 'timing.dart';
+import 'upload_options.dart';
 
 /// Writes a line to the platform's log. [error] may be null.
 typedef UploaderLog = void Function(String message, Object? error);
@@ -19,21 +19,17 @@ typedef UploaderLog = void Function(String message, Object? error);
 class Transport {
   Transport({
     required this._network,
-    required this.redirects,
     required this.addresses,
-    required this.publicApiKey,
-    required this.maxQueueBytes,
+    required this.options,
     required this.timing,
     required this.log,
     required this.onLoss,
     required this.onRoom,
-  }) : _postWait = timing.postEvery;
+  }) : _postWait = options.sendInterval;
 
   final Network _network;
-  final AllowedRedirects redirects;
   final Addresses addresses;
-  final String publicApiKey;
-  final int maxQueueBytes;
+  final UploadOptions options;
   final Timing timing;
   final UploaderLog log;
 
@@ -82,7 +78,7 @@ class Transport {
         return;
       }
     }
-    if (item.json.length > timing.socketLimit) {
+    if (_oversized(item)) {
       _postAlone(item);
       return;
     }
@@ -90,7 +86,7 @@ class Transport {
     if (_usable() && _drainToSocket() && _socket!.send(item.json)) return;
     if (_queue.isNotEmpty &&
         !item.isRecordingMeta &&
-        _queuedBytes + item.bytes > maxQueueBytes) {
+        _queuedBytes + item.bytes > options.maxQueueBytes) {
       // Queue limit, rules 1 and 2: this event and every one after it is dropped, once
       // reported. What the queue holds is kept.
       _dropping = true;
@@ -148,18 +144,22 @@ class Transport {
 
   bool _usable() => _open && !_rejected && _socket != null;
 
+  /// An event this large never goes over the WebSocket (WebSocket, rule 6).
+  bool _oversized(Outgoing item) => item.bytes > options.maxSocketMessageBytes;
+
   void _add(Outgoing item) {
     _queue.addLast(item);
     _queuedBytes += item.bytes;
   }
 
-  /// Sends the queue over the socket. True when the queue is empty afterwards.
+  /// Sends the queue over the socket, up to an event too large for it. True when the queue is
+  /// empty afterwards.
   bool _drainToSocket() {
     final SocketHandle? socket = _socket;
     if (socket == null) return false;
     while (_queue.isNotEmpty) {
       final Outgoing item = _queue.first;
-      if (!socket.send(item.json)) return false;
+      if (_oversized(item) || !socket.send(item.json)) return false;
       _queue.removeFirst();
       _queuedBytes -= item.bytes;
     }
@@ -185,7 +185,7 @@ class Transport {
     try {
       _socket = _network.connect(
         addresses.socket,
-        redirects: redirects,
+        redirects: options.allowedRedirects,
         listener: _listener,
       );
     } catch (error) {
@@ -195,7 +195,7 @@ class Transport {
   }
 
   void _lookIn(int wait) {
-    _look = Timer(Duration(milliseconds: wait), _lookNow);
+    _look = Timer(_duration(wait), _lookNow);
   }
 
   void _lookNow() {
@@ -205,7 +205,7 @@ class Transport {
     _postNext();
   }
 
-  /// Sends the front of the queue in one request, up to [Timing.batchBytes], and the rest in
+  /// Sends the front of the queue in one request, up to `maxRequestBytes`, and the rest in
   /// the requests after it (POST, rule 2).
   void _postNext() {
     final List<Outgoing> batch = <Outgoing>[];
@@ -214,7 +214,7 @@ class Transport {
       final Outgoing item = _queue.first;
       final int separator = batch.isEmpty ? 0 : 1;
       if (batch.isNotEmpty &&
-          size + separator + item.bytes > timing.batchBytes) {
+          size + separator + item.bytes > options.maxRequestBytes) {
         break;
       }
       batch.add(_queue.removeFirst());
@@ -236,7 +236,7 @@ class Transport {
 
   void _posted() {
     _posting = false;
-    _postWait = timing.postEvery;
+    _postWait = options.sendInterval;
     if (_queue.isEmpty) {
       _sent();
     } else if (_closed || !(_usable() && _drainToSocket())) {
@@ -254,23 +254,38 @@ class Transport {
     );
     // After stop there is one attempt only.
     if (_closed) return;
-    for (final Outgoing item in batch.reversed) {
-      _queue.addFirst(item);
-      _queuedBytes += item.bytes;
-    }
-    _postWait = min(_postWait * 2, timing.postEveryMax);
+    batch.reversed.forEach(_putBack);
+    _postWait = min(
+      _postWait * 2,
+      max(options.maxRetryInterval, options.sendInterval),
+    );
     if (_look == null) _lookIn(_postWait);
   }
 
-  /// An event too large for the socket: one request, one attempt (WebSocket, rule 6).
+  void _putBack(Outgoing item) {
+    _queue.addFirst(item);
+    _queuedBytes += item.bytes;
+  }
+
+  /// An event too large for the socket: a request of its own, at once. When that fails it waits
+  /// in the queue (WebSocket, rule 6).
   void _postAlone(Outgoing item) {
     _post(item.json).then((String? failure) {
-      if (failure != null) log('Could not POST an oversized event', failure);
+      if (failure == null) return;
+      log(
+        _closed
+            ? 'Could not send an oversized event'
+            : 'Could not POST an oversized event; it will be sent again',
+        failure,
+      );
+      if (_closed) return;
+      _putBack(item);
+      if (_look == null && !_posting) _lookIn(_postWait);
     });
   }
 
   /// Sends [body] and completes with null when it was accepted, or with what went wrong. A
-  /// request with no answer within [Timing.postTimeout] is given up (POST, rule 3).
+  /// request with no answer within `requestTimeout` is given up (POST, rule 3).
   Future<String?> _post(String body) {
     final Completer<String?> done = Completer<String?>();
     final PendingPost pending;
@@ -278,16 +293,16 @@ class Transport {
       pending = _network.post(
         addresses.post,
         body: body,
-        publicApiKey: publicApiKey,
-        redirects: redirects,
+        publicApiKey: options.publicApiKey,
+        redirects: options.allowedRedirects,
       );
     } catch (error) {
       return Future<String?>.value('$error');
     }
-    final Timer timeout = Timer(Duration(milliseconds: timing.postTimeout), () {
+    final Timer timeout = Timer(_duration(options.requestTimeout), () {
       if (done.isCompleted) return;
       pending.cancel();
-      done.complete('No answer within ${timing.postTimeout} ms');
+      done.complete('No answer within ${options.requestTimeout} ms');
     });
     pending.status.then(
       (int status) {
@@ -355,6 +370,10 @@ class Transport {
     if (_queue.isNotEmpty && _look == null && !_posting) _lookIn(_postWait);
   }
 }
+
+/// A browser's timer takes no longer time than this, and ends at once when given one.
+Duration _duration(int milliseconds) =>
+    Duration(milliseconds: min(milliseconds, 0x7fffffff));
 
 class _Listener implements SocketListener {
   _Listener(this._transport);

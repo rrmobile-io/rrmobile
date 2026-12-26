@@ -24,6 +24,8 @@ import java.util.WeakHashMap
 internal class OneColorPictures(
     private val density: Float,
     limit: Int,
+    /** The option `maxInlineIconLength`: the longest `data:` URL that is recorded (feature spec 005, rule 5). */
+    private val longest: Int,
 ) {
     private val limit = minOf(limit, LARGEST)
 
@@ -151,7 +153,7 @@ internal class OneColorPictures(
                     (
                         PREFIX +
                             Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
-                    ).takeIf { it.length <= LONGEST }
+                    ).takeIf { it.length <= longest }
                 }
             // A longer one is left out (rule 14). What is kept is bounded: past that, it starts again.
             if (kept + alphas.size > MOST_KEPT) {
@@ -206,9 +208,6 @@ internal class OneColorPictures(
 
         /** The most pixels a side of the bitmap has, whatever the limit, so that drawing one stays cheap. */
         const val MOST_PIXELS = 1024
-
-        /** The longest `data:` URL that is recorded (feature spec 005, rule 5). */
-        const val LONGEST = 10_000
 
         const val PREFIX = "data:image/png;base64,"
 

@@ -45,7 +45,8 @@ extension TreeReader {
 
   /// A border whose sides differ, as React Native draws it: each side from the outer edge to the
   /// inner one, in its own color, cut to the ring between the two edges (feature spec 010, rule 20).
-  /// Nil when the border is the same all around, or none of it can be seen.
+  /// Nil when the border is the same all around, none of it can be seen, or its paths are longer than
+  /// the option `maxDrawingLength`.
   func sides(of box: DrawnBox, layer: CALayer, view: UIView, traits: UITraitCollection)
     -> Node?
   {
@@ -79,6 +80,8 @@ extension TreeReader {
         CGPoint(x: inner.minX, y: inner.maxY),
       ],
     ]
+    let longest = options.maxDrawingLength
+    var length = 0
     var paths: [JSONValue] = []
     for side in 0..<4 where w[side] > 0 {
       guard let color = box.borderColors[side], let hex = Colors.hex(color, in: traits),
@@ -87,7 +90,8 @@ extension TreeReader {
       let path = CGMutablePath()
       path.addLines(between: corners[side])
       path.closeSubpath()
-      guard let data = Pictures.pathData(path) else { continue }
+      guard let data = Pictures.pathData(path, longest: longest) else { return nil }
+      length += data.utf8.count
       paths.append(["type": "path", "d": .string(data), "fill": .string(hex)])
     }
     guard !paths.isEmpty else { return nil }
@@ -106,15 +110,16 @@ extension TreeReader {
       if inner.width > 0, inner.height > 0 {
         ring.addPath(TreeReader.roundedRect(inner, radii: innerRadii))
       }
-      if let clip = Pictures.pathData(ring) {
-        children = [
-          [
-            "type": "group", "clip": .string(clip), "clipRule": "evenodd",
-            "children": .array(paths),
-          ]
+      guard let clip = Pictures.pathData(ring, longest: longest) else { return nil }
+      length += clip.utf8.count
+      children = [
+        [
+          "type": "group", "clip": .string(clip), "clipRule": "evenodd",
+          "children": .array(paths),
         ]
-      }
+      ]
     }
+    guard length <= longest else { return nil }
     let node = Node(id: ids.id(for: layer), type: .image, frame: CGRect(origin: .zero, size: size))
     node.fit = "fill"
     node.vector = [

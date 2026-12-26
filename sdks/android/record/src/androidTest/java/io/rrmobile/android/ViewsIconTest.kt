@@ -196,11 +196,33 @@ class ViewsIconTest : ViewsRecorderTest() {
     }
 
     @Test
+    fun aPictureWithALongerAddressThanTheLimitIsLeftOut() {
+        showView { context -> column(context, icon(context, "plain")) }
+        val length = (recorded("views-icon-length").tagged("plain")["src"] as String).length
+
+        startOver()
+        val without = recorded("views-icon-too-long", RecordOptions { maxInlineIconLength = length - 1 })
+        assertEquals("image", without.tagged("plain")["type"])
+        assertNull(without.tagged("plain")["src"])
+        startOver()
+        val with = recorded("views-icon-long-enough", RecordOptions { maxInlineIconLength = length })
+        assertNotNull(with.tagged("plain")["src"])
+    }
+
+    @Test
     fun aNegativeLimitIsReportedAndTheDefaultUsed() {
         showView { context -> column(context, icon(context, "plain")) }
-        record(RecordOptions { inlineIconSize = -1 })
-        assertEquals(1, errors.size)
-        assertTrue(errors.single().message!!.contains("inlineIconSize"))
+        record(
+            RecordOptions {
+                inlineIconSize = -1
+                maxInlineIconLength = -1
+                maxDrawingLength = -1
+            },
+        )
+        assertEquals(
+            listOf("inlineIconSize", "maxInlineIconLength", "maxDrawingLength"),
+            errors.map { it.message!!.removePrefix("Invalid value for ").substringBefore(';') },
+        )
         assertNotNull(flatten(events[1].data["node"] as Map<*, *>).tagged("plain")["src"])
     }
 
@@ -410,7 +432,7 @@ class ViewsIconTest : ViewsRecorderTest() {
 
     /** A walker of the test's own, which reads the screen as the recorder does, and counts what it draws. */
     private fun walker(options: RecordOptions = RecordOptions()): TreeWalker =
-        TreeWalker(IdRegistry(), density, PrivacyRules(options) { throw it }, options.inlineIconSize)
+        TreeWalker(IdRegistry(), density, PrivacyRules(options) { throw it }, options)
 
     private fun walk(walker: TreeWalker): List<Wireframe> {
         var tree: Wireframe? = null

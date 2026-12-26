@@ -210,7 +210,7 @@ final class TextLookTests: XCTestCase {
               (color "rgb(1, 0, 0)")))))
       """
     let picture = try XCTUnwrap(
-      DrawnPaths.picture(description, size: CGSize(width: 12, height: 12)) { $0 })
+      DrawnPaths.picture(description, size: CGSize(width: 12, height: 12), longest: 10_000) { $0 })
     XCTAssertEqual(picture.tone.hex, "#ff0000")
     let vector = try XCTUnwrap(picture.vector.object)
     XCTAssertEqual(vector["tint"], "#ff0000")
@@ -226,8 +226,11 @@ final class TextLookTests: XCTestCase {
     XCTAssertNil(
       DrawnPaths.picture(
         description.replacingOccurrences(of: "(color", with: "(font \"x\") (color"),
-        size: CGSize(width: 12, height: 12)
+        size: CGSize(width: 12, height: 12), longest: 10_000
       ) { $0 })
+    // Nor one with more path data than the option allows.
+    XCTAssertNil(
+      DrawnPaths.picture(description, size: CGSize(width: 12, height: 12), longest: 40) { $0 })
   }
 
   func testLettersCutFromAGradientAreATextFilledWithIt() throws {

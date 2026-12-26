@@ -17,6 +17,11 @@ enum Options {
         )
         if let timeout = whole(map["sessionTimeout"]) { options.sessionTimeout = timeout }
         if let bytes = whole(map["maxQueueBytes"]) { options.maxQueueBytes = bytes }
+        if let value = whole(map["sendInterval"]) { options.sendInterval = value }
+        if let value = whole(map["maxRetryInterval"]) { options.maxRetryInterval = value }
+        if let value = whole(map["requestTimeout"]) { options.requestTimeout = value }
+        if let value = whole(map["maxRequestBytes"]) { options.maxRequestBytes = value }
+        if let value = whole(map["maxSocketMessageBytes"]) { options.maxSocketMessageBytes = value }
         switch map["allowedRedirects"] as? String {
         case "sameHost": options.allowedRedirects = .sameHost
         case "none": options.allowedRedirects = AllowedRedirects.none
@@ -80,6 +85,8 @@ enum Options {
         options.maskTextSelector = selectors(map["maskTextSelector"])
         options.includePii = map["includePii"] as? Bool == true
         if let size = whole(map["inlineIconSize"]) { options.inlineIconSize = size }
+        if let length = whole(map["maxInlineIconLength"]) { options.maxInlineIconLength = length }
+        if let length = whole(map["maxDrawingLength"]) { options.maxDrawingLength = length }
         if let sampling = map["sampling"] as? [String: Any] {
             var out = Sampling()
             out.touchMove = whole(sampling["touchMove"])

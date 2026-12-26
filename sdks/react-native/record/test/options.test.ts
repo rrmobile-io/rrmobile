@@ -56,6 +56,18 @@ test("a value of the wrong type is reported and left to its default (rule 3)", (
   assert.equal(reports.length, 2);
 });
 
+test("the limits of pictures and drawings are written", () => {
+  const limits = {
+    inlineIconSize: 1,
+    maxInlineIconLength: 2,
+    maxDrawingLength: 0,
+  };
+  assert.deepEqual(write(limits), { out: limits, reports: [] });
+  const { out, reports } = write({ maxDrawingLength: "all" });
+  assert.deepEqual(out, {});
+  assert.equal(reports.length, 1);
+});
+
 test("sampling keeps the keys of the right type", () => {
   const { out, reports } = write({
     sampling: {

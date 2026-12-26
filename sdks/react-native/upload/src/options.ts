@@ -17,9 +17,25 @@ export type NativeUploadOptions = {
   meta?: Record<string, MetaValue>;
   sessionTimeout?: number;
   maxQueueBytes?: number;
+  sendInterval?: number;
+  maxRetryInterval?: number;
+  requestTimeout?: number;
+  maxRequestBytes?: number;
+  maxSocketMessageBytes?: number;
   allowedRedirects?: "any" | "sameHost" | "none";
   record: NativeRecordOptions;
 };
+
+/** The options that are numbers. The native uploader checks that each is large enough. */
+const NUMBERS = [
+  "sessionTimeout",
+  "maxQueueBytes",
+  "sendInterval",
+  "maxRetryInterval",
+  "requestTimeout",
+  "maxRequestBytes",
+  "maxSocketMessageBytes",
+] as const;
 
 /**
  * Keeps the entries of `meta` that are strings, finite numbers and booleans, and reports the
@@ -54,6 +70,11 @@ export type UploadOptionsInput = {
   meta?: Record<string, MetaValue>;
   sessionTimeout?: number;
   maxQueueBytes?: number;
+  sendInterval?: number;
+  maxRetryInterval?: number;
+  requestTimeout?: number;
+  maxRequestBytes?: number;
+  maxSocketMessageBytes?: number;
   allowedRedirects?: "any" | "sameHost" | "none";
   record?: RecordOptionsWithoutEmit;
 };
@@ -82,7 +103,7 @@ export function nativeUploadOptions(
   };
   const meta = metaValues(options.meta, report);
   if (meta) out.meta = meta;
-  for (const key of ["sessionTimeout", "maxQueueBytes"] as const) {
+  for (const key of NUMBERS) {
     const value = options[key];
     if (value === undefined) continue;
     if (typeof value === "number" && Number.isFinite(value)) out[key] = value;

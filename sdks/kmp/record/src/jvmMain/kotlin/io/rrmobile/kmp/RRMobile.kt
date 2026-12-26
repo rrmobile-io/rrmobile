@@ -4,6 +4,7 @@ import io.rrmobile.kmp.internal.ActiveRecording
 import io.rrmobile.kmp.internal.PlatformInfo
 import io.rrmobile.kmp.internal.RecorderBridge
 import io.rrmobile.kmp.internal.RecordingSession
+import io.rrmobile.kmp.internal.checkedOptions
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -32,7 +33,7 @@ public actual object RRMobile {
             report(options, IllegalStateException("RRMobile.record must be called on the event dispatch thread. Nothing was started."))
             return StopHandle {}
         }
-        val session = RecordingSession(options, emit, platformInfo())
+        val session = RecordingSession(checkedOptions(options), emit, platformInfo())
         if (!ActiveRecording.begin(session)) {
             report(options, IllegalStateException("A recording is active already. Nothing was started."))
             return StopHandle {}

@@ -53,20 +53,28 @@ The model is `@rrweb/browser-client` at the rrweb release that [rrweb parity](/a
 
 `start` takes the uploader's own options and every [record option](/api/options).
 
-| Option             | Type                                     | Default    | What it does                                                                                                 |
-| ------------------ | ---------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------ |
-| `serverUrl`        | string                                   | required   | Where events are sent. See [Addresses](#addresses)                                                           |
-| `publicApiKey`     | string                                   | required   | The backend's public, write-only key. Sent with every request                                                |
-| `meta`             | names with values                        | empty      | Added to the [recording's metadata](#recording-metadata) when the recording starts                           |
-| `includePii`       | boolean                                  | `false`    | The recorder's [`includePii`](/api/options#metadata). It also decides what the uploader puts in the metadata |
-| `emit`             | `(event, isCheckout: boolean) → nothing` | none       | Also receives every event of the recorder, after the uploader has numbered it                                |
-| `sessionTimeout`   | number of milliseconds                   | `1800000`  | Time in the background after which the app's return starts a new recording                                   |
-| `maxQueueBytes`    | number of bytes                          | `10000000` | The most the [queue](#queue-limit) may hold                                                                  |
-| `allowedRedirects` | `any`, `sameHost` or `none`              | `any`      | Which redirects the uploader follows. See [Redirects and cookies](#redirects-and-cookies)                    |
+| Option                  | Type                                     | Default    | What it does                                                                                                 |
+| ----------------------- | ---------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------ |
+| `serverUrl`             | string                                   | required   | Where events are sent. See [Addresses](#addresses)                                                           |
+| `publicApiKey`          | string                                   | required   | The backend's public, write-only key. Sent with every request                                                |
+| `meta`                  | names with values                        | empty      | Added to the [recording's metadata](#recording-metadata) when the recording starts                           |
+| `includePii`            | boolean                                  | `false`    | The recorder's [`includePii`](/api/options#metadata). It also decides what the uploader puts in the metadata |
+| `emit`                  | `(event, isCheckout: boolean) → nothing` | none       | Also receives every event of the recorder, after the uploader has numbered it                                |
+| `sessionTimeout`        | number of milliseconds                   | `1800000`  | Time in the background after which the app's return starts a new recording                                   |
+| `maxQueueBytes`         | number of bytes                          | `10000000` | The most the [queue](#queue-limit) may hold                                                                  |
+| `sendInterval`          | number of milliseconds                   | `5000`     | How long an event waits in the queue before the queue is sent by [POST](#post)                               |
+| `maxRetryInterval`      | number of milliseconds                   | `60000`    | The wait doubles after each request that failed, up to this                                                  |
+| `requestTimeout`        | number of milliseconds                   | `30000`    | A request with no answer by then has failed                                                                  |
+| `maxRequestBytes`       | number of bytes                          | `65000`    | The most one request carries, but for a single event that is larger                                          |
+| `maxSocketMessageBytes` | number of bytes                          | `1000000`  | An event larger than this is sent by POST, also while the [WebSocket](#websocket) is open                    |
+| `allowedRedirects`      | `any`, `sameHost` or `none`              | `any`      | Which redirects the uploader follows. See [Redirects and cookies](#redirects-and-cookies)                    |
 
 1. `emit` is optional here, because the uploader supplies the recorder's `emit` itself.
-2. `sessionTimeout`, `maxQueueBytes` and `allowedRedirects` are rrmobile's own.
+2. `allowedRedirects` and every option above that is a number are rrmobile's own.
 3. Every other record option is passed to the recorder unchanged. Uploader errors go to the record option `errorHandler`.
+4. A number below its least is reported to `errorHandler`, and its default is used. The uploader starts all the same. The least is 0 for `sessionTimeout`, 1,000 for `sendInterval`, `maxRetryInterval` and `requestTimeout`, and 1 for the options that are a number of bytes.
+5. A `maxRetryInterval` below `sendInterval` counts as `sendInterval`.
+6. `sendInterval`, `maxRetryInterval`, `requestTimeout` and `maxRequestBytes` are about POST. While the WebSocket is open and usable they change nothing, but for an event over `maxSocketMessageBytes`.
 
 ## Recording ID
 
@@ -149,7 +157,7 @@ The payload of the first `recording-meta` event, in this order. A later entry re
 3. While the socket is not open, events wait in the queue. When it opens, the uploader sends the queue in order.
 4. When the socket fails or is closed by the backend, the uploader opens it again after a wait. The first wait is between 0.5 and 1.5 seconds, chosen at random; each next wait is twice as long, up to 64 times the first.
 5. When the backend sends a message that is JSON with `"type": "error"`, or with `"type": "upstream-result"` and no true `ok`, the uploader MUST stop sending over that socket. Events then wait in the queue and go out by POST. Any other message is ignored.
-6. An event whose JSON is longer than 1,000,000 characters is never sent over the socket. It is sent in a POST of its own, once.
+6. An event whose JSON has more than `maxSocketMessageBytes` bytes MUST NOT be sent over the socket. It is sent at once, in a POST of its own. When that fails, the event goes to the front of the queue and is sent by POST until it is accepted. The events behind it wait, also when the socket is open.
 
 ### POST
 
@@ -162,10 +170,10 @@ Authorization: Bearer <publicApiKey>
 <event as JSON>
 ```
 
-1. The uploader looks at the queue 5 seconds after an event enters it, and again after each wait in rule 3. When the socket is open and usable, the queue is sent over it. Otherwise the queue is sent by POST.
-2. One request carries events from the front of the queue, in order, up to 65,000 bytes. An event that is larger than that goes in a request of its own. Requests follow each other until the queue is empty; an event that enters the queue meanwhile goes out with them.
-3. Any `2xx` answer means the events were accepted. Anything else, an error or no answer within 30 seconds means they were not: they go back to the front of the queue and the wait before the next look doubles, up to 60 seconds. A request that succeeds sets the wait back to 5 seconds.
-4. The numbers 5 seconds, 60 seconds, 30 seconds and 65,000 bytes are rrweb's. They are kept so that a backend sees the same requests from an app as from a web page.
+1. The uploader looks at the queue `sendInterval` after an event enters it, and again after each wait in rule 3. When the socket is open and usable, the queue is sent over it. Otherwise the queue is sent by POST.
+2. One request carries events from the front of the queue, in order, up to `maxRequestBytes`. An event that is larger than that goes in a request of its own. Requests follow each other until the queue is empty; an event that enters the queue meanwhile goes out with them.
+3. Any `2xx` answer means the events were accepted. Anything else, an error or no answer within `requestTimeout` means they were not: they go back to the front of the queue and the wait before the next look doubles, up to `maxRetryInterval`. A request that succeeds sets the wait back to `sendInterval`.
+4. The defaults, 5 seconds, 60 seconds, 30 seconds and 65,000 bytes, are rrweb's numbers. A backend sees the same requests from an app that leaves them as from a web page.
 
 ### Redirects and cookies
 
@@ -197,7 +205,7 @@ rrweb's client has no limit. An app can be without a network for hours, so the u
 
 1. Events in the queue when the app's process ends.
 2. Events that were handed to a WebSocket that then broke. The protocol has no acknowledgment.
-3. Events dropped by the [queue limit](#queue-limit), an event of over 1,000,000 characters whose one POST failed, and what the one attempt after `stop` or after a timed-out recording could not send.
+3. Events dropped by the [queue limit](#queue-limit), and what the one attempt after `stop` or after a timed-out recording could not send.
 
 A queue on disk would close the first and the third. It is planned and not specified.
 
@@ -209,22 +217,24 @@ A queue on disk would close the first and the third. It is planned and not speci
 
 ## Differences from rrweb
 
-| `@rrweb/browser-client`                                    | rrmobile                                                                              |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `serverUrl` defaults to rrweb Cloud                        | Required. rrweb Cloud does not replay the wireframe format                            |
-| `autostart`, `jsSource`, `jsEntrypoint`                    | Not applicable. They belong to a script tag                                           |
-| `recordCommitHash`, `jsSource`, `jsEntrypoint` metadata    | Not sent                                                                              |
-| No `eventFormat` metadata: its events are always rrweb's   | Sent, so a backend knows which events to convert                                      |
-| `domain` is the page's host name                           | The app's ID                                                                          |
-| `title` and `referrer` in the meta event                   | Not applicable. The meta event carries the [screen name](/format/events#meta)         |
-| `page-hidden` and `page-visible` custom events             | Not sent. The recorder's [lifecycle events](/api/recorder#app-lifecycle) say the same |
-| Stops the recorder when the page is frozen                 | The recorder stops observing in the background by itself                              |
-| The recording ID lives as long as the browser tab          | As long as the process, and no longer than `sessionTimeout` in the background         |
-| The visitor ID is a cookie that lasts a year               | A value in the app's private storage                                                  |
-| No limit on the queue                                      | `maxQueueBytes`                                                                       |
-| A POST that takes over 30 seconds is left running          | It is cancelled and its events are sent again                                         |
-| `emit` may be the name of a global function                | A function only                                                                       |
-| Sets `slimDOMOptions`, `maskAllInputs`, `inlineStylesheet` | Not needed. The recorder's defaults already mask every input                          |
+| `@rrweb/browser-client`                                    | rrmobile                                                                                     |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `serverUrl` defaults to rrweb Cloud                        | Required. rrweb Cloud does not replay the wireframe format                                   |
+| `autostart`, `jsSource`, `jsEntrypoint`                    | Not applicable. They belong to a script tag                                                  |
+| `recordCommitHash`, `jsSource`, `jsEntrypoint` metadata    | Not sent                                                                                     |
+| No `eventFormat` metadata: its events are always rrweb's   | Sent, so a backend knows which events to convert                                             |
+| `domain` is the page's host name                           | The app's ID                                                                                 |
+| `title` and `referrer` in the meta event                   | Not applicable. The meta event carries the [screen name](/format/events#meta)                |
+| `page-hidden` and `page-visible` custom events             | Not sent. The recorder's [lifecycle events](/api/recorder#app-lifecycle) say the same        |
+| Stops the recorder when the page is frozen                 | The recorder stops observing in the background by itself                                     |
+| The recording ID lives as long as the browser tab          | As long as the process, and no longer than `sessionTimeout` in the background                |
+| The visitor ID is a cookie that lasts a year               | A value in the app's private storage                                                         |
+| No limit on the queue                                      | `maxQueueBytes`                                                                              |
+| The waits and the size of a request are fixed              | The same by default, and [options](#options) of the uploader                                 |
+| An event of over 1,000,000 characters is sent by POST once | `maxSocketMessageBytes`, in bytes, and the event is sent again when its POST fails           |
+| A POST that takes over 30 seconds is left running          | It is cancelled after `requestTimeout`, 30 seconds by default, and its events are sent again |
+| `emit` may be the name of a global function                | A function only                                                                              |
+| Sets `slimDOMOptions`, `maskAllInputs`, `inlineStylesheet` | Not needed. The recorder's defaults already mask every input                                 |
 
 ## Not in this version
 

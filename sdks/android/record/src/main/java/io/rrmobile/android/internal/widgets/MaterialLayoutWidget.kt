@@ -26,7 +26,9 @@ import io.rrmobile.android.internal.views.ViewTraits
  */
 internal class MaterialLayoutWidget : Widget {
     private val fields = Reflection()
-    private val canvas = RecordingCanvas(PlatformPaths)
+
+    /** Only the letters it was asked to draw are read, so it needs no room for paths. */
+    private val canvas = RecordingCanvas(PlatformPaths, longest = 0)
 
     override fun read(
         view: View,

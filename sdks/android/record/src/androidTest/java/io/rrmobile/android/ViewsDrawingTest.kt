@@ -260,6 +260,28 @@ class ViewsDrawingTest : ViewsRecorderTest() {
     }
 
     @Test
+    fun theMostPathDataOfADrawingIsAnOption() {
+        showView { context ->
+            column(
+                context,
+                Drawn(context) { canvas ->
+                    paint.color = Color.RED
+                    canvas.drawRect(0f, 0f, 10f, 10f, paint)
+                }.named("drawn").sized(80f, 20f),
+            )
+        }
+        val path = paths(recorded("views-drawing-length").tagged("drawn")).single()["d"] as String
+
+        startOver()
+        val without = recorded("views-drawing-too-long", RecordOptions { maxDrawingLength = path.length - 1 }).tagged("drawn")
+        assertEquals("placeholder", without["type"])
+        assertEquals("drawing", without["label"])
+        startOver()
+        val with = recorded("views-drawing-long-enough", RecordOptions { maxDrawingLength = path.length }).tagged("drawn")
+        assertEquals(path, paths(with).single()["d"])
+    }
+
+    @Test
     fun whatCannotBeReadIsLeftOut() {
         val picture = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
         var fail = false
@@ -410,7 +432,7 @@ class ViewsDrawingTest : ViewsRecorderTest() {
         // Android draws a vector drawable by making a bitmap of it, as large as the canvas shows
         // it. The recorder's canvas shows nothing, so there is no bitmap to make.
         val size = 2048
-        val canvas = RecordingCanvas(PlatformPaths)
+        val canvas = RecordingCanvas(PlatformPaths, longest = 10_000)
         var grown = 0L
         rule.runOnUiThread {
             val vector = themed().getDrawable(io.rrmobile.android.test.R.drawable.test_tinted)!!.mutate()

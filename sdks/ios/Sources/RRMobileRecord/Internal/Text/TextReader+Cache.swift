@@ -12,6 +12,11 @@ extension TextReader {
       let fit: Fit
     }
 
+    /// The option `maxDrawingLength`: an icon with more path data than this keeps its letters.
+    private let longestDrawing: Int
+
+    init(longestDrawing: Int) { self.longestDrawing = longestDrawing }
+
     private var entries: [Key: Shown] = [:]
     private let limit = 512
 
@@ -70,7 +75,8 @@ extension TextReader {
         middle: middle, clipped: clipped, appearance: appearance)
       if let found = drawings[key] { return found }
       let made = TextReader.glyphs(
-        of: string, in: size, side: side, middle: middle, clipped: clipped)
+        of: string, in: size, side: side, middle: middle, clipped: clipped,
+        longest: longestDrawing)
       if drawings.count >= limit { drawings.removeAll(keepingCapacity: true) }
       drawings[
         GlyphsKey(

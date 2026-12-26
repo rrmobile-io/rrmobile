@@ -102,6 +102,13 @@ public final class UploaderFaceImpl: NSObject, UploaderFace {
     if let meta = map["meta"] as? [String: Any] { options.meta = self.meta(meta) }
     if let value = FaceValues.int(map["sessionTimeout"]) { options.sessionTimeout = value }
     if let value = FaceValues.int(map["maxQueueBytes"]) { options.maxQueueBytes = value }
+    if let value = FaceValues.int(map["sendInterval"]) { options.sendInterval = value }
+    if let value = FaceValues.int(map["maxRetryInterval"]) { options.maxRetryInterval = value }
+    if let value = FaceValues.int(map["requestTimeout"]) { options.requestTimeout = value }
+    if let value = FaceValues.int(map["maxRequestBytes"]) { options.maxRequestBytes = value }
+    if let value = FaceValues.int(map["maxSocketMessageBytes"]) {
+      options.maxSocketMessageBytes = value
+    }
     switch map["allowedRedirects"] as? String {
     case "sameHost": options.allowedRedirects = .sameHost
     case "none": options.allowedRedirects = .none

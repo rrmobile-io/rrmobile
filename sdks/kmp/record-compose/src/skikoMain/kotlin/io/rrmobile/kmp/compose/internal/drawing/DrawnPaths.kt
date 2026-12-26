@@ -35,6 +35,8 @@ internal class Drawn(
  */
 internal open class DrawnPaths(
     protected val scale: Float,
+    /** The option `maxDrawingLength`: more path data than this in all leaves the drawing out. */
+    private val longest: Int,
 ) {
     protected var matrix = Matrix()
     protected var clips: List<String> = emptyList()
@@ -59,7 +61,7 @@ internal open class DrawnPaths(
     }
 
     fun result(size: Size): Drawn {
-        if (characters > MAX_PATH_DATA) return Drawn(null, null, leftOut = true)
+        if (characters > longest) return Drawn(null, null, leftOut = true)
 
         fun drawing(list: List<Map<String, Any?>>): Map<String, Any?>? =
             if (list.isEmpty()) {

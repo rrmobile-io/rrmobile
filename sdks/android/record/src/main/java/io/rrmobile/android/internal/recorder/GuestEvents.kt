@@ -34,6 +34,8 @@ internal class GuestEvents(
             "ignoreSelector" to selectors(options.ignoreSelector),
             "maskTextSelector" to selectors(options.maskTextSelector),
             "inlineIconSize" to options.inlineIconSize,
+            "maxInlineIconLength" to options.maxInlineIconLength,
+            "maxDrawingLength" to options.maxDrawingLength,
             "includePii" to options.includePii,
             "sampling" to
                 linkedMapOf(

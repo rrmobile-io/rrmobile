@@ -153,6 +153,8 @@ class RecordOptions {
     this.includePii = false,
     this.sampling = const Sampling(),
     this.inlineIconSize = 36,
+    this.maxInlineIconLength = 10000,
+    this.maxDrawingLength = 10000,
     this.appVersion,
     this.appBuild,
     this.webScripts = const WebScripts(),
@@ -197,6 +199,13 @@ class RecordOptions {
   /// its outline cannot be read. 0 records none.
   final int inlineIconSize;
 
+  /// The most characters of such a picture's `data:` address. A longer one is left out.
+  final int maxInlineIconLength;
+
+  /// The most characters of path data in one drawing. A longer one is recorded without its
+  /// paths. 0 records none.
+  final int maxDrawingLength;
+
   /// The app's version, for the meta event. Dart cannot ask the platform for it.
   final String? appVersion;
 
@@ -228,6 +237,8 @@ class RecordOptions {
     bool? includePii,
     Sampling? sampling,
     int? inlineIconSize,
+    int? maxInlineIconLength,
+    int? maxDrawingLength,
     Object? appVersion = _unset,
     Object? appBuild = _unset,
     WebScripts? webScripts,
@@ -262,6 +273,8 @@ class RecordOptions {
       includePii: includePii ?? this.includePii,
       sampling: sampling ?? this.sampling,
       inlineIconSize: inlineIconSize ?? this.inlineIconSize,
+      maxInlineIconLength: maxInlineIconLength ?? this.maxInlineIconLength,
+      maxDrawingLength: maxDrawingLength ?? this.maxDrawingLength,
       appVersion: identical(appVersion, _unset)
           ? this.appVersion
           : appVersion as String?,

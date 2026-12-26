@@ -21,7 +21,7 @@ Toolkits and apps draw many things in code: dividers, the box and tick of a chec
 4. The drawing's own space is the view's box: `width` and `height` are the box's size in points, and its paths are in points.
 5. A drawing that the view draws behind its children is its first child. A drawing that it draws over them is its last child. A view with no children that only draws is the image itself.
 6. An SDK MUST NOT record a bitmap drawn in code, and MUST leave out text drawn in code. A shape in a fully transparent colour is left out.
-7. A view with nothing else to show becomes a placeholder labelled `drawing` when its drawing has nothing recordable left, or when the drawing's path data is longer than 10,000 characters in all. A view with other things to show is recorded without the drawing.
+7. A view with nothing else to show becomes a placeholder labelled `drawing` when its drawing has nothing recordable left, or when the drawing's path data is longer in all than the option [`maxDrawingLength`](/api/options#images), 10,000 characters by default. A view with other things to show is recorded without the drawing.
 8. A drawing that changes is sent again whole in a [UI change](/format/events#ui-change), and follows `sampling.mutation` ([Options](/api/options#sampling)).
 9. A drawing inside a blocked view is not recorded, like everything else inside it ([Privacy](/api/privacy#block)). Masking changes only text and input values, so a drawing inside a masked view is recorded.
 10. Running the drawing code MUST NOT draw anything on the screen or change the app's state.

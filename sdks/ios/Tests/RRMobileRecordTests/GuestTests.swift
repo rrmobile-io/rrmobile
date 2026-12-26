@@ -695,6 +695,8 @@ final class GuestTests: XCTestCase {
     XCTAssertEqual(block[0] as? String, "card")
     XCTAssertEqual(block[1] as? [String: String], ["pattern": "^secret", "flags": ""])
     XCTAssertEqual(data["inlineIconSize"] as? Int, 36)
+    XCTAssertEqual(data["maxInlineIconLength"] as? Int, 10_000)
+    XCTAssertEqual(data["maxDrawingLength"] as? Int, 10_000)
     let sampling = try XCTUnwrap(data["sampling"] as? [String: Any])
     XCTAssertTrue(sampling["touchMove"] is NSNull)
     XCTAssertEqual(sampling["touchInteractions"] as? [Int: Bool], [5: false])

@@ -10,6 +10,7 @@ import '../guest/host_calls.dart';
 import '../screen/reading.dart';
 import '../tree/wireframe.dart';
 import '../web/web_guest.dart';
+import 'checked_options.dart';
 import 'pipeline.dart';
 import 'session.dart';
 import 'session_guest.dart';
@@ -77,7 +78,12 @@ class Recorder {
         // Called before runApp: the binding runApp would make.
         WidgetsFlutterBinding.ensureInitialized();
       }
-      final Session session = Session(this, options, emit, report);
+      final Session session = Session(
+        this,
+        checkedOptions(options, report),
+        emit,
+        report,
+      );
       _session = session;
       session.begin();
       return session;

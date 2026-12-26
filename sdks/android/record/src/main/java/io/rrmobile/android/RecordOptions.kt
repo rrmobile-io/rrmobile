@@ -46,6 +46,10 @@ public class RecordOptions {
         internal set
     public var inlineIconSize: Int = 36
         internal set
+    public var maxInlineIconLength: Int = 10_000
+        internal set
+    public var maxDrawingLength: Int = 10_000
+        internal set
 
     /** A copy of these options with some of them changed. */
     public fun copy(block: Builder.() -> Unit): RecordOptions = Builder(this).apply(block).build()
@@ -70,6 +74,8 @@ public class RecordOptions {
             it.sampling = sampling
             it.emitExecutor = emitExecutor
             it.inlineIconSize = inlineIconSize
+            it.maxInlineIconLength = maxInlineIconLength
+            it.maxDrawingLength = maxDrawingLength
         }
 
     /** Sets the options. An option can be set here and not read. */
@@ -229,6 +235,29 @@ public class RecordOptions {
             get() = options.inlineIconSize
             set(value) {
                 options.inlineIconSize = value
+            }
+
+        /**
+         * A picture that [inlineIconSize] lets through is left out when its `data:` URL is longer than this,
+         * in characters. A larger [inlineIconSize] may need a larger length too.
+         */
+        public var maxInlineIconLength: Int
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maxInlineIconLength
+            set(value) {
+                options.maxInlineIconLength = value
+            }
+
+        /**
+         * A drawing with more path data than this, in characters, is recorded without its paths. It holds
+         * for vector drawables and Compose's vector images, drawings made in code and icons read from a
+         * font. `0` records no paths.
+         */
+        public var maxDrawingLength: Int
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maxDrawingLength
+            set(value) {
+                options.maxDrawingLength = value
             }
 
         public fun build(): RecordOptions = options.duplicate()

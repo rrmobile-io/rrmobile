@@ -18,7 +18,7 @@ A replay shows an empty box wherever the app showed an icon, and apps show many 
 1. An SDK MUST record a vector drawing that its toolkit draws in an image as that image's [`vector`](/format/wireframes#drawings): its paths, their colors and outlines, and the groups that move, turn, scale or cut them.
 2. An SDK MUST NOT record pixels for any image, except a small one-color picture on iOS and a small one-color vector drawable in Android Views ([feature 005](/feature-specs/005-small-one-color-pictures)). A picture that is not a vector drawing, such as a PNG or WebP file or a bitmap the app draws, stays an image with no `vector` and no `src`.
 3. An SDK MUST record the color an icon is tinted with as the drawing's `tint`, when the toolkit draws every path in that one color.
-4. An SDK MUST leave out `vector` when the drawing's path data is longer than 10,000 characters in all. The image is then an empty box, as before.
+4. An SDK MUST leave out `vector` when the drawing's path data is longer in all than the option [`maxDrawingLength`](/api/options#images), 10,000 characters by default. The image is then an empty box, as before.
 5. An SDK SHOULD round the numbers in path data to two decimal places.
 6. A drawing that the toolkit mirrors in a right-to-left layout MUST be recorded mirrored.
 7. An animated drawing is recorded as it is at each snapshot. Its changes are UI changes and follow `sampling.mutation` ([Options](/api/options#sampling)).
@@ -60,7 +60,7 @@ Each check maps to a conformance scenario.
 - [ ] Given a drawing with groups that turn, scale, move or cut their paths, each group has the matching `transform` or `clip`.
 - [ ] Given a drawing that is mirrored in a right-to-left layout, the recorded drawing is mirrored.
 - [ ] Given an image from a bitmap, the SDK emits an image with no `vector`.
-- [ ] Given a drawing whose path data is longer than 10,000 characters, the SDK emits an image with no `vector`.
+- [ ] Given a drawing whose path data is longer than 10,000 characters, the SDK emits an image with no `vector`. With `maxDrawingLength` set to more than its length, the image has its `vector`; with `0`, no image has one.
 - [ ] Given an icon inside a blocked view, the SDK emits only the placeholder.
 - [ ] Given a sentence with an icon among its letters, `text` holds one U+FFFC character in place of the icon, and `inline` holds a box of the icon's size at that offset with the icon inside it.
 - [ ] Given an image with `vector`, the converter emits an SVG with the drawing's `viewBox`, one `<path>` for each path, and the tint's color on every path.

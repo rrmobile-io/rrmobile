@@ -91,6 +91,7 @@ Where an [option](/api/options) has a type that TypeScript writes differently:
 | `sampling.input`                                      | `'all'` or `'last'`                                              |
 | `maskTextKeywords`, `maskTextPatterns` left out       | The native SDK's built-in lists                                  |
 | `inlineIconSize`                                      | The native SDKs' own option, passed on to both                   |
+| `maxInlineIconLength`, `maxDrawingLength`             | The native SDKs' own options, passed on to both                  |
 | `imageUrlParamsToRemove`                              | An array of query parameter names, or `'*'`                      |
 
 1. A `RegExp` is handed to the native SDK as its source and its flags, and compiled there: with `java.util.regex` on Android and `NSRegularExpression` on iOS. The flags `i`, `m` and `s` are kept. `g`, `y` and `d` change nothing for a match and are dropped. `u` and `v` are dropped too, and a pattern that needs them may match differently. A pattern the platform cannot compile is reported to `errorHandler` and left out.

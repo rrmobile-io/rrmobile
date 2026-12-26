@@ -29,14 +29,13 @@ enum TextReader {
   static func fill(
     _ node: Node, from full: NSAttributedString, lineLimit: Int?, rightToLeft: Bool,
     alignment: NSTextAlignment? = nil,
-    fit: Fit = Fit(), cache: Cache? = nil, middle: Bool = false
+    fit: Fit = Fit(), cache: Cache = Cache(longestDrawing: RecordOptions().maxDrawingLength),
+    middle: Bool = false
   ) -> NSAttributedString? {
     node.text = full.string
     guard full.length > 0 else { return nil }
     let shown =
-      cache?.shown(
-        full, width: node.frame.width, height: node.frame.height, lineLimit: lineLimit, fit: fit)
-      ?? TextReader.shown(
+      cache.shown(
         full, width: node.frame.width, height: node.frame.height, lineLimit: lineLimit, fit: fit)
     let string = shown.string
     node.text = string.string
@@ -53,9 +52,8 @@ enum TextReader {
     if node.wholeText == nil, let text = node.text, isIconLetters(text) {
       let scaled = withScaledFonts(string)
       let (side, clipped) = (node.style.textAlign, node.style.clip)
-      node.glyphs =
-        cache?.glyphs(of: scaled, in: node.frame.size, side: side, middle: middle, clipped: clipped)
-        ?? glyphs(of: scaled, in: node.frame.size, side: side, middle: middle, clipped: clipped)
+      node.glyphs = cache.glyphs(
+        of: scaled, in: node.frame.size, side: side, middle: middle, clipped: clipped)
     }
     return string
   }

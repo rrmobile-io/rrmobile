@@ -335,6 +335,11 @@ final class TreeReaderTests: XCTestCase {
 
     // With the option set to 0 no picture is recorded with its pixels.
     XCTAssertNil(try read(small, with: reader { $0.inlineIconSize = 0 }).src)
+
+    // A picture whose address is longer than the limit is left out.
+    let length = try XCTUnwrap(try read(small).src).utf8.count
+    XCTAssertNotNil(try read(small, with: reader { $0.maxInlineIconLength = length }).src)
+    XCTAssertNil(try read(small, with: reader { $0.maxInlineIconLength = length - 1 }).src)
   }
 
   func testAPictureInFullColorIsNeverRecordedWithItsPixels() throws {

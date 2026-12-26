@@ -40,7 +40,7 @@ extension Paragraphs on ReadingContext {
         icon,
         next.size,
         pixelsAllowed: next.scope != MaskScope.always,
-        inlineIconSize: reader.options.inlineIconSize,
+        options: reader.options,
         density: reader.density,
       );
       if (picture.waiting) {

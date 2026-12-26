@@ -231,7 +231,7 @@ class NetworkTest {
     private fun uploader(
         scope: CoroutineScope,
         log: MutableList<String>,
-    ) = Uploader(scope, { KtorNetwork({ client }, it) }, Recorder(), Timing(postEvery = 200, reconnectFirst = 100), log = { log += it })
+    ) = Uploader(scope, { KtorNetwork({ client }, it) }, Recorder(), Timing(leastWait = 1, reconnectFirst = 100), log = { log += it })
 
     private fun run(
         path: String,
@@ -244,6 +244,7 @@ class NetworkTest {
         val options =
             UploadOptions("http://127.0.0.1:$port/$path/{recordingId}/events/ws", "public_key_1") {
                 record = RecordOptions()
+                sendInterval = 200
             }
         uploader.start(options, Platform({ "en-US" }, { emptyMap() })) { _, to ->
             emit = to

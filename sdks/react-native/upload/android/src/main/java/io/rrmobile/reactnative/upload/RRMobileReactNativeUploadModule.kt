@@ -122,6 +122,11 @@ class RRMobileReactNativeUploadModule(context: ReactApplicationContext) :
             meta = json.optJSONObject("meta")?.let { meta(it, report) } ?: defaults.meta
             sessionTimeout = number(json, "sessionTimeout", report)?.toLong() ?: defaults.sessionTimeout
             maxQueueBytes = number(json, "maxQueueBytes", report)?.toLong() ?: defaults.maxQueueBytes
+            sendInterval = number(json, "sendInterval", report)?.toLong() ?: defaults.sendInterval
+            maxRetryInterval = number(json, "maxRetryInterval", report)?.toLong() ?: defaults.maxRetryInterval
+            requestTimeout = number(json, "requestTimeout", report)?.toLong() ?: defaults.requestTimeout
+            maxRequestBytes = number(json, "maxRequestBytes", report)?.toLong() ?: defaults.maxRequestBytes
+            maxSocketMessageBytes = number(json, "maxSocketMessageBytes", report)?.toLong() ?: defaults.maxSocketMessageBytes
             this.record = record
             emit = if (sendsEvents) {
                 { event, isCheckout, sequenceId -> sendEvent(recording, event.toJson(), isCheckout, sequenceId) }

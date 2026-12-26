@@ -33,6 +33,8 @@ public enum RRMobileRNOptions {
         if let value = int(object["checkoutEveryNth"]) { options.checkoutEveryNth = value }
         if let value = int(object["checkoutEveryNms"]) { options.checkoutEveryNms = value }
         if let value = int(object["inlineIconSize"]) { options.inlineIconSize = value }
+        if let value = int(object["maxInlineIconLength"]) { options.maxInlineIconLength = value }
+        if let value = int(object["maxDrawingLength"]) { options.maxDrawingLength = value }
         if let value = bool(object["maskAllInputs"]) { options.maskAllInputs = value }
         if let value = bool(object["includePii"]) { options.includePii = value }
 

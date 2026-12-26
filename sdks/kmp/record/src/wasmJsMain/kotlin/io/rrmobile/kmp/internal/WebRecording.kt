@@ -36,7 +36,7 @@ public object WebRecording {
     private var snapshotReported = false
 
     /** `record`, `attach` and `start` begin here. Compose's own HTML is blocked from this call on (feature spec 015, rule 56). */
-    internal fun attach(options: RecordOptions): WebAttachment = WebAttachment(options).also { attachmentState.value = it }
+    internal fun attach(options: RecordOptions): WebAttachment = WebAttachment(checkedOptions(options)).also { attachmentState.value = it }
 
     internal fun detach(attachment: WebAttachment) {
         if (attachmentState.value === attachment) attachmentState.value = null

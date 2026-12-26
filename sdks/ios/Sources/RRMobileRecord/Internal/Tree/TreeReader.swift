@@ -43,9 +43,9 @@ final class TreeReader {
   let ids: IDStore
   let pictures: Pictures
   /// The texts laid out so far.
-  let texts = TextReader.Cache()
+  let texts: TextReader.Cache
   /// The texts and pictures SwiftUI hands over as drawings.
-  let drawings = DrawingReader()
+  let drawings: DrawingReader
   /// Where the children of scrolling views were, to know those that do not scroll.
   let keptPlaces = KeptPlaces()
   var listPath: [String]?
@@ -79,6 +79,8 @@ final class TreeReader {
     self.options = options
     self.ids = ids
     self.pictures = pictures
+    texts = TextReader.Cache(longestDrawing: options.maxDrawingLength)
+    drawings = DrawingReader(longest: options.maxDrawingLength)
   }
 
   // MARK: Windows

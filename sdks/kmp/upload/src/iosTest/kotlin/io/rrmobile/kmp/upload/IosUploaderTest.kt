@@ -21,6 +21,11 @@ class IosUploaderTest {
                     meta = mapOf("plan" to "pro", "seats" to 3, "trial" to false)
                     sessionTimeout = 1000
                     maxQueueBytes = 2000
+                    sendInterval = 3000
+                    maxRetryInterval = 4000
+                    requestTimeout = 5000
+                    maxRequestBytes = 6000
+                    maxSocketMessageBytes = 7000
                     record = RecordOptions { maskAllInputs = false }
                     allowedRedirects = AllowedRedirects.SAME_HOST
                     domain = "not handed over"
@@ -31,6 +36,11 @@ class IosUploaderTest {
         assertEquals(mapOf("plan" to "pro", "seats" to 3, "trial" to false), map["meta"])
         assertEquals(1000L, map["sessionTimeout"])
         assertEquals(2000L, map["maxQueueBytes"])
+        assertEquals(3000L, map["sendInterval"])
+        assertEquals(4000L, map["maxRetryInterval"])
+        assertEquals(5000L, map["requestTimeout"])
+        assertEquals(6000L, map["maxRequestBytes"])
+        assertEquals(7000L, map["maxSocketMessageBytes"])
         assertEquals("sameHost", map["allowedRedirects"])
         assertEquals(false, assertIs<Map<*, *>>(map["record"])["maskAllInputs"])
         assertTrue("domain" !in map)

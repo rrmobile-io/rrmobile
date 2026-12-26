@@ -152,6 +152,7 @@ internal class RootState(
                 }.also { full = it }
             val main: LayoutInfo? = if (internals) ComposeInternals.top(anchor) else null
             val tree = if (internals) FullTree else LimitedTree(roots.tables.toList())
+            reader.longestDrawing(host.options.maxDrawingLength)
             reader.read(main, anchor.requireDensity().density, tree, privacy, windowTitle())
         } catch (error: Throwable) {
             host.onReaderError(error)

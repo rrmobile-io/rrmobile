@@ -44,6 +44,35 @@ test("the uploader options are written with the record options", () => {
   assert.deepEqual(reports, []);
 });
 
+test("every option that is a number is written, and a wrong one is left out", () => {
+  const reports: string[] = [];
+  const numbers = {
+    sessionTimeout: 1,
+    maxQueueBytes: 2,
+    sendInterval: 3,
+    maxRetryInterval: 4,
+    requestTimeout: 5,
+    maxRequestBytes: 6,
+    maxSocketMessageBytes: 7,
+  };
+  const needed = { serverUrl: "https://x", publicApiKey: "k" };
+  const report = (message: string) => reports.push(message);
+  assert.deepEqual(nativeUploadOptions({ ...needed, ...numbers }, {}, report), {
+    ...needed,
+    ...numbers,
+    record: {},
+  });
+  assert.deepEqual(reports, []);
+  const wrong = Object.fromEntries(
+    Object.keys(numbers).map((name) => [name, NaN]),
+  );
+  assert.deepEqual(nativeUploadOptions({ ...needed, ...wrong }, {}, report), {
+    ...needed,
+    record: {},
+  });
+  assert.equal(reports.length, 7);
+});
+
 test("meta keeps strings, finite numbers and booleans (rule 6)", () => {
   const reports: string[] = [];
   assert.deepEqual(

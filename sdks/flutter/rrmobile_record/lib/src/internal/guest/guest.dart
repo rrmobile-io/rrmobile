@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../event.dart';
 import '../../options.dart';
+import '../recorder/checked_options.dart';
 import '../recorder/recorder.dart';
 import '../screen/reading.dart';
 import '../tree/wireframe.dart';
@@ -92,7 +93,8 @@ class Guest implements HostCalls {
     if (_joined) {
       leave();
     }
-    _own = own;
+    // The native SDK reports a number of these that is wrong.
+    _own = own == null ? null : checkedOptions(own, (Object _) {});
     _attach = attach ?? const AttachOptions();
     if (Recorder.instance.isRecording) {
       _report(const RRMobileError('a recording is already active'));

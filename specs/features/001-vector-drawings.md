@@ -36,7 +36,7 @@ Nothing: it is on in every recording, and there is no option to turn it off.
 
 ## Limits
 
-- A drawing whose path data is longer than 10,000 characters is left out, and the image is an empty box.
+- A drawing whose path data is longer than the option [`maxDrawingLength`](/api/options#images), 10,000 characters by default, is left out, and the image is an empty box.
 - A path filled or outlined with a gradient is drawn in the gradient's first color.
 - A color filter other than a plain tint is left out, and the drawing keeps its own colors.
 - A drawing the SDK cannot read, for example because a toolkit changed its private fields, is an empty image box. Recording goes on.

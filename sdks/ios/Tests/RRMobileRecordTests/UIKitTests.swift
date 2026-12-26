@@ -196,6 +196,16 @@ final class UIKitTests: XCTestCase {
     XCTAssertEqual(path["strokeWidth"], 8)
     XCTAssertEqual(path["lineCap"], "round")
     XCTAssertEqual(path["trim"], [0, 0.6, 0])
+
+    // With more path data than the option allows, the shape keeps its box and loses its path.
+    var options = RecordOptions()
+    options.maxDrawingLength = 0
+    let without = try XCTUnwrap(
+      TreeReader(options: options, ids: IDStore(), pictures: Pictures()).view(
+        box, at: .zero, context: .init(), collapse: false))
+    let empty = try XCTUnwrap(all(without).first { $0.type == .image })
+    XCTAssertEqual(empty.frame, CGRect(x: 6, y: 6, width: 88, height: 88))
+    XCTAssertNil(empty.vector)
   }
 
   func testGradientLayers() throws {

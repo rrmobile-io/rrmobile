@@ -1,5 +1,6 @@
 package io.rrmobile.kmp.upload.internal
 
+import io.rrmobile.kmp.upload.UploadOptions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -21,8 +22,7 @@ internal class Transport(
     private val scope: CoroutineScope,
     private val network: Network,
     private val addresses: Addresses,
-    private val publicApiKey: String,
-    private val maxQueueBytes: Long,
+    private val options: UploadOptions,
     private val timing: Timing,
     private val log: (message: String) -> Unit,
     /** The queue is full and events are being dropped. */
@@ -48,7 +48,7 @@ internal class Transport(
     /** The socket is taking events from the queue. */
     private var pumping = false
     private var posting = false
-    private var postWait = timing.postEvery
+    private var postWait = options.sendInterval
     private var look: Job? = null
 
     /** The queue is to be sent now, not at the next look. */
@@ -69,12 +69,12 @@ internal class Transport(
                 return
             }
         }
-        if (item.json.length > timing.socketLimit) {
+        if (oversized(item)) {
             postAlone(item)
             return
         }
         if (link == null && reconnect == null && !background) connect()
-        if (queue.isNotEmpty() && !item.isRecordingMeta && queuedBytes + item.bytes > maxQueueBytes) {
+        if (queue.isNotEmpty() && !item.isRecordingMeta && queuedBytes + item.bytes > options.maxQueueBytes) {
             dropping = true
             askedForRoom = false
             onLoss()
@@ -122,6 +122,9 @@ internal class Transport(
 
     private fun usable(): Boolean = link?.socket != null && !rejected
 
+    /** An event this large never goes over the WebSocket. */
+    private fun oversized(item: Outgoing): Boolean = item.bytes > options.maxSocketMessageBytes
+
     private fun add(item: Outgoing) {
         queue.addLast(item)
         queuedBytes += item.bytes
@@ -136,7 +139,7 @@ internal class Transport(
             if (closed || background) dropSocket()
             return
         }
-        if (usable()) {
+        if (usable() && !oversized(queue.first())) {
             pump()
             return
         }
@@ -252,12 +255,10 @@ internal class Transport(
             var broken = false
             try {
                 while (link === mine && usable()) {
-                    val item = queue.firstOrNull() ?: break
+                    val item = queue.firstOrNull()?.takeUnless(::oversized) ?: break
                     socket.send(item.json)
-                    if (queue.firstOrNull() === item) {
-                        queue.removeFirst()
-                        queuedBytes -= item.bytes
-                    }
+                    // It is not the first any more when an event that failed was put back meanwhile.
+                    if (queue.remove(item)) queuedBytes -= item.bytes
                 }
             } catch (_: Throwable) {
                 broken = true
@@ -280,7 +281,7 @@ internal class Transport(
         while (true) {
             val item = queue.firstOrNull() ?: break
             val separator = if (batch.isEmpty()) 0 else 1
-            if (batch.isNotEmpty() && size + separator + item.bytes > timing.batchBytes) break
+            if (batch.isNotEmpty() && size + separator + item.bytes > options.maxRequestBytes) break
             batch += queue.removeFirst()
             queuedBytes -= item.bytes
             size += separator + item.bytes
@@ -291,7 +292,7 @@ internal class Transport(
             val failure = post(batch.joinToString("\n") { it.json })
             posting = false
             if (failure == null) {
-                postWait = timing.postEvery
+                postWait = options.sendInterval
                 if (queue.isEmpty()) sent()
                 step(atOnce = queue.isNotEmpty())
                 return@launch
@@ -303,30 +304,42 @@ internal class Transport(
                 queuedBytes = 0
             } else {
                 say("Could not POST events; they will be sent again: $failure")
-                for (item in batch.asReversed()) {
-                    queue.addFirst(item)
-                    queuedBytes += item.bytes
-                }
-                postWait = minOf(postWait * 2, timing.postEveryMax)
+                putBack(batch)
+                val most = maxOf(options.maxRetryInterval, options.sendInterval)
+                postWait = if (postWait > most - postWait) most else postWait * 2
                 urgent = false
             }
             step()
         }
     }
 
-    /** An event too large for the socket: one request, one attempt. */
+    private fun putBack(items: List<Outgoing>) {
+        for (item in items.asReversed()) {
+            queue.addFirst(item)
+            queuedBytes += item.bytes
+        }
+    }
+
+    /** An event too large for the socket: a request of its own, at once. When that fails it waits in the queue. */
     private fun postAlone(item: Outgoing) {
         scope.launch {
-            post(item.json)?.let { say("Could not POST an oversized event: $it") }
+            val failure = post(item.json) ?: return@launch
+            if (closed) {
+                say("Could not send an oversized event: $failure")
+                return@launch
+            }
+            say("Could not POST an oversized event; it will be sent again: $failure")
+            putBack(listOf(item))
+            step()
         }
     }
 
     /** Null when the backend accepted [body]; otherwise what went wrong. */
     private suspend fun post(body: String): String? =
         try {
-            val answer = withTimeoutOrNull(timing.postTimeout) { network.post(addresses.post, publicApiKey, body) }
+            val answer = withTimeoutOrNull(options.requestTimeout) { network.post(addresses.post, options.publicApiKey, body) }
             when {
-                answer == null -> "no answer in ${timing.postTimeout} ms"
+                answer == null -> "no answer in ${options.requestTimeout} ms"
                 answer.status in 200..299 -> null
                 else -> "${answer.status} ${answer.said.take(SAID)}"
             }
@@ -343,7 +356,7 @@ internal class Transport(
      */
     private fun say(message: String) {
         var text = TOKEN.replace(message, "token=<key>")
-        if (publicApiKey.isNotEmpty()) text = text.replace(publicApiKey, "<key>")
+        if (options.publicApiKey.isNotEmpty()) text = text.replace(options.publicApiKey, "<key>")
         log(text.map { if (it < ' ' || it in '\u007f'..'\u009f') ' ' else it }.joinToString(""))
     }
 

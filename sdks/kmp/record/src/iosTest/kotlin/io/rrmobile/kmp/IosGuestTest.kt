@@ -211,6 +211,8 @@ class IosGuestTest {
                     "blockSelector" to listOf("card", mapOf("pattern" to "^ad-", "flags" to "i")),
                     "includePii" to true,
                     "inlineIconSize" to 24,
+                    "maxInlineIconLength" to 5_000,
+                    "maxDrawingLength" to 6_000,
                     "sampling" to
                         mapOf(
                             "touchMove" to null,
@@ -238,6 +240,8 @@ class IosGuestTest {
         assertTrue((options.blockSelector[1] as Regex).containsMatchIn("AD-top"))
         assertTrue(options.includePii)
         assertEquals(24, options.inlineIconSize)
+        assertEquals(5_000, options.maxInlineIconLength)
+        assertEquals(6_000, options.maxDrawingLength)
         assertNull(options.sampling.touchMove)
         assertEquals(250L, options.sampling.scroll)
         assertEquals(InputSampling.Last, options.sampling.input)
@@ -246,7 +250,11 @@ class IosGuestTest {
         // The pattern that Kotlin does not take is reported, and its text is not written out.
         assertEquals(1, errors.size)
         assertTrue("maskTextPatterns[1]" in errors[0]!! && "masks every text" in errors[0]!! && "unclosed" !in errors[0]!!)
-        // A selector that Kotlin does not take takes every identifier.
+    }
+
+    @Test
+    fun aSelectorThatKotlinDoesNotTakeTakesEveryIdentifier() {
+        val errors = ArrayList<String?>()
         val closed =
             GuestOptions
                 .from(
@@ -254,8 +262,11 @@ class IosGuestTest {
                     AttachOptions { errorHandler = { errors += it.message } },
                 )
         assertTrue((closed.blockSelector.single() as Regex).containsMatchIn("checkout-total"))
-        assertEquals(2, errors.size)
+        assertEquals(1, errors.size)
+    }
 
+    @Test
+    fun whatTheIosSdkDoesNotSayHasItsDefault() {
         val defaults = GuestOptions.from(emptyMap(), AttachOptions())
         assertEquals(RecordOptions().maskAllInputs, defaults.maskAllInputs)
         assertEquals(Sampling().touchMove, defaults.sampling.touchMove)
@@ -288,6 +299,7 @@ class IosGuestTest {
             same + ("blockSelector" to listOf("card", "banner")),
             same + ("maskTextSelector" to listOf("note")),
             same + ("includePii" to !own.includePii),
+            same + ("maxDrawingLength" to 1),
         )) {
             val read = GuestOptions.reading(other, AttachOptions(), own)
             assertTrue(read !== own)

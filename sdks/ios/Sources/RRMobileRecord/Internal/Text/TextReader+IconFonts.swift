@@ -21,8 +21,10 @@ extension TextReader {
   ///   - side: the side the lines sit on, as the text wireframe says it.
   ///   - middle: the lines are drawn in the middle of the box's height.
   ///   - clipped: the text is cut off at its box, so the drawing stays in it.
+  ///   - longest: the option `maxDrawingLength`.
   static func glyphs(
-    of string: NSAttributedString, in size: CGSize, side: String?, middle: Bool, clipped: Bool
+    of string: NSAttributedString, in size: CGSize, side: String?, middle: Bool, clipped: Bool,
+    longest: Int
   ) -> Glyphs? {
     guard size.width > 0, size.height > 0, size.width.isFinite, size.height.isFinite,
       isIconLetters(string.string)
@@ -99,11 +101,13 @@ extension TextReader {
     var paths: [JSONValue] = []
     var length = 0
     for run in runs {
-      guard let path = run.path.copy(using: &moved), let data = Pictures.pathData(path) else {
+      guard let path = run.path.copy(using: &moved),
+        let data = Pictures.pathData(path, longest: longest)
+      else {
         return nil
       }
       length += data.utf8.count
-      guard length <= Pictures.longest else { return nil }
+      guard length <= longest else { return nil }
       paths.append(["type": "path", "d": .string(data), "fill": .string(run.color)])
     }
     return Glyphs(

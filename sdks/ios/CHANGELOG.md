@@ -4,8 +4,15 @@ What changes for an app that uses the iOS SDK: `RRMobileRecord` and `RRMobileUpl
 
 ## Unreleased
 
+### Added
+
+- Options for how the uploader sends: `sendInterval`, `maxRetryInterval`, `requestTimeout`, `maxRequestBytes` and `maxSocketMessageBytes`. The defaults are the numbers the uploader had, so there is nothing to change. If your server or a proxy before it takes only short WebSocket messages, set `maxSocketMessageBytes` to its limit.
+- `maxDrawingLength` and `maxInlineIconLength` in the record options: how many characters of path data a recorded drawing may have, and how long the address of an icon recorded with its pixels may be. Both are 10,000 by default, as before. Raise them when a large drawing or icon is missing in the replay.
+
 ### Fixed
 
+- An event too large for the WebSocket, such as the first picture of a screen with a lot on it, is sent again when its request fails. It was sent once, and a recording that lost it could not be replayed from there. Its size is now counted in bytes, and not in characters.
+- A `sessionTimeout` or `maxQueueBytes` that is not allowed no longer stops the recording. It is reported to `errorHandler`, and the default is used.
 - The caret, a text selection and how far a text field has scrolled are no longer recorded. They ended where the typed text ended, so they showed how wide a masked text is.
 
 ## 0.2.0

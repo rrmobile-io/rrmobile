@@ -43,6 +43,10 @@ public class RecordOptions {
         internal set
     public var inlineIconSize: Int = 36
         internal set
+    public var maxInlineIconLength: Int = 10_000
+        internal set
+    public var maxDrawingLength: Int = 10_000
+        internal set
     public var appVersion: String? = null
         internal set
     public var appBuild: String? = null
@@ -70,6 +74,8 @@ public class RecordOptions {
             it.includePii = includePii
             it.sampling = sampling
             it.inlineIconSize = inlineIconSize
+            it.maxInlineIconLength = maxInlineIconLength
+            it.maxDrawingLength = maxDrawingLength
             it.appVersion = appVersion
             it.appBuild = appBuild
         }
@@ -202,6 +208,28 @@ public class RecordOptions {
             get() = options.inlineIconSize
             set(value) {
                 options.inlineIconSize = value
+            }
+
+        /**
+         * A picture that [inlineIconSize] lets through is left out when its `data:` URL is longer than this,
+         * in characters. A larger [inlineIconSize] may need a larger length too.
+         */
+        public var maxInlineIconLength: Int
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maxInlineIconLength
+            set(value) {
+                options.maxInlineIconLength = value
+            }
+
+        /**
+         * A drawing with more path data than this, in characters, is recorded without its paths. It holds
+         * for vector images, drawings made in code and icons read from a font. `0` records no paths.
+         */
+        public var maxDrawingLength: Int
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maxDrawingLength
+            set(value) {
+                options.maxDrawingLength = value
             }
 
         /** The app's version for the meta event, where the system does not know it: the desktop. */

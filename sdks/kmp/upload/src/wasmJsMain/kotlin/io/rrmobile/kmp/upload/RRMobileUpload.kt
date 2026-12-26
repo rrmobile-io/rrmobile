@@ -32,8 +32,10 @@ public actual object RRMobileUpload {
      * Starts rrweb's browser client for the page, and joins each canvas. `serverUrl`,
      * `publicApiKey`, `meta` and `record.includePii` are handed to the client, with `eventFormat:
      * rrweb` among the metadata; [web] are rrweb's own options for the HTML. `sessionTimeout`,
-     * `maxQueueBytes`, `allowedRedirects`, `domain` and [UploadOptions.emit] are not used on the
-     * web. When it is already started, it is stopped first as `stop(false)` does. Never throws.
+     * `maxQueueBytes`, `sendInterval`, `maxRetryInterval`, `requestTimeout`, `maxRequestBytes`,
+     * `maxSocketMessageBytes`, `allowedRedirects`, `domain` and [UploadOptions.emit] are not used
+     * on the web. When it is already started, it is stopped first as `stop(false)` does. Never
+     * throws.
      *
      * [emit] also receives every event the client sends for the page, rrweb's and the canvases',
      * after the client has numbered it: rrweb's own object, not copied, and the number the client

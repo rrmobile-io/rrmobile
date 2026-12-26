@@ -7,8 +7,7 @@ import Foundation
 final class Transport: @unchecked Sendable {
   private let network: Network
   private let addresses: Addresses
-  private let publicApiKey: String
-  private let maxQueueBytes: Int
+  private let options: UploadOptions
   private let timing: Timing
   private let scheduler: Scheduler
   private let log: (String) -> Void
@@ -45,20 +44,19 @@ final class Transport: @unchecked Sendable {
   private var askedForRoom = false
 
   init(
-    network: Network, addresses: Addresses, publicApiKey: String, maxQueueBytes: Int,
+    network: Network, addresses: Addresses, options: UploadOptions,
     timing: Timing, scheduler: Scheduler,
     log: @escaping (String) -> Void, onLoss: @escaping () -> Void, onRoom: @escaping () -> Void
   ) {
     self.network = network
     self.addresses = addresses
-    self.publicApiKey = publicApiKey
-    self.maxQueueBytes = maxQueueBytes
+    self.options = options
     self.timing = timing
     self.scheduler = scheduler
     self.log = log
     self.onLoss = onLoss
     self.onRoom = onRoom
-    postWait = timing.postEvery
+    postWait = options.sendInterval
   }
 
   func send(_ item: Outgoing) {
@@ -69,13 +67,13 @@ final class Transport: @unchecked Sendable {
       // Sending carries on from a meta event, which is how a checkout begins.
       if item.isMeta { dropping = false } else if !item.isRecordingMeta { return }
     }
-    if item.characters > timing.socketLimit {
+    if oversized(item) {
       postAlone(item)
       return
     }
     if socket == nil, !background { connect() }
     if usable, drainToSocket(), socket?.send(item.json) == true { return }
-    if !queue.isEmpty, !item.isRecordingMeta, queuedBytes + item.bytes > maxQueueBytes {
+    if !queue.isEmpty, !item.isRecordingMeta, queuedBytes + item.bytes > options.maxQueueBytes {
       dropping = true
       askedForRoom = false
       if !lossReported {
@@ -148,6 +146,9 @@ final class Transport: @unchecked Sendable {
 
   private var usable: Bool { open && !rejected && socket != nil }
 
+  /// An event this large never goes over the WebSocket.
+  private func oversized(_ item: Outgoing) -> Bool { item.bytes > options.maxSocketMessageBytes }
+
   private func add(_ item: Outgoing) {
     queue.append(item)
     queuedBytes += item.bytes
@@ -158,7 +159,7 @@ final class Transport: @unchecked Sendable {
     guard let socket else { return false }
     var sentCount = 0
     for item in queue {
-      guard socket.send(item.json) else { break }
+      guard !oversized(item), socket.send(item.json) else { break }
       sentCount += 1
       queuedBytes -= item.bytes
     }
@@ -207,7 +208,7 @@ final class Transport: @unchecked Sendable {
     var size = 0
     while let item = queue.first {
       let separator = batch.isEmpty ? 0 : 1
-      if !batch.isEmpty, size + separator + item.bytes > timing.batchBytes { break }
+      if !batch.isEmpty, size + separator + item.bytes > options.maxRequestBytes { break }
       batch.append(queue.removeFirst())
       queuedBytes -= item.bytes
       size += separator + item.bytes
@@ -219,19 +220,23 @@ final class Transport: @unchecked Sendable {
     }
   }
 
-  /// An event too large for the socket: one request, one attempt.
+  /// An event too large for the socket: a request of its own, at once. When that fails it waits in the queue.
   private func postAlone(_ item: Outgoing) {
-    let log = log
-    post(item.json) { problem in
-      if let problem { log("Could not POST an oversized event: \(problem)") }
+    post(item.json) { [weak self] problem in
+      if let problem { self?.failedAlone(item, problem) }
     }
+  }
+
+  private func putBack(_ items: [Outgoing]) {
+    queue.insert(contentsOf: items, at: 0)
+    queuedBytes += items.reduce(0) { $0 + $1.bytes }
   }
 
   /// The completion gets what went wrong, or nil.
   private func post(_ body: String, completion: @escaping (String?) -> Void) {
     network.post(
-      addresses.post, publicApiKey: publicApiKey, body: Data(body.utf8),
-      timeout: TimeInterval(timing.postTimeout) / 1000
+      addresses.post, publicApiKey: options.publicApiKey, body: Data(body.utf8),
+      timeout: TimeInterval(options.requestTimeout) / 1000
     ) { result in
       switch result {
       case .success(let status) where (200..<300).contains(status): completion(nil)
@@ -266,7 +271,7 @@ final class Transport: @unchecked Sendable {
     lock.lock()
     defer { lock.unlock() }
     posting = false
-    postWait = timing.postEvery
+    postWait = options.sendInterval
     if queue.isEmpty {
       sent()
     } else if closed || !(usable && drainToSocket()) {
@@ -288,12 +293,24 @@ final class Transport: @unchecked Sendable {
       finishBackground()
       return
     }
-    queue.insert(contentsOf: batch, at: 0)
-    queuedBytes += batch.reduce(0) { $0 + $1.bytes }
-    postWait = min(postWait * 2, timing.postEveryMax)
+    putBack(batch)
+    let most = max(options.maxRetryInterval, options.sendInterval)
+    postWait = postWait > most - postWait ? most : postWait * 2
     if look == nil { lookIn(postWait) }
     // In the background iOS stops the app soon. What is left goes out when the app returns.
     finishBackground()
+  }
+
+  private func failedAlone(_ item: Outgoing, _ problem: String) {
+    lock.lock()
+    defer { lock.unlock() }
+    log(
+      closed
+        ? "Could not send an oversized event: \(problem)"
+        : "Could not POST an oversized event; it will be sent again: \(problem)")
+    if closed { return }
+    putBack([item])
+    if look == nil, !posting { lookIn(postWait) }
   }
 
   private func opened(_ number: Int) {

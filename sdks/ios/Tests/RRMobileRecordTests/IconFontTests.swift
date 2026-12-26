@@ -110,6 +110,15 @@ final class IconFontTests: XCTestCase {
     XCTAssertNotNil(json["vector"])
   }
 
+  func testAnIconWithMorePathDataThanTheLimitKeepsItsLetters() throws {
+    var options = RecordOptions()
+    options.maxDrawingLength = 10
+    let node = try read(try label("\u{E900}"), options: options)
+    XCTAssertEqual(node.type, .text)
+    XCTAssertEqual(node.text, "\u{E900}")
+    XCTAssertNil(node.vector)
+  }
+
   func testAnIconSitsOnTheSideItsLabelPutsIt() throws {
     let centered = try label("\u{E900}")
     centered.textAlignment = .center

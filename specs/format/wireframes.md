@@ -289,7 +289,7 @@ A group moves, turns, scales or cuts what it holds.
 4. A path filled or outlined with a gradient is recorded with the gradient's first color.
 5. A path whose outline is 0 wide has no `stroke`.
 6. A drawing that the toolkit mirrors in a right-to-left layout is recorded mirrored: its paths are in a group whose `transform` flips them.
-7. The path data of all of a drawing's paths and clips together is at most 10,000 characters. An SDK leaves out `vector` for a larger drawing.
+7. An SDK leaves out `vector` when the path data of all of a drawing's paths and clips together is longer than the option [`maxDrawingLength`](/api/options#images), 10,000 characters by default. The format itself has no limit.
 8. Numbers in path data SHOULD be rounded to two decimal places.
 9. When a drawing changes, the whole `vector` is sent again in a [UI change](/format/events#ui-change).
 

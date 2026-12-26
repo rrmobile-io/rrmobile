@@ -59,6 +59,8 @@ final class FaceTests: XCTestCase {
     XCTAssertEqual(options.maskTextPatterns.count, RecordOptions.builtInPatterns.count)
     XCTAssertEqual(options.sampling.touchMove, 50)
     XCTAssertEqual(options.inlineIconSize, 36)
+    XCTAssertEqual(options.maxInlineIconLength, 10_000)
+    XCTAssertEqual(options.maxDrawingLength, 10_000)
   }
 
   func testEveryOptionThatIsDataIsRead() {
@@ -75,6 +77,8 @@ final class FaceTests: XCTestCase {
         "maskTextSelector": [["pattern": "name$", "flags": "m"]],
         "includePii": true,
         "inlineIconSize": 0,
+        "maxInlineIconLength": 20,
+        "maxDrawingLength": 30,
         "sampling": [
           "touchMove": NSNull(), "touchMoveCallback": 250, "touchInteraction": true,
           "touchInteractions": ["Focus": false], "scroll": 10, "input": "last", "mutation": 20,
@@ -92,6 +96,8 @@ final class FaceTests: XCTestCase {
     XCTAssertEqual(options.maskTextSelector.count, 1)
     XCTAssertTrue(options.includePii)
     XCTAssertEqual(options.inlineIconSize, 0)
+    XCTAssertEqual(options.maxInlineIconLength, 20)
+    XCTAssertEqual(options.maxDrawingLength, 30)
     XCTAssertNil(options.sampling.touchMove)
     XCTAssertEqual(options.sampling.touchMoveCallback, 250)
     XCTAssertEqual(options.sampling.touchInteractions, [.focus: false])

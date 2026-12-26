@@ -6,6 +6,7 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
+import io.rrmobile.android.RecordOptions
 import io.rrmobile.android.guest.RRMobileGuestApi
 import io.rrmobile.android.internal.drawing.DrawableReader
 import io.rrmobile.android.internal.drawing.InsideDrawables
@@ -48,8 +49,8 @@ internal class TreeWalker(
     private val ids: IdRegistry,
     val density: Float,
     private val rules: PrivacyRules,
-    /** The option `inlineIconSize`: how large, in points, a picture recorded with its pixels may be (feature spec 005). */
-    inlineIconSize: Int = DEFAULT_ICON_SIZE,
+    /** How large a drawing, and a picture recorded with its pixels, may be. */
+    options: RecordOptions = RecordOptions(),
 ) : ViewWalk {
     /**
      * The recorded web views the last reading found, and whether each one is blocked. Its id is the
@@ -57,19 +58,32 @@ internal class TreeWalker(
      */
     val webViews = HashMap<WebView, Boolean>()
 
+    override val maxDrawingLength: Int = options.maxDrawingLength
+
     private val marks = ViewMarks()
     private val traits = ViewTraits()
-    private val drawings = ViewDrawingReader(density)
+    private val drawings = ViewDrawingReader(density, options.maxDrawingLength)
     private val react = ReactNativeViews()
 
     /** The PNGs of small one-color vector drawables (feature spec 005, rules 11 to 20). */
-    val pictures = OneColorPictures(density, inlineIconSize)
+    val pictures = OneColorPictures(density, options.inlineIconSize, options.maxInlineIconLength)
     private val reading =
-        ViewReading(ids, density, rules, marks, drawableReader(), ViewTextReader(density), drawings, traits, webViews, react)
+        ViewReading(
+            ids,
+            density,
+            rules,
+            marks,
+            drawableReader(),
+            ViewTextReader(density, options.maxDrawingLength),
+            drawings,
+            traits,
+            webViews,
+            react,
+        )
 
     /** Reads drawables, and the icons that Material's chips draw inside theirs (rule 10). */
     private fun drawableReader(): DrawableReader {
-        val reader = DrawableReader(density, pictures)
+        val reader = DrawableReader(density, maxDrawingLength, pictures)
         reader.inside = InsideDrawables { drawable, out -> MaterialChips.icons(drawable, out) }
         return reader
     }
@@ -323,8 +337,5 @@ internal class TreeWalker(
         private const val TOOLKIT_VIEWS = "views"
         private const val TOOLKIT_COMPOSE = "compose"
         private const val TOOLKIT_BOTH = "compose+views"
-
-        /** The default of the option `inlineIconSize`, in points. */
-        const val DEFAULT_ICON_SIZE = 36
     }
 }

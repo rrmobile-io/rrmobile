@@ -28,6 +28,8 @@ export type NativeRecordOptions = {
   maskTextSelector?: NativeMatcher[];
   includePii?: boolean;
   inlineIconSize?: number;
+  maxInlineIconLength?: number;
+  maxDrawingLength?: number;
   imageUrlParamsToRemove?: string[];
   sampling?: {
     touchMove?: number | false;
@@ -82,7 +84,12 @@ export function nativeRecordOptions(
     report(`The option ${name} must be ${expected}; its default is used.`);
 
   const number = (
-    name: "checkoutEveryNth" | "checkoutEveryNms" | "inlineIconSize",
+    name:
+      | "checkoutEveryNth"
+      | "checkoutEveryNms"
+      | "inlineIconSize"
+      | "maxInlineIconLength"
+      | "maxDrawingLength",
   ) => {
     const value = options[name];
     if (value === undefined) return;
@@ -117,6 +124,8 @@ export function nativeRecordOptions(
   number("checkoutEveryNth");
   number("checkoutEveryNms");
   number("inlineIconSize");
+  number("maxInlineIconLength");
+  number("maxDrawingLength");
   boolean("maskAllInputs");
   boolean("includePii");
   matchers("blockSelector");

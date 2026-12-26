@@ -96,6 +96,8 @@ public object Native {
             includePii = options.includePii
             sampling = sampling(options.sampling)
             inlineIconSize = options.inlineIconSize
+            maxInlineIconLength = options.maxInlineIconLength
+            maxDrawingLength = options.maxDrawingLength
         }
 
     private fun sampling(sampling: Sampling): NativeSampling =

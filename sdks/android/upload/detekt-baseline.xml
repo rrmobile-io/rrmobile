@@ -3,7 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:Transport.kt:Transport$fun send</ID>
-    <ID>LongMethod:UploaderTest.kt:UploaderTest.&lt;no name provided&gt;$override fun dispatch: MockResponse</ID>
     <ID>LoopWithTooManyJumpStatements:Transport.kt:Transport$while</ID>
     <ID>MagicNumber:Addresses.kt:Addresses.Companion$5</ID>
     <ID>MagicNumber:Addresses.kt:Addresses.Companion$6</ID>
@@ -19,7 +18,6 @@
     <ID>ReturnCount:Transport.kt:Transport$fun send</ID>
     <ID>ReturnCount:Transport.kt:Transport$private fun drainToSocket: Boolean</ID>
     <ID>ReturnCount:UploaderDeviceTest.kt:UploaderDeviceTest.&lt;no name provided&gt;$override fun dispatch: MockResponse</ID>
-    <ID>ReturnCount:UploaderTest.kt:UploaderTest.&lt;no name provided&gt;$override fun dispatch: MockResponse</ID>
     <ID>TooGenericExceptionCaught:RRMobileUpload.kt:RRMobileUpload$error: Throwable</ID>
     <ID>TooGenericExceptionCaught:Uploader.kt:Uploader$error: Throwable</ID>
     <ID>TooManyFunctions:Transport.kt:Transport</ID>

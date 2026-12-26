@@ -24,11 +24,12 @@ import io.rrmobile.android.internal.views.ViewTraits
  */
 internal class ViewTextReader(
     private val density: Float,
+    longest: Int,
 ) {
     private val letters = LetterStyle(density)
     private val spans = TextSpanReader(density, letters)
-    private val inlines = InlineBoxReader(density)
-    private val icons = IconOutlines(density)
+    private val inlines = InlineBoxReader(density, longest)
+    private val icons = IconOutlines(density, longest)
     private val prepared = PreparedTextReader(density, letters, spans, inlines, icons)
     private val drawn = DrawnTextReader(density, letters)
     private val paragraphs = ViewParagraphs(density)

@@ -157,6 +157,8 @@ public object IosSdk {
             put("maskTextSelector", selector(options.maskTextSelector))
             put("includePii", options.includePii)
             put("inlineIconSize", options.inlineIconSize)
+            put("maxInlineIconLength", options.maxInlineIconLength)
+            put("maxDrawingLength", options.maxDrawingLength)
             put("sampling", sampling(options.sampling))
         }
 

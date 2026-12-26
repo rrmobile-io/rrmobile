@@ -67,7 +67,12 @@ RecordOptions optionsFromHost(
       mutation: number('mutation', standard.mutation),
     );
   }
-  final Object? iconSize = host['inlineIconSize'];
+  int limit(String option, int standard) {
+    final Object? value = host[option];
+    return value is int ? value : standard;
+  }
+
+  const RecordOptions defaults = RecordOptions();
   return RecordOptions(
     plugins: attach.plugins,
     errorHandler: attach.errorHandler,
@@ -97,6 +102,11 @@ RecordOptions optionsFromHost(
     transformImageUrlFn: attach.transformImageUrlFn,
     includePii: host['includePii'] == true,
     sampling: sampled,
-    inlineIconSize: iconSize is int ? iconSize : 36,
+    inlineIconSize: limit('inlineIconSize', defaults.inlineIconSize),
+    maxInlineIconLength: limit(
+      'maxInlineIconLength',
+      defaults.maxInlineIconLength,
+    ),
+    maxDrawingLength: limit('maxDrawingLength', defaults.maxDrawingLength),
   );
 }

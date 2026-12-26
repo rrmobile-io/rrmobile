@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rrmobile_upload/src/recorder_types.dart';
 import 'package:rrmobile_upload/src/allowed_redirects.dart';
 import 'package:rrmobile_upload/src/recording_metadata.dart';
+import 'package:rrmobile_upload/src/checked_options.dart';
 import 'package:rrmobile_upload/src/timing.dart';
 import 'package:rrmobile_upload/src/uploader.dart';
 import 'package:rrmobile_upload/src/upload_options.dart';
@@ -30,18 +31,7 @@ void main() {
     clock = 1000;
   });
 
-  Timing timing({
-    int postEvery = 100,
-    int batchBytes = 65000,
-    int socketLimit = 1000000,
-  }) => Timing(
-    postEvery: postEvery,
-    postEveryMax: 400,
-    postTimeout: 2000,
-    reconnectFirst: 50,
-    batchBytes: batchBytes,
-    socketLimit: socketLimit,
-  );
+  Timing timing() => Timing(leastWait: 1, reconnectFirst: 50);
 
   Uploader uploader({Timing? with_}) => Uploader(
     recorder: recorder,
@@ -57,6 +47,11 @@ void main() {
     Map<String, Object> meta = const <String, Object>{},
     int sessionTimeout = 1800000,
     int maxQueueBytes = 10000000,
+    int sendInterval = 100,
+    int maxRetryInterval = 400,
+    int requestTimeout = 2000,
+    int maxRequestBytes = 65000,
+    int maxSocketMessageBytes = 1000000,
     bool includePii = false,
     AllowedRedirects allowedRedirects = AllowedRedirects.any,
     String? domain,
@@ -67,6 +62,11 @@ void main() {
     meta: meta,
     sessionTimeout: sessionTimeout,
     maxQueueBytes: maxQueueBytes,
+    sendInterval: sendInterval,
+    maxRetryInterval: maxRetryInterval,
+    requestTimeout: requestTimeout,
+    maxRequestBytes: maxRequestBytes,
+    maxSocketMessageBytes: maxSocketMessageBytes,
     allowedRedirects: allowedRedirects,
     domain: domain,
     visitor: visitor,
@@ -164,7 +164,12 @@ void main() {
 
     test('the queue is looked at 5 seconds after an event enters it', () {
       fakeAsync((FakeAsync async) {
-        uploader(with_: Timing(reconnectFirst: 500)).start(options());
+        uploader(with_: Timing(reconnectFirst: 500)).start(
+          const UploadOptions(
+            serverUrl: 'http://127.0.0.1:4100/recordings/{recordingId}/events',
+            publicApiKey: 'key_1',
+          ),
+        );
         recorder.send(metaEvent(1000));
         async.elapse(const Duration(milliseconds: 4999));
         expect(network.posts, isEmpty);
@@ -213,6 +218,18 @@ void main() {
       },
     );
 
+    test('the wait is never shorter than the send interval', () {
+      fakeAsync((FakeAsync async) {
+        network.autoStatus = 500;
+        uploader().start(options(sendInterval: 300, maxRetryInterval: 1));
+        recorder.send(metaEvent(1000));
+        async.elapse(const Duration(milliseconds: 599));
+        expect(network.posts, hasLength(1));
+        async.elapse(const Duration(milliseconds: 1));
+        expect(network.posts, hasLength(2));
+      });
+    });
+
     test('a request with no answer in time is given up and sent again', () {
       fakeAsync((FakeAsync async) {
         network.autoStatus = null;
@@ -246,9 +263,7 @@ void main() {
 
     test('one request carries a limited number of bytes', () {
       fakeAsync((FakeAsync async) {
-        uploader(
-          with_: timing(postEvery: 200, batchBytes: 400),
-        ).start(options());
+        uploader().start(options(sendInterval: 200, maxRequestBytes: 400));
         recorder.send(metaEvent(1000));
         for (int i = 0; i < 8; i++) {
           recorder.send(changeEvent(1100 + i, 'x' * 60));
@@ -283,7 +298,7 @@ void main() {
       () {
         fakeAsync((FakeAsync async) {
           network.autoStatus = null;
-          uploader(with_: timing(batchBytes: 300)).start(options());
+          uploader().start(options(maxRequestBytes: 300));
           recorder.send(metaEvent(1000));
           recorder.send(changeEvent(1001, 'x' * 250));
           async.elapse(const Duration(milliseconds: 100));
@@ -421,7 +436,7 @@ void main() {
     test('an event over the socket limit is never sent over the socket', () {
       fakeAsync((FakeAsync async) {
         network.autoOpen = true;
-        uploader(with_: timing(socketLimit: 500)).start(options());
+        uploader().start(options(maxSocketMessageBytes: 500));
         recorder.send(metaEvent(1000));
         async.flushMicrotasks();
         recorder.send(snapshotEvent(1001, 'y' * 600));
@@ -432,21 +447,64 @@ void main() {
       });
     });
 
-    test('an oversized event whose POST fails is not tried again', () {
+    test('an event over the socket limit is counted in bytes', () {
       fakeAsync((FakeAsync async) {
-        network.autoStatus = 500;
-        uploader(with_: timing(socketLimit: 500)).start(options());
+        network.autoOpen = true;
+        uploader().start(options(maxSocketMessageBytes: 500));
         recorder.send(metaEvent(1000));
+        async.flushMicrotasks();
+        // Fewer than 500 characters, and more than 500 bytes.
+        recorder.send(snapshotEvent(1001, '\u20ac' * 200));
+        async.flushMicrotasks();
+        expect(ids(network.sockets.single.lines), <int?>[null, 0]);
+        expect(ids(network.posts.single.lines), <int>[1]);
+      });
+    });
+
+    test('an oversized event whose POST fails is sent again by POST', () {
+      fakeAsync((FakeAsync async) {
+        network.autoOpen = true;
+        network.autoStatus = 500;
+        uploader().start(options(maxSocketMessageBytes: 500));
+        recorder.send(metaEvent(1000));
+        async.flushMicrotasks();
         recorder.send(snapshotEvent(1001, 'y' * 600));
         async.flushMicrotasks();
-        final int alone = network.posts.length;
-        expect(alone, 1);
+        expect(network.posts, hasLength(1));
+        // What comes after it waits behind it, so that the backend gets the events in order.
+        recorder.send(changeEvent(1100));
+        expect(ids(network.sockets.single.lines), <int?>[null, 0]);
         network.autoStatus = 200;
-        async.elapse(const Duration(seconds: 2));
+        async.elapse(const Duration(milliseconds: 100));
+        expect(network.posts, hasLength(2));
+        expect(network.posts.last.body, contains('yyyy'));
+        // The socket takes over again.
+        recorder.send(changeEvent(1200));
+        async.elapse(const Duration(seconds: 1));
+        expect(network.posts, hasLength(2));
         expect(
-          network.posts.where((FakePost p) => p.body.contains('yyyy')),
-          hasLength(1),
+          ids(<Map<String, Object?>>[
+            ...network.posts.last.lines,
+            ...network.sockets.single.lines.skip(2),
+          ]),
+          <int>[1, 2, 3],
         );
+      });
+    });
+
+    test('an oversized event that fails after stop is not tried again', () {
+      fakeAsync((FakeAsync async) {
+        network.autoOpen = true;
+        network.autoStatus = null;
+        final Uploader up = uploader()
+          ..start(options(maxSocketMessageBytes: 500));
+        recorder.send(metaEvent(1000));
+        async.flushMicrotasks();
+        recorder.send(snapshotEvent(1001, 'y' * 600));
+        up.stop(resetRecordingId: true);
+        network.posts.single.answer(500);
+        async.elapse(const Duration(seconds: 5));
+        expect(network.posts, hasLength(1));
       });
     });
   });
@@ -637,7 +695,7 @@ void main() {
 
     test('going to the background sends the queue at once', () {
       fakeAsync((FakeAsync async) {
-        uploader(with_: timing(postEvery: 10000)).start(options());
+        uploader().start(options(sendInterval: 10000));
         recorder.send(metaEvent(1000));
         recorder.send(snapshotEvent(1001));
         recorder.send(lifecycleEvent('background', 2000));
@@ -651,7 +709,7 @@ void main() {
     test('no socket is held in the background', () {
       fakeAsync((FakeAsync async) {
         network.autoOpen = true;
-        uploader(with_: timing(postEvery: 1000)).start(options());
+        uploader().start(options(sendInterval: 1000));
         recorder.send(metaEvent(1000));
         async.flushMicrotasks();
         final FakeSocket socket = network.sockets.single;
@@ -1098,8 +1156,6 @@ void main() {
       final Uploader up = uploader();
       up.start(options(serverUrl: 'recordings/{recordingId}'));
       up.start(options(serverUrl: 'ftp://host.example/{recordingId}'));
-      up.start(options(sessionTimeout: -1));
-      up.start(options(maxQueueBytes: 0));
       up.start(
         options(
           meta: <String, Object>{
@@ -1107,9 +1163,65 @@ void main() {
           },
         ),
       );
-      expect(errors, hasLength(5));
+      expect(errors, hasLength(3));
       expect(errors, everyElement(isA<RRMobileError>()));
       expect(recorder.starts, 0);
+    });
+
+    test('a number below the least is reported and the default used', () {
+      const List<int> least = <int>[0, 1, 1000, 1000, 1000, 1, 1];
+      UploadOptions with_(int less) => UploadOptions(
+        serverUrl: 's',
+        publicApiKey: 'k',
+        sessionTimeout: least[0] - less,
+        maxQueueBytes: least[1] - less,
+        sendInterval: least[2] - less,
+        maxRetryInterval: least[3] - less,
+        requestTimeout: least[4] - less,
+        maxRequestBytes: least[5] - less,
+        maxSocketMessageBytes: least[6] - less,
+      );
+      List<int> numbers(UploadOptions options) => <int>[
+        options.sessionTimeout,
+        options.maxQueueBytes,
+        options.sendInterval,
+        options.maxRetryInterval,
+        options.requestTimeout,
+        options.maxRequestBytes,
+        options.maxSocketMessageBytes,
+      ];
+      UploadOptions checked(UploadOptions options) => checkedOptions(
+        options,
+        leastWait: Timing().leastWait,
+        report: errors.add,
+      );
+
+      expect(numbers(checked(with_(0))), least);
+      expect(errors, isEmpty);
+      expect(numbers(checked(with_(1))), <int>[
+        1800000,
+        10000000,
+        5000,
+        60000,
+        30000,
+        65000,
+        1000000,
+      ]);
+      expect(errors, hasLength(7));
+      expect(
+        '${errors[2]}',
+        contains('sendInterval must be 1000 or more, but is 999'),
+      );
+    });
+
+    test('a wrong number does not stop the recording', () {
+      fakeAsync((FakeAsync async) {
+        uploader().start(options(maxQueueBytes: 0));
+        recorder.send(metaEvent(1000));
+        async.elapse(const Duration(seconds: 1));
+        expect(errors, hasLength(1));
+        expect(network.posts, hasLength(1));
+      });
     });
 
     test('a recorder that throws at start is reported', () {
@@ -1157,6 +1269,23 @@ void main() {
       const UploadOptions(serverUrl: 's', publicApiKey: 'k').maxQueueBytes,
       10000000,
     );
+    final UploadOptions numbers = base.copyWith(
+      sendInterval: 1,
+      maxRetryInterval: 2,
+      requestTimeout: 3,
+      maxRequestBytes: 4,
+      maxSocketMessageBytes: 5,
+    );
+    for (final UploadOptions kept in <UploadOptions>[
+      numbers,
+      numbers.copyWith(domain: 'b'),
+    ]) {
+      expect(kept.sendInterval, 1);
+      expect(kept.maxRetryInterval, 2);
+      expect(kept.requestTimeout, 3);
+      expect(kept.maxRequestBytes, 4);
+      expect(kept.maxSocketMessageBytes, 5);
+    }
     expect(
       const UploadOptions(serverUrl: 's', publicApiKey: 'k').allowedRedirects,
       AllowedRedirects.any,

@@ -120,6 +120,8 @@ public final class io/rrmobile/android/RecordOptions {
 	public final fun getMaskTextKeywords ()Ljava/util/List;
 	public final fun getMaskTextPatterns ()Ljava/util/List;
 	public final fun getMaskTextSelector ()Ljava/util/List;
+	public final fun getMaxDrawingLength ()I
+	public final fun getMaxInlineIconLength ()I
 	public final fun getPlugins ()Ljava/util/List;
 	public final fun getSampling ()Lio/rrmobile/android/Sampling;
 	public final fun getTransformImageUrlFn ()Lkotlin/jvm/functions/Function2;
@@ -144,6 +146,8 @@ public final class io/rrmobile/android/RecordOptions$Builder {
 	public final fun getMaskTextKeywords ()Ljava/util/List;
 	public final fun getMaskTextPatterns ()Ljava/util/List;
 	public final fun getMaskTextSelector ()Ljava/util/List;
+	public final fun getMaxDrawingLength ()I
+	public final fun getMaxInlineIconLength ()I
 	public final fun getPlugins ()Ljava/util/List;
 	public final fun getSampling ()Lio/rrmobile/android/Sampling;
 	public final fun getTransformImageUrlFn ()Lkotlin/jvm/functions/Function2;
@@ -162,6 +166,8 @@ public final class io/rrmobile/android/RecordOptions$Builder {
 	public final fun setMaskTextKeywords (Ljava/util/List;)V
 	public final fun setMaskTextPatterns (Ljava/util/List;)V
 	public final fun setMaskTextSelector (Ljava/util/List;)V
+	public final fun setMaxDrawingLength (I)V
+	public final fun setMaxInlineIconLength (I)V
 	public final fun setPlugins (Ljava/util/List;)V
 	public final fun setSampling (Lio/rrmobile/android/Sampling;)V
 	public final fun setTransformImageUrlFn (Lkotlin/jvm/functions/Function2;)V

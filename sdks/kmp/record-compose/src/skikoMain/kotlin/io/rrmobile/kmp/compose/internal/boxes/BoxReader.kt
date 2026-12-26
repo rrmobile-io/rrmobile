@@ -167,7 +167,7 @@ internal class BoxReader(
                 for (drawNode in drawNodes) {
                     if (drawings >= MAX_DRAWINGS) break
                     val part = DRAWING_PART + 2 * drawings++
-                    val drawn = DrawRecorder.drawing(drawNode, size, info.density, info.layoutDirection) ?: continue
+                    val drawn = DrawRecorder.drawing(drawNode, size, info.density, info.layoutDirection, state.longestDrawing) ?: continue
                     if (drawn.leftOut) {
                         leftOut = true
                         box.leftOut = true

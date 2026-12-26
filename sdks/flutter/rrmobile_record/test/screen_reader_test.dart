@@ -72,6 +72,21 @@ class _Throws extends CustomPainter {
 }
 
 void main() {
+  testWidgets('a drawing with more path data than the limit is left out', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      screen(CustomPaint(size: const Size(40, 40), painter: _Shapes())),
+    );
+    Iterable<Map<String, Object?>> drawings(RecordOptions options) => ofType(
+      TestReader(options).read(tester),
+      'image',
+    ).where((Map<String, Object?> image) => image.containsKey('vector'));
+    expect(drawings(const RecordOptions()), hasLength(1));
+    expect(drawings(const RecordOptions(maxDrawingLength: 20)), isEmpty);
+    expect(drawings(const RecordOptions(maxDrawingLength: 0)), isEmpty);
+  });
+
   testWidgets(
     'a text, a box with a style and a network image, in the order they are painted',
     (WidgetTester tester) async {
@@ -628,6 +643,15 @@ void main() {
     expect(vector['width'], 24);
     final Map<String, Object?> path =
         (vector['children']! as List<Object?>).single! as Map<String, Object?>;
+    // With more path data than the option allows, the icon has no outline.
+    final TestReader short = TestReader(
+      const RecordOptions(maxDrawingLength: 10, inlineIconSize: 0),
+      icons,
+    );
+    expect(
+      ofType(short.read(tester), 'image').single.containsKey('vector'),
+      isFalse,
+    );
     // The plus sign: twelve corners, inside the box.
     expect('L'.allMatches(path['d']! as String).length, 11);
     final Iterable<double> numbers = RegExp(r'-?\d+(\.\d+)?')

@@ -49,7 +49,7 @@ It is on by default. `RecordOptions.inlineIconSize` sets the largest size, in po
 
 ## Limits
 
-- A `data:` URL longer than 10,000 characters is left out, and the image is an empty box.
+- A `data:` URL longer than the option [`maxInlineIconLength`](/api/options#images), 10,000 characters by default, is left out, and the image is an empty box.
 - A small picture stretched over a box larger than the limit is not recorded with its pixels: the size of the box decides.
 - An opacity, a rotation or a shadow around the picture is recorded as style, as around any other view. The PNG holds none of them.
 - A picture that cannot be made into a PNG is an empty image box. Nothing is reported.

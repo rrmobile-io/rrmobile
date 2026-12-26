@@ -6,9 +6,6 @@ import UniformTypeIdentifiers
 /// Makes the PNG of a small one-color picture (specs/features/005-small-one-color-pictures.md), and
 /// the path data of a shape. Used on the main thread only.
 final class Pictures {
-  /// The longest `data:` URL, and the longest path data of one drawing, that is recorded.
-  static let longest = 10_000
-
   /// Each entry holds its picture, so that the picture's identity is not given to another one while
   /// the entry is kept.
   private var cache: [Key: (image: CGImage, url: String?)] = [:]
@@ -20,15 +17,17 @@ final class Pictures {
   }
 
   /// The picture as a PNG `data:` URL: its transparency filled with the tint. Nil when it cannot be made
-  /// or is longer than the format allows. A picture is made once and kept while it stays the same.
-  func dataURL(mask: CGImage, tint: CGColor, tintHex: String, maxPixels: Int) -> String? {
+  /// or is longer than `longest`, the option `maxInlineIconLength`. A picture is made once and kept while it stays the same.
+  func dataURL(mask: CGImage, tint: CGColor, tintHex: String, maxPixels: Int, longest: Int)
+    -> String?
+  {
     let key = Key(image: ObjectIdentifier(mask), tint: tintHex, limit: maxPixels)
     if let known = cache[key] { return known.url }
     if cache.count > 400 { cache.removeAll() }
     let url = Pictures.png(mask: mask, tint: tint, maxPixels: maxPixels).flatMap {
       data -> String? in
       let text = "data:image/png;base64," + data.base64EncodedString()
-      return text.count <= Pictures.longest ? text : nil
+      return text.utf8.count <= longest ? text : nil
     }
     cache[key] = (mask, url)
     return url
@@ -68,8 +67,8 @@ final class Pictures {
   }
 
   /// Path data as SVG writes it, with numbers rounded to two decimal places. Nil when it is longer than
-  /// the format allows for one drawing.
-  static func pathData(_ path: CGPath) -> String? {
+  /// `longest`, the option `maxDrawingLength`.
+  static func pathData(_ path: CGPath, longest: Int) -> String? {
     var out = ""
     var tooLong = false
     func number(_ value: CGFloat) -> String {
@@ -90,7 +89,7 @@ final class Pictures {
       case .closeSubpath: out += "Z"
       @unknown default: break
       }
-      if out.utf8.count > Pictures.longest { tooLong = true }
+      if out.utf8.count > longest { tooLong = true }
     }
     return tooLong || out.isEmpty ? nil : out
   }

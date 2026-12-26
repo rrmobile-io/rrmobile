@@ -127,7 +127,8 @@ extension TreeReader {
     guard fitsIcon(box) else { return nil }
     let limit = CGFloat(min(options.inlineIconSize, TreeReader.largestIcon))
     return pictures.dataURL(
-      mask: mask, tint: tint, tintHex: tintHex, maxPixels: Int((limit * screenScale).rounded(.up)))
+      mask: mask, tint: tint, tintHex: tintHex, maxPixels: Int((limit * screenScale).rounded(.up)),
+      longest: options.maxInlineIconLength)
   }
 
   /// Whether a one-color picture drawn in this box is small enough to be recorded with its pixels

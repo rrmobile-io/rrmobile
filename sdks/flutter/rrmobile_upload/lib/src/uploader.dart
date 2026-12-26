@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'addresses.dart';
 import 'allowed_redirects.dart';
+import 'checked_options.dart';
 import 'environment.dart';
 import 'events.dart';
 import 'network.dart';
@@ -90,7 +91,13 @@ class Uploader {
     }
     // start, rule 2.
     _stop(resetRecordingId: false, keepWaiting: true);
-    final _Run run = _Run(options);
+    final _Run run = _Run(
+      checkedOptions(
+        options,
+        leastWait: _timing.leastWait,
+        report: (Object error) => _report(options, error),
+      ),
+    );
     if (!_open(run, _now())) {
       _report(
         options,
@@ -294,10 +301,8 @@ class Uploader {
     if (addresses == null) return false;
     run.transport = Transport(
       network: _madeNetwork ??= _network(),
-      redirects: options.allowedRedirects,
       addresses: addresses,
-      publicApiKey: options.publicApiKey,
-      maxQueueBytes: options.maxQueueBytes,
+      options: options,
       timing: _timing,
       log: _log,
       onLoss: () => _report(

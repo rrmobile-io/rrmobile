@@ -42,7 +42,9 @@ extension TreeReader {
     let space = CGRect(origin: .zero, size: frame.size).union(bounds)
     let node = Node(id: id(), type: .image, frame: space.offsetBy(dx: frame.minX, dy: frame.minY))
     node.fit = "fill"
-    guard let data = Pictures.pathData(path.cgPath) else { return node }
+    guard let data = Pictures.pathData(path.cgPath, longest: options.maxDrawingLength) else {
+      return node
+    }
     var drawn: [String: JSONValue] = [
       "type": "path", "d": .string(data), "fill": .string(fill.firstColor),
     ]

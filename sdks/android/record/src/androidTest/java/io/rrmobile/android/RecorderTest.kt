@@ -58,6 +58,14 @@ abstract class RecorderTest {
         waitFor("the first snapshot") { events.size >= 2 }
     }
 
+    /** Ends the recording and forgets its events, so that a test can record the same screen with other options. */
+    protected fun startOver() {
+        stop?.invoke()
+        stop = null
+        events.clear()
+        checkouts.clear()
+    }
+
     /** Shows [content], records it and returns every wireframe of the first full snapshot. */
     protected fun snapshot(
         name: String,
