@@ -34,7 +34,9 @@ import {
   demoSeconds,
   hasPhoneDemo,
   phoneApps,
+  platformBySlug,
   platforms,
+  webDemoInstead,
 } from '../site.config.ts'
 import type { AppFlavor, PhoneApp, PhoneOs, Platform, PlatformSlug } from '../site.config.ts'
 import { LivePlayer } from './LivePlayer.tsx'
@@ -205,6 +207,24 @@ export function Demo({
     [write],
   )
 
+  // A visitor who waits for a phone goes on with a web demo. On a platform's own page another
+  // platform's demo is another page.
+  const openWebDemo = useCallback(
+    (from: PlatformSlug) => {
+      const target = webDemoInstead(from)
+      if (!target) return
+      if (!switchable && target.slug !== from) {
+        void navigate({ to: '/$platform/$demo', params: { platform: target.slug, demo: target.app }, hash: 'demo' })
+        return
+      }
+      setNamed((before) => ({ ...target, turn: before.turn + 1 }))
+      setLeaving(null)
+      setShown((before) => (before.slug === target.slug ? before : { slug: target.slug, motion: null }))
+      write(target.slug, target.app)
+    },
+    [switchable, navigate, write],
+  )
+
   // Keyed by platform, so the panel that leaves is the same one that was shown, with its state.
   const slides = leaving ? [leaving, shown] : [shown]
 
@@ -235,6 +255,7 @@ export function Demo({
                 onBusy={setBusy}
                 onApp={chooseApp}
                 onTryAndroid={() => choose('android')}
+                onWebDemo={() => openWebDemo(slide.slug)}
               />
             </div>
           )
@@ -331,6 +352,7 @@ function PlatformDemo({
   onBusy,
   onApp,
   onTryAndroid,
+  onWebDemo,
 }: {
   slug: PlatformSlug
   /** The app to open with, by its slug, when the page's address named one. */
@@ -341,6 +363,8 @@ function PlatformDemo({
   /** The visitor switched to another of the platform's apps, named by its slug. */
   onApp: (slug: PlatformSlug, app: string) => void
   onTryAndroid: () => void
+  /** The visitor chose a web demo over waiting for a phone. */
+  onWebDemo: () => void
 }) {
   const platform = platforms[order(slug)]
   const apps = phoneApps(slug)
@@ -348,8 +372,8 @@ function PlatformDemo({
   if (!hasPhoneDemo(slug)) return <PlannedDemo platform={platform} screen={apps[0]?.screen} inset={apps[0]?.inset} onTryAndroid={onTryAndroid} />
   // Keyed by the turn, so a fragment that names another app opens it. The visitor's own switch
   // leaves the turn as it is: the switch stays, with the focus on its tab.
-  if (apps.length > 1) return <PhoneSwitch key={turn} platform={platform} apps={apps} first={first} onBusy={onBusy} onApp={(app) => onApp(slug, app)} />
-  return apps[0] ? <PhoneDemo platform={platform} app={apps[0]} onBusy={onBusy} /> : null
+  if (apps.length > 1) return <PhoneSwitch key={turn} platform={platform} apps={apps} first={first} onBusy={onBusy} onApp={(app) => onApp(slug, app)} onWebDemo={onWebDemo} />
+  return apps[0] ? <PhoneDemo platform={platform} app={apps[0]} onBusy={onBusy} onWebDemo={onWebDemo} /> : null
 }
 
 const OS_NAME: Record<PhoneOs, string> = { android: 'Android', ios: 'iOS', web: 'the web' }
@@ -458,6 +482,7 @@ function PhoneSwitch({
   first: named,
   onBusy,
   onApp,
+  onWebDemo,
 }: {
   platform: Platform
   apps: PhoneApp[]
@@ -466,6 +491,7 @@ function PhoneSwitch({
   onBusy: (busy: boolean) => void
   /** The visitor switched to another app, named by its slug. */
   onApp: (app: string) => void
+  onWebDemo: () => void
 }) {
   const flavors = [...new Set(apps.map((each) => each.flavor ?? 'bare'))]
   const [choice, setChoice] = useState(() => {
@@ -530,7 +556,7 @@ function PhoneSwitch({
       <div id={panel} role="tabpanel" aria-labelledby={`demo-${platform.slug}-os-${app.os}`}>
         {appHasPhoneDemo(app) ? (
           // Keyed by app, so a switch starts the other app's demo afresh and ends this one's.
-          <PhoneDemo key={panel} platform={platform} app={app} onBusy={report} />
+          <PhoneDemo key={panel} platform={platform} app={app} onBusy={report} onWebDemo={onWebDemo} />
         ) : (
           <PlannedDemo
             key={panel}
@@ -618,7 +644,18 @@ function PlannedDemo({
  * A platform's live demo, with its example app on Appetize, or its web build in a frame of the page.
  * It tells the section when a demo is starting or recording.
  */
-function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneApp; onBusy: (busy: boolean) => void }) {
+function PhoneDemo({
+  platform,
+  app,
+  onBusy,
+  onWebDemo,
+}: {
+  platform: Platform
+  app: PhoneApp
+  onBusy: (busy: boolean) => void
+  /** The visitor chose a web demo over waiting for a phone. */
+  onWebDemo: () => void
+}) {
   const on = appDemoIsOn(app)
   const [state, setState] = useState<State>(() => (on ? { kind: 'ready' } : { kind: 'unavailable', reason: 'off' }))
   const sample = useSampleReplay(app.sample)
@@ -774,6 +811,14 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
     setState({ kind: 'ready' })
   }, [closePhone])
 
+  // What a visitor who waits for a phone is offered. A web build waits for none.
+  const instead = webUrl === null ? webDemoInstead(platform.slug) : null
+  const goToWeb = useCallback(() => {
+    closePhone()
+    setState({ kind: 'ready' })
+    onWebDemo()
+  }, [closePhone, onWebDemo])
+
   // The visitor ends a demo before its time: what was recorded so far plays in full, and the
   // other platforms and apps can be chosen again. Ended takes the app out of the page.
   const stop = useCallback(() => {
@@ -881,7 +926,9 @@ function PhoneDemo({ platform, app, onBusy }: { platform: Platform; app: PhoneAp
           run={run}
           fellBack={appetize.mode === 'embed' && run === 'window'}
           state={state}
+          webDemo={instead ? (platformBySlug(instead.slug)?.name ?? null) : null}
           onStart={start}
+          onWebDemo={goToWeb}
           onCancel={cancel}
           onStop={stop}
           onReopen={reopen}
@@ -1058,7 +1105,9 @@ function Story({
   run,
   fellBack,
   state,
+  webDemo,
   onStart,
+  onWebDemo,
   onCancel,
   onStop,
   onReopen,
@@ -1069,7 +1118,10 @@ function Story({
   /** The phone was to start in the page, could not, and runs in the window instead. */
   fellBack: boolean
   state: State
+  /** The platform whose web demo the visitor can use in place of a phone, or null when there is none. */
+  webDemo: string | null
   onStart: () => void
+  onWebDemo: () => void
   onCancel: () => void
   /** Ends a demo that is recording, before its time. */
   onStop: () => void
@@ -1079,6 +1131,12 @@ function Story({
   // The app is in the page, beside this text, and not in a window of its own.
   const embed = run !== 'window'
   const web = run === 'web'
+  const webDemoButton = webDemo ? (
+    <button type="button" className="button-primary" onClick={onWebDemo}>
+      <CirclePlay className="size-4" aria-hidden />
+      Try the {webDemo} web demo
+    </button>
+  ) : null
   const privacy = (
     <p className="mt-6 flex gap-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
       <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600 dark:text-brand-400" aria-hidden />
@@ -1119,7 +1177,9 @@ function Story({
           {privacy}
         </>
       )
-    case 'starting':
+    case 'starting': {
+      // The visitor waits for a phone: Appetize gave a place in its queue, or the start takes long.
+      const waiting = !web && !state.blocked && (state.queuePosition !== null || state.queueHint)
       return (
         <>
           <p className="eyebrow">Starting</p>
@@ -1143,7 +1203,13 @@ function Story({
             // A guess, for a phone in a window: a phone in the page says its place in the queue itself.
             <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Still waiting: Appetize may have put you in a queue.</p>
           ) : null}
+          {waiting && webDemo ? (
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+              No need to wait: the {webDemo} demo runs in your own browser, with no phone and no queue.
+            </p>
+          ) : null}
           <div className="mt-8 flex flex-wrap gap-3">
+            {waiting ? webDemoButton : null}
             {state.blocked && state.url ? (
               // A button and not a link: Google Analytics, for a visitor who accepts it, reports the address
               // of each link followed to another site, and this one holds the key to the visitor's replay.
@@ -1165,6 +1231,7 @@ function Story({
           {privacy}
         </>
       )
+    }
     case 'live':
       return (
         <>
@@ -1232,12 +1299,13 @@ function Story({
           </h2>
           <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
             {state.reason === 'busy'
-              ? 'Only a few demos can run at once from one network, and a demo counts for a few minutes after it ends. Wait two minutes, then try again.'
+              ? 'Many visitors are trying it at the same time, or several demos came from your network. Wait two minutes, then try again.'
               : web
                 ? 'No recording arrived from the app. Try again in a moment.'
-                : 'Appetize may be busy. Try again later; meanwhile, here is a replay recorded with the same app.'}
+                : `Appetize may be busy. ${webDemo ? `The ${webDemo} demo runs in your own browser, with no phone and no queue.` : 'Try again later; meanwhile, here is a replay recorded with the same app.'}`}
           </p>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap gap-3">
+            {state.reason === 'no-phone' ? webDemoButton : null}
             <button type="button" className="button-secondary" onClick={onStart}>
               <RotateCcw className="size-4" aria-hidden />
               Try again
