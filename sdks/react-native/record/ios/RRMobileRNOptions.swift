@@ -5,8 +5,8 @@ import RRMobileRecord
 /// payload into a `JSONValue`. The uploader's pod reads its `record` options with the same code.
 ///
 /// JavaScript has already left out a value of the wrong type (specs/platforms/react-native.md,
-/// "Options in TypeScript", rule 3). What is left to report here is a pattern iOS cannot compile
-/// (rule 1); ranges, such as a negative number, are checked by the SDK itself.
+/// "Options in TypeScript", rule 3). What is left to report here is a pattern iOS cannot read, which
+/// matches everything (rule 1); ranges, such as a negative number, are checked by the SDK itself.
 public enum RRMobileRNOptions {
     /// The options of the recording `recording`. Each problem is passed to `report`, and the value is
     /// left out, so the SDK's default is used. `errorHandler` is not set: the caller sets it.
@@ -58,9 +58,9 @@ public enum RRMobileRNOptions {
         }
 
         if let patterns = object["maskTextPatterns"] as? [Any] {
-            options.maskTextPatterns = patterns.compactMap { entry in
+            options.maskTextPatterns = patterns.enumerated().compactMap { index, entry in
                 guard let entry = entry as? [String: Any] else { return nil }
-                return expression(entry, in: "maskTextPatterns", report: report)
+                return expression(entry, of: "maskTextPatterns[\(index)]", report: report)
             }
         }
 
@@ -191,26 +191,26 @@ public enum RRMobileRNOptions {
     }
 
     private static func matchers(_ list: [Any], in option: String, report: (String) -> Void) -> [IdentifierMatcher] {
-        list.compactMap { entry in
+        list.enumerated().compactMap { index, entry in
             guard let entry = entry as? [String: Any] else { return nil }
             if let exact = entry["exact"] as? String { return .exact(exact) }
-            return expression(entry, in: option, report: report).map { .regex($0) }
+            return expression(entry, of: "\(option)[\(index)]", report: report).map { .regex($0) }
         }
     }
 
-    /// A JavaScript RegExp, as its source and its flags i, m and s, compiled by NSRegularExpression.
-    private static func expression(_ entry: [String: Any], in option: String, report: (String) -> Void) -> NSRegularExpression? {
+    /// A JavaScript RegExp, as its source and its flags i, m and s, compiled by NSRegularExpression. One
+    /// that iOS cannot read cannot say what is safe to record: one that matches everything takes its
+    /// place. The report names `option` and never quotes the pattern, which can come from an app's
+    /// settings and says what the app looks for.
+    private static func expression(_ entry: [String: Any], of option: String, report: (String) -> Void) -> NSRegularExpression? {
         guard let pattern = entry["pattern"] as? String else { return nil }
         let flags = entry["flags"] as? String ?? ""
         var options: NSRegularExpression.Options = []
         if flags.contains("i") { options.insert(.caseInsensitive) }
         if flags.contains("m") { options.insert(.anchorsMatchLines) }
         if flags.contains("s") { options.insert(.dotMatchesLineSeparators) }
-        do {
-            return try NSRegularExpression(pattern: pattern, options: options)
-        } catch {
-            report("rrmobile: invalid option: the pattern /\(pattern)/\(flags) of \(option) cannot be compiled on iOS, and is left out.")
-            return nil
-        }
+        if let expression = try? NSRegularExpression(pattern: pattern, options: options) { return expression }
+        report("rrmobile: invalid option: \(option) is not a pattern that can be read on iOS, and matches everything.")
+        return try? NSRegularExpression(pattern: #"[\s\S]*"#)
     }
 }

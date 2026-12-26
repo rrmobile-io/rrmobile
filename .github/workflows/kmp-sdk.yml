@@ -19,6 +19,7 @@ on:
       - '!sdks/android/**/*.md'
       - 'sdks/convert/**'
       - '!sdks/convert/**/*.md'
+      - 'specs/conformance/options-from-data.md'
       # Nothing of sdks/ios, not even Face.swift: the tests of this SDK, here and on a Mac, read only the
       # description of it that is in sdks/kmp. The build of the example app has both (kmp-ios.yml).
       - '.github/workflows/kmp-sdk.yml'

@@ -6,8 +6,13 @@ What changes for an app that uses `@rrmobile/react-native-record` and `@rrmobile
 
 ### Added
 
+- `RecordOptions.from` and `UploadOptions.from` read options from JSON text or an object, such as remote settings, so that you can change them without a release of your app. What the settings do not hold stays as it is in your own options. A setting that cannot be used is reported to `errorHandler` and left out. Settings can turn masking off, so set what must always hold on the result. Do not share patterns between platforms: each reads them with an engine of its own.
 - Options for how the uploader sends: `sendInterval`, `maxRetryInterval`, `requestTimeout`, `maxRequestBytes` and `maxSocketMessageBytes`. The defaults are the numbers the uploader had, so there is nothing to change. If your server or a proxy before it takes only short WebSocket messages, set `maxSocketMessageBytes` to its limit.
 - `maxDrawingLength` and `maxInlineIconLength` in the record options: how many characters of path data a recorded drawing may have, and how long the address of an icon recorded with its pixels may be. Both are 10,000 by default, as before. Raise them when a large drawing or icon is missing in the replay.
+
+### Changed
+
+- A `RegExp` that JavaScript reads and Android or iOS does not, such as `/(?<card_number>\d{16})/`, matches everything on that platform. It was left out, so what it should hide was recorded. In `maskTextPatterns` it now masks every text, and in a selector it takes every view with an identifier. `errorHandler` is told which option it is in, and no longer gets the pattern: look there, and write one that the platform reads.
 
 ### Fixed
 

@@ -96,6 +96,11 @@ final class io.rrmobile.kmp.upload/UploadOptions { // io.rrmobile.kmp.upload/Upl
 
         final fun build(): io.rrmobile.kmp.upload/UploadOptions // io.rrmobile.kmp.upload/UploadOptions.Builder.build|build(){}[0]
     }
+
+    final object Companion { // io.rrmobile.kmp.upload/UploadOptions.Companion|null[0]
+        final fun from(kotlin.collections/Map<kotlin/String, kotlin/Any?>, io.rrmobile.kmp.upload/UploadOptions): io.rrmobile.kmp.upload/UploadOptions // io.rrmobile.kmp.upload/UploadOptions.Companion.from|from(kotlin.collections.Map<kotlin.String,kotlin.Any?>;io.rrmobile.kmp.upload.UploadOptions){}[0]
+        final fun from(kotlin/String, io.rrmobile.kmp.upload/UploadOptions): io.rrmobile.kmp.upload/UploadOptions // io.rrmobile.kmp.upload/UploadOptions.Companion.from|from(kotlin.String;io.rrmobile.kmp.upload.UploadOptions){}[0]
+    }
 }
 
 final object io.rrmobile.kmp.upload/RRMobileUpload { // io.rrmobile.kmp.upload/RRMobileUpload|null[0]

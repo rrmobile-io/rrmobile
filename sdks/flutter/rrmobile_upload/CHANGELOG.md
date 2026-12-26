@@ -4,7 +4,12 @@
 
 ### Added
 
+- `UploadOptions.from` reads options from JSON text or a map, such as remote settings, so that you can change them without a release of your app. The record options are under `record`. `serverUrl` and `publicApiKey` are never read from settings. Do not share patterns between platforms: each reads them with an engine of its own.
 - Options for how the uploader sends: `sendInterval`, `maxRetryInterval`, `requestTimeout`, `maxRequestBytes` and `maxSocketMessageBytes`. The defaults are the numbers the uploader had, so there is nothing to change. If your server or a proxy before it takes only short WebSocket messages, set `maxSocketMessageBytes` to its limit.
+
+### Changed
+
+- A `RegExp` that Dart reads and Android or iOS does not, such as `RegExp(r'(?<card_number>\d{16})')`, matches everything in native content on that platform. It was left out, so what it should hide was recorded. In `maskTextPatterns` it now masks every text of the native content, and in a selector it takes every native view with an identifier. `errorHandler` is told which option it is in, and no longer gets the pattern: look there, and write one that the platform reads.
 
 ### Fixed
 

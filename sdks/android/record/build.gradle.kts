@@ -95,6 +95,7 @@ dependencies {
     }
 
     testImplementation(libs.junit)
+    testImplementation(libs.org.json)
 
     // The instrumented tests record both toolkits, with the reader for Compose beside the recorder.
     androidTestImplementation(project(":record-compose"))
@@ -112,4 +113,9 @@ dependencies {
     // The activity ComposeTestRule starts, in the test app only: a debugImplementation would come
     // along to an app that builds this module from source.
     androidTestImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+tasks.withType<Test>().configureEach {
+    // The cases of options from data, which the tests read from the specs.
+    inputs.file(rootProject.file("../../specs/conformance/options-from-data.md"))
 }

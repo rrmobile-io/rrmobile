@@ -23,8 +23,11 @@ public final class io/rrmobile/android/upload/RRMobileUpload {
 
 public final class io/rrmobile/android/upload/UploadOptions {
 	public static final field $stable I
+	public static final field Companion Lio/rrmobile/android/upload/UploadOptions$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun copy (Lkotlin/jvm/functions/Function1;)Lio/rrmobile/android/upload/UploadOptions;
+	public static final fun from (Ljava/lang/String;Lio/rrmobile/android/upload/UploadOptions;)Lio/rrmobile/android/upload/UploadOptions;
+	public static final fun from (Ljava/util/Map;Lio/rrmobile/android/upload/UploadOptions;)Lio/rrmobile/android/upload/UploadOptions;
 	public final fun getAllowedRedirects ()Lio/rrmobile/android/upload/AllowedRedirects;
 	public final fun getEmit ()Lkotlin/jvm/functions/Function3;
 	public final fun getMaxQueueBytes ()J
@@ -66,6 +69,11 @@ public final class io/rrmobile/android/upload/UploadOptions$Builder {
 	public final fun setRequestTimeout (J)V
 	public final fun setSendInterval (J)V
 	public final fun setSessionTimeout (J)V
+}
+
+public final class io/rrmobile/android/upload/UploadOptions$Companion {
+	public final fun from (Ljava/lang/String;Lio/rrmobile/android/upload/UploadOptions;)Lio/rrmobile/android/upload/UploadOptions;
+	public final fun from (Ljava/util/Map;Lio/rrmobile/android/upload/UploadOptions;)Lio/rrmobile/android/upload/UploadOptions;
 }
 
 public final class io/rrmobile/android/upload/UploadOptionsKt {

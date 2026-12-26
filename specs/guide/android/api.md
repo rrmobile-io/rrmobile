@@ -174,6 +174,38 @@ UploadOptions("https://replay.example.com/recordings/{recordingId}/events/ws", "
   RRMobileUpload.start(application, upload.build());
   ```
 
+## Options from data
+
+In the next release `RecordOptions.from` and `UploadOptions.from` read options from data, such as remote settings, so that you can change them without a release of your app:
+
+```kotlin
+val own = RecordOptions {
+    blockSelector = listOf("account_map")
+    errorHandler = { error -> Log.w("replay", error) }
+}
+val record = RecordOptions.from(settings, own).copy { maskAllInputs = true }
+```
+
+```json
+{
+  "maskTextKeywords": ["salary", "iban"],
+  "maskTextPatterns": ["\\bCH\\d{2}\\b"],
+  "blockSelector": ["account_map", { "pattern": "^payment_", "flags": "i" }],
+  "sampling": { "scroll": 250, "input": "last" }
+}
+```
+
+- `settings` is the text of a JSON object, or a `Map<String, Any?>`. A `JSONObject` is passed as text, with `toString()`.
+- The second argument is your own options. The settings change what they hold and leave the rest. `UploadOptions.from` always needs it; without it `RecordOptions.from` changes the defaults.
+- The names are those of every rrmobile SDK, so the same settings work in all your apps, except for their patterns. `sampling.touchMove` is `false` for none, `sampling.input` is `all` or `last`, and `sampling.touchInteraction` is `true`, `false` or a map such as `{ "Focus": false }`. `allowedRedirects` is `any`, `sameHost` or `none`.
+- A regular expression is a map with `pattern` and `flags`, of which `i`, `m` and `s` are read. In `maskTextPatterns` plain text is a pattern too.
+- **Do not share patterns between platforms**, in `maskTextPatterns` or in a selector. Each platform reads them with an engine of its own, so a pattern that works on one can fail on another, or match something else. Write the patterns in these settings for Android, and test them there. For example, `(?<card_number>\d{16})` is a pattern in JavaScript and not on iOS, where the name of a group has no `_`.
+- A list replaces your list. `sampling`, `maskInputOptions` and `meta` are changed key by key.
+- For `UploadOptions.from` the record options are in a map under `record`. `serverUrl`, `publicApiKey` and options that are code, such as `errorHandler`, are never read from settings: set them in your own options.
+- Nothing is thrown. A setting that cannot be used is left out and reported to `errorHandler`, by name and without its value. A pattern that cannot be read matches everything.
+- Settings can turn masking off, and a list they hold can lack an entry of yours. What must hold whatever they say, set afterwards, as `maskAllInputs` above.
+- Settings that arrive while a recording runs hold from the next `start`.
+
 ## Modifiers
 
 Compose modifiers that change what is recorded of a view and everything inside it. They are in the artifact `record-compose`, and are imported from `io.rrmobile.android.compose`:

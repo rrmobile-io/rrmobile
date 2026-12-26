@@ -10,6 +10,7 @@ on:
     paths:
       - 'sdks/android/**'
       - '!sdks/android/**/*.md'
+      - 'specs/conformance/options-from-data.md'
       - '.github/workflows/android-sdk.yml'
   # A pull request that changes one of the paths above runs this (pull-request.yml).
   workflow_call:

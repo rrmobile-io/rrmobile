@@ -190,7 +190,8 @@ public enum FaceValues {
     }
   }
 
-  /// `flags` holds `i` for a pattern that ignores case and `m` for one whose `^` and `$` match at each line.
+  /// `flags` holds `i` for a pattern that ignores case, `m` for one whose `^` and `$` match at each line and
+  /// `s` for one whose `.` matches a line's end.
   private static func expression(_ value: Any, option: String, error report: ((String) -> Void)?)
     -> NSRegularExpression?
   {
@@ -201,6 +202,7 @@ public enum FaceValues {
     var options: NSRegularExpression.Options = []
     if flags.contains("i") { options.insert(.caseInsensitive) }
     if flags.contains("m") { options.insert(.anchorsMatchLines) }
+    if flags.contains("s") { options.insert(.dotMatchesLineSeparators) }
     guard let expression = try? NSRegularExpression(pattern: pattern, options: options) else {
       // The pattern itself is not written out: it can say what an app looks for. A pattern
       // that matches every text, the empty one too, stands in its place.

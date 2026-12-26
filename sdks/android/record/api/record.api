@@ -105,6 +105,10 @@ public final class io/rrmobile/android/RecordOptions {
 	public static final field DefaultMaskTextPatterns Ljava/util/List;
 	public fun <init> ()V
 	public final fun copy (Lkotlin/jvm/functions/Function1;)Lio/rrmobile/android/RecordOptions;
+	public static final fun from (Ljava/lang/String;)Lio/rrmobile/android/RecordOptions;
+	public static final fun from (Ljava/lang/String;Lio/rrmobile/android/RecordOptions;)Lio/rrmobile/android/RecordOptions;
+	public static final fun from (Ljava/util/Map;)Lio/rrmobile/android/RecordOptions;
+	public static final fun from (Ljava/util/Map;Lio/rrmobile/android/RecordOptions;)Lio/rrmobile/android/RecordOptions;
 	public final fun getBlockSelector ()Ljava/util/List;
 	public final fun getCheckoutEveryNms ()Ljava/lang/Long;
 	public final fun getCheckoutEveryNth ()Ljava/lang/Integer;
@@ -174,6 +178,12 @@ public final class io/rrmobile/android/RecordOptions$Builder {
 }
 
 public final class io/rrmobile/android/RecordOptions$Companion {
+	public final fun from (Ljava/lang/String;)Lio/rrmobile/android/RecordOptions;
+	public final fun from (Ljava/lang/String;Lio/rrmobile/android/RecordOptions;)Lio/rrmobile/android/RecordOptions;
+	public final fun from (Ljava/util/Map;)Lio/rrmobile/android/RecordOptions;
+	public final fun from (Ljava/util/Map;Lio/rrmobile/android/RecordOptions;)Lio/rrmobile/android/RecordOptions;
+	public static synthetic fun from$default (Lio/rrmobile/android/RecordOptions$Companion;Ljava/lang/String;Lio/rrmobile/android/RecordOptions;ILjava/lang/Object;)Lio/rrmobile/android/RecordOptions;
+	public static synthetic fun from$default (Lio/rrmobile/android/RecordOptions$Companion;Ljava/util/Map;Lio/rrmobile/android/RecordOptions;ILjava/lang/Object;)Lio/rrmobile/android/RecordOptions;
 }
 
 public final class io/rrmobile/android/RecordOptionsKt {

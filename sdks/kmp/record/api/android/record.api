@@ -140,6 +140,10 @@ public final class io/rrmobile/kmp/RecordOptions$Builder {
 }
 
 public final class io/rrmobile/kmp/RecordOptions$Companion {
+	public final fun from (Ljava/lang/String;Lio/rrmobile/kmp/RecordOptions;)Lio/rrmobile/kmp/RecordOptions;
+	public final fun from (Ljava/util/Map;Lio/rrmobile/kmp/RecordOptions;)Lio/rrmobile/kmp/RecordOptions;
+	public static synthetic fun from$default (Lio/rrmobile/kmp/RecordOptions$Companion;Ljava/lang/String;Lio/rrmobile/kmp/RecordOptions;ILjava/lang/Object;)Lio/rrmobile/kmp/RecordOptions;
+	public static synthetic fun from$default (Lio/rrmobile/kmp/RecordOptions$Companion;Ljava/util/Map;Lio/rrmobile/kmp/RecordOptions;ILjava/lang/Object;)Lio/rrmobile/kmp/RecordOptions;
 	public final fun getDefaultMaskTextKeywords ()Ljava/util/List;
 	public final fun getDefaultMaskTextPatterns ()Ljava/util/List;
 }

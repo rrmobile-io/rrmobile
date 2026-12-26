@@ -130,6 +130,8 @@ Where an [option](/api/options) has a type that Kotlin writes differently:
 6. A block sets the options of its own object only: setting a record option inside `Sampling { }` does not compile.
 7. No constructor or function of these classes takes every option. A new option MUST NOT change the signature of anything an app has compiled against.
 
+`RecordOptions.from(settings, base)` and `UploadOptions.from(settings, base)` take a `String` or a `Map<String, Any?>` ([Options from data](/api/options#options-from-data)). Java calls them as static methods.
+
 ### Events as a Flow
 
 The SDK also offers the events as a `Flow`, next to the callback.

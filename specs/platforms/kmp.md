@@ -242,6 +242,8 @@ The options have the types of the [Android page](/platforms/android#options-in-k
 5. `appVersion` and `appBuild` are options of this SDK's own, for the [meta event](#meta-event). The desktop does not know them, and on Android and iOS an app MAY say another value than the system's.
 6. On the web a selector, a keyword and a pattern hold for the canvas. rrweb's own selectors are CSS and name HTML elements. How a page gives them for its HTML is [to be decided](#to-be-decided).
 
+`RecordOptions.from(settings, base)` and `UploadOptions.from(settings, base)` take a `String` or a `Map<String, Any?>`, in common code ([Options from data](/api/options#options-from-data)). `DesktopOptions` and `WebOptions` are not read from settings. `record` depends on `kotlinx-serialization-json`, which reads the text. The SDK turns down what that library lets through and JSON does not, such as a word without quotes, and text nested more than 100 levels deep, which could stop an app on iOS.
+
 ### Events as a Flow
 
 ```kotlin

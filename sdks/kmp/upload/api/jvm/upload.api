@@ -21,6 +21,7 @@ public final class io/rrmobile/kmp/upload/RRMobileUpload {
 }
 
 public final class io/rrmobile/kmp/upload/UploadOptions {
+	public static final field Companion Lio/rrmobile/kmp/upload/UploadOptions$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun copy (Lkotlin/jvm/functions/Function1;)Lio/rrmobile/kmp/upload/UploadOptions;
 	public final fun getAllowedRedirects ()Lio/rrmobile/kmp/upload/AllowedRedirects;
@@ -66,6 +67,11 @@ public final class io/rrmobile/kmp/upload/UploadOptions$Builder {
 	public final fun setRequestTimeout (J)V
 	public final fun setSendInterval (J)V
 	public final fun setSessionTimeout (J)V
+}
+
+public final class io/rrmobile/kmp/upload/UploadOptions$Companion {
+	public final fun from (Ljava/lang/String;Lio/rrmobile/kmp/upload/UploadOptions;)Lio/rrmobile/kmp/upload/UploadOptions;
+	public final fun from (Ljava/util/Map;Lio/rrmobile/kmp/upload/UploadOptions;)Lio/rrmobile/kmp/upload/UploadOptions;
 }
 
 public final class io/rrmobile/kmp/upload/UploadOptionsKt {

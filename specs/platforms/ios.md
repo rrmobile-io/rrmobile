@@ -146,6 +146,8 @@ Where an [option](/api/options) has a type that Swift writes differently:
 
 `ViewInfo` is what the three functions receive where rrweb passes the DOM element ([Privacy](/api/privacy)). It has `kind` (input, text or image), `inputKind`, `isPassword` and `identifier`. It gives no access to the view.
 
+`RecordOptions.from(settings, base:)` and `UploadOptions.from(settings, base:)` take a `String` or a `[String: Any]` ([Options from data](/api/options#options-from-data)).
+
 ### Record plugins
 
 A [record plugin](/api/plugins) in Swift.

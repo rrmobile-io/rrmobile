@@ -200,7 +200,7 @@ Uploader.start({
 - A selector is a string, matched whole, or a `RegExp`. It matches a view when it matches either identifier.
 - A `nativeID` made only of digits is not an identifier: animation libraries set such ones themselves.
 - `maskTextKeywords` and `maskTextPatterns` replace the built-in words and patterns.
-- **A `RegExp` runs in native code,** with the platform's own engine. The flags `i`, `m` and `s` are kept, and the others are dropped. A pattern the platform cannot read is reported to `errorHandler` and left out.
+- **A `RegExp` runs in native code,** with the platform's own engine. The flags `i`, `m` and `s` are kept, and the others are dropped. In the next release a pattern the platform cannot read is reported to `errorHandler` and matches everything, so that nothing it should hide is recorded: it masks every text, or blocks, ignores or masks every view with an identifier.
 
 Masked text is always one `*` for each character. The options that are functions on the other platforms, `maskInputFn`, `maskTextFn` and `transformImageUrlFn`, do not exist here: the screen is read in native code, which cannot wait for JavaScript.
 
@@ -262,6 +262,8 @@ With the uploader, set it in `record`. **Without an `errorHandler` most errors s
 | `checkoutEveryNth` | none          | The same, after this many events                                                  |
 | `sampling`         | mostly 100 ms | How often UI changes, scrolling, typing and touch movement are recorded           |
 | `plugins`          | none          | Plugins that add events of their own                                              |
+
+The next release can read options from remote settings: see [Options from data](/guide/react-native/api#options-from-data).
 
 The [React Native API](/guide/react-native/api) lists every option.
 

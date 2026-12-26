@@ -76,6 +76,16 @@ The model is `@rrweb/browser-client` at the rrweb release that [rrweb parity](/a
 5. A `maxRetryInterval` below `sendInterval` counts as `sendInterval`.
 6. `sendInterval`, `maxRetryInterval`, `requestTimeout` and `maxRequestBytes` are about POST. While the WebSocket is open and usable they change nothing, but for an event over `maxSocketMessageBytes`.
 
+### Options from data
+
+`UploadOptions.from(settings, base)` reads the uploader's options as [`RecordOptions.from`](/api/options#options-from-data) reads the recorder's, with the same rules. `base` is always needed.
+
+1. The names and values are those of the table above. `allowedRedirects` is the text `any`, `sameHost` or `none`.
+2. The record options are a map under `record`. A record option beside it, such as `includePii`, is not known there.
+3. `meta` changes the base key by key. A value is a text, a number, `true` or `false`.
+4. `serverUrl` and `publicApiKey` are not read, and are reported: who can change an app's settings could otherwise send its recordings elsewhere. `emit`, `domain` and `visitor` are not read either. The app sets them in the base.
+5. Mistakes are reported to the `errorHandler` of the base's record options.
+
 ## Recording ID
 
 1. The recording ID is a random UUID, written in lowercase with hyphens. The uploader makes it; the app cannot supply one.

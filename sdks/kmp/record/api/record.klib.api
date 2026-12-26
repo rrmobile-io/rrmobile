@@ -214,6 +214,9 @@ final class io.rrmobile.kmp/RecordOptions { // io.rrmobile.kmp/RecordOptions|nul
             final fun <get-DefaultMaskTextKeywords>(): kotlin.collections/List<kotlin/String> // io.rrmobile.kmp/RecordOptions.Companion.DefaultMaskTextKeywords.<get-DefaultMaskTextKeywords>|<get-DefaultMaskTextKeywords>(){}[0]
         final val DefaultMaskTextPatterns // io.rrmobile.kmp/RecordOptions.Companion.DefaultMaskTextPatterns|{}DefaultMaskTextPatterns[0]
             final fun <get-DefaultMaskTextPatterns>(): kotlin.collections/List<kotlin.text/Regex> // io.rrmobile.kmp/RecordOptions.Companion.DefaultMaskTextPatterns.<get-DefaultMaskTextPatterns>|<get-DefaultMaskTextPatterns>(){}[0]
+
+        final fun from(kotlin.collections/Map<kotlin/String, kotlin/Any?>, io.rrmobile.kmp/RecordOptions = ...): io.rrmobile.kmp/RecordOptions // io.rrmobile.kmp/RecordOptions.Companion.from|from(kotlin.collections.Map<kotlin.String,kotlin.Any?>;io.rrmobile.kmp.RecordOptions){}[0]
+        final fun from(kotlin/String, io.rrmobile.kmp/RecordOptions = ...): io.rrmobile.kmp/RecordOptions // io.rrmobile.kmp/RecordOptions.Companion.from|from(kotlin.String;io.rrmobile.kmp.RecordOptions){}[0]
     }
 }
 

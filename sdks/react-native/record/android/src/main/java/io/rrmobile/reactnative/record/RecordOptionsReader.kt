@@ -13,10 +13,10 @@ import org.json.JSONObject
  * Reads the record options as JavaScript writes them (src/options.ts) into the Android SDK's
  * [RecordOptions]. The uploader's module reads its `record` options with it too.
  *
- * A missing key is the SDK's default. A value of the wrong type, or a pattern Android cannot
- * compile, is reported and left out (specs/platforms/react-native.md, "Options in TypeScript",
- * rules 1 and 3). JavaScript has checked the types already; this checks them again, so that nothing
- * it sends can throw here.
+ * A missing key is the SDK's default. A value of the wrong type is reported and left out, and a
+ * pattern Android cannot read is reported and matches everything (specs/platforms/react-native.md,
+ * "Options in TypeScript", rules 1 and 3). JavaScript has checked the types already; this checks
+ * them again, so that nothing it sends can throw here.
  */
 object RecordOptionsReader {
     /**
@@ -56,7 +56,9 @@ object RecordOptionsReader {
 
     /**
      * A JavaScript RegExp as Android compiles it: its source with the flags i, m and s. JavaScript
-     * has dropped the others. Null, after a report, when Android cannot compile it.
+     * has dropped the others. One that Android cannot read cannot say what is safe to record: one
+     * that matches everything takes its place. The report names [option] and never quotes the
+     * pattern, which can come from an app's settings and says what the app looks for.
      */
     fun regex(json: JSONObject, option: String, report: (String) -> Unit): Regex? {
         val source = json.opt("pattern") as? String
@@ -72,9 +74,9 @@ object RecordOptionsReader {
         }
         return try {
             Regex(source, options)
-        } catch (error: Throwable) {
-            report("The pattern /$source/$flags of $option cannot be compiled on Android, and is left out: ${message(error)}")
-            null
+        } catch (_: Throwable) {
+            report("$option is not a pattern that can be read on Android, and matches everything.")
+            Regex("[\\s\\S]*")
         }
     }
 
@@ -114,7 +116,7 @@ object RecordOptionsReader {
                 report("An entry of $option is not a RegExp, and is left out.")
                 null
             } else {
-                regex(entry, option, report)
+                regex(entry, "$option[$index]", report)
             }
         }
 
@@ -125,7 +127,7 @@ object RecordOptionsReader {
             val exact = entry?.opt("exact") as? String
             when {
                 exact != null -> exact
-                entry != null && entry.has("pattern") -> regex(entry, option, report)
+                entry != null && entry.has("pattern") -> regex(entry, "$option[$index]", report)
                 else -> {
                     report("An entry of $option is neither a string nor a RegExp, and is left out.")
                     null

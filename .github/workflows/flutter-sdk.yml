@@ -11,6 +11,7 @@ on:
       - 'sdks/flutter/**'
       - '!sdks/flutter/**/*.md'
       - 'sdks/convert/src/**'
+      - 'specs/conformance/options-from-data.md'
       - '.github/workflows/flutter-sdk.yml'
   # A pull request that changes one of the paths above runs this (pull-request.yml), and a release
   # runs the same checks on the tagged commit (flutter-release.yml).

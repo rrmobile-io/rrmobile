@@ -36,4 +36,10 @@ Each SDK builds the screen in its own toolkit, replays the interactions and comp
 - Content that becomes a placeholder, such as a map or a video.
 - A web view showing a recorded page, with an input and a frame ([feature 004](/features/004-web-views)).
 
+## Options from data
+
+`specs/conformance/options-from-data.md` lists settings and the options they become ([Options](/api/options#options-from-data)). The tests of every SDK read it.
+
+## Example apps
+
 The example apps in `apps/` grow toward the same set of screens, so these scenarios can be tried by hand on every platform.

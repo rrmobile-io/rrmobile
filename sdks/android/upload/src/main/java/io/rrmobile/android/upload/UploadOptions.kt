@@ -3,6 +3,7 @@ package io.rrmobile.android.upload
 import io.rrmobile.android.Event
 import io.rrmobile.android.OptionsBuilder
 import io.rrmobile.android.RecordOptions
+import io.rrmobile.android.upload.internal.UploadSettings
 
 private const val SET_ONLY =
     "An option is set here and cannot be read. To use a property of the same name, name its object: this@Settings.meta."
@@ -177,6 +178,32 @@ public class UploadOptions(
             }
 
         public fun build(): UploadOptions = options.duplicate()
+    }
+
+    public companion object {
+        /**
+         * [base] with the options that [settings] hold, which an app can load from somewhere and so change
+         * without a release: the text of a JSON object, with the names and values of specs/api/uploader.md,
+         * and the record options under `record`. What the settings do not hold stays as it is in [base].
+         * `serverUrl`, `publicApiKey` and options that are code are set in [base] only. It never throws: a
+         * setting that cannot be used is left out and reported to the `errorHandler` of the record options.
+         *
+         * Do not share patterns with your apps on other platforms, in `maskTextPatterns` or in a selector. Each
+         * platform reads them with an engine of its own, so one that works there can fail here, or match
+         * something else. Write the patterns in these settings for Android, and test them there.
+         */
+        @JvmStatic
+        public fun from(
+            settings: String,
+            base: UploadOptions,
+        ): UploadOptions = UploadSettings.apply(settings, base)
+
+        /** [base] with the options that [settings] hold, as a map. Patterns are for one platform here too. */
+        @JvmStatic
+        public fun from(
+            settings: Map<String, Any?>,
+            base: UploadOptions,
+        ): UploadOptions = UploadSettings.apply(settings, base)
     }
 }
 

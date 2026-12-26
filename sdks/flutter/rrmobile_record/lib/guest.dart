@@ -12,6 +12,9 @@ import 'src/internal/recorder/recorder.dart';
 import 'src/internal/web/web_guest.dart';
 import 'src/options.dart';
 
+export 'src/internal/settings/record_settings.dart';
+export 'src/internal/settings/settings_reader.dart';
+
 /// The Flutter recorder as the guest of the native recorder.
 abstract final class RRMobileGuest {
   /// True where a native recorder owns the recording, and the uploader starts the native one.

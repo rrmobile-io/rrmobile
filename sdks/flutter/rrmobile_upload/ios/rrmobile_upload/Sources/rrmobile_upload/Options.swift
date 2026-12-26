@@ -47,25 +47,24 @@ enum Options {
     }
 
     static func record(_ map: [String: Any], report: @escaping @Sendable (any Error) -> Void) -> RecordOptions {
-        // An expression that iOS does not take is reported and left out for native content (rule 29).
-        func expression(_ value: Any?) -> NSRegularExpression? {
+        // An expression that iOS cannot read cannot say what is safe to record: for native content one that
+        // matches everything takes its place (rule 29). The report never quotes it: it can come from an app's
+        // settings, and says what the app looks for.
+        func expression(_ value: Any?, of option: String) -> NSRegularExpression? {
             guard let source = value as? [String: Any], let pattern = source["pattern"] as? String else { return nil }
             var options: NSRegularExpression.Options = []
             if source["caseSensitive"] as? Bool == false { options.insert(.caseInsensitive) }
             if source["multiLine"] as? Bool == true { options.insert(.anchorsMatchLines) }
             if source["dotAll"] as? Bool == true { options.insert(.dotMatchesLineSeparators) }
-            do {
-                return try NSRegularExpression(pattern: pattern, options: options)
-            } catch {
-                report(UnreadableExpression(pattern: pattern))
-                return nil
-            }
+            if let expression = try? NSRegularExpression(pattern: pattern, options: options) { return expression }
+            report(UnreadableExpression(option: option))
+            return try? NSRegularExpression(pattern: #"[\s\S]*"#)
         }
 
-        func selectors(_ value: Any?) -> [IdentifierMatcher] {
-            (value as? [Any] ?? []).compactMap { item in
+        func selectors(_ option: String) -> [IdentifierMatcher] {
+            (map[option] as? [Any] ?? []).enumerated().compactMap { index, item in
                 if let text = item as? String { return .exact(text) }
-                return expression(item).map { .regex($0) }
+                return expression(item, of: "\(option)[\(index)]").map { .regex($0) }
             }
         }
 
@@ -79,10 +78,12 @@ enum Options {
             }
         }
         if let keywords = map["maskTextKeywords"] as? [Any] { options.maskTextKeywords = keywords.compactMap { $0 as? String } }
-        if let patterns = map["maskTextPatterns"] as? [Any] { options.maskTextPatterns = patterns.compactMap(expression) }
-        options.blockSelector = selectors(map["blockSelector"])
-        options.ignoreSelector = selectors(map["ignoreSelector"])
-        options.maskTextSelector = selectors(map["maskTextSelector"])
+        if let patterns = map["maskTextPatterns"] as? [Any] {
+            options.maskTextPatterns = patterns.enumerated().compactMap { expression($1, of: "maskTextPatterns[\($0)]") }
+        }
+        options.blockSelector = selectors("blockSelector")
+        options.ignoreSelector = selectors("ignoreSelector")
+        options.maskTextSelector = selectors("maskTextSelector")
         options.includePii = map["includePii"] as? Bool == true
         if let size = whole(map["inlineIconSize"]) { options.inlineIconSize = size }
         if let length = whole(map["maxInlineIconLength"]) { options.maxInlineIconLength = length }
@@ -115,6 +116,6 @@ enum Options {
 
 /// An expression of Dart's that iOS cannot read.
 struct UnreadableExpression: Error, CustomStringConvertible {
-    let pattern: String
-    var description: String { "An expression iOS cannot read was left out: \(pattern)" }
+    let option: String
+    var description: String { "\(option) is not a pattern that can be read on iOS, and matches everything in native content." }
 }

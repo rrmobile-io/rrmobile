@@ -1,5 +1,7 @@
 package io.rrmobile.android
 
+import io.rrmobile.android.internal.RecordSettings
+import io.rrmobile.android.internal.applySettings
 import java.util.concurrent.Executor
 
 /**
@@ -264,6 +266,32 @@ public class RecordOptions {
     }
 
     public companion object {
+        /**
+         * [base] with the options that [settings] hold, which an app can load from somewhere and so change
+         * without a release: the text of a JSON object, with the names and values of specs/api/options.md.
+         * What the settings do not hold stays as it is in [base]. Options that are code, such as
+         * `errorHandler`, are set in [base] only. It never throws: a setting that cannot be used is left
+         * out and reported to the `errorHandler` of [base].
+         *
+         * Do not share patterns with your apps on other platforms, in `maskTextPatterns` or in a selector. Each
+         * platform reads them with an engine of its own, so one that works there can fail here, or match
+         * something else. Write the patterns in these settings for Android, and test them there.
+         */
+        @JvmStatic
+        @JvmOverloads
+        public fun from(
+            settings: String,
+            base: RecordOptions = RecordOptions(),
+        ): RecordOptions = applySettings(settings, base, base.errorHandler) { RecordSettings.apply(it, base) }
+
+        /** [base] with the options that [settings] hold, as a map. Patterns are for one platform here too. */
+        @JvmStatic
+        @JvmOverloads
+        public fun from(
+            settings: Map<String, Any?>,
+            base: RecordOptions = RecordOptions(),
+        ): RecordOptions = applySettings(settings, base, base.errorHandler) { RecordSettings.apply(it, base) }
+
         /** The built-in list of [maskTextKeywords]. */
         @JvmField
         public val DefaultMaskTextKeywords: List<String> =

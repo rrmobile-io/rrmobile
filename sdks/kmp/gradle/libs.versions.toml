@@ -8,6 +8,9 @@ agp = "9.5.3"
 kotlin = "2.4.21"
 composeMultiplatform = "1.13.0"
 coroutines = "1.11.0"
+# Reads the text of options from data (specs/platforms/kmp.md). The version Ktor below brings, built with
+# a Kotlin older than the one above.
+serialization = "1.11.0"
 # The uploader of the desktop sends with Ktor's client (specs/platforms/kmp.md, "Uploader").
 ktor = "3.6.3"
 # The Android SDK that records on Android (feature spec 014, rule 1). 0.2.0 stops
@@ -45,6 +48,7 @@ coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref 
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
 rrmobile-android-record = { group = "io.rrmobile.android", name = "record", version.ref = "rrmobileAndroid" }
 rrmobile-android-record-compose = { group = "io.rrmobile.android", name = "record-compose", version.ref = "rrmobileAndroid" }
 rrmobile-android-upload = { group = "io.rrmobile.android", name = "upload", version.ref = "rrmobileAndroid" }
