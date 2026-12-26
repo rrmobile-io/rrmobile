@@ -58,7 +58,31 @@ pnpm --filter "./sdks/react-native/*" format
 pnpm --filter "./sdks/react-native/*" lint
 ```
 
-`format` lays the code out, and `lint` checks it and changes nothing. The rules of both packages are in `eslint.config.js`. One is not a default: a file of the source has at most 400 lines. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. The Kotlin, Swift and Objective-C++ code is not checked yet.
+`format` lays the code out, and `lint` checks it and changes nothing. The rules of both packages are in `eslint.config.js`. One is not a default: a file of the source has at most 400 lines. Where the code breaks one on purpose, a comment beside it turns the rule off and says why.
+
+The native code has the tools of its platform. CI runs them in the workflows `native-kotlin` and `native-swift`:
+
+- Kotlin: ktlint and detekt, as in the [Android SDK](../android/README.md#lint-and-format), with their defaults. The packages build only inside an app, so the two run from a small Gradle build in `.agents/skills/repo-check/kotlin`, which also checks the Flutter SDK. The `build.gradle` files are Groovy, which neither tool reads.
+- Swift: swift-format, as in the [iOS SDK](../ios/README.md#lint-and-format), with its defaults.
+- Objective-C++: [clang-format](https://clang.llvm.org/docs/ClangFormat.html), which comes with Xcode too, with React Native's own style, in `.clang-format`.
+
+From the repo root, these lay the code out:
+
+```sh
+sdks/android/gradlew -p .agents/skills/repo-check/kotlin ktlintFormat
+xcrun swift-format format --in-place --recursive --parallel sdks/react-native
+xcrun clang-format -i sdks/react-native/*/ios/*.{h,mm}
+```
+
+And these check it:
+
+```sh
+sdks/android/gradlew -p .agents/skills/repo-check/kotlin ktlintCheck detekt
+xcrun swift-format lint --strict --recursive --parallel sdks/react-native
+xcrun clang-format --dry-run --Werror sdks/react-native/*/ios/*.{h,mm}
+```
+
+What detekt found when it was added is listed in `detekt-baseline.xml` in that folder, and does not fail. Do not add to the list: fix what a change brings, or suppress it in the code with `@Suppress("RuleName")` and a reason. After fixing something that is listed, take it out with the task `detektBaseline`, and check that the list only got shorter.
 
 ## Release
 

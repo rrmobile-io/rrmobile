@@ -23,8 +23,13 @@ internal object WebViewFinder {
     private val handler = Handler(Looper.getMainLooper())
 
     /** Calls [found] with the WebView inside the view [tag], or with null when none came in time. */
-    fun find(context: ReactContext, tag: Int, found: (WebView?) -> Unit) {
+    fun find(
+        context: ReactContext,
+        tag: Int,
+        found: (WebView?) -> Unit,
+    ) {
         val until = SystemClock.uptimeMillis() + WAIT_MS
+
         fun look() {
             val webView = webViewIn(resolve(context, tag))
             when {
@@ -36,12 +41,16 @@ internal object WebViewFinder {
         look()
     }
 
-    private fun resolve(context: ReactContext, tag: Int): View? = try {
-        UIManagerHelper.getUIManagerForReactTag(context, tag)?.resolveView(tag)
-    } catch (_: Throwable) {
-        // Not made yet, or gone.
-        null
-    }
+    private fun resolve(
+        context: ReactContext,
+        tag: Int,
+    ): View? =
+        try {
+            UIManagerHelper.getUIManagerForReactTag(context, tag)?.resolveView(tag)
+        } catch (_: Throwable) {
+            // Not made yet, or gone.
+            null
+        }
 
     /** The first WebView in [view] or under it, breadth first. */
     private fun webViewIn(view: View?): WebView? {

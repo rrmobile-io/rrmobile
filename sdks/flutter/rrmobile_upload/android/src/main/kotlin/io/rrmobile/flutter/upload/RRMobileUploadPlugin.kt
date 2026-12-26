@@ -18,7 +18,9 @@ import io.rrmobile.android.upload.RRMobileUpload
  * SDK's uploader, which starts its recorder (feature spec 012, rule 6). Nothing is sent from
  * Dart on Android. Every call answers with the recording's ID, so Dart has it at hand (rule 7).
  */
-class RRMobileUploadPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
+class RRMobileUploadPlugin :
+    FlutterPlugin,
+    MethodChannel.MethodCallHandler {
     private val main = Handler(Looper.getMainLooper())
     private var channel: MethodChannel? = null
     private var application: Application? = null
@@ -41,7 +43,10 @@ class RRMobileUploadPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
     }
 
-    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+    override fun onMethodCall(
+        call: MethodCall,
+        result: MethodChannel.Result,
+    ) {
         when (call.method) {
             "start" -> {
                 val application = application
@@ -59,17 +64,23 @@ class RRMobileUploadPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 }
                 result.success(RRMobileUpload.getRecordingId())
             }
+
             "stop" -> {
                 started = false
                 RRMobileUpload.stop(call.arguments == true)
                 result.success(RRMobileUpload.getRecordingId())
             }
-            "getRecordingId" -> result.success(RRMobileUpload.getRecordingId())
+
+            "getRecordingId" -> {
+                result.success(RRMobileUpload.getRecordingId())
+            }
+
             "addCustomEvent" -> {
                 val arguments = call.arguments as? List<*>
                 (arguments?.getOrNull(0) as? String)?.let { RRMobileUpload.addCustomEvent(it, arguments.getOrNull(1)) }
                 result.success(RRMobileUpload.getRecordingId())
             }
+
             "addAnnotation" -> {
                 val map = call.arguments as? Map<*, *>
                 val text = map?.get("text") as? String
@@ -79,15 +90,20 @@ class RRMobileUploadPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 }
                 result.success(RRMobileUpload.getRecordingId())
             }
+
             "addMeta" -> {
                 RRMobileUpload.addMeta(Options.meta(call.arguments))
                 result.success(RRMobileUpload.getRecordingId())
             }
+
             "addPageviewMeta" -> {
                 RRMobileUpload.addPageviewMeta(Options.meta(call.arguments))
                 result.success(RRMobileUpload.getRecordingId())
             }
-            else -> result.notImplemented()
+
+            else -> {
+                result.notImplemented()
+            }
         }
     }
 

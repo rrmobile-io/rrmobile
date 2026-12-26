@@ -3,9 +3,9 @@
 //
 // React Native draws a border that is not plain, a border with rounded corners, and an outline as
 // pictures in layers of its own, moves the background into a layer of its own shaped like the
-// view, and draws each box shadow in a layer of its own. The iOS SDK reads none of them. Each time React Native draws a view's layers again, in
-// `invalidateLayer`, this reads the view's background, border, corners, outline and box shadows from its props and
-// gives them to the view through the iOS SDK's `DrawnBox`.
+// view, and draws each box shadow in a layer of its own. The iOS SDK reads none of them. Each time React Native draws a
+// view's layers again, in `invalidateLayer`, this reads the view's background, border, corners, outline and box shadows
+// from its props and gives them to the view through the iOS SDK's `DrawnBox`.
 
 #import <objc/runtime.h>
 
@@ -45,7 +45,9 @@ using namespace facebook::react;
   const bool bordered = widths.top > 0 || widths.right > 0 || widths.bottom > 0 || widths.left > 0;
   const auto &radii = metrics.borderRadii;
   NSArray<NSNumber *> *corners = @[
-    @(radii.topLeft.horizontal), @(radii.topRight.horizontal), @(radii.bottomRight.horizontal),
+    @(radii.topLeft.horizontal),
+    @(radii.topRight.horizontal),
+    @(radii.bottomRight.horizontal),
     @(radii.bottomLeft.horizontal)
   ];
   const bool rounded = radii.topLeft.horizontal > 0 || radii.topRight.horizontal > 0 ||
@@ -54,7 +56,11 @@ using namespace facebook::react;
   NSMutableArray<NSArray *> *shadows = [NSMutableArray new];
   for (const auto &shadow : props.boxShadow) {
     [shadows addObject:@[
-      color(shadow.color), @(shadow.offsetX), @(shadow.offsetY), @(shadow.blurRadius), @(shadow.spreadDistance),
+      color(shadow.color),
+      @(shadow.offsetX),
+      @(shadow.offsetY),
+      @(shadow.blurRadius),
+      @(shadow.spreadDistance),
       @(shadow.inset)
     ]];
   }
@@ -81,15 +87,15 @@ using namespace facebook::react;
     return;
   }
   [RRMobileRNRecordBridge setDrawnBoxOn:self
-                               background:self.backgroundColor
-                             borderWidths:borderWidths
-                             borderColors:borderColors
-                                    radii:corners
-                             outlineWidth:(CGFloat)props.outlineWidth
-                             outlineColor:RCTUIColorFromSharedColor(props.outlineColor)
-                            outlineOffset:(CGFloat)props.outlineOffset
-                                  shadows:shadows
-                                 gradient:gradient];
+                             background:self.backgroundColor
+                           borderWidths:borderWidths
+                           borderColors:borderColors
+                                  radii:corners
+                           outlineWidth:(CGFloat)props.outlineWidth
+                           outlineColor:RCTUIColorFromSharedColor(props.outlineColor)
+                          outlineOffset:(CGFloat)props.outlineOffset
+                                shadows:shadows
+                               gradient:gradient];
 }
 
 @end

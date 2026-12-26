@@ -13,7 +13,10 @@ object MainThread {
     private val handler = Handler(Looper.getMainLooper())
 
     /** Posts [block]. A throwable it throws goes to [onError], never to the app. */
-    fun post(onError: (Throwable) -> Unit, block: () -> Unit) {
+    fun post(
+        onError: (Throwable) -> Unit,
+        block: () -> Unit,
+    ) {
         handler.post {
             try {
                 block()

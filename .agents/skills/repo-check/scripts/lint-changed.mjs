@@ -21,13 +21,16 @@ const at = (...parts) => path.join(root, ...parts)
 
 /** The files each tool of CI reads, by the folder it runs in. A tool with no file has no entry. */
 export function groups(files) {
-  const found = { gradle: {}, swift: [], dartFormat: {}, dartAnalyze: {}, eslint: {}, prettier: {} }
+  const found = { gradle: {}, nativeKotlin: [], swift: [], clang: [], dartFormat: {}, dartAnalyze: {}, eslint: {}, prettier: {} }
   const add = (group, folder, file) => (group[folder] ??= []).push(file)
   for (const file of files) {
     const sdk = file.match(/^(sdks\/(?:android|kmp))\/.+\.kts?$/)
     if (sdk) add(found.gradle, sdk[1], file)
 
-    if (file === 'Package.swift' || /^sdks\/ios\/.+\.swift$/.test(file)) found.swift.push(file)
+    if (/^sdks\/(flutter|react-native)\/.+\.kts?$/.test(file)) found.nativeKotlin.push(file)
+
+    if (file === 'Package.swift' || /^sdks\/(ios|flutter|react-native)\/.+\.swift$/.test(file)) found.swift.push(file)
+    if (/^sdks\/react-native\/.+\.(h|mm)$/.test(file)) found.clang.push(file)
 
     const dart = file.match(/^(sdks\/flutter\/rrmobile_\w+|apps\/flutter)\/(.+\.dart)$/)
     if (dart) {
@@ -74,15 +77,17 @@ function changedFiles(staged) {
 
 /** The lines of Gradle's output that name a place in a file, or all of it when none does, as when a build script is broken. */
 export function gradleFindings(output) {
-  const lines = output.split('\n').filter((line) => /\.kts?:\d+:\d+ /.test(line))
+  const lines = output.split('\n').filter((line) => /\.kts?:\d+:\d+:? /.test(line))
   return lines.length > 0 ? [...new Set(lines.map((line) => line.trim().replace(/^e: /, '').replace(`${root}/`, '')))].join('\n') : output
 }
 
 const firstFolder = (...folders) => folders.find((folder) => folder && fs.existsSync(folder))
 
-/** What Gradle needs, or null. Android Studio brings both. */
+const javaHome = () => firstFolder(process.env.JAVA_HOME, '/Applications/Android Studio.app/Contents/jbr/Contents/Home')
+
+/** What Gradle needs to build an SDK, or null. Android Studio brings both. */
 function gradleSetup(folder) {
-  const JAVA_HOME = firstFolder(process.env.JAVA_HOME, '/Applications/Android Studio.app/Contents/jbr/Contents/Home')
+  const JAVA_HOME = javaHome()
   const ANDROID_HOME = firstFolder(process.env.ANDROID_HOME, process.env.ANDROID_SDK_ROOT, path.join(os.homedir(), 'Library/Android/sdk'), '/Library/Android/sdk', path.join(os.homedir(), 'Android/Sdk'))
   if (!JAVA_HOME || !(ANDROID_HOME || fs.existsSync(at(folder, 'local.properties')))) return null
   return { JAVA_HOME, ...(ANDROID_HOME && { ANDROID_HOME }) }
@@ -116,11 +121,25 @@ function jobs(found, fix) {
     list.push({ name: `ktlint and detekt, ${folder}`, count: files.length, cwd: folder, env, missing: env ? null : 'a JDK and the Android SDK', run: [['./gradlew', ...tasks, '--continue', '--console=plain', only]], says: gradleFindings })
   }
 
+  if (found.nativeKotlin.length > 0) {
+    // Reads the code and builds nothing, so it needs no Android SDK.
+    const JAVA_HOME = javaHome()
+    const tasks = fix ? ['ktlintFormat', 'detekt'] : ['ktlintCheck', 'detekt']
+    const only = `-PlintFiles=${found.nativeKotlin.map((file) => at(file)).join(path.delimiter)}`
+    const run = [[at('sdks/android/gradlew'), '-p', at('.agents/skills/repo-check/kotlin'), ...tasks, '--continue', '--console=plain', only]]
+    list.push({ name: 'ktlint and detekt, sdks/flutter and sdks/react-native', count: found.nativeKotlin.length, cwd: '.', env: { JAVA_HOME }, missing: JAVA_HOME ? null : 'a JDK', run, says: gradleFindings })
+  }
+
+  const { version, env } = found.swift.length + found.clang.length > 0 ? xcodeSetup() : {}
+  const xcode = { cwd: '.', env, missing: env ? null : `Xcode ${version}` }
   if (found.swift.length > 0) {
-    const { version, env } = xcodeSetup()
     const check = ['xcrun', 'swift-format', 'lint', '--strict', '--parallel', ...found.swift]
     const format = ['xcrun', 'swift-format', 'format', '--in-place', '--parallel', ...found.swift]
-    list.push({ name: 'swift-format, sdks/ios', count: found.swift.length, cwd: '.', env, missing: env ? null : `Xcode ${version}`, run: fix ? [format, check] : [check] })
+    list.push({ name: 'swift-format', count: found.swift.length, ...xcode, run: fix ? [format, check] : [check] })
+  }
+  if (found.clang.length > 0) {
+    const run = [['xcrun', 'clang-format', ...(fix ? ['-i'] : ['--dry-run', '--Werror']), ...found.clang]]
+    list.push({ name: 'clang-format, sdks/react-native', count: found.clang.length, ...xcode, run })
   }
 
   for (const folder of Object.keys(found.dartAnalyze)) {

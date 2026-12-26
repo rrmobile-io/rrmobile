@@ -25,9 +25,9 @@ import org.json.JSONObject
  * JavaScript passed `emit` (rule 4).
  */
 @ReactModule(name = NativeRRMobileReactNativeUploadSpec.NAME)
-class RRMobileReactNativeUploadModule(context: ReactApplicationContext) :
-    NativeRRMobileReactNativeUploadSpec(context) {
-
+class RRMobileReactNativeUploadModule(
+    context: ReactApplicationContext,
+) : NativeRRMobileReactNativeUploadSpec(context) {
     /** The number JavaScript gave the recording of the last start, or 0 after a stop. Main thread only. */
     private var current = 0
 
@@ -38,16 +38,21 @@ class RRMobileReactNativeUploadModule(context: ReactApplicationContext) :
     @Volatile
     private var invalidated = false
 
-    override fun start(recording: Double, options: String, sendsEvents: Boolean) {
+    override fun start(
+        recording: Double,
+        options: String,
+        sendsEvents: Boolean,
+    ) {
         val number = recording.toInt()
         post(number) {
             val report = { message: String -> sendError(number, message) }
-            val json = try {
-                JSONObject(options)
-            } catch (error: Throwable) {
-                report("The uploader's options could not be read, so it does not start: ${RecordOptionsReader.message(error)}")
-                return@post
-            }
+            val json =
+                try {
+                    JSONObject(options)
+                } catch (error: Throwable) {
+                    report("The uploader's options could not be read, so it does not start: ${RecordOptionsReader.message(error)}")
+                    return@post
+                }
             val uploaderOptions = uploaderOptions(json, number, sendsEvents, report) ?: return@post
             if (current != 0 && current != number) RecordPlugins.forget(current)
             current = number
@@ -63,17 +68,24 @@ class RRMobileReactNativeUploadModule(context: ReactApplicationContext) :
         }
     }
 
-    override fun getRecordingId(): String = try {
-        RRMobileUpload.getRecordingId()
-    } catch (_: Throwable) {
-        ""
-    }
+    override fun getRecordingId(): String =
+        try {
+            RRMobileUpload.getRecordingId()
+        } catch (_: Throwable) {
+            ""
+        }
 
-    override fun addCustomEvent(tag: String, payload: String) {
+    override fun addCustomEvent(
+        tag: String,
+        payload: String,
+    ) {
         post { RRMobileUpload.addCustomEvent(tag, JsonValues.parse(payload)) }
     }
 
-    override fun addAnnotation(kind: String, text: String?) {
+    override fun addAnnotation(
+        kind: String,
+        text: String?,
+    ) {
         post { RRMobileReactNativeRecordModule.annotation(kind, text)?.let(RRMobileUpload::addAnnotation) }
     }
 
@@ -128,25 +140,43 @@ class RRMobileReactNativeUploadModule(context: ReactApplicationContext) :
             maxRequestBytes = number(json, "maxRequestBytes", report)?.toLong() ?: defaults.maxRequestBytes
             maxSocketMessageBytes = number(json, "maxSocketMessageBytes", report)?.toLong() ?: defaults.maxSocketMessageBytes
             this.record = record
-            emit = if (sendsEvents) {
-                { event, isCheckout, sequenceId -> sendEvent(recording, event.toJson(), isCheckout, sequenceId) }
-            } else {
-                null
-            }
-            allowedRedirects = when (val value = json.opt("allowedRedirects")) {
-                null -> defaults.allowedRedirects
-                "any" -> AllowedRedirects.ANY
-                "sameHost" -> AllowedRedirects.SAME_HOST
-                "none" -> AllowedRedirects.NONE
-                else -> {
-                    report("allowedRedirects must be 'any', 'sameHost' or 'none', not $value; its default is used.")
-                    defaults.allowedRedirects
+            emit =
+                if (sendsEvents) {
+                    { event, isCheckout, sequenceId -> sendEvent(recording, event.toJson(), isCheckout, sequenceId) }
+                } else {
+                    null
                 }
-            }
+            allowedRedirects =
+                when (val value = json.opt("allowedRedirects")) {
+                    null -> {
+                        defaults.allowedRedirects
+                    }
+
+                    "any" -> {
+                        AllowedRedirects.ANY
+                    }
+
+                    "sameHost" -> {
+                        AllowedRedirects.SAME_HOST
+                    }
+
+                    "none" -> {
+                        AllowedRedirects.NONE
+                    }
+
+                    else -> {
+                        report("allowedRedirects must be 'any', 'sameHost' or 'none', not $value; its default is used.")
+                        defaults.allowedRedirects
+                    }
+                }
         }
     }
 
-    private fun number(json: JSONObject, key: String, report: (String) -> Unit): Double? {
+    private fun number(
+        json: JSONObject,
+        key: String,
+        report: (String) -> Unit,
+    ): Double? {
         val value = json.opt(key) ?: return null
         val number = (value as? Number)?.toDouble()
         if (number == null || number.isNaN() || number.isInfinite()) {
@@ -157,25 +187,50 @@ class RRMobileReactNativeUploadModule(context: ReactApplicationContext) :
     }
 
     /** Metadata: the entries whose values are strings, finite numbers and booleans (rule 6). */
-    private fun meta(json: JSONObject, report: (String) -> Unit): Map<String, Any> {
+    private fun meta(
+        json: JSONObject,
+        report: (String) -> Unit,
+    ): Map<String, Any> {
         val out = LinkedHashMap<String, Any>()
         for (key in json.keys()) {
             when (val value = json.opt(key)) {
-                is String, is Boolean -> out[key] = value
-                is Number -> if (value.toDouble().isFinite()) out[key] = value else report("The value of $key in meta is not finite, and is left out.")
-                else -> report("The value of $key in meta is not a string, a number or a boolean, and is left out.")
+                is String, is Boolean -> {
+                    out[key] = value
+                }
+
+                is Number -> {
+                    if (value.toDouble().isFinite()) {
+                        out[key] = value
+                    } else {
+                        report(
+                            "The value of $key in meta is not finite, and is left out.",
+                        )
+                    }
+                }
+
+                else -> {
+                    report("The value of $key in meta is not a string, a number or a boolean, and is left out.")
+                }
             }
         }
         return out
     }
 
-    private fun post(recording: Int? = null, block: () -> Unit) {
+    private fun post(
+        recording: Int? = null,
+        block: () -> Unit,
+    ) {
         MainThread.post({ error -> sendError(recording ?: current, RecordOptionsReader.message(error)) }, block)
     }
 
     private fun reportCurrent(message: String) = sendError(current, message)
 
-    private fun sendEvent(recording: Int, json: String, isCheckout: Boolean, sequenceId: Long?) {
+    private fun sendEvent(
+        recording: Int,
+        json: String,
+        isCheckout: Boolean,
+        sequenceId: Long?,
+    ) {
         if (invalidated) return
         val map = Arguments.createMap()
         map.putInt("recording", recording)
@@ -185,7 +240,10 @@ class RRMobileReactNativeUploadModule(context: ReactApplicationContext) :
         emitOnEvent(map)
     }
 
-    private fun sendError(recording: Int, message: String) {
+    private fun sendError(
+        recording: Int,
+        message: String,
+    ) {
         if (invalidated) return
         val map = Arguments.createMap()
         map.putInt("recording", recording)

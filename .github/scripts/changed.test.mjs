@@ -80,6 +80,14 @@ test('the Mac job of Kotlin Multiplatform runs for every other change that the S
   }
 })
 
+test('the Kotlin code of Flutter and React Native is checked without a Mac, and their Swift code without Gradle', () => {
+  const runs = (file) => ['native-kotlin', 'native-swift'].filter((name) => matches(file, pathsOf(workflow(name))))
+  assert.deepEqual(runs('sdks/flutter/rrmobile_record/android/src/main/kotlin/A.kt'), ['native-kotlin'])
+  assert.deepEqual(runs('sdks/react-native/record/ios/A.mm'), ['native-swift'])
+  assert.deepEqual(runs('sdks/flutter/rrmobile_upload/ios/rrmobile_upload/Package.swift'), ['native-swift'])
+  for (const file of ['sdks/flutter/rrmobile_record/lib/a.dart', 'sdks/react-native/record/src/a.ts']) assert.deepEqual(runs(file), [], file)
+})
+
 test('the gate waits for every workflow it calls', () => {
   const text = workflow('pull-request')
   const jobs = [...text.matchAll(/^ {2}([\w-]+):\n(?: {4}.*\n)*? {4}uses: \.\//gm)].map((m) => m[1])

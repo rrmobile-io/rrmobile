@@ -41,11 +41,11 @@ using namespace facebook::react;
   }
   // A size or a scale the app did not set is no number.
   [RRMobileRNRecordBridge setDrawnParagraphOn:self
-                                      lineLimit:attributes.maximumNumberOfLines
-                                     truncation:truncation
-                                   shrinksToFit:attributes.adjustsFontSizeToFit
-                                minimumFontSize:(CGFloat)attributes.minimumFontSize
-                               minimumFontScale:(CGFloat)attributes.minimumFontScale];
+                                    lineLimit:attributes.maximumNumberOfLines
+                                   truncation:truncation
+                                 shrinksToFit:attributes.adjustsFontSizeToFit
+                              minimumFontSize:(CGFloat)attributes.minimumFontSize
+                             minimumFontScale:(CGFloat)attributes.minimumFontScale];
 }
 
 @end
@@ -69,8 +69,11 @@ using namespace facebook::react;
     }
     // A method the class only inherits is added to it first, so that the swap changes this class alone.
     if (class_addMethod(type, name, method_getImplementation(added), method_getTypeEncoding(added))) {
-      class_replaceMethod(type, @selector(rrmobile_updateProps:oldProps:), method_getImplementation(original),
-                          method_getTypeEncoding(original));
+      class_replaceMethod(
+          type,
+          @selector(rrmobile_updateProps:oldProps:),
+          method_getImplementation(original),
+          method_getTypeEncoding(original));
     } else {
       method_exchangeImplementations(original, added);
     }

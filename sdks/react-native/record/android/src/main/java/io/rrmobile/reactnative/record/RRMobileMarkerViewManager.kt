@@ -20,7 +20,6 @@ import com.facebook.react.views.view.ReactViewManager
 class RRMobileMarkerViewManager :
     ReactViewManager(),
     RRMobileMarkerViewManagerInterface<ReactViewGroup> {
-
     private val delegate = Delegate(this)
 
     override fun getName(): String = NAME
@@ -30,16 +29,25 @@ class RRMobileMarkerViewManager :
     override fun getDelegate(): ViewManagerDelegate<ReactViewGroup> = delegate
 
     @ReactProp(name = "marker")
-    override fun setMarker(view: ReactViewGroup, value: String?) {
+    override fun setMarker(
+        view: ReactViewGroup,
+        value: String?,
+    ) {
         (view as? RRMobileMarkerView)?.setMarker(value)
     }
 
     @ReactProp(name = "imageUrl")
-    override fun setImageUrl(view: ReactViewGroup, value: String?) {
+    override fun setImageUrl(
+        view: ReactViewGroup,
+        value: String?,
+    ) {
         (view as? RRMobileMarkerView)?.setImageUrl(value)
     }
 
-    override fun prepareToRecycleView(reactContext: ThemedReactContext, view: ReactViewGroup): ReactViewGroup? {
+    override fun prepareToRecycleView(
+        reactContext: ThemedReactContext,
+        view: ReactViewGroup,
+    ): ReactViewGroup? {
         (view as? RRMobileMarkerView)?.setMarker(null)
         (view as? RRMobileMarkerView)?.setImageUrl(null)
         return super.prepareToRecycleView(reactContext, view)
@@ -51,15 +59,30 @@ class RRMobileMarkerViewManager :
      * alone would set only the props every view has, and drop such props of `View` as `overflow`
      * and the border's width and color.
      */
-    private class Delegate(manager: RRMobileMarkerViewManager) :
-        RRMobileMarkerViewManagerDelegate<ReactViewGroup, RRMobileMarkerViewManager>(manager) {
+    private class Delegate(
+        manager: RRMobileMarkerViewManager,
+    ) : RRMobileMarkerViewManagerDelegate<ReactViewGroup, RRMobileMarkerViewManager>(manager) {
         private val views = PlainViewManager().viewDelegate()
 
-        override fun setProperty(view: ReactViewGroup, propName: String, value: Any?) {
-            if (propName == "marker" || propName == "imageUrl") super.setProperty(view, propName, value) else views.setProperty(view, propName, value)
+        override fun setProperty(
+            view: ReactViewGroup,
+            propName: String,
+            value: Any?,
+        ) {
+            if (propName == "marker" ||
+                propName == "imageUrl"
+            ) {
+                super.setProperty(view, propName, value)
+            } else {
+                views.setProperty(view, propName, value)
+            }
         }
 
-        override fun receiveCommand(view: ReactViewGroup, commandName: String, args: ReadableArray) {
+        override fun receiveCommand(
+            view: ReactViewGroup,
+            commandName: String,
+            args: ReadableArray,
+        ) {
             views.receiveCommand(view, commandName, args)
         }
     }

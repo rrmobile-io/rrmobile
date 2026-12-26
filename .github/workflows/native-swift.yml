@@ -1,0 +1,42 @@
+# Checks how the Swift code of the Flutter and React Native SDKs and the Objective-C++ code of the React
+# Native SDK are laid out. That code is built only inside an app that uses the packages, by hand, so this
+# reads it and builds nothing. It has a workflow of its own because it needs a Mac.
+name: native-swift
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sdks/flutter/**/*.swift'
+      - 'sdks/react-native/**/*.swift'
+      - 'sdks/react-native/**/*.mm'
+      - 'sdks/react-native/**/*.h'
+      - 'sdks/react-native/.clang-format'
+      - '.github/workflows/native-swift.yml'
+  # A pull request that changes one of the paths above runs this (pull-request.yml).
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-swift-${{ github.ref }}
+  # Cancel superseded runs on a pull request; let every run on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The Xcode of ios-tests.yml: both tools come with it.
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
+jobs:
+  layout:
+    name: swift-format and clang-format
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: xcrun swift-format lint --strict --recursive --parallel sdks/flutter sdks/react-native
+      - run: xcrun clang-format --dry-run --Werror sdks/react-native/*/ios/*.{h,mm}
+        if: ${{ !cancelled() }}

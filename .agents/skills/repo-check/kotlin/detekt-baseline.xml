@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:Options.kt:Options$key is String &amp;&amp; (item is String || item is Number || item is Boolean)</ID>
+    <ID>CyclomaticComplexMethod:Options.kt:Options$fun record: RecordOptions</ID>
+    <ID>CyclomaticComplexMethod:RRMobileReactNativeUploadModule.kt:RRMobileReactNativeUploadModule$private fun uploaderOptions: UploadOptions?</ID>
+    <ID>CyclomaticComplexMethod:RRMobileRecordPlugin.kt:RRMobileRecordPlugin$override fun onMethodCall</ID>
+    <ID>CyclomaticComplexMethod:RRMobileRecordPlugin.kt:RRMobileRecordPlugin$private fun natives</ID>
+    <ID>CyclomaticComplexMethod:RRMobileUploadPlugin.kt:RRMobileUploadPlugin$override fun onMethodCall</ID>
+    <ID>CyclomaticComplexMethod:RecordOptionsReader.kt:RecordOptionsReader$fun read: RecordOptions</ID>
+    <ID>CyclomaticComplexMethod:RecordOptionsReader.kt:RecordOptionsReader$private fun sampling: Sampling</ID>
+    <ID>LoopWithTooManyJumpStatements:RRMobileRecordPlugin.kt:RRMobileRecordPlugin$for</ID>
+    <ID>ReturnCount:ImageUrls.kt:ImageUrls$fun removeParams: String</ID>
+    <ID>ReturnCount:Options.kt:Options$fun expression: Regex?</ID>
+    <ID>ReturnCount:RRMobileReactNativeUploadModule.kt:RRMobileReactNativeUploadModule$private fun number: Double?</ID>
+    <ID>ReturnCount:RRMobileReactNativeUploadModule.kt:RRMobileReactNativeUploadModule$private fun uploaderOptions: UploadOptions?</ID>
+    <ID>ReturnCount:RRMobileRecordPlugin.kt:RRMobileRecordPlugin$@Suppress("UNCHECKED_CAST") private fun handed</ID>
+    <ID>ReturnCount:RRMobileRecordPlugin.kt:RRMobileRecordPlugin$private fun find: View?</ID>
+    <ID>ReturnCount:RRMobileRecordPlugin.kt:RRMobileRecordPlugin$private fun natives</ID>
+    <ID>ReturnCount:RRMobileRecordPlugin.kt:RRMobileRecordPlugin$private fun webOptions: WebViewOptions?</ID>
+    <ID>ReturnCount:RecordOptionsReader.kt:RecordOptionsReader.Reader$fun number: Double?</ID>
+    <ID>ReturnCount:RecordOptionsReader.kt:RecordOptionsReader.Reader$fun strings: List&lt;String>?</ID>
+    <ID>SwallowedException:ImageUrls.kt:ImageUrls$error: IllegalArgumentException</ID>
+    <ID>TooGenericExceptionCaught:MainThread.kt:MainThread$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:RRMobileReactNativeRecordModule.kt:RRMobileReactNativeRecordModule$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:RRMobileReactNativeUploadModule.kt:RRMobileReactNativeUploadModule$error: Throwable</ID>
+    <ID>TooManyFunctions:RRMobileReactNativeRecordModule.kt:RRMobileReactNativeRecordModule : NativeRRMobileReactNativeRecordSpec</ID>
+    <ID>TooManyFunctions:RRMobileReactNativeUploadModule.kt:RRMobileReactNativeUploadModule : NativeRRMobileReactNativeUploadSpec</ID>
+    <ID>TooManyFunctions:RRMobileRecordPlugin.kt:RRMobileRecordPlugin : FlutterPluginActivityAwareMethodCallHandlerGuestListener</ID>
+  </CurrentIssues>
+</SmellBaseline>
