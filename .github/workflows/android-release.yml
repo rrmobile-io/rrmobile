@@ -33,6 +33,7 @@ jobs:
     # A copy of the repo has none of the secrets, so it never publishes.
     if: github.repository == 'rrmobile-io/rrmobile'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: maven-central
     defaults:
       run:

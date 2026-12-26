@@ -209,8 +209,7 @@ internal object WebViewRegistry {
             }
 
             "error" -> {
-                val text = message["m"] as? String ?: "A recorded page reported an error"
-                if (entry.reported.add(text)) report(IllegalStateException(text))
+                entry.errors.next(message["m"])?.let { report(IllegalStateException(it)) }
                 if (isMainFrame && message["left"] == true) pageLeft(view, entry)
             }
         }

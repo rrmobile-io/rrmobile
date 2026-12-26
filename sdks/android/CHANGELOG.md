@@ -32,6 +32,7 @@ What changes for an app that uses the Android SDK: `record`, `record-compose`, `
 - A request may take as long as `requestTimeout` says, 30 seconds by default. A server that needed more than 10 seconds to answer counted as failed, and got the same events again.
 - What is typed into a Material 3 `TextField` or `OutlinedTextField` with a `prefix` or a `suffix` is masked everywhere in the recording. With Material 3 1.5, which comes with Compose 1.13, it was also recorded a second time, as it was typed, beside the masked value. There is nothing to change in the app.
 - What a text field draws of its value by itself is masked when the value is, as in a code entry with a box for each digit. The boxes were recorded as they were typed, inside a masked field. A label that repeats what was typed is masked too. `Modifier.rrUnmask()` on a text inside the field shows it, except in a password field. Digits drawn beside a hidden field still need `Modifier.rrMask()`.
+- A page in a recorded web view that keeps failing no longer calls `errorHandler` without end. A recording reports at most 50 different errors of each web view, and an error's text is cut at 500 characters, as on iOS.
 
 ## 0.2.1
 

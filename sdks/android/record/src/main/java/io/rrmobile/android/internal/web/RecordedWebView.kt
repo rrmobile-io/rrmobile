@@ -35,14 +35,13 @@ internal class RecordedWebView(
     /** Messages that wait for a reading to say whether the web view is blocked. Null stands for `left`. */
     val held = ArrayList<String?>()
 
-    /** Errors the page reported during this recording, so a page that reloads does not report the same one again. */
-    val reported = HashSet<String>()
+    val errors = PageErrors()
 
     fun reset() {
         started = false
         shown = false
         blocked = null
         held.clear()
-        reported.clear()
+        errors.clear()
     }
 }

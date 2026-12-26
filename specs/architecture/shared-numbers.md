@@ -41,14 +41,16 @@ Flutter always records `fontSize`.
 
 ## Guests and web views
 
-| Number                     | Value         | What it is                                                                                | Rule                                   | Where                                            |
-| -------------------------- | ------------- | ----------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------ |
-| IDs of one guest           | 1,000,000,000 | How far apart the first IDs of two guests are                                             | [iOS](/platforms/ios#a-guest), rule 3  | Android, iOS                                     |
-| Wait for a guest           | 300 ms        | How long a reading waits for the first subtree of a guest                                 | [iOS](/platforms/ios#a-guest), rule 8  | Android, iOS                                     |
-| Report of a missing guest  | 5 seconds     | How long a view of a guest's toolkit is recorded with no guest before a report            | [iOS](/platforms/ios#a-guest), rule 12 | Android, iOS                                     |
-| Wait for a web view        | 2 seconds     | How long an SDK looks for the web view inside a view before it reports that none is there | [iOS](/platforms/ios#a-guest), rule 18 | Android, iOS, React Native, Kotlin Multiplatform |
-| Events held for a web view | 2,000 events  | The most events of a page that are kept until its wireframe is known                      | This page                              | Android, iOS                                     |
-| Errors held for a web view | 20 errors     | The most errors that are kept while nothing records                                       | This page                              | Android, iOS                                     |
+| Number                     | Value          | What it is                                                                                | Rule                                   | Where                                            |
+| -------------------------- | -------------- | ----------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------ |
+| IDs of one guest           | 1,000,000,000  | How far apart the first IDs of two guests are                                             | [iOS](/platforms/ios#a-guest), rule 3  | Android, iOS                                     |
+| Wait for a guest           | 300 ms         | How long a reading waits for the first subtree of a guest                                 | [iOS](/platforms/ios#a-guest), rule 8  | Android, iOS                                     |
+| Report of a missing guest  | 5 seconds      | How long a view of a guest's toolkit is recorded with no guest before a report            | [iOS](/platforms/ios#a-guest), rule 12 | Android, iOS                                     |
+| Wait for a web view        | 2 seconds      | How long an SDK looks for the web view inside a view before it reports that none is there | [iOS](/platforms/ios#a-guest), rule 18 | Android, iOS, React Native, Kotlin Multiplatform |
+| Events held for a web view | 2,000 events   | The most events of a page that are kept until its wireframe is known                      | This page                              | Android, iOS                                     |
+| Errors held for a web view | 20 errors      | The most errors that are kept while nothing records                                       | This page                              | Android, iOS                                     |
+| Errors told of a web view  | 50 errors      | The most different errors of a page that one recording tells the app                      | This page                              | Android, iOS                                     |
+| Text of such an error      | 500 characters | A longer text is cut                                                                      | This page                              | Android, iOS                                     |
 
 ## Uploader
 

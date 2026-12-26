@@ -120,8 +120,6 @@ internal fun jsCancel(timer: JsAny?): Unit = js("{ clearTimeout(timer); }")
 /** Milliseconds since 1970, by the page's clock. */
 internal fun jsNow(): Double = js("Date.now()")
 
-internal fun jsWarn(message: String): Unit = js("{ console.warn(message); }")
-
 /** Whether the page is in a tab nobody sees: the browser draws no frame there, and Compose shows nothing. */
 internal fun jsPageHidden(): Boolean = js("typeof document !== 'undefined' && document.visibilityState === 'hidden'")
 
