@@ -140,8 +140,8 @@ rrweb's `sampling.media` and `sampling.canvas` are not part of v1.
 
 What the settings hold:
 
-1. The names and values are those of this page, on every platform, whatever the option is called there. One text serves every app.
-2. A regular expression is a map with `pattern` and, where it has any, `flags`: `i` ignores case, `m` lets `^` and `$` match at each line, `s` lets `.` match a line's end. Other flags are ignored. In `maskTextPatterns` plain text is a pattern too. In the selectors plain text is an identifier, matched whole.
+1. The names and values are those of this page, on every platform, whatever the option is called there. One text serves every app, except for its patterns.
+2. A regular expression is a map with `pattern` and, where it has any, `flags`: `i` ignores case, `m` lets `^` and `$` match at each line, `s` lets `.` match a line's end. Other flags are ignored. In `maskTextPatterns` plain text is a pattern too. In the selectors plain text is an identifier, matched whole. Each platform reads a pattern with an engine of its own, so an app does not share patterns between platforms: it loads the ones written for the platform it runs on. The guide of every platform and the documentation of `from` in every SDK say so.
 3. A number is a whole one. `40.0` is, `36.5` is not.
 4. A value that is `null` counts as not there.
 5. An option that is code is not read: `emit`, `plugins`, `errorHandler`, `maskInputFn`, `maskTextFn`, `transformImageUrlFn`, `emitExecutor` and `emitQueue`. Nor are `appVersion`, `appBuild` and `webScripts`. The app sets them in the base.

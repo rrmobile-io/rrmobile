@@ -189,11 +189,12 @@ final record = RecordOptions.from(settings, own).copyWith(maskAllInputs: true);
 
 - `settings` is the text of a JSON object, or a map.
 - The second argument is your own options. The settings change what they hold and leave the rest. `UploadOptions.from` always needs it; without it `RecordOptions.from` changes the defaults.
-- The names are those of every rrmobile SDK, so the same settings work in all your apps. `sampling.touchMove` is `false` for none, `sampling.input` is `all` or `last`, and `sampling.touchInteraction` is `true`, `false` or a map such as `{ "Focus": false }`. `allowedRedirects` is `any`, `sameHost` or `none`.
+- The names are those of every rrmobile SDK, so the same settings work in all your apps, except for their patterns. `sampling.touchMove` is `false` for none, `sampling.input` is `all` or `last`, and `sampling.touchInteraction` is `true`, `false` or a map such as `{ "Focus": false }`. `allowedRedirects` is `any`, `sameHost` or `none`.
 - A regular expression is a map with `pattern` and `flags`, of which `i`, `m` and `s` are read. In `maskTextPatterns` plain text is a pattern too.
+- **Do not share patterns between platforms**, in `maskTextPatterns` or in a selector. Each platform reads them with an engine of its own, so a pattern that works on one can fail on another, or match something else. Dart reads them for Flutter's own screens, and Android and iOS for native content. Load settings with patterns for each platform, by `defaultTargetPlatform`, and test them there. For example, `(?<card_number>\d{16})` is a pattern in JavaScript and not on iOS, where the name of a group has no `_`.
 - A list replaces your list. `sampling`, `maskInputOptions` and `meta` are changed key by key.
 - For `UploadOptions.from` the record options are in a map under `record`. `serverUrl`, `publicApiKey` and options that are code, such as `errorHandler`, are never read from settings: set them in your own options.
-- Nothing is thrown. A setting that cannot be used is left out and reported to `errorHandler`, by name and without its value. A pattern that Dart cannot read matches everything. For native content, one that Dart reads and the phone does not is reported and left out, as for a `RegExp` of yours.
+- Nothing is thrown. A setting that cannot be used is left out and reported to `errorHandler`, by name and without its value. A pattern that Dart cannot read matches everything. For native content, one that Dart reads and the phone does not is reported and matches everything too, as for a `RegExp` of yours.
 - Settings can turn masking off, and a list they hold can lack an entry of yours. What must hold whatever they say, set afterwards, as `maskAllInputs` above.
 - Settings that arrive while a recording runs hold from the next `start`.
 

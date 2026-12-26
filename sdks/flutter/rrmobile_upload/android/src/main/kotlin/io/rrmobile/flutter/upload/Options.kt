@@ -49,8 +49,10 @@ internal object Options {
     fun record(map: Map<*, *>, report: (Throwable) -> Unit): RecordOptions {
         val standard = RecordOptions()
 
-        // An expression that Kotlin does not take is reported and left out for native content (rule 29).
-        fun expression(value: Any?): Regex? {
+        // An expression that Android cannot read cannot say what is safe to record: for native content one that
+        // matches everything takes its place (rule 29). The report never quotes it: it can come from an app's
+        // settings, and says what the app looks for.
+        fun expression(value: Any?, option: String): Regex? {
             val source = value as? Map<*, *> ?: return null
             val pattern = source["pattern"] as? String ?: return null
             val options = HashSet<RegexOption>()
@@ -59,13 +61,18 @@ internal object Options {
             if (source["dotAll"] == true) options.add(RegexOption.DOT_MATCHES_ALL)
             return try {
                 Regex(pattern, options)
-            } catch (error: Exception) {
-                report(IllegalArgumentException("An expression Kotlin cannot read was left out: $pattern", error))
-                null
+            } catch (_: Exception) {
+                report(IllegalArgumentException("$option is not a pattern that can be read on Android, and matches everything in native content."))
+                Regex("[\\s\\S]*")
             }
         }
 
-        fun selectors(value: Any?): List<Any> = (value as? List<*>)?.mapNotNull { if (it is String) it else expression(it) } ?: emptyList()
+        fun expressions(option: String): List<Regex>? =
+            (map[option] as? List<*>)?.mapIndexedNotNull { index, value -> expression(value, "$option[$index]") }
+
+        fun selectors(option: String): List<Any> =
+            (map[option] as? List<*>)?.mapIndexedNotNull { index, value -> value as? String ?: expression(value, "$option[$index]") }
+                ?: emptyList()
 
         val sampling = map["sampling"] as? Map<*, *>
         val standardSampling = standard.sampling
@@ -79,10 +86,10 @@ internal object Options {
                 InputKind.values().filter { kinds[it.key] is Boolean }.associateWith { kinds[it.key] == true }
             } ?: emptyMap()
             maskTextKeywords = (map["maskTextKeywords"] as? List<*>)?.filterIsInstance<String>() ?: standard.maskTextKeywords
-            maskTextPatterns = (map["maskTextPatterns"] as? List<*>)?.mapNotNull { expression(it) } ?: standard.maskTextPatterns
-            blockSelector = selectors(map["blockSelector"])
-            ignoreSelector = selectors(map["ignoreSelector"])
-            maskTextSelector = selectors(map["maskTextSelector"])
+            maskTextPatterns = expressions("maskTextPatterns") ?: standard.maskTextPatterns
+            blockSelector = selectors("blockSelector")
+            ignoreSelector = selectors("ignoreSelector")
+            maskTextSelector = selectors("maskTextSelector")
             includePii = map["includePii"] == true
             this.sampling = if (sampling == null) standardSampling else Sampling {
                 touchMove = (sampling["touchMove"] as? Number)?.toLong()

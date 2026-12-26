@@ -103,11 +103,15 @@ public struct UploadOptions: @unchecked Sendable {
   /// the record options under `record`. What the settings do not hold stays as it is in `base`.
   /// `serverUrl`, `publicApiKey` and options that are code are set in `base` only. A setting that cannot be
   /// used is left out and reported to the `errorHandler` of the record options.
+  ///
+  /// Do not share patterns with your apps on other platforms, in `maskTextPatterns` or in a selector. Each
+  /// platform reads them with an engine of its own, so one that works there can fail here, or match
+  /// something else. Write the patterns in these settings for iOS, and test them there.
   public static func from(_ settings: String, base: UploadOptions) -> UploadOptions {
     UploadSettings.apply(text: settings, to: base)
   }
 
-  /// `base` with the options that `settings` hold, as a dictionary.
+  /// `base` with the options that `settings` hold, as a dictionary. Patterns are for one platform here too.
   public static func from(_ settings: [String: Any], base: UploadOptions) -> UploadOptions {
     UploadSettings.apply(settings, to: base)
   }

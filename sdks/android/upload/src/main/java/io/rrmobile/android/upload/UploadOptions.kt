@@ -187,6 +187,10 @@ public class UploadOptions(
          * and the record options under `record`. What the settings do not hold stays as it is in [base].
          * `serverUrl`, `publicApiKey` and options that are code are set in [base] only. It never throws: a
          * setting that cannot be used is left out and reported to the `errorHandler` of the record options.
+         *
+         * Do not share patterns with your apps on other platforms, in `maskTextPatterns` or in a selector. Each
+         * platform reads them with an engine of its own, so one that works there can fail here, or match
+         * something else. Write the patterns in these settings for Android, and test them there.
          */
         @JvmStatic
         public fun from(
@@ -194,7 +198,7 @@ public class UploadOptions(
             base: UploadOptions,
         ): UploadOptions = UploadSettings.apply(settings, base)
 
-        /** [base] with the options that [settings] hold, as a map. */
+        /** [base] with the options that [settings] hold, as a map. Patterns are for one platform here too. */
         @JvmStatic
         public fun from(
             settings: Map<String, Any?>,

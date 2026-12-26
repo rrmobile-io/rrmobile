@@ -272,6 +272,10 @@ public class RecordOptions {
          * What the settings do not hold stays as it is in [base]. Options that are code, such as
          * `errorHandler`, are set in [base] only. It never throws: a setting that cannot be used is left
          * out and reported to the `errorHandler` of [base].
+         *
+         * Do not share patterns with your apps on other platforms, in `maskTextPatterns` or in a selector. Each
+         * platform reads them with an engine of its own, so one that works there can fail here, or match
+         * something else. Write the patterns in these settings for Android, and test them there.
          */
         @JvmStatic
         @JvmOverloads
@@ -280,7 +284,7 @@ public class RecordOptions {
             base: RecordOptions = RecordOptions(),
         ): RecordOptions = applySettings(settings, base, base.errorHandler) { RecordSettings.apply(it, base) }
 
-        /** [base] with the options that [settings] hold, as a map. */
+        /** [base] with the options that [settings] hold, as a map. Patterns are for one platform here too. */
         @JvmStatic
         @JvmOverloads
         public fun from(

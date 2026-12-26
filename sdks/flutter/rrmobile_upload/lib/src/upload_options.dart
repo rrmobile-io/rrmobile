@@ -41,6 +41,11 @@ class UploadOptions {
   /// stays as it is in [base]. [serverUrl], [publicApiKey] and options that are code are set in
   /// [base] only. It never throws: a setting that cannot be used is left out and reported to the
   /// `errorHandler` of the record options.
+  ///
+  /// Do not share patterns between platforms, in `maskTextPatterns` or in a selector. Dart reads them for
+  /// Flutter's own screens, and Android and iOS read them again for native content, each with an engine of
+  /// its own, so one that works on one can fail on another, or match something else. Load settings with
+  /// patterns for each platform, by `defaultTargetPlatform`, and test them there.
   static UploadOptions from(Object settings, UploadOptions base) =>
       uploadSettings(settings, base);
 

@@ -57,7 +57,7 @@ No native code can read what Flutter draws, and Dart cannot read a native view, 
 ### Options
 
 28. The options that are functions, `maskTextFn`, `maskInputFn` and `transformImageUrlFn`, are Dart code when given in Dart. They are called for what the guest reads, and never for native content. Functions given to the native SDK in Kotlin or Swift are called for native content, and never for what a guest reads.
-29. When Dart starts the recording, the host gets the options that are data from Dart. A pattern or a selector that the platform's regular expressions do not take is reported to `errorHandler` and left out for native content.
+29. When Dart starts the recording, the host gets the options that are data from Dart. A pattern that the platform's regular expressions do not take is reported to `errorHandler` and matches everything for native content: in `maskTextPatterns` it masks every text, and in a selector it takes every view with an identifier. The report names the option and never quotes the pattern.
 30. When native code starts the recording, the host hands the guest the options that are data when it joins: `maskAllInputs`, `maskInputOptions`, `maskTextKeywords`, `maskTextPatterns`, `blockSelector`, `ignoreSelector`, `maskTextSelector`, `inlineIconSize`, `maxInlineIconLength`, `maxDrawingLength`, `includePii` and `sampling`. A pattern or a selector that Dart's regular expressions do not take is reported to `errorHandler` and left out for what the guest reads.
 
 ### Native views in a Flutter screen

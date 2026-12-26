@@ -170,6 +170,11 @@ class RecordOptions {
   /// `specs/api/options.md`. What the settings do not hold stays as it is in [base]. Options that
   /// are code, such as `errorHandler`, are set in [base] only. It never throws: a setting that
   /// cannot be used is left out and reported to the `errorHandler` of [base].
+  ///
+  /// Do not share patterns between platforms, in `maskTextPatterns` or in a selector. Dart reads them for
+  /// Flutter's own screens, and Android and iOS read them again for native content, each with an engine of
+  /// its own, so one that works on one can fail on another, or match something else. Load settings with
+  /// patterns for each platform, by `defaultTargetPlatform`, and test them there.
   static RecordOptions from(
     Object settings, [
     RecordOptions base = const RecordOptions(),

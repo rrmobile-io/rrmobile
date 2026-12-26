@@ -49,8 +49,8 @@ val options = RecordOptions.from(settings, own)
 
 ### What settings can hold
 
-1. The names and values are those of [Options](/api/options) and [Uploader](/api/uploader#options), on every platform. One text therefore serves every app: `sampling.touchMove` is `false` for none, `sampling.input` is `all` or `last`, and `allowedRedirects` is `any`, `sameHost` or `none`.
-2. A regular expression is a map with `pattern` and, where it has any, `flags`: `i` ignores case, `m` lets `^` and `$` match at each line, `s` lets `.` match a line's end. Other flags are ignored. In `maskTextPatterns` plain text is a pattern too. In the three selectors plain text is an identifier, matched whole.
+1. The names and values are those of [Options](/api/options) and [Uploader](/api/uploader#options), on every platform. One text therefore serves every app, except for its patterns (rule 2): `sampling.touchMove` is `false` for none, `sampling.input` is `all` or `last`, and `allowedRedirects` is `any`, `sameHost` or `none`.
+2. A regular expression is a map with `pattern` and, where it has any, `flags`: `i` ignores case, `m` lets `^` and `$` match at each line, `s` lets `.` match a line's end. Other flags are ignored. In `maskTextPatterns` plain text is a pattern too. In the three selectors plain text is an identifier, matched whole. Each platform reads a pattern with an engine of its own, and one that another platform reads can fail here or match something else. An app therefore does not share patterns between platforms: it loads the ones written for the platform it runs on. The guides and the documentation of `from` say so.
 3. An option that is code cannot come from settings: `emit`, `plugins`, `errorHandler`, `maskInputFn`, `maskTextFn`, `transformImageUrlFn`, and `emitExecutor` or `emitQueue`. Nor can what says which app it is or belongs to its build: `appVersion`, `appBuild`, `webScripts`, `domain` and `visitor`. The app sets them in the base.
 4. `serverUrl` and `publicApiKey` are not read from settings: who can change an app's settings could otherwise send its recordings elsewhere. An app that wants this reads them itself and puts them in the base.
 5. A value that is `null` counts as not there.
@@ -64,7 +64,7 @@ Every problem is reported to the `errorHandler` of the base. A report names the 
 1. Text that is not a JSON object is not used at all: the options are the base.
 2. A name that is not known, one that rule 3 or 4 above leaves out, and a value of the wrong kind are not used. The rest of the settings is. Settings can be newer than the app.
 3. A list with one entry of the wrong kind is not used at all, and the base's stays. The rest of the list alone could mask less than either the settings or the app asked for. A map with a wrong entry keeps its other entries.
-4. A pattern the platform cannot read matches everything in its place, so it masks or blocks more and not less. This is what the iOS SDK does for a pattern from another SDK.
+4. A pattern the platform cannot read matches everything in its place, so it masks or blocks more and not less. This is what the iOS SDK does for a pattern from another SDK. In React Native and Flutter it holds twice: for the language that reads the settings, and for the phone, which reads the pattern again.
 5. A number below the least of its option is treated as [everywhere](/api/recorder#errors), when the recording starts.
 
 ### When they apply

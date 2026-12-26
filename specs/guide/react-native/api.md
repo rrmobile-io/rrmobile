@@ -150,11 +150,12 @@ const record = {
 
 - `settings` is the text of a JSON object, or an object. `RecordOptions` is imported from `@rrmobile/react-native-record`, as a value and not with `import type`.
 - The second argument is your own options. The settings change what they hold and leave the rest. Both calls need it.
-- The names are those of every rrmobile SDK, so the same settings work in all your apps. `sampling.touchMove` is `false` for none, `sampling.input` is `all` or `last`, and `sampling.touchInteraction` is `true`, `false` or a map such as `{ "Focus": false }`. `allowedRedirects` is `any`, `sameHost` or `none`.
+- The names are those of every rrmobile SDK, so the same settings work in all your apps, except for their patterns. `sampling.touchMove` is `false` for none, `sampling.input` is `all` or `last`, and `sampling.touchInteraction` is `true`, `false` or a map such as `{ "Focus": false }`. `allowedRedirects` is `any`, `sameHost` or `none`.
 - A regular expression is a map with `pattern` and `flags`, of which `i`, `m` and `s` are read. In `maskTextPatterns` plain text is a pattern too.
+- **Do not share patterns between platforms**, in `maskTextPatterns` or in a selector. Each platform reads them with an engine of its own, so a pattern that works on one can fail on another, or match something else. JavaScript reads them first, and then Android or iOS. Load settings with patterns for each platform, by `Platform.OS`, and test them there. For example, `(?<card_number>\d{16})` is a pattern in JavaScript and not on iOS, where the name of a group has no `_`.
 - A list replaces your list. `sampling`, `maskInputOptions` and `meta` are changed key by key.
 - For `UploadOptions.from` the record options are in a map under `record`. `serverUrl`, `publicApiKey` and options that are code, such as `errorHandler`, are never read from settings: set them in your own options.
-- Nothing is thrown. A setting that cannot be used is left out and reported to `errorHandler`, by name and without its value. A pattern that JavaScript cannot read matches everything. One that JavaScript reads and the phone does not is reported and left out, as for a `RegExp` of yours.
+- Nothing is thrown. A setting that cannot be used is left out and reported to `errorHandler`, by name and without its value. A pattern that JavaScript cannot read matches everything. One that JavaScript reads and the phone does not is reported and matches everything too, as for a `RegExp` of yours.
 - Settings can turn masking off, and a list they hold can lack an entry of yours. What must hold whatever they say, set afterwards, as `maskAllInputs` above.
 - Settings that arrive while a recording runs hold from the next `start`.
 
@@ -263,15 +264,15 @@ type WebViewRecordOptions = {
 
 `errorHandler` is called on the JavaScript thread with an `Error` whose `name` is `RRMobileError`. Its `message` says what went wrong.
 
-| What is reported                | When                                                                                                           |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| A recording is already active   | `record` is called while one runs. Nothing is started                                                          |
-| A required option is missing    | `record` has no `emit`, or `start` no `serverUrl` or `publicApiKey`. Nothing is started                        |
-| A value an option cannot have   | It has the wrong type, or is out of range. Its default is used. A pattern the platform cannot read is left out |
-| Something that is not used here | A plugin's `eventProcessor`, `maskInputFn`, `maskTextFn` or `transformImageUrlFn`                              |
-| A value that cannot be JSON     | A payload that `JSON.stringify` cannot write. No event is added                                                |
-| `emit` or a plugin threw        | The recording goes on                                                                                          |
-| The upload queue is full        | Events are dropped until it has been sent                                                                      |
-| An error of the native SDK's    | In its own words                                                                                               |
+| What is reported                | When                                                                                                                                      |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| A recording is already active   | `record` is called while one runs. Nothing is started                                                                                     |
+| A required option is missing    | `record` has no `emit`, or `start` no `serverUrl` or `publicApiKey`. Nothing is started                                                   |
+| A value an option cannot have   | It has the wrong type, or is out of range. Its default is used. In the next release a pattern the platform cannot read matches everything |
+| Something that is not used here | A plugin's `eventProcessor`, `maskInputFn`, `maskTextFn` or `transformImageUrlFn`                                                         |
+| A value that cannot be JSON     | A payload that `JSON.stringify` cannot write. No event is added                                                                           |
+| `emit` or a plugin threw        | The recording goes on                                                                                                                     |
+| The upload queue is full        | Events are dropped until it has been sent                                                                                                 |
+| An error of the native SDK's    | In its own words                                                                                                                          |
 
 A send that fails is not reported: the uploader sends the events again.

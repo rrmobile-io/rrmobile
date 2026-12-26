@@ -56,6 +56,11 @@ export const UploadOptions = {
    * it is in `base`. `serverUrl`, `publicApiKey` and options that are code are set in `base` only. It
    * never throws: a setting that cannot be used is left out and reported to the `errorHandler` of the
    * record options.
+   *
+   * Do not share patterns between platforms, in `maskTextPatterns` or in a selector. JavaScript reads them
+   * first, and then Android or iOS with an engine of its own, so one that works on one can fail on the
+   * other, or match something else. Load settings with patterns for each platform, by `Platform.OS`, and
+   * test them there.
    */
   from(settings: string | object, base: UploadOptions): UploadOptions {
     return internal.applySettings(
