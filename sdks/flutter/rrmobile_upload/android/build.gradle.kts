@@ -36,9 +36,10 @@ android {
 
     // Android 37.1 or newer, as the Android SDK asks of everything that depends on it.
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 1
-        }
+        version =
+            release(37) {
+                minorApiLevel = 1
+            }
     }
 
     compileOptions {

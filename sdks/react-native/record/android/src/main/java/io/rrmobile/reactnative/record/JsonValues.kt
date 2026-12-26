@@ -16,12 +16,13 @@ object JsonValues {
     fun parseObject(json: String): Map<String, Any?> = map(JSONObject(json))
 
     /** [value], as org.json read it, as plain Kotlin values. */
-    fun from(value: Any?): Any? = when (value) {
-        null, JSONObject.NULL -> null
-        is JSONObject -> map(value)
-        is JSONArray -> List(value.length()) { from(value.opt(it)) }
-        else -> value
-    }
+    fun from(value: Any?): Any? =
+        when (value) {
+            null, JSONObject.NULL -> null
+            is JSONObject -> map(value)
+            is JSONArray -> List(value.length()) { from(value.opt(it)) }
+            else -> value
+        }
 
     fun map(value: JSONObject): Map<String, Any?> {
         val out = LinkedHashMap<String, Any?>()

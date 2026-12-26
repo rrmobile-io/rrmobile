@@ -8,7 +8,10 @@ import java.nio.ByteBuffer
  * properties are written into an event in that order.
  */
 internal class OrderedCodec : StandardMessageCodec() {
-    override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
+    override fun readValueOfType(
+        type: Byte,
+        buffer: ByteBuffer,
+    ): Any? {
         if (type != MAP) return super.readValueOfType(type, buffer)
         val size = readSize(buffer)
         val map = LinkedHashMap<Any?, Any?>(size + size / 3 + 1)

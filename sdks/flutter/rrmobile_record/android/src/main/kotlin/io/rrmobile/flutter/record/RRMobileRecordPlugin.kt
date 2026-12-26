@@ -32,7 +32,11 @@ import java.lang.ref.WeakReference
  * Flutter screen, masks it and hands over what changed; this class passes it on to the host, and
  * tells the host which native view shows this engine.
  */
-class RRMobileRecordPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler, GuestListener {
+class RRMobileRecordPlugin :
+    FlutterPlugin,
+    ActivityAware,
+    MethodChannel.MethodCallHandler,
+    GuestListener {
     private val main = Handler(Looper.getMainLooper())
     private var control: MethodChannel? = null
     private var handover: BasicMessageChannel<Any?>? = null
@@ -47,20 +51,23 @@ class RRMobileRecordPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
         @Suppress("DEPRECATION")
         engine = binding.flutterEngine
         val messenger = binding.binaryMessenger
-        control = MethodChannel(messenger, "io.rrmobile.recorder/control", StandardMethodCodec(OrderedCodec.INSTANCE)).also {
-            it.setMethodCallHandler(this)
-        }
-        // What Dart hands over is decoded and passed on away from the main thread (rule 22).
-        handover = BasicMessageChannel(messenger, "io.rrmobile.recorder/handover", OrderedCodec.INSTANCE, messenger.makeBackgroundTaskQueue()).also {
-            it.setMessageHandler { message, reply ->
-                try {
-                    handed(message)
-                } catch (_: Throwable) {
-                    // What cannot be read is dropped. The host asks for the whole subtree when its copy no longer fits.
-                }
-                reply.reply(null)
+        control =
+            MethodChannel(messenger, "io.rrmobile.recorder/control", StandardMethodCodec(OrderedCodec.INSTANCE)).also {
+                it.setMethodCallHandler(this)
             }
-        }
+        // What Dart hands over is decoded and passed on away from the main thread (rule 22).
+        val queue = messenger.makeBackgroundTaskQueue()
+        handover =
+            BasicMessageChannel(messenger, "io.rrmobile.recorder/handover", OrderedCodec.INSTANCE, queue).also {
+                it.setMessageHandler { message, reply ->
+                    try {
+                        handed(message)
+                    } catch (_: Throwable) {
+                        // What cannot be read is dropped. The host asks for the whole subtree when its copy no longer fits.
+                    }
+                    reply.reply(null)
+                }
+            }
     }
 
     /** The engine is destroyed, or Dart is restarted with a new one: the guest leaves (rule 4). */
@@ -93,7 +100,10 @@ class RRMobileRecordPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
         guest?.setView(null)
     }
 
-    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+    override fun onMethodCall(
+        call: MethodCall,
+        result: MethodChannel.Result,
+    ) {
         when (call.method) {
             "join" -> {
                 // Dart starts anew after a hot restart with the same engine: the guest it had left with it.
@@ -103,44 +113,61 @@ class RRMobileRecordPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
                 look()
                 result.success(linkedMapOf("idBase" to joined.idBase, "recording" to joined.recording))
             }
+
             "leave" -> {
                 leave()
                 result.success(null)
             }
+
             "setScreenName" -> {
                 (call.arguments as? String)?.let { RRMobile.setScreenName(it) }
                 result.success(null)
             }
+
             "addCustomEvent" -> {
                 val arguments = call.arguments as? List<*>
                 (arguments?.getOrNull(0) as? String)?.let { RRMobile.addCustomEvent(it, arguments.getOrNull(1)) }
                 result.success(null)
             }
+
             "addAnnotation" -> {
                 annotation(call.arguments)?.let { RRMobile.addAnnotation(it) }
                 result.success(null)
             }
+
             "takeFullSnapshot" -> {
                 RRMobile.takeFullSnapshot(call.arguments == true)
                 result.success(null)
             }
+
             "plugin" -> {
                 val arguments = call.arguments as? List<*>
                 (arguments?.getOrNull(0) as? String)?.let { guest?.plugin(it, arguments.getOrNull(1)) }
                 result.success(null)
             }
+
             "webView" -> {
                 val arguments = call.arguments as? Map<*, *>
                 val viewId = (arguments?.get("view") as? Number)?.toInt()
                 val options = webOptions(arguments?.get("options"))
                 val guest = guest
-                if (viewId == null || options == null || guest == null) result.success(false) else prepare(guest, viewId, options, NATIVE_TRIES, result)
+                if (viewId == null || options == null ||
+                    guest == null
+                ) {
+                    result.success(false)
+                } else {
+                    prepare(guest, viewId, options, NATIVE_TRIES, result)
+                }
             }
+
             "webViewGone" -> {
                 (call.arguments as? Number)?.toInt()?.let { id -> prepared.remove(id)?.get()?.let { guest?.forgetWebView(it) } }
                 result.success(null)
             }
-            else -> result.notImplemented()
+
+            else -> {
+                result.notImplemented()
+            }
         }
     }
 
@@ -166,7 +193,11 @@ class RRMobileRecordPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
                 // A subtree with no view to show it in: the view was made after the guest joined.
                 if (!hasView) main.post { look() }
             }
-            CHANGE -> guest.change(list.getOrNull(1) as? Map<String, Any?> ?: return)
+
+            CHANGE -> {
+                guest.change(list.getOrNull(1) as? Map<String, Any?> ?: return)
+            }
+
             NATIVES -> {
                 val named = list.getOrNull(1) as? List<*> ?: return
                 main.post { natives(guest, named, NATIVE_TRIES) }
@@ -182,8 +213,16 @@ class RRMobileRecordPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
      * view Flutter made for the ID Dart names (rules 32 and 36). A view Flutter has not made yet
      * is looked for again.
      */
-    private fun natives(guest: Guest, named: List<*>, tries: Int) {
-        if (tries == NATIVE_TRIES) this.named = named else if (this.named !== named) return
+    private fun natives(
+        guest: Guest,
+        named: List<*>,
+        tries: Int,
+    ) {
+        if (tries == NATIVE_TRIES) {
+            this.named = named
+        } else if (this.named !== named) {
+            return
+        }
         if (this.guest !== guest) return
         val engine = engine ?: return
         val views = ArrayList<GuestNativeView>(named.size)
@@ -211,7 +250,13 @@ class RRMobileRecordPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
      * answers Dart when it does, so the app loads the first page after that (rule 52). Flutter
      * may still be making the view: it is looked for again, for two seconds.
      */
-    private fun prepare(guest: Guest, viewId: Int, options: WebViewOptions, tries: Int, result: MethodChannel.Result) {
+    private fun prepare(
+        guest: Guest,
+        viewId: Int,
+        options: WebViewOptions,
+        tries: Int,
+        result: MethodChannel.Result,
+    ) {
         val engine = engine
         if (this.guest !== guest || engine == null) {
             result.success(false)
@@ -229,7 +274,10 @@ class RRMobileRecordPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
     }
 
     /** The native view Flutter shows for [id], in whichever way Flutter composes it. */
-    private fun platformView(engine: FlutterEngine, id: Int): View? {
+    private fun platformView(
+        engine: FlutterEngine,
+        id: Int,
+    ): View? {
         try {
             engine.platformViewsController.getPlatformViewById(id)?.let { return it }
         } catch (_: Throwable) {

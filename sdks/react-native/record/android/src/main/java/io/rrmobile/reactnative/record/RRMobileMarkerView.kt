@@ -20,7 +20,9 @@ import java.util.WeakHashMap
  * privacy marker as the Android SDK's tag, which holds for every view inside it, and it gives the
  * address of `<RRImageUrl>` to the image views inside it with the Android SDK's image URL marker.
  */
-class RRMobileMarkerView(context: Context) : ReactViewGroup(context) {
+class RRMobileMarkerView(
+    context: Context,
+) : ReactViewGroup(context) {
     /** rrweb's class name of the privacy marker this view carries: rr-block, rr-ignore, rr-mask or rr-unmask. */
     var marker: String? = null
         private set
@@ -100,13 +102,22 @@ class RRMobileMarkerView(context: Context) : ReactViewGroup(context) {
     }
 
     /** The image views inside [group]. A marker inside with an address of its own keeps its image views. */
-    private fun collect(group: ViewGroup, found: MutableList<ImageView>) {
+    private fun collect(
+        group: ViewGroup,
+        found: MutableList<ImageView>,
+    ) {
         for (index in 0 until group.childCount) {
             val child = group.getChildAt(index)
             when {
-                child is ImageView -> found.add(child)
+                child is ImageView -> {
+                    found.add(child)
+                }
+
                 child is RRMobileMarkerView && child.imageUrl != null -> {}
-                child is ViewGroup -> collect(child, found)
+
+                child is ViewGroup -> {
+                    collect(child, found)
+                }
             }
         }
     }

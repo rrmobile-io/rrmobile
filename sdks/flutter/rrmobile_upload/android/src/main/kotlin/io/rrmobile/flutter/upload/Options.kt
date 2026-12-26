@@ -14,7 +14,10 @@ import io.rrmobile.android.upload.UploadOptions
  * and 29).
  */
 internal object Options {
-    fun uploader(map: Map<*, *>, record: RecordOptions): UploadOptions {
+    fun uploader(
+        map: Map<*, *>,
+        record: RecordOptions,
+    ): UploadOptions {
         val standard = UploadOptions(serverUrl = "", publicApiKey = "")
         return UploadOptions(
             serverUrl = map["serverUrl"] as? String ?: "",
@@ -29,11 +32,12 @@ internal object Options {
             maxRequestBytes = (map["maxRequestBytes"] as? Number)?.toLong() ?: standard.maxRequestBytes
             maxSocketMessageBytes = (map["maxSocketMessageBytes"] as? Number)?.toLong() ?: standard.maxSocketMessageBytes
             this.record = record
-            allowedRedirects = when (map["allowedRedirects"]) {
-                "sameHost" -> AllowedRedirects.SAME_HOST
-                "none" -> AllowedRedirects.NONE
-                else -> AllowedRedirects.ANY
-            }
+            allowedRedirects =
+                when (map["allowedRedirects"]) {
+                    "sameHost" -> AllowedRedirects.SAME_HOST
+                    "none" -> AllowedRedirects.NONE
+                    else -> AllowedRedirects.ANY
+                }
         }
     }
 
@@ -46,13 +50,19 @@ internal object Options {
         return out
     }
 
-    fun record(map: Map<*, *>, report: (Throwable) -> Unit): RecordOptions {
+    fun record(
+        map: Map<*, *>,
+        report: (Throwable) -> Unit,
+    ): RecordOptions {
         val standard = RecordOptions()
 
         // An expression that Android cannot read cannot say what is safe to record: for native content one that
         // matches everything takes its place (rule 29). The report never quotes it: it can come from an app's
         // settings, and says what the app looks for.
-        fun expression(value: Any?, option: String): Regex? {
+        fun expression(
+            value: Any?,
+            option: String,
+        ): Regex? {
             val source = value as? Map<*, *> ?: return null
             val pattern = source["pattern"] as? String ?: return null
             val options = HashSet<RegexOption>()
@@ -62,7 +72,11 @@ internal object Options {
             return try {
                 Regex(pattern, options)
             } catch (_: Exception) {
-                report(IllegalArgumentException("$option is not a pattern that can be read on Android, and matches everything in native content."))
+                report(
+                    IllegalArgumentException(
+                        "$option is not a pattern that can be read on Android, and matches everything in native content.",
+                    ),
+                )
                 Regex("[\\s\\S]*")
             }
         }
@@ -76,7 +90,11 @@ internal object Options {
 
         val sampling = map["sampling"] as? Map<*, *>
         val standardSampling = standard.sampling
-        fun time(key: String, otherwise: Long): Long = (sampling?.get(key) as? Number)?.toLong() ?: otherwise
+
+        fun time(
+            key: String,
+            otherwise: Long,
+        ): Long = (sampling?.get(key) as? Number)?.toLong() ?: otherwise
         return RecordOptions {
             errorHandler = report
             checkoutEveryNth = (map["checkoutEveryNth"] as? Number)?.toInt()
@@ -91,17 +109,22 @@ internal object Options {
             ignoreSelector = selectors("ignoreSelector")
             maskTextSelector = selectors("maskTextSelector")
             includePii = map["includePii"] == true
-            this.sampling = if (sampling == null) standardSampling else Sampling {
-                touchMove = (sampling["touchMove"] as? Number)?.toLong()
-                touchMoveCallback = time("touchMoveCallback", standardSampling.touchMoveCallback)
-                touchInteraction = sampling["touchInteraction"] != false
-                touchInteractions = (sampling["touchInteractions"] as? Map<*, *>)?.let { single ->
-                    TouchInteraction.values().filter { single[it.number] is Boolean }.associateWith { single[it.number] == true }
-                } ?: emptyMap()
-                scroll = time("scroll", standardSampling.scroll)
-                input = if (sampling["input"] == "last") InputSampling.Last else InputSampling.All
-                mutation = time("mutation", standardSampling.mutation)
-            }
+            this.sampling =
+                if (sampling == null) {
+                    standardSampling
+                } else {
+                    Sampling {
+                        touchMove = (sampling["touchMove"] as? Number)?.toLong()
+                        touchMoveCallback = time("touchMoveCallback", standardSampling.touchMoveCallback)
+                        touchInteraction = sampling["touchInteraction"] != false
+                        touchInteractions = (sampling["touchInteractions"] as? Map<*, *>)?.let { single ->
+                            TouchInteraction.values().filter { single[it.number] is Boolean }.associateWith { single[it.number] == true }
+                        } ?: emptyMap()
+                        scroll = time("scroll", standardSampling.scroll)
+                        input = if (sampling["input"] == "last") InputSampling.Last else InputSampling.All
+                        mutation = time("mutation", standardSampling.mutation)
+                    }
+                }
             inlineIconSize = (map["inlineIconSize"] as? Number)?.toInt() ?: standard.inlineIconSize
             maxInlineIconLength = (map["maxInlineIconLength"] as? Number)?.toInt() ?: standard.maxInlineIconLength
             maxDrawingLength = (map["maxDrawingLength"] as? Number)?.toInt() ?: standard.maxDrawingLength

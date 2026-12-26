@@ -1,5 +1,6 @@
-// The Swift classes of this pod, as Objective-C++ sees them. The header Swift writes imports
-// UIKit with @import, which Objective-C++ does without modules, so UIKit is imported first.
+// The Swift classes of this pod, as Objective-C++ sees them. The header Swift
+// writes imports UIKit with @import, which Objective-C++ does without modules,
+// so UIKit is imported first.
 
 #import <UIKit/UIKit.h>
 

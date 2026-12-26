@@ -1,0 +1,42 @@
+# Checks the Kotlin code of the Flutter and React Native SDKs with ktlint and detekt. That code is built
+# only inside an app that uses the packages, by hand, so this reads it and builds nothing.
+name: native-kotlin
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sdks/flutter/**/*.kt'
+      - 'sdks/flutter/**/*.kts'
+      - 'sdks/react-native/**/*.kt'
+      - 'sdks/react-native/**/*.kts'
+      - '.agents/skills/repo-check/kotlin/**'
+      # The versions of the two tools, and the Gradle that runs them.
+      - 'sdks/android/gradle/**'
+      - '.github/workflows/native-kotlin.yml'
+  # A pull request that changes one of the paths above runs this (pull-request.yml).
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-kotlin-${{ github.ref }}
+  # Cancel superseded runs on a pull request; let every run on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: ktlint and detekt
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - run: sdks/android/gradlew -p .agents/skills/repo-check/kotlin ktlintCheck detekt --continue

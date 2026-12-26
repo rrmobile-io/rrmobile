@@ -25,17 +25,23 @@ object RecordPlugins {
     private val slots = HashMap<Pair<Int, Int>, Slot>()
 
     /** The native plugin for plugin [index] of the recording [recording]. */
-    fun plugin(recording: Int, index: Int, name: String, options: Any?): RecordPlugin {
+    fun plugin(
+        recording: Int,
+        index: Int,
+        name: String,
+        options: Any?,
+    ): RecordPlugin {
         val slot = Slot()
         synchronized(lock) { slots[recording to index] = slot }
         return RecordPlugin(
             name = name,
             options = options,
             observer = { callback, _, _ ->
-                val waiting = synchronized(lock) {
-                    slot.callback = callback
-                    slot.waiting.toList().also { slot.waiting.clear() }
-                }
+                val waiting =
+                    synchronized(lock) {
+                        slot.callback = callback
+                        slot.waiting.toList().also { slot.waiting.clear() }
+                    }
                 waiting.forEach(callback)
                 val stop: () -> Unit = { synchronized(lock) { if (slot.callback === callback) slot.callback = null } }
                 stop
@@ -44,14 +50,19 @@ object RecordPlugins {
     }
 
     /** Adds a plugin event with [payload] to plugin [index] of the recording [recording]. */
-    fun add(recording: Int, index: Int, payload: Any?) {
-        val callback = synchronized(lock) {
-            val slot = slots[recording to index] ?: return
-            slot.callback ?: run {
-                if (slot.waiting.size < WAITING) slot.waiting.addLast(payload)
-                null
+    fun add(
+        recording: Int,
+        index: Int,
+        payload: Any?,
+    ) {
+        val callback =
+            synchronized(lock) {
+                val slot = slots[recording to index] ?: return
+                slot.callback ?: run {
+                    if (slot.waiting.size < WAITING) slot.waiting.addLast(payload)
+                    null
+                }
             }
-        }
         callback?.invoke(payload)
     }
 

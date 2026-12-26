@@ -22,9 +22,9 @@ import org.json.JSONObject
  * recording that asked for them.
  */
 @ReactModule(name = NativeRRMobileReactNativeRecordSpec.NAME)
-class RRMobileReactNativeRecordModule(context: ReactApplicationContext) :
-    NativeRRMobileReactNativeRecordSpec(context) {
-
+class RRMobileReactNativeRecordModule(
+    context: ReactApplicationContext,
+) : NativeRRMobileReactNativeRecordSpec(context) {
     /** The recordings this module started and has not stopped. Main thread only. */
     private val stops = HashMap<Int, StopHandle>()
 
@@ -39,22 +39,28 @@ class RRMobileReactNativeRecordModule(context: ReactApplicationContext) :
     @Volatile
     private var invalidated = false
 
-    override fun record(recording: Double, options: String, sendsEvents: Boolean) {
+    override fun record(
+        recording: Double,
+        options: String,
+        sendsEvents: Boolean,
+    ) {
         val number = recording.toInt()
         post(number) {
             val report = { message: String -> sendError(number, message) }
-            val json = try {
-                JSONObject(options)
-            } catch (error: Throwable) {
-                report("The options could not be read, so their defaults are used: ${RecordOptionsReader.message(error)}")
-                JSONObject()
-            }
+            val json =
+                try {
+                    JSONObject(options)
+                } catch (error: Throwable) {
+                    report("The options could not be read, so their defaults are used: ${RecordOptionsReader.message(error)}")
+                    JSONObject()
+                }
             val recordOptions = RecordOptionsReader.read(json, number, report)
             val application = reactApplicationContext.applicationContext as Application
             current = number
-            stops[number] = RRMobile.record(application, recordOptions) { event, isCheckout ->
-                if (sendsEvents) sendEvent(number, event.toJson(), isCheckout)
-            }
+            stops[number] =
+                RRMobile.record(application, recordOptions) { event, isCheckout ->
+                    if (sendsEvents) sendEvent(number, event.toJson(), isCheckout)
+                }
         }
     }
 
@@ -70,11 +76,17 @@ class RRMobileReactNativeRecordModule(context: ReactApplicationContext) :
         post { RRMobile.setScreenName(name) }
     }
 
-    override fun addCustomEvent(tag: String, payload: String) {
+    override fun addCustomEvent(
+        tag: String,
+        payload: String,
+    ) {
         post { RRMobile.addCustomEvent(tag, JsonValues.parse(payload)) }
     }
 
-    override fun addAnnotation(kind: String, text: String?) {
+    override fun addAnnotation(
+        kind: String,
+        text: String?,
+    ) {
         post { annotation(kind, text)?.let(RRMobile::addAnnotation) }
     }
 
@@ -82,7 +94,11 @@ class RRMobileReactNativeRecordModule(context: ReactApplicationContext) :
         post { RRMobile.takeFullSnapshot(isCheckout) }
     }
 
-    override fun addPluginEvent(recording: Double, plugin: Double, payload: String) {
+    override fun addPluginEvent(
+        recording: Double,
+        plugin: Double,
+        payload: String,
+    ) {
         val number = recording.toInt()
         post(number) { RecordPlugins.add(number, plugin.toInt(), JsonValues.parse(payload)) }
     }
@@ -93,22 +109,36 @@ class RRMobileReactNativeRecordModule(context: ReactApplicationContext) :
      * 0 when the options cannot be read or no WebView came in time: `RRWebView` loads its page
      * all the same.
      */
-    override fun recordWebView(viewTag: Double, options: String, promise: Promise) {
+    override fun recordWebView(
+        viewTag: Double,
+        options: String,
+        promise: Promise,
+    ) {
         val tag = viewTag.toInt()
         MainThread.post({ error ->
             sendError(current, RecordOptionsReader.message(error))
             promise.resolve(0)
         }) {
-            val webViewOptions = try {
-                WebViewFinder.options(options)
-            } catch (error: Throwable) {
-                sendError(current, "rrmobile: the options of RRWebView could not be read, so its pages are not recorded: ${RecordOptionsReader.message(error)}")
-                promise.resolve(0)
-                return@post
-            }
+            val webViewOptions =
+                try {
+                    WebViewFinder.options(options)
+                } catch (error: Throwable) {
+                    sendError(
+                        current,
+                        "rrmobile: the options of RRWebView could not be read, so its pages are not recorded: ${RecordOptionsReader.message(
+                            error,
+                        )}",
+                    )
+                    promise.resolve(0)
+                    return@post
+                }
             WebViewFinder.find(reactApplicationContext, tag) { webView ->
                 if (webView == null || invalidated) {
-                    if (webView == null) sendError(current, "rrmobile: RRWebView found no web view to record, so its pages are not recorded.")
+                    if (webView ==
+                        null
+                    ) {
+                        sendError(current, "rrmobile: RRWebView found no web view to record, so its pages are not recorded.")
+                    }
                     promise.resolve(0)
                 } else {
                     val number = nextWebView++
@@ -140,11 +170,18 @@ class RRMobileReactNativeRecordModule(context: ReactApplicationContext) :
     }
 
     /** Posts [block] to the main thread. What it throws is an error of [recording], or of the current one. */
-    private fun post(recording: Int? = null, block: () -> Unit) {
+    private fun post(
+        recording: Int? = null,
+        block: () -> Unit,
+    ) {
         MainThread.post({ error -> sendError(recording ?: current, RecordOptionsReader.message(error)) }, block)
     }
 
-    private fun sendEvent(recording: Int, json: String, isCheckout: Boolean) {
+    private fun sendEvent(
+        recording: Int,
+        json: String,
+        isCheckout: Boolean,
+    ) {
         if (invalidated) return
         val map = Arguments.createMap()
         map.putInt("recording", recording)
@@ -153,7 +190,10 @@ class RRMobileReactNativeRecordModule(context: ReactApplicationContext) :
         emitOnEvent(map)
     }
 
-    private fun sendError(recording: Int, message: String) {
+    private fun sendError(
+        recording: Int,
+        message: String,
+    ) {
         if (invalidated) return
         val map = Arguments.createMap()
         map.putInt("recording", recording)
@@ -163,10 +203,14 @@ class RRMobileReactNativeRecordModule(context: ReactApplicationContext) :
 
     companion object {
         /** The annotation JavaScript names by [kind] ('caption' or 'timelineMarker'), or null for another kind. */
-        fun annotation(kind: String, text: String?): Annotation? = when (kind) {
-            "caption" -> Annotation.Caption(text)
-            "timelineMarker" -> text?.let { Annotation.TimelineMarker(it) }
-            else -> null
-        }
+        fun annotation(
+            kind: String,
+            text: String?,
+        ): Annotation? =
+            when (kind) {
+                "caption" -> Annotation.Caption(text)
+                "timelineMarker" -> text?.let { Annotation.TimelineMarker(it) }
+                else -> null
+            }
     }
 }

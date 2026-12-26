@@ -35,6 +35,8 @@ jobs:
       kmp-app: ${{ steps.changed.outputs.kmp-app }}
       kmp-ios: ${{ steps.changed.outputs.kmp-ios }}
       kmp-sdk: ${{ steps.changed.outputs.kmp-sdk }}
+      native-kotlin: ${{ steps.changed.outputs.native-kotlin }}
+      native-swift: ${{ steps.changed.outputs.native-swift }}
       packages: ${{ steps.changed.outputs.packages }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -95,6 +97,18 @@ jobs:
     if: needs.changes.outputs.kmp-sdk == 'true'
     uses: ./.github/workflows/kmp-sdk.yml
 
+  native-kotlin:
+    name: Kotlin in Flutter and React Native
+    needs: changes
+    if: needs.changes.outputs.native-kotlin == 'true'
+    uses: ./.github/workflows/native-kotlin.yml
+
+  native-swift:
+    name: Swift in Flutter and React Native
+    needs: changes
+    if: needs.changes.outputs.native-swift == 'true'
+    uses: ./.github/workflows/native-swift.yml
+
   packages:
     name: Packages
     needs: changes
@@ -103,7 +117,7 @@ jobs:
 
   passed:
     name: Tests passed
-    needs: [changes, android-sdk, flutter-app, flutter-sdk, ios-tests, kmp-app, kmp-ios, kmp-sdk, packages]
+    needs: [changes, android-sdk, flutter-app, flutter-sdk, ios-tests, kmp-app, kmp-ios, kmp-sdk, native-kotlin, native-swift, packages]
     # Without this the job is skipped when one before it fails, and GitHub takes a skipped check as passed.
     if: always()
     runs-on: ubuntu-24.04
