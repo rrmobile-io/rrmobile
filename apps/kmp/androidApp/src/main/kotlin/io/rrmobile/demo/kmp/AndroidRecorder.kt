@@ -27,13 +27,11 @@ internal class AndroidRecorder(private val application: Application) : PlatformR
     override val serverUrl: String = BuildConfig.COLLECTOR_URL + "/recordings/{recordingId}/events/ws"
 
     override fun start(): String? {
-        val options = UploadOptions(
-            serverUrl = serverUrl,
-            publicApiKey = PUBLIC_API_KEY,
-            meta = mapOf("app" to "kmp-android"),
-            record = RecordOptions(errorHandler = { error -> Log.w(TAG, error) }),
-            emit = ::emitted,
-        )
+        val options = UploadOptions(serverUrl = serverUrl, publicApiKey = PUBLIC_API_KEY) {
+            meta = mapOf("app" to "kmp-android")
+            record = RecordOptions { errorHandler = { error -> Log.w(TAG, error) } }
+            emit = ::emitted
+        }
         // Must be called on the main thread: the Application calls this from onCreate.
         RRMobileUpload.start(application, options)
         val id = RRMobileUpload.getRecordingId()

@@ -150,7 +150,7 @@ class ReaderDetailsTest {
 
     @Test
     fun anInputHasTheKindOfItsKeyboard() =
-        reading(RecordOptions(maskAllInputs = false)) { host ->
+        reading(RecordOptions { maskAllInputs = false }) { host ->
             setContent {
                 RRMobileRoot {
                     Column {
@@ -210,7 +210,7 @@ class ReaderDetailsTest {
 
     @Test
     fun aFieldWithTheDropdownRoleIsASelectAndAMaterialFieldSaysItsKeyboardToo() =
-        reading(RecordOptions(maskAllInputs = false)) { host ->
+        reading(RecordOptions { maskAllInputs = false }) { host ->
             setContent {
                 RRMobileRoot {
                     Column {
@@ -236,7 +236,7 @@ class ReaderDetailsTest {
 
     @Test
     fun aPasswordKeyboardMakesAPasswordInput() =
-        reading(RecordOptions(maskAllInputs = false)) { host ->
+        reading(RecordOptions { maskAllInputs = false }) { host ->
             setContent {
                 RRMobileRoot {
                     Column {
@@ -264,7 +264,12 @@ class ReaderDetailsTest {
 
     @Test
     fun anInputIsMaskedByTheKindThatWasFound() =
-        reading(RecordOptions(maskAllInputs = false, maskInputOptions = mapOf(InputKind.Email to true))) { host ->
+        reading(
+            RecordOptions {
+                maskAllInputs = false
+                maskInputOptions = mapOf(InputKind.Email to true)
+            },
+        ) { host ->
             setContent {
                 RRMobileRoot {
                     Column {
@@ -375,7 +380,11 @@ class ReaderDetailsTest {
 
     @Test
     fun aMaskedTextKeepsItsOffsetsOnlyWhileItKeepsItsLength() =
-        reading(RecordOptions(maskTextFn = { text, _ -> if (text.startsWith("Plain")) "hidden" else "#".repeat(text.length) })) { host ->
+        reading(
+            RecordOptions {
+                maskTextFn = { text, _ -> if (text.startsWith("Plain")) "hidden" else "#".repeat(text.length) }
+            },
+        ) { host ->
             setContent {
                 RRMobileRoot {
                     Column {
@@ -418,7 +427,7 @@ class ReaderDetailsTest {
 
     @Test
     fun aTextThatWasCutShortIsRecordedAsTheScreenShowedIt() =
-        reading(RecordOptions(maskTextPatterns = listOf(Regex("lazy dog")))) { host ->
+        reading(RecordOptions { maskTextPatterns = listOf(Regex("lazy dog")) }) { host ->
             val styled =
                 buildAnnotatedString {
                     append("The quick ")
@@ -569,13 +578,13 @@ class ReaderDetailsTest {
     fun theFunctionOfTheAppDecidesWhatAddressIsRecorded() {
         val asked = ArrayList<String>()
         val options =
-            RecordOptions(
+            RecordOptions {
                 transformImageUrlFn = { url, view ->
                     asked.add(url)
                     assertEquals(io.rrmobile.kmp.ViewKind.Image, view.kind)
                     if (url.contains("private")) null else url.substringBefore('?')
-                },
-            )
+                }
+            }
         reading(options) { host ->
             setContent {
                 RRMobileRoot {

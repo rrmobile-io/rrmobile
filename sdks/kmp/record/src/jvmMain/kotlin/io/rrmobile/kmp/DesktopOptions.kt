@@ -21,9 +21,42 @@ public enum class DesktopBackground {
 }
 
 /** What only the desktop has. The second argument of the desktop's `record`, and of the uploader's `start`. */
-public class DesktopOptions(
-    public val background: DesktopBackground = DesktopBackground.HIDDEN,
-)
+public class DesktopOptions {
+    public var background: DesktopBackground = DesktopBackground.HIDDEN
+        internal set
+
+    /** A copy of these options with some of them changed. */
+    public fun copy(block: Builder.() -> Unit): DesktopOptions = Builder(this).apply(block).build()
+
+    private fun duplicate(): DesktopOptions =
+        DesktopOptions().also {
+            it.background = background
+        }
+
+    /** Sets the options. An option can be set here and not read. */
+    @OptionsBuilder
+    public class Builder internal constructor(
+        from: DesktopOptions,
+    ) {
+        private val options = from.duplicate()
+
+        /** Starts with the default of every option. */
+        public constructor() : this(DesktopOptions())
+
+        public var background: DesktopBackground
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.background
+            set(value) {
+                options.background = value
+            }
+
+        public fun build(): DesktopOptions = options.duplicate()
+    }
+}
+
+/** [DesktopOptions] with the options that [block] sets. */
+@JvmSynthetic
+public fun DesktopOptions(block: DesktopOptions.Builder.() -> Unit): DesktopOptions = DesktopOptions.Builder().apply(block).build()
 
 /**
  * Watches the app's windows and says when the app goes to the background and returns. It

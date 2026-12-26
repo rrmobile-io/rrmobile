@@ -434,7 +434,7 @@ class ViewsParagraphTest : ViewsRecorderTest() {
                 block(context, "open", SpannableString("Plain words\nMore words").onParagraph(0, bullet())),
             )
         }
-        val all = recorded("views-paragraph-masked", RecordOptions(maskTextPatterns = listOf(Regex("\\d{3}-\\d{4}"))))
+        val all = recorded("views-paragraph-masked", RecordOptions { maskTextPatterns = listOf(Regex("\\d{3}-\\d{4}")) })
         for (name in listOf("marked", "matched")) {
             val holder = all.tagged(name)
             assertEquals(name, holder["identifier"])

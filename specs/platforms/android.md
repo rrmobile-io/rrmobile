@@ -37,12 +37,15 @@ This is how the [SDK API](/api/) looks in Kotlin. It is a draft. The recorder's 
 ### Recording
 
 ```kotlin
-val options = RecordOptions(
-    checkoutEveryNms = 5 * 60_000,
-    sampling = Sampling(scroll = 150, input = InputSampling.Last),
-    maskTextSelector = listOf("account_number", Regex("^payment_")),
-    errorHandler = { error -> Log.w("replay", error) },
-)
+val options = RecordOptions {
+    checkoutEveryNms = 5 * 60_000
+    sampling = Sampling {
+        scroll = 150
+        input = InputSampling.Last
+    }
+    maskTextSelector = listOf("account_number", Regex("^payment_"))
+    errorHandler = { error -> Log.w("replay", error) }
+}
 
 val stop = RRMobile.record(application, options) { event, isCheckout ->
     queue.add(event)
@@ -58,7 +61,7 @@ stop()
 
 1. `record` takes the `Application` as its first argument. rrweb needs nothing like it; the SDK needs it to follow activities and the app's lifecycle.
 2. `emit` is the last argument of `record`, so it can be written as a trailing lambda. It is not a property of `RecordOptions`. Leaving it out does not compile.
-3. `RecordOptions` is an immutable class with one property per [option](/api/options) other than `emit`. Every property has a default.
+3. `RecordOptions` is an immutable class with one property per [option](/api/options) other than `emit`. Every property has a default, and an app sets the others in a block ([Options in Kotlin](#options-in-kotlin)).
 4. `record` returns a `StopHandle`. Calling it stops the recording.
 5. `record` MUST be called on the main thread. Called on another thread, it reports an error to `errorHandler` and starts nothing.
 6. `stop`, `setScreenName`, `addCustomEvent`, `addAnnotation` and `takeFullSnapshot` MAY be called from any thread. `stop` can therefore be called from inside `emit`.
@@ -75,9 +78,13 @@ RRMobileUpload.start(
     UploadOptions(
         serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
         publicApiKey = "public_key_...",
-        meta = mapOf("environment" to "production"),
-        record = RecordOptions(includePii = true, errorHandler = { error -> Log.w("replay", error) }),
-    ),
+    ) {
+        meta = mapOf("environment" to "production")
+        record = RecordOptions {
+            includePii = true
+            errorHandler = { error -> Log.w("replay", error) }
+        }
+    },
 )
 
 RRMobileUpload.addMeta(mapOf("plan" to "pro"))
@@ -116,7 +123,12 @@ Where an [option](/api/options) has a type that Kotlin writes differently:
 | `plugins`                                             | A list of `RecordPlugin(name, options, observer, eventProcessor)`                                                |
 
 1. `ViewInfo` is what the three functions receive where rrweb passes the DOM element ([Privacy](/api/privacy)). It has `kind` (input, text or image), `inputKind`, `isPassword` and `identifier`. It gives no access to the view.
-2. `RecordOptions.copy(...)` returns the options with some properties changed.
+2. An app writes options in a block: `RecordOptions { includePii = true }`, `Sampling { }`, `UploadOptions(serverUrl, publicApiKey) { }` and `WebViewOptions(allowedOrigins) { }`. What the SDK cannot start without is an argument in front of the block. Without a block every option has its default.
+3. The block works on a `Builder`, a class inside each of them. What comes out of it is immutable. Java uses the `Builder` itself: its constructor, its setters and `build()`.
+4. `copy { }`, on each of these classes, returns the options with those the block sets changed.
+5. An option is set in a block and cannot be read there, so `includePii = includePii` does not compile. To set an option from a property of the same name, name the property's object: `includePii = this@Settings.includePii`. A variable or an argument of the same name comes before the option: there `this.includePii = includePii` sets it.
+6. A block sets the options of its own object only: setting a record option inside `Sampling { }` does not compile.
+7. No constructor or function of these classes takes every option. A new option MUST NOT change the signature of anything an app has compiled against.
 
 ### Events as a Flow
 

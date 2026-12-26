@@ -17,13 +17,14 @@ class IosUploaderTest {
                 UploadOptions(
                     serverUrl = "https://collector.example/recordings/{recordingId}/events/ws",
                     publicApiKey = "public_key",
-                    meta = mapOf("plan" to "pro", "seats" to 3, "trial" to false),
-                    sessionTimeout = 1000,
-                    maxQueueBytes = 2000,
-                    record = RecordOptions(maskAllInputs = false),
-                    allowedRedirects = AllowedRedirects.SAME_HOST,
-                    domain = "not handed over",
-                ),
+                ) {
+                    meta = mapOf("plan" to "pro", "seats" to 3, "trial" to false)
+                    sessionTimeout = 1000
+                    maxQueueBytes = 2000
+                    record = RecordOptions { maskAllInputs = false }
+                    allowedRedirects = AllowedRedirects.SAME_HOST
+                    domain = "not handed over"
+                },
             )
         assertEquals("https://collector.example/recordings/{recordingId}/events/ws", map["serverUrl"])
         assertEquals("public_key", map["publicApiKey"])
@@ -39,7 +40,11 @@ class IosUploaderTest {
     fun inAnAppWithoutTheIosSdkStartReportsAndTheRestDoesNothing() {
         val errors = mutableListOf<String?>()
         RRMobileUpload
-            .start(UploadOptions("https://collector.example", "k", record = RecordOptions(errorHandler = { errors += it.message })))
+            .start(
+                UploadOptions("https://collector.example", "k") {
+                    record = RecordOptions { errorHandler = { errors += it.message } }
+                },
+            )
         assertEquals(listOf<String?>(IosSdk.MISSING), errors)
         assertEquals("", RRMobileUpload.getRecordingId())
         RRMobileUpload.addCustomEvent("tag")

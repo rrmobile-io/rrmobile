@@ -208,16 +208,16 @@
     <ID>MagicNumber:PlatformPaths.kt:PlatformPaths$5</ID>
     <ID>MagicNumber:PlatformPaths.kt:PlatformPaths$6</ID>
     <ID>MagicNumber:PlatformPaths.kt:PlatformPaths$7</ID>
-    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.Blur$6</ID>
-    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.Focus$5</ID>
-    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.TouchCancel$10</ID>
-    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.TouchEnd$9</ID>
-    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.TouchStart$7</ID>
     <ID>MagicNumber:RecordingCanvas.kt:RecordingCanvas$0.01f</ID>
     <ID>MagicNumber:RecordingCanvas.kt:RecordingCanvas$3</ID>
     <ID>MagicNumber:RecordingCanvas.kt:RecordingCanvas$360f</ID>
     <ID>MagicNumber:RecordingCanvas.kt:RecordingCanvas$4</ID>
     <ID>MagicNumber:RecordingDescription.kt:RecordingDescription$28</ID>
+    <ID>MagicNumber:Sampling.kt:TouchInteraction.Blur$6</ID>
+    <ID>MagicNumber:Sampling.kt:TouchInteraction.Focus$5</ID>
+    <ID>MagicNumber:Sampling.kt:TouchInteraction.TouchCancel$10</ID>
+    <ID>MagicNumber:Sampling.kt:TouchInteraction.TouchEnd$9</ID>
+    <ID>MagicNumber:Sampling.kt:TouchInteraction.TouchStart$7</ID>
     <ID>MagicNumber:ShapeWriter.kt:ShapeWriter$0.001f</ID>
     <ID>MagicNumber:ShapeWriter.kt:ShapeWriter$0xFFFFFF</ID>
     <ID>MagicNumber:ShapeWriter.kt:ShapeWriter$127</ID>

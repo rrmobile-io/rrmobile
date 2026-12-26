@@ -37,12 +37,12 @@ class ImageUrlTest {
         val seen = ArrayList<ViewInfo>()
         val privacy =
             Privacy(
-                RecordOptions(
+                RecordOptions {
                     transformImageUrlFn = { url, view ->
                         seen.add(view)
                         url.substringBefore('?')
-                    },
-                ),
+                    }
+                },
             )
         assertEquals("https://cdn.example.com/a.png", privacy.imageUrl("https://cdn.example.com/a.png?token=1", "photo"))
         assertEquals(ViewKind.Image, seen.single().kind)
@@ -52,18 +52,20 @@ class ImageUrlTest {
     @Test
     fun anAddressKeptBackThrownOverOrNoNetworkAddressIsNone() {
         val errors = ArrayList<Throwable>()
-        assertNull(Privacy(RecordOptions(transformImageUrlFn = { _, _ -> null })).imageUrl("https://example.com/a.png", null))
+        assertNull(Privacy(RecordOptions { transformImageUrlFn = { _, _ -> null } }).imageUrl("https://example.com/a.png", null))
         assertNull(
             Privacy(
-                RecordOptions(transformImageUrlFn = {
-                    _,
-                    _,
-                    ->
-                    "data:image/png;base64,AAAA"
-                }),
+                RecordOptions {
+                    transformImageUrlFn = {
+                        _,
+                        _,
+                        ->
+                        "data:image/png;base64,AAAA"
+                    }
+                },
             ).imageUrl("https://example.com/a.png", null),
         )
-        val throwing = Privacy(RecordOptions(transformImageUrlFn = { _, _ -> error("no") }))
+        val throwing = Privacy(RecordOptions { transformImageUrlFn = { _, _ -> error("no") } })
         throwing.onError = { errors.add(it) }
         assertNull(throwing.imageUrl("https://example.com/a.png", null))
         assertEquals(1, errors.size)
@@ -71,7 +73,7 @@ class ImageUrlTest {
 
     @Test
     fun aPatternIsMatchedAgainstTheWholeOfATextThatWasCutShort() {
-        val privacy = Privacy(RecordOptions(maskTextPatterns = listOf(Regex("4111"))))
+        val privacy = Privacy(RecordOptions { maskTextPatterns = listOf(Regex("4111")) })
         val (shown, masked) = privacy.text("Card 41…", emptySet(), null, false, Inherited.None, whole = "Card 4111 1111")
         assertTrue(masked)
         assertEquals("**** ***", shown)

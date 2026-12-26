@@ -24,38 +24,36 @@ public object GuestOptions {
     ): RecordOptions {
         val defaults = RecordOptions()
         val report = functions.errorHandler
-        return RecordOptions(
-            plugins = functions.plugins,
-            errorHandler = report,
-            maskAllInputs = bool(map["maskAllInputs"]) ?: defaults.maskAllInputs,
-            maskInputOptions =
-                (map["maskInputOptions"] as? Map<*, *>)
-                    ?.entries
-                    ?.mapNotNull { (key, value) ->
-                        val kind = InputKind.entries.firstOrNull { it.key == key } ?: return@mapNotNull null
-                        kind to (bool(value) ?: return@mapNotNull null)
-                    }?.toMap() ?: defaults.maskInputOptions,
-            maskInputFn = functions.maskInputFn,
-            maskTextFn = functions.maskTextFn,
-            maskTextKeywords = (map["maskTextKeywords"] as? List<*>)?.filterIsInstance<String>() ?: defaults.maskTextKeywords,
-            maskTextPatterns =
-                (map["maskTextPatterns"] as? List<*>)?.mapIndexedNotNull { index, pattern ->
-                    regex(
-                        pattern,
-                        (map["maskTextPatternFlags"] as? List<*>)?.getOrNull(index),
-                        "maskTextPatterns[$index]",
-                        "masks every text",
-                        report,
-                    )
-                } ?: defaults.maskTextPatterns,
-            blockSelector = selector(map["blockSelector"], "blockSelector", report),
-            ignoreSelector = selector(map["ignoreSelector"], "ignoreSelector", report),
-            maskTextSelector = selector(map["maskTextSelector"], "maskTextSelector", report),
-            transformImageUrlFn = functions.transformImageUrlFn,
-            includePii = bool(map["includePii"]) ?: defaults.includePii,
-            sampling = sampling(map["sampling"] as? Map<*, *>),
-            inlineIconSize = (map["inlineIconSize"] as? Number)?.toInt() ?: defaults.inlineIconSize,
-        )
+        return RecordOptions {
+            plugins = functions.plugins
+            errorHandler = report
+            maskAllInputs = bool(map["maskAllInputs"]) ?: defaults.maskAllInputs
+            maskInputOptions = (map["maskInputOptions"] as? Map<*, *>)
+                ?.entries
+                ?.mapNotNull { (key, value) ->
+                    val kind = InputKind.entries.firstOrNull { it.key == key } ?: return@mapNotNull null
+                    kind to (bool(value) ?: return@mapNotNull null)
+                }?.toMap() ?: defaults.maskInputOptions
+            maskInputFn = functions.maskInputFn
+            maskTextFn = functions.maskTextFn
+            maskTextKeywords = (map["maskTextKeywords"] as? List<*>)?.filterIsInstance<String>() ?: defaults.maskTextKeywords
+            maskTextPatterns = (map["maskTextPatterns"] as? List<*>)?.mapIndexedNotNull { index, pattern ->
+                regex(
+                    pattern,
+                    (map["maskTextPatternFlags"] as? List<*>)?.getOrNull(index),
+                    "maskTextPatterns[$index]",
+                    "masks every text",
+                    report,
+                )
+            } ?: defaults.maskTextPatterns
+            blockSelector = selector(map["blockSelector"], "blockSelector", report)
+            ignoreSelector = selector(map["ignoreSelector"], "ignoreSelector", report)
+            maskTextSelector = selector(map["maskTextSelector"], "maskTextSelector", report)
+            transformImageUrlFn = functions.transformImageUrlFn
+            includePii = bool(map["includePii"]) ?: defaults.includePii
+            sampling = sampling(map["sampling"] as? Map<*, *>)
+            inlineIconSize = (map["inlineIconSize"] as? Number)?.toInt() ?: defaults.inlineIconSize
+        }
     }
 
     /**
@@ -102,23 +100,22 @@ public object GuestOptions {
     private fun sampling(map: Map<*, *>?): Sampling {
         val defaults = Sampling()
         if (map == null) return defaults
-        return Sampling(
+        return Sampling {
             // The iOS SDK says its null for "no movement". A missing key keeps the default.
-            touchMove = if ("touchMove" in map) (map["touchMove"] as? Number)?.toLong() else defaults.touchMove,
-            touchMoveCallback = (map["touchMoveCallback"] as? Number)?.toLong() ?: defaults.touchMoveCallback,
-            touchInteraction = bool(map["touchInteraction"]) ?: defaults.touchInteraction,
-            touchInteractions =
-                (map["touchInteractions"] as? Map<*, *>)
-                    ?.entries
-                    ?.mapNotNull { (key, value) ->
-                        val number = key.toString().toIntOrNull()
-                        val kind = TouchInteraction.entries.firstOrNull { it.number == number } ?: return@mapNotNull null
-                        kind to (bool(value) ?: return@mapNotNull null)
-                    }?.toMap() ?: defaults.touchInteractions,
-            scroll = (map["scroll"] as? Number)?.toLong() ?: defaults.scroll,
-            input = if (map["input"] == "last") InputSampling.Last else InputSampling.All,
-            mutation = (map["mutation"] as? Number)?.toLong() ?: defaults.mutation,
-        )
+            touchMove = if ("touchMove" in map) (map["touchMove"] as? Number)?.toLong() else defaults.touchMove
+            touchMoveCallback = (map["touchMoveCallback"] as? Number)?.toLong() ?: defaults.touchMoveCallback
+            touchInteraction = bool(map["touchInteraction"]) ?: defaults.touchInteraction
+            touchInteractions = (map["touchInteractions"] as? Map<*, *>)
+                ?.entries
+                ?.mapNotNull { (key, value) ->
+                    val number = key.toString().toIntOrNull()
+                    val kind = TouchInteraction.entries.firstOrNull { it.number == number } ?: return@mapNotNull null
+                    kind to (bool(value) ?: return@mapNotNull null)
+                }?.toMap() ?: defaults.touchInteractions
+            scroll = (map["scroll"] as? Number)?.toLong() ?: defaults.scroll
+            input = if (map["input"] == "last") InputSampling.Last else InputSampling.All
+            mutation = (map["mutation"] as? Number)?.toLong() ?: defaults.mutation
+        }
     }
 
     /** Each entry is a text, matched whole, or a map with the `pattern` of a regular expression. */

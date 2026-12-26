@@ -66,30 +66,30 @@ class NativeTest {
         val pattern = Regex("secret-\\d+")
         val selector = Regex("^card-")
         val options =
-            RecordOptions(
-                errorHandler = { errors.add(it) },
-                checkoutEveryNth = 200,
-                checkoutEveryNms = 60_000,
-                maskAllInputs = false,
-                maskInputOptions = mapOf(InputKind.Email to true, InputKind.Search to false),
-                maskTextKeywords = listOf("iban"),
-                maskTextPatterns = listOf(pattern),
-                blockSelector = listOf("map", selector),
-                ignoreSelector = listOf("note"),
-                maskTextSelector = listOf("name"),
-                includePii = true,
+            RecordOptions {
+                errorHandler = { errors.add(it) }
+                checkoutEveryNth = 200
+                checkoutEveryNms = 60_000
+                maskAllInputs = false
+                maskInputOptions = mapOf(InputKind.Email to true, InputKind.Search to false)
+                maskTextKeywords = listOf("iban")
+                maskTextPatterns = listOf(pattern)
+                blockSelector = listOf("map", selector)
+                ignoreSelector = listOf("note")
+                maskTextSelector = listOf("name")
+                includePii = true
                 sampling =
-                    Sampling(
-                        touchMove = null,
-                        touchMoveCallback = 250,
-                        touchInteraction = false,
-                        touchInteractions = mapOf(TouchInteraction.Focus to false, TouchInteraction.TouchCancel to true),
-                        scroll = 40,
-                        input = InputSampling.Last,
-                        mutation = 16,
-                    ),
-                inlineIconSize = 48,
-            )
+                    Sampling {
+                        touchMove = null
+                        touchMoveCallback = 250
+                        touchInteraction = false
+                        touchInteractions = mapOf(TouchInteraction.Focus to false, TouchInteraction.TouchCancel to true)
+                        scroll = 40
+                        input = InputSampling.Last
+                        mutation = 16
+                    }
+                inlineIconSize = 48
+            }
         val native = Native.options(options)
         native.errorHandler!!(IllegalStateException("x"))
         assertEquals(1, errors.size)
@@ -124,10 +124,10 @@ class NativeTest {
         assertEquals(NativeInputSampling.entries.map { it.name }, InputSampling.entries.map { it.name })
         assertTrue(ViewKind.entries.map { it.name }.containsAll(NativeViewKind.entries.map { it.name }))
         Native.options(
-            RecordOptions(
-                maskInputOptions = InputKind.entries.associateWith { true },
-                sampling = Sampling(touchInteractions = TouchInteraction.entries.associateWith { true }),
-            ),
+            RecordOptions {
+                maskInputOptions = InputKind.entries.associateWith { true }
+                sampling = Sampling { touchInteractions = TouchInteraction.entries.associateWith { true } }
+            },
         )
     }
 
@@ -136,20 +136,20 @@ class NativeTest {
         val seen = ArrayList<ViewInfo>()
         val native =
             Native.options(
-                RecordOptions(
+                RecordOptions {
                     maskInputFn = { text, view ->
                         seen.add(view)
                         "input:$text"
-                    },
+                    }
                     maskTextFn = { text, view ->
                         seen.add(view)
                         "text:$text"
-                    },
+                    }
                     transformImageUrlFn = { url, view ->
                         seen.add(view)
                         if (url.endsWith(".png")) null else "$url?small"
-                    },
-                ),
+                    }
+                },
             )
         assertEquals("input:a", native.maskInputFn!!("a", nativeView(NativeViewKind.Input, NativeInputKind.Email, false, "email")))
         assertEquals("text:b", native.maskTextFn!!("b", nativeView(NativeViewKind.Text, null, false, null)))
@@ -182,7 +182,7 @@ class NativeTest {
                 },
                 eventProcessor = { event -> Event(event.type, event.data + ("seen" to true), event.timestamp) },
             )
-        val native = Native.options(RecordOptions(plugins = listOf(plugin))).plugins.single()
+        val native = Native.options(RecordOptions { plugins = listOf(plugin) }).plugins.single()
         assertEquals("app/battery@1", native.name)
         assertEquals(mapOf("every" to 5), native.options)
         val processed = native.eventProcessor!!(NativeEvent(5, mapOf("tag" to "a"), 7))
@@ -196,7 +196,14 @@ class NativeTest {
         assertEquals("Paid", (Native.annotation(Annotation.TimelineMarker("Paid")) as NativeAnnotation.TimelineMarker).text)
         assertEquals("Hello", (Native.annotation(Annotation.Caption("Hello")) as NativeAnnotation.Caption).text)
         assertNull((Native.annotation(Annotation.Caption()) as NativeAnnotation.Caption).text)
-        val web = Native.webView(WebViewOptions(setOf("https://help.example.com"), "https://cdn.example.com/record.js", "sha384-x", true))
+        val web =
+            Native.webView(
+                WebViewOptions(setOf("https://help.example.com")) {
+                    scriptUrl = "https://cdn.example.com/record.js"
+                    scriptIntegrity = "sha384-x"
+                    keepDataUrls = true
+                },
+            )
         assertEquals(setOf("https://help.example.com"), web.allowedOrigins)
         assertEquals("https://cdn.example.com/record.js", web.scriptUrl)
         assertEquals("sha384-x", web.scriptIntegrity)

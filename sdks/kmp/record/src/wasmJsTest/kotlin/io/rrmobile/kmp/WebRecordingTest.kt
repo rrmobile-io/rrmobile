@@ -151,7 +151,13 @@ class WebRecordingTest {
     }
 
     private fun attach(plugins: List<RecordPlugin> = emptyList()): WebAttachment {
-        handle = RRMobile.attach(RecordOptions(plugins = plugins, errorHandler = { errors.add(it.message.orEmpty()) }))
+        handle =
+            RRMobile.attach(
+                RecordOptions {
+                    this.plugins = plugins
+                    errorHandler = { errors.add(it.message.orEmpty()) }
+                },
+            )
         return assertNotNull(WebRecording.attachment.value)
     }
 
@@ -344,7 +350,7 @@ class WebRecordingTest {
     @Test
     fun onlyOneAttachmentAtATime() {
         val first = attach()
-        val second = RRMobile.attach(RecordOptions(errorHandler = { errors.add(it.message.orEmpty()) }))
+        val second = RRMobile.attach(RecordOptions { errorHandler = { errors.add(it.message.orEmpty()) } })
         assertSame(first, WebRecording.attachment.value)
         assertEquals(1, errors.size)
         // The handle of the call that changed nothing leaves nothing.

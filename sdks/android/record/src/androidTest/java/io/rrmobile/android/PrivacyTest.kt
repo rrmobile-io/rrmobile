@@ -58,7 +58,7 @@ class PrivacyTest : RecorderTest() {
     @Test
     fun markers() {
         val all =
-            snapshot("markers", RecordOptions(maskAllInputs = false)) {
+            snapshot("markers", RecordOptions { maskAllInputs = false }) {
                 Box(Modifier.testTag("blocked").size(40.dp, 30.dp).rrBlock()) { Text("Hidden entirely") }
                 Column(Modifier.testTag("masked").rrMask()) {
                     Text("Ada Lovelace", Modifier.testTag("name"))
@@ -104,22 +104,22 @@ class PrivacyTest : RecorderTest() {
     fun selectorsAndOptions() {
         val seen = ArrayList<String>()
         val options =
-            RecordOptions(
-                blockSelector = listOf("ad"),
-                maskTextSelector = listOf(Regex("^order_")),
-                maskAllInputs = false,
-                maskInputOptions = mapOf(InputKind.Tel to true),
-                maskTextKeywords = listOf("nickname"),
-                maskTextPatterns = emptyList(),
+            RecordOptions {
+                blockSelector = listOf("ad")
+                maskTextSelector = listOf(Regex("^order_"))
+                maskAllInputs = false
+                maskInputOptions = mapOf(InputKind.Tel to true)
+                maskTextKeywords = listOf("nickname")
+                maskTextPatterns = emptyList()
                 maskTextFn = { text, view ->
                     seen += "${view.kind}:${view.identifier}"
                     "#".repeat(text.length)
-                },
+                }
                 maskInputFn = { text, view ->
                     seen += "${view.kind}:${view.inputKind}"
                     text.take(1) + "…"
-                },
-            )
+                }
+            }
         val all =
             snapshot("selectors", options) {
                 Box(Modifier.testTag("ad").size(20.dp)) { Text("Buy now") }

@@ -54,9 +54,10 @@ object DemoRecording {
             serverUrl = serverUrl,
             // Made up. The collector service stores which key a recording used and does not check it.
             publicApiKey = "public_key_$APP",
-            meta = mapOf("app" to APP),
-            record = RecordOptions(errorHandler = { error -> failed(error.message ?: error.toString()) }),
-        ),
+        ) {
+            meta = mapOf("app" to APP)
+            record = RecordOptions { errorHandler = { error -> failed(error.message ?: error.toString()) } }
+        },
     )
     recording = true
   }

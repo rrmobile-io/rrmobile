@@ -49,6 +49,8 @@ val uploadOptions = UploadOptions(
 | `meta`         | Data about the whole recording, such as the app's version. Each value is a string, a number or a boolean |
 | `record`       | The recorder's options, such as the [privacy](#privacy) settings: `record = RecordOptions(...)`          |
 
+The next release changes how these options are written: see [Options in a block](/guide/kmp/api#options-in-a-block).
+
 The uploader sends over a WebSocket and falls back to HTTP POST. It speaks the protocol of rrweb Cloud, the one rrweb's `@rrweb/browser-client` uses. The backend is yours; see [Replay](/guide/replay).
 
 ### Android

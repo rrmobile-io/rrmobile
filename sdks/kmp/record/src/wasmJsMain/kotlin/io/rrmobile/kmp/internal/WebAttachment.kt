@@ -42,7 +42,12 @@ public class WebAttachment internal constructor(
     private val given: RecordOptions,
 ) {
     // The checkouts are rrweb's, and a plugin belongs to the recording and to no canvas (feature spec 015, rule 35).
-    private val canvasOptions = given.copy(plugins = emptyList(), checkoutEveryNth = null, checkoutEveryNms = null)
+    private val canvasOptions =
+        given.copy {
+            plugins = emptyList()
+            checkoutEveryNth = null
+            checkoutEveryNms = null
+        }
     private val canvases = ArrayList<WebCanvas>()
     private val releasedState = MutableStateFlow(0)
     private val pluginStops = ArrayList<() -> Unit>()

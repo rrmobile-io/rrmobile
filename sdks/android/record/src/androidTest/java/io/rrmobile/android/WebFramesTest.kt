@@ -120,9 +120,10 @@ class WebFramesTest : RecorderTest() {
                             this,
                             WebViewOptions(
                                 allowedOrigins = setOf("https://shop.example.com", "https://pay.example.com"),
-                                scriptUrl = "https://cdn.example.com/rrweb.js",
-                                scriptIntegrity = integrity,
-                            ),
+                            ) {
+                                scriptUrl = "https://cdn.example.com/rrweb.js"
+                                scriptIntegrity = integrity
+                            },
                         )
                         webView = this
                     }

@@ -63,7 +63,7 @@ test('a number, a default, a word or an expression that differs in one SDK is an
     ['Scheduler.swift', ['batchBytes = 65_000', 'batchBytes = 64_000'], /Size of a request is 64000 here and 65000/],
     ['Guests.swift', ['wait: CFTimeInterval = 0.3', 'wait: CFTimeInterval = 0.5'], /Wait for a guest is 500 here and 300/],
     ['lib/src/options.dart', ['this.maskAllInputs = true', 'this.maskAllInputs = false'], /default of maskAllInputs is false here and true/],
-    ['kmp/RecordOptions.kt', ['scroll: Long = 100', 'scroll: Long = 200'], /default of sampling.scroll is 200/],
+    ['kmp/Sampling.kt', ['scroll: Long = 100', 'scroll: Long = 200'], /default of sampling.scroll is 200/],
     ['mask_text_rules.dart', ["  'iban',\n", ''], /keywords lack iban/],
     ['RecordOptions.swift', ['{12,18}', '{12,19}'], /built-in pattern/],
   ]) {

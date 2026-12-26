@@ -118,18 +118,16 @@ class RRMobileReactNativeUploadModule(context: ReactApplicationContext) :
         }
         val defaults = UploadOptions(serverUrl, publicApiKey)
         val record = RecordOptionsReader.read(json.optJSONObject("record") ?: JSONObject(), recording, report)
-        return UploadOptions(
-            serverUrl = serverUrl,
-            publicApiKey = publicApiKey,
-            meta = json.optJSONObject("meta")?.let { meta(it, report) } ?: defaults.meta,
-            sessionTimeout = number(json, "sessionTimeout", report)?.toLong() ?: defaults.sessionTimeout,
-            maxQueueBytes = number(json, "maxQueueBytes", report)?.toLong() ?: defaults.maxQueueBytes,
-            record = record,
+        return UploadOptions(serverUrl = serverUrl, publicApiKey = publicApiKey) {
+            meta = json.optJSONObject("meta")?.let { meta(it, report) } ?: defaults.meta
+            sessionTimeout = number(json, "sessionTimeout", report)?.toLong() ?: defaults.sessionTimeout
+            maxQueueBytes = number(json, "maxQueueBytes", report)?.toLong() ?: defaults.maxQueueBytes
+            this.record = record
             emit = if (sendsEvents) {
                 { event, isCheckout, sequenceId -> sendEvent(recording, event.toJson(), isCheckout, sequenceId) }
             } else {
                 null
-            },
+            }
             allowedRedirects = when (val value = json.opt("allowedRedirects")) {
                 null -> defaults.allowedRedirects
                 "any" -> AllowedRedirects.ANY
@@ -139,8 +137,8 @@ class RRMobileReactNativeUploadModule(context: ReactApplicationContext) :
                     report("allowedRedirects must be 'any', 'sameHost' or 'none', not $value; its default is used.")
                     defaults.allowedRedirects
                 }
-            },
-        )
+            }
+        }
     }
 
     private fun number(json: JSONObject, key: String, report: (String) -> Unit): Double? {

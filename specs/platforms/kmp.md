@@ -95,7 +95,7 @@ stop()
 
 1. On Android `record` takes the `Application` as its first argument, as the Android SDK's does ([Android](/platforms/android#recording)). On iOS, the desktop and the web it takes the options and `emit`.
 2. `emit` is the last argument, so it can be written as a trailing lambda. It is not a property of `RecordOptions`. Leaving it out does not compile.
-3. `RecordOptions` is an immutable class with one property per [option](/api/options) other than `emit`. Every property has a default, and `copy(...)` returns the options with some properties changed.
+3. `RecordOptions` is an immutable class with one property per [option](/api/options) other than `emit`. Every property has a default, an app sets the others in a block, and `copy { }` returns the options with some of them changed ([Options in Kotlin](#options-in-kotlin)).
 4. `record` returns a `StopHandle`. Calling it stops the recording.
 5. `record` MUST be called on the thread that runs the app's UI: the main thread on Android and iOS, the event dispatch thread of AWT on the desktop, and the one thread the web has. Called on another thread it reports an error to `errorHandler` and starts nothing.
 6. An event is an `Event` with `type`, `data` and `timestamp`. `data` is a map of strings, numbers, booleans, lists and maps. `toJson()` returns the event as one JSON object. On the web `emit` receives an `RRWebEvent` instead, rrweb's own object ([Web](#web), rule 6).
@@ -119,7 +119,7 @@ stop()
 RRMobileUpload.start(UploadOptions(serverUrl = url, publicApiKey = key))
 
 // In an app that started the iOS SDK in Swift: join that recording.
-val detach = RRMobile.attach(AttachOptions(maskTextFn = { text, _ -> "*".repeat(text.length) }))
+val detach = RRMobile.attach(AttachOptions { maskTextFn = { text, _ -> "*".repeat(text.length) } })
 ```
 
 1. The iOS SDK owns the recording: it makes every event, keeps the clock, calls `emit` and sends. This SDK is its guest. It reads the Compose screens, masks what it read, compares it with its last reading and hands the iOS SDK what changed.
@@ -139,7 +139,7 @@ val detach = RRMobile.attach(AttachOptions(maskTextFn = { text, _ -> "*".repeat(
 1. There is no native SDK. `record` reads the Compose screens of the app, makes the events and calls `emit`; `RRMobileUpload.start` also sends them.
 2. Content that Compose does not draw is a placeholder ([Native content](#native-content)).
 3. A mouse is recorded as rrweb records one, also while no button is down ([Touches and the mouse](#touches-and-the-mouse)).
-4. The desktop's `record` and `start` take an optional argument, `DesktopOptions`, for what only the desktop has: `record` as its second argument, and `start` as its third, after the visitor store. `DesktopOptions(background = DesktopBackground.UNFOCUSED)` changes when the app counts as in the background ([Lifecycle and keyboard](#lifecycle-and-keyboard)).
+4. The desktop's `record` and `start` take an optional argument, `DesktopOptions`, for what only the desktop has: `record` as its second argument, and `start` as its third, after the visitor store. `DesktopOptions { background = DesktopBackground.UNFOCUSED }` changes when the app counts as in the background ([Lifecycle and keyboard](#lifecycle-and-keyboard)).
 
 ### Web
 
@@ -148,7 +148,7 @@ val detach = RRMobile.attach(AttachOptions(maskTextFn = { text, _ -> "*".repeat(
 RRMobileUpload.start(UploadOptions(serverUrl = url, publicApiKey = key))
 
 // Or: rrweb records the page, and the app sends what emit receives.
-val stop = RRMobile.record(options, WebOptions(blockClass = "private")) { event, isCheckout -> send(event.toJson()) }
+val stop = RRMobile.record(options, WebOptions { blockClass = "private" }) { event, isCheckout -> send(event.toJson()) }
 
 // Or, on a page whose JavaScript started rrweb with the SDK's plugin: join that recording.
 val detach = RRMobile.attach(options)
@@ -233,7 +233,7 @@ RRMobileUpload.stop(resetRecordingId = false)
 
 ### Options in Kotlin
 
-The options have the types of the [Android page](/platforms/android#options-in-kotlin): the same classes, properties and defaults, in the package `io.rrmobile.kmp`.
+The options have the types of the [Android page](/platforms/android#options-in-kotlin): the same classes, properties and defaults, in the package `io.rrmobile.kmp`. They are written in a block by the same rules, as are `DesktopOptions`, `AttachOptions`, `WebOptions` and `WebSampling`.
 
 1. `ViewInfo` is what `maskInputFn`, `maskTextFn` and `transformImageUrlFn` receive. It has `kind`, `inputKind`, `isPassword` and `identifier`, and gives no access to the view.
 2. A pattern or a selector is a `Regex` of Kotlin's. Each target runs it with the engine Kotlin has there, and the engines differ a little. On iOS a pattern is also handed to the iOS SDK for native content, as its text, and compiled there with `NSRegularExpression`. On iOS a pattern that one of the two engines does not take cannot say what is safe to record: there it matches everything, so a mask pattern masks every text and a selector takes everything that has an identifier, and it is reported to `errorHandler` and written to the log.

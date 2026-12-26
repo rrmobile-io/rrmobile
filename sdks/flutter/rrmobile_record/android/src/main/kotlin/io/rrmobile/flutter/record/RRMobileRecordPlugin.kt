@@ -245,12 +245,11 @@ class RRMobileRecordPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodC
     private fun webOptions(value: Any?): WebViewOptions? {
         val map = value as? Map<*, *> ?: return null
         val origins = (map["allowedOrigins"] as? List<*>)?.filterIsInstance<String>() ?: return null
-        return WebViewOptions(
-            allowedOrigins = origins.toSet(),
-            scriptUrl = map["scriptUrl"] as? String,
-            scriptIntegrity = map["scriptIntegrity"] as? String,
-            keepDataUrls = map["keepDataUrls"] == true,
-        )
+        return WebViewOptions(allowedOrigins = origins.toSet()) {
+            scriptUrl = map["scriptUrl"] as? String
+            scriptIntegrity = map["scriptIntegrity"] as? String
+            keepDataUrls = map["keepDataUrls"] == true
+        }
     }
 
     @Volatile

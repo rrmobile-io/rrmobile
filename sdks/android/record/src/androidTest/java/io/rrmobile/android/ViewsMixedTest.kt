@@ -58,7 +58,7 @@ class ViewsMixedTest : ViewsRecorderTest() {
             )
         }
         rule.waitForIdle()
-        val all = recorded("mixed-compose-in-views", RecordOptions(maskAllInputs = false))
+        val all = recorded("mixed-compose-in-views", RecordOptions { maskAllInputs = false })
         // The composables are recorded in the place of the view that shows them, inside the layout's wireframe.
         val host = all.tagged("host")
         assertEquals("#ffffff", host.style()["backgroundColor"])
@@ -109,7 +109,7 @@ class ViewsMixedTest : ViewsRecorderTest() {
             )
             Text("After", Modifier.testTag("after"))
         }
-        val all = recorded("mixed-views-in-compose", RecordOptions(maskAllInputs = false))
+        val all = recorded("mixed-views-in-compose", RecordOptions { maskAllInputs = false })
         // The Android view is recorded in its place, by the rules for views. A view with no
         // identifier of its own has the composable's.
         val island = all.tagged("island")
@@ -242,7 +242,14 @@ class ViewsMixedTest : ViewsRecorderTest() {
             )
         }
         rule.waitForIdle()
-        val all = recorded("mixed-privacy-views", RecordOptions(maskAllInputs = false, maskTextSelector = listOf(Regex("^order_"))))
+        val all =
+            recorded(
+                "mixed-privacy-views",
+                RecordOptions {
+                    maskAllInputs = false
+                    maskTextSelector = listOf(Regex("^order_"))
+                },
+            )
         assertEquals("*** ********", all.tagged("name")["text"])
         assertEquals("******", all.tagged("city")["value"])
         assertEquals("Shown", all.tagged("shown")["text"])
@@ -298,7 +305,12 @@ class ViewsMixedTest : ViewsRecorderTest() {
                 Modifier.testTag("ad"),
             )
         }
-        val options = RecordOptions(maskAllInputs = false, maskTextSelector = listOf(Regex("^order_")), blockSelector = listOf("ad"))
+        val options =
+            RecordOptions {
+                maskAllInputs = false
+                maskTextSelector = listOf(Regex("^order_"))
+                blockSelector = listOf("ad")
+            }
         val all = recorded("mixed-privacy-compose", options)
         assertEquals("***** ******", all.tagged("name")["text"])
         assertEquals("*********", all.tagged("city")["value"])

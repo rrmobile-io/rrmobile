@@ -45,6 +45,9 @@ public final class io/rrmobile/kmp/InputSampling : java/lang/Enum {
 	public static fun values ()[Lio/rrmobile/kmp/InputSampling;
 }
 
+public abstract interface annotation class io/rrmobile/kmp/OptionsBuilder : java/lang/annotation/Annotation {
+}
+
 public final class io/rrmobile/kmp/RRMobile {
 	public static final field INSTANCE Lio/rrmobile/kmp/RRMobile;
 	public final fun addAnnotation (Lio/rrmobile/kmp/Annotation;)V
@@ -66,10 +69,7 @@ public abstract interface annotation class io/rrmobile/kmp/RRMobileInternalApi :
 public final class io/rrmobile/kmp/RecordOptions {
 	public static final field Companion Lio/rrmobile/kmp/RecordOptions$Companion;
 	public fun <init> ()V
-	public fun <init> (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Ljava/lang/Long;ZLjava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function2;ZLio/rrmobile/kmp/Sampling;ILjava/lang/String;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Ljava/lang/Long;ZLjava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function2;ZLio/rrmobile/kmp/Sampling;ILjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun copy (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Ljava/lang/Long;ZLjava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function2;ZLio/rrmobile/kmp/Sampling;ILjava/lang/String;Ljava/lang/String;)Lio/rrmobile/kmp/RecordOptions;
-	public static synthetic fun copy$default (Lio/rrmobile/kmp/RecordOptions;Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Ljava/lang/Long;ZLjava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function2;ZLio/rrmobile/kmp/Sampling;ILjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/rrmobile/kmp/RecordOptions;
+	public final fun copy (Lkotlin/jvm/functions/Function1;)Lio/rrmobile/kmp/RecordOptions;
 	public final fun getAppBuild ()Ljava/lang/String;
 	public final fun getAppVersion ()Ljava/lang/String;
 	public final fun getBlockSelector ()Ljava/util/List;
@@ -91,9 +91,55 @@ public final class io/rrmobile/kmp/RecordOptions {
 	public final fun getTransformImageUrlFn ()Lkotlin/jvm/functions/Function2;
 }
 
+public final class io/rrmobile/kmp/RecordOptions$Builder {
+	public final fun build ()Lio/rrmobile/kmp/RecordOptions;
+	public final fun getAppBuild ()Ljava/lang/String;
+	public final fun getAppVersion ()Ljava/lang/String;
+	public final fun getBlockSelector ()Ljava/util/List;
+	public final fun getCheckoutEveryNms ()Ljava/lang/Long;
+	public final fun getCheckoutEveryNth ()Ljava/lang/Integer;
+	public final fun getErrorHandler ()Lkotlin/jvm/functions/Function1;
+	public final fun getIgnoreSelector ()Ljava/util/List;
+	public final fun getIncludePii ()Z
+	public final fun getInlineIconSize ()I
+	public final fun getMaskAllInputs ()Z
+	public final fun getMaskInputFn ()Lkotlin/jvm/functions/Function2;
+	public final fun getMaskInputOptions ()Ljava/util/Map;
+	public final fun getMaskTextFn ()Lkotlin/jvm/functions/Function2;
+	public final fun getMaskTextKeywords ()Ljava/util/List;
+	public final fun getMaskTextPatterns ()Ljava/util/List;
+	public final fun getMaskTextSelector ()Ljava/util/List;
+	public final fun getPlugins ()Ljava/util/List;
+	public final fun getSampling ()Lio/rrmobile/kmp/Sampling;
+	public final fun getTransformImageUrlFn ()Lkotlin/jvm/functions/Function2;
+	public final fun setAppBuild (Ljava/lang/String;)V
+	public final fun setAppVersion (Ljava/lang/String;)V
+	public final fun setBlockSelector (Ljava/util/List;)V
+	public final fun setCheckoutEveryNms (Ljava/lang/Long;)V
+	public final fun setCheckoutEveryNth (Ljava/lang/Integer;)V
+	public final fun setErrorHandler (Lkotlin/jvm/functions/Function1;)V
+	public final fun setIgnoreSelector (Ljava/util/List;)V
+	public final fun setIncludePii (Z)V
+	public final fun setInlineIconSize (I)V
+	public final fun setMaskAllInputs (Z)V
+	public final fun setMaskInputFn (Lkotlin/jvm/functions/Function2;)V
+	public final fun setMaskInputOptions (Ljava/util/Map;)V
+	public final fun setMaskTextFn (Lkotlin/jvm/functions/Function2;)V
+	public final fun setMaskTextKeywords (Ljava/util/List;)V
+	public final fun setMaskTextPatterns (Ljava/util/List;)V
+	public final fun setMaskTextSelector (Ljava/util/List;)V
+	public final fun setPlugins (Ljava/util/List;)V
+	public final fun setSampling (Lio/rrmobile/kmp/Sampling;)V
+	public final fun setTransformImageUrlFn (Lkotlin/jvm/functions/Function2;)V
+}
+
 public final class io/rrmobile/kmp/RecordOptions$Companion {
 	public final fun getDefaultMaskTextKeywords ()Ljava/util/List;
 	public final fun getDefaultMaskTextPatterns ()Ljava/util/List;
+}
+
+public final class io/rrmobile/kmp/RecordOptionsKt {
+	public static final synthetic fun RecordOptions (Lkotlin/jvm/functions/Function1;)Lio/rrmobile/kmp/RecordOptions;
 }
 
 public final class io/rrmobile/kmp/RecordPlugin {
@@ -120,8 +166,7 @@ public final class io/rrmobile/kmp/RecordedEvent {
 
 public final class io/rrmobile/kmp/Sampling {
 	public fun <init> ()V
-	public fun <init> (Ljava/lang/Long;JZLjava/util/Map;JLio/rrmobile/kmp/InputSampling;J)V
-	public synthetic fun <init> (Ljava/lang/Long;JZLjava/util/Map;JLio/rrmobile/kmp/InputSampling;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy (Lkotlin/jvm/functions/Function1;)Lio/rrmobile/kmp/Sampling;
 	public final fun getInput ()Lio/rrmobile/kmp/InputSampling;
 	public final fun getMutation ()J
 	public final fun getScroll ()J
@@ -129,6 +174,28 @@ public final class io/rrmobile/kmp/Sampling {
 	public final fun getTouchInteractions ()Ljava/util/Map;
 	public final fun getTouchMove ()Ljava/lang/Long;
 	public final fun getTouchMoveCallback ()J
+}
+
+public final class io/rrmobile/kmp/Sampling$Builder {
+	public final fun build ()Lio/rrmobile/kmp/Sampling;
+	public final fun getInput ()Lio/rrmobile/kmp/InputSampling;
+	public final fun getMutation ()J
+	public final fun getScroll ()J
+	public final fun getTouchInteraction ()Z
+	public final fun getTouchInteractions ()Ljava/util/Map;
+	public final fun getTouchMove ()Ljava/lang/Long;
+	public final fun getTouchMoveCallback ()J
+	public final fun setInput (Lio/rrmobile/kmp/InputSampling;)V
+	public final fun setMutation (J)V
+	public final fun setScroll (J)V
+	public final fun setTouchInteraction (Z)V
+	public final fun setTouchInteractions (Ljava/util/Map;)V
+	public final fun setTouchMove (Ljava/lang/Long;)V
+	public final fun setTouchMoveCallback (J)V
+}
+
+public final class io/rrmobile/kmp/SamplingKt {
+	public static final synthetic fun Sampling (Lkotlin/jvm/functions/Function1;)Lio/rrmobile/kmp/Sampling;
 }
 
 public abstract interface class io/rrmobile/kmp/StopHandle {
@@ -168,11 +235,26 @@ public final class io/rrmobile/kmp/WebViewHandle {
 }
 
 public final class io/rrmobile/kmp/WebViewOptions {
-	public fun <init> (Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Z)V
-	public synthetic fun <init> (Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/Set;)V
+	public final fun copy (Lkotlin/jvm/functions/Function1;)Lio/rrmobile/kmp/WebViewOptions;
 	public final fun getAllowedOrigins ()Ljava/util/Set;
 	public final fun getKeepDataUrls ()Z
 	public final fun getScriptIntegrity ()Ljava/lang/String;
 	public final fun getScriptUrl ()Ljava/lang/String;
+}
+
+public final class io/rrmobile/kmp/WebViewOptions$Builder {
+	public fun <init> (Ljava/util/Set;)V
+	public final fun build ()Lio/rrmobile/kmp/WebViewOptions;
+	public final fun getKeepDataUrls ()Z
+	public final fun getScriptIntegrity ()Ljava/lang/String;
+	public final fun getScriptUrl ()Ljava/lang/String;
+	public final fun setKeepDataUrls (Z)V
+	public final fun setScriptIntegrity (Ljava/lang/String;)V
+	public final fun setScriptUrl (Ljava/lang/String;)V
+}
+
+public final class io/rrmobile/kmp/WebViewsKt {
+	public static final synthetic fun WebViewOptions (Ljava/util/Set;Lkotlin/jvm/functions/Function1;)Lio/rrmobile/kmp/WebViewOptions;
 }
 

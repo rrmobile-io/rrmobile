@@ -196,12 +196,12 @@ class CoilAddressesTest {
     fun theFunctionSeesEveryAddressAndABlockedImageIsNeverRead() {
         val asked = ArrayList<String>()
         val options =
-            RecordOptions(
+            RecordOptions {
                 transformImageUrlFn = { url, _ ->
                     asked.add(url)
                     if (url.contains("private")) null else url.substringBefore('?')
-                },
-            )
+                }
+            }
         reading(options) { host ->
             RRMobileCoil.install()
             setContent {

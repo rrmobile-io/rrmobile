@@ -68,7 +68,7 @@ class ViewsInputTest : ViewsRecorderTest() {
                 },
             )
         }
-        val all = recorded("views-input-kinds", RecordOptions(maskAllInputs = false))
+        val all = recorded("views-input-kinds", RecordOptions { maskAllInputs = false })
 
         fun kind(name: String) = all.tagged(name).also { assertEquals("input", it["type"]) }["inputType"]
         assertEquals("select", kind("none"))
@@ -108,7 +108,7 @@ class ViewsInputTest : ViewsRecorderTest() {
                 )
             }
         // Every input is recorded as it is, except a password.
-        val all = recorded("views-passwords", RecordOptions(maskAllInputs = false))
+        val all = recorded("views-passwords", RecordOptions { maskAllInputs = false })
         for ((name, length) in listOf(
             "text_password" to 7,
             "web_password" to 7,
@@ -169,7 +169,7 @@ class ViewsInputTest : ViewsRecorderTest() {
                 },
             )
         }
-        val all = recorded("views-input-parts", RecordOptions(maskAllInputs = false))
+        val all = recorded("views-input-parts", RecordOptions { maskAllInputs = false })
         val boxed = all.tagged("boxed")
         assertEquals("view", boxed["type"])
         assertEquals("#ffffff", boxed.style()["backgroundColor"])
@@ -289,7 +289,7 @@ class ViewsInputTest : ViewsRecorderTest() {
                 },
             )
         }
-        val all = recorded("views-input-align", RecordOptions(maskAllInputs = false))
+        val all = recorded("views-input-align", RecordOptions { maskAllInputs = false })
 
         fun side(name: String) = flatten(all.tagged(name)).first { it["type"] == "input" }.style()["textAlign"]
         assertNull(side("start"))
@@ -312,7 +312,7 @@ class ViewsInputTest : ViewsRecorderTest() {
                     },
                 )
             }
-        val all = recorded("views-spinner", RecordOptions(maskAllInputs = false))
+        val all = recorded("views-spinner", RecordOptions { maskAllInputs = false })
         // The arrow of its background is a small vector drawable in one color, recorded with its
         // pixels (feature spec 005, rule 16): the spinner is a view that holds it and the input.
         val spinnerView = all.tagged("size")

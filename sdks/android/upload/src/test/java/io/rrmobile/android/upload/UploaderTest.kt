@@ -210,16 +210,18 @@ class UploaderTest {
         maxQueueBytes: Long = 10_000_000,
         includePii: Boolean = false,
         allowedRedirects: AllowedRedirects = AllowedRedirects.ANY,
-    ) = UploadOptions(
-        allowedRedirects = allowedRedirects,
-        serverUrl = serverUrl,
-        publicApiKey = "key_1",
-        meta = meta,
-        sessionTimeout = sessionTimeout,
-        maxQueueBytes = maxQueueBytes,
-        record = RecordOptions(errorHandler = { errors += it }, includePii = includePii),
-        emit = { event, _, sequenceId -> emitted += event to sequenceId },
-    )
+    ) = UploadOptions(serverUrl = serverUrl, publicApiKey = "key_1") {
+        this.allowedRedirects = allowedRedirects
+        this.meta = meta
+        this.sessionTimeout = sessionTimeout
+        this.maxQueueBytes = maxQueueBytes
+        record =
+            RecordOptions {
+                errorHandler = { errors += it }
+                this.includePii = includePii
+            }
+        this.emit = { event, _, sequenceId -> emitted += event to sequenceId }
+    }
 
     private fun meta(timestamp: Long) = Event(4, linkedMapOf("width" to 412, "height" to 915), timestamp)
 

@@ -95,7 +95,7 @@ fvm flutter analyze
 
 A release is a tag `flutter-v<version>` on `main`, for both packages at once. pub.dev takes each version once, has no staging and never takes a version back, so a mistake is fixed by the next version.
 
-1. Release the native SDKs the packages pin, if they are not out: `rrmobileAndroidVersion` in each `android/build.gradle.kts` and `rrmobileIOSVersion` in each `Package.swift`.
+1. Release the native SDKs the packages pin, if they are not out: `rrmobileAndroidVersion` in each `android/build.gradle.kts` and `rrmobileIOSVersion` in each `Package.swift`. The Android code writes its options in a block, so it needs an Android SDK newer than 0.2.1.
 2. Change the version with `pnpm release:version flutter <version>`, from the repo root. It changes every place the version is written, and pins the native SDKs' versions in this repo. In both `CHANGELOG.md` files it gives what is under `Unreleased` that version. Merge the change to `main`.
 3. The project owner pushes the tag. A tag is never moved or deleted.
 4. The [`flutter-release`](../../.github/workflows/flutter-release.yml) workflow checks that the tag names the version in every place and points at a commit on `main`, and that the pinned native SDKs are released: the three Android artifacts on Maven Central, and the iOS SDK's tag in this repo. It then runs the checks of [`flutter-sdk`](../../.github/workflows/flutter-sdk.yml).

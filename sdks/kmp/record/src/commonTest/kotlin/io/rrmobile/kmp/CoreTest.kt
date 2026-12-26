@@ -155,7 +155,7 @@ class CoreTest {
     // specs/api/privacy.md, "Which control wins"
     @Test
     fun aTextIsMaskedByKeywordPatternMarkerAndSelector() {
-        val privacy = Privacy(RecordOptions(maskTextSelector = listOf("secret_note")))
+        val privacy = Privacy(RecordOptions { maskTextSelector = listOf("secret_note") })
         assertEquals("Hello there" to false, privacy.text("Hello there", emptySet(), null, false, Inherited.None))
         assertEquals("**** *****" to true, privacy.text("4.50 total", emptySet(), "account_balance", false, Inherited.None))
         assertEquals("***** ** *************" to true, privacy.text("Write to a@example.org", emptySet(), null, false, Inherited.None))
@@ -169,7 +169,7 @@ class CoreTest {
     @Test
     fun aMaskFunctionThatFailsLeavesNothingUnmasked() {
         val errors = ArrayList<Throwable>()
-        val privacy = Privacy(RecordOptions(maskTextFn = { _, _ -> throw IllegalStateException("broken") }))
+        val privacy = Privacy(RecordOptions { maskTextFn = { _, _ -> throw IllegalStateException("broken") } })
         privacy.onError = { errors.add(it) }
         // The app's own mask function failed: the built-in mask is used, and the text does not leave as it is.
         assertEquals("*****" to true, privacy.text("Hello", setOf(Marker.Mask), null, false, Inherited.None))
@@ -183,14 +183,20 @@ class CoreTest {
         assertEquals("Lyon" to false, privacy.input("Lyon", InputKind.Text, false, emptySet(), null, false, Inherited.Unmask))
         assertEquals("***" to true, privacy.input("abc", InputKind.Text, true, emptySet(), null, false, Inherited.Unmask))
         assertEquals("abc" to false, privacy.input("abc", InputKind.Text, true, setOf(Marker.Unmask), null, false, Inherited.None))
-        val open = Privacy(RecordOptions(maskAllInputs = false, maskInputOptions = mapOf(InputKind.Email to true)))
+        val open =
+            Privacy(
+                RecordOptions {
+                    maskAllInputs = false
+                    maskInputOptions = mapOf(InputKind.Email to true)
+                },
+            )
         assertEquals("Lyon" to false, open.input("Lyon", InputKind.Text, false, emptySet(), null, false, Inherited.None))
         assertEquals("***" to true, open.input("a@b", InputKind.Email, false, emptySet(), null, false, Inherited.None))
     }
 
     @Test
     fun aBlockSelectorMatchesWholeStringsAndExpressions() {
-        val privacy = Privacy(RecordOptions(blockSelector = listOf("map", Regex("^ad_"))))
+        val privacy = Privacy(RecordOptions { blockSelector = listOf("map", Regex("^ad_")) })
         assertTrue(privacy.isBlocked(emptySet(), "map"))
         assertFalse(privacy.isBlocked(emptySet(), "map_title"))
         assertTrue(privacy.isBlocked(emptySet(), "ad_banner"))

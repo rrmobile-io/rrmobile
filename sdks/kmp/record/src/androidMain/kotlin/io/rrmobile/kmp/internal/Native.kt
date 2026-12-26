@@ -41,7 +41,11 @@ public object Native {
         }
 
     public fun webView(options: WebViewOptions): NativeWebViewOptions =
-        NativeWebViewOptions(options.allowedOrigins, options.scriptUrl, options.scriptIntegrity, options.keepDataUrls)
+        NativeWebViewOptions(options.allowedOrigins) {
+            scriptUrl = options.scriptUrl
+            scriptIntegrity = options.scriptIntegrity
+            keepDataUrls = options.keepDataUrls
+        }
 
     /** The meta event's `platform` of a recording that a call of this SDK started (feature spec 014, rule 40). */
     public const val PLATFORM: String = "kmp"
@@ -74,39 +78,39 @@ public object Native {
         options: RecordOptions,
         errorHandler: ((Throwable) -> Unit)? = options.errorHandler,
     ): NativeRecordOptions =
-        NativeRecordOptions(
-            plugins = options.plugins.map(::plugin),
-            errorHandler = errorHandler,
-            checkoutEveryNth = options.checkoutEveryNth,
-            checkoutEveryNms = options.checkoutEveryNms,
-            maskAllInputs = options.maskAllInputs,
-            maskInputOptions = options.maskInputOptions.entries.associate { (kind, masked) -> inputKind(kind) to masked },
-            maskInputFn = options.maskInputFn?.let { mask -> { text, view -> mask(text, view(view)) } },
-            maskTextFn = options.maskTextFn?.let { mask -> { text, view -> mask(text, view(view)) } },
-            maskTextKeywords = options.maskTextKeywords,
-            maskTextPatterns = options.maskTextPatterns,
-            blockSelector = options.blockSelector,
-            ignoreSelector = options.ignoreSelector,
-            maskTextSelector = options.maskTextSelector,
-            transformImageUrlFn = options.transformImageUrlFn?.let { transform -> { url, view -> transform(url, view(view)) } },
-            includePii = options.includePii,
-            sampling = sampling(options.sampling),
-            inlineIconSize = options.inlineIconSize,
-        )
+        NativeRecordOptions {
+            plugins = options.plugins.map(::plugin)
+            this.errorHandler = errorHandler
+            checkoutEveryNth = options.checkoutEveryNth
+            checkoutEveryNms = options.checkoutEveryNms
+            maskAllInputs = options.maskAllInputs
+            maskInputOptions = options.maskInputOptions.entries.associate { (kind, masked) -> inputKind(kind) to masked }
+            maskInputFn = options.maskInputFn?.let { mask -> { text, view -> mask(text, view(view)) } }
+            maskTextFn = options.maskTextFn?.let { mask -> { text, view -> mask(text, view(view)) } }
+            maskTextKeywords = options.maskTextKeywords
+            maskTextPatterns = options.maskTextPatterns
+            blockSelector = options.blockSelector
+            ignoreSelector = options.ignoreSelector
+            maskTextSelector = options.maskTextSelector
+            transformImageUrlFn = options.transformImageUrlFn?.let { transform -> { url, view -> transform(url, view(view)) } }
+            includePii = options.includePii
+            sampling = sampling(options.sampling)
+            inlineIconSize = options.inlineIconSize
+        }
 
     private fun sampling(sampling: Sampling): NativeSampling =
-        NativeSampling(
-            touchMove = sampling.touchMove,
-            touchMoveCallback = sampling.touchMoveCallback,
-            touchInteraction = sampling.touchInteraction,
+        NativeSampling {
+            touchMove = sampling.touchMove
+            touchMoveCallback = sampling.touchMoveCallback
+            touchInteraction = sampling.touchInteraction
             touchInteractions =
                 sampling.touchInteractions.entries.associate { (kind, on) ->
                     NativeTouchInteraction.valueOf(kind.name) to on
-                },
-            scroll = sampling.scroll,
-            input = NativeInputSampling.valueOf(sampling.input.name),
-            mutation = sampling.mutation,
-        )
+                }
+            scroll = sampling.scroll
+            input = NativeInputSampling.valueOf(sampling.input.name)
+            mutation = sampling.mutation
+        }
 
     private fun plugin(plugin: RecordPlugin): NativeRecordPlugin =
         NativeRecordPlugin(

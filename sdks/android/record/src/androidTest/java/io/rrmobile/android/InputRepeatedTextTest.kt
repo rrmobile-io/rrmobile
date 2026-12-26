@@ -202,7 +202,7 @@ class InputRepeatedTextTest : RecorderTest() {
     fun markersAndOptions() {
         val password = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
         val all =
-            snapshot("markers", RecordOptions(maskAllInputs = false)) {
+            snapshot("markers", RecordOptions { maskAllInputs = false }) {
                 Code("open", "48213")
                 Code("pin", "56709", options = password)
                 Column(Modifier.rrUnmask()) { Code("pin_inside", "56709", options = password) }
@@ -235,13 +235,13 @@ class InputRepeatedTextTest : RecorderTest() {
         val all =
             snapshot(
                 "functions",
-                RecordOptions(
+                RecordOptions {
                     maskTextFn = { text, _ ->
                         given += text
                         text.takeLast(1)
-                    },
-                    maskInputFn = { text, _ -> "#".repeat(text.length) },
-                ),
+                    }
+                    maskInputFn = { text, _ -> "#".repeat(text.length) }
+                },
             ) {
                 Code("code", "48213")
             }

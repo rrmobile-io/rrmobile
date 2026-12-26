@@ -53,22 +53,22 @@ class WebOptionsTest {
     fun theRecordersOptionsBecomeRrwebsOwn() {
         val options =
             WebRecording.rrwebOptions(
-                RecordOptions(
-                    errorHandler = {},
-                    checkoutEveryNth = 200,
-                    checkoutEveryNms = 60_000,
-                    maskAllInputs = false,
-                    maskInputOptions = mapOf(InputKind.Email to true, InputKind.Text to false),
+                RecordOptions {
+                    errorHandler = {}
+                    checkoutEveryNth = 200
+                    checkoutEveryNms = 60_000
+                    maskAllInputs = false
+                    maskInputOptions = mapOf(InputKind.Email to true, InputKind.Text to false)
                     sampling =
-                        Sampling(
-                            touchMove = null,
-                            touchMoveCallback = 250,
-                            touchInteractions = mapOf(TouchInteraction.TouchStart to false),
-                            scroll = 40,
-                            input = InputSampling.Last,
-                        ),
-                ),
-                WebOptions(maskInputOptions = mapOf("password" to true, "email" to false)),
+                        Sampling {
+                            touchMove = null
+                            touchMoveCallback = 250
+                            touchInteractions = mapOf(TouchInteraction.TouchStart to false)
+                            scroll = 40
+                            input = InputSampling.Last
+                        }
+                },
+                WebOptions { maskInputOptions = mapOf("password" to true, "email" to false) },
             )
         assertEquals(
             """{"checkoutEveryNth":200,"checkoutEveryNms":60000,"maskAllInputs":false,""" +
@@ -84,7 +84,7 @@ class WebOptionsTest {
 
     @Test
     fun noTouchInteractionAtAllIsRrwebsFalse() {
-        val options = WebRecording.rrwebOptions(RecordOptions(sampling = Sampling(touchInteraction = false)), WebOptions())
+        val options = WebRecording.rrwebOptions(RecordOptions { sampling = Sampling { touchInteraction = false } }, WebOptions())
         assertTrue(json(options).contains(""""mouseInteraction":false"""))
     }
 
@@ -93,23 +93,23 @@ class WebOptionsTest {
         val options =
             WebRecording.rrwebOptions(
                 RecordOptions(),
-                WebOptions(
-                    blockClass = "private",
-                    blockSelector = ".ad",
-                    ignoreClass = "skip",
-                    ignoreSelector = "[data-skip]",
-                    maskTextClass = "secret",
-                    maskTextSelector = ".iban",
-                    slimDOMOptions = SlimDOMOptions.Custom(mapOf("script" to true)),
-                    ignoreCSSAttributes = setOf("color", "width"),
-                    inlineStylesheet = false,
-                    recordDOM = true,
-                    recordCrossOriginIframes = true,
-                    recordAfter = RecordAfter.DOMContentLoaded,
-                    userTriggeredOnInput = true,
-                    collectFonts = true,
-                    sampling = WebSampling(media = 800),
-                ),
+                WebOptions {
+                    blockClass = "private"
+                    blockSelector = ".ad"
+                    ignoreClass = "skip"
+                    ignoreSelector = "[data-skip]"
+                    maskTextClass = "secret"
+                    maskTextSelector = ".iban"
+                    slimDOMOptions = SlimDOMOptions.Custom(mapOf("script" to true))
+                    ignoreCSSAttributes = setOf("color", "width")
+                    inlineStylesheet = false
+                    recordDOM = true
+                    recordCrossOriginIframes = true
+                    recordAfter = RecordAfter.DOMContentLoaded
+                    userTriggeredOnInput = true
+                    collectFonts = true
+                    sampling = WebSampling { media = 800 }
+                },
             )
         val text = json(options)
         for (part in listOf(
@@ -138,11 +138,11 @@ class WebOptionsTest {
     @Test
     fun slimDomOptionsAreRrwebsAllAndTrue() {
         assertTrue(
-            json(WebRecording.rrwebOptions(RecordOptions(), WebOptions(slimDOMOptions = SlimDOMOptions.All)))
+            json(WebRecording.rrwebOptions(RecordOptions(), WebOptions { slimDOMOptions = SlimDOMOptions.All }))
                 .contains(""""slimDOMOptions":"all""""),
         )
         assertTrue(
-            json(WebRecording.rrwebOptions(RecordOptions(), WebOptions(slimDOMOptions = SlimDOMOptions.Common)))
+            json(WebRecording.rrwebOptions(RecordOptions(), WebOptions { slimDOMOptions = SlimDOMOptions.Common }))
                 .contains(""""slimDOMOptions":true"""),
         )
     }

@@ -121,7 +121,7 @@ class ViewsOnlyTest {
             }
             drawn(scenario, title)
             scenario.onActivity {
-                stop = RRMobile.record(application, RecordOptions(errorHandler = { errors += it })) { event, _ -> events += event }
+                stop = RRMobile.record(application, RecordOptions { errorHandler = { errors += it } }) { event, _ -> events += event }
             }
             waitFor("the first snapshot") { events.size >= 2 }
             val json = events[1].toJson()
@@ -194,7 +194,7 @@ class ViewsOnlyTest {
             }
             drawn(scenario, check)
             scenario.onActivity {
-                stop = RRMobile.record(application, RecordOptions(errorHandler = { errors += it })) { event, _ -> events += event }
+                stop = RRMobile.record(application, RecordOptions { errorHandler = { errors += it } }) { event, _ -> events += event }
             }
             waitFor("the first snapshot") { events.size >= 2 }
             // A screen with no Compose says so.
@@ -259,8 +259,9 @@ class ViewsOnlyTest {
                     UploadOptions(
                         serverUrl = "http://localhost:${server.port}/recordings/{recordingId}/events/ws",
                         publicApiKey = "public_key_test",
-                        record = RecordOptions(errorHandler = { errors += it }),
-                    )
+                    ) {
+                        record = RecordOptions { errorHandler = { errors += it } }
+                    }
                 scenario.onActivity { RRMobileUpload.start(application, options) }
                 waitFor("the recording to arrive") { bodies.any { it.contains("\"text\":\"Plain views\"") } }
             }

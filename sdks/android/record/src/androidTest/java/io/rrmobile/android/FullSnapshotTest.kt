@@ -62,7 +62,7 @@ class FullSnapshotTest {
         val latch = CountDownLatch(expected)
         rule.runOnUiThread {
             stop =
-                RRMobile.record(application, RecordOptions(errorHandler = { errors += it })) { event, isCheckout ->
+                RRMobile.record(application, RecordOptions { errorHandler = { errors += it } }) { event, isCheckout ->
                     events += event to isCheckout
                     latch.countDown()
                 }
@@ -233,7 +233,7 @@ class FullSnapshotTest {
         var secondErrors = 0
         var secondEvents = 0
         rule.runOnUiThread {
-            val noop = RRMobile.record(application, RecordOptions(errorHandler = { secondErrors++ })) { _, _ -> secondEvents++ }
+            val noop = RRMobile.record(application, RecordOptions { errorHandler = { secondErrors++ } }) { _, _ -> secondEvents++ }
             noop()
         }
         assertEquals(1, secondErrors)

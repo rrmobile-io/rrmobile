@@ -241,7 +241,10 @@ class NetworkTest {
         val log = CopyOnWriteArrayList<String>()
         val uploader = uploader(scope, log)
         var emit: ((Event, Boolean) -> Unit)? = null
-        val options = UploadOptions("http://127.0.0.1:$port/$path/{recordingId}/events/ws", "public_key_1", record = RecordOptions())
+        val options =
+            UploadOptions("http://127.0.0.1:$port/$path/{recordingId}/events/ws", "public_key_1") {
+                record = RecordOptions()
+            }
         uploader.start(options, Platform({ "en-US" }, { emptyMap() })) { _, to ->
             emit = to
             return@start {}

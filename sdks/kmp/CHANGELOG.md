@@ -6,6 +6,17 @@ What changes for an app that uses the Kotlin Multiplatform SDK: `record`, `recor
 
 ### Breaking
 
+- `RecordOptions`, `Sampling`, `UploadOptions`, `WebViewOptions`, `AttachOptions`, `DesktopOptions`, `WebOptions` and `WebSampling` are written in a block, and their constructors no longer take every option. An option can now be added without breaking code that is already compiled. Change each place the compiler points at:
+
+  | Before                                 | Now                                            |
+  | -------------------------------------- | ---------------------------------------------- |
+  | `RecordOptions(includePii = true)`     | `RecordOptions { includePii = true }`          |
+  | `UploadOptions(url, key, meta = meta)` | `UploadOptions(url, key) { this.meta = meta }` |
+  | `options.copy(inlineIconSize = 0)`     | `options.copy { inlineIconSize = 0 }`          |
+
+  `RecordOptions()`, `UploadOptions(serverUrl = url, publicApiKey = key)` and `WebViewOptions(allowedOrigins = origins)` are written as before. An option cannot be read in a block: for a property of the same name, write `includePii = this@Settings.includePii`.
+
+- This version needs the Android SDK that is released with it, and brings it. An app that names a version of the Android SDK itself names that one, or takes it from the BOM.
 - `ViewKind.Other` is gone. The SDK never used it: a view's `kind` is `Text`, `Input` or `Image`. If your code names `Other`, for example in a `when`, take it out.
 
 ### Added

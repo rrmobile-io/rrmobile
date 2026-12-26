@@ -6,7 +6,8 @@
 // A place in the code is the text in front of the value, looked for in every source file of the SDK:
 // a name, or "file" and "text" where the name alone is not enough. So a file can move and be split.
 // "file" is a part of the file's path. "unit": "seconds" is for a time the code has in seconds; the
-// others are in milliseconds.
+// others are in milliseconds. The "file" of the defaults is one for each SDK, or one for its "own"
+// options and one for those of an option that holds others, such as "sampling".
 
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -143,7 +144,10 @@ export function sharedNumberProblems(sources, map, page) {
       const row = all.find((r) => (r.Option ?? r.Key) === `\`${option}\``)
       const wanted = row ? valueOf(row.Default ?? '') : null
       if (wanted === null) error(spec, `Has no default for \`${option}\`.`)
-      else for (const [sdk, part] of Object.entries(file)) compare(`The default of ${option}`, spec, wanted, sdk, { file: part, text: option.split('.').pop() })
+      else for (const [sdk, part] of Object.entries(file)) {
+        const [group, name] = option.includes('.') ? option.split('.') : ['own', option]
+        compare(`The default of ${option}`, spec, wanted, sdk, { file: typeof part === 'string' ? part : part[group], text: name })
+      }
     }
   }
 

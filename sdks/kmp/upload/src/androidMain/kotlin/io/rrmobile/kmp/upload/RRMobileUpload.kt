@@ -51,14 +51,12 @@ public actual object RRMobileUpload {
     }
 
     internal fun native(options: UploadOptions): NativeUploadOptions =
-        NativeUploadOptions(
-            serverUrl = options.serverUrl,
-            publicApiKey = options.publicApiKey,
-            meta = options.meta,
-            sessionTimeout = options.sessionTimeout,
-            maxQueueBytes = options.maxQueueBytes,
-            record = Native.options(options.record),
-            emit = options.emit?.let { emit -> { event, isCheckout, sequenceId -> emit(Native.event(event), isCheckout, sequenceId) } },
-            allowedRedirects = NativeAllowedRedirects.valueOf(options.allowedRedirects.name),
-        )
+        NativeUploadOptions(serverUrl = options.serverUrl, publicApiKey = options.publicApiKey) {
+            meta = options.meta
+            sessionTimeout = options.sessionTimeout
+            maxQueueBytes = options.maxQueueBytes
+            record = Native.options(options.record)
+            emit = options.emit?.let { emit -> { event, isCheckout, sequenceId -> emit(Native.event(event), isCheckout, sequenceId) } }
+            allowedRedirects = NativeAllowedRedirects.valueOf(options.allowedRedirects.name)
+        }
 }

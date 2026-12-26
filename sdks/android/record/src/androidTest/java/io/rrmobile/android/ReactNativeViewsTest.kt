@@ -375,7 +375,7 @@ class ReactNativeViewsTest : ViewsRecorderTest() {
         showView { context ->
             column(context, group(context, null, "visible", 100f, 40f, reactText(context, null, "Hidden")).react(nativeId = "card"))
         }
-        val all = recorded("react-native-native-id", RecordOptions(blockSelector = listOf("card")))
+        val all = recorded("react-native-native-id", RecordOptions { blockSelector = listOf("card") })
         val blocked = all.single { it["label"] == "blocked" }
         assertEquals("placeholder", blocked["type"])
         assertFalse(events[1].toJson().contains("Hidden"))

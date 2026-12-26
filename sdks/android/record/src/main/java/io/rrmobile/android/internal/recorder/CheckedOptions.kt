@@ -14,18 +14,18 @@ internal fun checkedOptions(
     options.checkoutEveryNth?.let {
         if (it <= 0) {
             invalid("checkoutEveryNth")
-            result = result.copy(checkoutEveryNth = null)
+            result = result.copy { checkoutEveryNth = null }
         }
     }
     options.checkoutEveryNms?.let {
         if (it <= 0) {
             invalid("checkoutEveryNms")
-            result = result.copy(checkoutEveryNms = null)
+            result = result.copy { checkoutEveryNms = null }
         }
     }
     if (options.inlineIconSize < 0) {
         invalid("inlineIconSize")
-        result = result.copy(inlineIconSize = RecordOptions().inlineIconSize)
+        result = result.copy { inlineIconSize = RecordOptions().inlineIconSize }
     }
     val given = options.sampling
     val defaults = Sampling()
@@ -43,18 +43,15 @@ internal fun checkedOptions(
         mutation != given.mutation
     ) {
         result =
-            result.copy(
+            result.copy {
                 sampling =
-                    Sampling(
-                        touchMove,
-                        touchMoveCallback,
-                        given.touchInteraction,
-                        given.touchInteractions,
-                        scroll,
-                        given.input,
-                        mutation,
-                    ),
-            )
+                    given.copy {
+                        this.touchMove = touchMove
+                        this.touchMoveCallback = touchMoveCallback
+                        this.scroll = scroll
+                        this.mutation = mutation
+                    }
+            }
     }
     return result
 }

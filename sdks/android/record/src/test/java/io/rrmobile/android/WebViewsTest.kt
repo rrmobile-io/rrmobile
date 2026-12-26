@@ -125,15 +125,19 @@ class WebViewsTest {
     @Test
     fun startCarriesTheRecordingsOptions() {
         val options =
-            RecordOptions(
-                checkoutEveryNth = 50,
-                maskAllInputs = false,
-                maskInputOptions = mapOf(InputKind.Email to true, InputKind.Tel to false),
-                maskTextKeywords = listOf("IBAN"),
-                maskTextPatterns = listOf(Regex("\\d{4}")),
-                blockSelector = listOf("ad", Regex("^promo")),
-                sampling = Sampling(scroll = 250, input = InputSampling.Last),
-            )
+            RecordOptions {
+                checkoutEveryNth = 50
+                maskAllInputs = false
+                maskInputOptions = mapOf(InputKind.Email to true, InputKind.Tel to false)
+                maskTextKeywords = listOf("IBAN")
+                maskTextPatterns = listOf(Regex("\\d{4}"))
+                blockSelector = listOf("ad", Regex("^promo"))
+                sampling =
+                    Sampling {
+                        scroll = 250
+                        input = InputSampling.Last
+                    }
+            }
         val start = Json.read(WebPageOptions.start(options)) as Map<*, *>
         assertEquals("start", start["t"])
         val o = start["o"] as Map<*, *>

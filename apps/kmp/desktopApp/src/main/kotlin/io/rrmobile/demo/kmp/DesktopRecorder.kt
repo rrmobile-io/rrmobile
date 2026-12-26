@@ -29,18 +29,16 @@ internal class DesktopRecorder : PlatformRecorder {
     override val serverUrl: String = System.getProperty("rrmobile.server") ?: Recording.defaultServerUrl
 
     override fun start(): String? {
-        val options = UploadOptions(
-            serverUrl = serverUrl,
-            publicApiKey = PUBLIC_API_KEY,
-            meta = mapOf("app" to "kmp-desktop"),
-            record = RecordOptions(
-                includePii = java.lang.Boolean.getBoolean("rrmobile.includePii"),
-                errorHandler = { error -> System.err.println("rrmobile: ${error.message}") },
-            ),
-            emit = ::emitted,
+        val options = UploadOptions(serverUrl = serverUrl, publicApiKey = PUBLIC_API_KEY) {
+            meta = mapOf("app" to "kmp-desktop")
+            record = RecordOptions {
+                includePii = java.lang.Boolean.getBoolean("rrmobile.includePii")
+                errorHandler = { error -> System.err.println("rrmobile: ${error.message}") }
+            }
+            emit = ::emitted
             // A desktop app has no ID of its own: this is the one the other targets of this app have.
-            domain = "io.rrmobile.demo.kmp",
-        )
+            domain = "io.rrmobile.demo.kmp"
+        }
         // Must be called on the thread that runs Compose: main() calls this from the composition.
         RRMobileUpload.start(options, VisitorStore.preferences("rrmobile-kmp"))
         val id = RRMobileUpload.getRecordingId()

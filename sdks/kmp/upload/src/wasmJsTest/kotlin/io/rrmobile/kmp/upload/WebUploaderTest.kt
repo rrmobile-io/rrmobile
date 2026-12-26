@@ -55,17 +55,18 @@ class WebUploaderTest {
     ) = UploadOptions(
         serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
         publicApiKey = "public_key_made_up",
-        meta = meta,
-        record = RecordOptions(includePii = true),
-        emit = emit,
-    )
+    ) {
+        this.meta = meta
+        record = RecordOptions { includePii = true }
+        this.emit = emit
+    }
 
     @Test
     fun theClientGetsItsOwnOptionsAndRrwebsWithThePlugin() {
         val client =
             clientOptions(
                 options(meta = mapOf("plan" to "pro", "eventFormat" to "wireframe")),
-                WebOptions(blockClass = "private"),
+                WebOptions { blockClass = "private" },
                 null,
                 report,
             )
@@ -126,11 +127,9 @@ class WebUploaderTest {
         }
         val reported = ArrayList<String>()
         RRMobileUpload.start(
-            UploadOptions(
-                serverUrl = "",
-                publicApiKey = "public_key_made_up",
-                record = RecordOptions(errorHandler = { reported.add(it.message.orEmpty()) }),
-            ),
+            UploadOptions(serverUrl = "", publicApiKey = "public_key_made_up") {
+                record = RecordOptions { errorHandler = { reported.add(it.message.orEmpty()) } }
+            },
         )
         assertEquals(1, reported.size)
         assertTrue(reported[0].contains("serverUrl"))

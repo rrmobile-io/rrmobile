@@ -259,7 +259,15 @@ class InteractionTest : RecorderTest() {
     @Test
     fun samplingTurnsTouchEventsOff() {
         show { Box(Modifier.testTag("target").size(160.dp).background(Color.Red)) }
-        record(RecordOptions(sampling = Sampling(touchMove = null, touchInteractions = mapOf(TouchInteraction.TouchEnd to false))))
+        record(
+            RecordOptions {
+                sampling =
+                    Sampling {
+                        touchMove = null
+                        touchInteractions = mapOf(TouchInteraction.TouchEnd to false)
+                    }
+            },
+        )
         val start = centre("target")
         val mark = events.size
         val down = SystemClock.uptimeMillis()
@@ -353,9 +361,12 @@ class InteractionTest : RecorderTest() {
             stop =
                 RRMobile.record(
                     application,
-                    RecordOptions(plugins = listOf(plugin, failing, reserved), errorHandler = {
-                        errors += it
-                    }),
+                    RecordOptions {
+                        plugins = listOf(plugin, failing, reserved)
+                        errorHandler = {
+                            errors += it
+                        }
+                    },
                 ) { event, isCheckout ->
                     events += event
                     checkouts += isCheckout
@@ -461,7 +472,7 @@ class InteractionTest : RecorderTest() {
         show { BasicText("Count $count", Modifier.testTag("count")) }
         // A name given before the recording starts is the first screen's name.
         RRMobile.setScreenName("Home")
-        record(RecordOptions(checkoutEveryNth = 2))
+        record(RecordOptions { checkoutEveryNth = 2 })
         assertEquals("Home", events[0].data["href"])
         assertEquals(listOf(false, false), checkouts.toList())
 
@@ -518,7 +529,13 @@ class InteractionTest : RecorderTest() {
     fun aCheckoutAfterSomeTimeAndInvalidOptions() {
         var count by mutableIntStateOf(0)
         show { BasicText("Count $count", Modifier.testTag("count")) }
-        record(RecordOptions(checkoutEveryNms = 400, checkoutEveryNth = 0, sampling = Sampling(scroll = -5)))
+        record(
+            RecordOptions {
+                checkoutEveryNms = 400
+                checkoutEveryNth = 0
+                sampling = Sampling { scroll = -5 }
+            },
+        )
         // The two invalid values are reported and replaced by their defaults.
         assertEquals(2, errors.size)
         errors.clear()
@@ -645,7 +662,13 @@ class InteractionTest : RecorderTest() {
         val executor = Executors.newSingleThreadExecutor { task -> Thread(task, "app-emit") }
         rule.runOnUiThread {
             stop =
-                RRMobile.record(application, RecordOptions(emitExecutor = executor, errorHandler = { errors += it })) { event, _ ->
+                RRMobile.record(
+                    application,
+                    RecordOptions {
+                        emitExecutor = executor
+                        errorHandler = { errors += it }
+                    },
+                ) { event, _ ->
                     threads += Thread.currentThread().name
                     events += event
                 }

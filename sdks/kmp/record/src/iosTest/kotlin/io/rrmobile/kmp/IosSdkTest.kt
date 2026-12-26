@@ -24,25 +24,25 @@ class IosSdkTest {
     fun theOptionsThatAreDataCrossByTheirNames() {
         val map =
             IosSdk.options(
-                RecordOptions(
-                    checkoutEveryNth = 200,
-                    maskAllInputs = false,
-                    maskInputOptions = mapOf(InputKind.Email to true),
-                    maskTextKeywords = listOf("iban"),
-                    maskTextPatterns = listOf(Regex("[a-z]+", RegexOption.IGNORE_CASE)),
-                    blockSelector = listOf("ad", Regex("^promo-", setOf(RegexOption.MULTILINE, RegexOption.IGNORE_CASE)), 7),
-                    includePii = true,
-                    inlineIconSize = 0,
-                    sampling =
-                        Sampling(
-                            touchMove = null,
-                            input = InputSampling.Last,
-                            touchInteractions = mapOf(TouchInteraction.Focus to false),
-                        ),
-                    maskTextFn = { text, _ -> text },
-                    plugins = listOf(RecordPlugin("mine")),
-                    appVersion = "9",
-                ),
+                RecordOptions {
+                    checkoutEveryNth = 200
+                    maskAllInputs = false
+                    maskInputOptions = mapOf(InputKind.Email to true)
+                    maskTextKeywords = listOf("iban")
+                    maskTextPatterns = listOf(Regex("[a-z]+", RegexOption.IGNORE_CASE))
+                    blockSelector = listOf("ad", Regex("^promo-", setOf(RegexOption.MULTILINE, RegexOption.IGNORE_CASE)), 7)
+                    includePii = true
+                    inlineIconSize = 0
+                    this.sampling =
+                        Sampling {
+                            touchMove = null
+                            input = InputSampling.Last
+                            touchInteractions = mapOf(TouchInteraction.Focus to false)
+                        }
+                    maskTextFn = { text, _ -> text }
+                    plugins = listOf(RecordPlugin("mine"))
+                    appVersion = "9"
+                },
             )
         assertEquals(200, map["checkoutEveryNth"])
         assertTrue("checkoutEveryNms" !in map, "an option that is not set is not handed over")
@@ -115,12 +115,18 @@ class IosSdkTest {
 
     @Test
     fun theEventProcessorsOfKotlinsPluginsAreOneFunctionForTheFace() {
-        assertNull(IosSdk.processor(RecordOptions(plugins = listOf(RecordPlugin("observes", observer = { _, _, _ -> {} })))))
+        assertNull(
+            IosSdk.processor(
+                RecordOptions {
+                    plugins = listOf(RecordPlugin("observes", observer = { _, _, _ -> {} }))
+                },
+            ),
+        )
         val errors = mutableListOf<String?>()
         val process =
             IosSdk.processor(
-                RecordOptions(
-                    plugins =
+                RecordOptions {
+                    this.plugins =
                         listOf(
                             // The plugins' processors run in the order the plugins were given.
                             RecordPlugin(
@@ -142,9 +148,9 @@ class IosSdkTest {
                                     }
                                 },
                             ),
-                        ),
-                    errorHandler = { errors += it.message },
-                ),
+                        )
+                    errorHandler = { errors += it.message }
+                },
             )!!
         // An event that a processor changed crosses back as a map.
         val changed = process(mapOf("type" to 5, "data" to mapOf("tag" to "t"), "timestamp" to 1_700_000_000_123L))!!
@@ -170,10 +176,10 @@ class IosSdkTest {
     @Test
     fun inAnAppWithoutTheIosSdkRecordReportsAndStartsNothing() {
         val errors = mutableListOf<String?>()
-        val stop = RRMobile.record(RecordOptions(errorHandler = { errors += it.message })) { _, _ -> error("no event is made") }
+        val stop = RRMobile.record(RecordOptions { errorHandler = { errors += it.message } }) { _, _ -> error("no event is made") }
         stop()
         assertEquals(listOf<String?>(IosSdk.MISSING), errors)
-        RRMobile.attach(AttachOptions(errorHandler = { errors += it.message }))()
+        RRMobile.attach(AttachOptions { errorHandler = { errors += it.message } })()
         assertEquals(listOf<String?>(IosSdk.MISSING, IosSdk.MISSING), errors)
     }
 

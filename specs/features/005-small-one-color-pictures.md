@@ -33,11 +33,7 @@ The same steps, with three differences:
 
 ## Set it up
 
-It is on by default. `RecordOptions.inlineIconSize` sets the largest size, in points, of a picture that is recorded with its pixels. `0` records no picture with its pixels. The [iOS API](/guide/ios/api) lists it with the other options. On Android the option has the same name and default, and holds for Android Views:
-
-```kotlin
-RecordOptions(inlineIconSize = 24)
-```
+It is on by default. `RecordOptions.inlineIconSize` sets the largest size, in points, of a picture that is recorded with its pixels. `0` records no picture with its pixels. The [iOS API](/guide/ios/api) lists it with the other options. On Android the option has the same name and default, and holds for Android Views ([Android API](/guide/android/api)).
 
 ## What a replay shows
 

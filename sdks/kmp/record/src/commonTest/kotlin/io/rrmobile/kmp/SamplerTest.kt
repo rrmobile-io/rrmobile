@@ -70,8 +70,8 @@ class SamplerTest {
     @Test
     fun focusAndBlurCanBeLeftOut() {
         val gained = Differ.diff(screen(), screen(focused = true))
-        assertTrue(Sampler(Sampling(touchInteraction = false)).take(gained, 0).isEmpty())
-        assertTrue(Sampler(Sampling(touchInteractions = mapOf(TouchInteraction.Focus to false))).take(gained, 0).isEmpty())
+        assertTrue(Sampler(Sampling { touchInteraction = false }).take(gained, 0).isEmpty())
+        assertTrue(Sampler(Sampling { touchInteractions = mapOf(TouchInteraction.Focus to false) }).take(gained, 0).isEmpty())
     }
 
     @Test
@@ -84,7 +84,7 @@ class SamplerTest {
 
     @Test
     fun withLastATextWaitsForTheBlurAndASliderUntilItRests() {
-        val sampler = Sampler(Sampling(input = InputSampling.Last))
+        val sampler = Sampler(Sampling { input = InputSampling.Last })
         val typed = Differ.diff(screen(focused = true), screen("a", focused = true, slider = 0.5, checked = true))
         // A switch has no editing to wait for.
         assertEquals(listOf<Any?>("input 5  true"), sources(sampler.take(typed, 1_000)))
@@ -105,7 +105,7 @@ class SamplerTest {
 
     @Test
     fun whatWaitedForAWireframeThatLeftIsDropped() {
-        val sampler = Sampler(Sampling(input = InputSampling.Last))
+        val sampler = Sampler(Sampling { input = InputSampling.Last })
         sampler.take(Differ.diff(screen(), screen(slider = 0.5)), 1_000)
         assertTrue(sampler.due(2_000, { false }).isEmpty())
         assertNull(sampler.nextDue)
@@ -113,7 +113,7 @@ class SamplerTest {
 
     @Test
     fun aScrollIsEmittedAtMostOncePerSamplingScrollAndTheLastOneIsKept() {
-        val sampler = Sampler(Sampling(scroll = 100))
+        val sampler = Sampler(Sampling { scroll = 100 })
         assertEquals(listOf<Any?>("scroll 2 10.0"), sources(sampler.take(Differ.diff(screen(), screen(scrollY = 10.0)), 1_000)))
         assertTrue(sampler.take(Differ.diff(screen(scrollY = 10.0), screen(scrollY = 20.0)), 1_040).isEmpty())
         assertTrue(sampler.take(Differ.diff(screen(scrollY = 20.0), screen(scrollY = 30.0)), 1_080).isEmpty())
@@ -124,7 +124,7 @@ class SamplerTest {
 
     @Test
     fun aFullSnapshotOwesNothingOlder() {
-        val sampler = Sampler(Sampling(input = InputSampling.Last))
+        val sampler = Sampler(Sampling { input = InputSampling.Last })
         sampler.take(Differ.diff(screen(focused = true), screen("a", focused = true, slider = 0.5)), 1_000)
         sampler.reset()
         assertNull(sampler.nextDue)
