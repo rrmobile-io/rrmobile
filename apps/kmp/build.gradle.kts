@@ -39,6 +39,9 @@ tasks.matching { it.name == "wasmRootPackageJson" }.configureEach {
         val empty = "\"resolutions\": {}"
         val text = file.readText()
         if (empty !in text) throw GradleException("build/wasm/package.json is not as expected: the local converter cannot be named in it.")
-        file.writeText(text.replace(empty, "\"resolutions\": { \"@rrmobile/convert\": \"file:../../../../sdks/convert/build/package\" }"))
+        // Ktor 3.6.3, the newest, asks for exactly ws 8.20.1, which has known security problems. Remove
+        // the version here once Ktor asks for 8.23.0 or newer.
+        val resolutions = "\"@rrmobile/convert\": \"file:../../../../sdks/convert/build/package\", \"ws\": \"^8.23.0\""
+        file.writeText(text.replace(empty, "\"resolutions\": { $resolutions }"))
     }
 }

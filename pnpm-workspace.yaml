@@ -12,3 +12,8 @@ allowBuilds:
 # minutes) ago, and checks every lockfile entry against this on each install,
 # CI included. Most malicious releases are found and pulled within hours.
 minimumReleaseAge: 1440
+
+# VitePress 1, the newest stable one, asks for Vite 5, which gets no more security fixes. Vite 6
+# is the newest that its Vue plugin takes. Remove this once VitePress asks for a Vite that is fixed.
+overrides:
+  "vitepress>vite": ^6.4.6

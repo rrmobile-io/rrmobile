@@ -6,3 +6,10 @@ nodeLinker: hoisted
 # Supply chain: pnpm installs no version published less than a day (1440 minutes) ago, as in the
 # repo's own pnpm-workspace.yaml.
 minimumReleaseAge: 1440
+
+# Two packages ask for versions that get no more security fixes: react-native-svg for css-select 5,
+# with its css-what and domutils, and Expo's fingerprint for minimatch 10. Remove each line once its
+# package asks for a newer version.
+overrides:
+  "react-native-svg>css-select": ^7.0.0
+  "@expo/fingerprint>minimatch": ^11.0.8
