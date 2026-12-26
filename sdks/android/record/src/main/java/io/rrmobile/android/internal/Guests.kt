@@ -15,6 +15,8 @@ import io.rrmobile.android.guest.Guest
 import io.rrmobile.android.guest.GuestListener
 import io.rrmobile.android.guest.GuestNativeView
 import io.rrmobile.android.guest.RRMobileGuestApi
+import io.rrmobile.android.internal.recorder.Recorder
+import io.rrmobile.android.internal.web.WebViewRegistry
 import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 
@@ -83,7 +85,7 @@ internal object Guests {
         recorder?.guestsChanged()
     }
 
-    fun options(): Map<String, Any?>? = recorder?.guestOptions()
+    fun options(): Map<String, Any?>? = recorder?.guests?.options()
 
     /**
      * Main thread. True for a window that holds a native view of a guest's and is not the window
@@ -332,7 +334,7 @@ internal object Guests {
     /** Main thread. */
     fun recordingStarted(started: Recorder) {
         recorder = started
-        val options = started.guestOptions()
+        val options = started.guests.options()
         for (guest in joined.toList()) {
             guest.hasTree = false
             guest.waitSince = 0L

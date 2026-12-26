@@ -1,4 +1,4 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.web
 
 import android.os.Handler
 import android.os.Looper
@@ -9,6 +9,9 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import io.rrmobile.android.WebViewHandle
 import io.rrmobile.android.WebViewOptions
+import io.rrmobile.android.internal.Guests
+import io.rrmobile.android.internal.Json
+import io.rrmobile.android.internal.recorder.Recorder
 import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 
@@ -31,54 +34,11 @@ internal object WebViewRegistry {
     private const val MAX_PENDING_ERRORS = 20
 
     private val main = Handler(Looper.getMainLooper())
-    private val entries = WeakHashMap<WebView, Entry>()
+    private val entries = WeakHashMap<WebView, RecordedWebView>()
     private var recorder: Recorder? = null
 
     /** Errors from a time when no recording was active. The next recording reports them. */
     private val pendingErrors = ArrayList<Throwable>()
-
-    private class Entry(
-        val origins: WebOrigins,
-    ) {
-        var script: ScriptHandler? = null
-
-        /** The top frame of the page the web view shows, once its script said hello. */
-        var top: JavaScriptReplyProxy? = null
-
-        /**
-         * The web view's URL when the top frame last said hello. Only a page of a listed origin
-         * says hello, so this URL counts as listed until it changes: a page loaded from a string
-         * with a listed base URL has the URL `about:blank` (specs/platforms/android.md#web-views, rule 6).
-         */
-        var helloUrl: String? = null
-
-        /** The top frame's page has sent events since its script said hello, during this recording. */
-        var started = false
-
-        /** Frames of other listed origins in the page: started ones, and ones that wait for the top frame. */
-        val frames = ArrayList<JavaScriptReplyProxy>()
-        val waiting = ArrayList<JavaScriptReplyProxy>()
-
-        /** Events of the page are in the recording, and no `left` has followed them. */
-        var shown = false
-
-        /** Whether the web view is in a blocked view; null until a reading looks during this recording. */
-        var blocked: Boolean? = null
-
-        /** Messages that wait for a reading to say whether the web view is blocked. Null stands for `left`. */
-        val held = ArrayList<String?>()
-
-        /** Errors the page reported during this recording, so a page that reloads does not report the same one again. */
-        val reported = HashSet<String>()
-
-        fun reset() {
-            started = false
-            shown = false
-            blocked = null
-            held.clear()
-            reported.clear()
-        }
-    }
 
     private val listener =
         WebViewCompat.WebMessageListener { view, message, _, isMainFrame, replyProxy ->
@@ -129,7 +89,7 @@ internal object WebViewRegistry {
             )
             return WebViewHandle {}
         }
-        val entry = Entry(origins)
+        val entry = RecordedWebView(origins)
         val script =
             WebPageScript.source(
                 options.scriptUrl ?: WebViewOptions.DEFAULT_SCRIPT_URL,
@@ -174,7 +134,7 @@ internal object WebViewRegistry {
         pendingErrors.clear()
         for (entry in entries.values) {
             entry.reset()
-            entry.top?.let { send(it, recorder.pageStart) }
+            entry.top?.let { send(it, recorder.web.pageStart) }
         }
     }
 
@@ -208,7 +168,7 @@ internal object WebViewRegistry {
             if (view !in found && entry.blocked == null && Guests.holds(view)) continue
             val blocked = found[view] ?: entry.blocked ?: false
             if (blocked && entry.blocked != true && entry.shown) {
-                recorder.webLeft(view)
+                recorder.web.left(view)
                 entry.shown = false
             }
             entry.blocked = blocked
@@ -227,7 +187,7 @@ internal object WebViewRegistry {
 
     private fun receive(
         view: WebView,
-        entry: Entry,
+        entry: RecordedWebView,
         data: String,
         isMainFrame: Boolean,
         proxy: JavaScriptReplyProxy,
@@ -259,7 +219,7 @@ internal object WebViewRegistry {
     /** A new document in the top frame. Frames of the page before it are gone. */
     private fun hello(
         view: WebView,
-        entry: Entry,
+        entry: RecordedWebView,
         proxy: JavaScriptReplyProxy,
     ) {
         entry.top = proxy
@@ -267,18 +227,18 @@ internal object WebViewRegistry {
         entry.started = false
         entry.frames.clear()
         entry.waiting.clear()
-        recorder?.let { send(proxy, it.pageStart) }
+        recorder?.let { send(proxy, it.web.pageStart) }
     }
 
     /** A frame of another listed origin. It is recorded only while the top frame's page is. */
     private fun frame(
-        entry: Entry,
+        entry: RecordedWebView,
         proxy: JavaScriptReplyProxy,
     ) {
         val recorder = recorder
         if (recorder != null && entry.started) {
             entry.frames.add(proxy)
-            send(proxy, recorder.pageStart)
+            send(proxy, recorder.web.pageStart)
         } else {
             entry.waiting.add(proxy)
         }
@@ -286,13 +246,13 @@ internal object WebViewRegistry {
 
     private fun pageEvent(
         view: WebView,
-        entry: Entry,
+        entry: RecordedWebView,
         data: String,
     ) {
         val recorder = recorder ?: return
         if (!entry.started) {
             entry.started = true
-            for (frame in entry.waiting) send(frame, recorder.pageStart)
+            for (frame in entry.waiting) send(frame, recorder.web.pageStart)
             entry.frames.addAll(entry.waiting)
             entry.waiting.clear()
         }
@@ -312,7 +272,7 @@ internal object WebViewRegistry {
     /** The top frame's page stopped being recorded: its script failed. */
     private fun pageLeft(
         view: WebView,
-        entry: Entry,
+        entry: RecordedWebView,
     ) {
         val recorder = recorder ?: return
         when (entry.blocked) {
@@ -333,26 +293,26 @@ internal object WebViewRegistry {
     private fun event(
         recorder: Recorder,
         view: WebView,
-        entry: Entry,
+        entry: RecordedWebView,
         data: String,
     ) {
-        recorder.webEvent(view, data)
+        recorder.web.event(view, data)
         entry.shown = true
     }
 
     private fun left(
         recorder: Recorder,
         view: WebView,
-        entry: Entry,
+        entry: RecordedWebView,
     ) {
         if (!entry.shown) return
-        recorder.webLeft(view)
+        recorder.web.left(view)
         entry.shown = false
     }
 
     private fun stop(
         view: WebView,
-        entry: Entry,
+        entry: RecordedWebView,
     ) {
         entries.remove(view)
         try {
@@ -373,7 +333,7 @@ internal object WebViewRegistry {
     /** Whether the web view shows a page of a listed origin, or the page that last said hello. */
     private fun listed(
         view: WebView,
-        entry: Entry,
+        entry: RecordedWebView,
     ): Boolean {
         val url = urlOf(view)
         return entry.origins.matches(url) || (url != null && url == entry.helloUrl)

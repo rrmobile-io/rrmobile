@@ -2,9 +2,9 @@ package io.rrmobile.android.internal.views
 
 import android.view.View
 import android.webkit.WebView
-import io.rrmobile.android.internal.ReactNativeViews
 import io.rrmobile.android.internal.Toolkits
-import io.rrmobile.android.internal.ViewDrawingReader
+import io.rrmobile.android.internal.drawing.ViewDrawingReader
+import io.rrmobile.android.internal.react.ReactNativeViews
 
 /**
  * What a view's class says about it where the recorder must not depend on the class: a library's

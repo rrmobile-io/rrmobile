@@ -2,10 +2,10 @@ package io.rrmobile.android.internal.widgets
 
 import android.view.View
 import android.webkit.WebView
-import io.rrmobile.android.internal.WebViewRegistry
 import io.rrmobile.android.internal.Wireframe
 import io.rrmobile.android.internal.views.ViewReading
 import io.rrmobile.android.internal.views.ViewTraits
+import io.rrmobile.android.internal.web.WebViewRegistry
 
 /** Content with no structure: a placeholder, or the `web` wireframe of a recorded web view (feature spec 007, rule 33). */
 internal object UnstructuredWidget : Widget {

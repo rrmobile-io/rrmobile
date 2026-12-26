@@ -1,7 +1,8 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.drawing
 
 import android.graphics.Canvas
 import android.view.View
+import io.rrmobile.android.internal.RecordingCanvas
 import io.rrmobile.android.internal.views.ViewTraits
 import java.lang.reflect.Method
 import java.util.WeakHashMap

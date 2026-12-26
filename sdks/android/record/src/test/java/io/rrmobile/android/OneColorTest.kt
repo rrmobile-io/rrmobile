@@ -1,6 +1,6 @@
 package io.rrmobile.android
 
-import io.rrmobile.android.internal.OneColor
+import io.rrmobile.android.internal.drawing.OneColor
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -1,4 +1,4 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.recorder
 
 import android.annotation.TargetApi
 import android.view.KeyboardShortcutGroup
@@ -8,6 +8,8 @@ import android.view.View
 import android.view.Window
 import io.rrmobile.android.Sampling
 import io.rrmobile.android.TouchInteraction
+import io.rrmobile.android.internal.IdRegistry
+import io.rrmobile.android.internal.events.Pipeline
 
 /**
  * Records touches. Android hands every touch to the callback of the window it lands in before

@@ -9,10 +9,10 @@ import android.text.style.ReplacementSpan
 import android.view.View
 import io.rrmobile.android.internal.InlineBox
 import io.rrmobile.android.internal.InlineText
-import io.rrmobile.android.internal.Piece
-import io.rrmobile.android.internal.PlatformPaths
 import io.rrmobile.android.internal.RecordingCanvas
 import io.rrmobile.android.internal.Wireframe
+import io.rrmobile.android.internal.drawing.Piece
+import io.rrmobile.android.internal.drawing.PlatformPaths
 import io.rrmobile.android.internal.toPoints
 import io.rrmobile.android.internal.views.ViewReading
 import io.rrmobile.android.internal.views.ViewSlots
