@@ -22,6 +22,11 @@ class UploadOptions {
     this.meta = const <String, Object>{},
     this.sessionTimeout = 1800000,
     this.maxQueueBytes = 10000000,
+    this.sendInterval = 5000,
+    this.maxRetryInterval = 60000,
+    this.requestTimeout = 30000,
+    this.maxRequestBytes = 65000,
+    this.maxSocketMessageBytes = 1000000,
     this.allowedRedirects = AllowedRedirects.any,
     this.record = const RecordOptions(),
     this.emit,
@@ -46,6 +51,22 @@ class UploadOptions {
 
   /// The most the queue of unsent events may hold, in bytes of JSON.
   final int maxQueueBytes;
+
+  /// Milliseconds an event waits when it is sent by POST. Several events go in one request.
+  final int sendInterval;
+
+  /// The longest wait, in milliseconds, between requests that fail. The wait starts at
+  /// [sendInterval] and doubles. It is never shorter than [sendInterval].
+  final int maxRetryInterval;
+
+  /// A request with no answer after this many milliseconds has failed, and is sent again.
+  final int requestTimeout;
+
+  /// The most bytes of events in one request. A larger event has a request of its own.
+  final int maxRequestBytes;
+
+  /// An event with more bytes than this goes by POST, and never over the WebSocket.
+  final int maxSocketMessageBytes;
 
   /// Which redirects are followed. On the web only [AllowedRedirects.any] applies.
   final AllowedRedirects allowedRedirects;
@@ -77,6 +98,11 @@ class UploadOptions {
     Map<String, Object>? meta,
     int? sessionTimeout,
     int? maxQueueBytes,
+    int? sendInterval,
+    int? maxRetryInterval,
+    int? requestTimeout,
+    int? maxRequestBytes,
+    int? maxSocketMessageBytes,
     AllowedRedirects? allowedRedirects,
     RecordOptions? record,
     Object? emit = _unset,
@@ -89,6 +115,12 @@ class UploadOptions {
       meta: meta ?? this.meta,
       sessionTimeout: sessionTimeout ?? this.sessionTimeout,
       maxQueueBytes: maxQueueBytes ?? this.maxQueueBytes,
+      sendInterval: sendInterval ?? this.sendInterval,
+      maxRetryInterval: maxRetryInterval ?? this.maxRetryInterval,
+      requestTimeout: requestTimeout ?? this.requestTimeout,
+      maxRequestBytes: maxRequestBytes ?? this.maxRequestBytes,
+      maxSocketMessageBytes:
+          maxSocketMessageBytes ?? this.maxSocketMessageBytes,
       allowedRedirects: allowedRedirects ?? this.allowedRedirects,
       record: record ?? this.record,
       emit: identical(emit, _unset) ? this.emit : emit as UploaderEmit?,

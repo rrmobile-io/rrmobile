@@ -88,12 +88,12 @@ internal class Uploader(
         options: UploadOptions,
         platform: Platform,
     ) {
-        problem(options)?.let {
-            report(options, IllegalArgumentException(it))
+        if (options.meta.values.any { it !is String && it !is Number && it !is Boolean }) {
+            report(options, IllegalArgumentException("meta values must be strings, numbers or booleans"))
             return
         }
         stop(resetRecordingId = false, keepWaiting = true)
-        val run = Run(options, platform)
+        val run = Run(checkedOptions(options, timing.leastWait) { report(options, it) }, platform)
         synchronized(lock) {
             if (!open(run, now())) {
                 report(options, IllegalArgumentException("serverUrl is not an http, https, ws or wss URL: ${options.serverUrl}"))
@@ -260,10 +260,8 @@ internal class Uploader(
         run.transport =
             Transport(
                 client(),
-                options.allowedRedirects,
+                options,
                 addresses,
-                options.publicApiKey,
-                options.maxQueueBytes,
                 timing,
                 timer,
                 log,
@@ -372,26 +370,6 @@ internal class Uploader(
                 is Map<*, *> -> LinkedHashMap<String, Any?>().also { map -> for ((key, item) in value) map[key.toString()] = copy(item) }
                 is Iterable<*> -> value.map { copy(it) }
                 else -> value
-            }
-
-        /** What is wrong with [options], or null. */
-        private fun problem(options: UploadOptions): String? =
-            when {
-                options.sessionTimeout < 0 -> {
-                    "sessionTimeout must be 0 or more, but is ${options.sessionTimeout}"
-                }
-
-                options.maxQueueBytes <= 0 -> {
-                    "maxQueueBytes must be more than 0, but is ${options.maxQueueBytes}"
-                }
-
-                options.meta.values.any { it !is String && it !is Number && it !is Boolean } -> {
-                    "meta values must be strings, numbers or booleans"
-                }
-
-                else -> {
-                    null
-                }
             }
     }
 }

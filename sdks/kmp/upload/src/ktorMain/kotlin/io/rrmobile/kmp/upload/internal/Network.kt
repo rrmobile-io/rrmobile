@@ -1,6 +1,8 @@
 package io.rrmobile.kmp.upload.internal
 
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeoutConfig
+import io.ktor.client.plugins.timeout
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.client.request.header
@@ -84,6 +86,11 @@ internal class KtorNetwork(
                     .prepareRequest {
                         url(url)
                         this.method = method
+                        // How long an answer may take is the option `requestTimeout`, whatever the client's own limits.
+                        timeout {
+                            connectTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
+                            socketTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
+                        }
                         if (withKey) header(HttpHeaders.Authorization, "Bearer $publicApiKey")
                         if (sends != null) setBody(TextContent(sends, NDJSON))
                     }.execute { response ->

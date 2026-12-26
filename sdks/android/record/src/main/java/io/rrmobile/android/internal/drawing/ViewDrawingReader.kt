@@ -22,8 +22,9 @@ import java.util.WeakHashMap
  */
 internal class ViewDrawingReader(
     private val density: Float,
+    longest: Int,
 ) {
-    private val canvas = RecordingCanvas(PlatformPaths)
+    private val canvas = RecordingCanvas(PlatformPaths, longest)
 
     /** What is kept about the few views whose drawing code turned out not to be safe to run every time. */
     private class Known {

@@ -7,7 +7,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../drawing/affine.dart';
-import '../drawing/drawing.dart' show maxPathData;
+import '../../options.dart';
 import 'font_file.dart';
 import '../text/icon_text.dart';
 
@@ -77,14 +77,16 @@ class IconFonts {
   }
 
   /// The picture of [icon], whose paragraph has the size [box]. [pixelsAllowed] is false for an
-  /// icon that is masked. [inlineIconSize] and [density] bound the pixel fallback.
+  /// icon that is masked. [options] holds the limits of both, and [density] is the pixel
+  /// fallback's.
   IconPicture picture(
     IconText icon,
     ui.Size box, {
     required bool pixelsAllowed,
-    required int inlineIconSize,
+    required RecordOptions options,
     required double density,
   }) {
+    final int inlineIconSize = options.inlineIconSize;
     bool waiting = false;
     bool readable = true;
     final List<Object?> paths = <Object?>[];
@@ -141,7 +143,7 @@ class IconFonts {
     if (waiting) {
       return IconPicture.later;
     }
-    if (readable && length <= maxPathData) {
+    if (readable && length <= options.maxDrawingLength) {
       final String color = icon.letters.first.color;
       final bool oneColor = icon.letters.every(
         (IconLetter letter) => letter.color == color,
@@ -167,7 +169,7 @@ class IconFonts {
       return made.isEmpty ? IconPicture.none : IconPicture(src: made);
     }
     if (_drawing.add(key)) {
-      unawaited(_draw(icon, key, inlineIconSize, density));
+      unawaited(_draw(icon, key, options, density));
     }
     return IconPicture.later;
   }
@@ -250,7 +252,7 @@ class IconFonts {
   Future<void> _draw(
     IconText icon,
     String key,
-    int inlineIconSize,
+    RecordOptions options,
     double density,
   ) async {
     String url = '';
@@ -264,8 +266,8 @@ class IconFonts {
       final double height = painter.height;
       if (width > 0 &&
           height > 0 &&
-          width <= inlineIconSize &&
-          height <= inlineIconSize) {
+          width <= options.inlineIconSize &&
+          height <= options.inlineIconSize) {
         final ui.PictureRecorder recorder = ui.PictureRecorder();
         final ui.Canvas canvas = ui.Canvas(recorder);
         canvas.scale(density);
@@ -284,7 +286,7 @@ class IconFonts {
           final String made =
               'data:image/png;base64,${base64Encode(png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes))}';
           // A larger picture is left out (feature spec 011, rule 36).
-          if (made.length <= 10000) {
+          if (made.length <= options.maxInlineIconLength) {
             url = made;
           }
         }

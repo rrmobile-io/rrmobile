@@ -1,7 +1,9 @@
 package io.rrmobile.android
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Icon
@@ -36,6 +38,7 @@ import io.rrmobile.android.compose.rrBlock
 import io.rrmobile.android.compose.rrMask
 import io.rrmobile.android.test.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -93,7 +96,7 @@ class VectorTest : RecorderTest() {
                 }
             }.build()
 
-    /** A drawing whose path data is longer than the format allows. */
+    /** A drawing whose path data is longer than the default of `maxDrawingLength`. */
     private val large =
         ImageVector
             .Builder("large", 24.dp, 24.dp, 24f, 24f)
@@ -110,6 +113,34 @@ class VectorTest : RecorderTest() {
 
     @Suppress("UNCHECKED_CAST")
     private fun Map<String, Any?>.nodes(): List<Map<String, Any?>> = this["children"] as List<Map<String, Any?>>
+
+    @Test
+    fun theMostPathDataOfADrawingIsAnOption() {
+        show {
+            Icon(icon(), null, Modifier.testTag("small"))
+            Image(large, null, Modifier.testTag("large"))
+            Canvas(Modifier.testTag("canvas").size(10.dp)) { drawRect(Color.Red) }
+        }
+        record(RecordOptions { maxDrawingLength = 100_000 })
+        val more = latestSnapshot()
+        assertNotNull(more.tagged("small").drawing())
+        assertTrue(
+            (
+                more
+                    .tagged("large")
+                    .drawing()!!
+                    .nodes()
+                    .single()["d"] as String
+            ).length > 10_000,
+        )
+        assertNotNull(more.tagged("canvas").drawing())
+
+        startOver()
+        record(RecordOptions { maxDrawingLength = 0 })
+        val none = latestSnapshot()
+        for (tag in listOf("small", "large", "canvas")) assertNull(tag, none.tagged(tag).drawing())
+        assertEquals("image", none.tagged("small")["type"])
+    }
 
     @Test
     fun vectorDrawingsAreRecordedAsTheirPaths() {

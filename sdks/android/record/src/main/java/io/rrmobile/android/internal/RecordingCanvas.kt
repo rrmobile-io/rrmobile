@@ -17,8 +17,10 @@ import io.rrmobile.android.internal.drawing.ShapeWriter
 @RRMobileInternalApi
 public class RecordingCanvas(
     private val paths: PathSegments,
+    /** The option `maxDrawingLength`. */
+    longest: Int,
 ) : LetterCanvas(paths) {
-    private val writer = ShapeWriter(this)
+    private val writer = ShapeWriter(this, longest)
 
     /** The shapes of this drawing, when asked for with [reset]. */
     public val shapes: ArrayList<DrawnShape>? get() = writer.shapes

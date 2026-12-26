@@ -109,14 +109,16 @@ class Drawing {
   final Map<String, Object?> vector;
 }
 
-/// The most characters of path data one drawing may hold (specs/format/wireframes.md, Drawings,
-/// rule 7).
-const int maxPathData = 10000;
-
 /// Makes one drawing of [ops], which are in the space of a box of [size]. The drawing's own
 /// space is the box, made larger where a shape reaches outside it. [inverseGlobal] takes the
-/// root's space to the box's, for writing cuts. Null when the path data is too long.
-Drawing? buildDrawing(List<DrawOp> ops, ui.Size size, Affine inverseGlobal) {
+/// root's space to the box's, for writing cuts. Null when there is more path data
+/// than [longest], the option `maxDrawingLength`.
+Drawing? buildDrawing(
+  List<DrawOp> ops,
+  ui.Size size,
+  Affine inverseGlobal,
+  int longest,
+) {
   ui.Rect box = ui.Offset.zero & size;
   for (final DrawOp op in ops) {
     final ui.Rect inked = op.inked;
@@ -161,7 +163,7 @@ Drawing? buildDrawing(List<DrawOp> ops, ui.Size size, Affine inverseGlobal) {
       }
     }
     length += op.d.length;
-    if (length > maxPathData) {
+    if (length > longest) {
       return null;
     }
     target.add(op.toMap());

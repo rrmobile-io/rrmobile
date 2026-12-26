@@ -81,11 +81,17 @@ internal fun socketClient(
 internal fun postClient(
     client: OkHttpClient,
     redirects: AllowedRedirects,
-    timing: Timing,
+    /** The option `requestTimeout`, in milliseconds. */
+    timeout: Long,
 ): OkHttpClient =
     client
         .newBuilder()
-        .callTimeout(timing.postTimeout, TimeUnit.MILLISECONDS)
+        // OkHttp refuses a longer time than this.
+        .callTimeout(minOf(timeout, Int.MAX_VALUE.toLong()), TimeUnit.MILLISECONDS)
+        // That time is the only one: OkHttp's own limits of 10 seconds would end a longer one early.
+        .connectTimeout(0, TimeUnit.MILLISECONDS)
+        .readTimeout(0, TimeUnit.MILLISECONDS)
+        .writeTimeout(0, TimeUnit.MILLISECONDS)
         .apply {
             when (redirects) {
                 AllowedRedirects.ANY -> Unit

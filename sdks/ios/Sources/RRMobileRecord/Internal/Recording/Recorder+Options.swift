@@ -11,10 +11,14 @@ extension Recorder {
     var options = given
     var invalid: [String] = []
     let defaults = RecordOptions()
-    if options.inlineIconSize < 0 {
-      invalid.append("inlineIconSize is \(options.inlineIconSize)")
-      options.inlineIconSize = defaults.inlineIconSize
+    func checkLimit(_ name: String, _ key: WritableKeyPath<RecordOptions, Int>) {
+      guard options[keyPath: key] < 0 else { return }
+      invalid.append("\(name) is \(options[keyPath: key])")
+      options[keyPath: key] = defaults[keyPath: key]
     }
+    checkLimit("inlineIconSize", \.inlineIconSize)
+    checkLimit("maxInlineIconLength", \.maxInlineIconLength)
+    checkLimit("maxDrawingLength", \.maxDrawingLength)
     if let nth = options.checkoutEveryNth, nth <= 0 {
       invalid.append("checkoutEveryNth is \(nth)")
       options.checkoutEveryNth = nil
@@ -71,6 +75,8 @@ extension Recorder {
       "ignoreSelector": selectors(options.ignoreSelector),
       "maskTextSelector": selectors(options.maskTextSelector),
       "inlineIconSize": options.inlineIconSize,
+      "maxInlineIconLength": options.maxInlineIconLength,
+      "maxDrawingLength": options.maxDrawingLength,
       "includePii": options.includePii,
       "sampling": [
         "touchMove": sampling.touchMove.map { $0 as Any } ?? NSNull(),

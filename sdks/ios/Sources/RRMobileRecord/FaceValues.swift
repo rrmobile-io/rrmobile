@@ -152,6 +152,8 @@ public enum FaceValues {
     }
     if let value = bool(map["includePii"]) { options.includePii = value }
     if let value = int(map["inlineIconSize"]) { options.inlineIconSize = value }
+    if let value = int(map["maxInlineIconLength"]) { options.maxInlineIconLength = value }
+    if let value = int(map["maxDrawingLength"]) { options.maxDrawingLength = value }
     return options
   }
 

@@ -55,7 +55,7 @@ extension Closing on ReadingContext {
     final Affine? inverse = f.inverse;
     final Drawing? drawing = inverse == null
         ? null
-        : buildDrawing(ops, f.size, inverse);
+        : buildDrawing(ops, f.size, inverse, reader.options.maxDrawingLength);
     if (drawing == null) {
       f.lost = true;
       return null;

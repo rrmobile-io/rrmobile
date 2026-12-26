@@ -22,9 +22,10 @@ import io.rrmobile.android.internal.RecordingCanvas
  */
 internal class DrawableReader(
     private val density: Float,
+    longest: Int,
     private val icons: OneColorPictures? = null,
 ) {
-    private val canvas = RecordingCanvas(PlatformPaths)
+    private val canvas = RecordingCanvas(PlatformPaths, longest)
     private val kinds = DrawableKinds()
     private val boxes = PlainBoxReader(density)
     private val shadows = ReactShadowReader(density)

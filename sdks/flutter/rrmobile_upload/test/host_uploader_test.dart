@@ -32,10 +32,17 @@ void main() {
     serverUrl: 'https://replay.example.com/recordings/{recordingId}/events/ws',
     publicApiKey: 'public_key_test',
     meta: const <String, Object>{'plan': 'pro'},
+    sendInterval: 3000,
+    maxRetryInterval: 4000,
+    requestTimeout: 5000,
+    maxRequestBytes: 6000,
+    maxSocketMessageBytes: 7000,
     record: RecordOptions(
       errorHandler: errors.add,
       maskTextPatterns: <RegExp>[RegExp('order [0-9]+', caseSensitive: false)],
       blockSelector: <Object>['#secret', RegExp('^card')],
+      maxInlineIconLength: 8000,
+      maxDrawingLength: 9000,
       appVersion: '3.2.1',
     ),
     emit: emit,
@@ -96,6 +103,13 @@ void main() {
       expect(sent['meta'], <String, Object>{'plan': 'pro'});
       final Map<Object?, Object?> record =
           sent['record']! as Map<Object?, Object?>;
+      expect(sent['sendInterval'], 3000);
+      expect(sent['maxRetryInterval'], 4000);
+      expect(sent['requestTimeout'], 5000);
+      expect(sent['maxRequestBytes'], 6000);
+      expect(sent['maxSocketMessageBytes'], 7000);
+      expect(record['maxInlineIconLength'], 8000);
+      expect(record['maxDrawingLength'], 9000);
       expect(record['appVersion'], '3.2.1');
       expect(record['maskTextPatterns'], <Object?>[
         <String, Object?>{

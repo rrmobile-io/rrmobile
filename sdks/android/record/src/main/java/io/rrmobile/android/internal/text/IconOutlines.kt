@@ -16,6 +16,8 @@ import java.util.WeakHashMap
 /** Reads the outlines of the letters of an icon font (feature spec 007, rule 44). Main thread only. */
 internal class IconOutlines(
     private val density: Float,
+    /** The option `maxDrawingLength`: a text with more path data than this keeps its letters. */
+    private val longest: Int,
 ) {
     private val work = TextPaint()
     private val glyphPath = Path()
@@ -103,7 +105,7 @@ internal class IconOutlines(
                     val drawn = writer.reach()
                     if (d.isNotEmpty() && drawn != null) {
                         length += d.length
-                        if (length > MOST_PATH_DATA) return null
+                        if (length > longest) return null
                         paths.add(linkedMapOf("type" to "path", "d" to d, "fill" to PathData.hex(work.color)))
                         reach = reach?.union(drawn) ?: drawn
                     }
@@ -144,10 +146,5 @@ internal class IconOutlines(
         } catch (_: Throwable) {
             null
         }
-    }
-
-    private companion object {
-        /** The most path data a drawing may hold, in characters (specs/format/wireframes.md, "Drawings", rule 7). */
-        const val MOST_PATH_DATA = 10_000
     }
 }

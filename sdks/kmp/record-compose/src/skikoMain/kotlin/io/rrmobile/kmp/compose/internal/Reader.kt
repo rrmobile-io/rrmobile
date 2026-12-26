@@ -83,6 +83,13 @@ internal class Reader(
         val insideProgress: Boolean = false,
     )
 
+    /** The option `maxDrawingLength` of the recording that is read for next. What was read with another one is forgotten. */
+    fun longestDrawing(characters: Int) {
+        if (characters == state.longestDrawing) return
+        state.longestDrawing = characters
+        pictures.forget()
+    }
+
     /**
      * One reading, or `null` while no tree is on screen. [main] is the top node of the tree the
      * root composable is in, where it is known, and [density] is how many pixels a point is there.

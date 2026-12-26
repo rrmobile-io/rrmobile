@@ -49,6 +49,11 @@ public final class RRMobileRNUploadBridge: NSObject {
         if let meta = object["meta"] { options.meta = Self.meta(meta) }
         if let value = RRMobileRNOptions.int(object["sessionTimeout"]) { options.sessionTimeout = value }
         if let value = RRMobileRNOptions.int(object["maxQueueBytes"]) { options.maxQueueBytes = value }
+        if let value = RRMobileRNOptions.int(object["sendInterval"]) { options.sendInterval = value }
+        if let value = RRMobileRNOptions.int(object["maxRetryInterval"]) { options.maxRetryInterval = value }
+        if let value = RRMobileRNOptions.int(object["requestTimeout"]) { options.requestTimeout = value }
+        if let value = RRMobileRNOptions.int(object["maxRequestBytes"]) { options.maxRequestBytes = value }
+        if let value = RRMobileRNOptions.int(object["maxSocketMessageBytes"]) { options.maxSocketMessageBytes = value }
         switch object["allowedRedirects"] as? String {
         case "any": options.allowedRedirects = .any
         case "sameHost": options.allowedRedirects = .sameHost

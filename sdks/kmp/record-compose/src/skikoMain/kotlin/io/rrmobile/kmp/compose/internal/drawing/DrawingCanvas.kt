@@ -20,7 +20,8 @@ import androidx.compose.ui.unit.IntSize
  */
 internal class DrawingCanvas(
     scale: Float,
-) : DrawnPaths(scale),
+    longest: Int,
+) : DrawnPaths(scale, longest),
     Canvas {
     private class State(
         val matrix: Matrix,

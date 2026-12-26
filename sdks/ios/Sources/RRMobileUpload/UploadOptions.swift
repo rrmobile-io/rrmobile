@@ -50,6 +50,16 @@ public struct UploadOptions: @unchecked Sendable {
   public var sessionTimeout: Int
   /// The most the queue of unsent events may hold, in bytes of JSON.
   public var maxQueueBytes: Int
+  /// Milliseconds an event waits in the queue before the queue is sent. Used only while events go by POST.
+  public var sendInterval: Int
+  /// The longest wait after requests that failed, in milliseconds. The wait doubles after each one, up to this.
+  public var maxRetryInterval: Int
+  /// A request with no answer after this many milliseconds has failed.
+  public var requestTimeout: Int
+  /// The most one request carries, in bytes of JSON. An event that is larger travels alone.
+  public var maxRequestBytes: Int
+  /// An event of more bytes than this is sent by POST, also while the WebSocket is open.
+  public var maxSocketMessageBytes: Int
   /// Which redirects are followed.
   public var allowedRedirects: AllowedRedirects
   /// The recorder's options.
@@ -64,6 +74,11 @@ public struct UploadOptions: @unchecked Sendable {
     meta: [String: MetaValue] = [:],
     sessionTimeout: Int = 30 * 60 * 1000,
     maxQueueBytes: Int = 10_000_000,
+    sendInterval: Int = 5_000,
+    maxRetryInterval: Int = 60_000,
+    requestTimeout: Int = 30_000,
+    maxRequestBytes: Int = 65_000,
+    maxSocketMessageBytes: Int = 1_000_000,
     allowedRedirects: AllowedRedirects = .any,
     record: RecordOptions = RecordOptions(),
     emit: (@Sendable (_ event: Event, _ isCheckout: Bool, _ sequenceId: Int64?) -> Void)? = nil
@@ -73,6 +88,11 @@ public struct UploadOptions: @unchecked Sendable {
     self.meta = meta
     self.sessionTimeout = sessionTimeout
     self.maxQueueBytes = maxQueueBytes
+    self.sendInterval = sendInterval
+    self.maxRetryInterval = maxRetryInterval
+    self.requestTimeout = requestTimeout
+    self.maxRequestBytes = maxRequestBytes
+    self.maxSocketMessageBytes = maxSocketMessageBytes
     self.allowedRedirects = allowedRedirects
     self.record = record
     self.emit = emit
@@ -83,7 +103,8 @@ public struct UploadOptions: @unchecked Sendable {
 public enum RRMobileUploadError: Error, Sendable, Equatable, CustomStringConvertible {
   /// `start` was called on a thread that is not the main thread. Nothing was started.
   case notOnMainThread
-  /// An option had a value it cannot have. Nothing was started.
+  /// An option had a value it cannot have. A number is replaced by the option's default. With any other
+  /// option nothing was started.
   case invalidOption(String)
   /// The queue of unsent events is full. Events are dropped until it has been sent.
   case queueFull(maxQueueBytes: Int)

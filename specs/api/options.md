@@ -83,14 +83,20 @@ In rrweb each of these is a CSS selector. A mobile UI has no CSS, so in rrmobile
 
 ### Images
 
-| Option                | Type                                      | Default | Meaning                                                                                    |
-| --------------------- | ----------------------------------------- | ------- | ------------------------------------------------------------------------------------------ |
-| `transformImageUrlFn` | `(url: string, node) → string or nothing` | none    | Changes the URL recorded for a network image. Returning nothing records a placeholder      |
-| `inlineIconSize`      | whole number of points                    | `36`    | The largest side of a one-color picture that is recorded with its pixels. `0` records none |
+| Option                | Type                                      | Default | Meaning                                                                                                                    |
+| --------------------- | ----------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `transformImageUrlFn` | `(url: string, node) → string or nothing` | none    | Changes the URL recorded for a network image. Returning nothing records a placeholder                                      |
+| `inlineIconSize`      | whole number of points                    | `36`    | The largest side of a one-color picture that is recorded with its pixels. `0` records none                                 |
+| `maxInlineIconLength` | number of characters                      | `10000` | A one-color picture whose `data:` URL is longer than this is left out                                                      |
+| `maxDrawingLength`    | number of characters                      | `10000` | A [drawing](/format/wireframes#drawings) with more path data than this is recorded without its paths. `0` records no paths |
 
 `transformImageUrlFn` is rrmobile's own. Without it, the full URL is recorded. See [Privacy](/api/privacy#image-urls).
 
 `inlineIconSize` is rrmobile's own. It is about small pictures in one color, such as most icons, which are the only pixels an SDK records ([Small one-color pictures](/features/005-small-one-color-pictures)).
+
+`maxInlineIconLength` is rrmobile's own, and holds where `inlineIconSize` does. An app that raises `inlineIconSize` may need to raise it too.
+
+`maxDrawingLength` is rrmobile's own. It holds for every drawing: a vector image, what an app draws in code, and an icon read from a font. It counts the characters of all paths and clips of one drawing. A plain background or border is a style of its view, and no drawing.
 
 ## Metadata
 

@@ -30,7 +30,7 @@ Rules 1 to 10 are those of the iOS SDK. Rules 2, 5, 6, 7 and 8 hold for the Andr
 2. Such a picture MUST be an [`image`](/format/wireframes#image) whose `src` is `data:image/png;base64,` followed by the PNG file in Base64.
 3. The PNG MUST show the picture as the device drew it: in its tint, with its transparency.
 4. The PNG MUST NOT have more pixels on a side than `inlineIconSize` times the screen's pixels per point. A picture that has more is scaled down to that. A picture is never scaled up.
-5. A `data:` URL longer than 10,000 characters MUST be left out. The image is then an empty box.
+5. A `data:` URL longer than the option [`maxInlineIconLength`](/api/options#images), 10,000 characters by default, MUST be left out. The image is then an empty box.
 6. A picture that the toolkit draws as paths MUST stay a [vector drawing](/feature-specs/001-vector-drawings). An image has `src` or `vector`, never both.
 7. `transformImageUrlFn` MUST NOT be called for such a picture. It has no address.
 8. When the picture or its tint changes, the new `src` MUST be sent in a [UI change](/format/events#ui-change).

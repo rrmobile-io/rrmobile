@@ -35,7 +35,7 @@ Nothing: it is on in every recording, and there is no option to turn it off.
 ## Limits
 
 - Bitmaps and text drawn in code are left out, and so is a shape in a fully transparent color.
-- A drawing whose path data is longer than 10,000 characters is left out. A view with nothing else to show is then a placeholder labelled `drawing`.
+- A drawing whose path data is longer than the option [`maxDrawingLength`](/api/options#images), 10,000 characters by default, is left out. A view with nothing else to show is then a placeholder labelled `drawing`.
 - A shape filled or outlined with a gradient is drawn in the gradient's first color.
 - Blend modes, color filters, shadows drawn in code and path effects, such as dashes, are left out. A dashed line is drawn whole.
 - The transparency of a layer that the drawing code opens is applied to each color drawn in it.

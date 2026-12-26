@@ -27,6 +27,14 @@ internal fun checkedOptions(
         invalid("inlineIconSize")
         result = result.copy { inlineIconSize = RecordOptions().inlineIconSize }
     }
+    if (options.maxInlineIconLength < 0) {
+        invalid("maxInlineIconLength")
+        result = result.copy { maxInlineIconLength = RecordOptions().maxInlineIconLength }
+    }
+    if (options.maxDrawingLength < 0) {
+        invalid("maxDrawingLength")
+        result = result.copy { maxDrawingLength = RecordOptions().maxDrawingLength }
+    }
     val given = options.sampling
     val defaults = Sampling()
 

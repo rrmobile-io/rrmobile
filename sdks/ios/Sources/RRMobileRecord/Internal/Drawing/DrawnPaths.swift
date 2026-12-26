@@ -17,9 +17,10 @@ enum DrawnPaths {
 
   /// The drawing, or nil when its description draws anything but paths filled in one color.
   /// - Parameter tint: the color a filled path is shown in, as the effects around the drawing change it.
-  static func picture(_ description: String, size: CGSize, tint: (DrawnText.Tone) -> DrawnText.Tone)
-    -> Picture?
-  {
+  /// - Parameter longest: the option `maxDrawingLength`.
+  static func picture(
+    _ description: String, size: CGSize, longest: Int, tint: (DrawnText.Tone) -> DrawnText.Tone
+  ) -> Picture? {
     guard size.width > 0, size.height > 0, description.utf8.count <= DrawnText.longest,
       let root = DrawnText.parts(of: description),
       let top = root.list, top.count == 2, top[0].word == "display-list",
@@ -41,7 +42,8 @@ enum DrawnPaths {
           if inverse { rest.removeFirst() }
           guard let pairs = pairs(rest),
             Set(pairs.keys).isSubset(of: ["CTM", "path", "transform"]),
-            let path = pairs["path"], let data = pathData(path, placed: placement(pairs))
+            let path = pairs["path"],
+            let data = pathData(path, placed: placement(pairs), longest: longest)
           else { return nil }
           clips.append((data, inverse))
         } else {
@@ -51,7 +53,8 @@ enum DrawnPaths {
         }
       }
       guard Set(values.keys).isSubset(of: ["CTM", "path", "transform", "color", "alpha"]),
-        let path = values["path"], let data = pathData(path, placed: placement(values)),
+        let path = values["path"],
+        let data = pathData(path, placed: placement(values), longest: longest),
         var color = values["color"].flatMap(DrawnText.tone)
       else { return nil }
       if let alpha = values["alpha"] {
@@ -81,7 +84,7 @@ enum DrawnPaths {
       children.append(node)
     }
     // The path data of a drawing is limited (specs/format/wireframes.md#drawings, rule 7).
-    guard let tone, !children.isEmpty, length <= 10_000 else { return nil }
+    guard let tone, !children.isEmpty, length <= longest else { return nil }
     let vector: JSONValue = [
       "width": .number(r1(size.width)), "height": .number(r1(size.height)),
       "tint": .string(tone.hex), "children": .array(children),
@@ -136,7 +139,7 @@ enum DrawnPaths {
 
   /// SVG path data for a path the description writes as numbers each followed by an operator:
   /// `x y m`, `x y l`, `x1 y1 x2 y2 x y c`, `x1 y1 x y q` and `h`.
-  static func pathData(_ text: String, placed: CGAffineTransform?) -> String? {
+  static func pathData(_ text: String, placed: CGAffineTransform?, longest: Int) -> String? {
     guard let placed else { return nil }
     let path = CGMutablePath()
     var numbers: [CGFloat] = []
@@ -170,6 +173,6 @@ enum DrawnPaths {
       numbers.removeAll(keepingCapacity: true)
     }
     guard numbers.isEmpty, !path.isEmpty else { return nil }
-    return Pictures.pathData(path)
+    return Pictures.pathData(path, longest: longest)
   }
 }

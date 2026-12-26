@@ -38,6 +38,7 @@ import io.rrmobile.android.internal.Reflection
  */
 internal class DrawingReader(
     private val reflection: Reflection,
+    longest: Int,
 ) {
     /** True for a modifier whose drawing code this reader runs. */
     fun isDrawing(modifier: Any): Boolean =
@@ -141,7 +142,7 @@ internal class DrawingReader(
     }
 
     // One of each, used again for every drawing: making an Android canvas allocates native memory.
-    private val catcher = RecordingCanvas(ComposePaths)
+    private val catcher = RecordingCanvas(ComposePaths, longest)
     private val canvas =
         androidx.compose.ui.graphics
             .Canvas(catcher)

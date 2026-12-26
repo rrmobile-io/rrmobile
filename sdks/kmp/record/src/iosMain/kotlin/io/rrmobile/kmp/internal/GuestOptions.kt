@@ -53,6 +53,8 @@ public object GuestOptions {
             includePii = bool(map["includePii"]) ?: defaults.includePii
             sampling = sampling(map["sampling"] as? Map<*, *>)
             inlineIconSize = (map["inlineIconSize"] as? Number)?.toInt() ?: defaults.inlineIconSize
+            maxInlineIconLength = (map["maxInlineIconLength"] as? Number)?.toInt() ?: defaults.maxInlineIconLength
+            maxDrawingLength = (map["maxDrawingLength"] as? Number)?.toInt() ?: defaults.maxDrawingLength
         }
     }
 
@@ -87,7 +89,8 @@ public object GuestOptions {
             texts(own.blockSelector).containsAll(texts(host.blockSelector)) &&
             texts(own.ignoreSelector).containsAll(texts(host.ignoreSelector)) &&
             texts(own.maskTextSelector).containsAll(texts(host.maskTextSelector)) &&
-            own.includePii == host.includePii
+            own.includePii == host.includePii &&
+            own.maxDrawingLength == host.maxDrawingLength
 
     /** Each text or pattern as its text, with a mark for a pattern, so two lists can be compared. */
     private fun texts(list: List<Any>): List<String> =

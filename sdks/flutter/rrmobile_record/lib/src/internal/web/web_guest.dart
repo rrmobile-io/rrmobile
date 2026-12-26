@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../../options.dart';
+import '../recorder/checked_options.dart';
 import '../recorder/pipeline.dart';
 import '../recorder/recorder.dart';
 import '../screen/reading.dart';
@@ -120,6 +121,9 @@ class WebGuest {
     }
     final WebPort? port = _port;
     _own = own;
+    if (own != null) {
+      _own = checkedOptions(own, _report);
+    }
     _attach = attach ?? const AttachOptions();
     _emit = emit;
     if (port == null) {

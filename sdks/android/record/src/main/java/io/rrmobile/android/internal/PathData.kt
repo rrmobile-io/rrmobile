@@ -6,9 +6,6 @@ package io.rrmobile.android.internal
  */
 @RRMobileInternalApi
 public object PathData {
-    /** Path data longer than this in all, clips included, leaves the drawing out. */
-    public const val MAX: Int = 10_000
-
     private val DIGITS = "0123456789abcdef".toCharArray()
 
     /** A number rounded to two decimal places, without a trailing zero or a fraction it does not need. */

@@ -33,6 +33,8 @@ class IosSdkTest {
                     blockSelector = listOf("ad", Regex("^promo-", setOf(RegexOption.MULTILINE, RegexOption.IGNORE_CASE)), 7)
                     includePii = true
                     inlineIconSize = 0
+                    maxInlineIconLength = 5_000
+                    maxDrawingLength = 6_000
                     this.sampling =
                         Sampling {
                             touchMove = null
@@ -53,6 +55,8 @@ class IosSdkTest {
         assertEquals(listOf("ad", mapOf("pattern" to "^promo-", "flags" to "im")), map["blockSelector"])
         assertEquals(true, map["includePii"])
         assertEquals(0, map["inlineIconSize"])
+        assertEquals(5_000, map["maxInlineIconLength"])
+        assertEquals(6_000, map["maxDrawingLength"])
         val sampling = assertIs<Map<*, *>>(map["sampling"])
         assertTrue("touchMove" in sampling)
         assertNull(sampling["touchMove"])
@@ -71,6 +75,8 @@ class IosSdkTest {
                 "maskTextSelector",
                 "includePii",
                 "inlineIconSize",
+                "maxInlineIconLength",
+                "maxDrawingLength",
                 "sampling",
             ),
             map.keys,

@@ -22,7 +22,7 @@ extension TreeReader {
     let key = ItemKey(host: id, identity: 0, parent: id, index: 0, kind: "shape")
     let node = Node(id: ids.id(for: key), type: .image, frame: space)
     node.fit = "fill"
-    guard let data = Pictures.pathData(path) else { return node }
+    guard let data = Pictures.pathData(path, longest: options.maxDrawingLength) else { return node }
     var drawn: [String: JSONValue] = ["type": "path", "d": .string(data)]
     if let fill { drawn["fill"] = .string(fill) }
     if layer.fillRule == .evenOdd { drawn["fillRule"] = "evenodd" }

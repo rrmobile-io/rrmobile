@@ -112,7 +112,7 @@ Compose keeps a hidden copy of the screen as HTML beside its canvas: every text,
 ## Limits
 
 - Start rrweb once: from Kotlin, or in the page.
-- These options of `UploadOptions` are not used on the web: `sessionTimeout`, `maxQueueBytes`, `allowedRedirects`, `domain` and `emit`. rrweb's client has rules of its own.
+- These options of `UploadOptions` are not used on the web: `sessionTimeout`, `maxQueueBytes`, `allowedRedirects`, `domain` and `emit`. rrweb's client has rules of its own. The options for sending that come in the next release, such as `sendInterval`, are not used there either.
 - `RRMobile.takeFullSnapshot()` works where `RRMobile.record` started rrweb. In the other two ways, ask for one with rrweb's own call.
 - A plugin's `eventProcessor` is not called on the web. Its `observer` works. Use the one in `WebOptions`.
 - After a recording stops and a new one starts, call `setScreenName` again.

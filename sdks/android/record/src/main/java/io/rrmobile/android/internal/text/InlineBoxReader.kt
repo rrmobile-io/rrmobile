@@ -21,6 +21,7 @@ import java.util.WeakHashMap
 /** Reads what the spans of a text draw in place of letters (feature spec 007, rule 18). Main thread only. */
 internal class InlineBoxReader(
     private val density: Float,
+    private val longest: Int,
 ) {
     private val work = TextPaint()
 
@@ -114,7 +115,7 @@ internal class InlineBoxReader(
         slot: Int,
         reading: ViewReading,
     ): Wireframe? {
-        val canvas = spanCanvas ?: RecordingCanvas(PlatformPaths).also { spanCanvas = it }
+        val canvas = spanCanvas ?: RecordingCanvas(PlatformPaths, longest).also { spanCanvas = it }
         canvas.reset(density, width, height, tints = true, ofView = true)
         work.set(paint)
         try {

@@ -59,6 +59,9 @@ public interface ComposeDoor {
 /** The way back through the door: what the Compose walk asks of the walk of Android views. */
 @RRMobileInternalApi
 public interface ViewWalk {
+    /** The option `maxDrawingLength`: a drawing with more path data than this is left out. */
+    public val maxDrawingLength: Int
+
     /**
      * Records [view], an Android view that a composable shows, and everything inside it, by the
      * rules for views (feature spec 007, rule 2). [x] and [y] are where it is drawn in the box of

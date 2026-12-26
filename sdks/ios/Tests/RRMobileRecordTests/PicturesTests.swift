@@ -12,7 +12,8 @@ final class PicturesTests: XCTestCase {
     path.addCurve(
       to: CGPoint(x: 0, y: 20), control1: CGPoint(x: 15, y: 25), control2: CGPoint(x: 5, y: 25))
     path.closeSubpath()
-    XCTAssertEqual(Pictures.pathData(path), "M0 0L10.13 0.5Q15 5 20 20C15 25 5 25 0 20Z")
+    XCTAssertEqual(
+      Pictures.pathData(path, longest: 10_000), "M0 0L10.13 0.5Q15 5 20 20C15 25 5 25 0 20Z")
   }
 
   func testAPathThatIsTooLongIsNotRecorded() {
@@ -21,7 +22,11 @@ final class PicturesTests: XCTestCase {
     for index in 0..<2000 {
       path.addLine(to: CGPoint(x: Double(index) * 1.11, y: Double(index) * 2.22))
     }
-    XCTAssertNil(Pictures.pathData(path))
+    XCTAssertNil(Pictures.pathData(path, longest: 10_000))
+    XCTAssertNotNil(Pictures.pathData(path, longest: 1_000_000))
+    XCTAssertNil(
+      Pictures.pathData(
+        CGPath(rect: CGRect(x: 0, y: 0, width: 1, height: 1), transform: nil), longest: 0))
   }
 
   /// A gray picture with transparency, as SwiftUI keeps a symbol.
@@ -72,11 +77,15 @@ final class PicturesTests: XCTestCase {
     let pictures = Pictures()
     let image = try mask(side: 30)
     let first = try XCTUnwrap(
-      pictures.dataURL(mask: image, tint: UIColor.blue.cgColor, tintHex: "#0000ff", maxPixels: 72))
+      pictures.dataURL(
+        mask: image, tint: UIColor.blue.cgColor, tintHex: "#0000ff", maxPixels: 72,
+        longest: 10_000))
     XCTAssertTrue(first.hasPrefix("data:image/png;base64,"))
-    XCTAssertLessThanOrEqual(first.count, Pictures.longest)
+    XCTAssertLessThanOrEqual(first.count, 10_000)
     XCTAssertEqual(
-      pictures.dataURL(mask: image, tint: UIColor.blue.cgColor, tintHex: "#0000ff", maxPixels: 72),
+      pictures.dataURL(
+        mask: image, tint: UIColor.blue.cgColor, tintHex: "#0000ff", maxPixels: 72,
+        longest: 10_000),
       first)
   }
 

@@ -71,6 +71,10 @@ export type RecordOptionsWithoutEmit = {
   includePii?: boolean;
   /** The native SDKs' own option: the largest one-color picture, in points, recorded with its pixels. */
   inlineIconSize?: number;
+  /** The most characters of such a picture's `data:` address. A longer one is left out. */
+  maxInlineIconLength?: number;
+  /** The most characters of path data in one drawing. A longer one is recorded without its paths; 0 records none. */
+  maxDrawingLength?: number;
   /**
    * Query parameters taken out of every http and https image URL before it is recorded, such as
    * `['token', 'sig']`; names match whatever their case. `'*'` takes out the whole query and

@@ -32,12 +32,10 @@ iOS has no second look: it records a spinner by a drawing of its own, which does
 
 ## Pictures and texts
 
-| Number                     | Value             | What it is                                                                        | Rule                                                                        | Where                                         |
-| -------------------------- | ----------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------- |
-| Default text size          | 14                | A text of this size is recorded without `fontSize`, and the converter draws it so | [Wireframes](/format/wireframes#for-text-and-inputs)                        | Android, iOS, Kotlin Multiplatform, converter |
-| Path data of one drawing   | 10,000 characters | A drawing with more is recorded without its paths                                 | [Drawings](/format/wireframes#drawings), rule 7                             | Android, iOS, Flutter, Kotlin Multiplatform   |
-| Address of a small picture | 10,000 characters | The longest `data:` URL of a one-color picture                                    | [Feature spec 005](/feature-specs/005-small-one-color-pictures#ios), rule 5 | Android, iOS, Flutter                         |
-| Largest `inlineIconSize`   | 1,024 points      | A larger value of the option counts as this one                                   | This page                                                                   | Android, iOS                                  |
+| Number                   | Value        | What it is                                                                        | Rule                                                 | Where                                         |
+| ------------------------ | ------------ | --------------------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------- |
+| Default text size        | 14           | A text of this size is recorded without `fontSize`, and the converter draws it so | [Wireframes](/format/wireframes#for-text-and-inputs) | Android, iOS, Kotlin Multiplatform, converter |
+| Largest `inlineIconSize` | 1,024 points | A larger value of the option counts as this one                                   | This page                                            | Android, iOS                                  |
 
 Flutter always records `fontSize`.
 
@@ -54,19 +52,15 @@ Flutter always records `fontSize`.
 
 ## Uploader
 
-The first four are rrweb's own, so that a backend sees the same requests from an app as from a web page. Kotlin Multiplatform has none of these on the web, where rrweb's browser client sends.
+Kotlin Multiplatform has none of these on the web, where rrweb's browser client sends.
 
-| Number                                         | Value                | What it is                                                                                 | Rule                                                          | Where                                       |
-| ---------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------- |
-| Wait before a send                             | 5 seconds            | How long an event is in the queue before the queue is sent                                 | [POST](/api/uploader#post), rule 1                            | Android, iOS, Flutter, Kotlin Multiplatform |
-| Longest wait before a send                     | 60 seconds           | The wait doubles after each request that failed, up to this                                | [POST](/api/uploader#post), rule 3                            | Android, iOS, Flutter, Kotlin Multiplatform |
-| Request timeout                                | 30 seconds           | A request with no answer by then has failed                                                | [POST](/api/uploader#post), rule 3                            | Android, iOS, Flutter, Kotlin Multiplatform |
-| Size of a request                              | 65,000 bytes         | The most one request carries, but for a single event that is larger                        | [POST](/api/uploader#post), rule 2                            | Android, iOS, Flutter, Kotlin Multiplatform |
-| Longest event on the WebSocket                 | 1,000,000 characters | A longer event is sent by POST                                                             | [WebSocket](/api/uploader#websocket), rule 6                  | Android, iOS, Flutter, Kotlin Multiplatform |
-| Shortest wait before the WebSocket opens again | 0.5 seconds          | Up to a second more is added, at random                                                    | [WebSocket](/api/uploader#websocket), rule 4                  | Android, iOS, Flutter, Kotlin Multiplatform |
-| Doublings of that wait                         | 6                    | The longest wait is 64 times the first, as in [WebSocket](/api/uploader#websocket), rule 4 | This page                                                     | Android, iOS, Flutter, Kotlin Multiplatform |
-| Calls kept before the start                    | 1,000 calls          | When one more is made, the oldest is dropped                                               | [Uploader](/api/uploader#before-the-recording-starts), rule 4 | Android, iOS, Flutter, Kotlin Multiplatform |
-| Redirects in a row                             | 20                   | A request that is redirected more often has failed                                         | This page                                                     | Android, Flutter, Kotlin Multiplatform      |
+| Number                                         | Value       | What it is                                                                                            | Rule                                                          | Where                                       |
+| ---------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------- |
+| Least of a time for sending                    | 1 second    | A smaller `sendInterval`, `maxRetryInterval` or `requestTimeout` is reported, and the default is used | [Options](/api/uploader#options), rule 4                      | Android, iOS, Flutter, Kotlin Multiplatform |
+| Shortest wait before the WebSocket opens again | 0.5 seconds | Up to a second more is added, at random                                                               | [WebSocket](/api/uploader#websocket), rule 4                  | Android, iOS, Flutter, Kotlin Multiplatform |
+| Doublings of that wait                         | 6           | The longest wait is 64 times the first, as in [WebSocket](/api/uploader#websocket), rule 4            | This page                                                     | Android, iOS, Flutter, Kotlin Multiplatform |
+| Calls kept before the start                    | 1,000 calls | When one more is made, the oldest is dropped                                                          | [Uploader](/api/uploader#before-the-recording-starts), rule 4 | Android, iOS, Flutter, Kotlin Multiplatform |
+| Redirects in a row                             | 20          | A request that is redirected more often has failed                                                    | This page                                                     | Android, Flutter, Kotlin Multiplatform      |
 
 On iOS the system counts the redirects, and the SDK has no number of its own.
 

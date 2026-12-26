@@ -44,16 +44,17 @@ internal object DrawRecorder {
      *
      * Drawing code that takes the platform's own canvas, as code that draws a text does, cannot
      * run here: it stops at that call. What it drew before is kept, and the result says that
-     * something was left out.
+     * something was left out. [longest] is the option `maxDrawingLength`.
      */
     fun drawing(
         node: DrawModifierNode,
         size: Size,
         density: Density,
         direction: LayoutDirection,
+        longest: Int,
     ): Drawn? {
         if (!(size.width > 0f && size.height > 0f) || !(density.density > 0f)) return null
-        val canvas = DrawingCanvas(1f / density.density)
+        val canvas = DrawingCanvas(1f / density.density, longest)
         try {
             CanvasDrawScope().draw(density, direction, canvas, size) {
                 val scope = DrawingScope(this, canvas)
@@ -67,16 +68,18 @@ internal object DrawRecorder {
 
     /**
      * The paths a vector picture draws, as the format's groups and paths, in the picture's own
-     * space. `null` when the picture cannot be read or is larger than the format allows.
+     * space. `null` when the picture cannot be read or has more path
+     * data than [longest], the option `maxDrawingLength`.
      */
     fun paths(
         vector: ComposeInternals.Vector,
         density: Density,
         direction: LayoutDirection,
+        longest: Int,
     ): List<Map<String, Any?>>? {
         val canvas = SinkCanvas()
         val out = ArrayList<Map<String, Any?>>()
-        val budget = IntArray(1) { MAX_PATH_DATA }
+        val budget = IntArray(1) { longest }
         return try {
             CanvasDrawScope().draw(density, direction, canvas, Size(vector.width, vector.height)) {
                 ComposeInternals.drawVector(vector, PathScope(this, canvas, out, budget))

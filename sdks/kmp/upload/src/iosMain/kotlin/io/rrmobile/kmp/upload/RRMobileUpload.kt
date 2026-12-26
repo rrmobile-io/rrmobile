@@ -106,6 +106,11 @@ public actual object RRMobileUpload {
             "meta" to meta(options.meta),
             "sessionTimeout" to options.sessionTimeout,
             "maxQueueBytes" to options.maxQueueBytes,
+            "sendInterval" to options.sendInterval,
+            "maxRetryInterval" to options.maxRetryInterval,
+            "requestTimeout" to options.requestTimeout,
+            "maxRequestBytes" to options.maxRequestBytes,
+            "maxSocketMessageBytes" to options.maxSocketMessageBytes,
             "allowedRedirects" to
                 when (options.allowedRedirects) {
                     AllowedRedirects.ANY -> "any"

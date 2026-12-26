@@ -1,6 +1,7 @@
 package io.rrmobile.kmp.compose.internal
 
 import androidx.compose.ui.layout.LayoutInfo
+import io.rrmobile.kmp.RecordOptions
 import io.rrmobile.kmp.internal.Privacy
 import io.rrmobile.kmp.internal.Wireframe
 
@@ -29,6 +30,9 @@ internal class ReadState(
         private set
     lateinit var privacy: Privacy
         private set
+
+    /** The option `maxDrawingLength` of the recording this is read for. */
+    var longestDrawing = RecordOptions().maxDrawingLength
 
     /** How many pixels a point is. */
     var scale = 1f

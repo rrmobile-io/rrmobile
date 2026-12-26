@@ -1,5 +1,6 @@
 package io.rrmobile.kmp.compose
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -257,18 +259,21 @@ class ReaderTest {
             assertEquals(4.0, inner.x)
         }
 
+    /** A picture with 25 characters of path data. */
+    private fun triangle(): ImageVector =
+        ImageVector
+            .Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+            .path(fill = SolidColor(Color.Black)) {
+                moveTo(2f, 2f)
+                lineTo(22f, 2f)
+                lineTo(12f, 20f)
+                close()
+            }.build()
+
     @Test
     fun aPictureDrawnFromPathsHasItsPaths() =
         reading { host ->
-            val vector =
-                ImageVector
-                    .Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
-                    .path(fill = SolidColor(Color.Black)) {
-                        moveTo(2f, 2f)
-                        lineTo(22f, 2f)
-                        lineTo(12f, 20f)
-                        close()
-                    }.build()
+            val vector = triangle()
             setContent {
                 RRMobileRoot { Icon(vector, contentDescription = null, tint = Color(0xFF336699), modifier = Modifier.testTag("icon")) }
             }
@@ -283,6 +288,32 @@ class ReaderTest {
             assertEquals("M 2 2L 22 2L 12 20L 2 2Z", path["d"])
             assertEquals("#000000", path["fill"])
         }
+
+    @Test
+    fun aDrawingWithMorePathDataThanTheLimitHasNoPaths() {
+        val screen: @Composable () -> Unit = {
+            RRMobileRoot {
+                Column {
+                    Icon(triangle(), contentDescription = null, modifier = Modifier.testTag("icon"))
+                    Canvas(Modifier.testTag("canvas").size(40.dp)) { drawCircle(Color.Red) }
+                    Box(Modifier.testTag("box").size(40.dp).background(Color.Blue))
+                }
+            }
+        }
+        reading(RecordOptions { maxDrawingLength = 0 }) { host ->
+            setContent(screen)
+            val root = read(host)
+            assertEquals("image", root.find("icon").type)
+            assertNull(root.find("icon").props["vector"])
+            assertTrue(all(root).none { it.props["vector"] != null })
+            // A simple background is a style of the view and no drawing.
+            assertEquals("#0000ff", root.find("box").style["backgroundColor"])
+        }
+        reading { host ->
+            setContent(screen)
+            assertEquals(2, all(read(host)).count { it.props["vector"] != null })
+        }
+    }
 
     @Test
     fun controlsAreFoundByWhatTheySayForAccessibility() =

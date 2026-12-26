@@ -96,11 +96,13 @@ final class Uploader: @unchecked Sendable {
   }
 
   @MainActor
-  func start(_ options: UploadOptions, platform: Platform) {
-    if let problem = Uploader.problem(with: options) {
-      report(RRMobileUploadError.invalidOption(problem), to: options)
+  func start(_ given: UploadOptions, platform: Platform) {
+    if let problem = Uploader.problem(with: given) {
+      report(RRMobileUploadError.invalidOption(problem), to: given)
       return
     }
+    let (options, invalid) = Uploader.valid(given)
+    for problem in invalid { report(RRMobileUploadError.invalidOption(problem), to: options) }
     stop(resetRecordingId: false, keepWaiting: true)
     let run = Run(options: options, platform: platform)
     network.allow(options.allowedRedirects)
@@ -265,8 +267,7 @@ final class Uploader: @unchecked Sendable {
     }
     let recorder = recorder
     run.transport = Transport(
-      network: network, addresses: addresses, publicApiKey: options.publicApiKey,
-      maxQueueBytes: options.maxQueueBytes,
+      network: network, addresses: addresses, options: options,
       timing: timing, scheduler: scheduler, log: log,
       onLoss: { [weak self] in
         self?.report(
@@ -356,12 +357,6 @@ final class Uploader: @unchecked Sendable {
 
   /// What is wrong with `options`, or nil.
   private static func problem(with options: UploadOptions) -> String? {
-    if options.sessionTimeout < 0 {
-      return "sessionTimeout must be 0 or more, but is \(options.sessionTimeout)"
-    }
-    if options.maxQueueBytes <= 0 {
-      return "maxQueueBytes must be more than 0, but is \(options.maxQueueBytes)"
-    }
     if options.meta.values.contains(where: {
       if case .number(let number) = $0 { return !number.isFinite } else { return false }
     }) {

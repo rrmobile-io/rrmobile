@@ -1,8 +1,7 @@
+@_spi(Guest) @_spi(Face) @testable import RRMobileRecord
 import UIKit
 import WebKit
 import XCTest
-
-@_spi(Guest) @_spi(Face) @testable import RRMobileRecord
 
 /// The entry for a guest (feature spec 012): the host's copy of what a guest shows, what the pipeline
 /// emits for it, and the view of a guest among UIKit views.
@@ -695,6 +694,8 @@ final class GuestTests: XCTestCase {
     XCTAssertEqual(block[0] as? String, "card")
     XCTAssertEqual(block[1] as? [String: String], ["pattern": "^secret", "flags": ""])
     XCTAssertEqual(data["inlineIconSize"] as? Int, 36)
+    XCTAssertEqual(data["maxInlineIconLength"] as? Int, 10_000)
+    XCTAssertEqual(data["maxDrawingLength"] as? Int, 10_000)
     let sampling = try XCTUnwrap(data["sampling"] as? [String: Any])
     XCTAssertTrue(sampling["touchMove"] is NSNull)
     XCTAssertEqual(sampling["touchInteractions"] as? [Int: Bool], [5: false])

@@ -130,20 +130,19 @@ void main() {
     recorder: recorder,
     network: IoNetwork.new,
     environment: FakeEnvironment(),
-    timing: Timing(
-      postEvery: 50,
-      postEveryMax: 200,
-      postTimeout: 2000,
-      reconnectFirst: 50,
-    ),
+    timing: Timing(leastWait: 1, reconnectFirst: 50),
   );
 
   UploadOptions options({
     AllowedRedirects allowedRedirects = AllowedRedirects.any,
+    int sendInterval = 50,
   }) => UploadOptions(
     serverUrl: '${backend.origin}/recordings/{recordingId}/events/ws',
     publicApiKey: 'key_1',
     allowedRedirects: allowedRedirects,
+    sendInterval: sendInterval,
+    maxRetryInterval: 200,
+    requestTimeout: 2000,
     record: RecordOptions(errorHandler: errors.add),
   );
 
@@ -195,7 +194,8 @@ void main() {
   test('events stream over the WebSocket', () async {
     backend.acceptSocket = true;
     final Uploader up = uploader();
-    up.start(options());
+    // Long enough for the socket to open first on a busy machine.
+    up.start(options(sendInterval: 5000));
     recorder.send(metaEvent(1000));
     recorder.send(snapshotEvent(1001));
     expect(tagOf(await backend.nextMessage()), 'recording-meta');
@@ -214,7 +214,12 @@ void main() {
         ..acceptSocket = true
         ..redirectSocketsTo = '/moved/ws';
       final Uploader up = uploader();
-      up.start(options(allowedRedirects: AllowedRedirects.sameHost));
+      up.start(
+        options(
+          allowedRedirects: AllowedRedirects.sameHost,
+          sendInterval: 5000,
+        ),
+      );
       recorder.send(metaEvent(1000));
       expect(tagOf(await backend.nextMessage()), 'recording-meta');
       expect(

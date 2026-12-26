@@ -284,7 +284,7 @@ internal class Recorder(
         val metrics = application.resources.displayMetrics
         val walker =
             targets.walker?.takeIf { it.density == metrics.density }
-                ?: TreeWalker(ids, metrics.density, rules, options.inlineIconSize).also { targets.walker = it }
+                ?: TreeWalker(ids, metrics.density, rules, options).also { targets.walker = it }
         // A full snapshot that was asked for makes every PNG again: a tint set on a drawable
         // itself, and not through its view, is not seen otherwise (feature spec 005, rule 17).
         if (force != 0) walker.pictures.forget()

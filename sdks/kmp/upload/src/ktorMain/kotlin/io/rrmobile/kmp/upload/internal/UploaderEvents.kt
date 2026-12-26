@@ -32,14 +32,6 @@ internal fun copy(value: Any?): Any? =
 /** What is wrong with [options], or null. */
 internal fun problem(options: UploadOptions): String? =
     when {
-        options.sessionTimeout < 0 -> {
-            "sessionTimeout must be 0 or more, but is ${options.sessionTimeout}"
-        }
-
-        options.maxQueueBytes <= 0 -> {
-            "maxQueueBytes must be more than 0, but is ${options.maxQueueBytes}"
-        }
-
         options.meta.values.any { it !is String && it !is Number && it !is Boolean } -> {
             "meta values must be strings, numbers or booleans"
         }

@@ -21,6 +21,11 @@ class NativeUploaderTest {
         assertEquals(theirs.meta, ours.meta)
         assertEquals(theirs.sessionTimeout, ours.sessionTimeout)
         assertEquals(theirs.maxQueueBytes, ours.maxQueueBytes)
+        assertEquals(theirs.sendInterval, ours.sendInterval)
+        assertEquals(theirs.maxRetryInterval, ours.maxRetryInterval)
+        assertEquals(theirs.requestTimeout, ours.requestTimeout)
+        assertEquals(theirs.maxRequestBytes, ours.maxRequestBytes)
+        assertEquals(theirs.maxSocketMessageBytes, ours.maxSocketMessageBytes)
         assertEquals(theirs.allowedRedirects, ours.allowedRedirects)
         assertNull(ours.emit)
         assertEquals(theirs.record.maskAllInputs, ours.record.maskAllInputs)
@@ -38,6 +43,11 @@ class NativeUploaderTest {
                     meta = mapOf("plan" to "pro")
                     sessionTimeout = 1_000
                     maxQueueBytes = 2_000
+                    sendInterval = 3_000
+                    maxRetryInterval = 4_000
+                    requestTimeout = 5_000
+                    maxRequestBytes = 6_000
+                    maxSocketMessageBytes = 7_000
                     record = RecordOptions { includePii = true }
                     emit = { event, isCheckout, sequenceId -> seen.add(Triple(event, isCheckout, sequenceId)) }
                     allowedRedirects = AllowedRedirects.SAME_HOST
@@ -48,6 +58,11 @@ class NativeUploaderTest {
         assertEquals(mapOf<String, Any>("plan" to "pro"), native.meta)
         assertEquals(1_000L, native.sessionTimeout)
         assertEquals(2_000L, native.maxQueueBytes)
+        assertEquals(3_000L, native.sendInterval)
+        assertEquals(4_000L, native.maxRetryInterval)
+        assertEquals(5_000L, native.requestTimeout)
+        assertEquals(6_000L, native.maxRequestBytes)
+        assertEquals(7_000L, native.maxSocketMessageBytes)
         assertEquals(true, native.record.includePii)
         assertEquals(NativeAllowedRedirects.SAME_HOST, native.allowedRedirects)
         val data = mapOf("tag" to "a")

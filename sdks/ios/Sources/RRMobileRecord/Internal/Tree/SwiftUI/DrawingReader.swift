@@ -2,10 +2,14 @@ import UIKit
 
 /// Reads what SwiftUI hands to its renderer as a drawing. Used on the main thread only.
 final class DrawingReader {
+  /// The option `maxDrawingLength`.
+  private let longest: Int
   /// The text of each drawing that was read, kept while SwiftUI keeps the drawing.
   private let drawings = NSMapTable<AnyObject, DrawnRead>.weakToStrongObjects()
   /// The drawings that are too long to be a text, by the ID of their wireframe.
   private var longDrawings: Set<Int> = []
+
+  init(longest: Int) { self.longest = longest }
 
   /// What was read from a drawing, and what it was read with.
   final class DrawnRead {
@@ -56,7 +60,7 @@ final class DrawingReader {
       let picture =
         read != nil
         ? nil
-        : DrawnPaths.picture(description, size: box.size) {
+        : DrawnPaths.picture(description, size: box.size, longest: longest) {
           DrawnText.tinted($0, by: filters, dark: dark)
         }
       let fresh = DrawnRead(filters: filters, dark: dark, read: read, picture: picture)

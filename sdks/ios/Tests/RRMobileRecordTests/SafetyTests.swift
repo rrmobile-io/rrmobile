@@ -15,6 +15,8 @@ final class SafetyTests: XCTestCase {
   func testAnIconSizeOutOfAllReasonDoesNotStopTheApp() throws {
     var options = RecordOptions()
     options.inlineIconSize = .max
+    options.maxInlineIconLength = .max
+    options.maxDrawingLength = .max
     let reader = TreeReader(options: options, ids: IDStore(), pictures: Pictures())
     let view = UIImageView(frame: CGRect(x: 0, y: 0, width: 20, height: 20))
     view.image = UIImage(systemName: "star.fill")
@@ -30,7 +32,8 @@ final class SafetyTests: XCTestCase {
       let image = try XCTUnwrap(UIImage(systemName: "star.fill")?.cgImage?.copy())
       freed = image
       first = pictures.dataURL(
-        mask: image, tint: UIColor.red.cgColor, tintHex: "#ff0000", maxPixels: 48)
+        mask: image, tint: UIColor.red.cgColor, tintHex: "#ff0000", maxPixels: 48,
+        longest: 10_000)
     }
     XCTAssertNotNil(first)
     // Another picture can only get the first one's identity once the first one is gone.

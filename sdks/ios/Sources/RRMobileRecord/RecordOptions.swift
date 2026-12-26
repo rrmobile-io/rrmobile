@@ -218,6 +218,14 @@ public struct RecordOptions: @unchecked Sendable {
   /// `0` records no picture with its pixels.
   public var inlineIconSize = 36
 
+  /// iOS's own. A picture that `inlineIconSize` lets through is left out when its `data:` URL is longer
+  /// than this, in characters. A larger `inlineIconSize` may need a larger length too.
+  public var maxInlineIconLength = 10_000
+
+  /// A drawing with more path data than this, in characters, is recorded without its paths: a shape, a
+  /// picture drawn as paths or an icon read from a font. `0` records no paths.
+  public var maxDrawingLength = 10_000
+
   /// iOS's own. The queue `emit` is called on. The default is the SDK's own queue.
   public var emitQueue: DispatchQueue?
 
@@ -237,6 +245,8 @@ public struct RecordOptions: @unchecked Sendable {
     transformImageUrlFn: (@Sendable (String, ViewInfo) -> String?)? = nil,
     includePii: Bool = false,
     inlineIconSize: Int = 36,
+    maxInlineIconLength: Int = 10_000,
+    maxDrawingLength: Int = 10_000,
     plugins: [RecordPlugin] = [],
     emitQueue: DispatchQueue? = nil,
     errorHandler: (@Sendable (any Error) -> Void)? = nil
@@ -256,6 +266,8 @@ public struct RecordOptions: @unchecked Sendable {
     self.transformImageUrlFn = transformImageUrlFn
     self.includePii = includePii
     self.inlineIconSize = inlineIconSize
+    self.maxInlineIconLength = maxInlineIconLength
+    self.maxDrawingLength = maxDrawingLength
     self.plugins = plugins
     self.emitQueue = emitQueue
     self.errorHandler = errorHandler

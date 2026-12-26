@@ -41,6 +41,16 @@ public class UploadOptions(
         internal set
     public var maxQueueBytes: Long = 10_000_000L
         internal set
+    public var sendInterval: Long = 5_000L
+        internal set
+    public var maxRetryInterval: Long = 60_000L
+        internal set
+    public var requestTimeout: Long = 30_000L
+        internal set
+    public var maxRequestBytes: Long = 65_000L
+        internal set
+    public var maxSocketMessageBytes: Long = 1_000_000L
+        internal set
     public var record: RecordOptions = RecordOptions()
         internal set
     public var emit: ((event: Event, isCheckout: Boolean, sequenceId: Long?) -> Unit)? = null
@@ -58,6 +68,11 @@ public class UploadOptions(
             it.meta = meta
             it.sessionTimeout = sessionTimeout
             it.maxQueueBytes = maxQueueBytes
+            it.sendInterval = sendInterval
+            it.maxRetryInterval = maxRetryInterval
+            it.requestTimeout = requestTimeout
+            it.maxRequestBytes = maxRequestBytes
+            it.maxSocketMessageBytes = maxSocketMessageBytes
             it.record = record
             it.emit = emit
             it.allowedRedirects = allowedRedirects
@@ -96,6 +111,46 @@ public class UploadOptions(
             get() = options.maxQueueBytes
             set(value) {
                 options.maxQueueBytes = value
+            }
+
+        /** Milliseconds an event waits in the queue before the queue is sent. Used only while events go by POST. */
+        public var sendInterval: Long
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.sendInterval
+            set(value) {
+                options.sendInterval = value
+            }
+
+        /** The longest wait after requests that failed, in milliseconds. The wait doubles after each one, up to this. */
+        public var maxRetryInterval: Long
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maxRetryInterval
+            set(value) {
+                options.maxRetryInterval = value
+            }
+
+        /** A request with no answer after this many milliseconds has failed. */
+        public var requestTimeout: Long
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.requestTimeout
+            set(value) {
+                options.requestTimeout = value
+            }
+
+        /** The most one request carries, in bytes of JSON. An event that is larger travels alone. */
+        public var maxRequestBytes: Long
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maxRequestBytes
+            set(value) {
+                options.maxRequestBytes = value
+            }
+
+        /** An event of more bytes than this is sent by POST, also while the WebSocket is open. */
+        public var maxSocketMessageBytes: Long
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maxSocketMessageBytes
+            set(value) {
+                options.maxSocketMessageBytes = value
             }
 
         /** The recorder's options. Its `errorHandler` also receives the uploader's errors. */

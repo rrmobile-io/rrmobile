@@ -43,17 +43,6 @@
       "kmp": ["DEFAULT_FONT_SIZE"],
       "convert": [".rrm-text { font: 400 "]
     },
-    "Path data of one drawing": {
-      "android": [{ "file": "PathData.kt", "text": "MAX" }, "MOST_PATH_DATA"],
-      "ios": [{ "file": "Pictures.swift", "text": "longest" }, "!children.isEmpty, length <= "],
-      "flutter": ["maxPathData"],
-      "kmp": ["MAX_PATH_DATA"]
-    },
-    "Address of a small picture": {
-      "android": [{ "file": "OneColorPictures.kt", "text": "LONGEST" }],
-      "ios": [{ "file": "Pictures.swift", "text": "longest" }],
-      "flutter": ["made.length <= "]
-    },
     "Largest `inlineIconSize`": {
       "android": [{ "file": "OneColorPictures.kt", "text": "LARGEST" }],
       "ios": ["largestIcon"]
@@ -87,35 +76,11 @@
       "android": ["MAX_PENDING_ERRORS"],
       "ios": ["maxPendingErrors"]
     },
-    "Wait before a send": {
-      "android": ["postEvery"],
-      "ios": ["postEvery"],
-      "flutter": ["this.postEvery"],
-      "kmp": ["postEvery"]
-    },
-    "Longest wait before a send": {
-      "android": ["postEveryMax"],
-      "ios": ["postEveryMax"],
-      "flutter": ["this.postEveryMax"],
-      "kmp": ["postEveryMax"]
-    },
-    "Request timeout": {
-      "android": ["postTimeout"],
-      "ios": ["postTimeout"],
-      "flutter": ["this.postTimeout"],
-      "kmp": ["postTimeout"]
-    },
-    "Size of a request": {
-      "android": ["batchBytes"],
-      "ios": ["batchBytes"],
-      "flutter": ["this.batchBytes"],
-      "kmp": ["batchBytes"]
-    },
-    "Longest event on the WebSocket": {
-      "android": ["socketLimit"],
-      "ios": ["socketLimit"],
-      "flutter": ["this.socketLimit"],
-      "kmp": ["socketLimit"]
+    "Least of a time for sending": {
+      "android": ["leastWait: Long = "],
+      "ios": ["leastWait = "],
+      "flutter": ["this.leastWait = "],
+      "kmp": ["leastWait: Long = "]
     },
     "Shortest wait before the WebSocket opens again": {
       "android": ["reconnectFirst"],
@@ -149,11 +114,19 @@
         "flutter": "options.dart",
         "kmp": { "own": "RecordOptions.kt", "sampling": "/Sampling.kt" }
       },
-      "options": ["maskAllInputs", "inlineIconSize", "includePii", "sampling.touchMove", "sampling.touchMoveCallback", "sampling.touchInteraction", "sampling.scroll", "sampling.mutation"]
+      "options": ["maskAllInputs", "inlineIconSize", "maxInlineIconLength", "maxDrawingLength", "includePii", "sampling.touchMove", "sampling.touchMoveCallback", "sampling.touchInteraction", "sampling.scroll", "sampling.mutation"]
     },
     "specs/api/uploader.md": {
       "file": { "android": "UploadOptions.kt", "ios": "UploadOptions.swift", "flutter": "upload_options.dart", "kmp": "UploadOptions.kt" },
-      "options": ["sessionTimeout", "maxQueueBytes"]
+      "options": [
+        "sessionTimeout",
+        "maxQueueBytes",
+        "sendInterval",
+        "maxRetryInterval",
+        "requestTimeout",
+        "maxRequestBytes",
+        "maxSocketMessageBytes"
+      ]
     }
   },
   "masking": {

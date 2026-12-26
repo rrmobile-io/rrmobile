@@ -35,6 +35,8 @@ internal class PictureReader(
         drawnPainters = HashSet()
     }
 
+    fun forget() = vectors.clear()
+
     /** Forgets the pictures that left the screen. */
     fun end() {
         vectors.keys.retainAll(drawnPainters)
@@ -51,7 +53,8 @@ internal class PictureReader(
         if (tree.limited) return
         val vector = ComposeInternals.vector(painter) ?: return
         drawnPainters.add(painter)
-        val paths = vectors.getOrPut(painter) { DrawRecorder.paths(vector, info.density, info.layoutDirection) } ?: return
+        val paths =
+            vectors.getOrPut(painter) { DrawRecorder.paths(vector, info.density, info.layoutDirection, state.longestDrawing) } ?: return
         val map = LinkedHashMap<String, Any?>()
         map["width"] = number(vector.width)
         map["height"] = number(vector.height)

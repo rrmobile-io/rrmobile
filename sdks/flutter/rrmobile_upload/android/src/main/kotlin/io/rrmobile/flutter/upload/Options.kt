@@ -23,6 +23,11 @@ internal object Options {
             meta = meta(map["meta"])
             sessionTimeout = (map["sessionTimeout"] as? Number)?.toLong() ?: standard.sessionTimeout
             maxQueueBytes = (map["maxQueueBytes"] as? Number)?.toLong() ?: standard.maxQueueBytes
+            sendInterval = (map["sendInterval"] as? Number)?.toLong() ?: standard.sendInterval
+            maxRetryInterval = (map["maxRetryInterval"] as? Number)?.toLong() ?: standard.maxRetryInterval
+            requestTimeout = (map["requestTimeout"] as? Number)?.toLong() ?: standard.requestTimeout
+            maxRequestBytes = (map["maxRequestBytes"] as? Number)?.toLong() ?: standard.maxRequestBytes
+            maxSocketMessageBytes = (map["maxSocketMessageBytes"] as? Number)?.toLong() ?: standard.maxSocketMessageBytes
             this.record = record
             allowedRedirects = when (map["allowedRedirects"]) {
                 "sameHost" -> AllowedRedirects.SAME_HOST
@@ -91,6 +96,8 @@ internal object Options {
                 mutation = time("mutation", standardSampling.mutation)
             }
             inlineIconSize = (map["inlineIconSize"] as? Number)?.toInt() ?: standard.inlineIconSize
+            maxInlineIconLength = (map["maxInlineIconLength"] as? Number)?.toInt() ?: standard.maxInlineIconLength
+            maxDrawingLength = (map["maxDrawingLength"] as? Number)?.toInt() ?: standard.maxDrawingLength
         }
     }
 }

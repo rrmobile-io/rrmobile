@@ -26,6 +26,16 @@ export type UploadOptions = {
   meta?: Record<string, MetaValue>;
   sessionTimeout?: number;
   maxQueueBytes?: number;
+  /** Milliseconds an event waits when it is sent by POST. Several events go in one request. */
+  sendInterval?: number;
+  /** The longest wait, in milliseconds, between requests that fail. Never shorter than sendInterval. */
+  maxRetryInterval?: number;
+  /** A request with no answer after this many milliseconds has failed, and is sent again. */
+  requestTimeout?: number;
+  /** The most bytes of events in one request. A larger event has a request of its own. */
+  maxRequestBytes?: number;
+  /** An event with more bytes than this goes by POST, and never over the WebSocket. */
+  maxSocketMessageBytes?: number;
   allowedRedirects?: "any" | "sameHost" | "none";
   /** The record options other than emit. includePii and errorHandler are set here. */
   record?: RecordOptionsWithoutEmit;

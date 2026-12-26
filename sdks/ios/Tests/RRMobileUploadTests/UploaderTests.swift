@@ -296,25 +296,106 @@ final class UploaderTests: XCTestCase {
   }
 
   func testAnOversizedEventNeverUsesTheSocket() {
-    var timing = Timing()
-    timing.socketLimit = 500
-    let rig = Rig(timing: timing)
-    rig.start()
+    let rig = Rig()
+    var options = rig.options()
+    options.maxSocketMessageBytes = 500
+    rig.start(options)
     rig.recorder.emitSnapshot(at: rig.now)
     rig.openSocket()
 
-    rig.recorder.emitChange(at: rig.now, text: String(repeating: "x", count: 600))
+    // Fewer than 500 characters, and more than 500 bytes.
+    rig.recorder.emitChange(at: rig.now, text: String(repeating: "\u{20ac}", count: 200))
     XCTAssertEqual(rig.socket.sent.count, 3)
     XCTAssertEqual(rig.summary(rig.network.posts[0].lines), ["3:2"])
 
-    // One attempt only.
-    rig.network.fail()
-    rig.scheduler.advance(120_000)
-    XCTAssertEqual(rig.network.posts.count, 1)
-    XCTAssertEqual(rig.logs.value.count, 1)
+    rig.network.answer()
 
     rig.recorder.emitChange(at: rig.now)
     XCTAssertEqual(rig.summary([rig.socket.sent[3]]), ["3:3"])
+    rig.scheduler.advance(120_000)
+    XCTAssertEqual(rig.network.posts.count, 1)
+    XCTAssertTrue(rig.logs.value.isEmpty)
+  }
+
+  func testAnOversizedEventThatFailedIsSentAgain() {
+    let rig = Rig()
+    var options = rig.options()
+    options.maxSocketMessageBytes = 500
+    rig.start(options)
+    rig.recorder.emitSnapshot(at: rig.now)
+    rig.openSocket()
+    rig.recorder.emitChange(at: rig.now, text: String(repeating: "x", count: 600))
+    rig.network.fail()
+    XCTAssertEqual(rig.logs.value.count, 1)
+
+    // It waits in the queue, with what comes after it, and never goes over the open socket.
+    rig.recorder.emitChange(at: rig.now)
+    XCTAssertEqual(rig.socket.sent.count, 3)
+    rig.scheduler.advance(5_000)
+    XCTAssertEqual(rig.summary(rig.network.posts[1].lines), ["3:2", "3:3"])
+    rig.network.fail()
+    rig.scheduler.advance(10_000)
+    XCTAssertEqual(rig.summary(rig.network.posts[2].lines), ["3:2", "3:3"])
+    rig.network.answer()
+
+    rig.recorder.emitChange(at: rig.now)
+    XCTAssertEqual(rig.summary([rig.socket.sent[3]]), ["3:4"])
+    rig.scheduler.advance(120_000)
+    XCTAssertEqual(rig.network.posts.count, 3)
+  }
+
+  func testTheAppSetsTheWaitsAndTheSizes() {
+    let rig = Rig()
+    var options = rig.options()
+    options.sendInterval = 2_000
+    options.maxRetryInterval = 6_000
+    options.requestTimeout = 10_000
+    options.maxRequestBytes = 1
+    rig.start(options)
+    rig.recorder.emitSnapshot(at: rig.now)
+
+    // The wait begins with `sendInterval` and doubles up to `maxRetryInterval`.
+    for wait in [2_000, 4_000, 6_000, 6_000] {
+      let before = rig.network.posts.count
+      rig.scheduler.advance(wait - 1)
+      XCTAssertEqual(rig.network.posts.count, before, "before \(wait)")
+      rig.scheduler.advance(1)
+      XCTAssertEqual(rig.network.posts.count, before + 1, "after \(wait)")
+      XCTAssertEqual(rig.network.posts[before].timeout, 10)
+      XCTAssertEqual(rig.network.posts[before].lines.count, 1)
+      rig.network.fail()
+    }
+  }
+
+  func testAMaxRetryIntervalBelowTheSendIntervalCountsAsIt() {
+    let rig = Rig()
+    var options = rig.options()
+    options.sendInterval = 5_000
+    options.maxRetryInterval = 1_000
+    rig.start(options)
+    rig.recorder.emitSnapshot(at: rig.now)
+    rig.scheduler.advance(5_000)
+    rig.network.fail()
+    rig.scheduler.advance(4_999)
+    XCTAssertEqual(rig.network.posts.count, 1)
+    rig.scheduler.advance(1)
+    XCTAssertEqual(rig.network.posts.count, 2)
+  }
+
+  func testTheLargestNumbersDoNotStopTheApp() {
+    let rig = Rig()
+    var options = rig.options()
+    options.sendInterval = .max
+    options.maxRetryInterval = .max
+    options.requestTimeout = .max
+    options.maxRequestBytes = .max
+    options.maxSocketMessageBytes = .max
+    options.maxQueueBytes = .max
+    rig.start(options)
+    rig.recorder.emitSnapshot(at: rig.now)
+    rig.uploader.stop(resetRecordingId: false)
+    XCTAssertEqual(rig.network.posts.count, 1)
+    XCTAssertTrue(rig.errors.value.isEmpty)
   }
 
   func testStopClosesTheRecordingAndStartCarriesOn() {
@@ -734,10 +815,8 @@ final class UploaderTests: XCTestCase {
   func testWrongOptionsAreReportedAndNothingStarts() {
     let rig = Rig()
     rig.start(rig.options(serverUrl: "not a url"))
-    rig.start(rig.options(sessionTimeout: -1))
-    rig.start(rig.options(maxQueueBytes: 0))
     rig.start(rig.options(meta: ["ratio": .number(.nan)]))
-    XCTAssertEqual(rig.errors.value.count, 4)
+    XCTAssertEqual(rig.errors.value.count, 2)
     XCTAssertEqual(rig.recorder.starts, 0)
     rig.uploader.stop(resetRecordingId: false)
     XCTAssertEqual(rig.recorder.stops, 0)
@@ -746,9 +825,37 @@ final class UploaderTests: XCTestCase {
   func testAWrongOptionDoesNotStopARecordingThatRuns() {
     let rig = Rig()
     rig.start()
-    rig.start(rig.options(maxQueueBytes: 0))
+    rig.start(rig.options(meta: ["ratio": .number(.nan)]))
     XCTAssertEqual(rig.recorder.stops, 0)
     XCTAssertEqual(rig.errors.value.count, 1)
+  }
+
+  func testANumberBelowTheLeastIsReportedAndTheDefaultUsed() {
+    let numbers: [(name: String, key: WritableKeyPath<UploadOptions, Int>, least: Int)] = [
+      ("sessionTimeout", \.sessionTimeout, 0), ("maxQueueBytes", \.maxQueueBytes, 1),
+      ("sendInterval", \.sendInterval, 1_000), ("maxRetryInterval", \.maxRetryInterval, 1_000),
+      ("requestTimeout", \.requestTimeout, 1_000), ("maxRequestBytes", \.maxRequestBytes, 1),
+      ("maxSocketMessageBytes", \.maxSocketMessageBytes, 1),
+    ]
+    let defaults = UploadOptions(serverUrl: "https://replay.example.com", publicApiKey: "key")
+    for number in numbers {
+      var options = defaults
+      options[keyPath: number.key] = number.least
+      let least = Uploader.valid(options)
+      XCTAssertEqual(least.invalid, [], number.name)
+      XCTAssertEqual(least.0[keyPath: number.key], number.least)
+
+      options[keyPath: number.key] = number.least - 1
+      let less = Uploader.valid(options)
+      XCTAssertEqual(less.invalid.count, 1)
+      XCTAssertEqual(less.invalid.first?.hasPrefix(number.name), true)
+      XCTAssertEqual(less.0[keyPath: number.key], defaults[keyPath: number.key])
+    }
+
+    let rig = Rig()
+    rig.start(rig.options(sessionTimeout: -1, maxQueueBytes: 0))
+    XCTAssertEqual(rig.errors.value.count, 2)
+    XCTAssertEqual(rig.recorder.starts, 1)
   }
 
   func testGetRecordingIdMakesTheIdTheNextStartUses() throws {

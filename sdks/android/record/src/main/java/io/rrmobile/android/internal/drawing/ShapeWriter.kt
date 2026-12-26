@@ -18,6 +18,8 @@ import io.rrmobile.android.internal.views.fills
  */
 internal class ShapeWriter(
     private val space: SpaceCanvas,
+    /** The option `maxDrawingLength`: more path data than this in all, clips included, leaves the drawing out. */
+    private val longest: Int,
 ) {
     private var behind = ArrayList<Map<String, Any?>>()
     private var over = ArrayList<Map<String, Any?>>()
@@ -80,7 +82,7 @@ internal class ShapeWriter(
     }
 
     fun result(): Drawn {
-        if (characters > PathData.MAX) return Drawn(null, null, leftOut = true)
+        if (characters > longest) return Drawn(null, null, leftOut = true)
 
         fun drawing(list: List<Map<String, Any?>>) =
             if (list.isEmpty()) {

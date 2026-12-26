@@ -247,7 +247,7 @@ final class TextReaderTests: XCTestCase {
   }
 
   func testATextThatStaysIsLaidOutOnce() {
-    let cache = TextReader.Cache()
+    let cache = TextReader.Cache(longestDrawing: 10_000)
     let mutable = NSMutableAttributedString(attributedString: string(sentence))
     let first = cache.shown(mutable, width: 300, height: 21, lineLimit: 1, fit: TextReader.Fit())
     let again = cache.shown(

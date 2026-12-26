@@ -122,7 +122,7 @@ internal class Uploader(
         }
         halt(reset = false, keepWaiting = true, byApp = false)
         val mark = halts.value
-        val run = Run(options, platform, getRecordingId())
+        val run = Run(checkedOptions(options, timing.leastWait) { report(options, it) }, platform, getRecordingId())
         post(Command.Start(run, now()))
         val stopRecorder =
             try {
@@ -328,8 +328,7 @@ internal class Uploader(
                     scope,
                     network(options.allowedRedirects),
                     addresses,
-                    options.publicApiKey,
-                    options.maxQueueBytes,
+                    options,
                     timing,
                     log,
                     onLoss = {

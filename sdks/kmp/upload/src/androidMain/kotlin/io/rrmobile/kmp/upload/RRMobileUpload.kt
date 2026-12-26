@@ -55,6 +55,11 @@ public actual object RRMobileUpload {
             meta = options.meta
             sessionTimeout = options.sessionTimeout
             maxQueueBytes = options.maxQueueBytes
+            sendInterval = options.sendInterval
+            maxRetryInterval = options.maxRetryInterval
+            requestTimeout = options.requestTimeout
+            maxRequestBytes = options.maxRequestBytes
+            maxSocketMessageBytes = options.maxSocketMessageBytes
             record = Native.options(options.record)
             emit = options.emit?.let { emit -> { event, isCheckout, sequenceId -> emit(Native.event(event), isCheckout, sequenceId) } }
             allowedRedirects = NativeAllowedRedirects.valueOf(options.allowedRedirects.name)

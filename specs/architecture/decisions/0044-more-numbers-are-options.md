@@ -28,7 +28,7 @@ This page has the names and rules. They go to [Options](/api/options), [Uploader
 1. While the WebSocket is open and usable, each event is sent over it at once. `sendInterval`, `maxRetryInterval`, `requestTimeout` and `maxRequestBytes` are about POST, and change nothing then.
 2. A `maxRetryInterval` below `sendInterval` counts as `sendInterval`.
 3. `maxSocketMessageBytes` counts bytes, as a server's limit does. Today's limit counts characters.
-4. An event larger than `maxSocketMessageBytes` is sent by POST at once, in a request of its own. When that fails it goes into the queue and is tried again by POST, like any other event. Today it is tried once. Events after it may arrive first: their numbers give the order.
+4. An event larger than `maxSocketMessageBytes` is sent by POST at once, in a request of its own. When that fails it goes to the front of the queue and is tried again by POST, and the events behind it wait. Today it is tried once. Events that went over the socket meanwhile arrive first: their numbers give the order.
 
 Rule 4 is needed for the option to be safe. A replay cannot start without a full snapshot, and full snapshots are the largest events. Of 16,751 in the recordings of one development machine, 12 in 100 are larger than 128,000 bytes, and none is larger than 1,000,000.
 
@@ -53,7 +53,7 @@ A value below the least is reported to `errorHandler` and the default is used, a
 ### Where they are
 
 1. Every SDK has all of them, but for `maxInlineIconLength` on the platforms where nothing is recorded with its pixels.
-2. On the web they have no effect on sending: rrweb's own client sends there, and has no options for them. `maxDrawingLength` holds for the canvas.
+2. In the Kotlin Multiplatform SDK the options of the uploader have no effect on the web: rrweb's own client sends there, and has no options for them. In the Flutter SDK they have, because its uploader sends there too. `maxDrawingLength` holds for the canvas in both.
 3. In the Android and Kotlin Multiplatform SDKs they come with or after the block of [decision 0043](/architecture/decisions/0043-options-in-kotlin-are-built-in-a-block).
 
 ## Turned down

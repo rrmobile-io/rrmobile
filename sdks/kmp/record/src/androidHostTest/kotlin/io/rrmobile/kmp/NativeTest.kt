@@ -50,6 +50,8 @@ class NativeTest {
         assertEquals(theirs.maskTextSelector, ours.maskTextSelector)
         assertEquals(theirs.includePii, ours.includePii)
         assertEquals(theirs.inlineIconSize, ours.inlineIconSize)
+        assertEquals(theirs.maxInlineIconLength, ours.maxInlineIconLength)
+        assertEquals(theirs.maxDrawingLength, ours.maxDrawingLength)
         assertNull(ours.emitExecutor)
         assertEquals(theirs.sampling.touchMove, ours.sampling.touchMove)
         assertEquals(theirs.sampling.touchMoveCallback, ours.sampling.touchMoveCallback)
@@ -89,6 +91,8 @@ class NativeTest {
                         mutation = 16
                     }
                 inlineIconSize = 48
+                maxInlineIconLength = 5_000
+                maxDrawingLength = 6_000
             }
         val native = Native.options(options)
         native.errorHandler!!(IllegalStateException("x"))
@@ -114,6 +118,8 @@ class NativeTest {
         assertEquals(NativeInputSampling.Last, native.sampling.input)
         assertEquals(16L, native.sampling.mutation)
         assertEquals(48, native.inlineIconSize)
+        assertEquals(5_000, native.maxInlineIconLength)
+        assertEquals(6_000, native.maxDrawingLength)
     }
 
     @Test

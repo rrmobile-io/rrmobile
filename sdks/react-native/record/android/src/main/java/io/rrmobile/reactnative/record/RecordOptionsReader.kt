@@ -43,6 +43,8 @@ object RecordOptionsReader {
             includePii = reader.boolean("includePii") ?: defaults.includePii
             sampling = reader.obj("sampling")?.let { sampling(it, report) } ?: defaults.sampling
             inlineIconSize = reader.number("inlineIconSize")?.toInt() ?: defaults.inlineIconSize
+            maxInlineIconLength = reader.number("maxInlineIconLength")?.toInt() ?: defaults.maxInlineIconLength
+            maxDrawingLength = reader.number("maxDrawingLength")?.toInt() ?: defaults.maxDrawingLength
             transformImageUrlFn = reader.strings("imageUrlParamsToRemove")?.takeIf { it.isNotEmpty() }?.let { names ->
                 { url, _ -> ImageUrls.removeParams(url, names) }
             }

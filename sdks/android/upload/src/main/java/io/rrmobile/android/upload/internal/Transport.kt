@@ -1,6 +1,6 @@
 package io.rrmobile.android.upload.internal
 
-import io.rrmobile.android.upload.AllowedRedirects
+import io.rrmobile.android.upload.UploadOptions
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
@@ -25,10 +25,8 @@ import java.util.concurrent.TimeUnit
  */
 internal class Transport(
     client: OkHttpClient,
-    redirects: AllowedRedirects,
+    private val options: UploadOptions,
     private val addresses: Addresses,
-    private val publicApiKey: String,
-    private val maxQueueBytes: Long,
     private val timing: Timing,
     private val timer: ScheduledExecutorService,
     private val log: (message: String, error: Throwable?) -> Unit,
@@ -37,8 +35,8 @@ internal class Transport(
     /** The queue has been sent after a loss. Called on the timer's thread. */
     private val onRoom: () -> Unit,
 ) {
-    private val socketClient = socketClient(client, redirects)
-    private val postClient = postClient(client, redirects, timing)
+    private val socketClient = socketClient(client, options.allowedRedirects)
+    private val postClient = postClient(client, options.allowedRedirects, options.requestTimeout)
 
     private val lock = Any()
     private val queue = ArrayDeque<Outgoing>()
@@ -53,7 +51,7 @@ internal class Transport(
     private var reconnect: ScheduledFuture<*>? = null
 
     private var posting = false
-    private var postWait = timing.postEvery
+    private var postWait = options.sendInterval
     private var look: ScheduledFuture<*>? = null
 
     private var background = false
@@ -73,13 +71,13 @@ internal class Transport(
                     return
                 }
             }
-            if (item.json.length > timing.socketLimit) {
+            if (oversized(item)) {
                 postAlone(item)
                 return
             }
             if (socket == null && !background) connect()
             if (usable() && drainToSocket() && socket?.send(item.json) == true) return
-            if (queue.isNotEmpty() && !item.isRecordingMeta && queuedBytes + item.bytes > maxQueueBytes) {
+            if (queue.isNotEmpty() && !item.isRecordingMeta && queuedBytes + item.bytes > options.maxQueueBytes) {
                 dropping = true
                 askedForRoom = false
                 timer.execute(onLoss)
@@ -138,6 +136,9 @@ internal class Transport(
 
     private fun usable(): Boolean = open && !rejected && socket != null
 
+    /** An event this large never goes over the WebSocket. */
+    private fun oversized(item: Outgoing): Boolean = item.bytes > options.maxSocketMessageBytes
+
     private fun add(item: Outgoing) {
         queue.addLast(item)
         queuedBytes += item.bytes
@@ -148,7 +149,7 @@ internal class Transport(
         val socket = socket ?: return false
         while (true) {
             val item = queue.peekFirst() ?: break
-            if (!socket.send(item.json)) return false
+            if (oversized(item) || !socket.send(item.json)) return false
             queue.removeFirst()
             queuedBytes -= item.bytes
         }
@@ -195,7 +196,7 @@ internal class Transport(
         while (true) {
             val item = queue.peekFirst() ?: break
             val separator = if (batch.isEmpty()) 0 else 1
-            if (batch.isNotEmpty() && size + separator + item.bytes >= timing.batchBytes) break
+            if (batch.isNotEmpty() && size + separator + item.bytes > options.maxRequestBytes) break
             batch += queue.removeFirst()
             queuedBytes -= item.bytes
             size += separator + item.bytes
@@ -224,7 +225,7 @@ internal class Transport(
     private fun posted() {
         synchronized(lock) {
             posting = false
-            postWait = timing.postEvery
+            postWait = options.sendInterval
             when {
                 queue.isEmpty() -> sent()
                 closed || !(usable() && drainToSocket()) -> postNext()
@@ -241,16 +242,21 @@ internal class Transport(
             log(if (closed) "Could not send the last events" else "Could not POST events; they will be sent again", error)
             // After stop there is one attempt only.
             if (closed) return
-            for (item in batch.asReversed()) {
-                queue.addFirst(item)
-                queuedBytes += item.bytes
-            }
-            postWait = minOf(postWait * 2, timing.postEveryMax)
+            putBack(batch)
+            val most = maxOf(options.maxRetryInterval, options.sendInterval)
+            postWait = if (postWait > most - postWait) most else postWait * 2
             if (look == null) lookIn(postWait)
         }
     }
 
-    /** An event too large for the socket: one request, one attempt. */
+    private fun putBack(items: List<Outgoing>) {
+        for (item in items.asReversed()) {
+            queue.addFirst(item)
+            queuedBytes += item.bytes
+        }
+    }
+
+    /** An event too large for the socket: a request of its own, at once. When that fails it waits in the queue. */
     private fun postAlone(item: Outgoing) {
         post(item.json).enqueue(
             object : Callback {
@@ -258,15 +264,29 @@ internal class Transport(
                     call: Call,
                     response: Response,
                 ) {
-                    response.use { if (!it.isSuccessful) log("Could not POST an oversized event: ${it.code} ${it.message}", null) }
+                    response.use {
+                        if (!it.isSuccessful) failedAlone(item, IOException("Bad response from POST: ${it.code} ${it.message}"))
+                    }
                 }
 
                 override fun onFailure(
                     call: Call,
                     e: IOException,
-                ) = log("Could not POST an oversized event", e)
+                ) = failedAlone(item, e)
             },
         )
+    }
+
+    private fun failedAlone(
+        item: Outgoing,
+        error: IOException,
+    ) {
+        synchronized(lock) {
+            log(if (closed) "Could not send an oversized event" else "Could not POST an oversized event; it will be sent again", error)
+            if (closed) return
+            putBack(listOf(item))
+            if (look == null && !posting) lookIn(postWait)
+        }
     }
 
     private fun post(body: String): Call =
@@ -274,7 +294,7 @@ internal class Transport(
             Request
                 .Builder()
                 .url(addresses.post)
-                .header("Authorization", "Bearer $publicApiKey")
+                .header("Authorization", "Bearer ${options.publicApiKey}")
                 .post(body.toRequestBody(NDJSON))
                 .build(),
         )

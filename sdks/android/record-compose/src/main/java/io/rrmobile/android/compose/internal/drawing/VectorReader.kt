@@ -30,6 +30,8 @@ import java.util.WeakHashMap
 internal class VectorReader(
     private val brushes: BrushReader,
     private val reflection: Reflection,
+    /** The option `maxDrawingLength`: a drawing with more path data than this is left out. */
+    private val longest: Int,
 ) {
     /** The path data last written for each path, and the commands it was written from. */
     private val written = WeakHashMap<Any, Pair<List<PathNode>, String>>()
@@ -55,7 +57,7 @@ internal class VectorReader(
         val size = state(component, "viewportSize") as? Size ?: return null
         if (size.width <= 0f || size.height <= 0f) return null
 
-        val budget = intArrayOf(MAX_PATH_DATA)
+        val budget = intArrayOf(longest)
         var children = group(root, budget) ?: return null
         // Compose mirrors a drawing that asks for it in a right-to-left layout.
         if (state(painter, "autoMirror") == true && direction == LayoutDirection.Rtl) {
@@ -189,9 +191,6 @@ internal class VectorReader(
     ): Any? = (reflection.get(target, "$name\$delegate") as? State<*>)?.value
 
     companion object {
-        /** Path data longer than this in all, clips included, leaves the drawing out. */
-        const val MAX_PATH_DATA = PathData.MAX
-
         private const val EVEN_ODD = 1
         private const val CAP_ROUND = 1
         private const val CAP_SQUARE = 2

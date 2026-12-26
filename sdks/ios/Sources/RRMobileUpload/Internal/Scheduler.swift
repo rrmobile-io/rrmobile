@@ -1,21 +1,12 @@
 import Foundation
 
-/// The numbers of specs/api/uploader.md, "Sending", in milliseconds and bytes. They are rrweb's; tests use shorter times.
+/// The waits of specs/api/uploader.md, "Sending", that are not options, in milliseconds. They are rrweb's; tests use
+/// shorter times.
 struct Timing {
-  /// How long an event waits in the queue before the queue is looked at.
-  var postEvery = 5_000
-  /// The longest wait after requests that failed.
-  var postEveryMax = 60_000
-  /// A request that has no answer after this long has failed.
-  var postTimeout = 30_000
   /// The first wait before the WebSocket is opened again.
   var reconnectFirst = 500 + Int.random(in: 0...1_000)
   /// The wait doubles this many times at most.
   var reconnectDoublings = 6
-  /// The most one request carries, unless a single event is larger.
-  var batchBytes = 65_000
-  /// An event with more characters than this never goes over the WebSocket.
-  var socketLimit = 1_000_000
 }
 
 /// Something that was asked to happen later and can be called off.
