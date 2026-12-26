@@ -1,7 +1,7 @@
 ---
 title: Watch your app on your computer
 description: Run local-replay on your computer, point your app at it, and watch your own recordings replay, live and afterwards.
-status: draft
+status: accepted
 order: 2
 ---
 
