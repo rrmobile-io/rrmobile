@@ -2,12 +2,8 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { PlatformPage } from "../components/PlatformPage.tsx";
 import { platformMeta } from "../lib/pageMeta.ts";
-import {
-  demoAddresses,
-  demoTitle,
-  platformBySlug,
-  site,
-} from "../site.config.ts";
+import { demoAddresses, demoTitle } from "../lib/demos.ts";
+import { platformBySlug, site } from "../site.config.ts";
 
 /**
  * The address of one demo: `/flutter/web`, `/react-native/expo-ios`, or `/android/demo` for a

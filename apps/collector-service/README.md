@@ -137,7 +137,7 @@ pnpm --filter collector-service format
 pnpm --filter collector-service lint
 ```
 
-`format` lays the code out, and `lint` checks it and changes nothing. The rules are in `eslint.config.js`. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. `src/routeTree.gen.ts` is left out: TanStack Router writes it.
+`format` lays the code out, and `lint` checks it and changes nothing. The rules are in `eslint.config.js`. One is not a default: a file has at most 400 lines, tests aside. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. `src/routeTree.gen.ts` is left out: TanStack Router writes it.
 
 ## Releases
 

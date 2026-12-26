@@ -13,18 +13,16 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
+import type { ReactNode } from "react";
 
 import { EventList } from "../../components/EventList.tsx";
 import { LivePlayer } from "../../components/LivePlayer.tsx";
-import { Player, playerSize } from "../../components/Player.tsx";
+import { playerSize } from "../../components/Player.tsx";
 import type { PlayerControls } from "../../components/Player.tsx";
+import { Details } from "../../components/RecordingDetails.tsx";
+import { ReplayArea } from "../../components/ReplayArea.tsx";
 import { StatusBadge } from "../../components/StatusBadge.tsx";
-import {
-  formatBytes,
-  formatDateTime,
-  formatDuration,
-} from "../../lib/format.ts";
+import { formatDateTime } from "../../lib/format.ts";
 import { isReceiving } from "../../lib/live.ts";
 import {
   fetchRecording,
@@ -247,62 +245,6 @@ function Session({ recording }: { recording: RecordingMeta }) {
   );
 }
 
-function ReplayArea({
-  replay,
-  failure,
-  recording,
-  controls,
-}: {
-  replay: Replay | null;
-  failure: string | null;
-  recording: RecordingMeta;
-  controls: RefObject<PlayerControls | null>;
-}) {
-  if (failure)
-    return <Notice title="The recording could not be loaded" text={failure} />;
-  if (!replay) {
-    return (
-      <p className="flex items-center gap-2 text-sm text-slate-500">
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        Converting the recording
-      </p>
-    );
-  }
-  if (replay.error)
-    return (
-      <Notice
-        title="The converter refused this recording"
-        text={replay.error}
-      />
-    );
-  const hasSnapshot = replay.events.some((event) => event.type === 2);
-  if (!hasSnapshot || replay.events.length < 2) {
-    return (
-      <Notice
-        title="Nothing to replay yet"
-        text="A replay needs a meta event, a full snapshot and at least one more event. The events that did arrive are in the list."
-      />
-    );
-  }
-  return (
-    <Player
-      events={replay.events}
-      viewport={recording.viewport}
-      controls={controls}
-    />
-  );
-}
-
-function Notice({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="max-w-xs px-4 text-center">
-      <AlertTriangle className="mx-auto size-6 text-amber-500" aria-hidden />
-      <p className="mt-2 font-medium">{title}</p>
-      <p className="mt-1 text-sm text-slate-500">{text}</p>
-    </div>
-  );
-}
-
 function Warnings({ replay }: { replay: Replay }) {
   const [open, setOpen] = useState(false);
   return (
@@ -325,83 +267,6 @@ function Warnings({ replay }: { replay: Replay }) {
         </ul>
       )}
     </div>
-  );
-}
-
-function Details({ recording }: { recording: RecordingMeta }) {
-  const length =
-    recording.firstEventAt !== null && recording.lastEventAt !== null
-      ? recording.lastEventAt - recording.firstEventAt
-      : 0;
-  const rows: [string, ReactNode][] = [
-    ["Recording ID", <span className="font-mono text-xs">{recording.id}</span>],
-    [
-      "First event",
-      recording.firstEventAt === null
-        ? "none"
-        : formatDateTime(recording.firstEventAt),
-    ],
-    [
-      "Last event",
-      recording.lastEventAt === null
-        ? "none"
-        : formatDateTime(recording.lastEventAt),
-    ],
-    ["Length", formatDuration(length)],
-    [
-      "Events",
-      `${recording.eventCount}, of which ${recording.fullSnapshots} full snapshots`,
-    ],
-    ["Size", formatBytes(recording.bytes)],
-    [
-      "Window",
-      recording.viewport
-        ? `${recording.viewport.width} × ${recording.viewport.height} points`
-        : "unknown",
-    ],
-    [
-      "Screens",
-      recording.screens.length ? recording.screens.join(" → ") : "none",
-    ],
-    ["API key", recording.apiKey ?? "none sent"],
-  ];
-  return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
-      <PropertyList rows={rows} />
-      <h2 className="mt-6 text-xs font-medium uppercase tracking-wide text-slate-500">
-        From the meta event
-      </h2>
-      <PropertyList
-        rows={Object.entries(recording.rrmobile ?? {}).map(([key, value]) => [
-          key,
-          String(value),
-        ])}
-      />
-      <h2 className="mt-6 text-xs font-medium uppercase tracking-wide text-slate-500">
-        From the uploader
-      </h2>
-      <PropertyList
-        rows={Object.entries(recording.recordingMeta).map(([key, value]) => [
-          key,
-          String(value),
-        ])}
-      />
-    </div>
-  );
-}
-
-function PropertyList({ rows }: { rows: [string, ReactNode][] }) {
-  if (!rows.length)
-    return <p className="mt-2 text-slate-400">Nothing was sent.</p>;
-  return (
-    <dl className="mt-2 divide-y divide-slate-100">
-      {rows.map(([name, value]) => (
-        <div key={name} className="flex gap-4 py-1.5">
-          <dt className="w-32 shrink-0 text-slate-500">{name}</dt>
-          <dd className="min-w-0 break-words">{value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 

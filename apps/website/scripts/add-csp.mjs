@@ -15,10 +15,10 @@ import { fileURLToPath } from "node:url";
 
 import {
   appetizeMode,
-  collectorUrl,
   measurementId,
   webAddress,
-} from "../src/site.config.ts";
+} from "../src/lib/buildSettings.ts";
+import { collectorUrl } from "../src/site.config.ts";
 
 const output = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

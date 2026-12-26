@@ -35,7 +35,7 @@ pnpm --filter website format
 pnpm --filter website lint
 ```
 
-`format` lays the code out, and `lint` checks it and changes nothing. The rules are in `eslint.config.js`. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. `src/routeTree.gen.ts` is left out: TanStack Router writes it.
+`format` lays the code out, and `lint` checks it and changes nothing. The rules are in `eslint.config.js`. One is not a default: a file has at most 400 lines. Where the code breaks one on purpose, a comment beside it turns the rule off and says why. `src/routeTree.gen.ts` is left out: TanStack Router writes it.
 
 ## Settings
 
@@ -76,7 +76,7 @@ Each demo has an address of its own, which opens the platform's page at its demo
 | `/react-native/android`, `/react-native/ios`           | The bare React Native app on that phone.                                   |
 | `/react-native/expo-android`, `/react-native/expo-ios` | The Expo app on that phone.                                                |
 
-The addresses come from `appetize.apps`, through `demoAddresses` in `src/site.config.ts`: a platform with one app has only `demo`, and a new app gets its address by itself. An app with no demo yet still has its address, and says it is on its way. Each is a page of its own in the build, `flutter/web.html`, so it works on a first visit and a reload, and it names the platform's page as its canonical address. No link on the site leads to one: they are for sharing. On a platform's page, switching the app does not change the address.
+The addresses come from `appetize.apps`, through `demoAddresses` in `src/lib/demos.ts`: a platform with one app has only `demo`, and a new app gets its address by itself. An app with no demo yet still has its address, and says it is on its way. Each is a page of its own in the build, `flutter/web.html`, so it works on a first visit and a reload, and it names the platform's page as its canonical address. No link on the site leads to one: they are for sharing. On a platform's page, switching the app does not change the address.
 
 On the landing page the same names work as a fragment: `/#flutter` opens the demo with Flutter's tab, and `/#flutter/web`, `/#react-native/expo-ios` or `/#android/demo` with that app chosen. The page reads the fragment once it is drawn, and again when it changes, but not while a demo is starting or recording. Any other fragment is left to the browser, as `/#demo` is.
 
