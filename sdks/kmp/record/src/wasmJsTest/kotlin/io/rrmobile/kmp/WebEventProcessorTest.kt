@@ -44,7 +44,7 @@ class WebEventProcessorTest {
 
     @Test
     fun itIsAPluginOfRrwebsGivenLastWithNoObserver() {
-        val options = WebRecording.rrwebOptions(RecordOptions(), WebOptions(eventProcessor = { it }))
+        val options = WebRecording.rrwebOptions(RecordOptions(), WebOptions { eventProcessor = { it } })
         assertEquals("rrmobile/compose@1,rrmobile/kotlin-event-processor@1", pluginNames(options))
         assertTrue(!hasObserver(options, 1))
     }
@@ -55,11 +55,13 @@ class WebEventProcessorTest {
         val options =
             WebRecording.rrwebOptions(
                 RecordOptions(),
-                WebOptions(eventProcessor = { event ->
-                    seen += event.type
-                    setScrubbed(event.raw)
-                    event
-                }),
+                WebOptions {
+                    eventProcessor = { event ->
+                        seen += event.type
+                        setScrubbed(event.raw)
+                        event
+                    }
+                },
             )
         val event = parseJs("""{"type":3,"data":{"source":5,"text":"secret"},"timestamp":1}""")
         val out = throughPlugins(options, event)
@@ -73,11 +75,11 @@ class WebEventProcessorTest {
         val options =
             WebRecording.rrwebOptions(
                 RecordOptions(),
-                WebOptions(
+                WebOptions {
                     eventProcessor = {
                         RRWebEvent.fromJson("""{"type":5,"data":{"tag":"replaced","payload":{}},"timestamp":${it.timestamp}}""")
-                    },
-                ),
+                    }
+                },
             )
         val out = throughPlugins(options, parseJs("""{"type":3,"data":{"source":5,"text":"secret"},"timestamp":42}"""))
         assertEquals("""{"type":5,"data":{"tag":"replaced","payload":{}},"timestamp":42}""", stringify(out))
@@ -90,10 +92,12 @@ class WebEventProcessorTest {
         val options =
             WebRecording.rrwebOptions(
                 RecordOptions(),
-                WebOptions(eventProcessor = {
-                    seen += it.toJson()
-                    it
-                }),
+                WebOptions {
+                    eventProcessor = {
+                        seen += it.toJson()
+                        it
+                    }
+                },
             )
         throughPlugins(options, parseJs(GUEST_EVENT))
         assertEquals(listOf("""{"type":5,"data":{"tag":"from-canvas","payload":{}},"timestamp":7}"""), seen)
@@ -104,8 +108,8 @@ class WebEventProcessorTest {
         val errors = ArrayList<Throwable>()
         val options =
             WebRecording.rrwebOptions(
-                RecordOptions(errorHandler = { errors += it }),
-                WebOptions(eventProcessor = { throw IllegalStateException("scrubber failed") }),
+                RecordOptions { errorHandler = { errors += it } },
+                WebOptions { eventProcessor = { throw IllegalStateException("scrubber failed") } },
             )
         val event = parseJs("""{"type":3,"data":{"source":5,"text":"kept"},"timestamp":1}""")
         val out = throughPlugins(options, event)
@@ -118,8 +122,8 @@ class WebEventProcessorTest {
     fun anErrorHandlerThatThrowsDoesNotReachRrweb() {
         val options =
             WebRecording.rrwebOptions(
-                RecordOptions(errorHandler = { throw IllegalStateException("handler") }),
-                WebOptions(eventProcessor = { throw IllegalStateException("processor") }),
+                RecordOptions { errorHandler = { throw IllegalStateException("handler") } },
+                WebOptions { eventProcessor = { throw IllegalStateException("processor") } },
             )
         val event = parseJs("""{"type":4,"data":{},"timestamp":1}""")
         assertSame(event, throughPlugins(options, event))

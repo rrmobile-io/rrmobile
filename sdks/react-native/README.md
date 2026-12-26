@@ -64,7 +64,7 @@ pnpm --filter "./sdks/react-native/*" lint
 
 A release is a tag `react-native-v<version>` on `main`, for both packages at once. npm takes each version once and never takes it back, so a mistake is fixed by the next version.
 
-1. Release the native SDKs the packages pin, if they are not out: `rrmobileAndroidVersion` in each `android/build.gradle` and `rrmobile_ios_version` in each podspec.
+1. Release the native SDKs the packages pin, if they are not out: `rrmobileAndroidVersion` in each `android/build.gradle` and `rrmobile_ios_version` in each podspec. The Android code writes its options in a block, so it needs an Android SDK newer than 0.2.1.
 2. Change the version with `pnpm release:version react-native <version>`, from the repo root. It also closes the [changelog](CHANGELOG.md). It changes both `package.json` files, and pins the native SDKs' versions in this repo. Merge the change to `main`.
 3. The project owner pushes the tag. A tag is never moved or deleted. The pods take their sources from it.
 4. The [`react-native-release`](../../.github/workflows/react-native-release.yml) workflow checks that the tag names both versions and points at a commit on `main`, and that the pinned native SDKs are released: the three Android artifacts on Maven Central, and the iOS SDK's tag in this repo. It runs the type check and the tests, packs both packages and stages them on npm. Staged, they cannot be installed yet.

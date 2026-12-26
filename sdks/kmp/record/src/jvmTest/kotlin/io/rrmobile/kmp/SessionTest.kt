@@ -161,7 +161,13 @@ class SessionTest {
                 {}
             })
         val events =
-            record(RecordOptions(plugins = listOf(fake, own), errorHandler = { errors.add(it) }), expected = 3) {
+            record(
+                RecordOptions {
+                    plugins = listOf(fake, own)
+                    errorHandler = { errors.add(it) }
+                },
+                expected = 3,
+            ) {
                 it.onReading(reading("Total: 1"))
             }
         assertEquals(listOf("app/clicks@1"), events.filter { it.first.type == 6 }.map { it.first.map()["plugin"] })
@@ -173,7 +179,7 @@ class SessionTest {
     fun aReadingWithoutTextSaysSoOnce() {
         val errors = CopyOnWriteArrayList<Throwable>()
         val events =
-            record(RecordOptions(errorHandler = { errors.add(it) }), expected = 3) {
+            record(RecordOptions { errorHandler = { errors.add(it) } }, expected = 3) {
                 it.onReading(reading("", limited = true))
                 it.onReading(reading("", limited = true))
             }

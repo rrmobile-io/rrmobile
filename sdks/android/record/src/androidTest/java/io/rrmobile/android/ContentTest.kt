@@ -67,7 +67,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ContentTest : RecorderTest() {
     // Inputs are masked unless an option says otherwise; these tests read the values.
-    private val unmasked = RecordOptions(maskAllInputs = false)
+    private val unmasked = RecordOptions { maskAllInputs = false }
 
     @Suppress("DEPRECATION") // Text fields made from a value and a callback are deprecated, and still in every app.
     @Test

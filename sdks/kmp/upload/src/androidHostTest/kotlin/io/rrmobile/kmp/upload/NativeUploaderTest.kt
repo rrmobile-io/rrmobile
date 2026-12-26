@@ -34,15 +34,16 @@ class NativeUploaderTest {
                 UploadOptions(
                     serverUrl = "https://example.com/{recordingId}",
                     publicApiKey = "public_key",
-                    meta = mapOf("plan" to "pro"),
-                    sessionTimeout = 1_000,
-                    maxQueueBytes = 2_000,
-                    record = RecordOptions(includePii = true),
-                    emit = { event, isCheckout, sequenceId -> seen.add(Triple(event, isCheckout, sequenceId)) },
-                    allowedRedirects = AllowedRedirects.SAME_HOST,
+                ) {
+                    meta = mapOf("plan" to "pro")
+                    sessionTimeout = 1_000
+                    maxQueueBytes = 2_000
+                    record = RecordOptions { includePii = true }
+                    emit = { event, isCheckout, sequenceId -> seen.add(Triple(event, isCheckout, sequenceId)) }
+                    allowedRedirects = AllowedRedirects.SAME_HOST
                     // On Android the app's ID is the domain: this is not handed over.
-                    domain = "desktop.example",
-                ),
+                    domain = "desktop.example"
+                },
             )
         assertEquals(mapOf<String, Any>("plan" to "pro"), native.meta)
         assertEquals(1_000L, native.sessionTimeout)

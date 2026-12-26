@@ -35,19 +35,19 @@ class PrivacyRulesTest {
         assertEquals(0, rules.flags("spinner"))
         assertEquals(0, rules.flags(null))
         // An empty list turns keywords off.
-        assertEquals(0, PrivacyRules(RecordOptions(maskTextKeywords = emptyList())) { errors += it }.flags("card_number"))
+        assertEquals(0, PrivacyRules(RecordOptions { maskTextKeywords = emptyList() }) { errors += it }.flags("card_number"))
     }
 
     @Test
     fun selectorsMatchExactStringsAndRegexes() {
         val rules =
             PrivacyRules(
-                RecordOptions(
-                    blockSelector = listOf("map", Regex("^ad_")),
-                    ignoreSelector = listOf("search"),
-                    maskTextSelector = listOf(Regex("total$")),
-                    maskTextKeywords = emptyList(),
-                ),
+                RecordOptions {
+                    blockSelector = listOf("map", Regex("^ad_"))
+                    ignoreSelector = listOf("search")
+                    maskTextSelector = listOf(Regex("total$"))
+                    maskTextKeywords = emptyList()
+                },
             ) { errors += it }
         assertEquals(PrivacyRules.BLOCK, rules.flags("map"))
         assertEquals(0, rules.flags("map_view"))
@@ -60,7 +60,7 @@ class PrivacyRulesTest {
 
     @Test
     fun aMatcherOfTheWrongTypeIsReportedAndLeftOut() {
-        val rules = PrivacyRules(RecordOptions(blockSelector = listOf(42, "map"))) { errors += it }
+        val rules = PrivacyRules(RecordOptions { blockSelector = listOf(42, "map") }) { errors += it }
         assertEquals(1, errors.size)
         assertEquals(PrivacyRules.BLOCK, rules.flags("map"))
     }
@@ -69,7 +69,12 @@ class PrivacyRulesTest {
     fun inputsAreMaskedByDefaultAndByKind() {
         assertTrue(PrivacyRules(RecordOptions()) { errors += it }.masksInput(InputKind.Text))
         val some =
-            PrivacyRules(RecordOptions(maskAllInputs = false, maskInputOptions = mapOf(InputKind.Email to true, InputKind.Tel to false))) {
+            PrivacyRules(
+                RecordOptions {
+                    maskAllInputs = false
+                    maskInputOptions = mapOf(InputKind.Email to true, InputKind.Tel to false)
+                },
+            ) {
                 errors += it
             }
         assertTrue(some.masksInput(InputKind.Email))
@@ -112,7 +117,7 @@ class PrivacyRulesTest {
     @Test
     fun aTextOnOneLineSaysSoWithAnEmptyListOfLineBreaks() {
         val masker =
-            Masker(RecordOptions(maskTextFn = { text, _ -> if (text == "secret") "[6]" else "*".repeat(text.length) })) { errors += it }
+            Masker(RecordOptions { maskTextFn = { text, _ -> if (text == "secret") "[6]" else "*".repeat(text.length) } }) { errors += it }
         // The lines were read and there is one.
         assertEquals(
             emptyList<Int>(),
@@ -154,13 +159,13 @@ class PrivacyRulesTest {
         val seen = ArrayList<ViewInfo>()
         val masker =
             Masker(
-                RecordOptions(
+                RecordOptions {
                     maskTextFn = { text, view ->
                         seen += view
                         "[${text.length}]"
-                    },
-                    maskInputFn = { _, _ -> throw IllegalStateException("boom") },
-                ),
+                    }
+                    maskInputFn = { _, _ -> throw IllegalStateException("boom") }
+                },
             ) { errors += it }
         val text =
             masker.node(
@@ -192,7 +197,7 @@ class PrivacyRulesTest {
     fun imageAddressesGoThroughTheAppsFunction() {
         val masker =
             Masker(
-                RecordOptions(transformImageUrlFn = { url, _ -> if (url.contains("private")) null else url.substringBefore('?') }),
+                RecordOptions { transformImageUrlFn = { url, _ -> if (url.contains("private")) null else url.substringBefore('?') } },
             ) { errors += it }
 
         fun image(url: String) =

@@ -38,7 +38,7 @@ internal class WebRecorder(private val way: Way, collector: String?) : PlatformR
         else -> "${collector.trimEnd('/')}/recordings/{recordingId}/events/ws"
     }
 
-    private val options = RecordOptions(errorHandler = { error -> println("rrmobile: ${error.message}") })
+    private val options = RecordOptions { errorHandler = { error -> println("rrmobile: ${error.message}") } }
 
     /**
      * rrweb's own options for the page. The address of this page says where the app sends its
@@ -47,23 +47,21 @@ internal class WebRecorder(private val way: Way, collector: String?) : PlatformR
      * before an event is delivered or sent. A demo token in the address's fragment goes the same
      * way, should the entry point not have taken it out.
      */
-    private val web = WebOptions(
+    private val web = WebOptions {
         eventProcessor = { event ->
             if (event.type == META) cutQuery(event.raw)
             event
-        },
-    )
+        }
+    }
 
     override fun start(): String? {
         when (way) {
             Way.Uploader -> {
                 RRMobileUpload.start(
-                    UploadOptions(
-                        serverUrl = serverUrl,
-                        publicApiKey = PUBLIC_API_KEY,
-                        meta = mapOf("app" to "kmp-web"),
-                        record = options,
-                    ),
+                    UploadOptions(serverUrl = serverUrl, publicApiKey = PUBLIC_API_KEY) {
+                        meta = mapOf("app" to "kmp-web")
+                        record = options
+                    },
                     web,
                 )
                 return RRMobileUpload.getRecordingId()

@@ -42,7 +42,7 @@ class PointerTest {
         feed: (RecordingSession) -> Unit,
     ): List<Map<String, Any?>> {
         val events = CopyOnWriteArrayList<Event>()
-        val session = RecordingSession(RecordOptions(sampling = sampling), { event, _ -> events.add(event) }, platform)
+        val session = RecordingSession(RecordOptions { this.sampling = sampling }, { event, _ -> events.add(event) }, platform)
         session.start()
         try {
             session.onReading(reading())
@@ -92,7 +92,13 @@ class PointerTest {
     @Test
     fun aMouseThatMovesWithNoButtonDownIsAMouseMove() {
         val events =
-            record(Sampling(touchMove = 0, touchMoveCallback = 50), expected = 1) {
+            record(
+                Sampling {
+                    touchMove = 0
+                    touchMoveCallback = 50
+                },
+                expected = 1,
+            ) {
                 it.onPointer(mouse(PointerAction.Move, 10.0, 10.0))
                 it.onPointer(mouse(PointerAction.Move, 200.0, 300.0))
                 // Outside the window nothing is recorded.
@@ -110,13 +116,25 @@ class PointerTest {
     fun betweenTwoPositionsOnlyTheLastPlaceIsKept() {
         // One position a minute: the first is taken, and where the mouse came to rest.
         val events =
-            record(Sampling(touchMove = 60_000, touchMoveCallback = 50), expected = 1) {
+            record(
+                Sampling {
+                    touchMove = 60_000
+                    touchMoveCallback = 50
+                },
+                expected = 1,
+            ) {
                 for (x in 1..20) it.onPointer(mouse(PointerAction.Move, x * 10.0, 100.0))
             }
         assertEquals(listOf(10.0, 200.0), events.single().positions().map { it["x"] })
         // A press does not lose where the mouse came to rest before it.
         val pressed =
-            record(Sampling(touchMove = 60_000, touchMoveCallback = 60_000), expected = 2) {
+            record(
+                Sampling {
+                    touchMove = 60_000
+                    touchMoveCallback = 60_000
+                },
+                expected = 2,
+            ) {
                 for (x in 1..3) it.onPointer(mouse(PointerAction.Move, x * 10.0, 100.0))
                 it.onPointer(mouse(PointerAction.Press, 30.0, 100.0))
             }
@@ -127,7 +145,13 @@ class PointerTest {
     @Test
     fun withTouchMoveOffNoMovementIsRecorded() {
         val events =
-            record(Sampling(touchMove = null, touchMoveCallback = 20), expected = 2) {
+            record(
+                Sampling {
+                    touchMove = null
+                    touchMoveCallback = 20
+                },
+                expected = 2,
+            ) {
                 it.onPointer(mouse(PointerAction.Move, 10.0, 10.0))
                 it.onPointer(mouse(PointerAction.Press, 10.0, 10.0))
                 it.onPointer(mouse(PointerAction.Move, 20.0, 10.0))
@@ -141,7 +165,13 @@ class PointerTest {
     fun theWayToAPressAndToAReleaseComesBeforeIt() {
         // Positions would wait a minute: a press and a release do not wait for them.
         val events =
-            record(Sampling(touchMove = 0, touchMoveCallback = 60_000), expected = 4) {
+            record(
+                Sampling {
+                    touchMove = 0
+                    touchMoveCallback = 60_000
+                },
+                expected = 4,
+            ) {
                 it.onPointer(mouse(PointerAction.Move, 5.0, 5.0))
                 it.onPointer(mouse(PointerAction.Press, 10.0, 10.0))
                 it.onPointer(mouse(PointerAction.Move, 20.0, 10.0))
@@ -158,7 +188,13 @@ class PointerTest {
     @Test
     fun fingersAreToldApartByTheLowestFreeNumber() {
         val events =
-            record(Sampling(touchMove = 0, touchMoveCallback = 60_000), expected = 6) {
+            record(
+                Sampling {
+                    touchMove = 0
+                    touchMoveCallback = 60_000
+                },
+                expected = 6,
+            ) {
                 it.onPointer(finger(PointerAction.Press, 7, 10.0, 10.0))
                 it.onPointer(finger(PointerAction.Press, 9, 50.0, 50.0))
                 it.onPointer(finger(PointerAction.Release, 7, 10.0, 10.0))
@@ -193,14 +229,27 @@ class PointerTest {
     @Test
     fun interactionsCanBeTurnedOff() {
         val none =
-            record(Sampling(touchMove = 0, touchMoveCallback = 20, touchInteraction = false), expected = 1) {
+            record(
+                Sampling {
+                    touchMove = 0
+                    touchMoveCallback = 20
+                    touchInteraction = false
+                },
+                expected = 1,
+            ) {
                 it.onPointer(mouse(PointerAction.Press, 10.0, 10.0))
                 it.onPointer(mouse(PointerAction.Move, 20.0, 10.0))
                 it.onPointer(mouse(PointerAction.Release, 20.0, 10.0))
             }
         assertEquals(listOf(1), none.map { it["source"] })
         val noEnd =
-            record(Sampling(touchMove = null, touchInteractions = mapOf(TouchInteraction.TouchEnd to false)), expected = 1) {
+            record(
+                Sampling {
+                    touchMove = null
+                    touchInteractions = mapOf(TouchInteraction.TouchEnd to false)
+                },
+                expected = 1,
+            ) {
                 it.onPointer(mouse(PointerAction.Press, 10.0, 10.0))
                 it.onPointer(mouse(PointerAction.Release, 20.0, 10.0))
             }
@@ -210,7 +259,7 @@ class PointerTest {
     @Test
     fun aPressOutsideTheWindowIsNotRecorded() {
         val events =
-            record(Sampling(touchMove = null), expected = 0) {
+            record(Sampling { touchMove = null }, expected = 0) {
                 it.onPointer(mouse(PointerAction.Press, 500.0, 10.0))
                 it.onPointer(mouse(PointerAction.Release, 10.0, 10.0))
             }

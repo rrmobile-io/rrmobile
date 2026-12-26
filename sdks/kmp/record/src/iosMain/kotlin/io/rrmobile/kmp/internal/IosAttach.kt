@@ -83,13 +83,13 @@ public object IosAttach {
                 when {
                     started != null -> {
                         Attachment(
-                            AttachOptions(
-                                started.maskTextFn,
-                                started.maskInputFn,
-                                started.transformImageUrlFn,
-                                started.plugins,
-                                started.errorHandler,
-                            ),
+                            AttachOptions {
+                                maskTextFn = started.maskTextFn
+                                maskInputFn = started.maskInputFn
+                                transformImageUrlFn = started.transformImageUrlFn
+                                this.plugins = started.plugins
+                                errorHandler = started.errorHandler
+                            },
                             started,
                         )
                     }

@@ -231,6 +231,32 @@ The web only: [rrweb's own options](https://github.com/rrweb-io/rrweb/blob/main/
 | `sampling`                                                                  | `WebSampling?`                  | `WebSampling(media)`: milliseconds between two events of a video or sound. The rest is `RecordOptions.sampling` |
 | `eventProcessor`                                                            | `((RRWebEvent) -> RRWebEvent)?` | Changes every event before it is delivered or sent. It cannot drop one                                          |
 
+## Options in a block
+
+In the next release an app writes its options in a block, and not as arguments:
+
+```kotlin
+UploadOptions("https://replay.example.com/recordings/{recordingId}/events/ws", "public_key_...") {
+    meta = mapOf("appVersion" to "2.4.0")
+    record = RecordOptions {
+        maskTextSelector = listOf("account_number")
+        sampling = Sampling { scroll = 150 }
+    }
+}
+```
+
+| Now                                                  | In the next release                            |
+| ---------------------------------------------------- | ---------------------------------------------- |
+| `RecordOptions()`                                    | the same                                       |
+| `RecordOptions(includePii = true)`                   | `RecordOptions { includePii = true }`          |
+| `UploadOptions(serverUrl = url, publicApiKey = key)` | the same                                       |
+| `UploadOptions(url, key, meta = meta)`               | `UploadOptions(url, key) { this.meta = meta }` |
+| `options.copy(inlineIconSize = 0)`                   | `options.copy { inlineIconSize = 0 }`          |
+
+- This holds for `RecordOptions`, `Sampling`, `UploadOptions`, `WebViewOptions`, `AttachOptions`, `DesktopOptions`, `WebOptions` and `WebSampling`. Their options keep their names, types and defaults.
+- In the fourth row `meta` is a variable of your function. `this.meta` is the option of that name.
+- An option cannot be read in a block, so `includePii = includePii` does not compile. For a property of your class, write `includePii = this@Settings.includePii`.
+
 ## Composables and modifiers
 
 They are in the artifact `record-compose`, and are imported from `io.rrmobile.kmp.compose`:

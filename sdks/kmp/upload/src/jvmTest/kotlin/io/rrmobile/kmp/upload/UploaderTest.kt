@@ -164,16 +164,18 @@ class UploaderTest {
             sessionTimeout: Long = 1_800_000,
             emit: ((Event, Boolean, Long?) -> Unit)? = null,
             meta: Map<String, Any> = mapOf("plan" to "pro"),
-        ) = UploadOptions(
-            serverUrl = serverUrl,
-            publicApiKey = "public_key_1",
-            meta = meta,
-            sessionTimeout = sessionTimeout,
-            maxQueueBytes = maxQueueBytes,
-            record = RecordOptions(includePii = includePii, errorHandler = { errors += it.message.orEmpty() }),
-            emit = emit,
-            domain = "com.example.desktop",
-        )
+        ) = UploadOptions(serverUrl = serverUrl, publicApiKey = "public_key_1") {
+            this.meta = meta
+            this.sessionTimeout = sessionTimeout
+            this.maxQueueBytes = maxQueueBytes
+            record =
+                RecordOptions {
+                    this.includePii = includePii
+                    errorHandler = { errors += it.message.orEmpty() }
+                }
+            this.emit = emit
+            domain = "com.example.desktop"
+        }
 
         fun start(options: UploadOptions = options()) {
             uploader.start(options, platform, recorder::record)

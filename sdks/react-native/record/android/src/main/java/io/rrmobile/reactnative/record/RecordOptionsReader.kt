@@ -26,27 +26,27 @@ object RecordOptionsReader {
     fun read(json: JSONObject, recording: Int, report: (message: String) -> Unit): RecordOptions {
         val reader = Reader(json, report)
         val defaults = RecordOptions()
-        return RecordOptions(
-            plugins = plugins(json, recording, report),
-            errorHandler = { error -> report(message(error)) },
-            checkoutEveryNth = reader.number("checkoutEveryNth")?.toInt(),
-            checkoutEveryNms = reader.number("checkoutEveryNms")?.toLong(),
-            maskAllInputs = reader.boolean("maskAllInputs") ?: defaults.maskAllInputs,
-            maskInputOptions = inputKinds(reader.obj("maskInputOptions"), report),
-            maskTextKeywords = reader.strings("maskTextKeywords") ?: defaults.maskTextKeywords,
+        return RecordOptions {
+            plugins = plugins(json, recording, report)
+            errorHandler = { error -> report(message(error)) }
+            checkoutEveryNth = reader.number("checkoutEveryNth")?.toInt()
+            checkoutEveryNms = reader.number("checkoutEveryNms")?.toLong()
+            maskAllInputs = reader.boolean("maskAllInputs") ?: defaults.maskAllInputs
+            maskInputOptions = inputKinds(reader.obj("maskInputOptions"), report)
+            maskTextKeywords = reader.strings("maskTextKeywords") ?: defaults.maskTextKeywords
             maskTextPatterns = reader.array("maskTextPatterns")?.let { patterns("maskTextPatterns", it, report) }
-                ?: defaults.maskTextPatterns,
-            blockSelector = reader.array("blockSelector")?.let { matchers("blockSelector", it, report) } ?: emptyList(),
-            ignoreSelector = reader.array("ignoreSelector")?.let { matchers("ignoreSelector", it, report) } ?: emptyList(),
+                ?: defaults.maskTextPatterns
+            blockSelector = reader.array("blockSelector")?.let { matchers("blockSelector", it, report) } ?: emptyList()
+            ignoreSelector = reader.array("ignoreSelector")?.let { matchers("ignoreSelector", it, report) } ?: emptyList()
             maskTextSelector = reader.array("maskTextSelector")?.let { matchers("maskTextSelector", it, report) }
-                ?: emptyList(),
-            includePii = reader.boolean("includePii") ?: defaults.includePii,
-            sampling = reader.obj("sampling")?.let { sampling(it, report) } ?: defaults.sampling,
-            inlineIconSize = reader.number("inlineIconSize")?.toInt() ?: defaults.inlineIconSize,
+                ?: emptyList()
+            includePii = reader.boolean("includePii") ?: defaults.includePii
+            sampling = reader.obj("sampling")?.let { sampling(it, report) } ?: defaults.sampling
+            inlineIconSize = reader.number("inlineIconSize")?.toInt() ?: defaults.inlineIconSize
             transformImageUrlFn = reader.strings("imageUrlParamsToRemove")?.takeIf { it.isNotEmpty() }?.let { names ->
                 { url, _ -> ImageUrls.removeParams(url, names) }
-            },
-        )
+            }
+        }
     }
 
     /** The message JavaScript's errorHandler receives for [error]. */
@@ -164,15 +164,15 @@ object RecordOptionsReader {
             }
             else -> report("sampling.touchInteraction must be a boolean or an object; its default is used.")
         }
-        return Sampling(
-            touchMove = touchMove,
-            touchMoveCallback = reader.number("touchMoveCallback")?.toLong() ?: defaults.touchMoveCallback,
-            touchInteraction = touchInteraction,
-            touchInteractions = touchInteractions,
-            scroll = reader.number("scroll")?.toLong() ?: defaults.scroll,
-            input = input,
-            mutation = reader.number("mutation")?.toLong() ?: defaults.mutation,
-        )
+        return Sampling {
+            this.touchMove = touchMove
+            touchMoveCallback = reader.number("touchMoveCallback")?.toLong() ?: defaults.touchMoveCallback
+            this.touchInteraction = touchInteraction
+            this.touchInteractions = touchInteractions
+            scroll = reader.number("scroll")?.toLong() ?: defaults.scroll
+            this.input = input
+            mutation = reader.number("mutation")?.toLong() ?: defaults.mutation
+        }
     }
 
     /** Reads one key of [json] at a time. A value of the wrong type is reported, and read as missing. */

@@ -139,7 +139,8 @@ class IosGuestTest {
         val port = Port()
         var clock = 1_000L
         val timers = ArrayList<Pair<Long, () -> Unit>>()
-        val session = GuestSession(port, BASE, Sampling(input = InputSampling.Last), { clock }, { wait, work -> timers.add(wait to work) })
+        val session =
+            GuestSession(port, BASE, Sampling { input = InputSampling.Last }, { clock }, { wait, work -> timers.add(wait to work) })
         session.update(form("", focused = false, slider = 0.0))
 
         session.update(form("", focused = true, slider = 0.0))
@@ -218,7 +219,10 @@ class IosGuestTest {
                             "touchInteractions" to mapOf("7" to false, "99" to true),
                         ),
                 ),
-                AttachOptions(maskTextFn = mask, errorHandler = { errors += it.message }),
+                AttachOptions {
+                    maskTextFn = mask
+                    errorHandler = { errors += it.message }
+                },
             )
         assertEquals(false, options.maskAllInputs)
         assertEquals(mapOf(InputKind.Email to true, InputKind.Text to false), options.maskInputOptions)
@@ -247,7 +251,7 @@ class IosGuestTest {
             GuestOptions
                 .from(
                     mapOf("blockSelector" to listOf(mapOf("pattern" to "[", "flags" to ""))),
-                    AttachOptions(errorHandler = { errors += it.message }),
+                    AttachOptions { errorHandler = { errors += it.message } },
                 )
         assertTrue((closed.blockSelector.single() as Regex).containsMatchIn("checkout-total"))
         assertEquals(2, errors.size)
@@ -261,11 +265,11 @@ class IosGuestTest {
     fun kotlinsOwnOptionsAreUsedOnlyWhileTheRecordingSaysTheSame() {
         // Feature spec 014, rule 54: a recording that Swift started after Kotlin's is read with its own options.
         val own =
-            RecordOptions(
-                maskTextKeywords = listOf("secret"),
-                maskTextPatterns = listOf(Regex("iban", RegexOption.IGNORE_CASE)),
-                blockSelector = listOf("card", Regex("^ad-")),
-            )
+            RecordOptions {
+                maskTextKeywords = listOf("secret")
+                maskTextPatterns = listOf(Regex("iban", RegexOption.IGNORE_CASE))
+                blockSelector = listOf("card", Regex("^ad-"))
+            }
         val same =
             mapOf(
                 "maskAllInputs" to own.maskAllInputs,
@@ -307,7 +311,7 @@ class IosGuestTest {
         assertSame(second, IosAttach.attachment.value?.functions)
 
         // A recording that Kotlin starts is read with its own options.
-        val own = RecordOptions(maskTextFn = { _, _ -> "x" })
+        val own = RecordOptions { maskTextFn = { _, _ -> "x" } }
         val ended = IosAttach.started(own)
         assertSame(own, IosAttach.attachment.value?.own)
         assertSame(

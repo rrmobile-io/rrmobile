@@ -98,7 +98,7 @@ class StyleTest {
         val latch = CountDownLatch(2)
         rule.runOnUiThread {
             stop =
-                RRMobile.record(application, RecordOptions(errorHandler = { errors += it })) { event, _ ->
+                RRMobile.record(application, RecordOptions { errorHandler = { errors += it } }) { event, _ ->
                     events += event
                     latch.countDown()
                 }

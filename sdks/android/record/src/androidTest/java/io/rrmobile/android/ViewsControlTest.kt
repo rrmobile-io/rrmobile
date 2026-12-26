@@ -209,7 +209,7 @@ class ViewsControlTest : ViewsRecorderTest() {
         }
         // With no picture recorded with its pixels: the theme's marks and thumbs are vector
         // drawables, which are recorded so when they are small and in one color (feature spec 005).
-        val all = recorded("views-control-unread", RecordOptions(inlineIconSize = 0))
+        val all = recorded("views-control-unread", RecordOptions { inlineIconSize = 0 })
         for (name in listOf("check", "radio", "seek", "switch", "switch_material3", "check_material", "half", "worded")) {
             assertEquals(name, emptyList<Map<*, *>>(), children(all.control(name)))
         }

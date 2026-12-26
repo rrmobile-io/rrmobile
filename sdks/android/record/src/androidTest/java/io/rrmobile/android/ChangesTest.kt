@@ -303,7 +303,16 @@ class ChangesTest : RecorderTest() {
             Checkbox(checked, { checked = it }, Modifier.testTag("check"))
             Slider(slider, { slider = it }, Modifier.testTag("slider"))
         }
-        record(RecordOptions(maskAllInputs = false, sampling = Sampling(mutation = 400, input = InputSampling.Last)))
+        record(
+            RecordOptions {
+                maskAllInputs = false
+                sampling =
+                    Sampling {
+                        mutation = 400
+                        input = InputSampling.Last
+                    }
+            },
+        )
         val first = latestSnapshot()
 
         fun id(tag: String) = first.tagged(tag)["id"]

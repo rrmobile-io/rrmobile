@@ -176,7 +176,7 @@ Each check maps to a conformance scenario.
 - [ ] Given a text the page itself changes while the canvas changes, the replay shows both changes.
 - [ ] Given a page whose JavaScript started rrweb with `composePlugin()` before Kotlin loaded, the canvas is an empty element until `RRMobile.attach` is called, and holds the screen's content after it.
 - [ ] Given the example app started with `RRMobileUpload.start`, the collector service receives one rrweb recording from rrweb's browser client, numbered without a gap, whose metadata holds `eventFormat` with the value `rrweb`, and replays the screen.
-- [ ] Given `WebOptions(blockClass = "private")` and an HTML element with that class over the canvas, rrweb records that element blocked.
+- [ ] Given `WebOptions { blockClass = "private" }` and an HTML element with that class over the canvas, rrweb records that element blocked.
 - [ ] Given a Kotlin `emit`, each event's `type` and `timestamp` are readable in Kotlin, and `toJson()` is the event as rrweb made it.
 - [ ] Given a password typed into a Compose text field, no event holds it.
 - [ ] Given `rrBlock()` on a node, the stream holds an empty box at its place.
@@ -187,6 +187,6 @@ Each check maps to a conformance scenario.
 - [ ] Given a Kotlin plugin whose observer reports a payload, the stream holds a plugin event of rrweb's with the plugin's name and that payload, in each of the three ways of starting.
 - [ ] Given `RRMobileUpload.start(options, web, emit)`, `emit` receives each event the client sends, with the client's number.
 - [ ] Given a custom event added before rrweb starts, the stream holds it once rrweb runs.
-- [ ] Given `WebOptions(eventProcessor = …)` that adds a field to each event's data, with `RRMobile.record`, every event at `emit` holds the field, rrweb's own events and the canvas's.
+- [ ] Given `WebOptions { eventProcessor = … }` that adds a field to each event's data, with `RRMobile.record`, every event at `emit` holds the field, rrweb's own events and the canvas's.
 - [ ] Given the same with `RRMobileUpload.start`, the events the backend receives hold the field.
 - [ ] Given a processor that throws for one event, that event is recorded unchanged and `errorHandler` is told.

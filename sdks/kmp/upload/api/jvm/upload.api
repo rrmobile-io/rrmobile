@@ -21,8 +21,8 @@ public final class io/rrmobile/kmp/upload/RRMobileUpload {
 }
 
 public final class io/rrmobile/kmp/upload/UploadOptions {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;JJLio/rrmobile/kmp/RecordOptions;Lkotlin/jvm/functions/Function3;Lio/rrmobile/kmp/upload/AllowedRedirects;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;JJLio/rrmobile/kmp/RecordOptions;Lkotlin/jvm/functions/Function3;Lio/rrmobile/kmp/upload/AllowedRedirects;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun copy (Lkotlin/jvm/functions/Function1;)Lio/rrmobile/kmp/upload/UploadOptions;
 	public final fun getAllowedRedirects ()Lio/rrmobile/kmp/upload/AllowedRedirects;
 	public final fun getDomain ()Ljava/lang/String;
 	public final fun getEmit ()Lkotlin/jvm/functions/Function3;
@@ -32,6 +32,29 @@ public final class io/rrmobile/kmp/upload/UploadOptions {
 	public final fun getRecord ()Lio/rrmobile/kmp/RecordOptions;
 	public final fun getServerUrl ()Ljava/lang/String;
 	public final fun getSessionTimeout ()J
+}
+
+public final class io/rrmobile/kmp/upload/UploadOptions$Builder {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun build ()Lio/rrmobile/kmp/upload/UploadOptions;
+	public final fun getAllowedRedirects ()Lio/rrmobile/kmp/upload/AllowedRedirects;
+	public final fun getDomain ()Ljava/lang/String;
+	public final fun getEmit ()Lkotlin/jvm/functions/Function3;
+	public final fun getMaxQueueBytes ()J
+	public final fun getMeta ()Ljava/util/Map;
+	public final fun getRecord ()Lio/rrmobile/kmp/RecordOptions;
+	public final fun getSessionTimeout ()J
+	public final fun setAllowedRedirects (Lio/rrmobile/kmp/upload/AllowedRedirects;)V
+	public final fun setDomain (Ljava/lang/String;)V
+	public final fun setEmit (Lkotlin/jvm/functions/Function3;)V
+	public final fun setMaxQueueBytes (J)V
+	public final fun setMeta (Ljava/util/Map;)V
+	public final fun setRecord (Lio/rrmobile/kmp/RecordOptions;)V
+	public final fun setSessionTimeout (J)V
+}
+
+public final class io/rrmobile/kmp/upload/UploadOptionsKt {
+	public static final synthetic fun UploadOptions (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/rrmobile/kmp/upload/UploadOptions;
 }
 
 public final class io/rrmobile/kmp/upload/VisitorStore {

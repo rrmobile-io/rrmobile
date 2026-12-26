@@ -154,7 +154,7 @@ class ReaderTest {
 
     @Test
     fun aPasswordNeverLeavesTheReader() =
-        reading(RecordOptions(maskAllInputs = false)) { host ->
+        reading(RecordOptions { maskAllInputs = false }) { host ->
             setContent {
                 RRMobileRoot {
                     Column {

@@ -94,21 +94,19 @@ object Recording {
     fun start(application: Application) {
         this.application = application
         val resuming = status == RecordingStatus.Paused
-        val options = UploadOptions(
-            serverUrl = serverUrl,
-            publicApiKey = PUBLIC_API_KEY,
-            meta = mapOf("app" to "android", "appVersion" to BuildConfig.VERSION_NAME),
-            record = RecordOptions(
+        val options = UploadOptions(serverUrl = serverUrl, publicApiKey = PUBLIC_API_KEY) {
+            meta = mapOf("app" to "android", "appVersion" to BuildConfig.VERSION_NAME)
+            record = RecordOptions {
                 errorHandler = { error ->
                     Log.w(TAG, "The SDK reported an error", error)
                     lastError = error.message ?: error.javaClass.simpleName
-                },
+                }
                 // A signed image address carries a token (GFX-04). Only the part before the
                 // query string is recorded.
-                transformImageUrlFn = { url, _ -> url.substringBefore('?') },
-            ),
-            emit = ::emitted,
-        )
+                transformImageUrlFn = { url, _ -> url.substringBefore('?') }
+            }
+            emit = ::emitted
+        }
         // A recorder that starts in the middle of the app does not know which screen this is.
         screenName?.let(RRMobile::setScreenName)
         RRMobileUpload.start(application, options)

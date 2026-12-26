@@ -122,7 +122,7 @@ class ViewsMaterialTest : ViewsRecorderTest() {
                     field(context, "plain", null, "No label"),
                 )
             }
-        val all = recorded("views-material-field", RecordOptions(maskAllInputs = false))
+        val all = recorded("views-material-field", RecordOptions { maskAllInputs = false })
         val json = events[1].toJson()
 
         // The label of an empty field is where the text will be, as large as a text.
@@ -207,7 +207,7 @@ class ViewsMaterialTest : ViewsRecorderTest() {
                     field(context, "outlined", "City", "Paris", com.google.android.material.R.attr.textInputOutlinedStyle),
                 )
             }
-        val all = recorded("views-material-line", RecordOptions(maskAllInputs = false))
+        val all = recorded("views-material-line", RecordOptions { maskAllInputs = false })
         val field = all.tagged("filled")
 
         fun lines(wireframe: Map<*, *>): List<Map<*, *>> =

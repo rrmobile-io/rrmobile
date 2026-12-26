@@ -37,6 +37,8 @@ class App : Application() {
 | `meta`         | Data about the whole recording, such as the app's version                                       |
 | `record`       | The recorder's options, such as the [privacy](#privacy) settings: `record = RecordOptions(...)` |
 
+The next release changes how these options are written: see [Options in a block](/guide/android/api#options-in-a-block).
+
 The uploader sends over a WebSocket and falls back to HTTP POST. It speaks the protocol of rrweb Cloud, the one rrweb's `@rrweb/browser-client` uses. The backend is yours; see [Replay](/guide/replay).
 
 While it records:

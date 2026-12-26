@@ -228,7 +228,7 @@ class InputRepeatedTextTest {
 
     @Test
     fun markersAndOptions() =
-        reading(RecordOptions(maskAllInputs = false)) { host ->
+        reading(RecordOptions { maskAllInputs = false }) { host ->
             val password = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
             setContent {
                 RRMobileRoot {
@@ -265,10 +265,13 @@ class InputRepeatedTextTest {
     fun theAppsMaskFunctionsAreNotCalledForAPart() {
         val given = ArrayList<String>()
         reading(
-            RecordOptions(maskTextFn = { text, _ ->
-                given += text
-                text.takeLast(1)
-            }, maskInputFn = { text, _ -> "#".repeat(text.length) }),
+            RecordOptions {
+                maskTextFn = { text, _ ->
+                    given += text
+                    text.takeLast(1)
+                }
+                maskInputFn = { text, _ -> "#".repeat(text.length) }
+            },
         ) { host ->
             setContent { RRMobileRoot { Code("code", "48213") } }
             val field = read(host).find("code")

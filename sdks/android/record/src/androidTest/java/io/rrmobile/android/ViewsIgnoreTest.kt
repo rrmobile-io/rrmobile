@@ -94,7 +94,7 @@ class ViewsIgnoreTest : ViewsRecorderTest() {
         names: List<String>,
         changes: () -> Unit,
     ) {
-        val all = recorded(name, RecordOptions(maskAllInputs = false))
+        val all = recorded(name, RecordOptions { maskAllInputs = false })
         val mark = events.size
         onUi(screen, changes)
         settle()

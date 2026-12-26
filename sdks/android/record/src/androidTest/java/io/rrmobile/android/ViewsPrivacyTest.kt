@@ -61,7 +61,7 @@ class ViewsPrivacyTest : ViewsRecorderTest() {
     @Test
     fun markersInALayout() {
         showLayout(R.layout.views_privacy)
-        val all = recorded("views-privacy-layout", RecordOptions(maskAllInputs = false))
+        val all = recorded("views-privacy-layout", RecordOptions { maskAllInputs = false })
         // A blocked view is a placeholder of the same size, with nothing else about it: by a
         // word of its tag, and by a keyed tag.
         val blocked = all.filter { it["label"] == "blocked" }
@@ -151,7 +151,7 @@ class ViewsPrivacyTest : ViewsRecorderTest() {
                     },
                 )
             }
-        val all = recorded("views-privacy-code", RecordOptions(maskAllInputs = false))
+        val all = recorded("views-privacy-code", RecordOptions { maskAllInputs = false })
         val placeholder = all.single { it["label"] == "blocked" }
         assertEquals("placeholder", placeholder["type"])
         assertEquals(40f, placeholder.float("width"), 0.3f)
@@ -216,22 +216,22 @@ class ViewsPrivacyTest : ViewsRecorderTest() {
     fun selectorsAndOptions() {
         val seen = ArrayList<String>()
         val options =
-            RecordOptions(
-                blockSelector = listOf("ad"),
-                maskTextSelector = listOf(Regex("^order_")),
-                maskAllInputs = false,
-                maskInputOptions = mapOf(InputKind.Tel to true),
-                maskTextKeywords = listOf("nickname"),
-                maskTextPatterns = emptyList(),
+            RecordOptions {
+                blockSelector = listOf("ad")
+                maskTextSelector = listOf(Regex("^order_"))
+                maskAllInputs = false
+                maskInputOptions = mapOf(InputKind.Tel to true)
+                maskTextKeywords = listOf("nickname")
+                maskTextPatterns = emptyList()
                 maskTextFn = { text, view ->
                     seen += "${view.kind}:${view.identifier}"
                     "#".repeat(text.length)
-                },
+                }
                 maskInputFn = { text, view ->
                     seen += "${view.kind}:${view.inputKind}"
                     text.take(1) + "…"
-                },
-            )
+                }
+            }
         showView { context ->
             column(
                 context,

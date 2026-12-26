@@ -76,7 +76,7 @@ class ComposeNoReaderTest {
             }
             drawn(scenario, title)
             scenario.onActivity {
-                stop = RRMobile.record(application, RecordOptions(errorHandler = { errors += it })) { event, _ -> events += event }
+                stop = RRMobile.record(application, RecordOptions { errorHandler = { errors += it } }) { event, _ -> events += event }
             }
             waitFor("the first snapshot") { events.size >= 2 }
             // Nothing of Compose was read, so the recording says views.

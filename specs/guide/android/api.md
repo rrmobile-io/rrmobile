@@ -132,6 +132,41 @@ Times are in milliseconds.
 | `input`             | `InputSampling`                  | `All`   | `All` records every change to an input; `Last` only its value when editing ends         |
 | `mutation`          | `Long`                           | `100`   | At most one UI change event per this many milliseconds                                  |
 
+## Options in a block
+
+In the next release an app writes its options in a block, and not as arguments:
+
+```kotlin
+UploadOptions("https://replay.example.com/recordings/{recordingId}/events/ws", "public_key_...") {
+    meta = mapOf("appVersion" to "2.4.0")
+    record = RecordOptions {
+        maskTextSelector = listOf("account_number")
+        sampling = Sampling { scroll = 150 }
+    }
+}
+```
+
+| Now                                                  | In the next release                            |
+| ---------------------------------------------------- | ---------------------------------------------- |
+| `RecordOptions()`                                    | the same                                       |
+| `RecordOptions(includePii = true)`                   | `RecordOptions { includePii = true }`          |
+| `UploadOptions(serverUrl = url, publicApiKey = key)` | the same                                       |
+| `UploadOptions(url, key, meta = meta)`               | `UploadOptions(url, key) { this.meta = meta }` |
+| `options.copy(inlineIconSize = 0)`                   | `options.copy { inlineIconSize = 0 }`          |
+
+- This holds for `RecordOptions`, `Sampling`, `UploadOptions` and `WebViewOptions`. Their options keep their names, types and defaults.
+- In the fourth row `meta` is a variable of your function. `this.meta` is the option of that name.
+- An option cannot be read in a block, so `includePii = includePii` does not compile. For a property of your class, write `includePii = this@Settings.includePii`.
+- Java uses the class's `Builder`:
+
+  ```java
+  RecordOptions.Builder record = new RecordOptions.Builder();
+  record.setIncludePii(true);
+  UploadOptions.Builder upload = new UploadOptions.Builder(url, key);
+  upload.setRecord(record.build());
+  RRMobileUpload.start(application, upload.build());
+  ```
+
 ## Modifiers
 
 Compose modifiers that change what is recorded of a view and everything inside it. They are in the artifact `record-compose`, and are imported from `io.rrmobile.android.compose`:

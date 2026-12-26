@@ -4,6 +4,20 @@ What changes for an app that uses the Android SDK: `record`, `record-compose`, `
 
 ## Unreleased
 
+### Breaking
+
+- `RecordOptions`, `Sampling`, `UploadOptions` and `WebViewOptions` are written in a block, and their constructors no longer take every option. An option can now be added without breaking code that is already compiled. Change each place the compiler points at:
+
+  | Before                                 | Now                                            |
+  | -------------------------------------- | ---------------------------------------------- |
+  | `RecordOptions(includePii = true)`     | `RecordOptions { includePii = true }`          |
+  | `UploadOptions(url, key, meta = meta)` | `UploadOptions(url, key) { this.meta = meta }` |
+  | `options.copy(inlineIconSize = 0)`     | `options.copy { inlineIconSize = 0 }`          |
+
+  `RecordOptions()`, `UploadOptions(serverUrl = url, publicApiKey = key)` and `WebViewOptions(allowedOrigins = origins)` are written as before. An option cannot be read in a block: for a property of the same name, write `includePii = this@Settings.includePii`. Java uses the class's `Builder`: `new RecordOptions.Builder()`, its setters and `build()`.
+
+- The Kotlin Multiplatform SDK 0.2.0 does not work with this version: it stops with `NoSuchMethodError` when a recording starts. The versions of the Flutter and React Native SDKs that use the Android SDK 0.2.1 do not compile with it. In an app that uses one of these SDKs, update that SDK, and do not raise the version of the Android SDK by itself.
+
 ### Added
 
 - A BOM, `io.rrmobile.android:bom`: an app names one version there and leaves it out of the SDK's other artifacts.

@@ -19,16 +19,17 @@ internal object Options {
         return UploadOptions(
             serverUrl = map["serverUrl"] as? String ?: "",
             publicApiKey = map["publicApiKey"] as? String ?: "",
-            meta = meta(map["meta"]),
-            sessionTimeout = (map["sessionTimeout"] as? Number)?.toLong() ?: standard.sessionTimeout,
-            maxQueueBytes = (map["maxQueueBytes"] as? Number)?.toLong() ?: standard.maxQueueBytes,
-            record = record,
+        ) {
+            meta = meta(map["meta"])
+            sessionTimeout = (map["sessionTimeout"] as? Number)?.toLong() ?: standard.sessionTimeout
+            maxQueueBytes = (map["maxQueueBytes"] as? Number)?.toLong() ?: standard.maxQueueBytes
+            this.record = record
             allowedRedirects = when (map["allowedRedirects"]) {
                 "sameHost" -> AllowedRedirects.SAME_HOST
                 "none" -> AllowedRedirects.NONE
                 else -> AllowedRedirects.ANY
-            },
-        )
+            }
+        }
     }
 
     /** Metadata: strings, numbers and booleans by name. Anything else is left out. */
@@ -64,32 +65,32 @@ internal object Options {
         val sampling = map["sampling"] as? Map<*, *>
         val standardSampling = standard.sampling
         fun time(key: String, otherwise: Long): Long = (sampling?.get(key) as? Number)?.toLong() ?: otherwise
-        return RecordOptions(
-            errorHandler = report,
-            checkoutEveryNth = (map["checkoutEveryNth"] as? Number)?.toInt(),
-            checkoutEveryNms = (map["checkoutEveryNms"] as? Number)?.toLong(),
-            maskAllInputs = map["maskAllInputs"] != false,
+        return RecordOptions {
+            errorHandler = report
+            checkoutEveryNth = (map["checkoutEveryNth"] as? Number)?.toInt()
+            checkoutEveryNms = (map["checkoutEveryNms"] as? Number)?.toLong()
+            maskAllInputs = map["maskAllInputs"] != false
             maskInputOptions = (map["maskInputOptions"] as? Map<*, *>)?.let { kinds ->
                 InputKind.values().filter { kinds[it.key] is Boolean }.associateWith { kinds[it.key] == true }
-            } ?: emptyMap(),
-            maskTextKeywords = (map["maskTextKeywords"] as? List<*>)?.filterIsInstance<String>() ?: standard.maskTextKeywords,
-            maskTextPatterns = (map["maskTextPatterns"] as? List<*>)?.mapNotNull { expression(it) } ?: standard.maskTextPatterns,
-            blockSelector = selectors(map["blockSelector"]),
-            ignoreSelector = selectors(map["ignoreSelector"]),
-            maskTextSelector = selectors(map["maskTextSelector"]),
-            includePii = map["includePii"] == true,
-            sampling = if (sampling == null) standardSampling else Sampling(
-                touchMove = (sampling["touchMove"] as? Number)?.toLong(),
-                touchMoveCallback = time("touchMoveCallback", standardSampling.touchMoveCallback),
-                touchInteraction = sampling["touchInteraction"] != false,
+            } ?: emptyMap()
+            maskTextKeywords = (map["maskTextKeywords"] as? List<*>)?.filterIsInstance<String>() ?: standard.maskTextKeywords
+            maskTextPatterns = (map["maskTextPatterns"] as? List<*>)?.mapNotNull { expression(it) } ?: standard.maskTextPatterns
+            blockSelector = selectors(map["blockSelector"])
+            ignoreSelector = selectors(map["ignoreSelector"])
+            maskTextSelector = selectors(map["maskTextSelector"])
+            includePii = map["includePii"] == true
+            this.sampling = if (sampling == null) standardSampling else Sampling {
+                touchMove = (sampling["touchMove"] as? Number)?.toLong()
+                touchMoveCallback = time("touchMoveCallback", standardSampling.touchMoveCallback)
+                touchInteraction = sampling["touchInteraction"] != false
                 touchInteractions = (sampling["touchInteractions"] as? Map<*, *>)?.let { single ->
                     TouchInteraction.values().filter { single[it.number] is Boolean }.associateWith { single[it.number] == true }
-                } ?: emptyMap(),
-                scroll = time("scroll", standardSampling.scroll),
-                input = if (sampling["input"] == "last") InputSampling.Last else InputSampling.All,
-                mutation = time("mutation", standardSampling.mutation),
-            ),
-            inlineIconSize = (map["inlineIconSize"] as? Number)?.toInt() ?: standard.inlineIconSize,
-        )
+                } ?: emptyMap()
+                scroll = time("scroll", standardSampling.scroll)
+                input = if (sampling["input"] == "last") InputSampling.Last else InputSampling.All
+                mutation = time("mutation", standardSampling.mutation)
+            }
+            inlineIconSize = (map["inlineIconSize"] as? Number)?.toInt() ?: standard.inlineIconSize
+        }
     }
 }

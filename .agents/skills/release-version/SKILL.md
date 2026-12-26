@@ -43,7 +43,7 @@ It also changes the version in the guide: the lines an app copies to install the
 
 The docs are part of the release, in the same pull request. The command lists the lines that name the old version, or that say something is not released.
 
-- **The guide** (`specs/guide/<sdk>`, or `specs/guide/replay.md` for the converter) describes the new version as released. Take out "in the next release", and check that the API page has every public call, option and type that is new, and none that is gone. `pnpm check` fails while a page still says that something is not out.
+- **The guide** (`specs/guide/<sdk>`, or `specs/guide/replay.md` for the converter) describes the new version as released. Take out "in the next release", write every example in the form that is new, and check that the API page has every public call, option and type that is new, and none that is gone. `pnpm check` fails while a page still says that something is not out.
 - **Everything else on the list:** the SDK's README, the README at the root, `specs/guide/index.md` and the notes in `apps/website/src/lib/content.ts`. What says something about another SDK is changed when that one is released.
 - **A page that is still a draft** is not on the site. When the release is the first to hold what it describes, ask the project owner whether to accept it.
 

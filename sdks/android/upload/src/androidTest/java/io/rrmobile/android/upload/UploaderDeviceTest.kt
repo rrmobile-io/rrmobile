@@ -126,12 +126,14 @@ class UploaderDeviceTest {
         meta: Map<String, Any> = emptyMap(),
     ) {
         val options =
-            UploadOptions(
-                serverUrl = serverUrl,
-                publicApiKey = "public_key_test",
-                meta = meta,
-                record = RecordOptions(errorHandler = { errors += it }, includePii = includePii),
-            )
+            UploadOptions(serverUrl = serverUrl, publicApiKey = "public_key_test") {
+                this.meta = meta
+                record =
+                    RecordOptions {
+                        errorHandler = { errors += it }
+                        this.includePii = includePii
+                    }
+            }
         rule.runOnUiThread { RRMobileUpload.start(application, options) }
     }
 

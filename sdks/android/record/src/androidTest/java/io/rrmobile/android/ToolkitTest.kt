@@ -96,7 +96,7 @@ class ToolkitTest : ViewsRecorderTest() {
     fun theToolkitIsThatOfTheSnapshotItComesWith() {
         var count by mutableIntStateOf(0)
         show { BasicText("Count $count", Modifier.testTag("count")) }
-        record(RecordOptions(checkoutEveryNth = 2))
+        record(RecordOptions { checkoutEveryNth = 2 })
         assertEquals("compose", toolkit())
 
         // The app shows a screen of views instead. The next full snapshot says so.

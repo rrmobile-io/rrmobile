@@ -37,7 +37,7 @@ All five are built for Android, iOS (arm64 and the simulator on arm64), the desk
   - the shared calls of the recorder and of the uploader are the iOS SDK's, and reach a recording that the app started in Swift too;
   - an app whose build has no rrmobile Swift package builds and runs, and `record`, `start` and `attach` report that.
 - **The recorder on the desktop.** `RRMobile.record(options, desktopOptions, emit)` and `RRMobile.recordAsFlow(options, desktopOptions)`, called on the thread that runs Compose. It emits the meta event, full snapshots, UI changes, scroll, input and viewport resize events, custom events and annotations, with checkouts, plugins and `errorHandler`.
-- **The lifecycle on the desktop.** The app is in the background while its first window is minimized or hidden, or, with `DesktopOptions(background = DesktopBackground.UNFOCUSED)`, while none of its windows has the focus. The recorder emits the lifecycle events, reads nothing in the background and takes a checkout after the return.
+- **The lifecycle on the desktop.** The app is in the background while its first window is minimized or hidden, or, with `DesktopOptions { background = DesktopBackground.UNFOCUSED }`, while none of its windows has the focus. The recorder emits the lifecycle events, reads nothing in the background and takes a checkout after the return.
 - **The uploader on the desktop.** `RRMobileUpload.start(options, visitorStore, desktopOptions)` and the common calls `stop`, `getRecordingId`, `addCustomEvent`, `addAnnotation`, `addMeta` and `addPageviewMeta`. It sends over a WebSocket and by POST from a queue in memory, with Ktor's client, and keeps the rules of [`specs/api/uploader.md`](../../specs/api/uploader.md): the recording ID and the session timeout, the numbering, the metadata, the calls kept before the recording starts, the queue limit and the redirects. `VisitorStore.preferences(name)` and `VisitorStore.file(folder)` say where the visitor ID is kept.
 - **Pointers on the desktop.** A press and a release of a mouse button are touch interactions, and the way of the mouse is a mouse move, with a button down or not, as rrweb records it, each with the wireframe under the pointer. The SDK listens to the mouse events of the window toolkit and changes none. `sampling.touchMove`, `sampling.touchMoveCallback` and `sampling.touchInteraction` hold. The converter writes a mouse as rrweb's mouse events, so a replay shows a cursor.
 - **The web**, as a guest of rrweb, which records the page there (feature spec 015):
@@ -278,8 +278,9 @@ RRMobileUpload.start(
     UploadOptions(
         serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
         publicApiKey = "public_key_...",
-        domain = "com.example.app",
-    ),
+    ) {
+        domain = "com.example.app"
+    },
     VisitorStore.preferences("my-app"),
 )
 ```

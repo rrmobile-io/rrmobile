@@ -1,77 +1,227 @@
 package io.rrmobile.kmp
 
+import kotlin.jvm.JvmSynthetic
+
 /**
  * The options of a recording (specs/api/options.md), with the names, types and defaults of the
  * Android SDK's (specs/platforms/kmp.md, "Options in Kotlin"). `emit` is not among them: it is
- * the last argument of `record`.
+ * the last argument of `record`. An app writes them in a block,
+ * `RecordOptions { checkoutEveryNth = 500 }`, and every option has a default.
  */
-public class RecordOptions(
-    public val plugins: List<RecordPlugin> = emptyList(),
-    public val errorHandler: ((error: Throwable) -> Unit)? = null,
-    public val checkoutEveryNth: Int? = null,
-    public val checkoutEveryNms: Long? = null,
-    public val maskAllInputs: Boolean = true,
-    public val maskInputOptions: Map<InputKind, Boolean> = emptyMap(),
-    public val maskInputFn: ((text: String, view: ViewInfo) -> String)? = null,
-    public val maskTextFn: ((text: String, view: ViewInfo) -> String)? = null,
-    public val maskTextKeywords: List<String> = DefaultMaskTextKeywords,
-    public val maskTextPatterns: List<Regex> = DefaultMaskTextPatterns,
-    /** Each entry is a `String`, matched whole, or a `Regex`. */
-    public val blockSelector: List<Any> = emptyList(),
-    public val ignoreSelector: List<Any> = emptyList(),
-    public val maskTextSelector: List<Any> = emptyList(),
-    public val transformImageUrlFn: ((url: String, view: ViewInfo) -> String?)? = null,
-    public val includePii: Boolean = false,
-    public val sampling: Sampling = Sampling(),
-    public val inlineIconSize: Int = 36,
-    /** The app's version for the meta event, where the system does not know it: the desktop. */
-    public val appVersion: String? = null,
-    /** The app's build for the meta event, where the system does not know it: the desktop. */
-    public val appBuild: String? = null,
-) {
-    @Suppress("LongParameterList")
-    public fun copy(
-        plugins: List<RecordPlugin> = this.plugins,
-        errorHandler: ((error: Throwable) -> Unit)? = this.errorHandler,
-        checkoutEveryNth: Int? = this.checkoutEveryNth,
-        checkoutEveryNms: Long? = this.checkoutEveryNms,
-        maskAllInputs: Boolean = this.maskAllInputs,
-        maskInputOptions: Map<InputKind, Boolean> = this.maskInputOptions,
-        maskInputFn: ((text: String, view: ViewInfo) -> String)? = this.maskInputFn,
-        maskTextFn: ((text: String, view: ViewInfo) -> String)? = this.maskTextFn,
-        maskTextKeywords: List<String> = this.maskTextKeywords,
-        maskTextPatterns: List<Regex> = this.maskTextPatterns,
-        blockSelector: List<Any> = this.blockSelector,
-        ignoreSelector: List<Any> = this.ignoreSelector,
-        maskTextSelector: List<Any> = this.maskTextSelector,
-        transformImageUrlFn: ((url: String, view: ViewInfo) -> String?)? = this.transformImageUrlFn,
-        includePii: Boolean = this.includePii,
-        sampling: Sampling = this.sampling,
-        inlineIconSize: Int = this.inlineIconSize,
-        appVersion: String? = this.appVersion,
-        appBuild: String? = this.appBuild,
-    ): RecordOptions =
-        RecordOptions(
-            plugins,
-            errorHandler,
-            checkoutEveryNth,
-            checkoutEveryNms,
-            maskAllInputs,
-            maskInputOptions,
-            maskInputFn,
-            maskTextFn,
-            maskTextKeywords,
-            maskTextPatterns,
-            blockSelector,
-            ignoreSelector,
-            maskTextSelector,
-            transformImageUrlFn,
-            includePii,
-            sampling,
-            inlineIconSize,
-            appVersion,
-            appBuild,
-        )
+public class RecordOptions {
+    public var plugins: List<RecordPlugin> = emptyList()
+        internal set
+    public var errorHandler: ((error: Throwable) -> Unit)? = null
+        internal set
+    public var checkoutEveryNth: Int? = null
+        internal set
+    public var checkoutEveryNms: Long? = null
+        internal set
+    public var maskAllInputs: Boolean = true
+        internal set
+    public var maskInputOptions: Map<InputKind, Boolean> = emptyMap()
+        internal set
+    public var maskInputFn: ((text: String, view: ViewInfo) -> String)? = null
+        internal set
+    public var maskTextFn: ((text: String, view: ViewInfo) -> String)? = null
+        internal set
+    public var maskTextKeywords: List<String> = DefaultMaskTextKeywords
+        internal set
+    public var maskTextPatterns: List<Regex> = DefaultMaskTextPatterns
+        internal set
+    public var blockSelector: List<Any> = emptyList()
+        internal set
+    public var ignoreSelector: List<Any> = emptyList()
+        internal set
+    public var maskTextSelector: List<Any> = emptyList()
+        internal set
+    public var transformImageUrlFn: ((url: String, view: ViewInfo) -> String?)? = null
+        internal set
+    public var includePii: Boolean = false
+        internal set
+    public var sampling: Sampling = Sampling()
+        internal set
+    public var inlineIconSize: Int = 36
+        internal set
+    public var appVersion: String? = null
+        internal set
+    public var appBuild: String? = null
+        internal set
+
+    /** A copy of these options with some of them changed. */
+    public fun copy(block: Builder.() -> Unit): RecordOptions = Builder(this).apply(block).build()
+
+    private fun duplicate(): RecordOptions =
+        RecordOptions().also {
+            it.plugins = plugins
+            it.errorHandler = errorHandler
+            it.checkoutEveryNth = checkoutEveryNth
+            it.checkoutEveryNms = checkoutEveryNms
+            it.maskAllInputs = maskAllInputs
+            it.maskInputOptions = maskInputOptions
+            it.maskInputFn = maskInputFn
+            it.maskTextFn = maskTextFn
+            it.maskTextKeywords = maskTextKeywords
+            it.maskTextPatterns = maskTextPatterns
+            it.blockSelector = blockSelector
+            it.ignoreSelector = ignoreSelector
+            it.maskTextSelector = maskTextSelector
+            it.transformImageUrlFn = transformImageUrlFn
+            it.includePii = includePii
+            it.sampling = sampling
+            it.inlineIconSize = inlineIconSize
+            it.appVersion = appVersion
+            it.appBuild = appBuild
+        }
+
+    /** Sets the options. An option can be set here and not read. */
+    @OptionsBuilder
+    public class Builder internal constructor(
+        from: RecordOptions,
+    ) {
+        private val options = from.duplicate()
+
+        /** Starts with the default of every option. */
+        public constructor() : this(RecordOptions())
+
+        public var plugins: List<RecordPlugin>
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.plugins
+            set(value) {
+                options.plugins = value
+            }
+
+        public var errorHandler: ((error: Throwable) -> Unit)?
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.errorHandler
+            set(value) {
+                options.errorHandler = value
+            }
+
+        public var checkoutEveryNth: Int?
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.checkoutEveryNth
+            set(value) {
+                options.checkoutEveryNth = value
+            }
+
+        public var checkoutEveryNms: Long?
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.checkoutEveryNms
+            set(value) {
+                options.checkoutEveryNms = value
+            }
+
+        public var maskAllInputs: Boolean
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maskAllInputs
+            set(value) {
+                options.maskAllInputs = value
+            }
+
+        public var maskInputOptions: Map<InputKind, Boolean>
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maskInputOptions
+            set(value) {
+                options.maskInputOptions = value
+            }
+
+        public var maskInputFn: ((text: String, view: ViewInfo) -> String)?
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maskInputFn
+            set(value) {
+                options.maskInputFn = value
+            }
+
+        public var maskTextFn: ((text: String, view: ViewInfo) -> String)?
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maskTextFn
+            set(value) {
+                options.maskTextFn = value
+            }
+
+        public var maskTextKeywords: List<String>
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maskTextKeywords
+            set(value) {
+                options.maskTextKeywords = value
+            }
+
+        public var maskTextPatterns: List<Regex>
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maskTextPatterns
+            set(value) {
+                options.maskTextPatterns = value
+            }
+
+        /** Each entry is a `String`, matched whole, or a `Regex`. */
+        public var blockSelector: List<Any>
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.blockSelector
+            set(value) {
+                options.blockSelector = value
+            }
+
+        public var ignoreSelector: List<Any>
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.ignoreSelector
+            set(value) {
+                options.ignoreSelector = value
+            }
+
+        public var maskTextSelector: List<Any>
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.maskTextSelector
+            set(value) {
+                options.maskTextSelector = value
+            }
+
+        public var transformImageUrlFn: ((url: String, view: ViewInfo) -> String?)?
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.transformImageUrlFn
+            set(value) {
+                options.transformImageUrlFn = value
+            }
+
+        public var includePii: Boolean
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.includePii
+            set(value) {
+                options.includePii = value
+            }
+
+        public var sampling: Sampling
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.sampling
+            set(value) {
+                options.sampling = value
+            }
+
+        public var inlineIconSize: Int
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.inlineIconSize
+            set(value) {
+                options.inlineIconSize = value
+            }
+
+        /** The app's version for the meta event, where the system does not know it: the desktop. */
+        public var appVersion: String?
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.appVersion
+            set(value) {
+                options.appVersion = value
+            }
+
+        /** The app's build for the meta event, where the system does not know it: the desktop. */
+        public var appBuild: String?
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.appBuild
+            set(value) {
+                options.appBuild = value
+            }
+
+        public fun build(): RecordOptions = options.duplicate()
+    }
 
     public companion object {
         /** The built-in keywords (specs/api/privacy.md, "Keywords and patterns"). */
@@ -109,29 +259,9 @@ public class RecordOptions(
     }
 }
 
-/** How often each kind of event is recorded (specs/api/options.md, "Sampling"). */
-public class Sampling(
-    /** Milliseconds between two recorded positions of a pointer. `null` records no movement. */
-    public val touchMove: Long? = 50,
-    public val touchMoveCallback: Long = 500,
-    public val touchInteraction: Boolean = true,
-    public val touchInteractions: Map<TouchInteraction, Boolean> = emptyMap(),
-    public val scroll: Long = 100,
-    public val input: InputSampling = InputSampling.All,
-    public val mutation: Long = 100,
-)
-
-public enum class InputSampling { All, Last }
-
-public enum class TouchInteraction(
-    public val number: Int,
-) {
-    Focus(5),
-    Blur(6),
-    TouchStart(7),
-    TouchEnd(9),
-    TouchCancel(10),
-}
+/** [RecordOptions] with the options that [block] sets. */
+@JvmSynthetic
+public fun RecordOptions(block: RecordOptions.Builder.() -> Unit): RecordOptions = RecordOptions.Builder().apply(block).build()
 
 /** The kinds of input (specs/api/options.md, "Input kinds"). */
 public enum class InputKind(

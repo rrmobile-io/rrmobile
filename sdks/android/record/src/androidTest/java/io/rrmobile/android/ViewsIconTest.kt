@@ -173,7 +173,7 @@ class ViewsIconTest : ViewsRecorderTest() {
     @Test
     fun aLargerLimit() {
         showView { context -> column(context, icon(context, "at_40", size = 40f), icon(context, "at_50", size = 50f)) }
-        val all = recorded("views-icon-48", RecordOptions(inlineIconSize = 48))
+        val all = recorded("views-icon-48", RecordOptions { inlineIconSize = 48 })
         val png = pictureOf(all.tagged("at_40"))
         assertEquals(px(40f).toFloat(), png.width.toFloat(), 1f)
         assertNull(all.tagged("at_50")["src"])
@@ -191,14 +191,14 @@ class ViewsIconTest : ViewsRecorderTest() {
                 CheckBox(context).named("check"),
             )
         }
-        recorded("views-icon-off", RecordOptions(inlineIconSize = 0))
+        recorded("views-icon-off", RecordOptions { inlineIconSize = 0 })
         assertFalse(events.joinToString { it.toJson() }.contains("data:"))
     }
 
     @Test
     fun aNegativeLimitIsReportedAndTheDefaultUsed() {
         showView { context -> column(context, icon(context, "plain")) }
-        record(RecordOptions(inlineIconSize = -1))
+        record(RecordOptions { inlineIconSize = -1 })
         assertEquals(1, errors.size)
         assertTrue(errors.single().message!!.contains("inlineIconSize"))
         assertNotNull(flatten(events[1].data["node"] as Map<*, *>).tagged("plain")["src"])
@@ -228,7 +228,7 @@ class ViewsIconTest : ViewsRecorderTest() {
                 },
             )
         }
-        val all = recorded("views-icon-privacy", RecordOptions(maskTextSelector = listOf("selected")))
+        val all = recorded("views-icon-privacy", RecordOptions { maskTextSelector = listOf("selected") })
         val masked = all.tagged("in_masked")
         assertEquals("image", masked["type"])
         assertNull(masked["src"])
@@ -480,10 +480,12 @@ class ViewsIconTest : ViewsRecorderTest() {
         val all =
             recorded(
                 "views-icon-transform",
-                RecordOptions(transformImageUrlFn = { url, _ ->
-                    seen += url
-                    url
-                }),
+                RecordOptions {
+                    transformImageUrlFn = { url, _ ->
+                        seen += url
+                        url
+                    }
+                },
             )
         assertEquals("https://example.com/icon.png", all.tagged("marked")["src"])
         assertNotNull(pictureOf(all.tagged("plain")))
@@ -537,7 +539,7 @@ class ViewsIconTest : ViewsRecorderTest() {
                 column(context, *Array(20) { icon(context, "size_$it", size = 16f + it) })
             }
         val walker = walker()
-        val without = walker(RecordOptions(inlineIconSize = 0))
+        val without = walker(RecordOptions { inlineIconSize = 0 })
 
         fun time(
             walker: TreeWalker,

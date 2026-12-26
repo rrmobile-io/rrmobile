@@ -20,11 +20,11 @@
     <ID>MagicNumber:Json.kt:Json$4</ID>
     <ID>MagicNumber:RRWebEventTest.kt:RRWebEventTest$1766500000123L</ID>
     <ID>MagicNumber:RRWebEventTest.kt:RRWebEventTest$5</ID>
-    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.Blur$6</ID>
-    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.Focus$5</ID>
-    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.TouchCancel$10</ID>
-    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.TouchEnd$9</ID>
-    <ID>MagicNumber:RecordOptions.kt:TouchInteraction.TouchStart$7</ID>
+    <ID>MagicNumber:Sampling.kt:TouchInteraction.Blur$6</ID>
+    <ID>MagicNumber:Sampling.kt:TouchInteraction.Focus$5</ID>
+    <ID>MagicNumber:Sampling.kt:TouchInteraction.TouchCancel$10</ID>
+    <ID>MagicNumber:Sampling.kt:TouchInteraction.TouchEnd$9</ID>
+    <ID>MagicNumber:Sampling.kt:TouchInteraction.TouchStart$7</ID>
     <ID>MagicNumber:WebEventProcessorTest.kt:WebEventProcessorTest$3</ID>
     <ID>MagicNumber:WebEventProcessorTest.kt:WebEventProcessorTest$5</ID>
     <ID>MagicNumber:WebRecordingTest.kt:WebRecordingTest$100.0</ID>

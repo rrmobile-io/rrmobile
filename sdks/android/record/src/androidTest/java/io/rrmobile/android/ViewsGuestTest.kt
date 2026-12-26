@@ -341,12 +341,11 @@ class ViewsGuestTest : ViewsRecorderTest() {
             stage.addView(web)
         }
         val options =
-            WebViewOptions(
-                allowedOrigins = setOf("https://shop.example.com"),
-                scriptUrl = "https://cdn.example.com/rrweb.js",
+            WebViewOptions(allowedOrigins = setOf("https://shop.example.com")) {
+                scriptUrl = "https://cdn.example.com/rrweb.js"
                 scriptIntegrity =
-                    "sha384-" + Base64.encodeToString(MessageDigest.getInstance("SHA-384").digest(library.toByteArray()), Base64.NO_WRAP),
-            )
+                    "sha384-" + Base64.encodeToString(MessageDigest.getInstance("SHA-384").digest(library.toByteArray()), Base64.NO_WRAP)
+            }
         val guest = joinWithNative(stage, native = "web")
         val base = guest.idBase
         // No recording yet, and the guest has not named the web view: its pages are recorded from now on.
@@ -407,12 +406,11 @@ class ViewsGuestTest : ViewsRecorderTest() {
             stage.addView(web)
         }
         val options =
-            WebViewOptions(
-                allowedOrigins = setOf("https://shop.example.com"),
-                scriptUrl = "https://cdn.example.com/rrweb.js",
+            WebViewOptions(allowedOrigins = setOf("https://shop.example.com")) {
+                scriptUrl = "https://cdn.example.com/rrweb.js"
                 scriptIntegrity =
-                    "sha384-" + Base64.encodeToString(MessageDigest.getInstance("SHA-384").digest(library.toByteArray()), Base64.NO_WRAP),
-            )
+                    "sha384-" + Base64.encodeToString(MessageDigest.getInstance("SHA-384").digest(library.toByteArray()), Base64.NO_WRAP)
+            }
         val guest = joinWithNative(stage)
         rule.runOnUiThread { assertTrue(guest.prepareWebView(web!!, options)) }
         recorded("views-guest-web-unnamed")

@@ -143,7 +143,12 @@
   },
   "defaults": {
     "specs/api/options.md": {
-      "file": { "android": "RecordOptions.kt", "ios": "RecordOptions.swift", "flutter": "options.dart", "kmp": "RecordOptions.kt" },
+      "file": {
+        "android": { "own": "RecordOptions.kt", "sampling": "/Sampling.kt" },
+        "ios": "RecordOptions.swift",
+        "flutter": "options.dart",
+        "kmp": { "own": "RecordOptions.kt", "sampling": "/Sampling.kt" }
+      },
       "options": ["maskAllInputs", "inlineIconSize", "includePii", "sampling.touchMove", "sampling.touchMoveCallback", "sampling.touchInteraction", "sampling.scroll", "sampling.mutation"]
     },
     "specs/api/uploader.md": {

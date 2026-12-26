@@ -42,10 +42,12 @@ abstract class RecorderTest {
     protected fun record(options: RecordOptions = RecordOptions()) {
         val handler = options.errorHandler
         val withErrors =
-            options.copy(errorHandler = {
-                errors += it
-                handler?.invoke(it)
-            })
+            options.copy {
+                errorHandler = {
+                    errors += it
+                    handler?.invoke(it)
+                }
+            }
         rule.runOnUiThread {
             stop =
                 RRMobile.record(application, withErrors) { event, isCheckout ->

@@ -60,11 +60,10 @@ internal object WebViewFinder {
         val value = JSONObject(json)
         val origins = value.optJSONArray("allowedOrigins")
         val allowed = buildSet { if (origins != null) for (index in 0 until origins.length()) add(origins.getString(index)) }
-        return WebViewOptions(
-            allowedOrigins = allowed,
-            scriptUrl = value.optString("scriptUrl").ifEmpty { null },
-            scriptIntegrity = value.optString("scriptIntegrity").ifEmpty { null },
-            keepDataUrls = value.optBoolean("keepDataUrls", false),
-        )
+        return WebViewOptions(allowedOrigins = allowed) {
+            scriptUrl = value.optString("scriptUrl").ifEmpty { null }
+            scriptIntegrity = value.optString("scriptIntegrity").ifEmpty { null }
+            keepDataUrls = value.optBoolean("keepDataUrls", false)
+        }
     }
 }
