@@ -19,6 +19,7 @@ const hidden = hiddenPages(pages, isBuild)
 const base = process.env.DOCS_BASE ?? '/'
 const homeUrl = process.env.DOCS_HOME_URL
 const siteUrl = 'https://www.rrmobile.io'
+const addressOf = (relativePath: string) => `${siteUrl}${base}${relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')}`
 
 // Published within the website, the docs count visits as the website does: its /analytics.js asks
 // the visitor, and loads Google Analytics only when they accept.
@@ -37,15 +38,18 @@ export default defineConfig({
   ],
   // Published within the website, a link to a page shows the website's picture beside the page's own
   // title. The picture is apps/website/public/social-card.png, as `site.card` in its site.config.ts.
+  // A page answers with and without `.html`: the canonical address is the one without, and the
+  // website's sitemap lists it (apps/website/scripts/add-sitemap.mjs).
   transformHead: ({ pageData, title, description }) =>
     homeUrl === undefined || pageData.isNotFound
       ? []
       : [
+          ['link', { rel: 'canonical', href: addressOf(pageData.relativePath) }],
           ['meta', { property: 'og:site_name', content: 'rrmobile' }],
           ['meta', { property: 'og:type', content: 'website' }],
           ['meta', { property: 'og:title', content: title }],
           ['meta', { property: 'og:description', content: description }],
-          ['meta', { property: 'og:url', content: `${siteUrl}${base}${pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')}` }],
+          ['meta', { property: 'og:url', content: addressOf(pageData.relativePath) }],
           ['meta', { property: 'og:image', content: `${siteUrl}/social-card.png` }],
           ['meta', { property: 'og:image:width', content: '1200' }],
           ['meta', { property: 'og:image:height', content: '630' }],

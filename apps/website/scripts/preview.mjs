@@ -23,6 +23,7 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
   '.png': 'image/png',
+  '.xml': 'application/xml',
 }
 
 function find(urlPath) {
