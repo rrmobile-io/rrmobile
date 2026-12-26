@@ -23,6 +23,7 @@ Session replay for mobile apps. Four independent SDKs (Android, iOS, Flutter, Re
 - The public API of the Android and Kotlin Multiplatform SDKs is written in the `api/` folder of each module, and CI compares it with the code. When a change to it is meant, run `./gradlew updateKotlinAbi` from `sdks/android` or `sdks/kmp` and commit the files in the same change. A changed line there that you did not mean is a mistake in the code: fix the code, not the file.
 - The SDK API follows rrweb's `record` API. When you add or change an option, method or event, update `specs/api/rrweb-parity.md` in the same change, and follow `.agents/skills/rrweb-sync/SKILL.md` when rrweb publishes a new release.
 - The SDKs share no code. Never import from one SDK into another. The three exceptions are `sdks/react-native`, `sdks/flutter` and `sdks/kmp`, which depend on the published Android and iOS SDKs: React Native for everything it records, and Flutter and Kotlin Multiplatform, on Android and iOS, for the recording itself and for native content, while Flutter reads Flutter's own screens itself, and Kotlin Multiplatform reads Compose screens itself where no native SDK does.
+- A fixed number that has to be the same in several SDKs, such as a time limit or the size of a request, is on `specs/architecture/shared-numbers.md`. Change it there, on the page its rule is on and in every SDK in one change, and add a new one there: `pnpm check` compares them.
 - The converter lives in `sdks/convert`, beside the SDKs. It is not an SDK: no SDK imports it, and it imports none. There are two exceptions, both on the web. The web target of `sdks/kmp` depends on the published converter. And, drafted and partly built, the Flutter SDK loads the published converter in the page, and the tests of its script for the web use the converter's source (`specs/feature-specs/016-flutter-on-the-web.md`).
 - SDKs never capture screenshots or bitmaps. The one exception is on iOS and in Android Views: a small one-color picture, such as most icons, is recorded with its pixels (`specs/feature-specs/005-small-one-color-pictures.md`). In Flutter the same holds for an icon of an icon font, and only when its outline cannot be read (`specs/feature-specs/011-flutter-screens.md`, rule 36).
 - Each SDK builds with its platform's own tool: Gradle, Swift Package Manager, Flutter, pnpm. Do not add Turborepo, Nx, Bazel or wrapper `package.json` files around native projects.
@@ -68,7 +69,7 @@ specs/          source of truth, and the source of the docs site (VitePress)
   guide/                    getting started, platforms, install and integration, for people who use rrmobile
   principles.md             rules that never bend
   open-questions.md         undecided things; check before building
-  architecture/             overview, the packages and what they depend on, and decision records; the decisions are internal and never published
+  architecture/             overview, the packages and what they depend on, the numbers the SDKs share, and decision records; the numbers and the decisions are internal and never published
   format/                   the wireframe format every SDK emits
   api/                      public SDK API contract
   platforms/                per-platform rules and scope
