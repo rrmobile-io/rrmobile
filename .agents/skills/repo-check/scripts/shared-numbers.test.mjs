@@ -60,7 +60,8 @@ test('the repo is in order', () => {
 
 test('a number, a default, a word or an expression that differs in one SDK is an error in its file', () => {
   for (const [end, edit, says] of [
-    ['Scheduler.swift', ['batchBytes = 65_000', 'batchBytes = 64_000'], /Size of a request is 64000 here and 65000/],
+    ['RRMobileUpload/Internal/CheckedOptions.swift', ['leastWait = 1_000', 'leastWait = 2_000'], /Least of a time for sending is 2000 here and 1000/],
+    ['UploadOptions.swift', ['maxRequestBytes: Int = 65_000', 'maxRequestBytes: Int = 64_000'], /default of maxRequestBytes is 64000 here and 65000/],
     ['Guests.swift', ['wait: CFTimeInterval = 0.3', 'wait: CFTimeInterval = 0.5'], /Wait for a guest is 500 here and 300/],
     ['lib/src/options.dart', ['this.maskAllInputs = true', 'this.maskAllInputs = false'], /default of maskAllInputs is false here and true/],
     ['kmp/Sampling.kt', ['scroll: Long = 100', 'scroll: Long = 200'], /default of sampling.scroll is 200/],
