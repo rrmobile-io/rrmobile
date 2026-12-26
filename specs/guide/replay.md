@@ -19,7 +19,7 @@ The [changelog](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/convert/C
 
 ## Where recordings go
 
-rrmobile runs no service of its own: the recordings go to your backend.
+rrmobile runs no service of its own: the recordings go to your backend. To try it before you have one, [watch your app on your computer](/guide/local).
 
 - The **uploader** sends them to its `serverUrl`, with the protocol of rrweb Cloud that rrweb's `@rrweb/browser-client` uses. Your backend stores each recording's events under its recording ID. See Start recording on [Android](/guide/android/record#start-recording), [iOS](/guide/ios/record#start-recording), [React Native](/guide/react-native/record#start-recording), [Flutter](/guide/flutter/record#start-recording) and [Kotlin Multiplatform](/guide/kmp/record#start-recording).
 - With the **recorder alone**, the app gets every event and sends it however it likes. See Record without the uploader on [Android](/guide/android/record#record-without-the-uploader), [iOS](/guide/ios/record#record-without-the-uploader), [React Native](/guide/react-native/record#record-without-the-uploader), [Flutter](/guide/flutter/record#record-without-the-uploader) and [Kotlin Multiplatform](/guide/kmp/record#record-without-the-uploader).

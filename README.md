@@ -125,7 +125,9 @@ To send the events yourself, use the recorder without the uploader: it hands eve
 
 ## Watch a recording
 
-Convert the events and give them to [rrweb-player](https://github.com/rrweb-io/rrweb/tree/master/packages/rrweb-player):
+To see your own app replay with no backend to write, run `npx @rrmobile/local-replay` and point the app at it: [Watch your app on your computer](https://www.rrmobile.io/docs/guide/local) has the steps.
+
+In your own backend or page, convert the events and give them to [rrweb-player](https://github.com/rrweb-io/rrweb/tree/master/packages/rrweb-player):
 
 ```sh
 npm install @rrmobile/convert rrweb-player
