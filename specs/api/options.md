@@ -83,11 +83,14 @@ In rrweb each of these is a CSS selector. A mobile UI has no CSS, so in rrmobile
 
 ### Images
 
-| Option                | Type                                      | Default | Meaning                                                                               |
-| --------------------- | ----------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
-| `transformImageUrlFn` | `(url: string, node) → string or nothing` | none    | Changes the URL recorded for a network image. Returning nothing records a placeholder |
+| Option                | Type                                      | Default | Meaning                                                                                    |
+| --------------------- | ----------------------------------------- | ------- | ------------------------------------------------------------------------------------------ |
+| `transformImageUrlFn` | `(url: string, node) → string or nothing` | none    | Changes the URL recorded for a network image. Returning nothing records a placeholder      |
+| `inlineIconSize`      | whole number of points                    | `36`    | The largest side of a one-color picture that is recorded with its pixels. `0` records none |
 
 `transformImageUrlFn` is rrmobile's own. Without it, the full URL is recorded. See [Privacy](/api/privacy#image-urls).
+
+`inlineIconSize` is rrmobile's own. It is about small pictures in one color, such as most icons, which are the only pixels an SDK records ([Small one-color pictures](/features/005-small-one-color-pictures)).
 
 ## Metadata
 

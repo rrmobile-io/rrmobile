@@ -43,6 +43,7 @@ It checks:
 - `AGENTS.md` mentions every top-level folder, and the internal page `specs/reading-the-specs.md` links to every section;
 - open questions are numbered without gaps;
 - no source file of an SDK is over 400 lines, tests and what ESLint checks aside (the TypeScript and JavaScript of the converter and of the React Native SDK), and none of those in `long-files.json`, which were longer when the limit came, has grown. A file that got shorter is a warning until `node .agents/skills/repo-check/scripts/long-files.mjs --lower` lowers its number;
+- every number on `specs/architecture/shared-numbers.md`, the defaults of the options and the built-in lists of masking are the same in the code of each SDK as in the specs. `.agents/skills/repo-check/shared-numbers.json` says where the code has them, by name;
 - no file git would commit holds a private key or a token in a known format (GitHub, AWS, Google, Stripe, Slack, npm, Anthropic, OpenAI). A made-up value that only looks like one may carry `repo-check: not a secret` on its line.
 
 ## Step 2: Review what the script cannot check

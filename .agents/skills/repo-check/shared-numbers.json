@@ -1,0 +1,169 @@
+{
+  "numbers": {
+    "Format version": {
+      "android": ["FORMAT_VERSION"],
+      "ios": ["formatVersion"],
+      "flutter": ["'version': "],
+      "kmp": ["FORMAT_VERSION"],
+      "convert": ["SUPPORTED_FORMAT_VERSIONS: readonly number[] = ["]
+    },
+    "ID of the root": {
+      "android": ["ROOT_ID"],
+      "ios": [{ "file": "IDStore.swift", "text": "root" }],
+      "flutter": [{ "file": "ids.dart", "text": "static const int root" }],
+      "kmp": ["ROOT_ID"]
+    },
+    "Failed readings in a row": {
+      "android": [{ "file": "Recorder.kt", "text": "MAX_FAILURES" }],
+      "ios": ["recording.failures >= "],
+      "flutter": ["_failures >= "],
+      "kmp": [{ "file": "RecordingSession.kt", "text": "MAX_FAILURES" }, { "file": "Target.ios.kt", "text": "FAILURES" }],
+      "convert": ["MAX_FAILURES"]
+    },
+    "Slider at rest": {
+      "android": ["SLIDER_SETTLE_MS"],
+      "ios": ["sliderSettle"],
+      "flutter": ["sliderSettleMs"],
+      "kmp": ["SLIDER_SETTLE_MS"]
+    },
+    "Second look at a progress indicator": {
+      "android": [
+        { "file": "widgets/ProgressFrames.kt", "text": "RENEW_AFTER" },
+        { "file": "controls/ProgressFrames.kt", "text": "RENEW_AFTER" }
+      ],
+      "flutter": ["reader.now - still.firstAt >= "],
+      "kmp": ["RENEW_AFTER"]
+    },
+    "Default text size": {
+      "android": [
+        { "file": "LetterStyle.kt", "text": "DEFAULT_FONT_SIZE" },
+        { "file": "TextReader.kt", "text": "DEFAULT_FONT_SIZE" }
+      ],
+      "ios": ["whole && fontSize == "],
+      "kmp": ["DEFAULT_FONT_SIZE"],
+      "convert": [".rrm-text { font: 400 "]
+    },
+    "Path data of one drawing": {
+      "android": [{ "file": "PathData.kt", "text": "MAX" }, "MOST_PATH_DATA"],
+      "ios": [{ "file": "Pictures.swift", "text": "longest" }, "!children.isEmpty, length <= "],
+      "flutter": ["maxPathData"],
+      "kmp": ["MAX_PATH_DATA"]
+    },
+    "Address of a small picture": {
+      "android": [{ "file": "OneColorPictures.kt", "text": "LONGEST" }],
+      "ios": [{ "file": "Pictures.swift", "text": "longest" }],
+      "flutter": ["made.length <= "]
+    },
+    "Largest `inlineIconSize`": {
+      "android": [{ "file": "OneColorPictures.kt", "text": "LARGEST" }],
+      "ios": ["largestIcon"]
+    },
+    "IDs of one guest": {
+      "android": ["ID_RANGE"],
+      "ios": ["idRange"]
+    },
+    "Wait for a guest": {
+      "android": [{ "file": "Guests.kt", "text": "WAIT_MS" }],
+      "ios": [{ "file": "Guests.swift", "text": "wait", "unit": "seconds" }]
+    },
+    "Report of a missing guest": {
+      "android": ["NO_GUEST_MS"],
+      "ios": [{ "file": "Guests.swift", "text": "noGuest", "unit": "seconds" }]
+    },
+    "Wait for a web view": {
+      "android": ["WEB_WAIT_MS"],
+      "ios": [{ "file": "Guests.swift", "text": "webWait", "unit": "seconds" }],
+      "react-native": [
+        { "file": "WebViewFinder.kt", "text": "WAIT_MS" },
+        { "file": "RRMobileRNRecordBridge.swift", "text": "Date().addingTimeInterval(", "unit": "seconds" }
+      ],
+      "kmp": [{ "file": "RRWebView.kt", "text": "WAIT_MS" }]
+    },
+    "Events held for a web view": {
+      "android": ["MAX_HELD"],
+      "ios": ["maxHeld"]
+    },
+    "Errors held for a web view": {
+      "android": ["MAX_PENDING_ERRORS"],
+      "ios": ["maxPendingErrors"]
+    },
+    "Wait before a send": {
+      "android": ["postEvery"],
+      "ios": ["postEvery"],
+      "flutter": ["this.postEvery"],
+      "kmp": ["postEvery"]
+    },
+    "Longest wait before a send": {
+      "android": ["postEveryMax"],
+      "ios": ["postEveryMax"],
+      "flutter": ["this.postEveryMax"],
+      "kmp": ["postEveryMax"]
+    },
+    "Request timeout": {
+      "android": ["postTimeout"],
+      "ios": ["postTimeout"],
+      "flutter": ["this.postTimeout"],
+      "kmp": ["postTimeout"]
+    },
+    "Size of a request": {
+      "android": ["batchBytes"],
+      "ios": ["batchBytes"],
+      "flutter": ["this.batchBytes"],
+      "kmp": ["batchBytes"]
+    },
+    "Longest event on the WebSocket": {
+      "android": ["socketLimit"],
+      "ios": ["socketLimit"],
+      "flutter": ["this.socketLimit"],
+      "kmp": ["socketLimit"]
+    },
+    "Shortest wait before the WebSocket opens again": {
+      "android": ["reconnectFirst"],
+      "ios": ["reconnectFirst"],
+      "flutter": ["reconnectFirst ?? "],
+      "kmp": ["reconnectFirst"]
+    },
+    "Doublings of that wait": {
+      "android": ["reconnectDoublings"],
+      "ios": ["reconnectDoublings"],
+      "flutter": ["this.reconnectDoublings"],
+      "kmp": ["reconnectDoublings"]
+    },
+    "Calls kept before the start": {
+      "android": ["MOST_WAITING"],
+      "ios": ["mostWaiting"],
+      "flutter": ["mostWaiting"],
+      "kmp": ["MOST_WAITING"]
+    },
+    "Redirects in a row": {
+      "android": [{ "file": "upload", "text": "MOST" }],
+      "flutter": ["mostRedirects"],
+      "kmp": ["MOST_REDIRECTS"]
+    }
+  },
+  "defaults": {
+    "specs/api/options.md": {
+      "file": { "android": "RecordOptions.kt", "ios": "RecordOptions.swift", "flutter": "options.dart", "kmp": "RecordOptions.kt" },
+      "options": ["maskAllInputs", "inlineIconSize", "includePii", "sampling.touchMove", "sampling.touchMoveCallback", "sampling.touchInteraction", "sampling.scroll", "sampling.mutation"]
+    },
+    "specs/api/uploader.md": {
+      "file": { "android": "UploadOptions.kt", "ios": "UploadOptions.swift", "flutter": "upload_options.dart", "kmp": "UploadOptions.kt" },
+      "options": ["sessionTimeout", "maxQueueBytes"]
+    }
+  },
+  "masking": {
+    "page": "specs/api/privacy.md",
+    "words": {
+      "android": { "file": "RecordOptions.kt", "text": "val DefaultMaskTextKeywords" },
+      "ios": { "file": "RecordOptions.swift", "text": "static let builtInKeywords" },
+      "flutter": { "file": "mask_text_rules.dart", "text": "builtInMaskTextKeywords" },
+      "kmp": { "file": "RecordOptions.kt", "text": "val DefaultMaskTextKeywords" }
+    },
+    "patterns": {
+      "android": "RecordOptions.kt",
+      "ios": "RecordOptions.swift",
+      "flutter": "mask_text_rules.dart",
+      "kmp": "RecordOptions.kt"
+    }
+  }
+}
