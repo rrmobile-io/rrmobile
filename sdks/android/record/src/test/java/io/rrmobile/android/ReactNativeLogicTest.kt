@@ -3,8 +3,8 @@ package io.rrmobile.android
 import com.facebook.react.views.text.NoPreparedLayout
 import com.facebook.react.views.text.PreparedLayout
 import com.facebook.react.views.text.ShrunkTextView
-import io.rrmobile.android.internal.PreparedAccess
-import io.rrmobile.android.internal.ReactNativeViews
+import io.rrmobile.android.internal.react.PreparedAccess
+import io.rrmobile.android.internal.react.ReactNativeViews
 import io.rrmobile.android.internal.text.SharedSpanStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

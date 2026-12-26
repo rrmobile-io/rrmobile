@@ -1,9 +1,9 @@
 package io.rrmobile.android
 
-import io.rrmobile.android.internal.GuestTree
 import io.rrmobile.android.internal.NativeWireframe
-import io.rrmobile.android.internal.Pipeline
 import io.rrmobile.android.internal.Wireframe
+import io.rrmobile.android.internal.events.GuestTree
+import io.rrmobile.android.internal.events.Pipeline
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

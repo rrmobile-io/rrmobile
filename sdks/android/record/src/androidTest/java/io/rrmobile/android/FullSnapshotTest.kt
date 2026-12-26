@@ -22,9 +22,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import io.rrmobile.android.internal.DeviceFonts
-import io.rrmobile.android.internal.FontName
-import io.rrmobile.android.internal.SystemFontList
+import io.rrmobile.android.internal.recorder.DeviceFonts
+import io.rrmobile.android.internal.recorder.FontName
+import io.rrmobile.android.internal.recorder.SystemFontList
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

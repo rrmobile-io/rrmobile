@@ -7,12 +7,12 @@
     <ID>LoopWithTooManyJumpStatements:Transport.kt:Transport$while</ID>
     <ID>MagicNumber:Addresses.kt:Addresses.Companion$5</ID>
     <ID>MagicNumber:Addresses.kt:Addresses.Companion$6</ID>
-    <ID>MagicNumber:Transport.kt:Outgoing.Companion$0x80</ID>
-    <ID>MagicNumber:Transport.kt:Outgoing.Companion$0x800</ID>
-    <ID>MagicNumber:Transport.kt:Outgoing.Companion$3</ID>
-    <ID>MagicNumber:Transport.kt:Outgoing.Companion$4</ID>
-    <ID>MagicNumber:Transport.kt:Timing$1001</ID>
-    <ID>MagicNumber:Transport.kt:Timing$500</ID>
+    <ID>MagicNumber:Outgoing.kt:Outgoing.Companion$0x80</ID>
+    <ID>MagicNumber:Outgoing.kt:Outgoing.Companion$0x800</ID>
+    <ID>MagicNumber:Outgoing.kt:Outgoing.Companion$3</ID>
+    <ID>MagicNumber:Outgoing.kt:Outgoing.Companion$4</ID>
+    <ID>MagicNumber:Timing.kt:Timing$1001</ID>
+    <ID>MagicNumber:Timing.kt:Timing$500</ID>
     <ID>MagicNumber:UploadOptions.kt:UploadOptions$1000L</ID>
     <ID>MagicNumber:UploadOptions.kt:UploadOptions$30</ID>
     <ID>MagicNumber:UploadOptions.kt:UploadOptions$60</ID>

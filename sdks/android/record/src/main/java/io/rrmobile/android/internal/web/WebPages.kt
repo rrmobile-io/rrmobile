@@ -1,9 +1,10 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.web
 
 import io.rrmobile.android.InputSampling
 import io.rrmobile.android.RecordOptions
 import io.rrmobile.android.ViewInfo
 import io.rrmobile.android.ViewKind
+import io.rrmobile.android.internal.Json
 
 /**
  * The message that starts rrweb in a recorded page, with the recording's options

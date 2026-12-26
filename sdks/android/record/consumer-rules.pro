@@ -74,7 +74,7 @@
 
 # React Native's own views (specs/feature-specs/010-react-native-views.md). The recorder does
 # not depend on React Native: it knows these classes by name, up the classes a view extends, and
-# reads them through reflection (internal/ReactNativeViews.kt). React Native keeps the names of
+# reads them through reflection (internal/react/ReactNativeViews.kt). React Native keeps the names of
 # its text view and of its prepared layout itself; these rules keep the rest. The prepared layout's
 # Layout is found by its type, and the offset, the line limit and the justification by name.
 -keepnames class com.facebook.react.views.view.ReactViewGroup

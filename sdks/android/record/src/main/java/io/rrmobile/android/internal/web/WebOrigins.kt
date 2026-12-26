@@ -1,4 +1,4 @@
-package io.rrmobile.android.internal
+package io.rrmobile.android.internal.web
 
 import java.net.URI
 

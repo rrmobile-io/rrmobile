@@ -1,6 +1,6 @@
 package io.rrmobile.android
 
-import io.rrmobile.android.internal.FontName
+import io.rrmobile.android.internal.recorder.FontName
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.ByteArrayOutputStream

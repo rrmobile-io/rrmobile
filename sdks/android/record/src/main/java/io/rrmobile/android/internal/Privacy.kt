@@ -4,6 +4,7 @@ import io.rrmobile.android.InputKind
 import io.rrmobile.android.RecordOptions
 import io.rrmobile.android.ViewInfo
 import io.rrmobile.android.ViewKind
+import io.rrmobile.android.internal.events.GuestTree
 
 /**
  * The privacy rules that depend on a view's identifier: the three selectors and the keywords.

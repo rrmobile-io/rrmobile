@@ -85,13 +85,18 @@ The meta event's `toolkit` says what the reading beside it recorded: `views` whe
 
 Not recorded for Views: the drawing code of Android's own views is not run, so the dividers of a `LinearLayout` are left out; a `CheckedTextView` is the text it is; the gap an outlined `TextInputLayout` leaves in its border for the label is not cut out; and a progress bar or a seek bar in a right-to-left layout, or one with tick marks, holds nothing.
 
-How the code is laid out, in `record/src/main/java/io/rrmobile/android/internal/`: `TreeWalker.kt` is the walk of views, and asks the readers in the folders beside it:
+How the code is laid out, in `record/src/main/java/io/rrmobile/android/internal/`: `recorder/Recorder.kt` is one recording. On the main thread it has `TreeWalker.kt` walk the views, and on its background thread `events/Pipeline.kt` turns what was read into events. The rest is in the folders beside them:
 
 - `views/`: what every view has, such as its look, its shape, the views inside it, and its markers and identifier (`ViewMarks.kt`).
 - `widgets/`: what a view of some class shows of its own. Each is read by a `Widget`, and a new class is recorded in its own way by adding a widget to `TreeWalker.widgets`.
 - `text/`: texts, their spans, their paragraphs and what stands in place of letters.
+- `react/`: the views of React Native, by the names of their classes.
+- `drawing/`: drawables (`DrawableReader.kt`), a view's own drawing code (`ViewDrawingReader.kt`) and the canvas they draw on, which writes shapes down in place of drawing them. `RecordingCanvas.kt`, beside the folders, is that canvas; the classes it is built from are in the folder.
+- `recorder/`: what a recording is made of: its queue and background thread, the windows, touches, the keyboard, the app's activities, the plugins, and what guests and web pages send.
+- `events/`: the difference between two readings, what sampling holds back, and what guests show.
+- `web/`: recorded web views. The script that runs in a page is one function in four parts, which `WebPageScript.kt` puts together.
 
-Everything that reads Compose is behind `ComposeDoor.kt`, in the module `record-compose`. `DrawableReader.kt` and `RecordingCanvas.kt` read drawables, and `ViewDrawingReader.kt` a view's own drawing code.
+Everything that reads Compose is behind `ComposeDoor.kt`, in the module `record-compose`.
 
 In `record-compose/src/main/java/io/rrmobile/android/compose/internal/`, `Reader.kt` hands `ComposeWalker.kt` to the recorder, and `NodeReader.kt` is the walk of layout nodes: what a node is, which of its boxes stands for it, and what is inside it. It asks the readers in the folders beside it:
 

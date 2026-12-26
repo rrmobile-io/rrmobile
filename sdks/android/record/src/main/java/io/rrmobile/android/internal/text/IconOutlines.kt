@@ -8,9 +8,9 @@ import android.text.style.CharacterStyle
 import io.rrmobile.android.internal.Glyphs
 import io.rrmobile.android.internal.PathData
 import io.rrmobile.android.internal.PathWriter
-import io.rrmobile.android.internal.PlatformPaths
 import io.rrmobile.android.internal.Reach
 import io.rrmobile.android.internal.Wireframe
+import io.rrmobile.android.internal.drawing.PlatformPaths
 import java.util.WeakHashMap
 
 /** Reads the outlines of the letters of an icon font (feature spec 007, rule 44). Main thread only. */

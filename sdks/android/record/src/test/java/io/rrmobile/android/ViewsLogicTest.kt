@@ -1,7 +1,7 @@
 package io.rrmobile.android
 
 import io.rrmobile.android.internal.PathData
-import io.rrmobile.android.internal.Tints
+import io.rrmobile.android.internal.drawing.Tints
 import io.rrmobile.android.internal.text.TextGaps
 import io.rrmobile.android.internal.views.ViewMarks
 import org.junit.Assert.assertEquals

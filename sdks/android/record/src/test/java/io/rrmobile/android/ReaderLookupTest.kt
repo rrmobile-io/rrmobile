@@ -2,8 +2,8 @@ package io.rrmobile.android
 
 import io.rrmobile.android.internal.ComposeReader
 import io.rrmobile.android.internal.RECORD_VERSION
-import io.rrmobile.android.internal.Recorder
 import io.rrmobile.android.internal.Toolkits
+import io.rrmobile.android.internal.recorder.Recorder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
