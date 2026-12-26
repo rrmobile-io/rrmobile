@@ -76,6 +76,14 @@
       "android": ["MAX_PENDING_ERRORS"],
       "ios": ["maxPendingErrors"]
     },
+    "Errors told of a web view": {
+      "android": ["MAX_REPORTED"],
+      "ios": ["maxReported"]
+    },
+    "Text of such an error": {
+      "android": ["MAX_ERROR_LENGTH"],
+      "ios": ["maxErrorLength"]
+    },
     "Least of a time for sending": {
       "android": ["leastWait: Long = "],
       "ios": ["leastWait = "],
