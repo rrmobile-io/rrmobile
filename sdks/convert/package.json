@@ -18,6 +18,8 @@
     "mobile",
     "android",
     "ios",
+    "react-native",
+    "flutter",
     "kotlin-multiplatform"
   ],
   "type": "module",

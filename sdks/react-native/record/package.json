@@ -9,6 +9,19 @@
     "url": "git+https://github.com/rrmobile-io/rrmobile.git",
     "directory": "sdks/react-native/record"
   },
+  "bugs": {
+    "url": "https://github.com/rrmobile-io/rrmobile/issues"
+  },
+  "keywords": [
+    "react-native",
+    "session-replay",
+    "rrweb",
+    "android",
+    "ios",
+    "expo",
+    "monitoring",
+    "analytics"
+  ],
   "main": "src/index.ts",
   "types": "src/index.ts",
   "react-native": "src/index.ts",

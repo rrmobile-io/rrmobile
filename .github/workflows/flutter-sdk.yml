@@ -75,4 +75,4 @@ jobs:
       - name: The layout of the code
         if: ${{ !cancelled() }}
         working-directory: sdks/flutter
-        run: dart format --output=none --set-exit-if-changed rrmobile_*/lib rrmobile_*/test
+        run: dart format --output=none --set-exit-if-changed rrmobile_*/lib rrmobile_*/test rrmobile_*/example
