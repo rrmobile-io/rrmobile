@@ -398,6 +398,19 @@ export function webDemoPlatforms(): Platform[] {
   return platforms.filter((platform) => phoneApps(platform.slug).some((app) => (app.webUrl ?? null) !== null))
 }
 
+/**
+ * The web demo to offer a visitor who waits for a phone, since it needs none: the platform's own
+ * web build, or the first platform's that has one. Null while no web demo can be started.
+ */
+export function webDemoInstead(slug: PlatformSlug): { slug: PlatformSlug; app: string } | null {
+  const own = platforms.filter((platform) => platform.slug === slug)
+  for (const platform of [...own, ...platforms]) {
+    const app = phoneApps(platform.slug).find((each) => (each.webUrl ?? null) !== null && appDemoIsOn(each))
+    if (app) return { slug: platform.slug, app: appSlug(app) }
+  }
+  return null
+}
+
 /** Whether a visitor can start one of the platform's live demos. */
 export function demoIsOn(slug: PlatformSlug): boolean {
   return phoneApps(slug).some(appDemoIsOn)
