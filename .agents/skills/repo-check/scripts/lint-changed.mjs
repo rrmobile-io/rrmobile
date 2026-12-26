@@ -42,6 +42,13 @@ export function groups(files) {
       const laidOut = folder === 'sdks/convert' ? /^(eslint\.config\.js$|(scripts|src|test)\/)/ : /^(eslint\.config\.js$|record\/app\.plugin\.js$|(record|upload)\/(src|test)\/)/
       if (laidOut.test(name)) add(found.prettier, folder, name)
     }
+
+    const app = file.match(/^(apps\/(?:collector-service|website))\/((?:eslint\.config|vite\.config|scripts\/.+|src\/.+|test\/.+|public\/[^/]+)\.(?:[cm]?js|[cm]?ts|tsx|css))$/)
+    if (app) {
+      const [, folder, name] = app
+      if (!name.endsWith('.css')) add(found.eslint, folder, name)
+      add(found.prettier, folder, name)
+    }
   }
   return found
 }
@@ -124,11 +131,12 @@ function jobs(found, fix) {
     list.push({ name: `dart format and flutter analyze, ${folder}`, count: found.dartAnalyze[folder].length, cwd: folder, missing: ready ? null : `the packages of ${folder} (fvm flutter pub get)`, run: laidOut.length > 0 ? [format, analyze] : [analyze] })
   }
 
-  for (const folder of Object.keys(found.eslint)) {
+  for (const folder of new Set([...Object.keys(found.eslint), ...Object.keys(found.prettier)])) {
+    const scripts = found.eslint[folder] ?? []
     const laidOut = found.prettier[folder] ?? []
-    const lint = [bin('eslint'), '--no-warn-ignored', ...(fix ? ['--fix'] : []), ...found.eslint[folder]]
+    const lint = [bin('eslint'), '--no-warn-ignored', ...(fix ? ['--fix'] : []), ...scripts]
     const format = [bin('prettier'), fix ? '--write' : '--check', '--log-level', 'warn', ...laidOut]
-    list.push({ name: `ESLint and Prettier, ${folder}`, count: found.eslint[folder].length, cwd: folder, missing: fs.existsSync(bin('eslint')) ? null : 'the packages of this repo (pnpm install)', run: laidOut.length > 0 ? [lint, format] : [lint] })
+    list.push({ name: `ESLint and Prettier, ${folder}`, count: new Set([...scripts, ...laidOut]).size, cwd: folder, missing: fs.existsSync(bin('eslint')) ? null : 'the packages of this repo (pnpm install)', run: [...(scripts.length > 0 ? [lint] : []), ...(laidOut.length > 0 ? [format] : [])] })
   }
   return list
 }

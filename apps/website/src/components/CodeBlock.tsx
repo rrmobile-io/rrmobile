@@ -14,5 +14,5 @@ export function CodeBlock({ title, code }: { title: string; code: string }) {
         <code>{code}</code>
       </pre>
     </figure>
-  )
+  );
 }

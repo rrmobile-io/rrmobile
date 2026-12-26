@@ -10,7 +10,9 @@
     "build:pages": "node scripts/build-pages.mjs",
     "check:links": "node scripts/check-links.mjs",
     "preview": "node scripts/preview.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check eslint.config.js vite.config.ts \"public/*.js\" scripts src",
+    "format": "prettier --write eslint.config.js vite.config.ts \"public/*.js\" scripts src"
   },
   "dependencies": {
     "@fontsource-variable/dancing-script": "^5.3.1",

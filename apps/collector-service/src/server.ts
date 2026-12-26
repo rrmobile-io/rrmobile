@@ -3,8 +3,8 @@
 // cannot take. The packaged collector (src/cli) takes both from the built file, so the socket and
 // the routes share one copy of the storage code.
 
-import handler, { createServerEntry } from '@tanstack/react-start/server-entry'
+import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 
-export default createServerEntry({ fetch: handler.fetch })
+export default createServerEntry({ fetch: handler.fetch });
 
-export { socketIngest, socketRefusal } from './server/ingest.server.ts'
+export { socketIngest, socketRefusal } from "./server/ingest.server.ts";

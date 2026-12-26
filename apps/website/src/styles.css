@@ -1,12 +1,15 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 /* The site's scheme follows the device's, and the switch in the nav sets a class on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* The phone's own font: San Francisco on Apple devices, Roboto on Android. */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* Teal and mint: the main color. */
   --color-brand-50: #effefa;
