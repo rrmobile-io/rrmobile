@@ -3,15 +3,10 @@ import { ArrowLeft, Check, Minus } from "lucide-react";
 import { useEffect } from "react";
 
 import { platformDetails } from "../lib/content.ts";
-import {
-  appSlugAt,
-  hasPhoneDemo,
-  platformBySlug,
-  platforms,
-  site,
-} from "../site.config.ts";
+import { appSlugAt, hasPhoneDemo } from "../lib/demos.ts";
+import { platformBySlug, platforms, site } from "../site.config.ts";
 import type { PlatformSlug } from "../site.config.ts";
-import { Demo } from "./Demo.tsx";
+import { Demo } from "./demo/Demo.tsx";
 import { PlatformMark } from "./PlatformMark.tsx";
 
 /**

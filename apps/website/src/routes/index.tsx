@@ -2,13 +2,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
   BookOpen,
-  Bug,
-  ChartColumn,
   CirclePlay,
-  Database,
-  FlaskConical,
   Globe,
-  Headset,
   Layers,
   Lock,
   Shapes,
@@ -18,8 +13,10 @@ import {
 import type { ComponentType, ReactNode } from "react";
 
 import { CodeBlock } from "../components/CodeBlock.tsx";
-import { Demo } from "../components/Demo.tsx";
+import { Demo } from "../components/demo/Demo.tsx";
 import { PlatformMark } from "../components/PlatformMark.tsx";
+import { SectionHeading } from "../components/SectionHeading.tsx";
+import { UseCases } from "../components/UseCases.tsx";
 import { kotlinSample, rrwebSample, wireframeSample } from "../lib/content.ts";
 import { demo, docs, platforms, site } from "../site.config.ts";
 
@@ -93,30 +90,6 @@ function Hero() {
   );
 }
 
-function SectionHeading({
-  eyebrow,
-  title,
-  children,
-}: {
-  eyebrow: string;
-  title: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="mx-auto max-w-2xl text-center">
-      <p className="eyebrow">{eyebrow}</p>
-      <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-slate-900 sm:text-4xl dark:text-white">
-        {title}
-      </h2>
-      {children ? (
-        <p className="mt-4 text-pretty text-slate-600 dark:text-slate-400">
-          {children}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
 function Platforms() {
   return (
     <section className="border-y border-slate-200 bg-slate-50/70 py-20 dark:border-slate-800 dark:bg-slate-900/30">
@@ -163,85 +136,6 @@ function Platforms() {
                   />
                 </span>
               </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-interface UseCase {
-  icon: ComponentType<{ className?: string }>;
-  title: string;
-  text: string;
-  href?: string;
-}
-
-const useCases: UseCase[] = [
-  {
-    icon: Bug,
-    title: "Bug reports",
-    text: "See the steps that led to a broken screen or a crash, instead of guessing from a stack trace.",
-  },
-  {
-    icon: Headset,
-    title: "Customer support",
-    text: "Replay the session behind a support ticket, with typed text masked.",
-  },
-  {
-    icon: ChartColumn,
-    title: "Product analytics",
-    text: "Put the sessions behind a funnel or a drop-off next to the numbers.",
-  },
-  {
-    icon: FlaskConical,
-    title: "Testing",
-    text: "Replay a test run on a device or an emulator, screen by screen.",
-  },
-  {
-    icon: Globe,
-    title: "Web views",
-    text: "Checkout, help and account pages inside a web view replay in their place in the app.",
-    href: docs.webViews,
-  },
-  {
-    icon: Database,
-    title: "Your own backend",
-    text: "Events come to your app through a callback, and an uploader sends them where you choose.",
-    href: docs.delivery,
-  },
-];
-
-function UseCases() {
-  return (
-    <section className="py-20 sm:py-24">
-      <div className="section">
-        <SectionHeading
-          eyebrow="Use cases"
-          title="For anything that needs mobile replay"
-        />
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {useCases.map(({ icon: Icon, title, text, href }) => (
-            <li key={title} className="card p-6">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100 dark:bg-brand-950 dark:text-brand-300 dark:ring-brand-900">
-                <Icon className="size-5" aria-hidden />
-              </span>
-              <h3 className="mt-5 font-semibold text-slate-900 dark:text-white">
-                {title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                {text}
-              </p>
-              {href ? (
-                <a
-                  href={href}
-                  className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300"
-                >
-                  Read how
-                  <ArrowRight className="size-3.5" aria-hidden />
-                </a>
-              ) : null}
             </li>
           ))}
         </ul>

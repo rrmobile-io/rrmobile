@@ -12,5 +12,6 @@ export default defineConfig(
   reactHooks.configs.flat.recommended,
   // A warning by default, and CI passes with a warning.
   { rules: { "react-hooks/exhaustive-deps": "error" } },
+  { ignores: ["test/**"], rules: { "max-lines": ["error", 400] } },
   { files: ["scripts/**"], languageOptions: { globals: globals.node } },
 );

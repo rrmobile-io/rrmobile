@@ -2,15 +2,8 @@ import { Link } from "@tanstack/react-router";
 
 import { Logo } from "./Logo.tsx";
 import { WEB_DEMO_LOADS } from "../lib/webDemo.ts";
-import {
-  analytics,
-  demo,
-  docs,
-  platforms,
-  site,
-  webDemoHosts,
-  webDemoPlatforms,
-} from "../site.config.ts";
+import { webDemoHosts, webDemoPlatforms } from "../lib/demos.ts";
+import { analytics, demo, docs, platforms, site } from "../site.config.ts";
 
 const heading =
   "text-xs font-semibold tracking-wider text-slate-900 uppercase dark:text-white";

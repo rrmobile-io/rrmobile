@@ -3,7 +3,8 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-import { demoAddresses, platforms } from "./src/site.config.ts";
+import { demoAddresses } from "./src/lib/demos.ts";
+import { platforms } from "./src/site.config.ts";
 
 const port = Number(process.env.PORT) || 4200;
 
