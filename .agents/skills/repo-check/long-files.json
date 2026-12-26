@@ -7,16 +7,5 @@
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/WebPageScript.kt": 444,
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/WebViewRegistry.kt": 414,
   "sdks/android/upload/src/main/java/io/rrmobile/android/upload/internal/Transport.kt": 497,
-  "sdks/ios/Sources/RRMobileRecord/Face.swift": 476,
-  "sdks/ios/Sources/RRMobileRecord/Internal/DrawnText.swift": 503,
-  "sdks/ios/Sources/RRMobileRecord/Internal/Guests.swift": 417,
-  "sdks/ios/Sources/RRMobileRecord/Internal/Layers.swift": 618,
-  "sdks/ios/Sources/RRMobileRecord/Internal/Pipeline.swift": 522,
-  "sdks/ios/Sources/RRMobileRecord/Internal/Recorder.swift": 746,
-  "sdks/ios/Sources/RRMobileRecord/Internal/TextReader.swift": 1071,
-  "sdks/ios/Sources/RRMobileRecord/Internal/TreeReader.swift": 3325,
-  "sdks/ios/Sources/RRMobileRecord/Internal/WebPageScript.swift": 499,
-  "sdks/ios/Sources/RRMobileRecord/Internal/WebViewRegistry.swift": 570,
-  "sdks/ios/Sources/RRMobileRecord/Internal/Wireframe.swift": 442,
-  "sdks/ios/Sources/RRMobileUpload/Internal/Transport.swift": 413
+  "sdks/ios/Sources/RRMobileRecord/Internal/TreeReader.swift": 3325
 }

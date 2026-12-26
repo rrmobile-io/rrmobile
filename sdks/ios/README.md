@@ -186,38 +186,77 @@ Sources/RRMobileRecord/
   WebViews.swift          recordWebView, its options and handle, RRWebView and RecordedWebView
   Event.swift             an event and its JSON
   Guest.swift             the entry for a guest, behind @_spi(Guest): another recorder's UI in this SDK's recording
-  Face.swift              the Objective-C face for the Kotlin Multiplatform SDK, and what crosses it
+  Face.swift              the Objective-C face for the Kotlin Multiplatform SDK
+  FaceValues.swift        what crosses that face, turned into this SDK's types and back
   PrivacyInfo.xcprivacy   the privacy manifest
   Internal/
-    Recorder.swift        the recording: threads, order, screen names, errors
-    Look.swift            the cheap look that says whether the UI may have changed, and when to look
-    TreeReader.swift      reads the UIKit views and SwiftUI's display list
-    Layers.swift          the layers an app adds to its UIKit views, and what a view draws in code
-    Differ.swift          what changed between two readings, and the wireframe under a point
-    Guests.swift          the guests that joined, their views, and what they hand over
-    GuestTree.swift       the copy of a guest's subtree, changed as a reader of the events would
-    Pipeline.swift        turns readings and touches into events, with sampling, checkouts and event processors
-    TouchRecorder.swift   the gesture recognizer that sees touches, finger numbers, touch moves
-    Reflection.swift      reading by name, and the names SwiftUI and UIKit's own views are read by, in one place
-    TextReader.swift      a text's style, spans and line breaks, and the text the screen showed when it was cut short
-    DrawnText.swift       a text SwiftUI hands its renderer as a drawing, such as a text over a material
-    Blur.swift            a material, glass and the views UIKit blurs with: the strength of the blur and its color
-    Pictures.swift        the PNG of a small one-color picture, and path data
-    Privacy.swift         masking, and the URL of a network picture
-    WebViewRegistry.swift the recorded web views, and the bridge to their pages
-    WebPageScript.swift   the script that runs in a recorded page and starts rrweb there
-    WebPages.swift        the options a page takes, and the image addresses in a page's events
-    WebOrigins.swift      the list of origins a web view records
-    Wireframe.swift       a wireframe and how it is written
-    Colors.swift, IDStore.swift, Meta.swift
+    TreeReader.swift               reads the UIKit views and SwiftUI's display list
+    Recording/                     the recording: threads, order, errors
+      Recorder.swift               starting and stopping, the screen's name, and handing events to `emit`
+      Recorder+Options.swift       checks the options, and hands a guest those that are data
+      Recorder+Observers.swift     the plugins' observers, the keyboard, the touches and the app's lifecycle
+      Recorder+Reading.swift       a snapshot, a look, and the view controller in front
+      Recorder+WebViews.swift      the events of recorded pages
+      Recorder+Guests.swift        what guests hand over
+      Look.swift                   the cheap look that says whether the UI may have changed, and when to look
+      Meta.swift                   the meta event
+    Tree/
+      Reflection.swift             reading by name, and the names SwiftUI and UIKit's own views are read by, in one place
+      ReactNative.swift            React Native's own views, found by the names of their classes
+      Layers/                      the layers an app adds to its UIKit views, and what a view draws in code
+        Layers.swift               what a layer is, by its class and its contents
+        TreeReader+*.swift         a layer's wireframe, and the path, gradient, text or picture it shows
+    Text/
+      TextReader.swift             gives a text wireframe its text, style, spans and line breaks
+      TextReader+Style.swift       the style of letters, from the attributes of their string
+      TextReader+Shown.swift       the text the screen showed when it was cut short, and where its lines break
+      TextReader+Scaling.swift     texts that are drawn smaller than their fonts say
+      TextReader+Blocks.swift      text that flows around a shape
+      TextReader+IconFonts.swift   the outlines of an icon font's letters
+      TextReader+Cache.swift       the texts that were laid out last
+      DrawnText.swift              a text SwiftUI hands its renderer as a drawing, such as a text over a material
+      DrawnText+Description.swift  what the description of such a drawing says
+      DrawnText+Fonts.swift        the fonts it names, and the characters its glyphs stand for
+    Drawing/
+      Blur.swift                   a material, glass and the views UIKit blurs with: the strength of the blur and its color
+      Pictures.swift               the PNG of a small one-color picture, and path data
+      DrawnPaths.swift             a picture SwiftUI hands its renderer as paths, such as a symbol in a glass button
+      Colors.swift                 colors as the format writes them
+    Wireframe/
+      Wireframe.swift              a wireframe and how it is written
+      WireframeStyle.swift         its style: colors, borders, gradients, shadows, transforms
+      IDStore.swift                the ID of each wireframe
+    Events/
+      Pipeline.swift               turns readings into events, with sampling, checkouts and event processors
+      Pipeline+Guests.swift        what guests show, in those events
+      Pipeline+Touches.swift       the events of touches
+      Differ.swift                 what changed between two readings, and the wireframe under a point
+      Privacy.swift                masking, and the URL of a network picture
+      TouchRecorder.swift          the gesture recognizer that sees touches, finger numbers, touch moves
+    Guests/
+      Guests.swift                 the guests that joined, their views, and what they hand over
+      Guests+WebViews.swift        the web views inside what a guest shows
+      GuestTree.swift              the copy of a guest's subtree, changed as a reader of the events would
+    Web/
+      WebViewRegistry.swift        the recorded web views
+      WebViewRegistry+Entry.swift  what is kept of a web view and of each document in it
+      WebViewRegistry+Controller.swift  the script and the message handlers, added and taken away
+      WebViewRegistry+Messages.swift    what the pages say, and what they are answered
+      WebPageScript.swift          the script that runs in a recorded page, and how it begins
+      WebPageScript+Privacy.swift  its part that masks, blocks and ignores
+      WebPageScript+Recording.swift     its part that starts rrweb and follows the SDK
+      WebPages.swift               the options a page takes, and the image addresses in a page's events
+      WebOrigins.swift             the list of origins a web view records
 Sources/RRMobileUpload/
-  RRMobileUpload.swift  the public calls, and what is read from the app and the device
-  UploadOptions.swift   the options, a metadata value, the errors
+  RRMobileUpload.swift    the public calls, and what is read from the app and the device
+  UploadOptions.swift     the options, a metadata value, the errors
   Face.swift              the uploader's Objective-C face
   PrivacyInfo.xcprivacy   the privacy manifest
   Internal/
     Uploader.swift        the recording ID, the numbering, the metadata, events kept before the start
     Transport.swift       the queue and its limit, the WebSocket and POST, the waits
+    Outgoing.swift        one event on its way
+    Scheduler.swift       the uploader's times, and its timers
     Network.swift         the WebSocket and the requests, with URLSession
     Addresses.swift       the two addresses of a recording
 Tests/RRMobileRecordTests/  the recorder's unit tests
