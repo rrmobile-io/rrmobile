@@ -20,7 +20,7 @@ export const Route = createFileRoute('/sessions/$recordingId')({
     return recording
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.screens[0] ?? 'Recording'} · rrmobile collector` }],
+    meta: [{ title: `${loaderData?.screens[0] ?? 'Recording'} · rrmobile local replay` }],
   }),
   component: SessionPage,
 })

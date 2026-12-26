@@ -9,7 +9,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'rrmobile collector' },
+      { title: 'rrmobile local replay' },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
@@ -33,9 +33,8 @@ function RootComponent() {
             <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-600 text-white">
               <Radio className="size-4" aria-hidden />
             </span>
-            rrmobile collector
+            rrmobile local replay
           </Link>
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">internal</span>
           <nav className="ml-auto flex items-center gap-1 text-sm" aria-label="Pages">
             <NavLink to="/" exact>
               Recordings

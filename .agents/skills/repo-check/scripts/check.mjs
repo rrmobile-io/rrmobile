@@ -243,6 +243,7 @@ for (const [file, fm] of pages) {
 // the README of the SDK's folder, or in DEVELOPMENT.md beside the package.
 const PACKAGE_PAGES = [
   'sdks/convert/README.md',
+  'apps/collector-service/npm/README.md',
   'sdks/react-native/record/README.md',
   'sdks/react-native/upload/README.md',
   'sdks/flutter/rrmobile_record/README.md',
@@ -251,6 +252,7 @@ const PACKAGE_PAGES = [
   'sdks/android/CHANGELOG.md',
   'sdks/ios/CHANGELOG.md',
   'sdks/convert/CHANGELOG.md',
+  'apps/collector-service/CHANGELOG.md',
   'sdks/react-native/CHANGELOG.md',
   'sdks/kmp/CHANGELOG.md',
   'sdks/flutter/rrmobile_record/CHANGELOG.md',

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The version of each SDK and of the converter: every place it is written, and the one command that
+// The version of each SDK, of the converter and of local-replay: every place it is written, and the one command that
 // changes them all. No dependencies; runs with plain Node 20 or newer.
 //
 //   node .agents/skills/release-version/scripts/version.mjs                    what each one carries
@@ -80,6 +80,14 @@ const COMPONENTS = {
     docs: [cell('Converter', 1)],
     guide: 'specs/guide/replay.md',
     shipped: /^sdks\/convert\/src\//,
+  },
+  // The collector service as it is published, to npm and as a Docker image. The converter is built into it.
+  'local-replay': {
+    tag: 'local-replay-v',
+    places: [at('apps/collector-service/npm/package.json', '^  "version": "')],
+    changelogs: ['apps/collector-service/CHANGELOG.md'],
+    guide: 'specs/guide/local.md',
+    shipped: /^apps\/collector-service\/(src\/|npm\/|Dockerfile$)/,
   },
   'react-native': {
     tag: 'react-native-v',
