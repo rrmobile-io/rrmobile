@@ -33,7 +33,7 @@ jobs:
           node-version: 24
       # Plain Node, no install needed. CI is set, so the local hooks check is skipped.
       - run: node .agents/skills/repo-check/scripts/check.mjs --commit HEAD
-      - run: node --test .agents/skills/repo-check/scripts/long-files.test.mjs .agents/skills/repo-check/scripts/shared-numbers.test.mjs
+      - run: node --test .agents/skills/repo-check/scripts/long-files.test.mjs .agents/skills/repo-check/scripts/shared-numbers.test.mjs .agents/skills/repo-check/scripts/lint-changed.test.mjs
       - run: node --test .github/scripts/notices.test.mjs
 
   format:

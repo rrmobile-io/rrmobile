@@ -98,12 +98,12 @@ When you run unattended, such as on a schedule, put the date at the top of the r
 
 The script runs in four places, with no agent involved. The first three are local git hooks in `.githooks/`, turned on per clone by `git config core.hooksPath .githooks`, which `pnpm install` runs.
 
-| When                                           | Where                              | What it does                                                                                               |
-| ---------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Before every commit, on any branch             | `.githooks/pre-commit`             | Formats the staged Markdown files with Prettier, then runs the script. An error stops the commit.          |
-| After every commit on `main`                   | `.githooks/post-commit`            | Runs the script with `--commit HEAD` and prints the findings, including the commit warnings. Never blocks. |
-| Before a push to `main`                        | `.githooks/pre-push`               | Runs the script. An error stops the push.                                                                  |
-| On every push to `main` and every pull request | `.github/workflows/repo-check.yml` | Runs the script with `--commit HEAD`, and `pnpm format:check` in a separate job. An error fails the run.   |
+| When                                           | Where                              | What it does                                                                                                                                             |
+| ---------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Before every commit, on any branch             | `.githooks/pre-commit`             | Formats the staged Markdown files with Prettier, lints the staged code with `scripts/lint-changed.mjs`, then runs the script. An error stops the commit. |
+| After every commit on `main`                   | `.githooks/post-commit`            | Runs the script with `--commit HEAD` and prints the findings, including the commit warnings. Never blocks.                                               |
+| Before a push to `main`                        | `.githooks/pre-push`               | Runs the script. An error stops the push.                                                                                                                |
+| On every push to `main` and every pull request | `.github/workflows/repo-check.yml` | Runs the script with `--commit HEAD`, and `pnpm format:check` in a separate job. An error fails the run.                                                 |
 
 Warnings never stop a commit or a push. Do not use `--no-verify` to get past an error; fix the error.
 

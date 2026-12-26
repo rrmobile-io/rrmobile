@@ -4,9 +4,12 @@
 # 1. Formats the staged Markdown files with Prettier and stages the result.
 #    A file that also has unstaged changes is not touched: if its staged
 #    version is not formatted, the commit stops instead.
-# 2. Runs the repo check and stops the commit when it reports an error.
-#    Warnings do not stop it. The check reads the files as they are on disk,
-#    not only what is staged.
+# 2. Runs the linters and formatters of CI on the staged code, and stops the
+#    commit when one finds something. It changes no code: `pnpm lint:changed
+#    --fix` does. A tool that is not installed is passed over.
+# 3. Runs the repo check and stops the commit when it reports an error.
+#    Warnings do not stop it. Steps 2 and 3 read the files as they are on
+#    disk, not only what is staged.
 #
 # Turn hooks on once per clone:  git config core.hooksPath .githooks
 # (`pnpm install` does this for you through the "prepare" script.)
@@ -14,7 +17,7 @@
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
 if ! command -v node >/dev/null 2>&1; then
-  echo "pre-commit: node was not found, so formatting and the repo check did not run."
+  echo "pre-commit: node was not found, so formatting, the linters and the repo check did not run."
   exit 0
 fi
 
@@ -76,7 +79,17 @@ if [ -n "$staged" ]; then
   IFS=$old_ifs
 fi
 
-# ------------------------------------------------------ 2. repo check ------
+# ------------------------------------------------------------ 2. lint ------
+
+# One line for each tool, and nothing when no staged file has one.
+if ! output=$(node .agents/skills/repo-check/scripts/lint-changed.mjs --staged 2>&1); then
+  echo "$output"
+  echo "lint: commit stopped. Fix what is listed, stage the files, then commit again."
+  exit 1
+fi
+[ "$output" = "lint: no changed file has a linter." ] || echo "$output"
+
+# ------------------------------------------------------ 3. repo check ------
 
 # Quiet when there are no errors; the post-commit hook prints the full report on main.
 if ! output=$(node .agents/skills/repo-check/scripts/check.mjs 2>&1); then
