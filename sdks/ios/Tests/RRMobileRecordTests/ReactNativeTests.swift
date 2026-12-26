@@ -1,6 +1,7 @@
-@_spi(ReactNative) @testable import RRMobileRecord
 import UIKit
 import XCTest
+
+@_spi(ReactNative) @testable import RRMobileRecord
 
 // Stand-ins for React Native's own views, registered under the names the Objective-C runtime gives
 // React Native's classes, with the members the SDK reads (specs/feature-specs/010-react-native-views.md).
