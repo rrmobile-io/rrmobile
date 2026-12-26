@@ -10,6 +10,8 @@ order: 1
 
 The Kotlin Multiplatform SDK is on Maven Central. The [changelog](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/kmp/CHANGELOG.md) says what each version changes.
 
+A coding assistant can add it for you, with [this prompt](/guide/assistant).
+
 ## Requirements
 
 | Requires              | Kotlin 2.4.21 and later for an app with an iOS or a web target                                    |

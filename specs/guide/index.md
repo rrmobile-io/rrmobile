@@ -53,6 +53,8 @@ Each SDK has a version number of its own, so the numbers differ. These are the n
 
 ## Steps
 
+A coding assistant can do these for you: [Set up with a coding assistant](/guide/assistant) has the prompt to give it. To do them yourself:
+
 1. Add the SDK to the app: install it on [Android](/guide/android/install), [iOS](/guide/ios/install), [React Native](/guide/react-native/install), [Flutter](/guide/flutter/install) or [Kotlin Multiplatform](/guide/kmp/install).
 2. Start recording: record on [Android](/guide/android/record), [iOS](/guide/ios/record), [React Native](/guide/react-native/record), [Flutter](/guide/flutter/record) or [Kotlin Multiplatform](/guide/kmp/record). For screens built with Views or UIKit, see [Views and XML on Android](/guide/android/views) or [UIKit on iOS](/guide/ios/uikit).
 3. Watch the recordings: [on your computer](/guide/local) first, with no backend to write, and then through your own backend, in [Replay](/guide/replay).

@@ -103,7 +103,7 @@ Run the app and use it. The recording appears in the list within a few seconds. 
 ## When no recording appears
 
 - Open `http://localhost:4100` on your computer, to see that `local-replay` is running.
-- On Android, run `adb reverse tcp:4100 tcp:4100` again, and look at the log under the tag `rrmobile`. `CLEARTEXT communication to localhost not permitted` means the debug manifest does not allow plain HTTP yet.
+- On Android, run `adb reverse tcp:4100 tcp:4100` again, and look at the log under the tag `rrmobile`, or where the app's `errorHandler` writes. `CLEARTEXT communication to localhost not permitted` means the debug manifest does not allow plain HTTP yet.
 - On an iPhone, check that `local-replay` was started with `--host`, that the phone and the computer are on the same Wi-Fi, and that the app has Local Network turned on in the phone's Settings.
 
 ## Where the recordings are

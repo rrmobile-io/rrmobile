@@ -246,9 +246,10 @@ import { RRWebView } from "@rrmobile/react-native-record/webview";
 The SDK never throws into the app. What goes wrong is reported to `errorHandler`:
 
 ```ts
-record: {
-  errorHandler: (error) => console.warn("replay", error);
-}
+Uploader.start({
+  // ...
+  record: { errorHandler: (error) => console.warn("replay", error) },
+});
 ```
 
 With the uploader, set it in `record`. **Without an `errorHandler` most errors show nowhere,** so set one while you add the SDK.

@@ -35,7 +35,15 @@ In the demo you use an example app in your browser, and your own session replays
 | Flutter              | Material, Cupertino and your own widgets                        | [Install](https://www.rrmobile.io/docs/guide/flutter/install)      |
 | Kotlin Multiplatform | Compose Multiplatform, on Android, iOS, the desktop and the web | [Install](https://www.rrmobile.io/docs/guide/kmp/install)          |
 
-Each install page lists the versions it needs and any build setting to change. Then start recording once, when the app starts. The code below leaves some imports out.
+Using a coding assistant? Open your app's folder in it and paste this. It adds the SDK, starts it in debug builds and checks that a recording arrives ([the steps it follows](https://www.rrmobile.io/docs/guide/assistant)):
+
+```text
+Add rrmobile session replay to this app.
+Read https://www.rrmobile.io/docs/guide/assistant.md in full
+and follow the steps in it.
+```
+
+To add it yourself, start with the install page. Each install page lists the versions it needs and any build setting to change. Then start recording once, when the app starts. The code below leaves some imports out.
 
 <details open>
 <summary><b>Android</b></summary>

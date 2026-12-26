@@ -10,16 +10,19 @@ order: 1
 
 The Flutter SDK is two packages on pub.dev. The changelogs of [`rrmobile_record`](https://pub.dev/packages/rrmobile_record/changelog) and [`rrmobile_upload`](https://pub.dev/packages/rrmobile_upload/changelog) say what each version changes.
 
+A coding assistant can add it for you, with [this prompt](/guide/assistant).
+
 ## Requirements
 
-| Requires              | Flutter 3.44 and later. Tested with Flutter 3.50                                                    |
-| --------------------- | --------------------------------------------------------------------------------------------------- |
-| Android               | Android 7 (API 24) and later. The app compiles against [Android 37.1](#android)                     |
-| iOS                   | [iOS 17 and later](#ios)                                                                            |
-| macOS, Windows, Linux | Nothing more                                                                                        |
-| The web               | A browser. Tested in Chromium ([Flutter on the web](/guide/flutter/web))                            |
-| Widgets               | Material, Cupertino and widgets of the app's own ([Flutter screens](/features/011-flutter-screens)) |
-| Web pages             | Pages inside a web view are recorded on Android and iOS ([Web views](/guide/flutter/web-views))     |
+| Requires       | Flutter 3.44 and later. Tested with Flutter 3.50                                                    |
+| -------------- | --------------------------------------------------------------------------------------------------- |
+| Android        | Android 7 (API 24) and later. The app compiles against [Android 37.1](#android)                     |
+| iOS            | [iOS 17 and later](#ios)                                                                            |
+| macOS          | The app may [use the network](#macos)                                                               |
+| Windows, Linux | Nothing more                                                                                        |
+| The web        | A browser. Tested in Chromium ([Flutter on the web](/guide/flutter/web))                            |
+| Widgets        | Material, Cupertino and widgets of the app's own ([Flutter screens](/features/011-flutter-screens)) |
+| Web pages      | Pages inside a web view are recorded on Android and iOS ([Web views](/guide/flutter/web-views))     |
 
 Flutter draws its screens itself, so the SDK reads them in Dart, the same way on every platform. On Android and iOS it works with the Android and iOS SDKs, which record what Flutter does not draw, such as a map or a native screen ([Android and iOS](/guide/flutter/native)).
 
@@ -74,10 +77,19 @@ Without it such a screen is a box labelled `compose` in the replay. An app with 
 
 ### iOS
 
-- Set the deployment target of the Runner project to iOS 17.0 in Xcode.
+- Set the deployment target of the Runner project to iOS 17.0 in Xcode, or `IPHONEOS_DEPLOYMENT_TARGET` in `ios/Runner.xcodeproj/project.pbxproj`, for each configuration.
 - The packages are Swift packages, with no podspec, so the app needs Flutter's support for Swift Package Manager.
 
-### macOS, Windows, Linux and the web
+### macOS
+
+The uploader sends to a network, which a new Flutter app on macOS may not do. Add this to `macos/Runner/DebugProfile.entitlements` and to `macos/Runner/Release.entitlements`:
+
+```xml
+<key>com.apple.security.network.client</key>
+<true/>
+```
+
+### Windows, Linux and the web
 
 These need no setup. On the web the SDK loads two scripts from public CDNs unless the app says otherwise: see [Where the scripts come from](/guide/flutter/web#where-the-scripts-come-from).
 

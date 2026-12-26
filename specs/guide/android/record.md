@@ -39,6 +39,8 @@ class App : Application() {
 
 The next release changes how these options are written: see [Options in a block](/guide/android/api#options-in-a-block).
 
+`BuildConfig` is there when the module sets `buildFeatures { buildConfig = true }`.
+
 The uploader sends over a WebSocket and falls back to HTTP POST. It speaks the protocol of rrweb Cloud, the one rrweb's `@rrweb/browser-client` uses. The backend is yours; see [Replay](/guide/replay).
 
 While it records:
