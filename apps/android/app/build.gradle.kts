@@ -7,19 +7,24 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// local.properties is never committed. It may hold two things for this app.
+// local.properties is never committed. It may hold two things for this app. A Gradle property of the
+// same name, such as -PMAPS_API_KEY=, wins over the file, so a build for others can leave out what
+// this machine has.
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+fun setting(name: String, fallback: String): String =
+    (providers.gradleProperty(name).orNull ?: localProperties.getProperty(name, fallback)).trim()
+
 // Google Maps key (decision 17). Without it the store locator shows a "no map key" notice
 // instead of the map.
-val mapsApiKey: String = localProperties.getProperty("MAPS_API_KEY", "").trim()
+val mapsApiKey: String = setting("MAPS_API_KEY", "")
 
 // Where recordings are sent: the collector service of this repo. `adb reverse tcp:4100 tcp:4100`
 // makes the development machine's port 4100 the device's own localhost.
-val collectorUrl: String = localProperties.getProperty("COLLECTOR_URL", "http://localhost:4100").trim().trimEnd('/')
+val collectorUrl: String = setting("COLLECTOR_URL", "http://localhost:4100").trimEnd('/')
 
 android {
     namespace = "io.rrmobile.demo"
