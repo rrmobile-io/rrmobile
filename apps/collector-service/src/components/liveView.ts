@@ -96,6 +96,9 @@ export function createLiveView(
           height,
           // A finger leaves no trail on a phone.
           mouseTail: false,
+          // By default the replayer focuses its own copy of each field the app focuses, which
+          // takes the keyboard from whoever is typing: in the page, or in an app that runs in it.
+          triggerFocus: false,
           // The fonts of the device the recording was made on, where the replay has them.
           insertStyleRules: replayFontRules(window.location.origin),
         },
