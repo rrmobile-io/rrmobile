@@ -2,7 +2,7 @@
 
 What changes for someone who runs `local-replay`, from npm or as a Docker image.
 
-## Unreleased
+## 0.1.2
 
 ### Changed
 
