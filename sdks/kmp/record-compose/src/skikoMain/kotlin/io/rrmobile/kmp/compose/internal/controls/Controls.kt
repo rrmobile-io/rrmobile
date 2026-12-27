@@ -52,6 +52,13 @@ internal fun controlOf(
     }
 }
 
+/**
+ * True for what a `RangeSlider` holds: a slider for each thumb, and the drawing of its track. Compose
+ * does not say that the view around them is a slider, and a marker on it is meant for all of it.
+ */
+internal fun isRangeSlider(children: List<Wireframe>): Boolean =
+    children.count { it.type == "slider" } == 2 && children.none { it.type != "slider" && holdsText(it) }
+
 /** Makes the wireframe of a control from what its node shows. */
 internal class ControlReader(
     private val state: ReadState,
@@ -67,16 +74,17 @@ internal class ControlReader(
         look: Wireframe,
         control: Control,
         info: LayoutInfo,
+        ignored: Boolean,
     ): Wireframe {
         if (holdsText(look)) {
             val picked = pick(look, control.type)
             if (picked != null) {
                 val (part, holder) = picked
-                holder.children[holder.children.indexOf(part)] = becomeControl(part, control, info)
+                holder.children[holder.children.indexOf(part)] = becomeControl(part, control, info, ignored)
                 return look
             }
         }
-        return becomeControl(look, control, info)
+        return becomeControl(look, control, info, ignored)
     }
 
     /** The part of a labelled control that is the control itself, with the wireframe that holds it. `null` when there is none. */
@@ -119,13 +127,15 @@ internal class ControlReader(
         look: Wireframe,
         control: Control,
         info: LayoutInfo,
+        ignored: Boolean,
     ): Wireframe {
         val result = Wireframe(look.id, control.type)
         result.x = look.x
         result.y = look.y
         result.width = look.width
         result.height = look.height
-        result.ignored = look.ignored
+        // A progress indicator is no input: ignore has no effect on it.
+        result.ignored = ignored && control.type != "progress"
         result.focused = look.focused
         when (look.type) {
             "image" -> {

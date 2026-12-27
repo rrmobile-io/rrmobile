@@ -35,6 +35,7 @@ What changes for an app that uses the Kotlin Multiplatform SDK: `record`, `recor
 - What a text field draws of its value by itself is masked when the value is, as in a code entry with a box for each digit. The boxes were recorded as they were typed, inside a masked field. A label that repeats what was typed is masked too. `Modifier.rrUnmask()` on a text inside the field shows it, except in a password field. Digits drawn beside a hidden field still need `Modifier.rrMask()`.
 - What is typed into a Compose text field is replayed where the app shows it, inside the field's padding and beside its icons. It was at the edge of the field, on top of the outline. There is nothing to change in the app. If your backend reads the recordings itself: a Compose text field with a label, a background or icons is now a `view` that has the `identifier`, with the `input` inside it, as an `EditText` with a background is on Android. Text fields with nothing around their letters are an `input` as before.
 - On Android, `RRWebView` waits for its own web view when its screen opens over another one with a web view in the same place. It could take the other screen's, and its own was then an empty box in the replay.
+- `rrIgnore()` and `ignoreSelector` hold for a slider, a range slider, a switch, a checkbox and a radio button, as they do for a text field. They had no effect on these in the Compose screens of iOS, the desktop and the web, and on Android on a range slider. If your app ignores one of these controls, its changes are no longer recorded.
 
 ## 0.2.0
 

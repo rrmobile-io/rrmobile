@@ -35,6 +35,15 @@ internal class ControlMaker(
     }
 
     /**
+     * True for the view of a `RangeSlider`: it holds a slider for each thumb and the drawing of its
+     * track. Compose does not say that the view is a slider, and a marker on it is meant for all of it.
+     */
+    fun isRangeSlider(wireframe: Wireframe): Boolean {
+        val parts = wireframe.children ?: return false
+        return parts.count { it.type == Wireframe.TYPE_SLIDER } == 2 && parts.none { it.type != Wireframe.TYPE_SLIDER && it.hasText() }
+    }
+
+    /**
      * The part of a labelled control that is the control itself, with the wireframe that holds it:
      * a part with no text in it that shows more than a picture. Null when there is none.
      */

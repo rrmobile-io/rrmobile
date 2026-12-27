@@ -166,6 +166,8 @@ extension Pipeline {
       // Nothing was read since: only a wireframe the guest took out and put back needs its native view again.
       if was === native.node { continue }
       let node = native.node
+      // An ignored input stays as it was recorded until the next full snapshot.
+      if let was, emit { Ignored.hold(old: was, new: node) }
       if let was, was.id == node.id, was.type == node.type {
         let inside = Differ.diff(old: was, new: node)
         changes.removes += inside.removes

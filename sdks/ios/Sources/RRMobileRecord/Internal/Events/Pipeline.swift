@@ -109,6 +109,7 @@ final class Pipeline {
   func update(_ root: Node, timestamp: Int64, guestsOnly: Bool = false) {
     guard let old = tree else { return }
     privacy.apply(to: root)
+    Ignored.hold(old: old, new: root)
     mount(root)
     let changes = Differ.diff(old: old, new: root)
     tree = root

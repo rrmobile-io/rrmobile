@@ -12,6 +12,7 @@
 - A page is replayed as its widgets while it opens and closes. With Material's page transition the whole page was an empty box with a cross for that time.
 - On Android 15 and newer, a screen with a `SensitiveContent` widget is recorded, and what is inside the widget is masked. The whole screen was an empty box. On the other platforms what is inside it is masked now too.
 - A web view inside `RRWebView` is recorded again after another screen covered it, without loading its page again. It stayed an empty box from then on.
+- On iOS, a native slider, switch or text field inside `RRIgnore` keeps the look it was recorded with until the next full snapshot. Its thumb, its track and its placeholder still followed the value before.
 
 ## 0.2.0
 
