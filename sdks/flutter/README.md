@@ -110,7 +110,7 @@ A release is a tag `flutter-v<version>` on `main`, for both packages at once. pu
 2. Change the version with `pnpm release:version flutter <version>`, from the repo root. It changes every place the version is written, and pins the native SDKs' versions in this repo. In both `CHANGELOG.md` files it gives what is under `Unreleased` that version. Merge the change to `main`.
 3. The project owner pushes the tag. A tag is never moved or deleted.
 4. The [`flutter-release`](../../.github/workflows/flutter-release.yml) workflow checks that the tag names the version in every place and points at a commit on `main`, and that the pinned native SDKs are released: the three Android artifacts on Maven Central, and the iOS SDK's tag in this repo. It then runs the checks of [`flutter-sdk`](../../.github/workflows/flutter-sdk.yml).
-5. Its last job waits in the GitHub environment `pub.dev` until the project owner approves it. It then publishes the recorder, waits until pub.dev has it, and publishes the uploader.
+5. Its last job waits in the GitHub environment `pub.dev` until the project owner approves it. It then publishes the recorder, waits until pub finds it on pub.dev, and publishes the uploader. When it fails, run it again: it looks on pub.dev first, and publishes only what is not there yet.
 
 The workflow holds no pub.dev token. pub.dev trusts it through GitHub's OIDC token, for this repo, for tags of this pattern and for that environment.
 
