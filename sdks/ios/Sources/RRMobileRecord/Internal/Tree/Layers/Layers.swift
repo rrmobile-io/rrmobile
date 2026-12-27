@@ -148,15 +148,39 @@ enum Layers {
   static func isApples(_ someClass: AnyClass) -> Bool {
     let key = ObjectIdentifier(someClass)
     if let known = apples[key] { return known }
-    var found = true
-    if let image = class_getImageName(someClass) {
-      let path = String(cString: image)
-      found =
-        path.contains("/System/Library/") || path.hasPrefix("/usr/lib/")
-        || path.contains("/RuntimeRoot/usr/lib/")
+    let found: Bool
+    if let file = class_getImageName(someClass) {
+      found = isSystems(file)
+    } else if hasCodeOfApps(someClass) {
+      found = false
+    } else {
+      // A class made while the app runs with no code of the app's, such as the one key-value
+      // observing puts in front of a view's own, is what it comes from.
+      found = class_getSuperclass(someClass).map(isApples) ?? true
     }
     apples[key] = found
     return found
+  }
+
+  private static func isSystems(_ file: UnsafePointer<CChar>) -> Bool {
+    let path = String(cString: file)
+    return path.contains("/System/Library/") || path.hasPrefix("/usr/lib/")
+      || path.contains("/RuntimeRoot/usr/lib/")
+  }
+
+  /// True when a method of the class itself is code of the app's. This tells a class that no file
+  /// holds because it is made while the app runs, as Kotlin makes those an app writes in it.
+  private static func hasCodeOfApps(_ someClass: AnyClass) -> Bool {
+    var count: UInt32 = 0
+    guard let methods = class_copyMethodList(someClass, &count) else { return false }
+    defer { free(methods) }
+    return UnsafeBufferPointer(start: methods, count: Int(count)).contains { method in
+      var place = Dl_info()
+      guard dladdr(UnsafeRawPointer(method_getImplementation(method)), &place) != 0,
+        let file = place.dli_fname
+      else { return false }
+      return !isSystems(file)
+    }
   }
 
   /// True when a class has a method of its own for the selector, and does not only take its parent's.
