@@ -34,6 +34,7 @@ What changes for an app that uses the Android SDK: `record`, `record-compose`, `
 - What a text field draws of its value by itself is masked when the value is, as in a code entry with a box for each digit. The boxes were recorded as they were typed, inside a masked field. A label that repeats what was typed is masked too. `Modifier.rrUnmask()` on a text inside the field shows it, except in a password field. Digits drawn beside a hidden field still need `Modifier.rrMask()`.
 - What is typed into a Compose text field is replayed where the app shows it, inside the field's padding and beside its icons. It was at the edge of the field, on top of the outline. There is nothing to change in the app. If your backend reads the recordings itself: a Compose text field with a label, a background or icons is now a `view` that has the `identifier`, with the `input` inside it, as an `EditText` with a background is on Android. Text fields with nothing around their letters are an `input` as before.
 - A page in a recorded web view that keeps failing no longer calls `errorHandler` without end. A recording reports at most 50 different errors of each web view, and an error's text is cut at 500 characters, as on iOS.
+- `rrIgnore()` and `ignoreSelector` hold for a Compose `RangeSlider`. They had no effect on it.
 
 ## 0.2.1
 

@@ -358,7 +358,7 @@ TextField(query, onQueryChange, Modifier.rrIgnore())
 
 1. The modifiers are declared in common code, in the artifact `record-compose`. On Android each one is the Android SDK's modifier of the same name, and the Android SDK reads it.
 2. A marker holds for the node it is on and everything inside it, on every target.
-3. `rrIgnore()` on a text field or a control keeps everything recorded of it as it was until the next full snapshot ([Ignore](/api/privacy#ignore), rule 5).
+3. `rrIgnore()` on a text field or a control, a `RangeSlider` included, keeps everything recorded of it as it was until the next full snapshot ([Ignore](/api/privacy#ignore), rule 5).
 4. A marker around a native view inside Compose holds for it as a whole: a blocked one is a placeholder labelled `blocked`, and a masked one is read masked by the native SDK ([Native content](#native-content)).
 
 ### Identifiers

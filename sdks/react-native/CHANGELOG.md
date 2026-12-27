@@ -21,6 +21,7 @@ What changes for an app that uses `@rrmobile/react-native-record` and `@rrmobile
 - On Android, a request may take as long as `requestTimeout` says, 30 seconds by default. A server that needed more than 10 seconds to answer counted as failed, and got the same events again.
 - On Android, the shapes and icons of `react-native-svg` are in the replay. Each was a box labelled `drawing`. The letters of a text inside such a drawing are left out, so that no text is recorded that you mask.
 - The gradients of `react-native-linear-gradient` and `expo-linear-gradient` are in the replay, on Android and iOS. Each was a box labelled `drawing` over what lay under it.
+- On iOS, an ignored slider, switch or text field keeps the look it was recorded with until the next full snapshot. Its thumb, its track and its placeholder still followed the value before.
 
 ## 0.2.1
 

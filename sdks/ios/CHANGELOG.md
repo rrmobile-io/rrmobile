@@ -15,6 +15,7 @@ What changes for an app that uses the iOS SDK: `RRMobileRecord` and `RRMobileUpl
 - An event too large for the WebSocket, such as the first picture of a screen with a lot on it, is sent again when its request fails. It was sent once, and a recording that lost it could not be replayed from there. Its size is now counted in bytes, and not in characters.
 - A `sessionTimeout` or `maxQueueBytes` that is not allowed no longer stops the recording. It is reported to `errorHandler`, and the default is used.
 - The caret, a text selection and how far a text field has scrolled are no longer recorded. They ended where the typed text ended, so they showed how wide a masked text is.
+- An ignored slider, switch or text field keeps the look it was recorded with until the next full snapshot. Its thumb, its track and its placeholder still followed the value before.
 
 ## 0.2.0
 

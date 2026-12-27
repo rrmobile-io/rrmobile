@@ -21,6 +21,7 @@ import io.rrmobile.kmp.compose.internal.boxes.sourcedAddress
 import io.rrmobile.kmp.compose.internal.controls.ControlReader
 import io.rrmobile.kmp.compose.internal.controls.ProgressFrames
 import io.rrmobile.kmp.compose.internal.controls.controlOf
+import io.rrmobile.kmp.compose.internal.controls.isRangeSlider
 import io.rrmobile.kmp.compose.internal.controls.scrollOf
 import io.rrmobile.kmp.compose.internal.text.InputReader
 import io.rrmobile.kmp.compose.internal.text.TextReader
@@ -240,7 +241,9 @@ internal class Reader(
         }
 
         var type = "view"
-        var ignored = false
+        // An ignored field or control keeps everything it was recorded with, inside it included.
+        val marked = privacy.isIgnored(markers, identifier)
+        var ignored = marked && isRangeSlider(children)
         var focused = false
         var drawnLeaf = false
         val props = LinkedHashMap<String, Any?>()
@@ -249,8 +252,7 @@ internal class Reader(
         if (semantics?.contains(SemanticsProperties.Disabled) == true) props["disabled"] = true
         when {
             input != null -> {
-                // An ignored field keeps everything it was recorded with, inside it included.
-                ignored = privacy.isIgnored(markers, identifier)
+                ignored = marked
                 // A change of it is a focus or a blur in the recording (specs/platforms/kmp.md, "How the UI is observed").
                 focused = semantics?.getOrNull(SemanticsProperties.Focused) == true
                 input.into(field?.input?.props ?: props)
@@ -344,7 +346,7 @@ internal class Reader(
             }
             wireframe.children.addAll(box.over)
             if (isInner && field != null) return field.within(wireframe)
-            return if (isInner && control != null) controls.asControl(wireframe, control, info) else wireframe
+            return if (isInner && control != null) controls.asControl(wireframe, control, info, marked) else wireframe
         }
         val result = build(0, null)
         var placedBy = kept[0].coordinates

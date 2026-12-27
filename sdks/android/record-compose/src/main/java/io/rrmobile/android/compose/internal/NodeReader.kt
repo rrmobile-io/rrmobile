@@ -328,6 +328,7 @@ internal class NodeReader(
 
         val recorded = if (holdsInput) typing.within(wireframe) else wireframe
         var result = recorded
+        if (ignored && control == null && controls.isRangeSlider(recorded)) recorded.ignored = true
         if (control != null) {
             val made = controls.asControl(wireframe, control, ignored, disabled, stillFrame)
             if (made == null) {

@@ -825,6 +825,36 @@ final class GuestTests: XCTestCase {
     XCTAssertTrue(wanted.isEmpty)
   }
 
+  func testAnIgnoredInputInANativeViewStaysAsItWas() throws {
+    func slider(_ level: Double, inside: Bool) -> NativeNode {
+      let slider = box(
+        10, .slider, width: 100, height: 20,
+        [Node(id: 11, type: .view, frame: CGRect(x: level * 80, y: 0, width: 20, height: 20))])
+      slider.number = level
+      slider.ignored = true
+      return NativeNode(
+        anchor: base + 3, node: inside ? box(12, .view, width: 400, height: 200, [slider]) : slider)
+    }
+    // The native view itself, as a platform view is, and one inside it.
+    for inside in [false, true] {
+      let pipeline = pipeline()
+      events = []
+      let guest = guest()
+      pipeline.guestTree(guest, screenWithNative(), toolkit: "material", timestamp: 10)
+      pipeline.snapshot(
+        root(guest, natives: [slider(0.1, inside: inside)]), meta: meta(), timestamp: 20,
+        isCheckout: false)
+      pipeline.update(root(guest, natives: [slider(0.9, inside: inside)]), timestamp: 30)
+      pipeline.tick(timestamp: 9000)
+      XCTAssertEqual(events.map(\.type), [4, 2])
+      // The next full snapshot holds it as it is now.
+      pipeline.snapshot(
+        root(guest, natives: [slider(0.9, inside: inside)]), meta: meta(), timestamp: 9100,
+        isCheckout: true)
+      XCTAssertTrue(try XCTUnwrap(events.last).data.json().contains(#""x":72"#))
+    }
+  }
+
   func testANativeViewFollowsTheWireframeTheGuestTakesOutAndPutsBack() throws {
     let pipeline = pipeline()
     let guest = guest()
