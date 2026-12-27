@@ -75,13 +75,44 @@ public object Differ {
                 held.height = child.height
                 held.props.putAll(before.props)
                 held.style.putAll(before.style)
-                held.children.addAll(before.children)
+                val focused = HashSet<Int>()
+                collectFocus(child, focused)
+                held.children.addAll(before.children.map { refocused(it, focused) })
                 held.ignored = true
                 held.focused = child.focused
                 node.children[index] = held
             }
         }
         hold(new)
+    }
+
+    private fun collectFocus(
+        node: Wireframe,
+        into: MutableSet<Int>,
+    ) {
+        if (node.focused) into.add(node.id)
+        for (child in node.children) collectFocus(child, into)
+    }
+
+    /** [node] as it was recorded, with the focus that the new reading found: the input of a text field is inside its view. */
+    private fun refocused(
+        node: Wireframe,
+        focused: Set<Int>,
+    ): Wireframe {
+        val children = node.children.map { refocused(it, focused) }
+        val same = node.focused == (node.id in focused) && children.indices.all { children[it] === node.children[it] }
+        if (same) return node
+        val copy = Wireframe(node.id, node.type)
+        copy.x = node.x
+        copy.y = node.y
+        copy.width = node.width
+        copy.height = node.height
+        copy.props.putAll(node.props)
+        copy.style.putAll(node.style)
+        copy.children.addAll(children)
+        copy.ignored = node.ignored
+        copy.focused = node.id in focused
+        return copy
     }
 
     public fun diff(

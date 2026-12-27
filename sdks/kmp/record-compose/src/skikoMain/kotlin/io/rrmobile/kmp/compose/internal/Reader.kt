@@ -25,7 +25,7 @@ import io.rrmobile.kmp.compose.internal.controls.scrollOf
 import io.rrmobile.kmp.compose.internal.text.InputReader
 import io.rrmobile.kmp.compose.internal.text.TextReader
 import io.rrmobile.kmp.compose.internal.text.TextStyles
-import io.rrmobile.kmp.compose.internal.text.TypedText
+import io.rrmobile.kmp.compose.internal.text.fieldOf
 import io.rrmobile.kmp.internal.Inherited
 import io.rrmobile.kmp.internal.Marker
 import io.rrmobile.kmp.internal.Privacy
@@ -69,19 +69,6 @@ internal class Reader(
         }
         return frames.takeIf { it.isNotEmpty() }
     }
-
-    /**
-     * [ignored] is an ignore marker around the node: it reaches a native view, which the platform's
-     * SDK reads. [input] is what was typed in the input around the node, and [insideProgress] is true
-     * inside a progress indicator.
-     */
-    private class Context(
-        val masking: Inherited,
-        val insideControl: Boolean,
-        val ignored: Boolean = false,
-        val input: TypedText? = null,
-        val insideProgress: Boolean = false,
-    )
 
     /** The option `maxDrawingLength` of the recording that is read for next. What was read with another one is forgotten. */
     fun longestDrawing(characters: Int) {
@@ -127,7 +114,7 @@ internal class Reader(
                 root.children.add(shade)
             }
             natives.window = root.children.size
-            val window = node(top, null, Context(Inherited.None, false), keep = true) ?: continue
+            val window = node(top, null, ReadContext(Inherited.None, false), keep = true) ?: continue
             if (index > 0) {
                 // A dialog that is a window of its own stands where it is on the screen (rule 24).
                 val at = screenPosition(top)
@@ -158,10 +145,12 @@ internal class Reader(
     private fun node(
         info: LayoutInfo,
         parent: LayoutCoordinates?,
-        context: Context,
+        context: ReadContext,
         keep: Boolean = false,
     ): Wireframe? {
         if (!info.isAttached || !info.isPlaced) return null
+        // The node that shows the letters of a text field is where its input is.
+        context.field?.takeIf { it.letters === info }?.let { return it.place(state, parent) }
         val modifiers = info.getModifierInfo()
         val semantics = tree.semantics(info)
         val identifier = semantics?.getOrNull(SemanticsProperties.TestTag)
@@ -228,13 +217,17 @@ internal class Reader(
         val scroll = scrollOf(semantics, boxes, scale)
         // An input is read before the views inside it: a text among them can repeat what was typed.
         val input = if (editable != null) inputs.read(semantics, editable, modifiers, nodes, nodePrivacy) else null
+        // A text field is an input in the box of its letters, in a view with everything else in it. Where
+        // nothing in it shows them as Compose does, the field itself is the input.
+        val field = input?.let { fieldOf(info, it, Wireframe(state.id(info, 0), "input"), tree) }
         val inside =
-            Context(
+            ReadContext(
                 privacy.inherit(context.masking, markers, identifier, sensitive),
                 context.insideControl || control != null,
                 ignoredHere,
                 input?.typed ?: context.input,
                 progress,
+                field ?: context.field,
             )
         val children = ArrayList<Wireframe>()
         for (child in childNodes) {
@@ -256,14 +249,20 @@ internal class Reader(
         if (semantics?.contains(SemanticsProperties.Disabled) == true) props["disabled"] = true
         when {
             input != null -> {
-                type = "input"
-                props["inputType"] = input.type
-                props["value"] = input.value
-                if (input.typed.masked) props["masked"] = true
+                // An ignored field keeps everything it was recorded with, inside it included.
                 ignored = privacy.isIgnored(markers, identifier)
                 // A change of it is a focus or a blur in the recording (specs/platforms/kmp.md, "How the UI is observed").
                 focused = semantics?.getOrNull(SemanticsProperties.Focused) == true
-                input.layout?.let { textStyles.textStyle(it, info, textStyle) }
+                input.into(field?.input?.props ?: props)
+                input.layout?.let { textStyles.textStyle(it, info, field?.input?.style ?: textStyle) }
+                if (field == null) {
+                    type = "input"
+                } else {
+                    props.remove("disabled")?.let { field.input.props["disabled"] = it }
+                    field.input.ignored = ignored
+                    field.input.focused = focused
+                    focused = false
+                }
             }
 
             texts != null -> {
@@ -306,7 +305,15 @@ internal class Reader(
         ): Wireframe {
             val box = kept[position]
             val isInner = position == kept.lastIndex
-            val wireframe = Wireframe(state.id(info, if (isInner) 0 else 1 + position), if (isInner) type else "view")
+            val part =
+                if (!isInner) {
+                    1 + position
+                } else if (field != null) {
+                    FIELD_PART
+                } else {
+                    0
+                }
+            val wireframe = Wireframe(state.id(info, part), if (isInner) type else "view")
             state.place(wireframe, box, around?.coordinates ?: parent)
             if (scroll != null && around != null && around.last < scroll.step && box.index >= scroll.step) {
                 wireframe.x += scroll.x
@@ -336,6 +343,7 @@ internal class Reader(
                 wireframe.children.add(build(position + 1, box))
             }
             wireframe.children.addAll(box.over)
+            if (isInner && field != null) return field.within(wireframe)
             return if (isInner && control != null) controls.asControl(wireframe, control, info) else wireframe
         }
         val result = build(0, null)

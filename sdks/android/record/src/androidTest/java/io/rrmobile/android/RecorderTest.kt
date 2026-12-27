@@ -301,6 +301,9 @@ abstract class RecorderTest {
 
     protected fun List<Map<*, *>>.tagged(tag: String): Map<*, *> = single { it["identifier"] == tag }
 
+    /** The input of the text field [tag]: the field itself, or one inside it. */
+    protected fun List<Map<*, *>>.inputIn(tag: String): Map<*, *> = flatten(tagged(tag)).single { it["type"] == "input" }
+
     protected fun List<Map<*, *>>.parentOf(child: Map<*, *>): Map<*, *> = single { children(it).any { c -> c === child } }
 
     protected fun Map<*, *>.style(): Map<*, *> = this["style"] as? Map<*, *> ?: emptyMap<Any, Any>()

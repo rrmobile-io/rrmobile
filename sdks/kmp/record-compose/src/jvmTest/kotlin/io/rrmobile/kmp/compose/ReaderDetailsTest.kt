@@ -228,8 +228,8 @@ class ReaderDetailsTest {
             assertEquals("select", root.find("choice").props["inputType"])
             assertEquals("Second", root.find("choice").props["value"])
             val material = root.find("material")
-            assertEquals("tel", material.props["inputType"])
-            // Material draws the field's container in code, in a node with no children: it is a drawing inside the input.
+            assertEquals("tel", all(material).single { it.type == "input" }.props["inputType"])
+            // Material draws the field's container in code, in a node with no children: it is a drawing inside the field.
             assertTrue(all(material).any { it.type == "image" && it.props["vector"] != null })
             assertFalse(json(root).contains("\\u0000"))
         }

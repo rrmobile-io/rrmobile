@@ -33,6 +33,7 @@ What changes for an app that uses the Kotlin Multiplatform SDK: `record`, `recor
 - On Android and the desktop, a request may take as long as `requestTimeout` says, 30 seconds by default. A server that needed more than 10 seconds to answer counted as failed, and got the same events again.
 - What is typed into a Material 3 `TextField` or `OutlinedTextField` with a `prefix` or a `suffix` is masked everywhere in the recording. With Material 3 1.5, which comes with Compose 1.13, it was also recorded a second time, as it was typed, beside the masked value. There is nothing to change in the app.
 - What a text field draws of its value by itself is masked when the value is, as in a code entry with a box for each digit. The boxes were recorded as they were typed, inside a masked field. A label that repeats what was typed is masked too. `Modifier.rrUnmask()` on a text inside the field shows it, except in a password field. Digits drawn beside a hidden field still need `Modifier.rrMask()`.
+- What is typed into a Compose text field is replayed where the app shows it, inside the field's padding and beside its icons. It was at the edge of the field, on top of the outline. There is nothing to change in the app. If your backend reads the recordings itself: a Compose text field with a label, a background or icons is now a `view` that has the `identifier`, with the `input` inside it, as an `EditText` with a background is on Android. Text fields with nothing around their letters are an `input` as before.
 
 ## 0.2.0
 

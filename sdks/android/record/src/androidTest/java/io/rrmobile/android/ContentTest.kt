@@ -106,17 +106,16 @@ class ContentTest : RecorderTest() {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 )
             }
-        val email = all.tagged("email")
-        assertEquals("input", email["type"])
+        val email = all.inputIn("email")
         assertEquals("email", email["inputType"])
         assertEquals("abc", email["value"])
         assertNull(email["masked"])
-        // The label is an ordinary text inside the input.
-        assertTrue(flatten(email).any { it["type"] == "text" && it["text"] == "Label" })
+        // The label is an ordinary text beside the input, in the field.
+        assertTrue(flatten(all.tagged("email")).any { it["type"] == "text" && it["text"] == "Label" })
         assertEquals(16f, email.style()["fontSize"])
 
         // A password is masked whatever the options say, and its real value is nowhere in the event.
-        val password = all.tagged("password")
+        val password = all.inputIn("password")
         assertEquals("password", password["inputType"])
         assertEquals("*******", password["value"])
         assertEquals(true, password["masked"])

@@ -85,6 +85,9 @@ class InputTextTest {
 
     private fun Wireframe.find(identifier: String): Wireframe = all(this).first { it.props["identifier"] == identifier }
 
+    /** The input of the text field [identifier]: the field itself, or one inside it. */
+    private fun Wireframe.inputIn(identifier: String): Wireframe = all(find(identifier)).single { it.type == "input" }
+
     private fun Wireframe.texts(): List<Any?> = all(this).filter { it.type == "text" }.map { it.props["text"] }
 
     /** No reading holds any of [secrets], and none of their beginnings of three signs or more, which typing passes. */
@@ -168,9 +171,8 @@ class InputTextTest {
             }
             val root = read(host)
             for (tag in listOf("both", "prefix", "suffix", "outlined", "state", "state_outlined")) {
-                assertEquals("input", root.find(tag).type, tag)
-                assertEquals("*****", root.find(tag).props["value"], tag)
-                assertEquals(true, root.find(tag).props["masked"], tag)
+                assertEquals("*****", root.inputIn(tag).props["value"], tag)
+                assertEquals(true, root.inputIn(tag).props["masked"], tag)
             }
             assertNowhere(host, "kqxw")
             // What the app wrote around the value is still there.
@@ -201,7 +203,7 @@ class InputTextTest {
             type(host, "outlined", "hzgkv")
             type(host, "state", "bxqfj")
             val root = read(host)
-            for (tag in listOf("filled", "outlined", "state")) assertEquals("*****", root.find(tag).props["value"], tag)
+            for (tag in listOf("filled", "outlined", "state")) assertEquals("*****", root.inputIn(tag).props["value"], tag)
             assertNowhere(host, "wvzjq", "hzgkv", "bxqfj")
         }
 
@@ -226,7 +228,7 @@ class InputTextTest {
             }
             val root = read(host)
             for (tag in listOf("dots", "secure", "secure_outlined")) {
-                assertEquals("password", root.find(tag).props["inputType"], tag)
+                assertEquals("password", root.inputIn(tag).props["inputType"], tag)
                 // Not even how long it is, a second time.
                 assertEquals(listOf<Any?>(if (tag == "secure_outlined") ".00" else "USD"), root.find(tag).texts(), tag)
             }
@@ -255,7 +257,7 @@ class InputTextTest {
     fun anUnmaskedValueIsRecordedOnce() =
         reading { host ->
             setContent { RRMobileRoot { Filled("open", "kqxw1", prefix = true, suffix = true, modifier = Modifier.rrUnmask()) } }
-            assertEquals("kqxw1", read(host).find("open").props["value"])
+            assertEquals("kqxw1", read(host).inputIn("open").props["value"])
             assertEquals(
                 1,
                 host.readings

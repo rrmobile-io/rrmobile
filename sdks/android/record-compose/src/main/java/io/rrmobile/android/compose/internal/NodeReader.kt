@@ -1,6 +1,5 @@
 package io.rrmobile.android.compose.internal
 
-import android.view.View
 import android.webkit.WebView
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -24,6 +23,7 @@ import io.rrmobile.android.compose.internal.drawing.PictureReader
 import io.rrmobile.android.compose.internal.drawing.VectorReader
 import io.rrmobile.android.compose.internal.style.BrushReader
 import io.rrmobile.android.compose.internal.style.StyleReader
+import io.rrmobile.android.compose.internal.text.Field
 import io.rrmobile.android.compose.internal.text.InputReader
 import io.rrmobile.android.compose.internal.text.RepeatedTexts
 import io.rrmobile.android.compose.internal.text.TextReader
@@ -59,12 +59,16 @@ internal class NodeReader(
     private val repeated = RepeatedTexts()
     private val contents = ContentReader(reflection)
     private val masking = Masking(rules, contents)
-    private val inputs = InputReader(contents, texts, masking)
+    private val inputs = InputReader(contents, texts, masking, placing)
     private val pictures = PictureReader(contents, VectorReader(brushes, reflection, views.maxDrawingLength))
     private val drawings = DrawingReader(reflection, views.maxDrawingLength)
     private val nodeDrawings = NodeDrawings(ids, placing, drawings, reflection)
     private val controls = ControlMaker(ids)
     private val frames = ProgressFrames()
+    private val androidViews = AndroidViews(views)
+
+    /** The text field the reading is inside. */
+    private var field: Field? = null
 
     /** True while reading what is inside a view that is ignored. */
     var ignoreInside = false
@@ -77,6 +81,7 @@ internal class NodeReader(
         nodeDrawings.begin()
         repeated.begin()
         still = false
+        field = null
     }
 
     fun end() {
@@ -87,18 +92,7 @@ internal class NodeReader(
         repeated.end()
     }
 
-    /** Notes every recorded web view inside a blocked node as blocked. */
-    fun blockWebViews(node: LayoutInfo) {
-        val view = ComposeInternals.interopViewOf(node)
-        if (view != null) {
-            // An Android view inside Compose, and whatever it holds.
-            views.blockWebViews(view)
-            return
-        }
-        val children = ArrayList<LayoutInfo>()
-        ComposeInternals.childrenOf(node, children)
-        for (child in children) blockWebViews(child)
-    }
+    fun blockWebViews(node: LayoutInfo) = androidViews.blockWebViews(node)
 
     /**
      * Records one layout node and everything inside it.
@@ -127,6 +121,10 @@ internal class NodeReader(
         inProgress: Boolean,
     ): Wireframe? {
         if (!node.isAttached || !node.isPlaced || node.isDeactivated) return null
+        // The view that shows the letters of a text field is where its input is.
+        val around = field
+        val letters = around?.letters
+        if (letters != null && letters.node === node) return inputs.place(around, letters, parent, parentFrame)
         val semantics = ComposeInternals.semanticsOf(node)
         val modifiers = node.getModifierInfo()
         val identifier = semantics?.getOrNull(SemanticsProperties.TestTag)
@@ -191,10 +189,16 @@ internal class NodeReader(
         val isDrawing = leafDrawing != null
         val layers = layerReader.layersOf(node, modifiers)
         val unrecordable = leaf && !isImage && drawn != null && drawn.isEmpty && drawn.leftOut && layers.isEmpty()
+        // A text field is an input in the box of its letters, in a view with everything else in it, as an
+        // Android view is. Where nothing in it shows them as Compose does, the field itself is the input.
+        val typing =
+            if (editable != null) inputs.read(ids.of(node), node, semantics, modifiers, marker, scope, identifier) else null
+        val holdsInput = typing?.letters != null
         val type =
             when {
                 text != null -> Wireframe.TYPE_TEXT
-                editable != null -> Wireframe.TYPE_INPUT
+                holdsInput -> Wireframe.TYPE_VIEW
+                typing != null -> Wireframe.TYPE_INPUT
                 isImage && leaf -> Wireframe.TYPE_IMAGE
                 isDrawing -> Wireframe.TYPE_IMAGE
                 unrecordable -> Wireframe.TYPE_PLACEHOLDER
@@ -234,7 +238,9 @@ internal class NodeReader(
         val wrappers = layerReader.wrap(node, layers, parentFrame, rootX, rootY)
         val frame = wrappers?.frame ?: parentFrame
 
-        val wireframe = placing.place(ids.of(node), type, frame, box, rootX, rootY)
+        val id = if (holdsInput) ids.part(node, 0) else ids.of(node)
+        val wireframe = typing?.input?.takeUnless { holdsInput } ?: Wireframe(id, type, 0f, 0f, 0f, 0f)
+        placing.put(wireframe, frame, box, rootX, rootY)
         wireframe.identifier = identifier
         wireframe.source = node
         val style = LinkedHashMap<String, Any?>()
@@ -244,8 +250,11 @@ internal class NodeReader(
         }
         val ignored = ignoreInside || marker and MarkerElement.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0
         val disabled = semantics?.contains(SemanticsProperties.Disabled) == true
-        // What was typed, when this view is an input: the texts inside it are compared with it.
-        var typed: TypedText? = null
+        if (typing != null) {
+            // An ignored field keeps everything it was recorded with, inside it included.
+            wireframe.ignored = ignored
+            typing.input.ignored = ignored
+        }
         when (type) {
             Wireframe.TYPE_TEXT -> {
                 wireframe.text = text
@@ -261,10 +270,7 @@ internal class NodeReader(
             }
 
             Wireframe.TYPE_INPUT -> {
-                if (semantics != null) {
-                    typed = inputs.read(node, semantics, modifiers, marker, scope, wireframe, style)
-                    wireframe.ignored = ignored
-                }
+                style.putAll(typing!!.style)
             }
 
             Wireframe.TYPE_IMAGE -> {
@@ -280,7 +286,7 @@ internal class NodeReader(
                 wireframe.put("label", "drawing")
             }
         }
-        if (disabled) wireframe.put("disabled", true)
+        if (disabled && typing == null) wireframe.put("disabled", true)
         if (style.isNotEmpty()) wireframe.style = style
 
         // Only a view and an input have children.
@@ -301,13 +307,15 @@ internal class NodeReader(
             }
             val outer = still
             still = keeps
+            field = typing ?: around
             for (child in children) {
-                read(child, node, childFrame, 0f, 0f, scope, inControl || control != null, typed ?: input, progress)
+                read(child, node, childFrame, 0f, 0f, scope, inControl || control != null, typing?.typed ?: input, progress)
                     ?.let(wireframe::add)
             }
             still = outer
+            field = around
             if (androidView != null) {
-                addAndroidView(androidView, wireframe, childFrame.localPositionOf(node.coordinates, Offset.Zero), scope, identifier)
+                androidViews.add(androidView, wireframe, childFrame.localPositionOf(node.coordinates, Offset.Zero), scope, identifier)
             }
             if (drawn !=
                 null
@@ -318,7 +326,8 @@ internal class NodeReader(
 
         ownLayer?.style?.clipPart?.let { placing.cutTo(wireframe, it) }
 
-        var result = wireframe
+        val recorded = if (holdsInput) typing.within(wireframe) else wireframe
+        var result = recorded
         if (control != null) {
             val made = controls.asControl(wireframe, control, ignored, disabled, stillFrame)
             if (made == null) {
@@ -335,32 +344,8 @@ internal class NodeReader(
             result = made
         }
         // The root of a Compose tree is a view like any other: the root of the window is the Android view around it.
-        val kept = if (inControl || result !== wireframe) result else Shows.simplify(wireframe)
+        val kept = if (inControl || result !== recorded) result else Shows.simplify(recorded)
         return if (wrappers == null) kept else wrappers.around(kept, placing)
-    }
-
-    /**
-     * Records [view], an Android view that a composable shows, into [wireframe], at [at] in it. The
-     * view fills the node's innermost box. What the composables around it say about masking holds
-     * inside it (rule 3), and a view with no identifier of its own has the composable's.
-     */
-    private fun addAndroidView(
-        view: View,
-        wireframe: Wireframe,
-        at: Offset,
-        scope: Int,
-        identifier: String?,
-    ) {
-        val inside =
-            try {
-                views.view(view, at.x, at.y, scope, identifier)
-            } catch (_: Throwable) {
-                null
-            }
-        if (inside != null) {
-            wireframe.add(inside)
-            if (inside.identifier == identifier) wireframe.identifier = null
-        }
     }
 
     /**
